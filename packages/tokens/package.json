@@ -1,0 +1,52 @@
+{
+  "name": "@kolamui/tokens",
+  "version": "0.0.0",
+  "description": "Kolam design tokens and their generators: CSS variables for every theme, mode, density and radius setting.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/haribrothers/kolam#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haribrothers/kolam.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": {
+    "url": "https://github.com/haribrothers/kolam/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown && node scripts/write-css.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@internal/config": "workspace:*",
+    "@types/node": "~24.19.4",
+    "tsdown": "catalog:",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}

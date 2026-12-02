@@ -1,0 +1,36 @@
+{
+  "name": "kolam-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.9",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@internal/site",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test && vitest run --config scripts/vitest.config.ts",
+    "test:e2e": "turbo run test:e2e",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "check:a11y": "turbo run test:a11y",
+    "registry:build": "node packages/registry-build/bin/registry-build.mjs",
+    "changeset": "changeset",
+    "release": "node scripts/release/release.mjs"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "~0.18.5",
+    "@biomejs/biome": "~2.6.9",
+    "@changesets/changelog-github": "~2.0.0",
+    "@changesets/cli": "~3.1.0",
+    "@kolamui/schema": "workspace:*",
+    "@playwright/test": "~1.65.2",
+    "@types/node": "~24.19.4",
+    "execa": "~10.2.1",
+    "publint": "~0.3.25",
+    "turbo": "~2.11.13",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}

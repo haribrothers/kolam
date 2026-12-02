@@ -1,0 +1,20 @@
+{
+  "style": "flat",
+  "primitives": "base-ui",
+  "rsc": true,
+  "tailwind": {
+    "css": "src/app/globals.css",
+    "prefix": ""
+  },
+  "theme": "kolam",
+  "radius": "md",
+  "density": "default",
+  "iconLibrary": "lucide",
+  "aliases": {
+    "components": "@/components",
+    "ui": "@/components/ui",
+    "lib": "@/lib",
+    "hooks": "@/hooks",
+    "public": "public"
+  }
+}

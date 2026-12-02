@@ -1,0 +1,25 @@
+{
+  "name": "@internal/registry-build",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds Kolam's own registry from the component packages.",
+  "type": "module",
+  "bin": {
+    "kolam-registry-build": "./bin/registry-build.mjs"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@kolamui/registry": "workspace:*",
+    "@kolamui/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@internal/config": "workspace:*",
+    "@internal/ui": "workspace:*",
+    "@types/node": "~24.19.4",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}

@@ -1,0 +1,59 @@
+import { z } from "zod";
+
+/** Lowercase words joined by single hyphens: `button`, `data-card`, `invoice-01`. */
+export const kebabCase = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use lowercase letters, digits and single hyphens.");
+
+// Semantic Versioning 2.0.0, from semver.org.
+const SEMVER =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*)(?:\.(?:0|[1-9]\d*|\d*[a-zA-Z-][0-9a-zA-Z-]*))*))?(?:\+([0-9a-zA-Z-]+(?:\.[0-9a-zA-Z-]+)*))?$/;
+
+export const semverVersion = z.string().regex(SEMVER, "Use a semantic version such as 1.2.0.");
+
+/** A semver range such as `>=1.4` or `^2.0.0`; checked fully by @kolamui/registry. */
+export const semverRange = z.string().min(1);
+
+/** Subresource-integrity style hash: `sha256-` followed by the base64 digest. */
+export const sha256Integrity = z
+  .string()
+  .regex(/^sha256-[A-Za-z0-9+/]{43}=$/, "Use a sha256 integrity value (sha256-<base64>).");
+
+export const primitives = z.enum(["base-ui", "radix"]);
+export type Primitives = z.infer<typeof primitives>;
+
+export const itemKind = z.enum(["component", "block", "template", "theme", "hook", "lib", "skill"]);
+export type ItemKind = z.infer<typeof itemKind>;
+
+/** Release status: `internal` items exist only in staging builds. */
+export const itemStatus = z.enum(["internal", "preview", "stable", "deprecated"]);
+export type ItemStatus = z.infer<typeof itemStatus>;
+
+/** The alias keys a file can be installed under. */
+export const aliasKey = z.enum(["components", "ui", "lib", "hooks", "public"]);
+export type AliasKey = z.infer<typeof aliasKey>;
+
+/** A reference to another item: a bare name in the same registry or `@scope/name`. */
+export const itemReference = z
+  .string()
+  .regex(
+    /^(?:@[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use an item name or @scope/name.",
+  );
+
+export const themeModes = z.enum(["light+dark", "light", "dark"]);
+
+export const themeSeed = z.object({
+  accent: z.string(),
+  neutral: z.string(),
+  primary: z.string(),
+  radius: z.string(),
+  font: z.string(),
+});
+
+/** Token values for a theme: `contrast` is a light-mode overlay for `prefers-contrast: more`. */
+export const themeTokens = z.object({
+  light: z.record(z.string(), z.string()),
+  dark: z.record(z.string(), z.string()).optional(),
+  contrast: z.record(z.string(), z.string()).optional(),
+});

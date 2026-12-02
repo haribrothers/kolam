@@ -1,0 +1,80 @@
+import { z } from "zod";
+import {
+  itemKind,
+  itemReference,
+  itemStatus,
+  kebabCase,
+  primitives,
+  semverRange,
+  semverVersion,
+  sha256Integrity,
+  themeModes,
+  themeSeed,
+  themeTokens,
+} from "./common";
+
+/** One file of a built item. `path` is relative to the folder `target` names. */
+export const builtFile = z.object({
+  path: z.string().min(1),
+  target: z.string().min(1),
+  content: z.string(),
+  sha256: sha256Integrity,
+  encoding: z.enum(["utf8", "base64"]).optional(),
+});
+export type BuiltFile = z.infer<typeof builtFile>;
+
+const variantFiles = z.object({ files: z.array(builtFile) });
+
+/** A built registry item, as served at `/r/<name>.json` and `/r/<name>/<version>.json`. */
+export const registryItem = z.object({
+  $schema: z.string().optional(),
+  name: kebabCase,
+  kind: itemKind,
+  version: semverVersion,
+  kolam: semverRange.optional(),
+  title: z.string().min(1),
+  summary: z.string().optional(),
+  pro: z.boolean().optional(),
+  status: itemStatus.default("stable"),
+  deprecatedBy: kebabCase.optional(),
+  primitives: z.array(primitives).optional(),
+  packages: z.array(z.string()).optional(),
+  uses: z.array(itemReference).optional(),
+  files: z.array(builtFile),
+  variants: z
+    .object({
+      radix: variantFiles.optional(),
+      next: variantFiles.optional(),
+      vite: variantFiles.optional(),
+    })
+    .optional(),
+  tokens: themeTokens.optional(),
+  modes: themeModes.optional(),
+  seed: themeSeed.optional(),
+  docs: z.string().optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
+  builder: z.record(z.string(), z.unknown()).optional(),
+});
+export type RegistryItemInput = z.input<typeof registryItem>;
+export type RegistryItem = z.output<typeof registryItem>;
+
+/** An entry of `/r/index.json`. Pro items appear as metadata only. */
+export const registryIndexEntry = z.object({
+  name: kebabCase,
+  kind: itemKind,
+  version: semverVersion,
+  title: z.string(),
+  summary: z.string().optional(),
+  status: itemStatus,
+  pro: z.boolean().optional(),
+  primitives: z.array(primitives).optional(),
+  meta: z.record(z.string(), z.unknown()).optional(),
+});
+
+export const registryIndex = z.object({
+  name: kebabCase,
+  homepage: z.url().optional(),
+  items: z.array(registryIndexEntry),
+});
+export type RegistryIndexEntry = z.infer<typeof registryIndexEntry>;
+export type RegistryIndex = z.infer<typeof registryIndex>;

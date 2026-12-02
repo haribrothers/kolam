@@ -1,0 +1,52 @@
+{
+  "name": "@kolamui/schema",
+  "version": "0.0.0",
+  "description": "Zod schemas and JSON Schemas for kolam.json, kolam.lock, registry manifests and built registry items.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/haribrothers/kolam#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haribrothers/kolam.git",
+    "directory": "packages/schema"
+  },
+  "bugs": {
+    "url": "https://github.com/haribrothers/kolam/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./json/*.json": "./dist/json/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown && node scripts/write-json-schemas.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@internal/config": "workspace:*",
+    "@types/node": "~24.19.4",
+    "tsdown": "catalog:",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}

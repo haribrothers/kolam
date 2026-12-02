@@ -1,0 +1,178 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  merge_group:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  changes:
+    name: Changed paths
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      packages: ${{ steps.filter.outputs.packages }}
+      ui: ${{ steps.filter.outputs.ui }}
+      cli: ${{ steps.filter.outputs.cli }}
+      templates: ${{ steps.filter.outputs.templates }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            packages:
+              - 'packages/**'
+              - 'pnpm-lock.yaml'
+            ui:
+              - 'packages/ui/**'
+              - 'packages/tokens/**'
+              - 'apps/site/**'
+              - 'pnpm-lock.yaml'
+            cli:
+              - 'packages/cli/**'
+              - 'packages/registry/**'
+              - 'packages/schema/**'
+            templates:
+              - 'templates/**'
+              - 'scripts/templates/**'
+              - 'packages/cli/**'
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm exec biome ci .
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm typecheck
+      - run: pnpm exec tsc -p tsconfig.json
+
+  changeset:
+    name: Changeset
+    if: github.event_name == 'pull_request' && github.head_ref != 'changeset-release/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      # Fails when a published package changed without a changeset.
+      - run: pnpm changeset status --since=origin/${{ github.base_ref }}
+
+  unit:
+    name: Unit and component tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm test
+
+  registry:
+    name: Registry build and schema validation
+    needs: changes
+    if: needs.changes.outputs.packages == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=@internal/registry-build...
+      - run: pnpm registry:build --staging
+      - run: node scripts/registry/validate.mjs
+
+  a11y:
+    name: Accessibility
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
+      - run: pnpm check:a11y
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: a11y-report
+          path: apps/site/playwright-report
+          retention-days: 7
+
+  e2e:
+    name: End-to-end
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report
+          path: apps/site/playwright-report
+          retention-days: 7
+
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm build
+
+  cli:
+    name: CLI (${{ matrix.os }})
+    needs: changes
+    if: needs.changes.outputs.cli == 'true' || github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=kolamui...
+      - run: pnpm --filter kolamui test
+      - run: pnpm --filter kolamui test:e2e
+
+  templates:
+    name: Template ${{ matrix.template }} with ${{ matrix.pm }}
+    needs: changes
+    if: needs.changes.outputs.templates == 'true' || github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        template: [next-app, vite-app]
+        pm: [pnpm, npm, yarn, bun]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      - if: matrix.pm == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - if: matrix.pm == 'yarn'
+        run: corepack enable
+      - run: node scripts/templates/smoke.mjs ${{ matrix.template }} ${{ matrix.pm }}

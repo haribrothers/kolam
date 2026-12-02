@@ -1,0 +1,28 @@
+# Root only: apps/site/content/docs is tracked.
+/docs
+
+node_modules/
+dist/
+.turbo/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+
+# Built registry output (pnpm registry:build)
+apps/site/public/r/
+apps/site/public/r-staging/
+
+# Test output
+test-results/
+playwright-report/
+blob-report/
+.react-router/
+
+.DS_Store
+.release/
