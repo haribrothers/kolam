@@ -75,7 +75,7 @@ jobs:
       - id: changesets
         uses: changesets/action@v2
         with:
-          version-script: pnpm changeset version
+          version-script: pnpm version-packages
           pr-title: Version packages
           commit-message: Version packages
         env:
