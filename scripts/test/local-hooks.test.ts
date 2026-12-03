@@ -30,8 +30,7 @@ interface LocalEntry {
   directory: boolean;
 }
 
-/** Root entries of .git/info/exclude: the local-only files that must never be committed. */
-async function localOnlyEntries(): Promise<LocalEntry[]> {
+async function excludeLines(): Promise<string[]> {
   const exclude = path.resolve(
     repoRoot,
     (await git(repoRoot, ["rev-parse", "--git-path", "info/exclude"])).stdout.trim(),
@@ -39,8 +38,19 @@ async function localOnlyEntries(): Promise<LocalEntry[]> {
   return (await readFile(exclude, "utf8"))
     .split("\n")
     .map((line) => line.trim())
-    .filter((line) => line.startsWith("/") && !line.startsWith("#"))
+    .filter((line) => line !== "" && !line.startsWith("#"));
+}
+
+/** Root entries of .git/info/exclude: the local-only files that must never be committed. */
+async function localOnlyEntries(): Promise<LocalEntry[]> {
+  return (await excludeLines())
+    .filter((line) => line.startsWith("/"))
     .map((line) => ({ name: line.slice(1).replace(/\/$/, ""), directory: line.endsWith("/") }));
+}
+
+/** Unanchored entries: local-only names refused at any depth, such as files tools write into app folders. */
+async function anyDepthEntries(): Promise<string[]> {
+  return (await excludeLines()).filter((line) => !line.startsWith("/") && !line.includes("*"));
 }
 
 describe.skipIf(!installed)("local git hooks", () => {
@@ -100,6 +110,22 @@ describe.skipIf(!installed)("local git hooks", () => {
       expect(result.exitCode, `${name} was committed`).not.toBe(0);
       expect(result.stderr).toMatch(/must never be committed/);
       await git(repo, ["reset", "-q"]);
+    }
+  });
+
+  it("refuses local-only files written into a subfolder", async () => {
+    const names = await anyDepthEntries();
+    expect(names.length, "rerun the local setup script").toBeGreaterThan(0);
+    for (const name of names) {
+      const file = path.join("apps", "web", name);
+      await mkdir(path.join(repo, "apps", "web"), { recursive: true });
+      await writeFile(path.join(repo, file), "local only\n");
+      await git(repo, ["add", "-f", file]);
+      const result = await git(repo, ["commit", "-q", "-m", "Add a nested local file"]);
+      expect(result.exitCode, `${file} was committed`).not.toBe(0);
+      expect(result.stderr).toMatch(/must never be committed/);
+      await git(repo, ["reset", "-q"]);
+      await rm(path.join(repo, file), { force: true });
     }
   });
 
