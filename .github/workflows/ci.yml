@@ -176,3 +176,22 @@ jobs:
       - if: matrix.pm == 'yarn'
         run: corepack enable
       - run: node scripts/templates/smoke.mjs ${{ matrix.template }} ${{ matrix.pm }}
+
+  # The one check branch protection requires. It passes when every job above passed or was
+  # skipped because its paths didn't change, so the protection rules never list job names.
+  check:
+    name: check
+    if: always()
+    needs: [changes, lint, typecheck, changeset, unit, registry, a11y, e2e, build, cli, templates]
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Job results: $RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

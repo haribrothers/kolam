@@ -42,7 +42,7 @@ jobs:
       - run: node scripts/release/release.mjs pack
       - run: node scripts/release/release.mjs check
         env:
-          RELEASE_SCAN_PATTERN: ${{ vars.RELEASE_SCAN_PATTERN }}
+          RELEASE_SCAN_PATTERN: ${{ secrets.RELEASE_SCAN_PATTERN }}
       - run: node scripts/release/release.mjs publish --tag canary
       - name: Install the canary from npm
         env:
@@ -106,7 +106,7 @@ jobs:
       - run: node scripts/release/release.mjs pack
       - run: node scripts/release/release.mjs check
         env:
-          RELEASE_SCAN_PATTERN: ${{ vars.RELEASE_SCAN_PATTERN }}
+          RELEASE_SCAN_PATTERN: ${{ secrets.RELEASE_SCAN_PATTERN }}
       - run: node scripts/release/release.mjs publish --tag latest
 
   template-check:
