@@ -9,6 +9,7 @@
     "start": "next start --port 3000",
     "typecheck": "tsc -p tsconfig.json",
     "test:e2e": "playwright test --project=e2e",
+    "test:staging": "playwright test --project=e2e e2e/staging-registry.e2e.ts",
     "test:a11y": "playwright test --project=a11y"
   },
   "dependencies": {
