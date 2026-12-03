@@ -1,0 +1,167 @@
+/** A value per colour mode. Tokens without a `contrast` value keep their light value in high contrast. */
+export interface ModeValues {
+  light: string;
+  dark: string;
+  contrast?: string;
+}
+
+/** A colour primitive reference such as `stone.900` or `vermilion.500`, per mode. */
+export type ModeRefs = ModeValues;
+
+export interface ContrastCheck {
+  grounds: string[];
+  /** Minimum contrast ratio per mode; a mode without a minimum is not checked. */
+  min: Partial<Record<keyof ModeValues, number>>;
+}
+
+export interface ColorToken {
+  name: string;
+  /** Resolved hex (or rgba) values, kept for reading. */
+  value: ModeValues;
+  /** Primitive each mode points at. Tokens without a ref are written with their literal value. */
+  ref?: ModeRefs;
+  role: string;
+  check?: ContrastCheck;
+  usage: string;
+}
+
+export interface ColorMode {
+  id: string;
+  name: string;
+  note?: string;
+}
+
+export interface ColorTokens {
+  note: string;
+  tokens: ColorToken[];
+  primitives: {
+    note: string;
+    /** family -> step -> hex */
+    families: Record<string, Record<string, string>>;
+  };
+  modes: ColorMode[];
+}
+
+export interface ThemeSeed {
+  accent: string;
+  neutral: string;
+  primary: string;
+  radius: string;
+  font: { sans: string; mono: string };
+}
+
+export interface BuiltInTheme {
+  id: string;
+  name: string;
+  tier: string;
+  modes: string;
+  seed: ThemeSeed;
+  description: string;
+  values?: string;
+}
+
+export interface Themes {
+  note: string;
+  rule: string[];
+  builtIn: BuiltInTheme[];
+}
+
+export interface TypeStyle {
+  name: string;
+  fontSize: string;
+  lineHeight: number | string;
+  fontWeight: number;
+  letterSpacing?: string;
+  usage: string;
+  sample: string;
+}
+
+export interface TypeGroup {
+  name: string;
+  /** Key of `type.families`. */
+  family: string;
+  styles: TypeStyle[];
+}
+
+export interface Typography {
+  fonts: unknown[];
+  families: Record<string, string>;
+  groups: TypeGroup[];
+}
+
+/** A token with one value for every mode. */
+export interface StaticToken {
+  name: string;
+  value: string;
+  usage: string;
+  options?: string[];
+}
+
+/** A token whose value may differ per colour mode. */
+export interface ModedToken {
+  name: string;
+  value: string | ModeValues;
+  usage: string;
+}
+
+export interface SpringToken {
+  name: string;
+  value: { stiffness: number; damping: number };
+  usage: string;
+}
+
+export interface StaggerToken {
+  name: string;
+  /** A number is read by JavaScript only and is not written as a CSS variable. */
+  value: string | number;
+  usage: string;
+}
+
+/** Radius scale for one radius setting: token name -> length. */
+export type RadiusScale = Record<string, string>;
+
+// A type alias (not an interface) so Object.entries() sees the scales' value type.
+export type RadiusSettings = {
+  rule: string;
+  none: RadiusScale;
+  sm: RadiusScale;
+  md: RadiusScale;
+  lg: RadiusScale;
+  full: RadiusScale;
+};
+
+export interface AliasToken {
+  name: string;
+  to: string;
+}
+
+export interface Tokens {
+  name: string;
+  version: number;
+  color: ColorTokens;
+  themes: Themes;
+  type: Typography;
+  spacing: { tokens: StaticToken[] };
+  radius: { tokens: StaticToken[]; note: string; settings: RadiusSettings };
+  shadow: { note: string; tokens: ModedToken[] };
+  focus: { tokens: ModedToken[] };
+  size: { note: string; tokens: StaticToken[] };
+  density: {
+    note: string;
+    default: string;
+    modes: Record<string, Record<string, string>>;
+    touchMin: string;
+  };
+  layout: { tokens: StaticToken[] };
+  motion: {
+    note: string;
+    duration: StaticToken[];
+    easing: StaticToken[];
+    spring: SpringToken[];
+    stagger: StaggerToken[];
+  };
+  chart: { tokens: StaticToken[] };
+  zIndex: { tokens: StaticToken[] };
+  opacity: { tokens: ModedToken[] };
+  aliases: { note: string; tokens: AliasToken[] };
+}

@@ -1,0 +1,13 @@
+{
+  "name": "placeholder",
+  "kind": "component",
+  "version": "0.0.1",
+  "status": "internal",
+  "title": "Placeholder",
+  "summary": "A labelled note that stands in for content still to come. Used to check the registry pipeline.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

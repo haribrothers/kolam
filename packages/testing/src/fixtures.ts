@@ -1,0 +1,34 @@
+import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const fixtureNames = ["next-app", "vite-app"] as const;
+export type FixtureName = (typeof fixtureNames)[number];
+
+export function fixtureDirectory(name: FixtureName): string {
+  return fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+}
+
+export interface FixtureCopy {
+  readonly dir: string;
+  cleanup(): Promise<void>;
+}
+
+/**
+ * Copies a fixture app to a temporary folder so a test can change it freely. Its installed
+ * dependencies are linked, not copied, so the copy still type-checks and builds.
+ */
+export async function copyFixture(name: FixtureName): Promise<FixtureCopy> {
+  const source = fixtureDirectory(name);
+  const dir = await mkdtemp(path.join(tmpdir(), `kolam-${name}-`));
+  await cp(source, dir, {
+    recursive: true,
+    filter: (file) => {
+      const relative = path.relative(source, file);
+      return !/^(node_modules|\.next|dist|\.react-router)(\/|$)/.test(relative);
+    },
+  });
+  await symlink(path.join(source, "node_modules"), path.join(dir, "node_modules"), "junction");
+  return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
+}

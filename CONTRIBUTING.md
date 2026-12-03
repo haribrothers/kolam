@@ -1,0 +1,54 @@
+# Contributing to Kolam
+
+Kolam is in private alpha. Pull requests from outside the project are closed until the public preview; this guide is for the people building it.
+
+## Set up
+
+You need Node 24 LTS and pnpm 10 (Corepack picks the version from `package.json`).
+
+```sh
+corepack enable
+pnpm install
+pnpm dev            # the site on http://localhost:3000
+```
+
+## Everyday commands
+
+| Command                     | Does                                                                                                          |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                | builds every package and the site                                                                             |
+| `pnpm test`                 | unit and component tests, plus the repository checks in `scripts/test`                                        |
+| `pnpm test:e2e`             | end-to-end tests: the site, the staging registry and the CLI                                                  |
+| `pnpm check:a11y`           | axe over every component demo in light, dark and high contrast, with both primitives                          |
+| `pnpm lint` / `pnpm format` | Biome                                                                                                         |
+| `pnpm typecheck`            | TypeScript in every package                                                                                   |
+| `pnpm registry:build`       | builds the registry into `apps/site/public/r`; `--staging` also builds internal items into `public/r-staging` |
+| `pnpm changeset`            | records a release note for a published package                                                                |
+
+End-to-end and accessibility tests need Chromium once: `pnpm --filter @internal/site exec playwright install chromium`.
+
+## Layout
+
+- `packages/schema`, `packages/registry`, `packages/tokens`, `packages/cli`: published to npm as `@kolamui/schema`, `@kolamui/registry`, `@kolamui/tokens` and `kolamui` (the `kolam` command).
+- `packages/ui`: core component source. Each component is a folder with `base-ui.tsx`, `radix.tsx` (left out for Base UI-only components), a shared `styles.ts`, demos and one test suite that runs on both. Components ship as registry items, never as an npm package.
+- `packages/registry-build`: builds Kolam's own registry with the same checks as `kolam build`.
+- `packages/config`: feature flags and shared TypeScript settings. `packages/testing`: test helpers and the fixture apps the CLI tests install into.
+- `apps/site`: the docs and marketing site, previews and the registry.
+- `templates/`: the Next.js and Vite starters, mirrored to their own repositories on each release.
+
+Packages never import from `apps/`, nothing imports `packages/blocks`, and the CLI never imports React.
+
+## Branches and releases
+
+- Nothing is committed to `main`; every change lands by pull request, and CI must pass.
+- Add a changeset (`pnpm changeset`) with every user-visible change to a published package; CI fails a pull request without one.
+- Every merge to `main` publishes a canary (`npx kolamui@canary`). Stable releases happen when the "Version packages" pull request is merged. Only the release workflow publishes; nobody publishes by hand.
+
+## Staging registry
+
+Internal items are served only by the password-protected staging registry. Point a project at it with:
+
+```sh
+export KOLAM_REGISTRY_URL=https://<staging host>/r-staging
+export KOLAM_REGISTRY_TOKEN=<token>
+```

@@ -1,0 +1,171 @@
+# The only workflow that publishes to npm. Every package trusts this file (npm trusted
+# publishing with GitHub OIDC), so renaming it means recreating every package's trust entry.
+#
+#   push to main  → canary: 0.0.0-canary-<shortsha> under the `canary` dist-tag
+#                 → the Changesets "Version packages" pull request is opened or updated
+#   merging that pull request → stable: the new versions under `latest`, then the starter mirrors
+name: Release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  canary:
+    name: Canary
+    runs-on: ubuntu-latest
+    environment: npm-canary
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install --global npm@^11.5.1
+      - id: version
+        run: echo "version=$(node scripts/release/release.mjs canary-version)" >> "$GITHUB_OUTPUT"
+      - run: pnpm turbo run build --filter='./packages/*'
+      - run: node scripts/release/release.mjs pack
+      - run: node scripts/release/release.mjs check
+        env:
+          RELEASE_SCAN_PATTERN: ${{ secrets.RELEASE_SCAN_PATTERN }}
+      - run: node scripts/release/release.mjs publish --tag canary
+      - name: Install the canary from npm
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            out=$(cd "$RUNNER_TEMP" && npx --yes "kolamui@$VERSION" --version 2>/dev/null) && break
+            sleep $((attempt * 10))
+          done
+          echo "npx kolamui@$VERSION --version → $out"
+          test "$out" = "$VERSION"
+
+  version:
+    name: Version packages pull request
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    outputs:
+      hasChangesets: ${{ steps.changesets.outputs.hasChangesets }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - id: changesets
+        uses: changesets/action@v2
+        with:
+          version: pnpm changeset version
+          title: Version packages
+          commit: Version packages
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  stable-status:
+    name: Stable versions to publish
+    needs: version
+    if: needs.version.outputs.hasChangesets == 'false'
+    runs-on: ubuntu-latest
+    outputs:
+      unpublished: ${{ steps.status.outputs.unpublished }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - id: status
+        run: node scripts/release/release.mjs status
+
+  stable:
+    name: Stable
+    needs: stable-status
+    if: needs.stable-status.outputs.unpublished == 'true'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: npm install --global npm@^11.5.1
+      - run: pnpm audit --prod --audit-level high
+      - run: pnpm turbo run build --filter='./packages/*'
+      - run: node scripts/release/release.mjs pack
+      - run: node scripts/release/release.mjs check
+        env:
+          RELEASE_SCAN_PATTERN: ${{ secrets.RELEASE_SCAN_PATTERN }}
+      - run: node scripts/release/release.mjs publish --tag latest
+
+  template-check:
+    name: Template ${{ matrix.template }} with ${{ matrix.pm }}
+    needs: stable
+    strategy:
+      matrix:
+        template: [next-app, vite-app]
+        pm: [pnpm, npm, yarn, bun]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      - if: matrix.pm == 'bun'
+        uses: oven-sh/setup-bun@v2
+      - if: matrix.pm == 'yarn'
+        run: corepack enable
+      - run: node scripts/templates/smoke.mjs ${{ matrix.template }} ${{ matrix.pm }}
+
+  mirrors:
+    name: Sync the ${{ matrix.template }} mirror
+    # Runs only when every template installs and builds with every package manager.
+    needs: template-check
+    strategy:
+      matrix:
+        include:
+          - template: next-app
+            repository: haribrothers/kolam-next-app
+            key: MIRROR_NEXT_APP_DEPLOY_KEY
+          - template: vite-app
+            repository: haribrothers/kolam-vite-app
+            key: MIRROR_VITE_APP_DEPLOY_KEY
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: kolam
+      # Each mirror has its own deploy key, so this job can write to nothing else.
+      - uses: actions/checkout@v7
+        with:
+          repository: ${{ matrix.repository }}
+          ssh-key: ${{ secrets[matrix.key] }}
+          path: mirror
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: kolam/.node-version
+      - name: Replace the mirror's files
+        id: sync
+        run: echo "result=$(node kolam/scripts/templates/sync-mirror.mjs kolam/templates/${{ matrix.template }} mirror)" >> "$GITHUB_OUTPUT"
+      - name: Push the changes
+        if: steps.sync.outputs.result == 'changed'
+        working-directory: mirror
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          git config user.name "kolam-release"
+          git config user.email "kolam-release@users.noreply.github.com"
+          git add --all
+          git commit --quiet --message "$MESSAGE"
+          git push

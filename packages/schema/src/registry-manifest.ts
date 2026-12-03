@@ -1,0 +1,101 @@
+import { z } from "zod";
+import {
+  aliasKey,
+  itemKind,
+  itemReference,
+  itemStatus,
+  kebabCase,
+  primitives,
+  semverRange,
+  semverVersion,
+  themeModes,
+  themeSeed,
+  themeTokens,
+} from "./common";
+
+/** A source file of an item: a glob, or a path with an explicit target. */
+export const manifestFile = z.union([
+  z.string().min(1),
+  z.object({
+    path: z.string().min(1),
+    target: aliasKey.optional(),
+    encoding: z.enum(["utf8", "base64"]).optional(),
+  }),
+]);
+export type ManifestFile = z.infer<typeof manifestFile>;
+
+const manifestVariant = z.object({ files: z.array(manifestFile) });
+
+export const manifestItem = z
+  .object({
+    name: kebabCase.refine((name) => name !== "index", "The name index is reserved."),
+    kind: itemKind,
+    version: semverVersion,
+    status: itemStatus.optional(),
+    deprecatedBy: kebabCase.optional(),
+    title: z.string().min(1),
+    summary: z.string().optional(),
+    kolam: semverRange.optional(),
+    primitives: z.array(primitives).optional(),
+    packages: z.array(z.string()).optional(),
+    uses: z.array(itemReference).optional(),
+    files: z.array(manifestFile).optional(),
+    variants: z
+      .object({
+        radix: manifestVariant.optional(),
+        next: manifestVariant.optional(),
+        vite: manifestVariant.optional(),
+      })
+      .optional(),
+    from: z.url().optional(),
+    tokens: themeTokens.optional(),
+    modes: themeModes.optional(),
+    seed: themeSeed.optional(),
+    docs: z.string().optional(),
+    meta: z.record(z.string(), z.unknown()).optional(),
+    builder: z.record(z.string(), z.unknown()).optional(),
+  })
+  .superRefine((item, ctx) => {
+    if (item.kind !== "theme" && !item.files) {
+      ctx.addIssue({ code: "custom", path: ["files"], message: "List the item's files." });
+    }
+    if (item.kind === "theme" && !item.from && !item.tokens) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tokens"],
+        message: "A theme needs tokens or a from URL.",
+      });
+    }
+    if (item.primitives && item.kind !== "component") {
+      ctx.addIssue({
+        code: "custom",
+        path: ["primitives"],
+        message: "Only components list primitives.",
+      });
+    }
+  });
+export type ManifestItem = z.infer<typeof manifestItem>;
+
+/** `kolam-registry.json`: a registry's source manifest. */
+export const registryManifest = z
+  .object({
+    $schema: z.string().optional(),
+    name: kebabCase,
+    homepage: z.url().optional(),
+    kolam: semverRange.optional(),
+    items: z.array(manifestItem),
+  })
+  .superRefine((manifest, ctx) => {
+    const seen = new Set<string>();
+    manifest.items.forEach((item, index) => {
+      if (seen.has(item.name)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", index, "name"],
+          message: `The name ${item.name} is used by more than one item.`,
+        });
+      }
+      seen.add(item.name);
+    });
+  });
+export type RegistryManifest = z.infer<typeof registryManifest>;

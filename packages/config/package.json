@@ -1,0 +1,21 @@
+{
+  "name": "@internal/config",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./flags": "./src/flags.ts",
+    "./tsconfig/base.json": "./tsconfig/base.json",
+    "./tsconfig/library.json": "./tsconfig/library.json",
+    "./tsconfig/react.json": "./tsconfig/react.json"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "~24.19.4",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}
