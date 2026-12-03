@@ -17,6 +17,7 @@
     "check:a11y": "turbo run test:a11y",
     "registry:build": "node packages/registry-build/bin/registry-build.mjs",
     "changeset": "changeset",
+    "version-packages": "changeset version && biome format --write --no-errors-on-unmatched .",
     "release": "node scripts/release/release.mjs"
   },
   "devDependencies": {
