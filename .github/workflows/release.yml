@@ -47,13 +47,19 @@ jobs:
       - name: Install the canary from npm
         env:
           VERSION: ${{ steps.version.outputs.version }}
+        # A new version can take minutes to reach every npm mirror. --prefer-online skips npm's
+        # cached package metadata, which would otherwise keep reporting the version as missing.
         run: |
-          for attempt in 1 2 3 4 5 6; do
-            out=$(cd "$RUNNER_TEMP" && npx --yes "kolamui@$VERSION" --version 2>/dev/null) && break
-            sleep $((attempt * 10))
+          out=""
+          for attempt in 1 2 3 4 5 6 7 8; do
+            if out=$(cd "$RUNNER_TEMP" && npx --yes --prefer-online "kolamui@$VERSION" --version 2>"$RUNNER_TEMP/npx.log"); then
+              break
+            fi
+            echo "Attempt $attempt: kolamui@$VERSION is not installable yet."
+            sleep $((attempt * 15))
           done
           echo "npx kolamui@$VERSION --version → $out"
-          test "$out" = "$VERSION"
+          test "$out" = "$VERSION" || { cat "$RUNNER_TEMP/npx.log"; exit 1; }
 
   version:
     name: Version packages pull request
@@ -69,9 +75,9 @@ jobs:
       - id: changesets
         uses: changesets/action@v2
         with:
-          version: pnpm changeset version
-          title: Version packages
-          commit: Version packages
+          version-script: pnpm changeset version
+          pr-title: Version packages
+          commit-message: Version packages
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
