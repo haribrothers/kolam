@@ -19,7 +19,7 @@ describe("kolam theme", () => {
     const dir = await initialised();
     const run = await kolam(["theme", "add", "turmeric"], { cwd: dir });
     expect(run.exitCode).toBe(0);
-    const after = await readFile(path.join(dir, css), "utf8");
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     expect(after).toContain("/* kolam:theme turmeric */");
     expect(after).not.toContain("/* kolam:theme kolam */");
     expect(after).toContain("--k-accent-500: #E8A317;");
@@ -48,7 +48,7 @@ describe("kolam theme", () => {
     const dir = await initialised();
     const run = await kolam(["theme", "add", "peacock", "--scoped"], { cwd: dir });
     expect(run.exitCode).toBe(0);
-    const after = await readFile(path.join(dir, css), "utf8");
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     expect(after.indexOf("/* kolam:theme-scoped peacock */")).toBeGreaterThan(
       after.indexOf("/* kolam:theme end */"),
     );
@@ -79,7 +79,7 @@ describe("kolam theme", () => {
     const run = await kolam(["init", "--yes", "--no-ai", "--theme", "turmeric"], { cwd: dir });
     expect(run.exitCode).toBe(0);
     expect((await readJson(path.join(dir, "kolam.json"))).theme).toBe("turmeric");
-    const after = await readFile(path.join(dir, css), "utf8");
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     expect(after).toContain('@import "tailwindcss";\n/* kolam:theme turmeric */');
     expect(after).toContain("--accent: var(--k-accent-500);");
   });

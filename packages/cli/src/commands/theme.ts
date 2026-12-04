@@ -21,6 +21,12 @@ export interface ThemeAddOptions {
   scoped?: boolean;
 }
 
+/** Text with the line endings of the file it goes into (CRLF files stay CRLF). */
+function withEol(text: string, like: string): string {
+  const lf = text.replace(/\r\n/g, "\n");
+  return like.includes("\r\n") ? lf.replace(/\n/g, "\r\n") : lf;
+}
+
 function assertKnown(id: string): void {
   if (!freeThemeIds().includes(id)) {
     throw new KolamError(
@@ -79,7 +85,7 @@ export async function themeAdd(
   const settings = blockSettings(raw);
 
   if (options.scoped) {
-    const block = generateScopedThemeBlock(tokens, id);
+    const block = withEol(generateScopedThemeBlock(tokens, id), css);
     const existing = findScopedBlock(css, id);
     let next: string;
     if (existing) {
@@ -87,7 +93,7 @@ export async function themeAdd(
     } else {
       const theme = findThemeBlock(css);
       const at = theme ? theme.end : css.length;
-      next = `${css.slice(0, at)}\n${block.trimEnd()}${css.slice(at)}`;
+      next = `${css.slice(0, at)}${css.includes("\r\n") ? "\r\n" : "\n"}${block.trimEnd()}${css.slice(at)}`;
     }
     await writeFile(cssFile, next);
     if (!out.json) out.ok(`Added ${id} for elements with data-theme="${id}" in ${cssPath}`);
@@ -95,10 +101,10 @@ export async function themeAdd(
   }
 
   const current = findThemeBlock(css);
-  const block = generateThemeBlock(tokens, { theme: id, ...settings });
+  const block = withEol(generateThemeBlock(tokens, { theme: id, ...settings }), css);
   let next: string;
   if (current) {
-    const text = css.slice(current.start, current.end);
+    const text = css.slice(current.start, current.end).replace(/\r\n/g, "\n");
     let expected: string | null = null;
     try {
       expected = generateThemeBlock(tokens, { theme: current.theme, ...settings }).trimEnd();

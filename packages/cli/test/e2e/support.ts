@@ -79,7 +79,10 @@ export async function kolam(
     },
     extendEnv: true,
   });
-  const installs = (await readFile(log, "utf8")).split("\n").filter(Boolean);
+  const installs = (await readFile(log, "utf8"))
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
   return {
     exitCode: result.exitCode ?? 1,
     stdout: String(result.stdout),
@@ -203,3 +206,7 @@ export async function registry(
 }
 
 export const readJson = async (file: string) => JSON.parse(await readFile(file, "utf8"));
+
+/** A text file with its line endings as LF, so tests read the same on Windows. */
+export const readText = async (file: string) =>
+  (await readFile(file, "utf8")).replace(/\r\n/g, "\n");

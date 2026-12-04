@@ -39,9 +39,9 @@ describe("kolam init runs without prompts", () => {
       ai: { tools: ["cursor", "vscode"] },
     });
     expect(await exists(path.join(dir, "AGENTS.md"))).toBe(true);
-    expect(await readFile(path.join(dir, "src/app/globals.css"), "utf8")).toContain(
-      "--layout-style: inset;",
-    );
+    expect(
+      (await readFile(path.join(dir, "src/app/globals.css"), "utf8")).replace(/\r\n/g, "\n"),
+    ).toContain("--layout-style: inset;");
   });
 
   it("writes no AI files with --no-ai", async () => {

@@ -10,10 +10,10 @@ const css = "src/app/globals.css";
 describe("kolam init writes the project files and says what changed", () => {
   it("lists every file it writes with the defaults", async () => {
     const dir = await project("next-app");
-    const before = await readFile(path.join(dir, css), "utf8");
+    const before = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     const run = await kolam(["init", "--yes"], { cwd: dir });
     expect(run.exitCode).toBe(0);
-    const after = await readFile(path.join(dir, css), "utf8");
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     const added = after.split("\n").length - before.split("\n").length;
     const rows = run.stdout
       .split("\n")
@@ -59,7 +59,7 @@ describe("kolam init writes the project files and says what changed", () => {
   it("inlines the tokens in the CSS file, never importing @kolamui/tokens", async () => {
     const dir = await project("next-app");
     await kolam(["init", "--yes"], { cwd: dir });
-    const after = await readFile(path.join(dir, css), "utf8");
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     expect(after.startsWith('@import "tailwindcss";\n/* kolam:theme kolam */\n')).toBe(true);
     expect(after).toContain("/* kolam:theme end */");
     expect(after).not.toContain("@kolamui/tokens");
@@ -81,7 +81,7 @@ describe("kolam init writes the project files and says what changed", () => {
     expect(run.stdout).toMatch(/src\/lib\/utils\.ts\s+cn\(\) helper\s+Kept/);
     expect(run.stdout).toMatch(/src\/app\/globals\.css\s+Theme tokens\s+Kept/);
     expect(await readFile(path.join(dir, "src/lib/utils.ts"), "utf8")).toBe(utils);
-    expect(await readFile(path.join(dir, css), "utf8")).toBe(block);
+    expect((await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n")).toBe(block);
   });
 
   it("keeps the files and prints the install command when installing fails", async () => {
@@ -90,5 +90,17 @@ describe("kolam init writes the project files and says what changed", () => {
     expect(run.exitCode).toBe(1);
     expect(run.stdout).toContain("run: npm install clsx tailwind-merge");
     await expect(readFile(path.join(dir, "kolam.json"), "utf8")).resolves.toContain("kolam");
+  });
+});
+
+describe("line endings", () => {
+  it("keeps a CRLF CSS file CRLF", async () => {
+    const dir = await project("next-app");
+    await writeFile(path.join(dir, css), '@import "tailwindcss";\r\n\r\nbody { margin: 0; }\r\n');
+    const run = await kolam(["init", "--yes", "--no-ai"], { cwd: dir });
+    expect(run.exitCode).toBe(0);
+    const after = await readFile(path.join(dir, css), "utf8");
+    expect(after).toContain("/* kolam:theme kolam */\r\n");
+    expect(after.replace(/\r\n/g, "")).not.toContain("\n");
   });
 });

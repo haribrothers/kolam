@@ -10,7 +10,10 @@ describe("kolam init stops when the project is already set up", () => {
     for (const existing of ['{ "tailwind": { "css": "src/app/globals.css" } }\n', "", "{ nope"]) {
       const dir = await project("next-app");
       await writeFile(path.join(dir, "kolam.json"), existing);
-      const before = await readFile(path.join(dir, "src/app/globals.css"), "utf8");
+      const before = (await readFile(path.join(dir, "src/app/globals.css"), "utf8")).replace(
+        /\r\n/g,
+        "\n",
+      );
       for (const args of [["init"], ["init", "--yes"]]) {
         const run = await kolam(args, { cwd: dir });
         expect(run.exitCode).toBe(1);
@@ -18,7 +21,9 @@ describe("kolam init stops when the project is already set up", () => {
           "✖ kolam.json already exists. Run kolam doctor to check your setup.",
         );
       }
-      expect(await readFile(path.join(dir, "src/app/globals.css"), "utf8")).toBe(before);
+      expect(
+        (await readFile(path.join(dir, "src/app/globals.css"), "utf8")).replace(/\r\n/g, "\n"),
+      ).toBe(before);
       expect(await readFile(path.join(dir, "kolam.json"), "utf8")).toBe(existing);
     }
   });

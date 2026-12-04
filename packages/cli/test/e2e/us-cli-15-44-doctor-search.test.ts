@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import { button, installed, v140 } from "./merge-fixtures";
 import { cleanup, kolam, project, readJson, registry, type TestItem } from "./support";
@@ -90,7 +91,9 @@ describe("kolam doctor", () => {
     const dir = await project("next-app");
     await kolam(["init", "--yes", "--no-ai"], { cwd: dir });
     const config = await readJson(path.join(dir, "kolam.json"));
-    const { version } = await readJson(new URL("../../package.json", import.meta.url).pathname);
+    const { version } = await readJson(
+      fileURLToPath(new URL("../../package.json", import.meta.url)),
+    );
     const [major, minor] = version.split(".").map(Number);
     config.kolam = `${major}.${Math.max(0, minor - 2)}.0`;
     if (minor < 2) return;

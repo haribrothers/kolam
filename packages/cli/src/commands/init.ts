@@ -52,6 +52,12 @@ export function cn(...inputs: ClassValue[]) {
 }
 `;
 
+/** Text with the line endings of the file it goes into (CRLF files stay CRLF). */
+function withEol(text: string, like: string): string {
+  const lf = text.replace(/\r\n/g, "\n");
+  return like.includes("\r\n") ? lf.replace(/\n/g, "\r\n") : lf;
+}
+
 async function exists(file: string): Promise<boolean> {
   try {
     await stat(file);
@@ -311,16 +317,20 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   if (findThemeBlock(css)) {
     files.push({ path: cssPath, label: "Theme tokens", status: "kept" });
   } else {
-    const block = generateThemeBlock(tokens, {
-      theme: answers.theme,
-      style: answers.layout,
-      ...(density ? { density } : {}),
-      ...(radius ? { radius } : {}),
-    });
+    const block = withEol(
+      generateThemeBlock(tokens, {
+        theme: answers.theme,
+        style: answers.layout,
+        ...(density ? { density } : {}),
+        ...(radius ? { radius } : {}),
+      }),
+      css,
+    );
     const importLine = /@import\s+["']tailwindcss["'][^;\n]*;?[^\n]*\n?/.exec(css);
     const at = importLine ? importLine.index + importLine[0].length : 0;
     const before = css.slice(0, at);
-    const next = `${before}${before.endsWith("\n") || before === "" ? "" : "\n"}${block}${css.slice(at)}`;
+    const eol = css.includes("\r\n") ? "\r\n" : "\n";
+    const next = `${before}${before.endsWith("\n") || before === "" ? "" : eol}${block}${css.slice(at)}`;
     const added = next.split("\n").length - css.split("\n").length;
     files.push({
       path: cssPath,
