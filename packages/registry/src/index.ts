@@ -1,4 +1,5 @@
 export { type BuildOptions, type BuildResult, buildRegistry, defaultTarget } from "./build";
+export { type DiffLine, diffLines, formatDiff, splitLines } from "./diff";
 export { type ErrorCode, exitCodes, type FieldError, isKolamError, KolamError } from "./errors";
 export { type FetchItemOptions, fetchItem, itemUrl, verifyItem } from "./fetch-item";
 export { fileBytes, integrity } from "./integrity";

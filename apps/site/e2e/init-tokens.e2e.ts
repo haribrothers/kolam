@@ -46,3 +46,33 @@ test("init's theme block makes bg-background and text-foreground follow the them
     await rm(fakeBin, { recursive: true, force: true });
   }
 });
+
+// kolam theme add --scoped: only the subtree with data-theme uses that theme.
+test("a scoped theme applies only inside its data-theme subtree, in both modes", async ({
+  page,
+}) => {
+  const app = await copyFixture("next-app");
+  const fakeBin = await mkdtemp(path.join(tmpdir(), "kolam-pm-"));
+  try {
+    await writeFile(path.join(fakeBin, "npm"), "#!/bin/sh\nexit 0\n");
+    await chmod(path.join(fakeBin, "npm"), 0o755);
+    const env = { CI: "1", PATH: `${fakeBin}${path.delimiter}${process.env.PATH}` };
+    await execa("node", [bin, "init", "--yes", "--no-ai"], { cwd: app.dir, env });
+    await execa("node", [bin, "theme", "add", "peacock", "--scoped"], { cwd: app.dir, env });
+    const css = await readFile(path.join(app.dir, "src/app/globals.css"), "utf8");
+    const body =
+      '<p id="outside" class="bg-accent">kolam</p><section data-theme="peacock"><p id="inside" class="bg-accent">peacock</p><div data-mode="dark"><p id="inside-dark" class="bg-accent">dark</p></div></section>';
+    const compiled = await compileProjectCss(css, path.join(app.dir, "src/app"), body);
+    await serveDocument(
+      page,
+      `<!doctype html><html lang="en" data-mode="light"><head><title>t</title><style>${compiled}</style></head><body>${body}</body></html>`,
+    );
+    expect(await style(page, "#outside", "background-color")).toBe("rgb(224, 80, 42)");
+    expect(await style(page, "#inside", "background-color")).toBe("rgb(31, 143, 140)");
+    expect(await style(page, "#inside-dark", "background-color")).not.toBe("rgb(31, 143, 140)");
+    expect(await style(page, "#inside-dark", "background-color")).not.toBe("rgb(242, 107, 71)");
+  } finally {
+    await app.cleanup();
+    await rm(fakeBin, { recursive: true, force: true });
+  }
+});

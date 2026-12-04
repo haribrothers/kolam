@@ -1,6 +1,7 @@
 import { Command, Option } from "commander";
 import { add } from "./commands/add";
 import { init } from "./commands/init";
+import { themeAdd, themeList } from "./commands/theme";
 import { type Context, createContext, type GlobalOptions } from "./context";
 import { asKolamError, type Envelope, errorEnvelope } from "./output";
 import { cliVersion } from "./version";
@@ -79,6 +80,18 @@ export function createProgram(version = cliVersion()): Command {
       ]),
     )
     .action(action("add", add));
+
+  const theme = program.command("theme").description("Manage the project's theme.");
+  theme
+    .command("add")
+    .description("Use a built-in theme, or add one for part of the page with --scoped.")
+    .argument("<id>", "A built-in theme id.")
+    .option("--scoped", 'Add a [data-theme="<id>"] block instead of replacing the theme.')
+    .action(action("theme add", themeAdd));
+  theme
+    .command("list")
+    .description("List the built-in themes.")
+    .action(action("theme list", themeList));
 
   return program;
 }
