@@ -30,6 +30,7 @@
     "@kolamui/registry": "workspace:*",
     "@opennextjs/cloudflare": "catalog:",
     "@playwright/test": "~1.65.2",
+    "@tailwindcss/node": "catalog:",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "~24.19.4",
     "@types/react": "catalog:",
