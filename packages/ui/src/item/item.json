@@ -1,0 +1,9 @@
+{
+  "name": "item",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Item",
+  "summary": "A row with media, a title, a description and actions. As a link or button the whole row is one Tab stop.",
+  "packages": ["tailwind-variants"]
+}

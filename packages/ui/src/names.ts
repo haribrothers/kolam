@@ -5,6 +5,7 @@ export const componentNames = [
   "autocomplete",
   "button",
   "button-group",
+  "carousel",
   "checkbox",
   "color-picker",
   "combobox",
@@ -14,6 +15,7 @@ export const componentNames = [
   "input",
   "input-group",
   "input-otp",
+  "item",
   "label",
   "native-select",
   "number-field",
@@ -25,10 +27,12 @@ export const componentNames = [
   "select",
   "slider",
   "switch",
+  "table",
   "tags-input",
   "textarea",
   "theme-provider",
   "toggle",
   "toggle-group",
+  "tree-view",
 ] as const;
 export type ComponentName = (typeof componentNames)[number];

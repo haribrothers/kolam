@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { CarouselStates } from "./carousel/carousel.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
 import { ComboboxStates } from "./combobox/combobox.states";
@@ -13,6 +14,7 @@ import { FileUploadStates } from "./file-upload/file-upload.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
+import { ItemStates } from "./item/item.states";
 import { LabelStates } from "./label/label.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
@@ -24,17 +26,20 @@ import { SegmentedControlStates } from "./segmented-control/segmented-control.st
 import { SelectStates } from "./select/select.states";
 import { SliderStates } from "./slider/slider.states";
 import { SwitchStates } from "./switch/switch.states";
+import { TableStates } from "./table/table.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
 import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
+import { TreeViewStates } from "./tree-view/tree-view.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  carousel: CarouselStates,
   checkbox: CheckboxStates,
   "color-picker": ColorPickerStates,
   combobox: ComboboxStates,
@@ -44,6 +49,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
+  item: ItemStates,
   label: LabelStates,
   "native-select": NativeSelectStates,
   "number-field": NumberFieldStates,
@@ -55,9 +61,11 @@ export const states: Readonly<Record<string, ComponentType>> = {
   select: SelectStates,
   slider: SliderStates,
   switch: SwitchStates,
+  table: TableStates,
   "tags-input": TagsInputStates,
   textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
   toggle: ToggleStates,
   "toggle-group": ToggleGroupStates,
+  "tree-view": TreeViewStates,
 };

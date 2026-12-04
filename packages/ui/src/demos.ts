@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { CarouselDemo } from "./carousel/carousel.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
@@ -15,6 +16,7 @@ import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
+import { ItemDemo } from "./item/item.demo";
 import { LabelDemo } from "./label/label.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
@@ -26,17 +28,20 @@ import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo
 import { SelectDemo } from "./select/select.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SwitchDemo } from "./switch/switch.demo";
+import { TableDemo } from "./table/table.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
+import { TreeViewDemo } from "./tree-view/tree-view.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  carousel: CarouselDemo,
   checkbox: CheckboxDemo,
   "color-picker": ColorPickerDemo,
   combobox: ComboboxDemo,
@@ -46,6 +51,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
+  item: ItemDemo,
   label: LabelDemo,
   "native-select": NativeSelectDemo,
   "number-field": NumberFieldDemo,
@@ -57,9 +63,11 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   select: SelectDemo,
   slider: SliderDemo,
   switch: SwitchDemo,
+  table: TableDemo,
   "tags-input": TagsInputDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
   toggle: ToggleDemo,
   "toggle-group": ToggleGroupDemo,
+  "tree-view": TreeViewDemo,
 };
