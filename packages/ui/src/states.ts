@@ -3,13 +3,21 @@
 import type { ComponentType } from "react";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { ColorPickerStates } from "./color-picker/color-picker.states";
+import { FileUploadStates } from "./file-upload/file-upload.states";
+import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
+import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  "color-picker": ColorPickerStates,
+  "file-upload": FileUploadStates,
+  "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
+  questionnaire: QuestionnaireStates,
   "theme-provider": ThemeProviderStates,
 };

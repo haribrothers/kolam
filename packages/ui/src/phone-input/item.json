@@ -1,0 +1,12 @@
+{
+  "name": "phone-input",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Phone input",
+  "summary": "A country select and a number field that formats as you type and stores E.164.",
+  "packages": ["libphonenumber-js", "tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}

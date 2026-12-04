@@ -5,13 +5,21 @@
 import type { ComponentType } from "react";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { ColorPickerDemo } from "./color-picker/color-picker.demo";
+import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
+import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  "color-picker": ColorPickerDemo,
+  "file-upload": FileUploadDemo,
+  "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
+  questionnaire: QuestionnaireDemo,
   "theme-provider": ThemeProviderDemo,
 };
