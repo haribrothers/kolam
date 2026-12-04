@@ -5,13 +5,27 @@
 import type { ComponentType } from "react";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { FieldDemo } from "./field/field.demo";
+import { InputDemo } from "./input/input.demo";
+import { LabelDemo } from "./label/label.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
+import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
+import { ToggleDemo } from "./toggle/toggle.demo";
+import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  "copy-button": CopyButtonDemo,
+  field: FieldDemo,
+  input: InputDemo,
+  label: LabelDemo,
   placeholder: PlaceholderDemo,
+  "segmented-control": SegmentedControlDemo,
   "theme-provider": ThemeProviderDemo,
+  toggle: ToggleDemo,
+  "toggle-group": ToggleGroupDemo,
 };
