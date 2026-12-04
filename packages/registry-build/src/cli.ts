@@ -1,3 +1,5 @@
+import { copyFile } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry, isKolamError, writeRegistry } from "@kolamui/registry";
@@ -11,20 +13,45 @@ const publicDir = path.join(repoRoot, "apps/site/public");
 /** `--staging` also builds the internal items into public/r-staging. */
 const staging = process.argv.includes("--staging");
 
+const require = createRequire(import.meta.url);
+/** The JSON Schemas editors read through `$schema`, served at the site's root. */
+const schemaFiles = [
+  ["kolam.schema.json", "schema.json"],
+  ["kolam-registry.schema.json", "registry-schema.json"],
+] as const;
+
 try {
+  const schemaDir = path.join(
+    path.dirname(require.resolve("@kolamui/schema/package.json")),
+    "dist/json",
+  );
+  for (const [from, to] of schemaFiles) {
+    await copyFile(path.join(schemaDir, from), path.join(publicDir, to));
+  }
   const manifest = await writeSourceProject(uiSrc, sourceDir);
   const builds = [{ out: path.join(publicDir, "r"), staging: false }];
   if (staging) builds.push({ out: path.join(publicDir, "r-staging"), staging: true });
   for (const build of builds) {
-    const result = await buildRegistry(manifest, { root: sourceDir, staging: build.staging });
+    const result = await buildRegistry(manifest, {
+      root: sourceDir,
+      staging: build.staging,
+      strictStatus: true,
+    });
     await writeRegistry(build.out, result);
     const relative = path.relative(repoRoot, build.out);
-    console.log(`✔ ${relative}: ${result.items.length} of ${manifest.items.length} items`);
+    const skipped = result.skipped.length;
+    const note =
+      skipped > 0 ? ` (${skipped} internal ${skipped === 1 ? "item" : "items"} skipped)` : "";
+    console.log(`✔ ${relative}: ${result.items.length} of ${manifest.items.length} items${note}`);
+    for (const warning of result.warnings) console.log(`! ${warning}`);
   }
 } catch (error) {
   if (isKolamError(error)) {
-    console.error(`✖ ${error.message}`);
-    for (const field of error.fields ?? []) console.error(`  ${field.path}: ${field.message}`);
+    if (error.fields?.length) {
+      for (const field of error.fields) console.error(`✖ ${field.message}`);
+    } else {
+      console.error(`✖ ${error.message}`);
+    }
     process.exit(error.exitCode);
   }
   throw error;

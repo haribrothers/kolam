@@ -172,6 +172,80 @@ describe("buildRegistry", () => {
     variants: { radix: { files: ["registry/radix/thing.tsx"] } },
   };
 
+  describe("release status", () => {
+    const item = (name: string, extra: Record<string, unknown>) => ({
+      ...component,
+      name,
+      primitives: undefined,
+      variants: undefined,
+      files: ["registry/ui/thing.tsx"],
+      ...extra,
+    });
+    beforeEach(async () => {
+      await put("registry/ui/thing.tsx", "export const a = 1;\n");
+    });
+
+    it("needs an explicit status in a strict build", async () => {
+      const error = await rejection(
+        buildRegistry(manifest([item("chart", { version: "1.0.0" })]), {
+          root: dir,
+          strictStatus: true,
+        }),
+      );
+      expect(error.fields?.map((f) => f.message)).toContain(
+        "chart has no status. Set internal, preview, stable or deprecated.",
+      );
+    });
+
+    it("keeps previews below 1.0.0 and stable items at 1.0.0 or higher", async () => {
+      const error = await rejection(
+        buildRegistry(
+          manifest([
+            item("early", { version: "1.2.0", status: "preview" }),
+            item("late", { version: "0.9.0", status: "stable" }),
+          ]),
+          { root: dir },
+        ),
+      );
+      expect(error.fields?.map((f) => f.message)).toEqual([
+        "early is a preview at 1.2.0; a preview item stays below 1.0.0.",
+        "late is stable at 0.9.0; a stable item is 1.0.0 or higher.",
+      ]);
+    });
+
+    it("refuses a stable item that uses an internal one and warns when it uses a preview", async () => {
+      const error = await rejection(
+        buildRegistry(
+          manifest([
+            item("base", { version: "0.1.0", status: "internal" }),
+            item("top", { version: "1.0.0", status: "stable", uses: ["base"] }),
+          ]),
+          { root: dir },
+        ),
+      );
+      expect(error.fields?.map((f) => f.message)).toEqual([
+        "top is stable but uses base, which is internal.",
+      ]);
+      const result = await buildRegistry(
+        manifest([
+          item("base", { version: "0.1.0", status: "preview" }),
+          item("top", { version: "1.0.0", status: "stable", uses: ["base"] }),
+        ]),
+        { root: dir },
+      );
+      expect(result.warnings).toEqual(["top is stable but uses base, which is a preview."]);
+    });
+
+    it("lists the internal items a public build leaves out", async () => {
+      const result = await buildRegistry(
+        manifest([item("secret", { version: "0.1.0", status: "internal" })]),
+        { root: dir },
+      );
+      expect(result.skipped).toEqual(["secret"]);
+      expect(result.index.items).toEqual([]);
+    });
+  });
+
   it("hashes files, applies the target rules and writes latest, versioned and index files", async () => {
     await put("registry/ui/thing.tsx", "export const base = 1;\n");
     await put("registry/radix/thing.tsx", "export const radix = 1;\n");

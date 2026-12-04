@@ -20,6 +20,8 @@ next-env.d.ts
 # Built registry output (pnpm registry:build)
 apps/site/public/r/
 apps/site/public/r-staging/
+apps/site/public/schema.json
+apps/site/public/registry-schema.json
 
 # Test output
 test-results/

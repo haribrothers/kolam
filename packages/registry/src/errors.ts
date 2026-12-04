@@ -7,6 +7,13 @@ export const exitCodes = {
   E_REGISTRY: 1,
   E_INTEGRITY: 1,
   E_UNSAFE_ITEM: 1,
+  E_UNSUPPORTED_SETUP: 1,
+  E_ALREADY_SET_UP: 1,
+  E_CONFIRM_REQUIRED: 1,
+  E_PREVIEW_ITEM: 1,
+  E_ITEM_IN_USE: 1,
+  E_DIRTY_TREE: 1,
+  E_MERGE_UNRESOLVED: 2,
 } as const;
 
 export type ErrorCode = keyof typeof exitCodes;

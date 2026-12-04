@@ -18,11 +18,17 @@ export interface BuildOptions {
   readonly root: string;
   /** Staging builds include `internal` items; public builds leave them out. */
   readonly staging?: boolean;
+  /** Every item must set its status explicitly (Kolam's own registries). */
+  readonly strictStatus?: boolean;
 }
 
 export interface BuildResult {
   readonly items: RegistryItem[];
   readonly index: RegistryIndex;
+  /** Internal items left out of a public build. */
+  readonly skipped: string[];
+  /** Problems that don't stop the build, such as a stable item using a preview one. */
+  readonly warnings: string[];
 }
 
 const MAX_ASSET_BYTES = 300 * 1024;
@@ -62,10 +68,40 @@ export async function buildRegistry(
   const root = path.resolve(options.root);
 
   const items: RegistryItem[] = [];
+  const warnings: string[] = [];
+  const statusOf = new Map(manifest.items.map((item) => [item.name, item.status]));
   for (const [index, item] of manifest.items.entries()) {
     const at = (field: string) => `items.${index}.${field}`;
+    if (options.strictStatus && !item.status) {
+      problems.push({
+        path: at("status"),
+        message: `${item.name} has no status. Set internal, preview, stable or deprecated.`,
+      });
+    }
     if (item.status === "preview" && semver.gte(item.version, "1.0.0")) {
-      problems.push({ path: at("version"), message: "A preview item stays below 1.0.0." });
+      problems.push({
+        path: at("version"),
+        message: `${item.name} is a preview at ${item.version}; a preview item stays below 1.0.0.`,
+      });
+    }
+    if (item.status === "stable" && semver.lt(item.version, "1.0.0")) {
+      problems.push({
+        path: at("version"),
+        message: `${item.name} is stable at ${item.version}; a stable item is 1.0.0 or higher.`,
+      });
+    }
+    if ((item.status ?? "stable") === "stable") {
+      for (const used of item.uses ?? []) {
+        const usedStatus = statusOf.get(used);
+        if (usedStatus === "internal") {
+          problems.push({
+            path: at("uses"),
+            message: `${item.name} is stable but uses ${used}, which is internal.`,
+          });
+        } else if (usedStatus === "preview") {
+          warnings.push(`${item.name} is stable but uses ${used}, which is a preview.`);
+        }
+      }
     }
     for (const used of item.uses ?? []) {
       if (!used.startsWith("@") && !names.has(used)) {
@@ -103,7 +139,8 @@ export async function buildRegistry(
     throw new KolamError("E_VALIDATION", "The registry has build errors.", { fields: problems });
   }
   const shipped = items.filter((item) => options.staging || item.status !== "internal");
-  return { items: shipped, index: toIndex(manifest, shipped) };
+  const skipped = items.filter((item) => !shipped.includes(item)).map((item) => item.name);
+  return { items: shipped, index: toIndex(manifest, shipped), skipped, warnings };
 }
 
 function toBuiltItem(
