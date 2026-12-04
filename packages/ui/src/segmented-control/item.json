@@ -1,0 +1,13 @@
+{
+  "name": "segmented-control",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Segmented control",
+  "summary": "Switches between views of the same content, like Day, Week and Month, with a sliding highlight.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

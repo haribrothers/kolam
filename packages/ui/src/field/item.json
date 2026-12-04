@@ -1,0 +1,14 @@
+{
+  "name": "field",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Field",
+  "summary": "Label, control, help text and error, wired together. Errors appear after the first blur, not while typing.",
+  "uses": ["label"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

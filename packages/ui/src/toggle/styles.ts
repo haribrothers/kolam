@@ -1,0 +1,39 @@
+import type { ComponentProps } from "react";
+import { tv } from "tailwind-variants";
+import { controlHeight, disabledControl, focusRing, touchTarget } from "../../system/control";
+
+export const toggleStyles = tv({
+  base: [
+    "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-control font-medium text-foreground text-sm",
+    "transition-colors duration-(--duration-fast) ease-standard",
+    "[&_svg]:size-icon-md [&_svg]:shrink-0 [&_svg]:pointer-events-none",
+    "hover:bg-hover aria-pressed:bg-muted aria-pressed:hover:bg-muted-hover",
+    focusRing,
+    disabledControl,
+    touchTarget,
+  ],
+  variants: {
+    variant: {
+      default: "bg-transparent",
+      outline: "border border-input bg-surface",
+    },
+    size: {
+      sm: `${controlHeight.sm} min-w-control-sm px-2`,
+      md: `${controlHeight.md} min-w-control px-2.5`,
+      lg: `${controlHeight.lg} min-w-control-lg px-3 text-base`,
+    },
+  },
+  defaultVariants: { variant: "default", size: "md" },
+});
+
+export interface ToggleProps
+  extends Omit<ComponentProps<"button">, "value" | "defaultValue" | "onChange"> {
+  /** On or off, when you control it. */
+  pressed?: boolean;
+  /** On or off at first, when the toggle keeps its own state. */
+  defaultPressed?: boolean;
+  /** Called with the new state when the person switches it. */
+  onPressedChange?: (pressed: boolean) => void;
+  variant?: "default" | "outline";
+  size?: "sm" | "md" | "lg";
+}

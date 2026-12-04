@@ -3,13 +3,27 @@
 import type { ComponentType } from "react";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { FieldStates } from "./field/field.states";
+import { InputStates } from "./input/input.states";
+import { LabelStates } from "./label/label.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
+import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
+import { ToggleStates } from "./toggle/toggle.states";
+import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  "copy-button": CopyButtonStates,
+  field: FieldStates,
+  input: InputStates,
+  label: LabelStates,
   placeholder: PlaceholderStates,
+  "segmented-control": SegmentedControlStates,
   "theme-provider": ThemeProviderStates,
+  toggle: ToggleStates,
+  "toggle-group": ToggleGroupStates,
 };
