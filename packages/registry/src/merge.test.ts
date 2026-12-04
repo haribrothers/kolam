@@ -79,3 +79,15 @@ describe("threeWayMerge", () => {
     expect(mergedText(hunks)).toBe(lines("a", "new1", "new2", "b", "c", "d", "e", "F"));
   });
 });
+
+describe("twoWayConflicts", () => {
+  it("makes every differing stretch a conflict", async () => {
+    const { twoWayConflicts } = await import("./merge");
+    const hunks = twoWayConflicts(lines("a", "mine", "c"), lines("a", "theirs", "c", "d"));
+    expect(hunks.filter((h) => h.kind === "conflict").map((h) => [h.yours, h.theirs])).toEqual([
+      [["mine"], ["theirs"]],
+      [[], ["d"]],
+    ]);
+    expect(mergedText(hunks)).toContain("<<<<<<< yours");
+  });
+});

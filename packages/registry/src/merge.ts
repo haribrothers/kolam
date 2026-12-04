@@ -1,5 +1,5 @@
 import { diffIndices } from "node-diff3";
-import { splitLines } from "./diff";
+import { diffLines, splitLines } from "./diff";
 
 /**
  * A stretch of a three-way merge. `unchanged` is the same on every side; `yours` and `theirs` were
@@ -186,4 +186,55 @@ export function mergedText(
 ): string {
   const lines = hunks.flatMap((hunk, index) => resolveHunk(hunk, choices.get(index), theirsLabel));
   return lines.length === 0 ? "" : `${lines.join("\n")}\n`;
+}
+
+/**
+ * Hunks between yours and theirs when there is no base (no installed version to compare with):
+ * every stretch that differs is a conflict.
+ */
+export function twoWayConflicts(yoursText: string, theirsText: string): Hunk[] {
+  const hunks: Hunk[] = [];
+  let yoursLine = 1;
+  let theirsLine = 1;
+  let pending: { yours: string[]; theirs: string[] } | null = null;
+  const flush = () => {
+    if (!pending) return;
+    hunks.push({
+      kind: "conflict",
+      base: [],
+      yours: pending.yours,
+      theirs: pending.theirs,
+      yoursStart: yoursLine - pending.yours.length,
+      theirsStart: theirsLine - pending.theirs.length,
+      label: `Lines ${theirsLine - pending.theirs.length}–${Math.max(theirsLine - 1, theirsLine - pending.theirs.length)}`,
+    });
+    pending = null;
+  };
+  for (const part of diffLines(yoursText, theirsText)) {
+    if (part.kind === "same") {
+      flush();
+      hunks.push({
+        kind: "unchanged",
+        base: [part.text],
+        yours: [part.text],
+        theirs: [part.text],
+        yoursStart: yoursLine,
+        theirsStart: theirsLine,
+        label: `Lines ${theirsLine}–${theirsLine}`,
+      });
+      yoursLine++;
+      theirsLine++;
+      continue;
+    }
+    pending ??= { yours: [], theirs: [] };
+    if (part.kind === "removed") {
+      pending.yours.push(part.text);
+      yoursLine++;
+    } else {
+      pending.theirs.push(part.text);
+      theirsLine++;
+    }
+  }
+  flush();
+  return hunks;
 }

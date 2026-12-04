@@ -1,7 +1,10 @@
 import { Command, Option } from "commander";
 import { add } from "./commands/add";
+import { diff } from "./commands/diff";
 import { init } from "./commands/init";
+import { restore } from "./commands/restore";
 import { themeAdd, themeList } from "./commands/theme";
+import { update } from "./commands/update";
 import { type Context, createContext, type GlobalOptions } from "./context";
 import { asKolamError, type Envelope, errorEnvelope } from "./output";
 import { cliVersion } from "./version";
@@ -29,7 +32,10 @@ function action<O extends object>(name: string, handler: Handler<O>) {
       const known = asKolamError(error);
       if (!known) throw error;
       if (ctx.options.json) {
-        process.stdout.write(`${JSON.stringify(errorEnvelope(name, ctx.version, known))}\n`);
+        const envelope = errorEnvelope(name, ctx.version, known);
+        const attached = (known as { result?: unknown }).result;
+        if (attached !== undefined) envelope.result = attached;
+        process.stdout.write(`${JSON.stringify(envelope)}\n`);
       } else {
         ctx.out.fail(known.message);
       }
@@ -73,6 +79,7 @@ export function createProgram(version = cliVersion()): Command {
     .argument("<items...>", "Item names, such as button or @acme/card.")
     .option("--dry-run", "Show what would change without writing.")
     .option("--allow-packages", "Allow npm packages from non-Kolam registries under --yes.")
+    .option("--no-tui", "Ask about each conflict in turn instead of the full-screen merge view.")
     .addOption(
       new Option("--prefer <side>", "Resolve conflicts with yours or registry.").choices([
         "yours",
@@ -80,6 +87,33 @@ export function createProgram(version = cliVersion()): Command {
       ]),
     )
     .action(action("add", add));
+
+  program
+    .command("update")
+    .description("Take the newest version of installed items, merging with your edits.")
+    .argument("[items...]", "Item names; all installed items when left out.")
+    .option("--allow-packages", "Allow npm packages from non-Kolam registries under --yes.")
+    .option("--no-tui", "Ask about each conflict in turn instead of the full-screen merge view.")
+    .addOption(
+      new Option("--prefer <side>", "Resolve conflicts with yours or registry.").choices([
+        "yours",
+        "registry",
+      ]),
+    )
+    .action(action("update", update));
+
+  program
+    .command("diff")
+    .description("Show what changed upstream in installed items. Never writes files.")
+    .argument("[items...]", "Item names; all installed items when left out.")
+    .option("--exit-code", "Exit 1 when any installed item has a newer version.")
+    .action(action("diff", diff));
+
+  program
+    .command("restore")
+    .description("Put back the files from a backup in .kolam/backup.")
+    .argument("[target]", "A backup timestamp or an item name; the newest backup when left out.")
+    .action(action("restore", restore));
 
   const theme = program.command("theme").description("Manage the project's theme.");
   theme

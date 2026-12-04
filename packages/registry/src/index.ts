@@ -10,6 +10,7 @@ export {
   resolveHunk,
   type Section,
   threeWayMerge,
+  twoWayConflicts,
 } from "./merge";
 export { aliasToDirectory, readTsconfigPaths, stripJsonComments } from "./project-paths";
 export { findRawValues, type RawValue } from "./raw-values";

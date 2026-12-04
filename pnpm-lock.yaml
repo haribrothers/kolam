@@ -231,6 +231,9 @@ importers:
       commander:
         specifier: 'catalog:'
         version: 15.1.0
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -241,6 +244,9 @@ importers:
       '@types/node':
         specifier: ~24.19.4
         version: 24.19.4
+      '@types/semver':
+        specifier: ~7.8.0
+        version: 7.8.0
       execa:
         specifier: ~10.2.1
         version: 10.2.1

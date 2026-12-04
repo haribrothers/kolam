@@ -43,12 +43,14 @@
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
     "@kolamui/tokens": "workspace:*",
-    "commander": "catalog:"
+    "commander": "catalog:",
+    "semver": "catalog:"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",
     "@internal/testing": "workspace:*",
     "@types/node": "~24.19.4",
+    "@types/semver": "~7.8.0",
     "execa": "~10.2.1",
     "tsdown": "catalog:",
     "typescript": "~5.9.3",

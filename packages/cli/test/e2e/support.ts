@@ -101,10 +101,13 @@ export interface TestItem {
   files: Record<string, string>;
   radixFiles?: Record<string, string>;
   target?: string;
+  meta?: Record<string, unknown>;
 }
 
 export interface TestRegistry {
   url: string;
+  /** Builds and serves newer versions of items; the older versioned files stay. */
+  publish(items: TestItem[]): Promise<void>;
   /** Requests the server saw: method, path and the Authorization header. */
   requests: { path: string; authorization: string | undefined }[];
   /** Replace a served item's JSON before it is sent. */
@@ -135,6 +138,7 @@ export async function registry(
       ...(item.packages ? { packages: item.packages } : {}),
       ...(item.primitives ? { primitives: item.primitives } : {}),
       ...(item.primitivePackages ? { primitivePackages: item.primitivePackages } : {}),
+      ...(item.meta ? { meta: item.meta } : {}),
       files: Object.keys(item.files).map((file) =>
         item.target ? { path: file, target: item.target } : file,
       ),
@@ -146,6 +150,15 @@ export async function registry(
     { root, staging: true },
   );
   await writeRegistry(path.join(out, "r"), result);
+  const publish = async (newer: TestItem[]) => {
+    const next = await registry(newer);
+    for (const item of newer) {
+      const latest = await (await fetch(`${next.url}/${item.name}.json`)).text();
+      await writeFile(path.join(out, "r", `${item.name}.json`), latest);
+      await mkdir(path.join(out, "r", item.name), { recursive: true });
+      await writeFile(path.join(out, "r", item.name, `${item.version ?? "1.0.0"}.json`), latest);
+    }
+  };
 
   const requests: TestRegistry["requests"] = [];
   const tampered = new Map<string, (item: Record<string, unknown>) => void>();
@@ -176,6 +189,7 @@ export async function registry(
   const { port } = server.address() as AddressInfo;
   return {
     url: `http://127.0.0.1:${port}/r`,
+    publish,
     requests,
     tamper: (name, change) => tampered.set(name, change),
   };
