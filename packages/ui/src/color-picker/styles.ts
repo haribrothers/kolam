@@ -1,4 +1,3 @@
-import { contrastRatio, hexToRgb, rgbToHex } from "@kolamui/color";
 import {
   type ComponentProps,
   type KeyboardEvent,
@@ -9,6 +8,39 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { controlHeight, disabledControl, fieldFocus, focusRing } from "../../system/control";
+
+type Rgb = [number, number, number];
+
+/** `#RRGGBB` to sRGB channels from 0 to 1. */
+function hexToRgb(hex: string): Rgb {
+  const match = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex.trim());
+  if (!match) throw new Error(`"${hex}" isn't a #RRGGBB colour.`);
+  return [1, 2, 3].map((i) => Number.parseInt(match[i] as string, 16) / 255) as Rgb;
+}
+
+/** sRGB channels from 0 to 1 to an upper-case `#RRGGBB`. */
+function rgbToHex(rgb: Rgb): string {
+  const part = (v: number) =>
+    Math.round(Math.min(1, Math.max(0, v)) * 255)
+      .toString(16)
+      .padStart(2, "0");
+  return `#${rgb.map(part).join("")}`.toUpperCase();
+}
+
+/** WCAG contrast ratio of two `#RRGGBB` colours, or null for anything else. */
+function contrastRatio(a: string, b: string): number | null {
+  const luminance = (hex: string) => {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return null;
+    const [r, g, b] = hexToRgb(hex).map((v) =>
+      v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4,
+    ) as Rgb;
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const la = luminance(a);
+  const lb = luminance(b);
+  if (la === null || lb === null) return null;
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
 
 export const colorPickerStyles = tv({
   slots: {

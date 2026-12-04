@@ -397,9 +397,6 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@kolamui/color':
-        specifier: workspace:*
-        version: link:../../../color
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.18
@@ -443,9 +440,6 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@kolamui/color':
-        specifier: workspace:*
-        version: link:../../../color
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.18
@@ -517,9 +511,6 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@kolamui/color':
-        specifier: workspace:*
-        version: link:../color
       libphonenumber-js:
         specifier: 'catalog:'
         version: 1.13.18

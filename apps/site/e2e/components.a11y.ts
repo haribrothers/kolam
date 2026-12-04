@@ -15,7 +15,7 @@ for (const item of await componentNames()) {
     for (const primitive of primitives) {
       test(`${item} · ${look.name} · ${primitive} has no axe violations`, async ({ page }) => {
         await page.goto(`/preview/${item}?${look.query}&primitives=${primitive}`);
-        await expect(page.getByRole("main")).toBeVisible();
+        await expect(page.locator("main[data-ready]")).toBeVisible();
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations).toEqual([]);
       });
