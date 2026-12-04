@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ColorPicker } from ".";
 
-// Sample colours from the sheet. They are user data shown by the picker, not styling.
+// Sample brand colours. They are user data shown by the picker, not styling.
 const [ink, orange, amber, green, blue, plum] = [
   "1C1917",
   "E0502A",
