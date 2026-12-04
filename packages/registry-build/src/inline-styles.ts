@@ -34,7 +34,7 @@ export function inlineSystem(source: string, system: Readonly<Record<string, str
   if (inlined.length === 0) return source;
   return [
     directive ? '"use client";\n' : "",
-    [...new Set(kept)].join("\n"),
+    mergeImports(kept).join("\n"),
     kept.length > 0 ? "\n\n" : "",
     inlined.join("\n\n"),
     "\n\n",
@@ -52,7 +52,7 @@ export function inlineStyles(component: string, styles: string): string {
     ...fromComponent.imports.filter((statement) => !/from\s+["']\.\/styles["']/.test(statement)),
     ...fromStyles.imports,
   ];
-  const unique = [...new Set(imports)];
+  const unique = mergeImports(imports);
   return [
     directive ? '"use client";\n' : "",
     unique.join("\n"),
@@ -62,6 +62,63 @@ export function inlineStyles(component: string, styles: string): string {
     fromComponent.body.trim(),
     "\n",
   ].join("");
+}
+
+/**
+ * Merges import statements that name the same module into one, so an inlined file never declares
+ * a name twice. Default and namespace imports, and side-effect imports, are kept as they are.
+ */
+export function mergeImports(statements: string[]): string[] {
+  const named = new Map<string, { specifiers: Map<string, string>; typeOnly: boolean }>();
+  const order: string[] = [];
+  const other: string[] = [];
+  for (const statement of statements) {
+    const match = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+(["'][^"']+["']);?$/s.exec(
+      statement.trim(),
+    );
+    if (!match) {
+      if (!other.includes(statement)) other.push(statement);
+      continue;
+    }
+    const [, typeKeyword, list, source] = match as unknown as [
+      string,
+      string | undefined,
+      string,
+      string,
+    ];
+    let entry = named.get(source);
+    if (!entry) {
+      entry = { specifiers: new Map(), typeOnly: true };
+      named.set(source, entry);
+      order.push(source);
+    }
+    const wholeType = Boolean(typeKeyword);
+    if (!wholeType) entry.typeOnly = false;
+    for (const raw of list
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)) {
+      const isType = wholeType || raw.startsWith("type ");
+      const name = raw.replace(/^type\s+/, "");
+      const local = name.split(/\s+as\s+/).pop() as string;
+      const existing = entry.specifiers.get(local);
+      // A name imported as a value anywhere stays a value.
+      if (existing === undefined || (existing.startsWith("type ") && !isType)) {
+        entry.specifiers.set(local, isType ? `type ${name}` : name);
+      }
+    }
+  }
+  const merged = order.map((source) => {
+    const entry = named.get(source) as { specifiers: Map<string, string>; typeOnly: boolean };
+    const specifiers = [...entry.specifiers.values()].sort((a, b) =>
+      a.replace(/^type /, "").localeCompare(b.replace(/^type /, "")),
+    );
+    if (entry.typeOnly) {
+      return `import type { ${specifiers.map((s) => s.replace(/^type /, "")).join(", ")} } from ${source};`;
+    }
+    return `import { ${specifiers.join(", ")} } from ${source};`;
+  });
+  return [...other, ...merged];
 }
 
 function splitImports(source: string): { imports: string[]; body: string } {

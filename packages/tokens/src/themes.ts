@@ -128,7 +128,6 @@ export function generateTheme(tokens: Tokens, id: string): ThemeFile {
               throw new Error(`Unknown neutral family "${theme.seed.neutral}".`);
             })();
   const neutralName = neutral ? "neutral" : "stone";
-  const neutralFamily = neutral ?? stone;
   const familyFor = (name: string): Family | undefined =>
     name === "accent" ? accent : name === "neutral" ? (neutral ?? undefined) : families[name];
   const at = (family: string, step: string): ThemeValue => {

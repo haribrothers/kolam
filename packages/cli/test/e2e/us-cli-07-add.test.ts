@@ -216,14 +216,15 @@ describe("kolam add installs items and their dependencies", () => {
       registries: {
         "@acme": {
           url: `${acme.url}/{name}.json`,
-          headers: { Authorization: "Bearer ${ACME_TOKEN}" },
+          // A literal ${…}: kolam.json names environment variables this way.
+          headers: { Authorization: `Bearer ${"$"}{ACME_TOKEN}` },
         },
       },
     };
     const missing = await kolam(["add", "@acme/button-spinner"], { cwd: await setUp(config) });
     expect(missing.exitCode).toBe(1);
     expect(missing.stdout).toContain(
-      "registries.@acme uses ${ACME_TOKEN}, which isn't set in the environment.",
+      `registries.@acme uses ${"$"}{ACME_TOKEN}, which isn't set in the environment.`,
     );
     const dir = await setUp(config);
     const run = await kolam(["add", "@acme/button-spinner"], {

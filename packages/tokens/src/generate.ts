@@ -1,13 +1,4 @@
-import type {
-  ColorToken,
-  ModedToken,
-  ModeValues,
-  SpringToken,
-  StaggerToken,
-  StaticToken,
-  Tokens,
-  TypeStyle,
-} from "./types";
+import type { ColorToken, ModedToken, ModeValues, SpringToken, Tokens, TypeStyle } from "./types";
 
 type Mode = keyof ModeValues;
 

@@ -141,3 +141,21 @@ describe("theme items", () => {
     expect(highContrast.tokens?.dark).toBeUndefined();
   });
 });
+
+describe("mergeImports", () => {
+  it("joins imports from the same module and keeps a value import a value", async () => {
+    const { mergeImports } = await import("../src/inline-styles.ts");
+    expect(
+      mergeImports([
+        'import { type ReactElement, useRef } from "react";',
+        'import type { ComponentProps, ReactElement } from "react";',
+        'import { tv } from "tailwind-variants";',
+        'import * as React from "react";',
+      ]),
+    ).toEqual([
+      'import * as React from "react";',
+      'import { type ComponentProps, type ReactElement, useRef } from "react";',
+      'import { tv } from "tailwind-variants";',
+    ]);
+  });
+});
