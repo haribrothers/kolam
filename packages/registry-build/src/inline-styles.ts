@@ -43,6 +43,22 @@ export function inlineSystem(source: string, system: Readonly<Record<string, str
   ].join("");
 }
 
+/** An import of another component folder, such as `from "../label"`. */
+const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
+
+/**
+ * Points imports of other items (`../label`) at the installed ui folder (`@/components/ui/label`),
+ * which the CLI then rewrites to the project's alias. Every imported item must be in `uses`.
+ */
+export function linkItemImports(source: string, item: { name: string; uses?: string[] }): string {
+  return source.replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
+    if (!item.uses?.includes(used)) {
+      throw new Error(`${item.name} imports ../${used}; add "${used}" to uses in its item.json.`);
+    }
+    return `${keyword}${quote}@/components/ui/${used}${quote}`;
+  });
+}
+
 export function inlineStyles(component: string, styles: string): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(component);
   const componentRest = directive ? component.slice(directive[0].length) : component;

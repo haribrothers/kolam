@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
-import { inlineStyles, inlineSystem } from "./inline-styles.ts";
+import { inlineStyles, inlineSystem, linkItemImports } from "./inline-styles.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -13,6 +13,8 @@ interface ComponentItemJson {
   packages?: string[];
   /** npm packages each primitive implementation needs, on top of `packages`. */
   primitivePackages?: Partial<Record<"base-ui" | "radix", string[]>>;
+  /** Other items this one imports, such as `field` using `label`. */
+  uses?: string[];
 }
 
 /**
@@ -35,7 +37,10 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
     }
     const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
     // A component that uses no primitive is one <name>.tsx file that serves both primitives.
-    if (await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system)) {
+    const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
+    if (
+      await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)
+    ) {
       items.push({
         name: item.name,
         kind: item.kind,
@@ -45,12 +50,13 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
         ...(item.summary ? { summary: item.summary } : {}),
         primitives: ["base-ui", "radix"],
         ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+        ...uses,
         files: [`registry/ui/${name}.tsx`],
       });
       continue;
     }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
-    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system);
+    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system, item);
     const hasRadix = await emit(
       outDir,
       `registry/radix/${name}.tsx`,
@@ -58,6 +64,7 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       "radix.tsx",
       styles,
       system,
+      item,
     );
     if (hasRadix) primitives.push("radix");
 
@@ -77,6 +84,7 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       primitives,
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(Object.keys(primitivePackages).length > 0 ? { primitivePackages } : {}),
+      ...uses,
       files: [`registry/ui/${name}.tsx`],
       ...(hasRadix ? { variants: { radix: { files: [`registry/radix/${name}.tsx`] } } } : {}),
     });
@@ -113,6 +121,7 @@ async function emit(
   file: string,
   styles: string,
   system: Readonly<Record<string, string>>,
+  item: Pick<ComponentItemJson, "name" | "uses">,
 ): Promise<boolean> {
   let component: string;
   try {
@@ -123,6 +132,6 @@ async function emit(
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
   const joined = styles ? inlineStyles(component, styles) : component;
-  await writeFile(destination, inlineSystem(joined, system));
+  await writeFile(destination, linkItemImports(inlineSystem(joined, system), item));
   return true;
 }

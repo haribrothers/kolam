@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inlineStyles, inlineSystem } from "../src/inline-styles.ts";
+import { inlineStyles, inlineSystem, linkItemImports } from "../src/inline-styles.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
@@ -76,6 +76,29 @@ describe("inlineSystem", () => {
   });
 });
 
+describe("linkItemImports", () => {
+  it("rewrites item imports to the ui alias and leaves system and local imports alone", () => {
+    const source = [
+      'import { Label } from "../label";',
+      'import { focusRing } from "../../system/control";',
+      'import { styles } from "./styles";',
+    ].join("\n");
+    expect(linkItemImports(source, { name: "field", uses: ["label"] })).toBe(
+      [
+        'import { Label } from "@/components/ui/label";',
+        'import { focusRing } from "../../system/control";',
+        'import { styles } from "./styles";',
+      ].join("\n"),
+    );
+  });
+
+  it("refuses an item import missing from uses", () => {
+    expect(() => linkItemImports('import { Label } from "../label";', { name: "field" })).toThrow(
+      /field imports \.\.\/label/,
+    );
+  });
+});
+
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
     const manifest = await writeSourceProject(uiSrc, out);
@@ -114,6 +137,17 @@ describe("Kolam registry build", () => {
     const source = await readFile(path.join(out, "registry/ui/theme-provider.tsx"), "utf8");
     expect(source).toMatch(/^"use client";/);
     expect(source).toMatch(/export function ThemeScript/);
+  });
+
+  it("points imports of other items at the ui folder and lists them in uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["label"]);
+    expect(manifest.items.find((item) => item.name === "toggle-group")?.uses).toEqual(["toggle"]);
+    for (const file of ["registry/ui/field.tsx", "registry/radix/field.tsx"]) {
+      const source = await readFile(path.join(out, file), "utf8");
+      expect(source).toMatch(/import \{ Label \} from "@\/components\/ui\/label";/);
+      expect(source).not.toMatch(/from "\.\.\//);
+    }
   });
 
   it("keeps internal items out of the public build and in the staging build", async () => {
