@@ -1,5 +1,4 @@
 ---
-
 "@kolamui/registry": minor
 "@kolamui/schema": minor
 ---

@@ -1,5 +1,4 @@
 ---
-
 "@kolamui/color": minor
 "@kolamui/tokens": minor
 ---

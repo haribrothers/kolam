@@ -62,6 +62,11 @@ export async function kolam(
       `#!/bin/sh\necho "${manager} $*" >> "${log}"\nexit ${options.installExit ?? 0}\n`,
     );
     await chmod(file, 0o755);
+    // Windows runs the .cmd file a command name resolves to.
+    await writeFile(
+      `${file}.cmd`,
+      `@echo off\r\necho ${manager} %*>> "${log}"\r\nexit /b ${options.installExit ?? 0}\r\n`,
+    );
   }
   const result = await execa("node", [bin, ...args], {
     cwd: options.cwd,
