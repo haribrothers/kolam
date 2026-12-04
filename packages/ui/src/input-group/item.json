@@ -1,0 +1,9 @@
+{
+  "name": "input-group",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Input group",
+  "summary": "An input with text, icons or buttons attached to its sides. Meaningful addons (like a currency) join the accessible name; decorative ones stay out.",
+  "packages": ["tailwind-variants"]
+}

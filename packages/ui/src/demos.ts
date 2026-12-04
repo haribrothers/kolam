@@ -5,13 +5,29 @@
 import type { ComponentType } from "react";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { CheckboxDemo } from "./checkbox/checkbox.demo";
+import { InputGroupDemo } from "./input-group/input-group.demo";
+import { InputOtpDemo } from "./input-otp/input-otp.demo";
+import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
+import { RadioGroupDemo } from "./radio-group/radio-group.demo";
+import { SliderDemo } from "./slider/slider.demo";
+import { SwitchDemo } from "./switch/switch.demo";
+import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  checkbox: CheckboxDemo,
+  "input-group": InputGroupDemo,
+  "input-otp": InputOtpDemo,
+  "number-field": NumberFieldDemo,
   placeholder: PlaceholderDemo,
+  "radio-group": RadioGroupDemo,
+  slider: SliderDemo,
+  switch: SwitchDemo,
+  textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
 };

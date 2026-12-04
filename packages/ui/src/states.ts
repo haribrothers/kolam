@@ -3,13 +3,29 @@
 import type { ComponentType } from "react";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { CheckboxStates } from "./checkbox/checkbox.states";
+import { InputGroupStates } from "./input-group/input-group.states";
+import { InputOtpStates } from "./input-otp/input-otp.states";
+import { NumberFieldStates } from "./number-field/number-field.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
+import { RadioGroupStates } from "./radio-group/radio-group.states";
+import { SliderStates } from "./slider/slider.states";
+import { SwitchStates } from "./switch/switch.states";
+import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  checkbox: CheckboxStates,
+  "input-group": InputGroupStates,
+  "input-otp": InputOtpStates,
+  "number-field": NumberFieldStates,
   placeholder: PlaceholderStates,
+  "radio-group": RadioGroupStates,
+  slider: SliderStates,
+  switch: SwitchStates,
+  textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
 };

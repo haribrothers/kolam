@@ -35,6 +35,15 @@
     @slot;
   }
 }
+@custom-variant focus-within {
+  &:focus-within {
+    @slot;
+  }
+  &[data-state-focus],
+  &:has([data-state-focus]) {
+    @slot;
+  }
+}
 @custom-variant active {
   &:active {
     @slot;
