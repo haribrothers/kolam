@@ -101,6 +101,7 @@ jobs:
       - run: pnpm turbo run build --filter=@internal/registry-build...
       - run: pnpm registry:build --staging
       - run: node scripts/registry/validate.mjs
+      - run: pnpm check:size
 
   a11y:
     name: Accessibility
