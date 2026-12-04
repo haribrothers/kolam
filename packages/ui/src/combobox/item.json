@@ -1,0 +1,12 @@
+{
+  "name": "combobox",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Combobox",
+  "summary": "A select you can type into to filter. Single, multiple with chips, or creatable.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}

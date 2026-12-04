@@ -2,18 +2,23 @@
 
 /** Every component, by registry item name. Server code reads this instead of the demos. */
 export const componentNames = [
+  "autocomplete",
   "button",
   "button-group",
   "color-picker",
+  "combobox",
   "copy-button",
   "field",
   "file-upload",
   "input",
   "label",
+  "native-select",
   "phone-input",
   "placeholder",
   "questionnaire",
   "segmented-control",
+  "select",
+  "tags-input",
   "theme-provider",
   "toggle",
   "toggle-group",

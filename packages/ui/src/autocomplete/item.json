@@ -1,0 +1,12 @@
+{
+  "name": "autocomplete",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Autocomplete",
+  "summary": "A text input that suggests values, sync or async, but accepts anything typed.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}
