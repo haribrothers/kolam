@@ -1,8 +1,8 @@
 import { eachPrimitive, type PrimitiveImplementations } from "@internal/testing/primitives";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ComponentType } from "react";
-import { describe, expect, it, vi } from "vitest";
+import type { ComponentType, ReactElement } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { implementations, type RadixSliderProps } from ".";
 
@@ -11,12 +11,35 @@ const rows = eachPrimitive(
   implementations as unknown as PrimitiveImplementations<ComponentType<RadixSliderProps>>,
 );
 
+// jsdom has no layout; the Base UI thumbs stay hidden until they can measure the track.
+beforeEach(() => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: 200,
+    bottom: 20,
+    width: 200,
+    height: 20,
+    toJSON: () => ({}),
+  });
+});
+afterEach(() => vi.restoreAllMocks());
+
+/** Renders, then lets the thumbs measure the track and show. */
+async function show(ui: ReactElement) {
+  const result = render(ui);
+  await act(async () => {});
+  return result;
+}
+
 const valueNow = (slider: HTMLElement) => Number(slider.getAttribute("aria-valuenow"));
 
 describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
   it("moves by one step on each arrow key", async () => {
     const onValueChange = vi.fn();
-    render(
+    await show(
       <Slider aria-label="Volume" defaultValue={[50]} step={5} onValueChange={onValueChange} />,
     );
     const slider = screen.getByRole("slider", { name: "Volume" });
@@ -31,7 +54,7 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
   });
 
   it("moves by 10 on Page Up and Page Down from 0 to 100", async () => {
-    render(<Slider aria-label="Volume" defaultValue={[48]} />);
+    await show(<Slider aria-label="Volume" defaultValue={[48]} />);
     const slider = screen.getByRole("slider");
     slider.focus();
     await userEvent.keyboard("{PageUp}");
@@ -41,7 +64,7 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
   });
 
   it("jumps to min and max on Home and End", async () => {
-    render(<Slider aria-label="Volume" defaultValue={[30]} min={10} max={90} />);
+    await show(<Slider aria-label="Volume" defaultValue={[30]} min={10} max={90} />);
     const slider = screen.getByRole("slider");
     slider.focus();
     await userEvent.keyboard("{End}");
@@ -50,8 +73,8 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
     expect(valueNow(slider)).toBe(10);
   });
 
-  it("labels the thumbs of a range Minimum and Maximum by default, or with thumbLabels", () => {
-    const { rerender } = render(<Slider aria-label="Price" defaultValue={[20, 80]} />);
+  it("labels the thumbs of a range Minimum and Maximum by default, or with thumbLabels", async () => {
+    const { rerender } = await show(<Slider aria-label="Price" defaultValue={[20, 80]} />);
     expect(screen.getByRole("group", { name: "Price" })).toBeInTheDocument();
     expect(screen.getByRole("slider", { name: "Minimum" })).toHaveAttribute("aria-valuenow", "20");
     expect(screen.getByRole("slider", { name: "Maximum" })).toHaveAttribute("aria-valuenow", "80");
@@ -64,7 +87,7 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
 
   it("stops a range thumb at the other thumb's value", async () => {
     const onValueChange = vi.fn();
-    render(<Slider aria-label="Price" defaultValue={[20, 60]} onValueChange={onValueChange} />);
+    await show(<Slider aria-label="Price" defaultValue={[20, 60]} onValueChange={onValueChange} />);
     const minimum = screen.getByRole("slider", { name: "Minimum" });
     minimum.focus();
     await userEvent.keyboard("{End}");
@@ -76,7 +99,7 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
   });
 
   it("shows the current value in the tooltip of a focused thumb", async () => {
-    render(<Slider aria-label="Volume" defaultValue={[47]} />);
+    await show(<Slider aria-label="Volume" defaultValue={[47]} />);
     const slider = screen.getByRole("slider");
     slider.focus();
     await userEvent.keyboard("{ArrowRight}");
@@ -87,8 +110,8 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
     expect(tooltip.className).toMatch(/group-data-dragging\/thumb:opacity-100/);
   });
 
-  it("keeps the tooltip visible with showValue, and labels marks under the track", () => {
-    render(
+  it("keeps the tooltip visible with showValue, and labels marks under the track", async () => {
+    await show(
       <Slider aria-label="Volume" defaultValue={[75]} showValue marks={[0, 25, 50, 75, 100]} />,
     );
     const thumb = screen.getByRole("slider").closest(".group\\/thumb") as HTMLElement;
@@ -106,14 +129,14 @@ describe.each(rows)("US-CMP-07 Slider (%s)", (name, Slider) => {
 
   it.runIf(name === "radix")("gives the Radix variant's value as number[]", async () => {
     const onValueChange = vi.fn();
-    render(<Slider aria-label="Volume" value={[10]} onValueChange={onValueChange} />);
+    await show(<Slider aria-label="Volume" value={[10]} onValueChange={onValueChange} />);
     screen.getByRole("slider").focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(onValueChange).toHaveBeenCalledWith([11]);
   });
 
   it("has no axe violations", async () => {
-    const { container } = render(
+    const { container } = await show(
       <>
         <Slider aria-label="Volume" defaultValue={[48]} />
         <Slider aria-label="Price" defaultValue={[20, 80]} marks={[0, 50, 100]} />
@@ -128,7 +151,7 @@ describe("US-CMP-07 Slider (base-ui) value shape", () => {
   it("takes and gives a plain number for one thumb", async () => {
     const Slider = implementations["base-ui"];
     const onValueChange = vi.fn();
-    render(<Slider aria-label="Volume" value={10} onValueChange={onValueChange} />);
+    await show(<Slider aria-label="Volume" value={10} onValueChange={onValueChange} />);
     screen.getByRole("slider").focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(onValueChange).toHaveBeenCalledWith(11);

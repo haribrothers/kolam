@@ -47,12 +47,7 @@ export function InputOtpStates() {
         <InputOtp aria-label="PIN" length={4} size="lg" defaultValue="27" />
       </Panel>
       <Panel label="letters and digits">
-        <InputOtp
-          aria-label="Recovery code"
-          length={8}
-          pattern="alphanumeric"
-          defaultValue="A7C9"
-        />
+        <InputOtp aria-label="Recovery code" pattern="alphanumeric" defaultValue="A7C9" />
       </Panel>
     </div>
   );

@@ -56,7 +56,7 @@ export function InputGroupDemo() {
       </div>
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${id}-bad`} className="font-medium text-sm">
-          Website
+          Custom domain
         </label>
         <InputGroup
           id={`${id}-bad`}

@@ -41,13 +41,13 @@ describe.each(eachPrimitive(implementations))(
       screen.getByRole("button", { name: "Before" }).focus();
       await userEvent.tab();
       expect(screen.getByRole("radio", { name: "Monthly" })).toHaveFocus();
-      // Held like a real key press: Radix selects on the focus that follows an arrow key down.
-      await userEvent.keyboard("{ArrowDown>}");
+      // A quick press: the key is up again before focus moves.
+      await userEvent.keyboard("{ArrowDown}");
       const yearly = screen.getByRole("radio", { name: "Yearly" });
       expect(yearly).toHaveFocus();
       expect(yearly).toBeChecked();
       expect(onValueChange).toHaveBeenLastCalledWith("yearly");
-      await userEvent.keyboard("{/ArrowDown}{ArrowRight>}");
+      await userEvent.keyboard("{ArrowRight}");
       expect(screen.getByRole("radio", { name: "Lifetime" })).toHaveFocus();
       expect(onValueChange).toHaveBeenLastCalledWith("lifetime");
     });

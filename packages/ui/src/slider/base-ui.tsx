@@ -44,6 +44,8 @@ export function Slider({
       step={step}
       largeStep={largeStepOf(min, max, step)}
       thumbCollisionBehavior="none"
+      // Keeps the thumbs inside the track at the ends, as the Radix variant does.
+      thumbAlignment="edge"
       format={format}
       role={range ? "group" : undefined}
       aria-label={range ? ariaLabel : undefined}
