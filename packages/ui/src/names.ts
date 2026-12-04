@@ -12,6 +12,7 @@ export const componentNames = [
   "checkbox",
   "color-picker",
   "combobox",
+  "command-palette",
   "copy-button",
   "empty-state",
   "field",
@@ -32,9 +33,11 @@ export const componentNames = [
   "radio-group",
   "segmented-control",
   "select",
+  "sidebar",
   "skeleton",
   "slider",
   "spinner",
+  "stepper",
   "switch",
   "table",
   "tags-input",
@@ -43,6 +46,7 @@ export const componentNames = [
   "toast",
   "toggle",
   "toggle-group",
+  "toolbar",
   "tree-view",
 ] as const;
 export type ComponentName = (typeof componentNames)[number];

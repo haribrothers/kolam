@@ -1,0 +1,13 @@
+{
+  "name": "toolbar",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Toolbar",
+  "summary": "A row of related controls reached as one Tab stop. Items that don't fit move into a More menu.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

@@ -11,6 +11,7 @@ import { CarouselStates } from "./carousel/carousel.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
 import { ComboboxStates } from "./combobox/combobox.states";
+import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
@@ -31,9 +32,11 @@ import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
+import { SidebarStates } from "./sidebar/sidebar.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SpinnerStates } from "./spinner/spinner.states";
+import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
@@ -42,6 +45,7 @@ import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 import { ToastStates } from "./toast/toast.states";
 import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
+import { ToolbarStates } from "./toolbar/toolbar.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
@@ -56,6 +60,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   checkbox: CheckboxStates,
   "color-picker": ColorPickerStates,
   combobox: ComboboxStates,
+  "command-palette": CommandPaletteStates,
   "copy-button": CopyButtonStates,
   "empty-state": EmptyStateStates,
   field: FieldStates,
@@ -76,9 +81,11 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
+  sidebar: SidebarStates,
   skeleton: SkeletonStates,
   slider: SliderStates,
   spinner: SpinnerStates,
+  stepper: StepperStates,
   switch: SwitchStates,
   table: TableStates,
   "tags-input": TagsInputStates,
@@ -87,5 +94,6 @@ export const states: Readonly<Record<string, ComponentType>> = {
   toast: ToastStates,
   toggle: ToggleStates,
   "toggle-group": ToggleGroupStates,
+  toolbar: ToolbarStates,
   "tree-view": TreeViewStates,
 };

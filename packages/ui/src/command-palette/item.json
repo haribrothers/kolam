@@ -1,0 +1,13 @@
+{
+  "name": "command-palette",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Command palette",
+  "summary": "Search and run anything from the keyboard: Cmd/Ctrl + K opens it, results group and filter as you type.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

@@ -1,4 +1,6 @@
 // Small inline icons for demos and states demos. Components never depend on an icon library.
+import type { ReactNode } from "react";
+
 export function UploadIcon() {
   return (
     <svg
@@ -228,5 +230,68 @@ export function GlobeIcon() {
       <circle cx="12" cy="12" r="9" />
       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" />
     </svg>
+  );
+}
+
+function Outline({ d, children }: { d: string; children?: ReactNode }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d={d} />
+      {children}
+    </svg>
+  );
+}
+
+export function HomeIcon() {
+  return <Outline d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1z" />;
+}
+
+export function InboxIcon() {
+  return <Outline d="M3 13l3-8h12l3 8v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM3 13h5l1 3h6l1-3h5" />;
+}
+
+export function ChartIcon() {
+  return <Outline d="M4 4v16h16M8 16v-5M12 16V8M16 16v-3" />;
+}
+
+export function UsersIcon() {
+  return (
+    <Outline d="M3 20a6 6 0 0 1 12 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a5 5 0 0 1 3 6">
+      <circle cx="9" cy="8" r="3.5" />
+    </Outline>
+  );
+}
+
+export function SettingsIcon() {
+  return (
+    <Outline d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1">
+      <circle cx="12" cy="12" r="4" />
+    </Outline>
+  );
+}
+
+export function FileIcon() {
+  return <Outline d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5" />;
+}
+
+export function EyeIcon() {
+  return (
+    <Outline d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z">
+      <circle cx="12" cy="12" r="3" />
+    </Outline>
+  );
+}
+
+export function LinkIcon() {
+  return (
+    <Outline d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
   );
 }

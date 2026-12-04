@@ -13,6 +13,7 @@ import { CarouselDemo } from "./carousel/carousel.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
+import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
@@ -33,9 +34,11 @@ import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
+import { SidebarDemo } from "./sidebar/sidebar.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
@@ -44,6 +47,7 @@ import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { ToastDemo } from "./toast/toast.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
+import { ToolbarDemo } from "./toolbar/toolbar.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
@@ -58,6 +62,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   checkbox: CheckboxDemo,
   "color-picker": ColorPickerDemo,
   combobox: ComboboxDemo,
+  "command-palette": CommandPaletteDemo,
   "copy-button": CopyButtonDemo,
   "empty-state": EmptyStateDemo,
   field: FieldDemo,
@@ -78,9 +83,11 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
+  sidebar: SidebarDemo,
   skeleton: SkeletonDemo,
   slider: SliderDemo,
   spinner: SpinnerDemo,
+  stepper: StepperDemo,
   switch: SwitchDemo,
   table: TableDemo,
   "tags-input": TagsInputDemo,
@@ -89,5 +96,6 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   toast: ToastDemo,
   toggle: ToggleDemo,
   "toggle-group": ToggleGroupDemo,
+  toolbar: ToolbarDemo,
   "tree-view": TreeViewDemo,
 };
