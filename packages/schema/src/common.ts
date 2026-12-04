@@ -53,7 +53,7 @@ export const themeSeed = z.object({
   neutral: z.string(),
   primary: z.string(),
   radius: z.string(),
-  font: z.string(),
+  font: z.union([z.string(), z.object({ sans: z.string(), mono: z.string() })]),
 });
 
 /** Token values for a theme: `contrast` is a light-mode overlay for `prefers-contrast: more`. */

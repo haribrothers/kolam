@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@kolamui/registry": "workspace:*",
-    "@kolamui/schema": "workspace:*"
+    "@kolamui/schema": "workspace:*",
+    "@kolamui/tokens": "workspace:*"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",

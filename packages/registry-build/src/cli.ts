@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry, isKolamError, writeRegistry } from "@kolamui/registry";
 import { writeSourceProject } from "./kolam-items.ts";
+import { writeThemeItems } from "./theme-items.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const uiSrc = path.join(repoRoot, "packages/ui/src");
@@ -45,6 +46,8 @@ try {
       skipped > 0 ? ` (${skipped} internal ${skipped === 1 ? "item" : "items"} skipped)` : "";
     console.log(`✔ ${relative}: ${result.items.length} of ${manifest.items.length} items${note}`);
     for (const warning of result.warnings) console.log(`! ${warning}`);
+    const themes = await writeThemeItems(path.join(build.out, "themes"));
+    console.log(`✔ ${relative}/themes: ${themes.length} themes`);
   }
 } catch (error) {
   if (isKolamError(error)) {

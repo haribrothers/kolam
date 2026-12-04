@@ -127,3 +127,17 @@ describe("Kolam registry build", () => {
     );
   });
 });
+
+describe("theme items", () => {
+  it("publishes each free theme as a valid theme item", async () => {
+    const { themeItem } = await import("../src/theme-items.ts");
+    const { builtInThemeFiles } = await import("@kolamui/tokens");
+    const turmeric = themeItem(builtInThemeFiles.turmeric as never);
+    expect(turmeric).toMatchObject({ name: "turmeric", kind: "theme", modes: "light+dark" });
+    expect(turmeric.tokens?.light.accent).toBe("#E8A317");
+    expect(turmeric.tokens?.dark).toBeDefined();
+    const highContrast = themeItem(builtInThemeFiles["high-contrast"] as never);
+    expect(highContrast.modes).toBe("light");
+    expect(highContrast.tokens?.dark).toBeUndefined();
+  });
+});

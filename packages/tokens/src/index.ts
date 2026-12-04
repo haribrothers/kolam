@@ -23,15 +23,33 @@ export {
 } from "./project";
 export { generateTailwindTheme } from "./tailwind";
 export {
+  builtInThemeFiles,
+  findScopedBlock,
   findThemeBlock,
+  generateScopedThemeBlock,
   generateThemeBlock,
+  scopedBlockEnd,
+  scopedBlockStart,
   type ThemeBlockOptions,
   themeBlockEnd,
   themeBlockStart,
+  themeFile,
 } from "./theme-block";
+export {
+  builtInTheme,
+  generateTheme,
+  type ThemeFile,
+  type ThemeValue,
+  themeTokens,
+} from "./themes";
 export type * from "./types";
 export { assertValidTokens, validateTokens } from "./validate";
 export { generateDesignTokens } from "./w3c";
 
 /** Kolam's design tokens (the kolam theme), as published in `@kolamui/tokens/tokens.json`. */
 export const tokens: Tokens = tokensJson;
+
+/** The free built-in theme ids, in their listed order. Pro themes come later. */
+export function freeThemeIds(source: Tokens = tokens): string[] {
+  return source.themes.builtIn.filter((t) => t.tier === "free").map((t) => t.id);
+}

@@ -89,6 +89,21 @@ function resolve(variable: ModeVariable, mode: Mode): string {
   return value;
 }
 
+/** The declarations of every mode-dependent token in one mode, as a theme block writes them. */
+export function semanticDeclarations(tokens: Tokens, mode: Mode): string[] {
+  return modeDeclarations(modeVariables(tokens), mode);
+}
+
+/** The primitive declarations of some colour families (`--k-<family>-<step>`). */
+export function familyDeclarations(families: Record<string, Record<string, string>>): string[] {
+  const out: string[] = [];
+  for (const [family, steps] of Object.entries(families)) {
+    const ordered = Object.entries(steps).sort(([a], [b]) => Number(a) - Number(b));
+    for (const [step, hex] of ordered) out.push(decl(`k-${family}-${step}`, hex));
+  }
+  return out;
+}
+
 function modeDeclarations(variables: ModeVariable[], mode: Mode): string[] {
   return variables.map((v) => decl(v.name, resolve(v, mode)));
 }
@@ -266,20 +281,25 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     "@media (prefers-color-scheme: dark) {",
     ...block(':where(:root:not([data-mode="light"]))', dark, 1),
     "}",
-    comment(
-      "High contrast is light only: the theme block carries every value, so data-mode and the OS colour scheme never change it.",
-    ),
-    ...block(`[data-theme="${HIGH_CONTRAST_THEME}"]`, [
-      ...modeDeclarations(withoutContrast, "light"),
-      ...contrastOverrides,
-    ]),
-    comment("prefers-contrast: more applies the contrast overrides in light mode only."),
-    "@media (prefers-contrast: more) and (prefers-color-scheme: light) {",
-    ...block(':where(:root:not([data-mode="dark"]))', contrastOverrides, 1),
-    "}",
-    "@media (prefers-contrast: more) {",
-    ...block(':where([data-mode="light"])', contrastOverrides, 1),
-    "}",
+    // Only a theme with a contrast set gets the high-contrast block and prefers-contrast rules.
+    ...(contrast.length === 0
+      ? []
+      : [
+          comment(
+            "High contrast is light only: the theme block carries every value, so data-mode and the OS colour scheme never change it.",
+          ),
+          ...block(`[data-theme="${HIGH_CONTRAST_THEME}"]`, [
+            ...modeDeclarations(withoutContrast, "light"),
+            ...contrastOverrides,
+          ]),
+          comment("prefers-contrast: more applies the contrast overrides in light mode only."),
+          "@media (prefers-contrast: more) and (prefers-color-scheme: light) {",
+          ...block(':where(:root:not([data-mode="dark"]))', contrastOverrides, 1),
+          "}",
+          "@media (prefers-contrast: more) {",
+          ...block(':where([data-mode="light"])', contrastOverrides, 1),
+          "}",
+        ]),
     ...block(":root", rootDeclarations(tokens, options)),
     ...densityRules(tokens),
     comment(

@@ -1,4 +1,4 @@
 {
   "extends": "@internal/config/tsconfig/library.json",
-  "include": ["src", "scripts", "*.ts"]
+  "include": ["src", "scripts", "themes", "*.ts"]
 }
