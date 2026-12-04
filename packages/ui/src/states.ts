@@ -4,20 +4,28 @@ import type { ComponentType } from "react";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { CheckboxStates } from "./checkbox/checkbox.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { InputStates } from "./input/input.states";
+import { InputGroupStates } from "./input-group/input-group.states";
+import { InputOtpStates } from "./input-otp/input-otp.states";
 import { LabelStates } from "./label/label.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
+import { NumberFieldStates } from "./number-field/number-field.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
+import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
+import { SliderStates } from "./slider/slider.states";
+import { SwitchStates } from "./switch/switch.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
+import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
@@ -27,20 +35,28 @@ export const states: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  checkbox: CheckboxStates,
   "color-picker": ColorPickerStates,
   combobox: ComboboxStates,
   "copy-button": CopyButtonStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
   input: InputStates,
+  "input-group": InputGroupStates,
+  "input-otp": InputOtpStates,
   label: LabelStates,
   "native-select": NativeSelectStates,
+  "number-field": NumberFieldStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   questionnaire: QuestionnaireStates,
+  "radio-group": RadioGroupStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
+  slider: SliderStates,
+  switch: SwitchStates,
   "tags-input": TagsInputStates,
+  textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
   toggle: ToggleStates,
   "toggle-group": ToggleGroupStates,

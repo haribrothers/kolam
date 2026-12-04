@@ -1,0 +1,12 @@
+{
+  "name": "number-field",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Number field",
+  "summary": "A number with step buttons, limits and locale formatting, with an optional unit and a scrubbable label. Base UI only.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}

@@ -6,20 +6,28 @@ import type { ComponentType } from "react";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { InputDemo } from "./input/input.demo";
+import { InputGroupDemo } from "./input-group/input-group.demo";
+import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { LabelDemo } from "./label/label.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
+import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
+import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
+import { SliderDemo } from "./slider/slider.demo";
+import { SwitchDemo } from "./switch/switch.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
+import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
@@ -29,20 +37,28 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  checkbox: CheckboxDemo,
   "color-picker": ColorPickerDemo,
   combobox: ComboboxDemo,
   "copy-button": CopyButtonDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   input: InputDemo,
+  "input-group": InputGroupDemo,
+  "input-otp": InputOtpDemo,
   label: LabelDemo,
   "native-select": NativeSelectDemo,
+  "number-field": NumberFieldDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   questionnaire: QuestionnaireDemo,
+  "radio-group": RadioGroupDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
+  slider: SliderDemo,
+  switch: SwitchDemo,
   "tags-input": TagsInputDemo,
+  textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
   toggle: ToggleDemo,
   "toggle-group": ToggleGroupDemo,

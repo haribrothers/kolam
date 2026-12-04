@@ -39,6 +39,7 @@
   &:focus-within {
     @slot;
   }
+  &[data-state-focus],
   &:has([data-state-focus]) {
     @slot;
   }
