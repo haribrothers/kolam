@@ -1,0 +1,12 @@
+{
+  "name": "meter",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Meter",
+  "summary": "A measurement within a known range, such as storage or seats. Turns warning past a threshold and danger when full, and says the level in words.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}

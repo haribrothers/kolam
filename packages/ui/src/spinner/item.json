@@ -1,0 +1,9 @@
+{
+  "name": "spinner",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Spinner",
+  "summary": "Shows that something is loading for a short, unknown time. Waits 300 ms before it appears and keeps a label for screen readers.",
+  "packages": ["tailwind-variants"]
+}

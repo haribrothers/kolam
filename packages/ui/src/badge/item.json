@@ -1,0 +1,9 @@
+{
+  "name": "badge",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Badge",
+  "summary": "A short label for a status, a count or a category, with an optional dot and remove button. Status colours always come with a word.",
+  "packages": ["tailwind-variants"]
+}

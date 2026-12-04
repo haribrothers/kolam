@@ -1,0 +1,10 @@
+{
+  "name": "empty-state",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Empty state",
+  "summary": "What a view shows when it is empty: an icon, why it is empty, what to do next and the main action, which is the first Tab stop.",
+  "uses": ["button"],
+  "packages": ["tailwind-variants"]
+}
