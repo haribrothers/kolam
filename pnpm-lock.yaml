@@ -12,6 +12,9 @@ catalogs:
     '@base-ui/react':
       specifier: ~1.9.0
       version: 1.9.0
+    '@clack/prompts':
+      specifier: ~1.9.0
+      version: 1.9.0
     '@opennextjs/cloudflare':
       specifier: ~1.20.20
       version: 1.20.20
@@ -192,6 +195,9 @@ importers:
       execa:
         specifier: ~10.2.1
         version: 10.2.1
+      kolamui:
+        specifier: workspace:*
+        version: link:../../packages/cli
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -204,12 +210,18 @@ importers:
 
   packages/cli:
     dependencies:
+      '@clack/prompts':
+        specifier: 'catalog:'
+        version: 1.9.0
       '@kolamui/registry':
         specifier: workspace:*
         version: link:../registry
       '@kolamui/schema':
         specifier: workspace:*
         version: link:../schema
+      '@kolamui/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       commander:
         specifier: 'catalog:'
         version: 15.1.0

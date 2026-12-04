@@ -27,6 +27,27 @@ export async function kolamCss(html: string, settings: ProjectSettings = {}): Pr
   return compiler.build(candidates);
 }
 
+/** Serves a full HTML document at a real origin, so storage and CSP headers work. */
+export async function serveDocument(
+  page: Page,
+  document: string,
+  headers: Record<string, string> = {},
+): Promise<void> {
+  await page.route("http://kolam.test/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: document, headers }),
+  );
+  await page.goto("http://kolam.test/");
+}
+
+/** Compiles a project's own CSS file with Tailwind for the classes in `html`. */
+export async function compileProjectCss(css: string, base: string, html: string): Promise<string> {
+  const compiler = await compile(css, { base, onDependency() {} });
+  const candidates = [...html.matchAll(/class="([^"]*)"/g)].flatMap((m) =>
+    (m[1] ?? "").split(/\s+/),
+  );
+  return compiler.build(candidates);
+}
+
 /** Serves `body` as a page at a real origin (so storage works) with Kolam's CSS for it. */
 export async function showPage(
   page: Page,

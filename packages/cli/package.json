@@ -39,8 +39,10 @@
     "test:e2e": "vitest run --project e2e"
   },
   "dependencies": {
+    "@clack/prompts": "catalog:",
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
+    "@kolamui/tokens": "workspace:*",
     "commander": "catalog:"
   },
   "devDependencies": {
