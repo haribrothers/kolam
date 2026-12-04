@@ -7,7 +7,8 @@
   "exports": {
     "./demos": "./src/demos.ts",
     "./primitives": "./src/primitives.tsx",
-    "./names": "./src/names.ts"
+    "./names": "./src/names.ts",
+    "./components/*": "./src/*/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

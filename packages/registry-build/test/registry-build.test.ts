@@ -64,6 +64,20 @@ describe("Kolam registry build", () => {
     );
   });
 
+  it("emits a primitive-free component as one file with no primitives", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const provider = manifest.items.find((item) => item.name === "theme-provider");
+    expect(provider).toMatchObject({
+      kind: "component",
+      files: ["registry/ui/theme-provider.tsx"],
+    });
+    expect(provider).not.toHaveProperty("primitives");
+    expect(provider).not.toHaveProperty("variants");
+    const source = await readFile(path.join(out, "registry/ui/theme-provider.tsx"), "utf8");
+    expect(source).toMatch(/^"use client";/);
+    expect(source).toMatch(/export function ThemeScript/);
+  });
+
   it("keeps internal items out of the public build and in the staging build", async () => {
     const manifest = await writeSourceProject(uiSrc, out);
     const pub = await buildRegistry(manifest, { root: out });

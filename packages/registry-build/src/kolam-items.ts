@@ -32,7 +32,22 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
     if (item.name !== name) {
       throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
     }
-    const styles = await readFile(path.join(folder, "styles.ts"), "utf8");
+    const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
+    // A component that uses no primitive is one <name>.tsx file, installed whatever the project's
+    // primitives, so its item lists none.
+    if (await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles)) {
+      items.push({
+        name: item.name,
+        kind: item.kind,
+        version: item.version,
+        title: item.title,
+        ...(item.status ? { status: item.status } : {}),
+        ...(item.summary ? { summary: item.summary } : {}),
+        ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+        files: [`registry/ui/${name}.tsx`],
+      });
+      continue;
+    }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
     await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles);
     const hasRadix = await emit(outDir, `registry/radix/${name}.tsx`, folder, "radix.tsx", styles);
@@ -78,6 +93,6 @@ async function emit(
   }
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, inlineStyles(component, styles));
+  await writeFile(destination, styles ? inlineStyles(component, styles) : component);
   return true;
 }

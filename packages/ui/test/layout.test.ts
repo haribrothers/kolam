@@ -23,20 +23,24 @@ describe.each(components)("component folder %s", (name) => {
       () => true,
       () => false,
     );
+  // A component that uses no primitive (such as theme-provider) is one <name>.tsx file instead.
+  const primitiveFree = () => exists(`${name}.tsx`);
 
-  it("has base-ui.tsx, styles.ts, a demo, a test suite and item.json", async () => {
-    for (const f of [
-      "base-ui.tsx",
-      "styles.ts",
-      `${name}.demo.tsx`,
-      `${name}.test.tsx`,
-      "item.json",
-    ]) {
+  it("has its source, a demo, a test suite and item.json", async () => {
+    const source = (await primitiveFree()) ? [`${name}.tsx`] : ["base-ui.tsx", "styles.ts"];
+    for (const f of [...source, `${name}.demo.tsx`, `${name}.test.tsx`, "item.json", "index.ts"]) {
       expect(await exists(f), f).toBe(true);
     }
   });
 
+  it("keeps primitive files out of a primitive-free component", async () => {
+    if (!(await primitiveFree())) return;
+    expect(await exists("base-ui.tsx")).toBe(false);
+    expect(await exists("radix.tsx")).toBe(false);
+  });
+
   it("lists radix only when radix.tsx exists, and runs one suite over every primitive", async () => {
+    if (await primitiveFree()) return;
     const hasRadix = await exists("radix.tsx");
     const test = await readFile(file(`${name}.test.tsx`), "utf8");
     expect(test).toMatch(/eachPrimitive\(/);

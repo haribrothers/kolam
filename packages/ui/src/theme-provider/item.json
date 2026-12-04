@@ -1,0 +1,8 @@
+{
+  "name": "theme-provider",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Theme provider",
+  "summary": "Switches light, dark and system mode and the theme, with a pre-paint script so pages never flash."
+}
