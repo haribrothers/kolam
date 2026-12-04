@@ -28,8 +28,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./tokens.css": "./dist/tokens.css",
+    "./kolam.css": "./dist/kolam.css",
+    "./theme.css": "./dist/theme.css",
     "./tokens.json": "./dist/tokens.json",
+    "./design-tokens.json": "./dist/design-tokens.json",
+    "./figma-variables.json": "./dist/figma-variables.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -38,7 +41,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsdown && node scripts/write-css.mjs",
+    "build": "tsdown && node scripts/write-outputs.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

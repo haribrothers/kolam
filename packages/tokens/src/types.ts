@@ -132,7 +132,9 @@ export type RadiusSettings = {
 
 export interface AliasToken {
   name: string;
+  /** The canonical token this name stands for. */
   to: string;
+  usage: string;
 }
 
 export interface Tokens {
