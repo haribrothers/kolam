@@ -1,0 +1,48 @@
+{
+  "name": "@kolamui/color",
+  "version": "0.0.0",
+  "description": "Colour maths for Kolam: OKLCH conversion, sRGB gamut mapping, theme ramps and WCAG contrast.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/haribrothers/kolam#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haribrothers/kolam.git",
+    "directory": "packages/color"
+  },
+  "bugs": {
+    "url": "https://github.com/haribrothers/kolam/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@internal/config": "workspace:*",
+    "@types/node": "~24.19.4",
+    "tsdown": "catalog:",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}
