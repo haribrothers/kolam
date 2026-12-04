@@ -1,4 +1,4 @@
-import { copyFile } from "node:fs/promises";
+import { copyFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +25,7 @@ try {
     path.dirname(require.resolve("@kolamui/schema/package.json")),
     "dist/json",
   );
+  await mkdir(publicDir, { recursive: true });
   for (const [from, to] of schemaFiles) {
     await copyFile(path.join(schemaDir, from), path.join(publicDir, to));
   }
