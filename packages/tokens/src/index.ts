@@ -10,7 +10,7 @@ export {
   roundDown,
 } from "./contrast";
 export { generateFigmaVariables } from "./figma";
-export { cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
+export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
 export {
   type Density,
   densities,
@@ -22,6 +22,13 @@ export {
   radii,
 } from "./project";
 export { generateTailwindTheme } from "./tailwind";
+export {
+  findThemeBlock,
+  generateThemeBlock,
+  type ThemeBlockOptions,
+  themeBlockEnd,
+  themeBlockStart,
+} from "./theme-block";
 export type * from "./types";
 export { assertValidTokens, validateTokens } from "./validate";
 export { generateDesignTokens } from "./w3c";

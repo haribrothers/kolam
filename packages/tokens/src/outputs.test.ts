@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
+  findThemeBlock,
   generateCss,
   generateDesignTokens,
   generateFigmaVariables,
   generateProjectCss,
   generateTailwindTheme,
+  generateThemeBlock,
   tokens,
 } from "./index";
 
@@ -175,5 +177,46 @@ describe("generateFigmaVariables", () => {
       const count = payload.variableModeValues.filter((v) => v.variableId === variable.id).length;
       expect(count, variable.name).toBe(modesOf.get(variable.variableCollectionId));
     }
+  });
+});
+
+describe("generateThemeBlock", () => {
+  const block = generateThemeBlock(tokens, {});
+
+  it("is wrapped in the theme markers", () => {
+    expect(block.startsWith("/* kolam:theme kolam */\n")).toBe(true);
+    expect(block.trimEnd().endsWith("/* kolam:theme end */")).toBe(true);
+    expect(findThemeBlock(`@import "tailwindcss";\n${block}`)).toMatchObject({ theme: "kolam" });
+  });
+
+  it("keeps non-colour values as --k- primitives the canonical names point at", () => {
+    expect(block).toContain("--k-radius-lg: 10px;");
+    expect(block).toContain("--radius-lg: var(--k-radius-lg);");
+    expect(block).toContain("--k-ease-standard:");
+    expect(block).toContain("--ease-standard: var(--k-ease-standard);");
+    expect(block).toContain("--color-background: var(--background);");
+    expect(block).toContain("--k-vermilion-500: #E0502A;");
+    expect(block).not.toContain("data-radius");
+  });
+
+  it("writes the project's radius into the primitives and its density and style", () => {
+    const custom = generateThemeBlock(tokens, { radius: "lg", density: "compact", style: "inset" });
+    expect(custom).toContain("--k-radius-md: 12px;");
+    expect(custom).toContain("--control-h: 32px;");
+    expect(custom).toContain("--layout-style: inset;");
+    expect(custom).toContain("@custom-variant inset (&:where(:not([data-layout-style=flat] *)));");
+  });
+});
+
+describe("generateTailwindTheme, prefixed", () => {
+  it("points fixed values at their --k- primitives and keeps colours and density canonical", () => {
+    const theme = generateTailwindTheme(tokens, { prefixed: true });
+    expect(theme).toContain("--radius-lg: var(--k-radius-lg);");
+    expect(theme).toContain("--ease-standard: var(--k-ease-standard);");
+    expect(theme).toContain("--font-sans: var(--k-font-sans);");
+    expect(theme).toContain("--spacing-control-sm: var(--k-control-sm);");
+    expect(theme).toContain("--spacing-control: var(--control-h);");
+    expect(theme).toContain("--color-background: var(--background);");
+    expect(theme).toContain("--radius-card: var(--radius-card);");
   });
 });

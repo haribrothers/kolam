@@ -4,20 +4,25 @@ import type { Tokens } from "./types";
  * The Tailwind CSS 4 mapping: an `@theme inline` block that points Tailwind's theme namespaces at
  * the Kolam variables (so `bg-surface`, `rounded-card`, `shadow-overlay`, `h-control` work), and
  * the `dark:` variant that follows `data-mode`. Kolam's own variables are unlayered, so they win
- * over Tailwind's defaults of the same name.
+ * over Tailwind's defaults of the same name. With `prefixed`, values that never change with the
+ * mode point straight at their `--k-` primitive, as in a project's theme block.
  */
-export function generateTailwindTheme(tokens: Tokens): string {
+export function generateTailwindTheme(
+  tokens: Tokens,
+  options: { prefixed?: boolean } = {},
+): string {
   const lines: string[] = [];
   const map = (themeName: string, kolamName: string) =>
     lines.push(`  --${themeName}: var(--${kolamName});`);
+  const primitive = (themeName: string, kolamName: string) =>
+    map(themeName, options.prefixed ? `k-${kolamName}` : kolamName);
 
   for (const token of tokens.color.tokens) map(`color-${token.name}`, token.name);
 
-  const radiusNames = [
-    ...tokens.radius.tokens.map((t) => t.name),
-    ...tokens.aliases.tokens.filter((a) => a.name.startsWith("radius-")).map((a) => a.name),
-  ];
-  for (const name of radiusNames) map(name, name);
+  for (const token of tokens.radius.tokens) primitive(token.name, token.name);
+  for (const alias of tokens.aliases.tokens) {
+    if (alias.name.startsWith("radius-")) map(alias.name, alias.name);
+  }
 
   for (const token of tokens.shadow.tokens) {
     if (token.name.startsWith("shadow-")) map(token.name, token.name);
@@ -25,32 +30,25 @@ export function generateTailwindTheme(tokens: Tokens): string {
   }
   map("shadow-pop", "shadow-pop");
 
-  for (const family of Object.keys(tokens.type.families)) map(`font-${family}`, `font-${family}`);
-  for (const token of tokens.motion.easing) map(token.name, token.name);
+  for (const family of Object.keys(tokens.type.families)) {
+    primitive(`font-${family}`, `font-${family}`);
+  }
+  for (const token of tokens.motion.easing) primitive(token.name, token.name);
 
   // Sizes become spacing keys, so h-control, size-icon-md, w-sidebar-width and p-card-padding work.
-  const spacing: [string, string][] = [
-    ["control", "control-h"],
-    ["control-sm", "control-sm"],
-    ["control-md", "control-md"],
-    ["control-lg", "control-lg"],
-    ["card-padding", "card-padding"],
-    ["table-row", "table-row"],
-    ["inset-gutter", "inset-gutter"],
-    ["touch-min", "touch-min"],
+  // The density values follow data-density, so they stay canonical.
+  map("spacing-control", "control-h");
+  map("spacing-card-padding", "card-padding");
+  map("spacing-table-row", "table-row");
+  const containers = ["container", "prose", "size-prose"];
+  const fixed = [
+    ...tokens.size.tokens.map((t) => t.name).filter((name) => !containers.includes(name)),
+    "inset-gutter",
+    "touch-min",
   ];
-  for (const token of tokens.size.tokens) {
-    if (
-      !["control-sm", "control-md", "control-lg", "container", "prose", "size-prose"].includes(
-        token.name,
-      )
-    ) {
-      spacing.push([token.name, token.name]);
-    }
-  }
-  for (const [themeName, kolamName] of spacing) map(`spacing-${themeName}`, kolamName);
-  map("container-prose", "size-prose");
-  map("container-page", "container");
+  for (const name of fixed) primitive(`spacing-${name}`, name);
+  primitive("container-prose", "size-prose");
+  primitive("container-page", "container");
 
   return [
     "/* Kolam tokens for Tailwind CSS 4, generated from tokens.json. Import after kolam.css. */",
