@@ -29,3 +29,6 @@ blob-report/
 
 .DS_Store
 .release/
+packages/ui/dist-states/
+packages/ui/visual-results/
+packages/ui/visual-report/

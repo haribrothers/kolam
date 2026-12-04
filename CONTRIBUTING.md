@@ -14,18 +14,22 @@ pnpm dev            # the site on http://localhost:3000
 
 ## Everyday commands
 
-| Command                     | Does                                                                                                          |
-| --------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `pnpm build`                | builds every package and the site                                                                             |
-| `pnpm test`                 | unit and component tests, plus the repository checks in `scripts/test`                                        |
-| `pnpm test:e2e`             | end-to-end tests: the site, the staging registry and the CLI                                                  |
-| `pnpm check:a11y`           | axe over every component demo in light, dark and high contrast, with both primitives                          |
-| `pnpm lint` / `pnpm format` | Biome                                                                                                         |
-| `pnpm typecheck`            | TypeScript in every package                                                                                   |
-| `pnpm registry:build`       | builds the registry into `apps/site/public/r`; `--staging` also builds internal items into `public/r-staging` |
-| `pnpm changeset`            | records a release note for a published package                                                                |
+| Command                             | Does                                                                                                          |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `pnpm build`                        | builds every package and the site                                                                             |
+| `pnpm test`                         | unit and component tests, plus the repository checks in `scripts/test`                                        |
+| `pnpm test:e2e`                     | end-to-end tests: the site, the staging registry and the CLI                                                  |
+| `pnpm check:a11y`                   | axe over every component demo in light, dark and high contrast, with both primitives                          |
+| `pnpm check:tokens`                 | fails on a raw colour, px radius or ms duration in component source, naming file and line                     |
+| `pnpm test:visual`                  | screenshots of every component's states in light, dark and high contrast, both primitives                     |
+| `pnpm visual:update`                | regenerates the visual baselines in Docker, in the same Linux image CI uses                                   |
+| `pnpm --filter @internal/ui states` | serves `/states/<name>`: one component's states in light and dark                                             |
+| `pnpm lint` / `pnpm format`         | Biome                                                                                                         |
+| `pnpm typecheck`                    | TypeScript in every package                                                                                   |
+| `pnpm registry:build`               | builds the registry into `apps/site/public/r`; `--staging` also builds internal items into `public/r-staging` |
+| `pnpm changeset`                    | records a release note for a published package                                                                |
 
-End-to-end and accessibility tests need Chromium once: `pnpm --filter @internal/site exec playwright install chromium`.
+End-to-end and accessibility tests need Chromium once: `pnpm --filter @internal/site exec playwright install chromium`. Visual baselines are made only with `pnpm visual:update`, never on a Mac directly, because fonts render differently.
 
 ## Layout
 

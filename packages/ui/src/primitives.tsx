@@ -21,12 +21,16 @@ export function usePrimitives(): Primitives {
   return useContext(PrimitivesContext);
 }
 
-/** A component that renders the implementation for the primitives chosen by the provider. */
+/**
+ * A component that renders the implementation for the primitives chosen by the provider. Base UI
+ * is required; an item without a Radix variant renders its Base UI file under Radix, as the CLI
+ * installs it.
+ */
 export function pickPrimitive<P extends object>(
-  implementations: Readonly<Record<Primitives, ComponentType<P>>>,
+  implementations: Readonly<{ "base-ui": ComponentType<P>; radix?: ComponentType<P> }>,
 ): ComponentType<P> {
   function Picked(props: P) {
-    const Implementation = implementations[usePrimitives()];
+    const Implementation = implementations[usePrimitives()] ?? implementations["base-ui"];
     return <Implementation {...props} />;
   }
   return Picked;
