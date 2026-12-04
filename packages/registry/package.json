@@ -40,6 +40,8 @@
   },
   "dependencies": {
     "@kolamui/schema": "workspace:*",
+    "diff": "catalog:",
+    "node-diff3": "catalog:",
     "semver": "catalog:"
   },
   "devDependencies": {

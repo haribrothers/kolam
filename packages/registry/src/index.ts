@@ -3,6 +3,14 @@ export { type DiffLine, diffLines, formatDiff, splitLines } from "./diff";
 export { type ErrorCode, exitCodes, type FieldError, isKolamError, KolamError } from "./errors";
 export { type FetchItemOptions, fetchItem, itemUrl, verifyItem } from "./fetch-item";
 export { fileBytes, integrity } from "./integrity";
+export {
+  type Choice,
+  type Hunk,
+  mergedText,
+  resolveHunk,
+  type Section,
+  threeWayMerge,
+} from "./merge";
 export { aliasToDirectory, readTsconfigPaths, stripJsonComments } from "./project-paths";
 export { findRawValues, type RawValue } from "./raw-values";
 export {
