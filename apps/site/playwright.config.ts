@@ -20,10 +20,11 @@ export default defineConfig({
   webServer: siteUrl
     ? undefined
     : {
-        command: `pnpm exec next start --port ${port}`,
+        // The built Cloudflare Worker, run locally: the same code that serves staging.
+        command: `pnpm exec wrangler dev --port ${port} --var KOLAM_REGISTRY_TOKEN:${stagingToken}`,
         url: `http://localhost:${port}`,
         reuseExistingServer: !process.env.CI,
-        env: { KOLAM_REGISTRY_TOKEN: stagingToken },
+        env: { WRANGLER_SEND_METRICS: "false" },
         timeout: 120_000,
       },
 });

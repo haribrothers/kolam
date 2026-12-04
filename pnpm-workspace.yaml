@@ -9,6 +9,7 @@ packages:
 catalog:
   "@axe-core/playwright": ~4.14.1
   "@base-ui/react": ~1.9.0
+  "@opennextjs/cloudflare": ~1.20.20
   "@react-router/dev": ~7.18.7
   "@tailwindcss/postcss": ~4.3.5
   "@tailwindcss/vite": ~4.3.5
@@ -31,6 +32,7 @@ catalog:
   tsdown: ~0.23.8
   vite: ~8.4.1
   vitest-axe: ~0.1.0
+  wrangler: ~4.171.0
   zod: ~4.6.7
 
 onlyBuiltDependencies:
@@ -38,3 +40,4 @@ onlyBuiltDependencies:
   - sharp
   - "@tailwindcss/oxide"
   - unrs-resolver
+  - workerd

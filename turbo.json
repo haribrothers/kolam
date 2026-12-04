@@ -5,7 +5,14 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".next/**", "!.next/cache/**", "public/r/**", "public/r-staging/**"]
+      "outputs": [
+        "dist/**",
+        ".next/**",
+        "!.next/cache/**",
+        ".open-next/**",
+        "public/r/**",
+        "public/r-staging/**"
+      ]
     },
     "typecheck": {
       "dependsOn": ["^build"]
