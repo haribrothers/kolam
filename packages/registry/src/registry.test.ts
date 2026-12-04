@@ -6,12 +6,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   aliasToDirectory,
   buildRegistry,
+  fallsBackToBaseUi,
   fetchItem,
+  installedPrimitives,
   integrity,
   isKolamError,
   type KolamError,
   resolveRegistry,
   rewriteImports,
+  selectPackages,
   stripJsonComments,
   writeItemFiles,
   writeRegistry,
@@ -78,8 +81,17 @@ describe("resolveRegistry", () => {
     expect(registry.headers.Authorization).toBeUndefined();
   });
 
-  it("refuses a missing URL and plain http to other hosts", () => {
-    expect(() => resolveRegistry({ env: {} })).toThrow(/KOLAM_REGISTRY_URL/);
+  it("uses Kolam's registry when no URL is set, and sends no token to it", () => {
+    expect(resolveRegistry({ env: {} })).toEqual({
+      baseUrl: "https://kolamui.com/r",
+      headers: { Accept: "application/json" },
+    });
+    expect(resolveRegistry({ env: { KOLAM_REGISTRY_TOKEN: "staging-only" } }).headers).toEqual({
+      Accept: "application/json",
+    });
+  });
+
+  it("refuses plain http to other hosts", () => {
     expect(() => resolveRegistry({ env: { KOLAM_REGISTRY_URL: "http://example.com/r" } })).toThrow(
       /https/,
     );
@@ -365,5 +377,46 @@ describe("helpers", () => {
 
   it("formats integrity values like subresource integrity", () => {
     expect(integrity("")).toBe("sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=");
+  });
+});
+
+describe("per-primitive packages", () => {
+  const item = {
+    name: "select",
+    kind: "component",
+    version: "1.0.0",
+    title: "Select",
+    status: "stable",
+    primitives: ["base-ui", "radix"],
+    packages: ["tailwind-variants"],
+    primitivePackages: { "base-ui": ["@base-ui/react"], radix: ["radix-ui"] },
+    files: [],
+  } as unknown as RegistryItem;
+  const baseOnly = {
+    ...item,
+    name: "combobox",
+    primitives: ["base-ui"],
+    primitivePackages: { "base-ui": ["@base-ui/react"] },
+  } as RegistryItem;
+
+  it("installs only the project's primitive packages", () => {
+    expect(selectPackages(item, { primitives: "base-ui" })).toEqual([
+      "@base-ui/react",
+      "tailwind-variants",
+    ]);
+    expect(selectPackages(item, { primitives: "radix" })).toEqual([
+      "radix-ui",
+      "tailwind-variants",
+    ]);
+  });
+
+  it("falls back to Base UI for an item with no Radix variant", () => {
+    expect(installedPrimitives(baseOnly, { primitives: "radix" })).toBe("base-ui");
+    expect(fallsBackToBaseUi(baseOnly, { primitives: "radix" })).toBe(true);
+    expect(fallsBackToBaseUi(item, { primitives: "radix" })).toBe(false);
+    expect(selectPackages(baseOnly, { primitives: "radix" })).toEqual([
+      "@base-ui/react",
+      "tailwind-variants",
+    ]);
   });
 });

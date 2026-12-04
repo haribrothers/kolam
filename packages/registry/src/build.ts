@@ -86,11 +86,14 @@ export async function buildRegistry(
         };
       }
     }
-    if (item.primitives?.includes("radix") && item.primitives.length > 1 && !variants.radix) {
-      problems.push({
-        path: at("variants.radix"),
-        message: "The item lists radix but has no radix files.",
-      });
+    // An item that lists radix without radix files ships one file that works with both.
+    for (const primitive of Object.keys(item.primitivePackages ?? {})) {
+      if (!item.primitives?.includes(primitive as "base-ui" | "radix")) {
+        problems.push({
+          path: at(`primitivePackages.${primitive}`),
+          message: `primitivePackages names ${primitive}, which the item does not list in primitives.`,
+        });
+      }
     }
     checkAssets([...files, ...Object.values(variants).flatMap((v) => v.files)], problems, at);
     items.push(toBuiltItem(item, range, files, variants));
@@ -122,6 +125,7 @@ function toBuiltItem(
   if (item.deprecatedBy) built.deprecatedBy = item.deprecatedBy;
   if (item.primitives) built.primitives = item.primitives;
   if (item.packages) built.packages = item.packages;
+  if (item.primitivePackages) built.primitivePackages = item.primitivePackages;
   if (item.uses) built.uses = item.uses;
   if (Object.keys(variants).length > 0) built.variants = variants;
   if (item.tokens) built.tokens = item.tokens;

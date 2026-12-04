@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inlineStyles } from "../src/inline-styles.ts";
+import { inlineStyles, inlineSystem } from "../src/inline-styles.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
@@ -43,6 +43,39 @@ describe("inlineStyles", () => {
   });
 });
 
+describe("inlineSystem", () => {
+  it("replaces system imports with their code, without export", () => {
+    const source = [
+      '"use client";',
+      'import { tv } from "tailwind-variants";',
+      'import { controlHeight, focusRing } from "../../system/control";',
+      "",
+      "export const styles = tv({ base: [focusRing, controlHeight.md] });",
+    ].join("\n");
+    const system = {
+      control:
+        '// shared\nexport const focusRing = "ring";\nexport const controlHeight = { md: "h" } as const;\n',
+    };
+    expect(inlineSystem(source, system)).toBe(
+      [
+        '"use client";',
+        'import { tv } from "tailwind-variants";',
+        "",
+        '// shared\nconst focusRing = "ring";\nconst controlHeight = { md: "h" } as const;',
+        "",
+        "export const styles = tv({ base: [focusRing, controlHeight.md] });",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves a file without system imports unchanged", () => {
+    expect(inlineSystem('import { a } from "b";\nexport const x = a;\n', {})).toBe(
+      'import { a } from "b";\nexport const x = a;\n',
+    );
+  });
+});
+
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
     const manifest = await writeSourceProject(uiSrc, out);
@@ -54,7 +87,11 @@ describe("Kolam registry build", () => {
       files: ["registry/ui/placeholder.tsx"],
       variants: { radix: { files: ["registry/radix/placeholder.tsx"] } },
     });
-    expect(placeholder?.packages).toEqual(["@base-ui/react", "radix-ui", "tailwind-variants"]);
+    expect(placeholder?.packages).toEqual(["tailwind-variants"]);
+    expect(placeholder?.primitivePackages).toEqual({
+      "base-ui": ["@base-ui/react"],
+      radix: ["radix-ui"],
+    });
     const base = await readFile(path.join(out, "registry/ui/placeholder.tsx"), "utf8");
     expect(base).not.toMatch(/\.\/styles/);
     expect(base).toMatch(/^"use client";/);
@@ -64,15 +101,16 @@ describe("Kolam registry build", () => {
     );
   });
 
-  it("emits a primitive-free component as one file with no primitives", async () => {
+  it("emits a primitive-free component as one file that serves both primitives", async () => {
     const manifest = await writeSourceProject(uiSrc, out);
     const provider = manifest.items.find((item) => item.name === "theme-provider");
     expect(provider).toMatchObject({
       kind: "component",
       files: ["registry/ui/theme-provider.tsx"],
     });
-    expect(provider).not.toHaveProperty("primitives");
+    expect(provider?.primitives).toEqual(["base-ui", "radix"]);
     expect(provider).not.toHaveProperty("variants");
+    expect(provider).not.toHaveProperty("primitivePackages");
     const source = await readFile(path.join(out, "registry/ui/theme-provider.tsx"), "utf8");
     expect(source).toMatch(/^"use client";/);
     expect(source).toMatch(/export function ThemeScript/);

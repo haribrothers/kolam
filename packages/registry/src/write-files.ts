@@ -28,6 +28,36 @@ export function selectFiles(
 }
 
 /**
+ * The primitives an item is installed with in this project: the project's, unless the item has no
+ * variant for them (a Base UI-only item in a Radix project), in which case Base UI.
+ */
+export function installedPrimitives(
+  item: RegistryItem,
+  config: Pick<KolamJson, "primitives">,
+): "base-ui" | "radix" | undefined {
+  if (!item.primitives) return undefined;
+  return item.primitives.includes(config.primitives) ? config.primitives : "base-ui";
+}
+
+/** True when the project uses Radix and the item installs its Base UI file instead. */
+export function fallsBackToBaseUi(
+  item: RegistryItem,
+  config: Pick<KolamJson, "primitives">,
+): boolean {
+  return config.primitives === "radix" && installedPrimitives(item, config) === "base-ui";
+}
+
+/** The npm packages an item needs here: its own, plus those of the primitives it is installed with. */
+export function selectPackages(
+  item: RegistryItem,
+  config: Pick<KolamJson, "primitives">,
+): string[] {
+  const primitive = installedPrimitives(item, config);
+  const extra = primitive ? (item.primitivePackages?.[primitive] ?? []) : [];
+  return [...new Set([...(item.packages ?? []), ...extra])].sort();
+}
+
+/**
  * Plans where each file of an item goes and what it contains after the install transforms
  * that need no project analysis: the primitives variant, the target folder and import aliases.
  * Refuses targets outside the project or inside .git, .kolam or node_modules.

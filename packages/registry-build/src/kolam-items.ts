@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
-import { inlineStyles } from "./inline-styles.ts";
+import { inlineStyles, inlineSystem } from "./inline-styles.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -22,6 +22,7 @@ interface ComponentItemJson {
  */
 export async function writeSourceProject(uiSrc: string, outDir: string): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
+  const system = await readSystem(path.join(uiSrc, "..", "system"));
   const items: RegistryManifest["items"] = [];
   for (const name of (await readdir(uiSrc)).sort()) {
     const folder = path.join(uiSrc, name);
@@ -33,9 +34,8 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
     }
     const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
-    // A component that uses no primitive is one <name>.tsx file, installed whatever the project's
-    // primitives, so its item lists none.
-    if (await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles)) {
+    // A component that uses no primitive is one <name>.tsx file that serves both primitives.
+    if (await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system)) {
       items.push({
         name: item.name,
         kind: item.kind,
@@ -43,20 +43,30 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
         title: item.title,
         ...(item.status ? { status: item.status } : {}),
         ...(item.summary ? { summary: item.summary } : {}),
+        primitives: ["base-ui", "radix"],
         ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
         files: [`registry/ui/${name}.tsx`],
       });
       continue;
     }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
-    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles);
-    const hasRadix = await emit(outDir, `registry/radix/${name}.tsx`, folder, "radix.tsx", styles);
+    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system);
+    const hasRadix = await emit(
+      outDir,
+      `registry/radix/${name}.tsx`,
+      folder,
+      "radix.tsx",
+      styles,
+      system,
+    );
     if (hasRadix) primitives.push("radix");
 
-    const packages = new Set(item.packages ?? []);
-    for (const primitive of primitives) {
-      for (const pkg of item.primitivePackages?.[primitive] ?? []) packages.add(pkg);
-    }
+    const primitivePackages = Object.fromEntries(
+      primitives.flatMap((primitive) => {
+        const list = item.primitivePackages?.[primitive];
+        return list?.length ? [[primitive, [...list].sort()]] : [];
+      }),
+    );
     items.push({
       name: item.name,
       kind: item.kind,
@@ -65,7 +75,8 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       ...(item.status ? { status: item.status } : {}),
       ...(item.summary ? { summary: item.summary } : {}),
       primitives,
-      ...(packages.size > 0 ? { packages: [...packages].sort() } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(Object.keys(primitivePackages).length > 0 ? { primitivePackages } : {}),
       files: [`registry/ui/${name}.tsx`],
       ...(hasRadix ? { variants: { radix: { files: [`registry/radix/${name}.tsx`] } } } : {}),
     });
@@ -78,12 +89,30 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
   return manifest;
 }
 
+/** The shared system modules (`packages/ui/system/*.ts`), by name. */
+async function readSystem(dir: string): Promise<Record<string, string>> {
+  const modules: Record<string, string> = {};
+  let files: string[] = [];
+  try {
+    files = await readdir(dir);
+  } catch {
+    return modules;
+  }
+  for (const file of files) {
+    if (file.endsWith(".ts") && !file.endsWith(".test.ts")) {
+      modules[file.slice(0, -3)] = await readFile(path.join(dir, file), "utf8");
+    }
+  }
+  return modules;
+}
+
 async function emit(
   outDir: string,
   target: string,
   folder: string,
   file: string,
   styles: string,
+  system: Readonly<Record<string, string>>,
 ): Promise<boolean> {
   let component: string;
   try {
@@ -93,6 +122,7 @@ async function emit(
   }
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, styles ? inlineStyles(component, styles) : component);
+  const joined = styles ? inlineStyles(component, styles) : component;
+  await writeFile(destination, inlineSystem(joined, system));
   return true;
 }
