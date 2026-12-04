@@ -5,19 +5,22 @@
   "type": "module",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "node ../../packages/registry-build/bin/registry-build.mjs --staging && next build",
-    "start": "next start --port 3000",
+    "build": "opennextjs-cloudflare build",
+    "build:next": "node ../../packages/registry-build/bin/registry-build.mjs --staging && next build",
+    "start": "wrangler dev --port 3000",
+    "deploy": "opennextjs-cloudflare deploy",
     "typecheck": "tsc -p tsconfig.json",
     "test:e2e": "playwright test --project=e2e",
+    "test:staging": "playwright test --project=e2e e2e/staging-registry.e2e.ts",
     "test:a11y": "playwright test --project=a11y"
   },
   "dependencies": {
     "@internal/ui": "workspace:*",
+    "@kolamui/schema": "workspace:*",
     "@kolamui/tokens": "workspace:*",
     "next": "catalog:",
     "react": "catalog:",
-    "react-dom": "catalog:",
-    "@kolamui/schema": "workspace:*"
+    "react-dom": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
@@ -25,6 +28,7 @@
     "@internal/registry-build": "workspace:*",
     "@internal/testing": "workspace:*",
     "@kolamui/registry": "workspace:*",
+    "@opennextjs/cloudflare": "catalog:",
     "@playwright/test": "~1.65.2",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "~24.19.4",
@@ -32,6 +36,7 @@
     "@types/react-dom": "catalog:",
     "execa": "~10.2.1",
     "tailwindcss": "catalog:",
-    "typescript": "~5.9.3"
+    "typescript": "~5.9.3",
+    "wrangler": "catalog:"
   }
 }

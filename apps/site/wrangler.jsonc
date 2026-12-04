@@ -1,0 +1,18 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kolam-site-staging",
+  "main": "worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+    // Files are served only at their exact path, and the staging registry always goes through
+    // the Worker's token check first.
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/r-staging", "/r-staging/*"]
+  },
+  "routes": [{ "pattern": "staging.kolamui.com", "custom_domain": true }],
+  "observability": { "enabled": true }
+}

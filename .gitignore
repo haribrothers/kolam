@@ -5,6 +5,9 @@ node_modules/
 dist/
 .turbo/
 .next/
+.open-next/
+.wrangler/
+.dev.vars*
 out/
 build/
 coverage/
