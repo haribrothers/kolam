@@ -67,3 +67,17 @@ describe("kolam add says when an item is a preview or deprecated", () => {
     expect(run.stdout).toContain("! calendar-01 is deprecated. Use calendar-02 instead.");
   });
 });
+
+describe("kolam diff after a preview becomes stable", () => {
+  it("says the item is now stable", async () => {
+    const server = await registry([
+      { name: "kanban-01", version: "0.4.0", status: "preview", files: file },
+    ]);
+    const dir = await setUp();
+    const env = { KOLAM_REGISTRY_URL: server.url };
+    await kolam(["add", "kanban-01"], { cwd: dir, env });
+    await server.publish([{ name: "kanban-01", version: "1.0.0", status: "stable", files: file }]);
+    const run = await kolam(["diff"], { cwd: dir, env });
+    expect(run.stdout).toContain("kanban-01 0.4.0 → 1.0.0 · now stable");
+  });
+});

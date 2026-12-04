@@ -26,6 +26,8 @@ export interface RunInstallOptions {
   /** Writes the human summary once files are written. */
   report: (plans: FilePlan[], written: Set<Resolved>) => void;
   configFor?: (entry: Resolved) => KolamJson;
+  /** Other files the run changes afterwards, backed up with it (migrate's kolam.json). */
+  extraModified?: string[];
 }
 
 function result(plans: FilePlan[], packages: string[], backup?: string) {
@@ -160,7 +162,7 @@ export async function runInstall(
     }
   }
 
-  const committed = await commitInstall(ctx, lock, plans, configFor);
+  const committed = await commitInstall(ctx, lock, plans, configFor, options.extraModified);
   const written = new Set(committed.complete);
   options.report(plans, written);
   if (committed.backup && plans.some((p) => p.yours && committed.written.includes(p))) {

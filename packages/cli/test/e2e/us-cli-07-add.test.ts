@@ -69,6 +69,8 @@ describe("kolam add installs items and their dependencies", () => {
       status: "stable",
       primitives: "base-ui",
       source: server.url,
+      uses: ["button-spinner"],
+      packages: ["@floating-ui/react", "clsx"],
       files: { "src/components/ui/button.tsx": expect.stringMatching(/^sha256-/) },
     });
     expect(server.requests.filter((r) => r.path === "/r/button.json")).toHaveLength(1);

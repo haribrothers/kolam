@@ -157,6 +157,13 @@ export async function registry(
       await writeFile(path.join(out, "r", `${item.name}.json`), latest);
       await mkdir(path.join(out, "r", item.name), { recursive: true });
       await writeFile(path.join(out, "r", item.name, `${item.version ?? "1.0.0"}.json`), latest);
+      const indexFile = path.join(out, "r", "index.json");
+      const index = JSON.parse(await readFile(indexFile, "utf8")) as {
+        items: { name: string; version: string }[];
+      };
+      for (const entry of index.items)
+        if (entry.name === item.name) entry.version = item.version ?? "1.0.0";
+      await writeFile(indexFile, JSON.stringify(index));
     }
   };
 

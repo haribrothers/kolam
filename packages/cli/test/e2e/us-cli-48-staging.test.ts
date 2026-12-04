@@ -74,3 +74,13 @@ describe("the CLI against the staging registry", () => {
     expect(run.stdout + run.stderr).not.toContain("tester-token");
   });
 });
+
+describe("kolam doctor after alpha testing", () => {
+  it("says which items came from the staging registry once production is used", async () => {
+    const server = await registry([item]);
+    const dir = await setUp();
+    await kolam(["add", "dialog"], { cwd: dir, env: { KOLAM_REGISTRY_URL: server.url } });
+    const run = await kolam(["doctor"], { cwd: dir, env: { KOLAM_REGISTRY_URL: undefined } });
+    expect(run.stdout).toContain("! 1 item came from the staging registry");
+  });
+});

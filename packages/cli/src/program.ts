@@ -1,12 +1,19 @@
 import { Command, Option } from "commander";
 import { add } from "./commands/add";
 import { diff } from "./commands/diff";
+import { doctor } from "./commands/doctor";
 import { init } from "./commands/init";
+import { list } from "./commands/list";
+import { migratePrimitives } from "./commands/migrate";
+import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
+import { search } from "./commands/search";
+import { telemetry } from "./commands/telemetry";
 import { themeAdd, themeList } from "./commands/theme";
 import { update } from "./commands/update";
 import { type Context, createContext, type GlobalOptions } from "./context";
 import { asKolamError, type Envelope, errorEnvelope } from "./output";
+import { sendTelemetry } from "./telemetry";
 import { cliVersion } from "./version";
 
 type Handler<O> = (ctx: Context, options: O, args: string[]) => Promise<unknown>;
@@ -21,6 +28,7 @@ function action<O extends object>(name: string, handler: Handler<O>) {
     const globals = command.optsWithGlobals() as GlobalOptions & O;
     const args = rest.slice(0, -2).flat() as string[];
     const ctx = createContext(globals);
+    const started = performance.now();
     try {
       const result = await handler(ctx, globals, args);
       if (ctx.options.json) {
@@ -40,6 +48,13 @@ function action<O extends object>(name: string, handler: Handler<O>) {
         ctx.out.fail(known.message);
       }
       process.exitCode = known.exitCode;
+    } finally {
+      await sendTelemetry({
+        command: name,
+        cliVersion: ctx.version,
+        durationMs: Math.round(performance.now() - started),
+        exitCode: Number(process.exitCode ?? 0),
+      });
     }
   };
 }
@@ -114,6 +129,43 @@ export function createProgram(version = cliVersion()): Command {
     .description("Put back the files from a backup in .kolam/backup.")
     .argument("[target]", "A backup timestamp or an item name; the newest backup when left out.")
     .action(action("restore", restore));
+
+  program
+    .command("remove")
+    .description("Back up and delete installed items.")
+    .argument("<items...>", "Item names.")
+    .option("--dry-run", "Show the files that would be deleted.")
+    .action(action("remove", remove));
+
+  program.command("list").description("List installed items.").action(action("list", list));
+
+  program
+    .command("search")
+    .description("Search Kolam and the registries in kolam.json.")
+    .argument("<query...>", "Words to look for.")
+    .option("--kind <kind>", "Only items of this kind.")
+    .option("--limit <n>", "At most this many results (default 20).")
+    .option("--all", "Include deprecated items.")
+    .action(action("search", search));
+
+  program
+    .command("doctor")
+    .description("Check kolam.json, aliases, the theme block and installed items.")
+    .option("--fix", "Add a missing kolam version to kolam.json.")
+    .action(action("doctor", doctor));
+
+  program
+    .command("telemetry")
+    .description("Turn usage data on or off, or check it.")
+    .argument("[action]", "on, off or status.")
+    .action(action("telemetry", telemetry));
+
+  const migrate = program.command("migrate").description("Move the project to other primitives.");
+  migrate
+    .command("primitives")
+    .description("Rewrite installed core items to the other primitives.")
+    .requiredOption("--to <primitives>", "radix or base-ui.")
+    .action(action("migrate primitives", migratePrimitives));
 
   const theme = program.command("theme").description("Manage the project's theme.");
   theme

@@ -11,6 +11,7 @@ import {
   planItemFiles,
   type RegistryConfig,
   type Section,
+  selectPackages,
   threeWayMerge,
   twoWayConflicts,
 } from "@kolamui/registry";
@@ -240,6 +241,7 @@ export async function commitInstall(
   lock: KolamLock,
   plans: FilePlan[],
   configFor: (entry: Resolved) => KolamJson,
+  extraModified: string[] = [],
 ): Promise<CommitResult> {
   const blocked = new Set(plans.filter((p) => openConflicts(p) > 0).map((p) => p.entry));
   const toWrite = plans.filter(
@@ -251,7 +253,12 @@ export async function commitInstall(
 
   let backup: string | undefined;
   if (modified.length > 0 || created.length > 0) {
-    backup = await createBackup(ctx.cwd, { created, modified, deleted: [], lockBefore });
+    backup = await createBackup(ctx.cwd, {
+      created,
+      modified: [...modified, ...extraModified],
+      deleted: [],
+      lockBefore,
+    });
   }
   for (const plan of toWrite) {
     const target = path.join(ctx.cwd, plan.path);
@@ -271,6 +278,10 @@ export async function commitInstall(
       status: entry.item.status,
       ...(primitives ? { primitives } : {}),
       ...(entry.source.override ? { source: entry.source.override } : {}),
+      ...(entry.item.uses?.length ? { uses: entry.item.uses } : {}),
+      ...(selectPackages(entry.item, configFor(entry)).length
+        ? { packages: selectPackages(entry.item, configFor(entry)) }
+        : {}),
       // The lock keeps the hash of the registry's transformed file, the next merge's base.
       files: Object.fromEntries(files.map((f) => [f.path, integrity(f.theirs)])),
     };
