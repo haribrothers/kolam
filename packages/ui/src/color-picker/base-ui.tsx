@@ -8,7 +8,7 @@ import {
   colorPickerStyles,
   describeContrast,
   hueGradient,
-  thumbBorder,
+  thumbWhite,
   useColorPicker,
   useEyeDropper,
 } from "./styles";
@@ -73,7 +73,7 @@ function ColorPanel({
   const eyeDropper = useEyeDropper((hex) => picker.setHex(hex));
   const { color, opaqueHex } = picker;
   const contrast = contrastAgainst ? describeContrast(opaqueHex, contrastAgainst) : null;
-  const border = thumbBorder(color);
+  const ring = thumbWhite();
   return (
     // biome-ignore lint/a11y/useSemanticElements: a group of colour controls, not form fields to submit together
     <div
@@ -102,7 +102,7 @@ function ColorPanel({
             left: `${color.s}%`,
             top: `${100 - color.v}%`,
             backgroundColor: opaqueHex,
-            borderColor: border,
+            borderColor: ring,
           }}
           onKeyDown={disabled ? undefined : picker.onAreaKeyDown}
         />
@@ -122,7 +122,7 @@ function ColorPanel({
           aria-valuetext={`${Math.round(color.h)} degrees`}
           aria-disabled={disabled || undefined}
           className={styles.sliderThumb()}
-          style={{ left: `${(color.h / 360) * 100}%`, borderColor: border }}
+          style={{ left: `${(color.h / 360) * 100}%`, borderColor: ring, backgroundColor: ring }}
           onKeyDown={disabled ? undefined : picker.onHueKeyDown}
         />
       </div>
@@ -145,7 +145,7 @@ function ColorPanel({
             aria-valuetext={`${Math.round(color.a * 100)}%`}
             aria-disabled={disabled || undefined}
             className={styles.sliderThumb()}
-            style={{ left: `${color.a * 100}%`, borderColor: border }}
+            style={{ left: `${color.a * 100}%`, borderColor: ring, backgroundColor: ring }}
             onKeyDown={disabled ? undefined : picker.onAlphaKeyDown}
           />
         </div>

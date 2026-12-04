@@ -31,9 +31,9 @@ describe("FileUpload", () => {
     expect(click).toHaveBeenCalledTimes(2);
   });
 
-  it("describes the allowed types and size", () => {
+  it("names the allowed types and size after the call to action", () => {
     render(<FileUpload accept=".png,.jpg,application/pdf" maxSize={10 * MB} onUpload={never} />);
-    expect(dropzone()).toHaveAccessibleDescription("PNG, JPG or PDF · up to 10 MB");
+    expect(dropzone()).toHaveAccessibleName("Drop a file or browse PNG, JPG or PDF · up to 10 MB");
   });
 
   it("says Drop to upload while files are dragged over it", () => {
@@ -69,6 +69,14 @@ describe("FileUpload", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent("notes.docx");
     expect(screen.getByRole("listitem")).toHaveTextContent("Only PNG, JPG or PDF files");
     expect(onUpload).not.toHaveBeenCalled();
+  });
+
+  it("names the size limit first when a file is both too big and of another type", () => {
+    render(<FileUpload multiple accept=".png,.jpg,.pdf" maxSize={10 * MB} onUpload={never} />);
+    fireEvent.drop(dropzone(), {
+      dataTransfer: { files: [sample("video.mov", "video/quicktime", 84 * MB)] },
+    });
+    expect(screen.getByRole("listitem")).toHaveTextContent("video.mov84 MBOver the 10 MB limit");
   });
 
   it("shows each upload's own progress and a remove button named after the file", async () => {
@@ -188,7 +196,7 @@ describe("FileUpload", () => {
         <FileUpload variant="button" onUpload={never} />
       </>,
     );
-    fireEvent.drop(screen.getByRole("button", { name: "Drop files or browse" }), {
+    fireEvent.drop(screen.getByRole("button", { name: /^Drop files or browse/ }), {
       dataTransfer: {
         files: [
           sample("brief.pdf", "application/pdf", MB),

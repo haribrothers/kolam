@@ -37,7 +37,7 @@ export function PhoneInputStates() {
         />
       </Panel>
       <Panel label="country list">
-        <div ref={setList} className="relative min-h-72">
+        <div ref={setList} className="relative min-h-88">
           {list ? (
             <PhoneInput
               aria-label="Mobile number"

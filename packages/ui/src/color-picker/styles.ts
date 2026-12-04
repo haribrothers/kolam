@@ -31,14 +31,14 @@ export const colorPickerStyles = tv({
     ],
     area: "relative h-36 w-full cursor-crosshair touch-none select-none rounded-badge",
     thumb: [
-      "absolute size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop",
+      "absolute size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
       focusRing,
     ],
     track: "relative h-3 w-full cursor-pointer touch-none select-none rounded-full",
     checker:
       "bg-[repeating-conic-gradient(var(--muted)_0%_25%,var(--surface)_0%_50%)] bg-size-[8px_8px]",
     sliderThumb: [
-      "absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop",
+      "absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
       focusRing,
     ],
     row: "flex items-start gap-2",
@@ -212,13 +212,11 @@ export function areaGradient(h: number): string {
   return `linear-gradient(to top, ${black()}, transparent), linear-gradient(to right, ${white()}, ${hsvToHex({ h, s: 100, v: 100 })})`;
 }
 
-/** A thumb border that stands out against the colour under it. */
-export function thumbBorder(color: Hsva): string {
-  const hex = hsvToHex(color);
-  const onWhite = contrastRatio(hex, white()) ?? 0;
-  const onBlack = contrastRatio(hex, black()) ?? 0;
-  return onWhite >= onBlack || color.a < 0.5 ? white() : black();
-}
+/**
+ * Thumbs are white rings on the colour gradients, in both modes: the gradients do not change
+ * with the theme, and a thin outline keeps the ring visible on light colours.
+ */
+export const thumbWhite = white;
 
 /** Arrow keys step by 1, or 10 with Shift; Page keys by 10; Home and End go to the ends. */
 function step(event: KeyboardEvent, value: number, min: number, max: number, axis: "x" | "y") {

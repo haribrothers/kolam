@@ -17,6 +17,7 @@ import {
   type FocusEvent,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -273,6 +274,20 @@ export function PhoneInput({
   const [digits, setDigits] = useState(initial.digits);
   const [message, setMessage] = useState<string | null>(null);
   const emitted = useRef(toE164(initial.digits, initial.country));
+  const caretAfter = useRef<{ input: HTMLInputElement; digits: number } | null>(null);
+  const [open, setOpen] = useState(Boolean(defaultOpen));
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // The list opens scrolled to the picked country.
+  useEffect(() => {
+    if (!open) return;
+    const frame = requestAnimationFrame(() => {
+      const list = listRef.current;
+      const picked = list?.querySelector<HTMLElement>("[data-selected]");
+      if (list && picked) list.scrollTop = picked.offsetTop - list.clientHeight / 2;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
   const errorId = useId();
   const countryNameId = useId();
 
@@ -311,20 +326,24 @@ export function PhoneInput({
     const caret = input.selectionStart ?? raw.length;
     const digitsBeforeCaret = raw.slice(0, caret).replace(/\D/g, "").length;
     const nextDigits = raw.replace(/\D/g, "").slice(0, maxDigits(country));
+    // Editing in the middle keeps the caret after the same digit once the number is reformatted.
+    caretAfter.current = caret < raw.length ? { input, digits: digitsBeforeCaret } : null;
     commit(nextDigits, country);
-    // Keep the caret after the same digit once the number is reformatted.
-    const formatted = format(nextDigits, country);
-    requestAnimationFrame(() => {
-      if (document.activeElement !== input || caret >= raw.length) return;
-      let seen = 0;
-      let position = 0;
-      while (position < formatted.length && seen < digitsBeforeCaret) {
-        if (/\d/.test(formatted.charAt(position))) seen++;
-        position++;
-      }
-      input.setSelectionRange(position, position);
-    });
   };
+
+  useLayoutEffect(() => {
+    const pending = caretAfter.current;
+    if (!pending) return;
+    caretAfter.current = null;
+    const formatted = pending.input.value;
+    let seen = 0;
+    let position = 0;
+    while (position < formatted.length && seen < pending.digits) {
+      if (/\d/.test(formatted.charAt(position))) seen++;
+      position++;
+    }
+    pending.input.setSelectionRange(position, position);
+  });
 
   const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
     setMessage(checkNumber(digits, country));
@@ -358,7 +377,8 @@ export function PhoneInput({
           <Combobox.Root<Country>
             items={options}
             value={current ?? null}
-            defaultOpen={defaultOpen}
+            open={open}
+            onOpenChange={setOpen}
             disabled={disabled}
             onValueChange={(next) => {
               if (!next) return;
@@ -390,7 +410,7 @@ export function PhoneInput({
                     />
                   </div>
                   <Combobox.Empty className={styles.empty()}>No countries found</Combobox.Empty>
-                  <Combobox.List className={styles.list()}>
+                  <Combobox.List ref={listRef} className={styles.list()}>
                     {(item: Country) => (
                       <Combobox.Item key={item.code} value={item} className={styles.item()}>
                         <Combobox.ItemIndicator>

@@ -9,6 +9,7 @@ export const phoneInputStyles = tv({
       "flex w-full items-stretch overflow-hidden rounded-control border border-input bg-surface text-foreground text-sm",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "hover:border-input-hover focus-within:border-ring focus-within:shadow-focus-halo",
+      "has-[[data-popup-open]]:border-ring has-[[data-popup-open]]:shadow-focus-halo",
       "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:shadow-invalid-halo",
       "has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-(--opacity-disabled)",
     ],
@@ -40,7 +41,7 @@ export const phoneInputStyles = tv({
       "h-control min-w-0 flex-1 bg-transparent text-foreground text-sm outline-none",
       "placeholder:text-placeholder",
     ],
-    list: "max-h-64 overflow-y-auto overscroll-contain p-1 empty:p-0",
+    list: "relative max-h-60 overflow-y-auto overscroll-contain p-1 empty:p-0",
     item: [
       "grid cursor-default select-none grid-cols-[1rem_1fr] items-center gap-2 rounded-badge px-2 py-1.5 text-sm outline-none",
       "data-highlighted:bg-hover",

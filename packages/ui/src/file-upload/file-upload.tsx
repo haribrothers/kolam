@@ -182,7 +182,6 @@ export function FileUpload({
 }: FileUploadProps) {
   const styles = fileUploadStyles();
   const inputRef = useRef<HTMLInputElement>(null);
-  const titleId = useId();
   const hintId = useId();
   const nextId = useRef(0);
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -221,10 +220,11 @@ export function FileUpload({
     const added: Entry[] = files.map((file) => {
       const entryId = nextId.current++;
       let error: string | undefined;
-      if (!accepts(file, accept))
-        error = types ? `Only ${types} files` : "This file type is not allowed";
-      else if (maxSize !== undefined && file.size > maxSize) {
+      // Size first: it is the reason a person can act on even when the type is also wrong.
+      if (maxSize !== undefined && file.size > maxSize) {
         error = `Over the ${formatBytes(maxSize)} limit`;
+      } else if (!accepts(file, accept)) {
+        error = types ? `Only ${types} files` : "This file type is not allowed";
       }
       let preview: string | undefined;
       if (variant === "image" && !error && file.type.startsWith("image/")) {
@@ -337,12 +337,11 @@ export function FileUpload({
           disabled={disabled}
           data-dragging={dragging || undefined}
           aria-label={label}
-          aria-labelledby={label ? undefined : titleId}
-          aria-describedby={hintText ? hintId : undefined}
           {...dragProps}
         >
           <UploadIcon className={styles.dropIcon()} />
-          <span id={titleId} className={styles.dropTitle()}>
+          {/* The name is all of the visible text: the call to action, then the hint. */}
+          <span className={styles.dropTitle()}>
             {dragging ? (
               "Drop to upload"
             ) : (
@@ -351,11 +350,8 @@ export function FileUpload({
               </>
             )}
           </span>
-          {hintText ? (
-            <span id={hintId} className={styles.hint()}>
-              {hintText}
-            </span>
-          ) : null}
+          {hintText ? " " : null}
+          {hintText ? <span className={styles.hint()}>{hintText}</span> : null}
         </button>
       )}
       {entries.length > 0 ? (
