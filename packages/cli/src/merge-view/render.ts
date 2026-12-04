@@ -26,6 +26,8 @@ export const plainPaint: Paint = {
   conflict: (t) => t,
 };
 
+// Strips colour codes to measure the visible width of a line.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching the escape character is the point
 const visible = (text: string) => text.replace(/\u001b\[[0-9;]*m/g, "");
 const pad = (text: string, width: number) => {
   const plain = visible(text);
