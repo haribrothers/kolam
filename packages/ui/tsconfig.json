@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node", "@testing-library/jest-dom/vitest"]
   },
-  "include": ["src", "system", "states", "visual", "test", "reference", "*.ts"]
+  "include": ["src", "system", "states", "demo", "visual", "test", "reference", "scripts", "*.ts"]
 }

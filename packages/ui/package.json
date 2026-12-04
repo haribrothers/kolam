@@ -16,7 +16,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
-    "test:visual": "playwright test"
+    "test:visual": "playwright test",
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",

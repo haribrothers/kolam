@@ -1,0 +1,49 @@
+import type { ComponentProps } from "react";
+import { tv } from "tailwind-variants";
+
+export const buttonGroupStyles = tv({
+  base: "inline-flex w-fit items-stretch [&>*]:relative [&>*:focus-visible]:z-10 [&>[data-state-focus]]:z-10",
+  variants: {
+    orientation: {
+      horizontal: "flex-row",
+      vertical: "flex-col",
+    },
+    attached: {
+      true: "",
+      false: "gap-2",
+    },
+  },
+  compoundVariants: [
+    {
+      orientation: "horizontal",
+      attached: true,
+      class: [
+        "[&>*]:rounded-none",
+        "[&>*:first-child]:rounded-l-[var(--button-radius,var(--radius-control))]",
+        "[&>*:last-child]:rounded-r-[var(--button-radius,var(--radius-control))]",
+        "[&>*:not(:first-child)]:-ml-px",
+        "[&>*+*:not([class*=border])]:shadow-[inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+      ],
+    },
+    {
+      orientation: "vertical",
+      attached: true,
+      class: [
+        "[&>*]:rounded-none",
+        "[&>*:first-child]:rounded-t-[var(--button-radius,var(--radius-control))]",
+        "[&>*:last-child]:rounded-b-[var(--button-radius,var(--radius-control))]",
+        "[&>*:not(:first-child)]:-mt-px",
+        "[&>*+*:not([class*=border])]:shadow-[inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+      ],
+    },
+  ],
+  defaultVariants: { orientation: "horizontal", attached: false },
+});
+
+export interface ButtonGroupProps extends Omit<ComponentProps<"div">, "role"> {
+  orientation?: "horizontal" | "vertical";
+  /** Joins the buttons into one control: square inner corners, shared borders. */
+  attached?: boolean;
+  /** Names the group for assistive technology, such as "Message actions". */
+  "aria-label": string;
+}
