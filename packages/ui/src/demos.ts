@@ -5,11 +5,15 @@
 import type { ComponentType } from "react";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { FieldDemo } from "./field/field.demo";
+import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { InputDemo } from "./input/input.demo";
 import { LabelDemo } from "./label/label.demo";
+import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
+import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
@@ -19,11 +23,15 @@ import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
 export const demos: Readonly<Record<string, ComponentType>> = {
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  "color-picker": ColorPickerDemo,
   "copy-button": CopyButtonDemo,
   field: FieldDemo,
+  "file-upload": FileUploadDemo,
   input: InputDemo,
   label: LabelDemo,
+  "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
+  questionnaire: QuestionnaireDemo,
   "segmented-control": SegmentedControlDemo,
   "theme-provider": ThemeProviderDemo,
   toggle: ToggleDemo,
