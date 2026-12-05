@@ -24,22 +24,22 @@ vi.mock("../merge-view/run", () => ({
     return "quit";
   }),
 }));
-const drawerSource = "export function Drawer() {\n  return null;\n}\n";
+const sheetSource = "export function Sheet() {\n  return null;\n}\n";
 vi.mock("@kolamui/registry", async (original) => ({
   ...(await original<typeof import("@kolamui/registry")>()),
   fetchItem: vi.fn(
     async (): Promise<RegistryItem> => ({
-      name: "drawer",
+      name: "sheet",
       kind: "component",
       version: "1.4.0",
-      title: "Drawer",
+      title: "Sheet",
       status: "stable",
       files: [
         {
-          path: "drawer.tsx",
+          path: "sheet.tsx",
           target: "ui",
-          content: drawerSource,
-          sha256: integrity(drawerSource),
+          content: sheetSource,
+          sha256: integrity(sheetSource),
         },
       ],
     }),
@@ -103,7 +103,7 @@ describe("US-CLI-37", () => {
       ["dialog.tsx", "replace"],
       ["input.tsx", "keep"],
       ["label.tsx", "replace"],
-      ["sheet.tsx", "review"],
+      ["sheet.tsx", "replace"],
       ["sonner.tsx", "replace"],
     ]);
     expect([...picks.values()]).toEqual([
@@ -140,7 +140,7 @@ describe("US-CLI-37", () => {
       hunks: unknown[];
     };
     expect(shown.path).toBe("components/ui/sheet.tsx");
-    expect(shown.theirs.toString()).toBe(drawerSource);
+    expect(shown.theirs.toString()).toBe(sheetSource);
     expect(shown.yours.toString()).toContain("function SheetContent(");
     expect(shown.hunks.length).toBeGreaterThan(0);
     const followUp = prompts.asked[6] as { options: { label: string }[] };
@@ -157,9 +157,9 @@ describe("US-CLI-37", () => {
     expect(mergeView.shown).toHaveLength(0);
     const text = lines.join("");
     expect(text).toContain(
-      "components/ui/sheet.tsx (yours) → components/ui/drawer.tsx (Kolam 1.4.0)",
+      "components/ui/sheet.tsx (yours) → components/ui/sheet.tsx (Kolam 1.4.0)",
     );
-    expect(text).toContain("+ export function Drawer() {");
+    expect(text).toContain("+ export function Sheet() {");
   });
 
   it("--yes takes the defaults without asking", async () => {
@@ -172,7 +172,7 @@ describe("US-CLI-37", () => {
       dialog: "replace",
       input: "keep",
       label: "replace",
-      sheet: "keep",
+      sheet: "replace",
       sonner: "replace",
     });
   });

@@ -41,7 +41,7 @@ describe("US-CLI-36", () => {
     const run = await kolam(["migrate", "from-shadcn", "--dry-run"], { cwd: dir });
     const row = (text: string) => run.stdout.split("\n").find((line) => line.includes(text)) ?? "";
     expect(row("button.tsx →")).toMatch(/button\.tsx → button\s+unchanged$/);
-    expect(row("sheet.tsx →")).toMatch(/sheet\.tsx → drawer\s+unchanged · props differ$/);
+    expect(row("sheet.tsx →")).toMatch(/sheet\.tsx → sheet\s+unchanged$/);
     expect(row("sonner.tsx →")).toMatch(/sonner\.tsx → toast\s+unchanged$/);
     expect(row("card.tsx →")).toMatch(/card\.tsx → card\s+edited$/);
     expect(row("input.tsx →")).toMatch(/input\.tsx → input\s+unknown$/);
@@ -51,11 +51,10 @@ describe("US-CLI-36", () => {
     expect(envelope).toMatchObject({ ok: true, command: "migrate from-shadcn" });
     expect(envelope.result.plan.matched).toContainEqual({
       file: "components/ui/sheet.tsx",
-      kolam: "drawer",
+      kolam: "sheet",
       state: "unchanged",
-      propsDiffer: true,
-      props: "Sheet side has no Drawer prop: a Drawer opens from the bottom.",
-      default: "review",
+      propsDiffer: false,
+      default: "replace",
     });
     expect(envelope.result.plan.variables.kept).toContain("--brand-glow");
   });

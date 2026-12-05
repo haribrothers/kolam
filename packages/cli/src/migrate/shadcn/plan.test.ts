@@ -4,12 +4,12 @@ import { fixtureDirectory } from "@internal/testing/fixtures";
 import { readTsconfigPaths } from "@kolamui/registry";
 import { describe, expect, it } from "vitest";
 import { componentHash, normalizeComponent } from "./hash";
-import { shadcnMap } from "./map";
+import { type ShadcnMap, shadcnMap } from "./map";
 import { buildPlan, defaultAction, fileState, readComponentsJson } from "./plan";
 
 const root = fixtureDirectory("shadcn-next-app");
 
-async function plan() {
+async function plan(map: ShadcnMap = shadcnMap) {
   const componentsJson = await readComponentsJson(root);
   if (!componentsJson) throw new Error("no components.json");
   return buildPlan({
@@ -20,7 +20,7 @@ async function plan() {
       path: "app/globals.css",
       text: await readFile(path.join(root, "app/globals.css"), "utf8"),
     },
-    map: shadcnMap,
+    map,
   });
 }
 
@@ -33,7 +33,7 @@ describe("US-CLI-36", () => {
       ["dialog.tsx", "dialog", "unchanged", false],
       ["input.tsx", "input", "unknown", false],
       ["label.tsx", "label", "unchanged", false],
-      ["sheet.tsx", "drawer", "unchanged", true],
+      ["sheet.tsx", "sheet", "unchanged", false],
       ["sonner.tsx", "toast", "unchanged", false],
     ]);
     expect(unmatched).toEqual(["components/ui/form.tsx"]);
@@ -92,5 +92,12 @@ describe("US-CLI-37", () => {
     expect(defaultAction("edited", false)).toBe("keep");
     expect(defaultAction("unknown", false)).toBe("keep");
     expect(defaultAction("unchanged", true)).toBe("review");
+  });
+
+  it("flags a component as props differ when shadcn exports something its Kolam item lacks", async () => {
+    const map = structuredClone(shadcnMap);
+    map.components.sheet = { ...map.components.sheet, kolam: "sheet", missing: ["SheetHandle"] };
+    const row = (await plan(map)).matched.find((r) => r.name === "sheet");
+    expect(row).toMatchObject({ state: "unchanged", propsDiffer: true, default: "review" });
   });
 });

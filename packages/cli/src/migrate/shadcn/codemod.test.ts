@@ -2,59 +2,67 @@ import { describe, expect, it } from "vitest";
 import { exportedNames, resolveSpecifier, rewriteImports } from "./codemod";
 
 const paths = { "@/*": ["./*"] };
-const sheet = {
-  from: "components/ui/sheet",
-  to: "components/ui/drawer",
-  exports: { Sheet: "Drawer", SheetContent: "DrawerContent", SheetTitle: "DrawerTitle" },
-  provides: new Set(["Drawer", "DrawerContent", "DrawerTitle"]),
-  kolam: "drawer",
+const sonner = {
+  from: "components/ui/sonner",
+  to: "components/ui/toast",
+  exports: {},
+  provides: new Set(["Toaster", "toast"]),
+  kolam: "toast",
+};
+const empty = {
+  from: "components/ui/empty",
+  to: "components/ui/empty-state",
+  exports: { Empty: "EmptyState" },
+  provides: new Set(["EmptyState"]),
+  kolam: "empty-state",
 };
 
 describe("US-CLI-39", () => {
   it("resolves alias and relative import paths to project files", () => {
-    expect(resolveSpecifier("@/components/ui/sheet", "app/page.tsx", paths)).toBe(
-      "components/ui/sheet",
+    expect(resolveSpecifier("@/components/ui/sonner", "app/layout.tsx", paths)).toBe(
+      "components/ui/sonner",
     );
-    expect(resolveSpecifier("./ui/sheet", "components/settings.tsx", paths)).toBe(
-      "components/ui/sheet",
+    expect(resolveSpecifier("./ui/sonner", "components/settings.tsx", paths)).toBe(
+      "components/ui/sonner",
     );
     expect(resolveSpecifier("react", "app/page.tsx", paths)).toBeNull();
   });
 
   it("rewrites the path and renames identifiers everywhere, keeping the formatting", async () => {
     const page = [
-      'import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet"',
+      'import { Toaster } from "@/components/ui/sonner"',
+      'import { Empty } from "@/components/ui/empty"',
       "",
-      "// A sheet that opens settings.",
-      "export function Settings() {",
+      "// Shown when nothing has been sent yet.",
+      "export function Inbox() {",
       "  return (",
-      "    <Sheet   open>",
-      "      <SheetContent><SheetTitle>Hi</SheetTitle></SheetContent>",
-      "    </Sheet>",
+      '    <Empty   title="No messages">',
+      "      <Toaster />",
+      "    </Empty>",
       "  )",
       "}",
       "",
     ].join("\n");
-    const relative = 'import { Sheet as Panel } from "./ui/sheet";\nexport const X = Panel;\n';
+    const relative =
+      'import { Toaster as Notices } from "./ui/sonner";\nimport { Empty as Blank } from "./ui/empty";\nexport const X = [Notices, Blank];\n';
     const result = await rewriteImports({
       files: new Map([
         ["app/page.tsx", page],
         ["components/settings.tsx", relative],
       ]),
       paths,
-      modules: [sheet],
+      modules: [sonner, empty],
       packages: [],
       themeAttribute: false,
     });
     expect(result.changed.get("app/page.tsx")).toBe(
       page
-        .replace("@/components/ui/sheet", "@/components/ui/drawer")
-        .replaceAll("SheetContent", "DrawerContent")
-        .replaceAll("SheetTitle", "DrawerTitle")
-        .replaceAll("Sheet", "Drawer"),
+        .replace("@/components/ui/sonner", "@/components/ui/toast")
+        .replace("@/components/ui/empty", "@/components/ui/empty-state")
+        .replaceAll("Empty", "EmptyState"),
     );
     expect(result.changed.get("components/settings.tsx")).toBe(
-      'import { Drawer as Panel } from "./ui/drawer";\nexport const X = Panel;\n',
+      'import { Toaster as Notices } from "./ui/toast";\nimport { EmptyState as Blank } from "./ui/empty-state";\nexport const X = [Notices, Blank];\n',
     );
     expect(result.missing).toEqual([]);
   });
@@ -118,8 +126,8 @@ describe("US-CLI-39", () => {
   it("reads export names without a type checker", () => {
     expect([
       ...exportedNames(
-        "export function Drawer() {}\nexport const toast = 1;\nexport { a as B, type C };\nexport type D = 1;",
+        "export function Toaster() {}\nexport const toast = 1;\nexport { a as B, type C };\nexport type D = 1;",
       ),
-    ]).toEqual(["Drawer", "toast", "D", "B", "C"]);
+    ]).toEqual(["Toaster", "toast", "D", "B", "C"]);
   });
 });

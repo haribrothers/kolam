@@ -828,20 +828,7 @@
       "lines": "41a1b0 59a800 8835bf 96f9e4 9ce642 9f538e c6e1dc df3ec6 e41071 f784e1"
     },
     "sheet": {
-      "kolam": "drawer",
-      "exports": {
-        "Sheet": "Drawer",
-        "SheetClose": "DrawerClose",
-        "SheetContent": "DrawerContent",
-        "SheetDescription": "DrawerDescription",
-        "SheetFooter": "DrawerFooter",
-        "SheetHeader": "DrawerHeader",
-        "SheetOverlay": "DrawerOverlay",
-        "SheetPortal": "DrawerPortal",
-        "SheetTitle": "DrawerTitle",
-        "SheetTrigger": "DrawerTrigger"
-      },
-      "props": "Sheet side has no Drawer prop: a Drawer opens from the bottom.",
+      "kolam": "sheet",
       "hashes": [
         "09a940d58d16e2af",
         "126e976f843c3581",

@@ -12,7 +12,7 @@ async function migrate(args: string[] = [], installExit?: number) {
   const dir = await shadcnProject({ git: true });
   const before = await snapshot(dir);
   const env = { KOLAM_REGISTRY_URL: server.url };
-  const run = await kolam(["migrate", "from-shadcn", "--yes", "--replace", "sheet", ...args], {
+  const run = await kolam(["migrate", "from-shadcn", "--yes", ...args], {
     cwd: dir,
     env,
     ...(installExit === undefined ? {} : { installExit }),
@@ -25,23 +25,14 @@ describe("US-CLI-39", () => {
     const { dir, before, run } = await migrate();
     expect(run.exitCode).toBe(0);
     const after = await snapshot(dir);
-    const rename = (text: string) =>
-      text
-        .replace(/@\/components\/ui\/sheet"/g, '@/components/ui/drawer"')
-        .replace(/"\.\/ui\/sheet"/g, '"./ui/drawer"')
-        .replace(/\bSheet(Trigger|Content|Header|Title|Description)?\b/g, "Drawer$1");
     expect(after["app/page.tsx"]).toBe(
-      rename(before["app/page.tsx"] as string).replace(
-        'from "sonner"',
-        'from "@/components/ui/toast"',
-      ),
-    );
-    expect(after["components/settings-sheet.tsx"]).toBe(
-      rename(before["components/settings-sheet.tsx"] as string),
+      (before["app/page.tsx"] as string).replace('from "sonner"', 'from "@/components/ui/toast"'),
     );
     expect(after["app/layout.tsx"]).toContain('import { Toaster } from "@/components/ui/toast"');
+    // sheet keeps its name and path, so its imports stay as they were.
+    expect(after["components/settings-sheet.tsx"]).toBe(before["components/settings-sheet.tsx"]);
     for (const [file, text] of Object.entries(after)) {
-      if (/\.[jt]sx?$/.test(file)) expect(text, file).not.toMatch(/ui\/(sheet|sonner)["']/);
+      if (/\.[jt]sx?$/.test(file)) expect(text, file).not.toMatch(/ui\/sonner["']/);
     }
   });
 
@@ -51,8 +42,8 @@ describe("US-CLI-39", () => {
     expect(Object.keys(lock.items).sort()).toEqual([
       "button",
       "dialog",
-      "drawer",
       "label",
+      "sheet",
       "theme-provider",
       "toast",
     ]);
@@ -68,15 +59,15 @@ describe("US-CLI-39", () => {
     const report = await readFile(path.join(dir, "kolam-migration.md"), "utf8");
     expect(report).toContain("## Replaced");
     expect(report).toContain(
-      "- `components/ui/sheet.tsx` → `drawer` 1.4.0, now `components/ui/drawer.tsx`",
+      "- `components/ui/sonner.tsx` → `toast` 1.4.0, now `components/ui/toast.tsx`",
     );
+    expect(report).toContain("- `components/ui/sheet.tsx` → `sheet` 1.4.0\n");
     expect(report).toContain("## Kept");
     expect(report).toContain(
       "- `components/ui/card.tsx` (Kolam has `card`; edited, kept as yours)",
     );
     expect(report).toContain("## No Kolam match\n\n- `components/ui/form.tsx`");
     expect(report).toContain("## Warnings");
-    expect(report).toContain("Sheet side has no Drawer prop");
     expect(report).toContain("## npm packages you can remove");
     expect(report).toContain("- `sonner`");
     expect(report).toContain("## Next steps");
@@ -121,6 +112,6 @@ describe("US-CLI-39", () => {
     const names = JSON.parse(diff.stdout)
       .result.items.map((i: { name: string }) => i.name)
       .sort();
-    expect(names).toEqual(["button", "dialog", "drawer", "label", "theme-provider", "toast"]);
+    expect(names).toEqual(["button", "dialog", "label", "sheet", "theme-provider", "toast"]);
   });
 });

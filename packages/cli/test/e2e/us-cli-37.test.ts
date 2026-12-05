@@ -18,7 +18,7 @@ async function migrate(args: string[]) {
 }
 
 describe("US-CLI-37", () => {
-  it("takes the defaults under --yes: Replace unchanged files, Keep edited ones and ones to review", async () => {
+  it("takes the defaults under --yes: Replace unchanged files and Keep edited ones", async () => {
     const { dir, before, run } = await migrate(["--yes", "--json"]);
     expect(run.exitCode).toBe(0);
     const { result } = JSON.parse(run.stdout);
@@ -28,18 +28,19 @@ describe("US-CLI-37", () => {
       { file: "components/ui/dialog.tsx", kolam: "dialog", action: "replace" },
       { file: "components/ui/input.tsx", kolam: "input", action: "keep" },
       { file: "components/ui/label.tsx", kolam: "label", action: "replace" },
-      { file: "components/ui/sheet.tsx", kolam: "drawer", action: "keep" },
+      { file: "components/ui/sheet.tsx", kolam: "sheet", action: "replace" },
       { file: "components/ui/sonner.tsx", kolam: "toast", action: "replace" },
     ]);
     const after = await snapshot(dir);
-    for (const kept of ["card", "input", "sheet"]) {
+    for (const kept of ["card", "input"]) {
       expect(after[`components/ui/${kept}.tsx`]).toBe(before[`components/ui/${kept}.tsx`]);
     }
     expect(after["components/ui/button.tsx"]).toContain("export function Button(");
+    expect(after["components/ui/sheet.tsx"]).toContain("export function Sheet(");
   });
 
   it("Replace backs the old file up, installs the Kolam item under its own name and removes the old one", async () => {
-    const { dir, before, run } = await migrate(["--yes", "--replace", "sheet"]);
+    const { dir, before, run } = await migrate(["--yes"]);
     expect(run.exitCode).toBe(0);
     const backup = path.join(dir, ".kolam/backup", await newestBackup(dir));
     for (const file of [
@@ -49,11 +50,7 @@ describe("US-CLI-37", () => {
     ]) {
       expect(await readFile(path.join(backup, file), "utf8")).toBe(before[file]);
     }
-    expect(await exists(path.join(dir, "components/ui/sheet.tsx"))).toBe(false);
     expect(await exists(path.join(dir, "components/ui/sonner.tsx"))).toBe(false);
-    expect(await readFile(path.join(dir, "components/ui/drawer.tsx"), "utf8")).toContain(
-      "export function Drawer(",
-    );
     expect(await readFile(path.join(dir, "components/ui/toast.tsx"), "utf8")).toContain(
       "export function Toaster(",
     );
@@ -61,8 +58,11 @@ describe("US-CLI-37", () => {
     expect(await readFile(path.join(dir, "components/ui/button.tsx"), "utf8")).toContain(
       "export function Button(",
     );
+    expect(await readFile(path.join(dir, "components/ui/sheet.tsx"), "utf8")).toContain(
+      "export function Sheet(",
+    );
     const manifest = await readJson(path.join(backup, "manifest.json"));
-    expect(manifest.deleted).toEqual(["components/ui/sheet.tsx", "components/ui/sonner.tsx"]);
+    expect(manifest.deleted).toEqual(["components/ui/sonner.tsx"]);
   });
 
   it("Keep mine leaves the file untouched, out of kolam.lock, and lists it as unmanaged", async () => {
