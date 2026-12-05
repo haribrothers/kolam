@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { tv } from "tailwind-variants";
 import { Temporal } from "temporal-polyfill";
-import { focusRing } from "../../system/control";
+import { focusRing, touchHitArea } from "../../system/control";
 
 export const calendarStyles = tv({
   slots: {
@@ -9,7 +9,8 @@ export const calendarStyles = tv({
     month: "flex flex-col gap-2",
     header: "flex h-8 items-center justify-between gap-1",
     nav: [
-      "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      touchHitArea,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "[&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100",
       focusRing,

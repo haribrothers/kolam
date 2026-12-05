@@ -18,7 +18,7 @@ export function ShareContent() {
         <button
           type="button"
           aria-label="Copy link"
-          className="inline-flex size-control-sm shrink-0 items-center justify-center rounded-control border border-input bg-surface hover:bg-hover [&_svg]:size-icon-sm"
+          className="inline-flex size-control-sm shrink-0 items-center justify-center rounded-control border border-input bg-surface outline-none hover:bg-hover focus-visible:shadow-focus-ring [&_svg]:size-icon-sm"
         >
           <CopyIcon />
         </button>

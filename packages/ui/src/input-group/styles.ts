@@ -1,12 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { controlHeight, touchTarget } from "../../system/control";
+import { controlHeight, fieldFocusWithin, touchTarget } from "../../system/control";
 
 export const inputGroupStyles = tv({
   slots: {
     root: [
       "flex w-full min-w-0 items-stretch rounded-control border border-input bg-surface text-foreground text-sm",
-      "hover:border-input-hover focus-within:border-ring focus-within:shadow-focus-halo",
+      "hover:border-input-hover",
+      fieldFocusWithin,
       "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
       "has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled)",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",

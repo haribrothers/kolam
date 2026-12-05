@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { touchTarget } from "../../system/control";
+import { fieldFocusWithin, touchTarget } from "../../system/control";
 
 export const comboboxStyles = tv({
   slots: {
@@ -9,15 +9,18 @@ export const comboboxStyles = tv({
     group: [
       "relative flex w-full min-w-0 cursor-text items-center rounded-control border border-input bg-surface text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
-      "focus-within:border-ring focus-within:shadow-focus-halo has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
+      fieldFocusWithin,
+      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
       "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
       "has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled)",
       touchTarget,
     ],
     input:
       "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
-    trigger:
+    trigger: [
       "flex h-full shrink-0 cursor-pointer items-center justify-center pr-3 pl-1 text-muted-foreground outline-none [&_svg]:size-icon-sm",
+      "pointer-coarse:h-auto pointer-coarse:min-w-touch-min pointer-coarse:self-stretch pointer-coarse:pr-1",
+    ],
     chips: "flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1",
     chip: [
       "flex h-6 max-w-full cursor-default items-center rounded-chip bg-muted px-2 font-medium text-foreground text-xs outline-none",

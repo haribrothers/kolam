@@ -36,7 +36,10 @@ export function HoverCardDemo() {
         · due Friday
       </p>
       <p>
-        <a href="#activity" className="text-accent-text underline underline-offset-4">
+        <a
+          href="#activity"
+          className="text-accent-text underline underline-offset-4 pointer-coarse:inline-flex pointer-coarse:min-h-touch-min pointer-coarse:items-center"
+        >
           See all activity
         </a>
       </p>

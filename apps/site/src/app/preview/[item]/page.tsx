@@ -4,6 +4,7 @@ import { PreviewFrame } from "./preview-frame";
 
 const modes = ["light", "dark"] as const;
 const primitives = ["base-ui", "radix"] as const;
+const views = ["demo", "states"] as const;
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -24,6 +25,7 @@ export function generateStaticParams() {
 /**
  * Renders one component's demos for previews and accessibility checks:
  * `?mode=light|dark`, `?theme=high-contrast` (light only) and `?primitives=base-ui|radix`.
+ * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
   params,
@@ -42,6 +44,7 @@ export default async function PreviewPage({
       mode={theme ? "light" : pick(search.mode, modes, "light")}
       theme={theme}
       primitives={pick(search.primitives, primitives, "base-ui")}
+      view={pick(search.view, views, "demo")}
     />
   );
 }

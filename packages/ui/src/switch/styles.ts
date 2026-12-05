@@ -1,16 +1,17 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, focusRing } from "../../system/control";
+import { disabledControl, focusRing, touchHitArea, touchTarget } from "../../system/control";
 
 export const switchStyles = tv({
   slots: {
-    field: "group/field inline-flex cursor-pointer select-none items-center gap-3",
+    field: ["group/field inline-flex cursor-pointer select-none items-center gap-3", touchTarget],
     root: [
       "group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full p-0.5",
       "bg-switch-off aria-checked:bg-primary",
       "transition-colors duration-(--duration-fast) ease-standard",
       focusRing,
       disabledControl,
+      touchHitArea,
     ],
     thumb: [
       "pointer-events-none block rounded-full bg-surface shadow-segment dark:bg-foreground",

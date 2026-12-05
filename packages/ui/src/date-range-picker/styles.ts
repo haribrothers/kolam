@@ -5,6 +5,7 @@ import {
   fieldFocus,
   focusRing,
   invalidField,
+  touchHitArea,
   touchTarget,
 } from "../../system/control";
 import { formatDate, parseDate } from "../calendar";
@@ -23,7 +24,8 @@ export const dateRangePickerStyles = tv({
     ],
     start: "absolute inset-y-0 start-0 flex items-center ps-1.5",
     button: [
-      "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      touchHitArea,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "[&_svg]:size-icon-md",
       focusRing,

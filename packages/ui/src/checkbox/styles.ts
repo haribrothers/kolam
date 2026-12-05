@@ -1,10 +1,20 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, focusRing, invalidField } from "../../system/control";
+import {
+  disabledControl,
+  focusRing,
+  invalidField,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 export const checkboxStyles = tv({
   slots: {
-    field: "group/field inline-flex cursor-pointer select-none items-start gap-2.5",
+    field: [
+      "group/field inline-flex cursor-pointer select-none items-start gap-2.5",
+      touchTarget,
+      "pointer-coarse:py-3",
+    ],
     root: [
       "group/checkbox peer relative mt-px inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center",
       "rounded-xs border border-input bg-surface text-primary-foreground hover:border-input-hover",
@@ -13,6 +23,9 @@ export const checkboxStyles = tv({
       focusRing,
       invalidField,
       disabledControl,
+      touchHitArea,
+      // Boxes in neighbouring table rows line up, so their touch areas never overlap.
+      "pointer-coarse:align-middle",
     ],
     indicator: "flex items-center justify-center [&_svg]:size-3.5",
     check: "hidden group-aria-checked/checkbox:block",

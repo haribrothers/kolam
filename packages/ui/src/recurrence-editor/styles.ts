@@ -12,6 +12,7 @@ export const recurrenceEditorStyles = tv({
     // Weekday chips: round, filled with the primary colour while on.
     day: [
       "size-8! min-w-8! rounded-full! px-0! text-xs",
+      "pointer-coarse:size-touch-min! pointer-coarse:min-w-touch-min!",
       "aria-pressed:border-primary! aria-pressed:bg-primary! aria-pressed:text-primary-foreground! aria-pressed:hover:bg-primary-hover!",
     ],
     custom: "flex flex-wrap items-center gap-2 ps-6",

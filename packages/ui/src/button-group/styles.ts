@@ -22,7 +22,7 @@ export const buttonGroupStyles = tv({
         "[&>*:first-child]:rounded-l-[var(--button-radius,var(--radius-control))]",
         "[&>*:last-child]:rounded-r-[var(--button-radius,var(--radius-control))]",
         "[&>*:not(:first-child)]:-ml-px",
-        "[&>*+*:not([class*=border])]:shadow-[inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent)]",
       ],
     },
     {
@@ -33,7 +33,7 @@ export const buttonGroupStyles = tv({
         "[&>*:first-child]:rounded-t-[var(--button-radius,var(--radius-control))]",
         "[&>*:last-child]:rounded-b-[var(--button-radius,var(--radius-control))]",
         "[&>*:not(:first-child)]:-mt-px",
-        "[&>*+*:not([class*=border])]:shadow-[inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent)]",
       ],
     },
   ],

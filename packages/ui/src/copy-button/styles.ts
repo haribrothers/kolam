@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, focusRing } from "../../system/control";
+import { disabledControl, focusRing, touchHitArea } from "../../system/control";
 
 export const copyButtonStyles = tv({
   slots: {
@@ -12,6 +12,7 @@ export const copyButtonStyles = tv({
       "[&_svg]:size-icon-sm [&_svg]:shrink-0 [&_svg]:pointer-events-none",
       focusRing,
       disabledControl,
+      touchHitArea,
     ],
     check: "text-success",
     // Over the button and the text before it, so the confirmation never moves the text.

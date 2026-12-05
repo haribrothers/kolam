@@ -1,6 +1,6 @@
 import { Children, type ComponentProps, isValidElement, type ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import { focusRing, touchHitArea } from "../../system/control";
 
 export const badgeStyles = tv({
   slots: {
@@ -8,7 +8,8 @@ export const badgeStyles = tv({
     dot: "size-1.5 shrink-0 rounded-full bg-current",
     label: "truncate",
     remove: [
-      "-mr-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70",
+      "relative -mr-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70",
+      touchHitArea,
       "transition-opacity duration-(--duration-fast) ease-standard hover:opacity-100",
       "[&_svg]:size-2.5",
       focusRing,

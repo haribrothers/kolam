@@ -9,6 +9,7 @@ export const breadcrumbStyles = tv({
     item: "inline-flex min-w-0 items-center gap-1.5",
     link: [
       "truncate rounded-badge text-muted-foreground no-underline transition-colors duration-(--duration-fast) ease-standard hover:text-foreground",
+      "pointer-coarse:min-w-touch-min pointer-coarse:py-3 pointer-coarse:text-center",
       focusRing,
     ],
     current: "truncate font-medium text-foreground",

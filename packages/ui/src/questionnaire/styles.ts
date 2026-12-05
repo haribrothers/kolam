@@ -5,6 +5,7 @@ import {
   disabledControl,
   fieldFocus,
   focusRing,
+  touchHitArea,
   touchTarget,
 } from "../../system/control";
 
@@ -14,8 +15,9 @@ export const questionnaireStyles = tv({
     header: "flex items-center justify-between gap-3",
     progress: "text-muted-foreground text-xs",
     skip: [
-      "cursor-pointer rounded-badge px-1 text-muted-foreground text-xs hover:text-foreground",
+      "relative cursor-pointer rounded-badge px-1 text-muted-foreground text-xs hover:text-foreground",
       focusRing,
+      touchHitArea,
     ],
     prompt: "font-semibold text-lg leading-snug",
     description: "-mt-2 text-muted-foreground text-sm",

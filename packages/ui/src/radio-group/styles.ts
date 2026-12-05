@@ -1,6 +1,12 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, focusRing, invalidField } from "../../system/control";
+import {
+  disabledControl,
+  focusRing,
+  invalidField,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 export const radioGroupStyles = tv({
   base: "flex gap-3",
@@ -20,7 +26,11 @@ export const radioGroupStyles = tv({
 
 export const radioItemStyles = tv({
   slots: {
-    field: "group/field inline-flex cursor-pointer select-none items-start gap-2.5",
+    field: [
+      "group/field inline-flex cursor-pointer select-none items-start gap-2.5",
+      touchTarget,
+      "pointer-coarse:py-3",
+    ],
     root: [
       "group/radio relative mt-px inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center",
       "rounded-full border border-input bg-surface hover:border-input-hover",
@@ -29,6 +39,7 @@ export const radioItemStyles = tv({
       focusRing,
       invalidField,
       disabledControl,
+      touchHitArea,
     ],
     indicator: "block size-2 rounded-full bg-primary-foreground",
     text: "flex min-w-0 flex-col gap-0.5 group-data-disabled/field:opacity-(--opacity-disabled)",

@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, focusRing } from "../../system/control";
+import { disabledControl, focusRing, touchTarget } from "../../system/control";
 
 export const segmentedControlStyles = tv({
   slots: {
@@ -18,6 +18,7 @@ export const segmentedControlStyles = tv({
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       focusRing,
       disabledControl,
+      touchTarget,
     ],
   },
   variants: {

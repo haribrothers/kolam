@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import { controlHeight, disabledControl, focusRing } from "../../system/control";
+import { controlHeight, fieldFocusWithin, focusRing, touchTarget } from "../../system/control";
 
 export const phoneInputStyles = tv({
   slots: {
@@ -8,7 +8,9 @@ export const phoneInputStyles = tv({
     field: [
       "flex w-full items-stretch overflow-hidden rounded-control border border-input bg-surface text-foreground text-sm",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
-      "hover:border-input-hover focus-within:border-ring focus-within:shadow-focus-halo",
+      "hover:border-input-hover",
+      fieldFocusWithin,
+      touchTarget,
       "has-[[data-popup-open]]:border-ring has-[[data-popup-open]]:shadow-focus-halo",
       "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:shadow-invalid-halo",
       "has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-(--opacity-disabled)",
@@ -19,7 +21,8 @@ export const phoneInputStyles = tv({
       "focus-visible:bg-hover",
       focusRing,
       "focus-visible:shadow-none",
-      disabledControl,
+      // The field around it already dims when disabled; a second opacity would halve it again.
+      "disabled:pointer-events-none",
     ],
     prefix: "inline-flex shrink-0 select-none items-center gap-1.5 border-input border-e ps-3 pe-3",
     code: "font-mono font-semibold text-xs",

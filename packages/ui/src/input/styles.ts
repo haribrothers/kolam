@@ -6,6 +6,7 @@ import {
   fieldFocus,
   focusRing,
   invalidField,
+  touchHitArea,
   touchTarget,
 } from "../../system/control";
 
@@ -27,7 +28,8 @@ export const inputStyles = tv({
       "pointer-events-none absolute inset-y-0 start-0 flex items-center ps-3 text-muted-foreground peer-disabled:opacity-(--opacity-disabled) [&_svg]:size-icon-md",
     end: "absolute inset-y-0 end-0 flex items-center gap-1 pe-1.5 text-muted-foreground peer-disabled:pointer-events-none peer-disabled:opacity-(--opacity-disabled) [&_svg]:size-icon-md",
     button: [
-      "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      touchHitArea,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "[&_svg]:size-icon-md",
       focusRing,

@@ -8,6 +8,7 @@ export const treeViewStyles = tv({
     // Rows are 28 px tall; each level indents 16 px (set inline from the level).
     row: [
       "flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-control pe-2",
+      "pointer-coarse:h-touch-min",
       "transition-colors duration-(--duration-fast) ease-standard",
       "hover:bg-hover aria-selected:bg-nav-active aria-selected:font-medium",
       "aria-disabled:cursor-default aria-disabled:hover:bg-transparent",

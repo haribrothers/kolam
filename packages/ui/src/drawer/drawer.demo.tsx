@@ -39,7 +39,7 @@ export function SortOptions({ value, onChange }: { value: string; onChange: (v: 
           type="button"
           aria-pressed={value === order}
           onClick={() => onChange(order)}
-          className="flex min-h-touch-min w-full items-center gap-3 rounded-badge px-2 text-left hover:bg-hover"
+          className="flex min-h-touch-min w-full items-center gap-3 rounded-badge px-2 text-left outline-none hover:bg-hover focus-visible:shadow-focus-ring"
         >
           <span aria-hidden="true" className="w-4 text-foreground">
             {value === order ? "✓" : ""}
@@ -56,7 +56,11 @@ export function FilterList() {
     <div className="flex flex-col gap-1">
       {filters.map((filter, i) => (
         <label key={filter} className="flex min-h-touch-min items-center gap-3">
-          <input type="checkbox" defaultChecked={i === 0} className="size-4 accent-primary" />
+          <input
+            type="checkbox"
+            defaultChecked={i === 0}
+            className="size-4 accent-primary outline-none focus-visible:shadow-focus-ring"
+          />
           {filter}
         </label>
       ))}

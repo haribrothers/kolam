@@ -5,7 +5,7 @@ import { disabledControl, fieldFocus, invalidField } from "../../system/control"
 export const inputOtpStyles = tv({
   slots: {
     wrapper: "flex flex-col gap-1.5",
-    root: "flex items-center gap-2",
+    root: "flex items-center gap-2 pointer-coarse:flex-wrap pointer-coarse:gap-1",
     slot: [
       "rounded-control border border-input bg-surface p-0 text-center font-medium text-foreground tabular-nums",
       "caret-ring hover:border-input-hover",
@@ -13,6 +13,7 @@ export const inputOtpStyles = tv({
       fieldFocus,
       invalidField,
       disabledControl,
+      "pointer-coarse:h-touch-min pointer-coarse:w-touch-min",
     ],
     separator: "h-px w-2 shrink-0 bg-input",
     error: "flex items-center gap-1.5 text-danger-text text-xs [&_svg]:size-3.5 [&_svg]:shrink-0",

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import { focusRing, touchHitArea } from "../../system/control";
 
 /**
  * A list people reorder by dragging or with the keyboard. While a pointer drags, the item's own
@@ -14,13 +14,15 @@ export const sortableStyles = tv({
     item: "relative min-w-0 list-none",
     box: [
       "flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control border border-border bg-surface px-2.5 py-1.5 text-foreground text-sm",
+      "pointer-coarse:min-h-touch-min",
       "group-data-placeholder/item:border-dashed group-data-placeholder/item:bg-muted",
       "group-data-keyboard/item:shadow-overlay",
     ],
     whole: ["cursor-grab touch-none select-none", focusRing],
     handle: [
-      "flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-badge text-muted-foreground hover:bg-hover group-data-placeholder/item:invisible",
+      "relative flex size-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-badge text-muted-foreground hover:bg-hover group-data-placeholder/item:invisible",
       focusRing,
+      touchHitArea,
     ],
     grip: "flex size-icon-sm shrink-0 text-muted-foreground group-data-placeholder/item:invisible [&_svg]:size-full",
     content: "min-w-0 flex-1 group-data-placeholder/item:invisible",

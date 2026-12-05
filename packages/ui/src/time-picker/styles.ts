@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import type { Temporal } from "temporal-polyfill";
-import { controlHeight, touchTarget } from "../../system/control";
+import { controlHeight, fieldFocusWithin, touchHitArea, touchTarget } from "../../system/control";
 
 export const timePickerStyles = tv({
   slots: {
@@ -10,7 +10,7 @@ export const timePickerStyles = tv({
     field: [
       "inline-flex w-fit min-w-36 items-center gap-2 rounded-control border border-input bg-surface ps-3 pe-1.5 text-foreground tabular-nums",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
-      "focus-within:border-ring focus-within:shadow-focus-halo",
+      fieldFocusWithin,
       "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       touchTarget,
@@ -23,7 +23,10 @@ export const timePickerStyles = tv({
     ],
     separator: "px-0.5 text-muted-foreground",
     icon: "flex size-7 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-icon-sm",
-    trigger: "size-7! min-h-0! shrink-0 px-0! text-muted-foreground [&_svg]:size-icon-sm",
+    trigger: [
+      "size-7! min-h-0! min-w-0! shrink-0 px-0! text-muted-foreground [&_svg]:size-icon-sm",
+      touchHitArea,
+    ],
     popup: "w-36 min-w-36! p-1!",
     list: "flex max-h-60 flex-col overflow-y-auto overscroll-contain outline-none",
     option: [

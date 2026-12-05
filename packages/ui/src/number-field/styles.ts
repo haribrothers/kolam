@@ -1,6 +1,12 @@
 import type { HTMLAttributes, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { controlHeight, focusRing, touchTarget } from "../../system/control";
+import {
+  controlHeight,
+  fieldFocusWithin,
+  focusRing,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 export const numberFieldStyles = tv({
   slots: {
@@ -9,7 +15,8 @@ export const numberFieldStyles = tv({
     scrub: "w-fit cursor-ew-resize select-none",
     group: [
       "flex w-full min-w-0 items-center gap-1 rounded-control border border-input bg-surface pe-1.5 text-foreground text-sm",
-      "hover:border-input-hover focus-within:border-ring focus-within:shadow-focus-halo",
+      "hover:border-input-hover",
+      fieldFocusWithin,
       "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
@@ -18,7 +25,9 @@ export const numberFieldStyles = tv({
     input: "h-full min-w-0 flex-1 bg-transparent ps-3 tabular-nums outline-none",
     unit: "flex h-full flex-1 cursor-text items-center ps-1 text-muted-foreground",
     button: [
-      "flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs bg-muted text-foreground",
+      "relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs bg-muted text-foreground",
+      "pointer-coarse:w-touch-min",
+      touchHitArea,
       "hover:bg-muted-hover [&_svg]:size-icon-sm",
       "disabled:cursor-default disabled:bg-transparent disabled:text-faint-foreground",
       "transition-colors duration-(--duration-fast) ease-standard",

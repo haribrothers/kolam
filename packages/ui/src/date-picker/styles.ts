@@ -10,7 +10,13 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { Temporal } from "temporal-polyfill";
-import { controlHeight, disabledControl, focusRing, touchTarget } from "../../system/control";
+import {
+  controlHeight,
+  disabledControl,
+  focusRing,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 import { dateFormatHint, formatDate, parseDate, useLocale, useToday } from "../calendar";
 
 export const datePickerStyles = tv({
@@ -19,7 +25,8 @@ export const datePickerStyles = tv({
     field: "w-full",
     // The calendar button sits in the field's start slot, which ignores the pointer itself.
     button: [
-      "pointer-events-auto -ms-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      "relative pointer-events-auto -ms-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      touchHitArea,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "[&_svg]:size-icon-md",
       focusRing,

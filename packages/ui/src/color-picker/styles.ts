@@ -7,7 +7,14 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
-import { controlHeight, disabledControl, fieldFocus, focusRing } from "../../system/control";
+import {
+  controlHeight,
+  disabledControl,
+  fieldFocus,
+  focusRing,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 type Rgb = [number, number, number];
 
@@ -48,13 +55,15 @@ export const colorPickerStyles = tv({
       "inline-flex w-full cursor-pointer select-none items-center gap-2 rounded-control border border-input bg-surface px-2.5 text-foreground text-sm",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       controlHeight.md,
+      touchTarget,
       "focus-visible:border-ring focus-visible:shadow-focus-halo outline-none",
       "data-popup-open:border-ring data-[state=open]:border-ring",
       disabledControl,
     ],
     triggerSwatch: "size-5 shrink-0 rounded-badge border border-border",
     triggerText: "font-mono uppercase",
-    panel: "flex w-60 flex-col gap-3 p-3 text-foreground",
+    // On touch screens the sliders sit 44 px apart, so their thumbs never share a tap.
+    panel: "flex w-60 flex-col gap-3 p-3 text-foreground pointer-coarse:gap-8",
     surface: "rounded-overlay border border-border bg-popover shadow-overlay",
     popup: [
       "z-(--z-modal) origin-(--transform-origin) outline-none",
@@ -65,6 +74,7 @@ export const colorPickerStyles = tv({
     thumb: [
       "absolute size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
       focusRing,
+      touchHitArea,
     ],
     track: "relative h-3 w-full cursor-pointer touch-none select-none rounded-full",
     checker:
@@ -72,25 +82,28 @@ export const colorPickerStyles = tv({
     sliderThumb: [
       "absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
       focusRing,
+      touchHitArea,
     ],
     row: "flex items-start gap-2",
     hexField: "flex min-w-0 flex-1 flex-col gap-1",
     hex: [
       "w-full min-w-0 rounded-control border border-input bg-surface px-2.5 font-mono text-foreground text-sm uppercase",
       controlHeight.md,
-      fieldFocus,
+      touchTarget,
       "aria-invalid:border-danger aria-invalid:shadow-invalid-halo",
+      fieldFocus,
     ],
     hexError: "text-danger-text text-xs",
     iconButton: [
       "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control border border-input bg-surface text-foreground hover:bg-hover",
       controlHeight.md,
       "w-control [&_svg]:size-icon-sm",
+      touchTarget,
       focusRing,
     ],
     swatches: "flex flex-wrap gap-2",
     swatch: [
-      "size-6 cursor-pointer rounded-badge border border-border",
+      "size-6 cursor-pointer rounded-badge border border-border pointer-coarse:size-touch-min",
       "aria-pressed:shadow-focus-ring",
       focusRing,
     ],

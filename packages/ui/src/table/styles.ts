@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import { focusRing, touchHitArea } from "../../system/control";
 
 export const tableStyles = tv({
   slots: {
@@ -17,12 +17,14 @@ export const tableStyles = tv({
     footer: "font-medium",
     row: [
       "h-table-row bg-surface transition-colors duration-(--duration-fast) ease-standard",
+      "pointer-coarse:h-touch-min",
       "data-selected:bg-nav-active",
     ],
-    head: "h-table-row whitespace-nowrap px-3 text-start align-middle font-medium text-muted-foreground text-xs",
+    head: "h-table-row whitespace-nowrap px-3 text-start align-middle font-medium text-muted-foreground text-xs pointer-coarse:h-touch-min",
     cell: "px-3 py-0 align-middle",
     sort: [
-      "-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-badge px-1 font-medium",
+      "relative -mx-1 inline-flex cursor-pointer items-center gap-1 rounded-badge px-1 font-medium",
+      touchHitArea,
       "hover:text-foreground data-sorted:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
       focusRing,
     ],

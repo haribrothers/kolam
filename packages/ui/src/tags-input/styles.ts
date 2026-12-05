@@ -1,5 +1,5 @@
 import { tv } from "tailwind-variants";
-import { touchTarget } from "../../system/control";
+import { fieldFocusWithin, touchHitArea, touchTarget } from "../../system/control";
 
 export const tagsInputStyles = tv({
   slots: {
@@ -8,7 +8,8 @@ export const tagsInputStyles = tv({
     group: [
       "flex w-full min-w-0 cursor-text flex-wrap items-center gap-1 rounded-control border border-input bg-surface text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
-      "focus-within:border-ring focus-within:shadow-focus-halo has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
+      fieldFocusWithin,
+      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
       "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
       "has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled)",
       touchTarget,
@@ -19,7 +20,8 @@ export const tagsInputStyles = tv({
     ],
     tagLabel: "truncate",
     remove: [
-      "flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground outline-none",
+      "relative flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground outline-none",
+      touchHitArea,
       "hover:bg-muted-hover hover:text-foreground group-data-duplicate/tag:text-danger-text [&_svg]:size-3",
     ],
     input:
