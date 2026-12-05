@@ -61,12 +61,50 @@ describe("inlineSystem", () => {
         '"use client";',
         'import { tv } from "tailwind-variants";',
         "",
-        '// shared\nconst focusRing = "ring";\nconst controlHeight = { md: "h" } as const;',
+        '// shared\nconst focusRing = "ring";\n\nconst controlHeight = { md: "h" } as const;',
         "",
         "export const styles = tv({ base: [focusRing, controlHeight.md] });",
         "",
       ].join("\n"),
     );
+  });
+
+  it("inlines only the declarations a file imports, with their comments and what they use", () => {
+    const system = {
+      control: [
+        "// The shared rules.",
+        "",
+        "/** Heights. */",
+        'export const controlHeight = { md: "h" } as const;',
+        "",
+        "/** The ring. */",
+        'export const focusRing = "ring";',
+        "",
+        "/** A field: the ring plus a border. */",
+        'export const fieldFocus = [focusRing, "border"].join(" ");',
+        "",
+        'export const disabledControl = "off";',
+        "",
+      ].join("\n"),
+    };
+    const out = inlineSystem(
+      'import { fieldFocus } from "../../system/control";\n\nexport const s = fieldFocus;\n',
+      system,
+    );
+    expect(out).toContain('/** The ring. */\nconst focusRing = "ring";');
+    expect(out).toContain("/** A field: the ring plus a border. */\nconst fieldFocus =");
+    expect(out).not.toContain("controlHeight");
+    expect(out).not.toContain("disabledControl");
+    expect(out).not.toContain("The shared rules");
+    expect(out.indexOf("focusRing =")).toBeLessThan(out.indexOf("fieldFocus ="));
+  });
+
+  it("names a missing system export", () => {
+    expect(() =>
+      inlineSystem('import { nothing } from "../../system/control";\nexport const s = 1;\n', {
+        control: 'export const focusRing = "ring";\n',
+      }),
+    ).toThrow(/has no "nothing"/);
   });
 
   it("leaves a file without system imports unchanged", () => {

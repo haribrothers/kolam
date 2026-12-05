@@ -5,17 +5,79 @@
 /** Relative imports of the shared system module, from a component folder or its styles. */
 const systemImport = /from\s+["'](?:\.\.\/)+system\/([\w-]+)["']/;
 
+/** The names a system import brings in: `import { a, b } from "../../system/control"`. */
+function importedNames(statement: string): string[] {
+  const list = /import\s*(?:type\s+)?\{([^}]*)\}/.exec(statement)?.[1] ?? "";
+  return list
+    .split(",")
+    .map((part) => part.trim().replace(/^type\s+/, ""))
+    .filter(Boolean)
+    .map((part) => {
+      if (/\sas\s/.test(part)) throw new Error(`Rename "${part}" where it is used instead.`);
+      return part;
+    });
+}
+
 /**
- * Replaces imports of the shared system (`../../system/control`) with the code they import, minus
- * `export`, so the installed file needs nothing outside itself. `system` maps module name to source.
+ * The top-level `export const` declarations of a system module, each with the comment right above
+ * it, keyed by name in source order.
+ */
+function declarations(body: string): Map<string, string> {
+  const lines = body.split("\n");
+  const starts: { name: string; line: number }[] = [];
+  lines.forEach((line, i) => {
+    const match = /^export const (\w+)/.exec(line);
+    if (match) starts.push({ name: match[1] as string, line: i });
+  });
+  const isComment = (line: string | undefined) =>
+    line !== undefined && /^\s*(?:\/\*\*|\*|\*\/|\/\/)/.test(line);
+  const found = new Map<string, string>();
+  starts.forEach((start, n) => {
+    let from = start.line;
+    while (from > 0 && isComment(lines[from - 1])) from--;
+    let to = n + 1 < starts.length ? (starts[n + 1] as { line: number }).line : lines.length;
+    while (to > start.line + 1 && (lines[to - 1]?.trim() === "" || isComment(lines[to - 1]))) to--;
+    found.set(
+      start.name,
+      lines
+        .slice(from, to)
+        .join("\n")
+        .replace(/^export\s+/m, ""),
+    );
+  });
+  return found;
+}
+
+/** The declarations a file imports, plus any declaration they refer to, in source order. */
+function pick(all: Map<string, string>, wanted: Iterable<string>, module: string): string {
+  const needed = new Set<string>();
+  const add = (name: string) => {
+    if (needed.has(name)) return;
+    const code = all.get(name);
+    if (code === undefined) throw new Error(`The system module "${module}" has no "${name}".`);
+    needed.add(name);
+    for (const other of all.keys()) {
+      if (other !== name && new RegExp(`\\b${other}\\b`).test(code)) add(other);
+    }
+  };
+  for (const name of wanted) add(name);
+  return [...all]
+    .filter(([name]) => needed.has(name))
+    .map(([, code]) => code)
+    .join("\n\n");
+}
+
+/**
+ * Replaces imports of the shared system (`../../system/control`) with the declarations they
+ * import, minus `export`, so the installed file needs nothing outside itself and carries no
+ * constant it doesn't use. `system` maps module name to source.
  */
 export function inlineSystem(source: string, system: Readonly<Record<string, string>>): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(source);
   const rest = directive ? source.slice(directive[0].length) : source;
   const { imports, body } = splitImports(rest);
   const kept: string[] = [];
-  const inlined: string[] = [];
-  const seen = new Set<string>();
+  const wanted = new Map<string, Set<string>>();
   for (const statement of imports) {
     const match = systemImport.exec(statement);
     if (!match) {
@@ -23,15 +85,18 @@ export function inlineSystem(source: string, system: Readonly<Record<string, str
       continue;
     }
     const name = match[1] as string;
-    const code = system[name];
-    if (code === undefined) throw new Error(`Unknown system module "${name}".`);
-    if (seen.has(name)) continue;
-    seen.add(name);
-    const parsed = splitImports(code);
-    kept.push(...parsed.imports);
-    inlined.push(parsed.body.trim().replace(/^export\s+/gm, ""));
+    if (system[name] === undefined) throw new Error(`Unknown system module "${name}".`);
+    const names = wanted.get(name) ?? new Set<string>();
+    for (const imported of importedNames(statement)) names.add(imported);
+    wanted.set(name, names);
   }
-  if (inlined.length === 0) return source;
+  if (wanted.size === 0) return source;
+  const inlined: string[] = [];
+  for (const [name, names] of wanted) {
+    const parsed = splitImports(system[name] as string);
+    kept.push(...parsed.imports);
+    inlined.push(pick(declarations(parsed.body.trim()), names, name));
+  }
   return [
     directive ? '"use client";\n' : "",
     mergeImports(kept).join("\n"),
