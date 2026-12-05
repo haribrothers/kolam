@@ -31,6 +31,8 @@
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
+    "@fontsource/geist": "catalog:",
+    "@fontsource/geist-mono": "catalog:",
     "@internal/config": "workspace:*",
     "@internal/testing": "workspace:*",
     "@kolamui/tokens": "workspace:*",
