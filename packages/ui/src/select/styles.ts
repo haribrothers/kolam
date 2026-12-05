@@ -44,7 +44,7 @@ export const selectStyles = tv({
       "max-sm:shadow-[0_0_0_100vmax_var(--scrim)]",
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",
     ],
-    list: "min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none",
+    list: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none",
     item: [
       "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 ps-8 pe-3 text-sm outline-none",
       "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
@@ -54,7 +54,7 @@ export const selectStyles = tv({
     itemDescription: "text-muted-foreground text-xs",
     indicator: "absolute start-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",
     groupLabel: "px-2 pt-1.5 pb-1 text-muted-foreground text-xs",
-    separator: "-mx-1 my-1 h-px bg-border",
+    separator: "mx-2 my-1 h-px bg-border",
     error: "caption flex items-center gap-1 text-danger-text [&_svg]:size-3.5 [&_svg]:shrink-0",
   },
   variants: {
