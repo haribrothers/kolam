@@ -44,7 +44,7 @@ function Stage({
     return () => clearTimeout(timer);
   }, [container, typed]);
   return (
-    <div ref={setContainer} className="relative h-60 overflow-hidden rounded-overlay">
+    <div ref={setContainer} className="relative h-76 overflow-hidden rounded-overlay">
       {container ? children(container) : null}
     </div>
   );
