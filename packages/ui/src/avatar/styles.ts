@@ -64,10 +64,15 @@ export const avatarStyles = tv({
       2: { fallback: "bg-avatar-3" },
       none: { fallback: "bg-muted text-muted-foreground [&_svg]:size-3/5" },
     },
+    // Each presence has its own shape as well as its colour: a filled dot, a half-filled dot and
+    // an empty ring, so it never relies on colour alone.
     status: {
       online: { status: "bg-success" },
-      away: { status: "bg-warning" },
-      offline: { status: "bg-faint-foreground" },
+      away: {
+        status:
+          "border-2 border-warning bg-linear-to-r from-warning from-50% to-background to-50% rtl:bg-linear-to-l",
+      },
+      offline: { status: "border-2 border-faint-foreground bg-background" },
     },
     inGroup: {
       true: { root: "ring-2 ring-background" },

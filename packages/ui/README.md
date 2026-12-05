@@ -39,7 +39,7 @@ Plain modules that components share, such as the `recurrence` engine, live in `l
 
 ## Review checklist: status is never colour alone
 
-Check these in review for any component that shows a status (success, warning, danger, info, progress, presence, a step's state, a field's error). `test/nfr-a11y-08.test.tsx` covers the badge, alert, toast, meter, progress and stepper.
+Check these in review for any component that shows a status (success, warning, danger, info, progress, presence, a step's state, a field's error). `test/nfr-a11y-08.test.tsx` covers the badge, alert, toast, meter, progress, stepper and avatar presence.
 
 - [ ] Every status shows a word (the badge's label, the alert or toast title, the meter's level text) or an icon (the alert and toast icons, the tick or "!" on a step) as well as its colour.
 - [ ] A dot or swatch that carries meaning sits next to a word, or has a distinct shape per state.

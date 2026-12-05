@@ -3,6 +3,7 @@ import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
 import { Alert } from "../src/alert";
+import { Avatar } from "../src/avatar";
 import { Badge } from "../src/badge";
 import { Meter } from "../src/meter";
 import { PrimitivesProvider } from "../src/primitives";
@@ -99,5 +100,21 @@ describe.each(primitiveNames)("NFR-A11Y-08 status is never colour alone (%s)", (
     expect(icons(indicators[0] as Element), "a tick on the complete step").toBeGreaterThan(0);
     expect(visibleWords(indicators[1] as Element), "a mark on the failed step").toBe("!");
     expect(visibleWords(stepper)).toContain("Card was declined");
+  });
+
+  it("each presence dot has its own shape, not only its own colour", () => {
+    const shape = (status: "online" | "away" | "offline") => {
+      const dot = show(<Avatar name="Asha Kumar" status={status} />).querySelector(
+        "[data-slot=avatar-status]",
+      ) as HTMLElement;
+      const classes = dot.className.split(/\s+/);
+      return {
+        ring: classes.some((c) => /^border-2$/.test(c)),
+        half: classes.some((c) => /^bg-linear-to-/.test(c)),
+      };
+    };
+    expect(shape("online"), "a filled dot").toEqual({ ring: false, half: false });
+    expect(shape("away"), "a half-filled dot").toEqual({ ring: true, half: true });
+    expect(shape("offline"), "an empty ring").toEqual({ ring: true, half: false });
   });
 });
