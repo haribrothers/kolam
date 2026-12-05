@@ -5,5 +5,6 @@
   "status": "preview",
   "title": "Table",
   "summary": "Rows and columns for comparing records, named by its caption. Default and compact density, striped and bordered, a sticky header and first column, and skeleton rows while loading.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "uses": ["skeleton"]
 }

@@ -26,7 +26,6 @@ export const tableStyles = tv({
       "hover:text-foreground data-sorted:text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0",
       focusRing,
     ],
-    skeleton: "block h-3 w-3/4 rounded-full bg-skeleton motion-safe:animate-pulse",
   },
   variants: {
     stickyHeader: {

@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Skeleton } from "../skeleton";
 import {
   type TableBodyProps,
   type TableCellProps,
@@ -167,7 +168,7 @@ export function TableBody({
               <tr key={row} data-slot="table-skeleton-row" className={styles.row()}>
                 {cells.map((cell) => (
                   <td key={cell} className={styles.cell()}>
-                    <span aria-hidden="true" className={styles.skeleton()} />
+                    <Skeleton className="w-3/4" />
                   </td>
                 ))}
               </tr>
