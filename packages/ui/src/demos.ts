@@ -13,6 +13,7 @@ import { BadgeDemo } from "./badge/badge.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
+import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
@@ -22,6 +23,8 @@ import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { DatePickerDemo } from "./date-picker/date-picker.demo";
+import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
@@ -86,6 +89,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   breadcrumb: BreadcrumbDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
+  calendar: CalendarDemo,
   card: CardDemo,
   carousel: CarouselDemo,
   checkbox: CheckboxDemo,
@@ -95,6 +99,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
   "copy-button": CopyButtonDemo,
+  "date-picker": DatePickerDemo,
+  "date-range-picker": DateRangePickerDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,
   drawer: DrawerDemo,

@@ -102,6 +102,9 @@ catalogs:
     tailwindcss:
       specifier: ~4.3.5
       version: 4.3.5
+    temporal-polyfill:
+      specifier: ~1.0.9
+      version: 1.0.9
     tsdown:
       specifier: ~0.23.8
       version: 0.23.8
@@ -454,6 +457,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
@@ -503,6 +509,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
       '@tailwindcss/vite':
         specifier: 'catalog:'
@@ -577,6 +586,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -4493,6 +4505,15 @@ packages:
   tapable@2.3.4:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
+
+  temporal-polyfill@1.0.9:
+    resolution: {integrity: sha512-DPZZyb4Q8fwVUtWCN0Ugj4ZEHC0BfNHJxqRkNKpCSC9A0m7KowVRBz6mq8SjVvafMG+f7y8uioOICCNmj+j84Q==}
+
+  temporal-spec@1.0.1:
+    resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
+
+  temporal-utils@1.0.5:
+    resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
 
   terser@5.46.0:
     resolution: {integrity: sha512-jTwoImyr/QbOWFFso3YoU3ik0jBBDJ6JTOQiy/J2YxVJdZCc+5u7skhNwiOR3FQIygFqVUPHl7qbbxtjW2K3Qg==}
@@ -8920,6 +8941,15 @@ snapshots:
   tailwindcss@4.3.5: {}
 
   tapable@2.3.4: {}
+
+  temporal-polyfill@1.0.9:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.5
+
+  temporal-spec@1.0.1: {}
+
+  temporal-utils@1.0.5: {}
 
   terser@5.46.0:
     dependencies:

@@ -27,7 +27,8 @@
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwind-variants": "catalog:"
+    "tailwind-variants": "catalog:",
+    "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",

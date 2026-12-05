@@ -11,6 +11,7 @@ import { BadgeStates } from "./badge/badge.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
+import { CalendarStates } from "./calendar/calendar.states";
 import { CardStates } from "./card/card.states";
 import { CarouselStates } from "./carousel/carousel.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
@@ -20,6 +21,8 @@ import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { DatePickerStates } from "./date-picker/date-picker.states";
+import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
 import { DrawerStates } from "./drawer/drawer.states";
@@ -84,6 +87,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   breadcrumb: BreadcrumbStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
+  calendar: CalendarStates,
   card: CardStates,
   carousel: CarouselStates,
   checkbox: CheckboxStates,
@@ -93,6 +97,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
   "copy-button": CopyButtonStates,
+  "date-picker": DatePickerStates,
+  "date-range-picker": DateRangePickerStates,
   dialog: DialogStates,
   direction: DirectionStates,
   drawer: DrawerStates,

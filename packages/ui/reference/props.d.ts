@@ -4,12 +4,9 @@
 // (`number | number[]` vs `number[]`). CI compares the public props of every component with this
 // file (test/props.test.ts).
 import type * as React from "react";
+import type { Temporal } from "temporal-polyfill";
 
 type TreeItem = { id: string; label: string; children?: TreeItem[] };
-declare namespace Temporal {
-  type PlainDate = unknown;
-  type PlainTime = unknown;
-}
 
 export interface ButtonProps {
   variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";

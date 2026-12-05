@@ -40,6 +40,7 @@ catalog:
   size-limit: ~14.3.0
   tailwind-variants: ~4.1.0
   tailwindcss: ~4.3.5
+  temporal-polyfill: ~1.0.9
   tsdown: ~0.23.8
   vite: ~8.4.1
   vitest-axe: ~0.1.0
