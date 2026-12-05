@@ -46,7 +46,9 @@ try {
       skipped > 0 ? ` (${skipped} internal ${skipped === 1 ? "item" : "items"} skipped)` : "";
     console.log(`✔ ${relative}: ${result.items.length} of ${manifest.items.length} items${note}`);
     for (const warning of result.warnings) console.log(`! ${warning}`);
-    const themes = await writeThemeItems(path.join(build.out, "themes"), { staging: build.staging });
+    const themes = await writeThemeItems(path.join(build.out, "themes"), {
+      staging: build.staging,
+    });
     console.log(`✔ ${relative}/themes: ${themes.length} themes`);
   }
 } catch (error) {
