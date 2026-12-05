@@ -2,7 +2,9 @@
 # Regenerates the visual baselines (packages/ui/visual/__screenshots__) inside the Playwright
 # Linux image CI runs, so fonts and rendering match. Needs Docker. Copies the working tree
 # (tracked and new files, never ignored ones) into a scratch folder first; only the screenshots
-# come back.
+# come back. By default it writes missing baselines and rewrites only those that no longer match,
+# so anti-aliasing noise within the threshold doesn't churn the images. ALL=1 rewrites every one
+# and drops baselines of removed components.
 set -eu
 
 root=$(git rev-parse --show-toplevel)
@@ -14,15 +16,19 @@ work=$(mktemp -d "${TMPDIR:-/tmp}/kolam-visual-XXXXXX")
 trap 'rm -rf "$work"' EXIT
 
 git ls-files -z --cached --others --exclude-standard | tar --null -T - -cf - | tar -xf - -C "$work"
-rm -rf "$work/packages/ui/visual/__screenshots__"
+mode=changed
+if [ "${ALL:-}" = "1" ]; then
+  mode=all
+  rm -rf "$work/packages/ui/visual/__screenshots__"
+fi
 
 echo "Updating baselines in $image"
-docker run --rm -v "$work":/repo -w /repo -e CI=1 -e PNPM_VERSION="$pnpm_version" "$image" bash -lc '
+docker run --rm -v "$work":/repo -w /repo -e CI=1 -e PNPM_VERSION="$pnpm_version" -e MODE="$mode" "$image" bash -lc '
   set -e
   npm install --global --silent "pnpm@$PNPM_VERSION"
   pnpm install --frozen-lockfile --reporter=silent
   pnpm turbo run build --filter=@kolamui/tokens --output-logs=errors-only
-  pnpm --filter @internal/ui exec playwright test --update-snapshots --reporter=line
+  pnpm --filter @internal/ui exec playwright test --update-snapshots="$MODE" --reporter=line
 '
 
 rm -rf packages/ui/visual/__screenshots__
