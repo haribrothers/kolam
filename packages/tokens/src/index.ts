@@ -10,6 +10,14 @@ export {
   roundDown,
 } from "./contrast";
 export { generateFigmaVariables } from "./figma";
+export {
+  type FontPackage,
+  fontImports,
+  fontPackage,
+  fontPackages,
+  type ThemeFonts,
+  themeFonts,
+} from "./fonts";
 export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
 export {
   type Density,
@@ -37,6 +45,7 @@ export {
 } from "./theme-block";
 export {
   builtInTheme,
+  fontStack,
   generateTheme,
   type ThemeFile,
   type ThemeValue,

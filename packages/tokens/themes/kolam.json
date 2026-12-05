@@ -23,8 +23,8 @@
     "radius-3xl": "20px"
   },
   "fonts": {
-    "sans": "\"Geist\", Geist, system-ui, sans-serif",
-    "mono": "\"Geist Mono\", ui-monospace, monospace"
+    "sans": "\"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "mono": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, monospace"
   },
   "families": {},
   "tokens": {

@@ -52,8 +52,32 @@ function rgbaFromHex(hex: string, alpha: string): string {
   return `rgba(${n(1)},${n(3)},${n(5)},${alpha})`;
 }
 
-function fontStack(name: string, kolamStack: string): string {
-  return kolamStack.startsWith(`"${name}"`) ? kolamStack : `"${name}", ${kolamStack}`;
+const genericFamilies = new Set([
+  "serif",
+  "sans-serif",
+  "monospace",
+  "cursive",
+  "fantasy",
+  "system-ui",
+  "ui-serif",
+  "ui-sans-serif",
+  "ui-monospace",
+  "ui-rounded",
+  "math",
+  "emoji",
+  "fangsong",
+]);
+
+/**
+ * A seed font's stack: the self-hosted variable family first ("X Variable"), then the family
+ * itself for a copy the person installed another way, then the generic families of the kolam stack.
+ */
+export function fontStack(name: string, kolamStack: string): string {
+  const generic = kolamStack
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => genericFamilies.has(entry));
+  return [`"${name} Variable"`, `"${name}"`, ...generic].join(", ");
 }
 
 /** The theme definition for an id from `themes.builtIn`. */

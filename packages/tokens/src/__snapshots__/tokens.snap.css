@@ -588,8 +588,8 @@
   --z-tooltip: 140;
   --opacity-disabled: 0.5;
   --opacity-placeholder-bar: 0.32;
-  --font-sans: Geist, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --radius-control: var(--radius-md);
   --radius-overlay: var(--radius-lg);
   --radius-card: var(--radius-xl);

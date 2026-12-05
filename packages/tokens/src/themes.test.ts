@@ -130,6 +130,8 @@ describe("theme blocks", () => {
   it("writes a theme's values on :root so no data-theme is needed", () => {
     const block = generateThemeBlock(tokens, { theme: "turmeric" });
     expect(block.startsWith("/* kolam:theme turmeric */\n")).toBe(true);
+    expect(block).toContain("--font-sans: var(--k-font-sans);");
+    expect(block).toContain('--k-font-sans: "Geist Variable", "Geist", system-ui, sans-serif;');
     expect(block).toContain("--k-accent-500: #E8A317;");
     expect(block).toContain("--accent: var(--k-accent-500);");
     expect(block).not.toContain('[data-theme="high-contrast"]');
@@ -140,6 +142,58 @@ describe("theme blocks", () => {
       "--k-radius-md: 12px;",
     );
     expect(generateThemeBlock(tokens, { theme: "turmeric" })).toContain("--k-radius-md: 8px;");
+  });
+
+  it("US-TOK-05 starts by importing the packages that load the theme's fonts", () => {
+    for (const id of freeThemeIds()) {
+      const lines = generateThemeBlock(tokens, { theme: id }).split("\n");
+      expect(lines.slice(0, 4), id).toEqual([
+        `/* kolam:theme ${id} */`,
+        '@import "@fontsource-variable/geist";',
+        '@import "@fontsource-variable/geist-mono";',
+        expect.not.stringMatching(/@import/),
+      ]);
+    }
+  });
+
+  it("US-TOK-05 imports a theme's own fonts and names them in the font stacks", () => {
+    const custom = structuredClone(tokens) as Tokens;
+    const seed = custom.themes.builtIn.find((t) => t.id === "peacock")?.seed;
+    if (!seed) throw new Error("peacock has no seed");
+    seed.font = { sans: "Hind", mono: "JetBrains Mono" };
+    const block = generateThemeBlock(custom, { file: generateTheme(custom, "peacock") });
+    expect(block.split("\n").slice(0, 6)).toEqual([
+      "/* kolam:theme peacock */",
+      '@import "@fontsource/hind/400.css";',
+      '@import "@fontsource/hind/500.css";',
+      '@import "@fontsource/hind/600.css";',
+      '@import "@fontsource/hind/700.css";',
+      '@import "@fontsource-variable/jetbrains-mono";',
+    ]);
+    expect(block).not.toContain("@fontsource-variable/geist");
+    expect(block).toContain('--k-font-sans: "Hind Variable", "Hind", system-ui, sans-serif;');
+    expect(block).toContain(
+      '--k-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;',
+    );
+  });
+
+  it("US-TOK-05 imports each font package once and skips fonts it can't install", () => {
+    const custom = structuredClone(tokens) as Tokens;
+    const seed = custom.themes.builtIn.find((t) => t.id === "indigo")?.seed;
+    if (!seed) throw new Error("indigo has no seed");
+    seed.font = { sans: "Inter", mono: "Inter" };
+    const imports = (block: string) => block.split("\n").filter((l) => l.startsWith("@import"));
+    expect(imports(generateThemeBlock(custom, { file: generateTheme(custom, "indigo") }))).toEqual([
+      '@import "@fontsource-variable/inter";',
+    ]);
+    seed.font = { sans: "Papyrus", mono: "Geist Mono" };
+    expect(imports(generateThemeBlock(custom, { file: generateTheme(custom, "indigo") }))).toEqual([
+      '@import "@fontsource-variable/geist-mono";',
+    ]);
+  });
+
+  it("gives scoped blocks no imports, since they sit below other rules", () => {
+    expect(generateScopedThemeBlock(tokens, "peacock")).not.toContain("@import");
   });
 
   it("scopes a theme to [data-theme] with its own light and dark values", () => {

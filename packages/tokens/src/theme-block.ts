@@ -4,6 +4,7 @@ import kolam from "../themes/kolam.json" with { type: "json" };
 import neutral from "../themes/neutral.json" with { type: "json" };
 import peacock from "../themes/peacock.json" with { type: "json" };
 import turmeric from "../themes/turmeric.json" with { type: "json" };
+import { fontImports } from "./fonts";
 import { familyDeclarations, generateCss, semanticDeclarations } from "./generate";
 import { generateProjectCss, type ProjectSettings, type Radius } from "./project";
 import { generateTailwindTheme } from "./tailwind";
@@ -40,18 +41,22 @@ export function findThemeBlock(css: string): { theme: string; start: number; end
 export interface ThemeBlockOptions extends ProjectSettings {
   /** Built-in theme id. */
   theme?: string;
+  /** A generated theme to write instead of a built-in one; `theme` is then ignored. */
+  file?: ThemeFile;
 }
 
 /**
- * The theme block written into a project's CSS: the theme's primitives and semantic tokens inline
- * on :root (values that don't change with the mode are `--k-` primitives the canonical names point
- * at), the Tailwind mapping and variants, and the project's density, radius and layout style. The
- * project's radius wins; without one, the theme's seed radius applies.
+ * The theme block written into a project's CSS: an `@import` for each stylesheet that loads the
+ * theme's fonts (first, so they stay ahead of every rule when the block follows Tailwind's import),
+ * the theme's primitives and semantic tokens inline on :root (values that don't change with the
+ * mode are `--k-` primitives the canonical names point at), the Tailwind mapping and variants, and
+ * the project's density, radius and layout style. The project's radius wins; without one, the
+ * theme's seed radius applies.
  */
 export function generateThemeBlock(tokens: Tokens, options: ThemeBlockOptions = {}): string {
-  const id = options.theme ?? "kolam";
-  const file = themeFile(id);
-  const view = id === "kolam" ? tokens : themeTokens(tokens, file);
+  const file = options.file ?? themeFile(options.theme ?? "kolam");
+  const id = file.id;
+  const view = id === "kolam" && !options.file ? tokens : themeTokens(tokens, file);
   const radius = options.radius ?? (file.seed.radius as Radius);
   const css = generateCss(view, { prefixed: true, radiusPreviews: false, radius });
   const project = generateProjectCss(view, {
@@ -60,6 +65,7 @@ export function generateThemeBlock(tokens: Tokens, options: ThemeBlockOptions = 
   });
   return [
     themeBlockStart(id),
+    ...fontImports(file.seed),
     css.trimEnd(),
     generateTailwindTheme(view, { prefixed: true }).trimEnd(),
     project.trimEnd(),
