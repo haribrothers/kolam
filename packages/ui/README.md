@@ -32,8 +32,20 @@ Plain modules that components share, such as the `recurrence` engine, live in `l
 - **Corners:** controls `rounded-control`, badges and menu items `rounded-badge`, overlays `rounded-overlay`, cards `rounded-card`; avatars, switches and status dots `rounded-full`. Overlays keep `shadow-overlay`.
 - **Class strings are literal.** Tailwind finds classes by scanning text, so never build a class name from a template (`rounded-${x}`).
 - **Accessible names and keyboard paths** as the spec sheet lists them. Every demo passes axe in light, dark and high contrast with both primitives (`pnpm check:a11y`).
+- **Touch targets.** On phone layouts and under `pointer: coarse` every interactive part takes taps across at least 44 × 44 px: give controls `touchTarget`, and small parts inside a control (a remove button, a thumb, a field's icon button) `touchHitArea` plus a position. Neighbouring parts need 44 px between their centres; grow them on touch (`pointer-coarse:`) when they don't. `pnpm check:a11y` measures every demo at 375 px with a coarse pointer; only links inside running text are exempt.
+- **One focus, size and disabled system.** `apps/site/e2e/support/component-system.ts` says which parts of each component are controls, badges, overlays or cards, and which take a size. Add a row for a new component; the cross-component e2e checks its heights, corners, focus and disabled state from it.
 - **`"use client"`** at the top of files that use state, effects, context or event handlers.
 - Demo icons come from `demo/icons.tsx`; components never depend on an icon library.
+
+## Review checklist: status is never colour alone
+
+Check these in review for any component that shows a status (success, warning, danger, info, progress, presence, a step's state, a field's error). `test/nfr-a11y-08.test.tsx` covers the badge, alert, toast, meter, progress and stepper.
+
+- [ ] Every status shows a word (the badge's label, the alert or toast title, the meter's level text) or an icon (the alert and toast icons, the tick or "!" on a step) as well as its colour.
+- [ ] A dot or swatch that carries meaning sits next to a word, or has a distinct shape per state.
+- [ ] Errors show an icon and a sentence, not only a red border.
+- [ ] The words are visible, not only read out: `aria-label` alone doesn't count.
+- [ ] The state still reads in high contrast and in greyscale.
 
 ## Commands
 
