@@ -284,6 +284,24 @@
         "ref": "stone.550"
       }
     },
+    "scrollbar-thumb": {
+      "light": {
+        "value": "#6E6C68",
+        "ref": "stone.550"
+      }
+    },
+    "scrollbar-thumb-hover": {
+      "light": {
+        "value": "#18181B",
+        "ref": "stone.900"
+      }
+    },
+    "scrollbar-track": {
+      "light": {
+        "value": "#EDEBE7",
+        "ref": "stone.125"
+      }
+    },
     "skeleton": {
       "light": {
         "value": "#EDEBE7",

@@ -244,6 +244,27 @@ function typeRules(tokens: Tokens): string[] {
 }
 
 /**
+ * Thin themed scrollbars on every scrolling box, the page included, so the browser's default never
+ * shows: a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer, on a track
+ * that only shows then. Browsers without the scrollbar pseudo-elements get the thin standard one.
+ */
+function scrollbarRules(): string[] {
+  return [
+    comment("Scrollbars: thin and themed everywhere, so the browser's default never shows."),
+    "@supports selector(::-webkit-scrollbar) {",
+    "  ::-webkit-scrollbar { width: 10px; height: 10px; }",
+    "  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }",
+    "  ::-webkit-scrollbar-track:hover { background: var(--scrollbar-track); border-radius: 9999px; }",
+    "  ::-webkit-scrollbar-thumb { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: 9999px; background: var(--scrollbar-thumb) padding-box; }",
+    "  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 0; background: var(--scrollbar-thumb-hover); }",
+    "}",
+    "@supports not selector(::-webkit-scrollbar) {",
+    "  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }",
+    "}",
+  ];
+}
+
+/**
  * Generates the CSS variables for a token set: primitives, light and dark modes (by attribute and
  * by OS colour scheme), the high-contrast theme and prefers-contrast overrides, the mode-independent
  * tokens, density and radius settings, and the typography classes.
@@ -297,6 +318,7 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
       `Hit areas: components keep a ${tokens.density.touchMin} minimum hit area under @media (pointer: coarse), whatever the density.`,
     ),
     ...(options.radiusPreviews === false ? [] : radiusRules(tokens)),
+    ...scrollbarRules(),
     ...typeRules(tokens),
   ];
   return `${lines.join("\n")}\n`;

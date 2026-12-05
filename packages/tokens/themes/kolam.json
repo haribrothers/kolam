@@ -558,6 +558,48 @@
         "ref": "stone.550"
       }
     },
+    "scrollbar-thumb": {
+      "light": {
+        "value": "#D6D3CF",
+        "ref": "stone.250"
+      },
+      "dark": {
+        "value": "#45454C",
+        "ref": "stone.700"
+      },
+      "contrast": {
+        "value": "#6E6C68",
+        "ref": "stone.550"
+      }
+    },
+    "scrollbar-thumb-hover": {
+      "light": {
+        "value": "#A8A5A0",
+        "ref": "stone.400"
+      },
+      "dark": {
+        "value": "#6E6C68",
+        "ref": "stone.550"
+      },
+      "contrast": {
+        "value": "#18181B",
+        "ref": "stone.900"
+      }
+    },
+    "scrollbar-track": {
+      "light": {
+        "value": "#F4F4F2",
+        "ref": "stone.50"
+      },
+      "dark": {
+        "value": "#26262B",
+        "ref": "stone.840"
+      },
+      "contrast": {
+        "value": "#EDEBE7",
+        "ref": "stone.125"
+      }
+    },
     "skeleton": {
       "light": {
         "value": "#EDEBE7",

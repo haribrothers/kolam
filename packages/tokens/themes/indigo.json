@@ -503,6 +503,36 @@
         "ref": "neutral.700"
       }
     },
+    "scrollbar-thumb": {
+      "light": {
+        "value": "#CCD4E0",
+        "ref": "neutral.250"
+      },
+      "dark": {
+        "value": "#404650",
+        "ref": "neutral.700"
+      }
+    },
+    "scrollbar-thumb-hover": {
+      "light": {
+        "value": "#9EA6B1",
+        "ref": "neutral.400"
+      },
+      "dark": {
+        "value": "#666D77",
+        "ref": "neutral.550"
+      }
+    },
+    "scrollbar-track": {
+      "light": {
+        "value": "#EDF5FF",
+        "ref": "neutral.50"
+      },
+      "dark": {
+        "value": "#21272F",
+        "ref": "neutral.840"
+      }
+    },
     "skeleton": {
       "light": {
         "value": "#E4ECF8",
