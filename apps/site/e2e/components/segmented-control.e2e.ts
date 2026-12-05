@@ -37,6 +37,8 @@ for (const primitives of ["base-ui", "radix"]) {
       const billing = page.getByRole("radiogroup", { name: "Billing period" });
       await billing.getByRole("radio", { name: "Monthly" }).focus();
       await page.keyboard.press("ArrowRight");
+      // Radix moves focus a task after the key, so wait for it before the next press.
+      await expect(billing.getByRole("radio", { name: "Yearly" })).toBeFocused();
       await page.keyboard.press("ArrowRight");
       await expect(billing.getByRole("radio", { name: "Monthly" })).toBeFocused();
       await expect(billing.getByRole("radio", { name: "Lifetime" })).toHaveAttribute(
