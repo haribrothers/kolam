@@ -21,6 +21,8 @@
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
     "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",

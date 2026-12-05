@@ -1,4 +1,6 @@
 // Small inline icons for demos and states demos. Components never depend on an icon library.
+// Icons that point along the reading direction (arrows, chevrons) mirror in right-to-left text;
+// the rest stay as drawn.
 import type { ReactNode } from "react";
 
 export function UploadIcon() {
@@ -20,6 +22,8 @@ export function UploadIcon() {
 export function ArrowRightIcon() {
   return (
     <svg
+      data-icon="directional"
+      className="rtl:-scale-x-100"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -437,6 +441,24 @@ export function ShareIcon() {
       aria-hidden="true"
     >
       <path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <svg
+      data-icon="directional"
+      className="rtl:-scale-x-100"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 6l6 6-6 6" />
     </svg>
   );
 }

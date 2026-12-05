@@ -1,0 +1,13 @@
+{
+  "name": "accordion",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Accordion",
+  "summary": "Stacked sections that open and close, one at a time or several. Up and Down move between triggers; content animates unless motion is reduced.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

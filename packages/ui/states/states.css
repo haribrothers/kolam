@@ -55,6 +55,7 @@
 
 @source "../src";
 @source "../system";
+@source "../demo";
 @source ".";
 
 body {

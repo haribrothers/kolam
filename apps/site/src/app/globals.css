@@ -8,6 +8,7 @@
 /* Component source lives in the workspace UI package. */
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";
+@source "../../../../packages/ui/demo";
 
 body {
   background: var(--background);

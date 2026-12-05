@@ -1,0 +1,12 @@
+{
+  "name": "direction",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Direction",
+  "summary": "Sets left-to-right or right-to-left for everything inside it, so spacing mirrors and arrow keys follow the reading direction.",
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}
