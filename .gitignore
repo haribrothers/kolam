@@ -38,3 +38,6 @@ packages/ui/visual-report/
 
 # Fixture copies that must live inside the workspace (Next.js production builds in tests)
 packages/testing/.tmp/
+
+# Scratch folder of the built-file format check
+/.format-check/

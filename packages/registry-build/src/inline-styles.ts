@@ -206,15 +206,93 @@ export function mergeImports(statements: string[]): string[] {
   }
   const merged = order.map((source) => {
     const entry = named.get(source) as { specifiers: Map<string, string>; typeOnly: boolean };
-    const specifiers = [...entry.specifiers.values()].sort((a, b) =>
-      a.replace(/^type /, "").localeCompare(b.replace(/^type /, "")),
-    );
+    const specifiers = [...entry.specifiers.values()].sort(bySpecifier);
     if (entry.typeOnly) {
-      return `import type { ${specifiers.map((s) => s.replace(/^type /, "")).join(", ")} } from ${source};`;
+      return importStatement(
+        "import type",
+        specifiers.map((s) => s.replace(/^type /, "")),
+        source,
+      );
     }
-    return `import { ${specifiers.join(", ")} } from ${source};`;
+    return importStatement("import", specifiers, source);
   });
   return [...other, ...merged];
+}
+
+/** Installed files keep the line width formatters use (Biome and Prettier as Kolam sets them). */
+const lineWidth = 100;
+
+/** One import on a line, or one name a line once it would pass the line width, as formatters do. */
+function importStatement(keyword: string, specifiers: string[], source: string): string {
+  const oneLine = `${keyword} { ${specifiers.join(", ")} } from ${source};`;
+  if (oneLine.length <= lineWidth) return oneLine;
+  return `${keyword} {\n${specifiers.map((s) => `  ${s},`).join("\n")}\n} from ${source};`;
+}
+
+/**
+ * The order import sorters use: letters compare without case, but where two names first differ
+ * only in case, the upper-case one comes first (`ComponentProps` before `cloneElement`).
+ */
+export function naturalCompare(a: string, b: string): number {
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const x = a[i] as string;
+    const y = b[i] as string;
+    if (x === y) continue;
+    const lx = x.toLowerCase();
+    const ly = y.toLowerCase();
+    if (lx !== ly) return lx < ly ? -1 : 1;
+    return x === lx ? 1 : -1;
+  }
+  return a.length - b.length;
+}
+
+/** Named imports in that order, `type` left out of the comparison. */
+const bySpecifier = (a: string, b: string) =>
+  naturalCompare(a.replace(/^type\s+/, ""), b.replace(/^type\s+/, ""));
+
+/** Packages first, then `@/` aliases, then relative paths, as import sorters order them. */
+function importGroup(source: string): number {
+  if (source.startsWith("@/")) return 1;
+  if (source.startsWith(".")) return 2;
+  return 0;
+}
+
+/**
+ * The last step for an installed file: its leading imports sorted (packages, then aliases, then
+ * relative paths) and each printed on one line, or one name a line when that passes the line
+ * width, so a project's formatter and import sorter leave the file as it is. A file with a
+ * side-effect import keeps its order, since moving those can change what runs first.
+ */
+export function tidyImports(source: string): string {
+  const directive = /^\s*["']use client["'];?\s*\n/.exec(source);
+  const rest = directive ? source.slice(directive[0].length) : source;
+  const { imports, body } = splitImports(rest);
+  if (imports.length === 0) return source;
+  const parsed = imports.map((statement) => {
+    const from = /\sfrom\s+["']([^"']+)["'];?$/s.exec(statement);
+    return { statement, source: from?.[1] };
+  });
+  const sideEffect = parsed.some((p) => p.source === undefined);
+  const ordered = sideEffect
+    ? parsed
+    : [...parsed].sort((a, b) => {
+        const group = importGroup(a.source as string) - importGroup(b.source as string);
+        if (group !== 0) return group;
+        return naturalCompare(a.source as string, b.source as string);
+      });
+  const printed = ordered.map(({ statement }) => {
+    const named = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+(["'][^"']+["']);?$/s.exec(statement);
+    if (!named) return statement;
+    const specifiers = (named[2] as string)
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .sort(bySpecifier);
+    return importStatement(named[1] ? "import type" : "import", specifiers, named[3] as string);
+  });
+  return [directive ? '"use client";\n' : "", printed.join("\n"), "\n\n", body.trim(), "\n"].join(
+    "",
+  );
 }
 
 function splitImports(source: string): { imports: string[]; body: string } {

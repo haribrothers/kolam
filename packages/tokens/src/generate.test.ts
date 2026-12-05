@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { lowerHex } from "./generate";
 import { generateCss, tokens } from "./index";
 
 const css = generateCss(tokens);
@@ -35,11 +36,11 @@ describe("generateCss", () => {
     expect(light.get("--background")).toBe("var(--k-stone-0)");
     expect(dark.get("--background")).toBe("var(--k-stone-940)");
     expect(dark.get("--accent")).toBe("var(--k-vermilion-400)");
-    expect(dark.get("--ring-soft")).toBe("rgba(242,107,71,0.3)");
+    expect(dark.get("--ring-soft")).toBe("rgba(242, 107, 71, 0.3)");
     for (const token of tokens.color.tokens) {
       const expected = token.ref
         ? `var(--k-${token.ref.dark.replace(".", "-")})`
-        : token.value.dark;
+        : lowerHex(token.value.dark);
       expect(dark.get(`--${token.name}`), token.name).toBe(expected);
     }
     expect(osDark).toEqual(dark);
@@ -78,7 +79,7 @@ describe("generateCss", () => {
       );
     }
     expect(css).toContain(
-      '[data-density="compact"] { --control-h: 32px; --card-padding: 12px; --table-row: 32px; }',
+      '[data-density="compact"] {\n  --control-h: 32px;\n  --card-padding: 12px;\n  --table-row: 32px;\n}',
     );
     const root = declarations(ruleBody(":root", css, "last"));
     expect(root.get("--control-h")).toBe("38px");
@@ -101,7 +102,7 @@ describe("generateCss", () => {
     }
     for (const [family, steps] of Object.entries(tokens.color.primitives.families)) {
       for (const [step, hex] of Object.entries(steps)) {
-        expect(css).toContain(`--k-${family}-${step}: ${hex};`);
+        expect(css).toContain(`--k-${family}-${step}: ${hex.toLowerCase()};`);
       }
     }
   });

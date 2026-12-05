@@ -9,6 +9,23 @@ const INDENT = "  ";
 const SPRING_COMMENT = "/* stiffness damping, read by @kolamui/motion */";
 
 /** A CSS custom property name. Dots (as in `space-1.5`) are escaped. */
+/**
+ * Values in written CSS as CSS formatters print them, so a project's formatter leaves the
+ * generated blocks alone: hex colours in lower case, a space after each comma inside a colour
+ * function, and a zero before a decimal point. Token values keep their form in tokens.json.
+ */
+export function lowerHex(css: string): string {
+  return css
+    .replace(/#[0-9A-Fa-f]{3,8}\b/g, (hex) => hex.toLowerCase())
+    .replace(/\b(rgba?|hsla?)\(([^)]*)\)/g, (_m, fn: string, args: string) => {
+      return `${fn}(${args
+        .split(",")
+        .map((a) => a.trim())
+        .join(", ")})`;
+    })
+    .replace(/(^|[\s(,:-])\.(\d)/gm, "$10.$2");
+}
+
 export function cssVar(name: string): string {
   return `--${name.replaceAll(".", "\\.")}`;
 }
@@ -22,13 +39,35 @@ function decl(name: string, value: string): string {
   return `${cssVar(name)}: ${value};`;
 }
 
+/** A selector list split at its top-level commas: one selector a line, as CSS formatters print it. */
+export function selectorLines(selector: string, pad: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < selector.length; i++) {
+    const c = selector[i];
+    if (c === "(" || c === "[") depth++;
+    else if (c === ")" || c === "]") depth--;
+    else if (c === "," && depth === 0) {
+      parts.push(selector.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(selector.slice(start).trim());
+  return parts.map((part, i) => `${pad}${part}${i === parts.length - 1 ? " {" : ","}`);
+}
+
 function block(selector: string, declarations: string[], depth = 0): string[] {
   const pad = INDENT.repeat(depth);
-  return [`${pad}${selector} {`, ...declarations.map((d) => `${pad}${INDENT}${d}`), `${pad}}`];
+  return [
+    ...selectorLines(selector, pad),
+    ...declarations.map((d) => `${pad}${INDENT}${d}`),
+    `${pad}}`,
+  ];
 }
 
 function inlineBlock(selector: string, declarations: string[]): string {
-  return `${selector} { ${declarations.join(" ")} }`;
+  return block(selector, declarations).join("\n");
 }
 
 function comment(text: string): string {
@@ -252,14 +291,40 @@ function scrollbarRules(): string[] {
   return [
     comment("Scrollbars: thin and themed everywhere, so the browser's default never shows."),
     "@supports selector(::-webkit-scrollbar) {",
-    "  ::-webkit-scrollbar { width: 10px; height: 10px; }",
-    "  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }",
-    "  ::-webkit-scrollbar-track:hover { background: var(--scrollbar-track); border-radius: 9999px; }",
-    "  ::-webkit-scrollbar-thumb { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: 9999px; background: var(--scrollbar-thumb) padding-box; }",
-    "  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 0; background: var(--scrollbar-thumb-hover); }",
+    ...block("::-webkit-scrollbar", ["width: 10px;", "height: 10px;"], 1),
+    ...block(
+      "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner",
+      ["background: transparent;"],
+      1,
+    ),
+    ...block(
+      "::-webkit-scrollbar-track:hover",
+      ["background: var(--scrollbar-track);", "border-radius: 9999px;"],
+      1,
+    ),
+    ...block(
+      "::-webkit-scrollbar-thumb",
+      [
+        "min-width: 24px;",
+        "min-height: 24px;",
+        "border: 2px solid transparent;",
+        "border-radius: 9999px;",
+        "background: var(--scrollbar-thumb) padding-box;",
+      ],
+      1,
+    ),
+    ...block(
+      "::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active",
+      ["border-width: 0;", "background: var(--scrollbar-thumb-hover);"],
+      1,
+    ),
     "}",
     "@supports not selector(::-webkit-scrollbar) {",
-    "  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }",
+    ...block(
+      "*",
+      ["scrollbar-width: thin;", "scrollbar-color: var(--scrollbar-thumb) transparent;"],
+      1,
+    ),
     "}",
   ];
 }
@@ -321,5 +386,5 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     ...scrollbarRules(),
     ...typeRules(tokens),
   ];
-  return `${lines.join("\n")}\n`;
+  return lowerHex(`${lines.join("\n")}\n`);
 }

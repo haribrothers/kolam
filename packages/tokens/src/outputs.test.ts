@@ -14,7 +14,7 @@ describe("generateCss", () => {
   const css = generateCss(tokens);
 
   it("writes one primitive per ramp step on :root", () => {
-    expect(css).toContain("--k-vermilion-500: #E0502A;");
+    expect(css).toContain("--k-vermilion-500: #e0502a;");
     const count = Object.values(tokens.color.primitives.families).reduce(
       (n, steps) => n + Object.keys(steps).length,
       0,
@@ -65,7 +65,7 @@ describe("generateTailwindTheme", () => {
 
   it("makes dark: follow data-mode on the element or an ancestor", () => {
     expect(theme).toContain(
-      "@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));",
+      '@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));',
     );
   });
 });
@@ -93,13 +93,13 @@ describe("generateProjectCss", () => {
     const css = generateProjectCss(tokens, { style: "inset" });
     expect(css).toContain("--layout-style: inset;");
     expect(css).toContain("background: var(--inset-ground);");
-    expect(css).toContain("@custom-variant inset (&:where(:not([data-layout-style=flat] *)));");
+    expect(css).toContain('@custom-variant inset (&:where(:not([data-layout-style="flat"] *)));');
   });
 
   it("limits inset: to marked shells in a flat project", () => {
     const css = generateProjectCss(tokens, {});
     expect(css).toContain("--layout-style: flat;");
-    expect(css).toContain("@custom-variant inset (&:where([data-layout-style=inset] *));");
+    expect(css).toContain('@custom-variant inset (&:where([data-layout-style="inset"] *));');
     expect(css).not.toContain("inset-ground");
   });
 });
@@ -195,7 +195,7 @@ describe("generateThemeBlock", () => {
     expect(block).toContain("--k-ease-standard:");
     expect(block).toContain("--ease-standard: var(--k-ease-standard);");
     expect(block).toContain("--color-background: var(--background);");
-    expect(block).toContain("--k-vermilion-500: #E0502A;");
+    expect(block).toContain("--k-vermilion-500: #e0502a;");
     expect(block).not.toContain("data-radius");
   });
 
@@ -204,7 +204,9 @@ describe("generateThemeBlock", () => {
     expect(custom).toContain("--k-radius-md: 12px;");
     expect(custom).toContain("--control-h: 32px;");
     expect(custom).toContain("--layout-style: inset;");
-    expect(custom).toContain("@custom-variant inset (&:where(:not([data-layout-style=flat] *)));");
+    expect(custom).toContain(
+      '@custom-variant inset (&:where(:not([data-layout-style="flat"] *)));',
+    );
   });
 });
 
@@ -218,5 +220,12 @@ describe("generateTailwindTheme, prefixed", () => {
     expect(theme).toContain("--spacing-control: var(--control-h);");
     expect(theme).toContain("--color-background: var(--background);");
     expect(theme).toContain("--radius-card: var(--radius-card);");
+  });
+});
+
+describe("hex case", () => {
+  it("writes hex colours in lower case, as CSS formatters print them", () => {
+    const written = [generateCss(tokens), generateThemeBlock(tokens, { theme: "turmeric" })];
+    for (const css of written) expect(css).not.toMatch(/#[0-9a-f]*[A-F][0-9A-Fa-f]*\b/);
   });
 });

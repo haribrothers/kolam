@@ -4,7 +4,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inlineStyles, inlineSystem, linkItemImports } from "../src/inline-styles.ts";
+import {
+  inlineStyles,
+  inlineSystem,
+  linkItemImports,
+  naturalCompare,
+  tidyImports,
+} from "../src/inline-styles.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
@@ -287,6 +293,71 @@ describe("mergeImports", () => {
       'import * as React from "react";',
       'import { type ComponentProps, type ReactElement, useRef } from "react";',
       'import { tv } from "tailwind-variants";',
+    ]);
+  });
+
+  it("puts one name on a line once an import would pass 100 characters", async () => {
+    const { mergeImports } = await import("../src/inline-styles.ts");
+    const names = ["createContext", "useCallback", "useContext", "useLayoutEffect", "useMemo"];
+    const [statement] = mergeImports([
+      `import { ${names.join(", ")} } from "react";`,
+      'import { useRef, useState, type ReactNode, type ComponentProps } from "react";',
+    ]);
+    expect(statement).toBe(
+      [
+        "import {",
+        "  type ComponentProps,",
+        "  createContext,",
+        "  type ReactNode,",
+        "  useCallback,",
+        "  useContext,",
+        "  useLayoutEffect,",
+        "  useMemo,",
+        "  useRef,",
+        "  useState,",
+        '} from "react";',
+      ].join("\n"),
+    );
+  });
+});
+
+describe("tidyImports", () => {
+  it("sorts packages, then aliases, then relative paths, and names in import-sorter order", () => {
+    const source = [
+      '"use client";',
+      'import { Button } from "@/components/ui/button";',
+      'import { tv } from "tailwind-variants";',
+      'import { useState, type ComponentProps, cloneElement } from "react";',
+      'import { helper } from "./helper";',
+      "",
+      "export const x = 1;",
+      "",
+    ].join("\n");
+    expect(tidyImports(source)).toBe(
+      [
+        '"use client";',
+        'import { type ComponentProps, cloneElement, useState } from "react";',
+        'import { tv } from "tailwind-variants";',
+        'import { Button } from "@/components/ui/button";',
+        'import { helper } from "./helper";',
+        "",
+        "export const x = 1;",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("keeps the order of a file with a side-effect import", () => {
+    const source =
+      'import "./setup";\nimport { b } from "b";\nimport { a } from "a";\n\nexport {};\n';
+    expect(tidyImports(source)).toBe(source);
+  });
+
+  it("puts upper case first where names first differ only in case", () => {
+    expect(["cloneElement", "ComponentProps", "createContext"].sort(naturalCompare)).toEqual([
+      "ComponentProps",
+      "cloneElement",
+      "createContext",
     ]);
   });
 });

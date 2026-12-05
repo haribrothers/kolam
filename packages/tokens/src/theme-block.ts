@@ -5,7 +5,7 @@ import neutral from "../themes/neutral.json" with { type: "json" };
 import peacock from "../themes/peacock.json" with { type: "json" };
 import turmeric from "../themes/turmeric.json" with { type: "json" };
 import { fontImports } from "./fonts";
-import { familyDeclarations, generateCss, semanticDeclarations } from "./generate";
+import { familyDeclarations, generateCss, lowerHex, semanticDeclarations } from "./generate";
 import { generateProjectCss, type ProjectSettings, type Radius } from "./project";
 import { generateTailwindTheme } from "./tailwind";
 import { type ThemeFile, themeTokens } from "./themes";
@@ -63,15 +63,17 @@ export function generateThemeBlock(tokens: Tokens, options: ThemeBlockOptions = 
     ...(options.density ? { density: options.density } : {}),
     ...(options.style ? { style: options.style } : {}),
   });
-  return [
-    themeBlockStart(id),
-    ...fontImports(file.seed),
-    css.trimEnd(),
-    generateTailwindTheme(view, { prefixed: true }).trimEnd(),
-    project.trimEnd(),
-    themeBlockEnd,
-    "",
-  ].join("\n");
+  return lowerHex(
+    [
+      themeBlockStart(id),
+      ...fontImports(file.seed),
+      css.trimEnd(),
+      generateTailwindTheme(view, { prefixed: true }).trimEnd(),
+      project.trimEnd(),
+      themeBlockEnd,
+      "",
+    ].join("\n"),
+  );
 }
 
 export function scopedBlockStart(theme: string): string {
@@ -98,23 +100,27 @@ export function generateScopedThemeBlock(tokens: Tokens, id: string): string {
   const indent = (lines: string[]) => lines.map((line) => `  ${line}`);
   const light = semanticDeclarations(view, "light");
   const dark = semanticDeclarations(view, "dark");
-  return [
-    scopedBlockStart(id),
-    `${scope} {`,
-    ...indent([...familyDeclarations(file.families), ...light]),
-    "}",
-    `${scope} [data-mode="light"] {`,
-    ...indent(light),
-    "}",
-    `[data-mode="dark"] ${scope}, ${scope}[data-mode="dark"], ${scope} [data-mode="dark"] {`,
-    ...indent(dark),
-    "}",
-    "@media (prefers-color-scheme: dark) {",
-    `  :root:not([data-mode="light"]) ${scope}:not([data-mode="light"]) {`,
-    ...indent(indent(dark)),
-    "  }",
-    "}",
-    scopedBlockEnd,
-    "",
-  ].join("\n");
+  return lowerHex(
+    [
+      scopedBlockStart(id),
+      `${scope} {`,
+      ...indent([...familyDeclarations(file.families), ...light]),
+      "}",
+      `${scope} [data-mode="light"] {`,
+      ...indent(light),
+      "}",
+      `[data-mode="dark"] ${scope},`,
+      `${scope}[data-mode="dark"],`,
+      `${scope} [data-mode="dark"] {`,
+      ...indent(dark),
+      "}",
+      "@media (prefers-color-scheme: dark) {",
+      `  :root:not([data-mode="light"]) ${scope}:not([data-mode="light"]) {`,
+      ...indent(indent(dark)),
+      "  }",
+      "}",
+      scopedBlockEnd,
+      "",
+    ].join("\n"),
+  );
 }

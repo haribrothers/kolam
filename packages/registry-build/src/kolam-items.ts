@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
-import { inlineStyles, inlineSystem, linkItemImports } from "./inline-styles.ts";
+import { inlineStyles, inlineSystem, linkItemImports, tidyImports } from "./inline-styles.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -129,7 +129,7 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
     const target = `registry/lib/${name}.ts`;
     const source = await readFile(path.join(folder, `${name}.ts`), "utf8");
     await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
-    await writeFile(path.join(outDir, target), linkItemImports(source, item));
+    await writeFile(path.join(outDir, target), tidyImports(linkItemImports(source, item)));
     items.push({
       name: item.name,
       kind: "lib",
@@ -180,6 +180,6 @@ async function emit(
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
   const joined = styles ? inlineStyles(component, styles) : component;
-  await writeFile(destination, linkItemImports(inlineSystem(joined, system), item));
+  await writeFile(destination, tidyImports(linkItemImports(inlineSystem(joined, system), item)));
   return true;
 }

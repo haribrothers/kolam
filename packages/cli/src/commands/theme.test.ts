@@ -52,7 +52,7 @@ beforeEach(async () => {
     }),
   );
   const block = generateThemeBlock(tokens, { theme: "kolam", style: "flat" }).replace(
-    "--k-vermilion-500: #E0502A;",
+    "--k-vermilion-500: #e0502a;",
     "--k-vermilion-500: #D04020;",
   );
   await mkdir(path.join(dir, "src/app"), { recursive: true });
@@ -68,7 +68,7 @@ describe("US-TOK-05 kolam theme add over a hand-edited block", () => {
     answers.push(true);
     await themeAdd(interactive(), {}, ["turmeric"]);
     expect(printed).toContain("! The kolam theme block has local changes.");
-    expect(printed).toContain("--k-vermilion-500: #E0502A;");
+    expect(printed).toContain("--k-vermilion-500: #e0502a;");
     expect(printed).toContain("--k-vermilion-500: #D04020;");
     expect(asked).toEqual([{ message: "Replace the kolam theme block?", initialValue: false }]);
     const after = await readFile(path.join(dir, css), "utf8");
