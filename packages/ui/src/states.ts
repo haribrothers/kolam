@@ -3,6 +3,7 @@
 import type { ComponentType } from "react";
 import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
+import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
@@ -19,11 +20,14 @@ import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
+import { DrawerStates } from "./drawer/drawer.states";
 import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
+import { HoverCardStates } from "./hover-card/hover-card.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
@@ -38,6 +42,7 @@ import { NumberFieldStates } from "./number-field/number-field.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
+import { PopoverStates } from "./popover/popover.states";
 import { ProgressStates } from "./progress/progress.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
@@ -46,6 +51,7 @@ import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
 import { SeparatorStates } from "./separator/separator.states";
+import { SheetStates } from "./sheet/sheet.states";
 import { SidebarStates } from "./sidebar/sidebar.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
@@ -62,6 +68,7 @@ import { ToastStates } from "./toast/toast.states";
 import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
 import { ToolbarStates } from "./toolbar/toolbar.states";
+import { TooltipStates } from "./tooltip/tooltip.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypographyStates } from "./typography/typography.states";
 
@@ -69,6 +76,7 @@ import { TypographyStates } from "./typography/typography.states";
 export const states: Readonly<Record<string, ComponentType>> = {
   accordion: AccordionStates,
   alert: AlertStates,
+  "alert-dialog": AlertDialogStates,
   "aspect-ratio": AspectRatioStates,
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
@@ -85,11 +93,14 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
   "copy-button": CopyButtonStates,
+  dialog: DialogStates,
   direction: DirectionStates,
+  drawer: DrawerStates,
   "dropdown-menu": DropdownMenuStates,
   "empty-state": EmptyStateStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
+  "hover-card": HoverCardStates,
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
@@ -104,6 +115,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   pagination: PaginationStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
+  popover: PopoverStates,
   progress: ProgressStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
@@ -112,6 +124,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
   separator: SeparatorStates,
+  sheet: SheetStates,
   sidebar: SidebarStates,
   skeleton: SkeletonStates,
   slider: SliderStates,
@@ -128,6 +141,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   toggle: ToggleStates,
   "toggle-group": ToggleGroupStates,
   toolbar: ToolbarStates,
+  tooltip: TooltipStates,
   "tree-view": TreeViewStates,
   typography: TypographyStates,
 };

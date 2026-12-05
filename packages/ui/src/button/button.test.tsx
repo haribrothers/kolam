@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { Button } from ".";
@@ -59,6 +60,12 @@ describe("Button", () => {
     expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
     expect(screen.getByRole("link", { name: "Docs" }).className).toMatch(/bg-primary/);
     expect(screen.getByRole("link", { name: "Blog" }).className).toMatch(/border-input/);
+  });
+
+  it("passes its element to a ref, as popup triggers need", () => {
+    const ref = createRef<HTMLButtonElement>();
+    render(<Button ref={ref}>Share</Button>);
+    expect(ref.current).toBe(screen.getByRole("button", { name: "Share" }));
   });
 
   it("can be disabled", () => {

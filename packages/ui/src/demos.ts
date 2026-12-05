@@ -5,6 +5,7 @@
 import type { ComponentType } from "react";
 import { AccordionDemo } from "./accordion/accordion.demo";
 import { AlertDemo } from "./alert/alert.demo";
+import { AlertDialogDemo } from "./alert-dialog/alert-dialog.demo";
 import { AspectRatioDemo } from "./aspect-ratio/aspect-ratio.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
@@ -21,11 +22,14 @@ import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
+import { DrawerDemo } from "./drawer/drawer.demo";
 import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
@@ -40,6 +44,7 @@ import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
+import { PopoverDemo } from "./popover/popover.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
@@ -48,6 +53,7 @@ import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
 import { SeparatorDemo } from "./separator/separator.demo";
+import { SheetDemo } from "./sheet/sheet.demo";
 import { SidebarDemo } from "./sidebar/sidebar.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
@@ -64,6 +70,7 @@ import { ToastDemo } from "./toast/toast.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
 import { ToolbarDemo } from "./toolbar/toolbar.demo";
+import { TooltipDemo } from "./tooltip/tooltip.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypographyDemo } from "./typography/typography.demo";
 
@@ -71,6 +78,7 @@ import { TypographyDemo } from "./typography/typography.demo";
 export const demos: Readonly<Record<string, ComponentType>> = {
   accordion: AccordionDemo,
   alert: AlertDemo,
+  "alert-dialog": AlertDialogDemo,
   "aspect-ratio": AspectRatioDemo,
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
@@ -87,11 +95,14 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
   "copy-button": CopyButtonDemo,
+  dialog: DialogDemo,
   direction: DirectionDemo,
+  drawer: DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
   "empty-state": EmptyStateDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  "hover-card": HoverCardDemo,
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
@@ -106,6 +117,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   pagination: PaginationDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
+  popover: PopoverDemo,
   progress: ProgressDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
@@ -114,6 +126,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
   separator: SeparatorDemo,
+  sheet: SheetDemo,
   sidebar: SidebarDemo,
   skeleton: SkeletonDemo,
   slider: SliderDemo,
@@ -130,6 +143,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   toggle: ToggleDemo,
   "toggle-group": ToggleGroupDemo,
   toolbar: ToolbarDemo,
+  tooltip: TooltipDemo,
   "tree-view": TreeViewDemo,
   typography: TypographyDemo,
 };

@@ -1,0 +1,13 @@
+{
+  "name": "tooltip",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Tooltip",
+  "summary": "A short label for an icon button or a shortcut hint. Shows on hover and keyboard focus, hides on Esc, and works on disabled buttons.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}
