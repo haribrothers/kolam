@@ -37,8 +37,10 @@ export const phoneInputStyles = tv({
       "flex items-center gap-1.5 text-danger-text text-xs [&_svg]:size-icon-sm [&_svg]:shrink-0",
     popup: [
       "w-64 max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-overlay border border-border bg-popover text-foreground shadow-overlay",
+      // Fades and grows from 95 %; with reduced motion only the fade is left.
       "transition-[opacity,scale] duration-(--duration-fast) ease-standard",
-      "data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+      "data-ending-style:opacity-0 data-starting-style:opacity-0",
+      "motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95",
     ],
     searchRow: "flex items-center gap-2 border-border border-b px-3 text-muted-foreground",
     search: [

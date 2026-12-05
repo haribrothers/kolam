@@ -68,8 +68,10 @@ export const colorPickerStyles = tv({
     surface: "rounded-overlay border border-border bg-popover shadow-overlay",
     popup: [
       "z-(--z-modal) origin-(--transform-origin) outline-none",
+      // Fades and grows from 95 %; with reduced motion only the fade is left.
       "transition-[opacity,scale] duration-(--duration-fast) ease-standard",
-      "data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
+      "data-ending-style:opacity-0 data-starting-style:opacity-0",
+      "motion-safe:data-ending-style:scale-95 motion-safe:data-starting-style:scale-95",
     ],
     area: "relative h-36 w-full cursor-crosshair touch-none select-none rounded-badge",
     thumb: [

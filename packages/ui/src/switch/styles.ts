@@ -16,7 +16,8 @@ export const switchStyles = tv({
     thumb: [
       "pointer-events-none block rounded-full bg-surface shadow-segment dark:bg-foreground",
       "group-aria-checked/switch:bg-primary-foreground",
-      "transition-transform duration-(--duration-fast) ease-standard",
+      // Slides across; with reduced motion it moves at once.
+      "transition-transform duration-(--duration-fast) ease-standard motion-reduce:transition-none",
     ],
     text: "flex min-w-0 flex-col group-data-disabled/field:opacity-(--opacity-disabled)",
     label: "font-medium text-foreground text-sm",
