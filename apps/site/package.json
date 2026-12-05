@@ -15,8 +15,8 @@
     "test:a11y": "playwright test --project=a11y"
   },
   "dependencies": {
-    "@fontsource/geist": "catalog:",
-    "@fontsource/geist-mono": "catalog:",
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/geist-mono": "catalog:",
     "@internal/testing": "workspace:*",
     "@internal/ui": "workspace:*",
     "@kolamui/schema": "workspace:*",

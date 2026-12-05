@@ -4,12 +4,8 @@ import { Direction as BaseUiDirection } from "../src/direction/base-ui";
 import { Direction as RadixDirection } from "../src/direction/radix";
 import { type Primitives, PrimitivesProvider } from "../src/primitives";
 import { states } from "../src/states";
-import "@fontsource/geist/400.css";
-import "@fontsource/geist/500.css";
-import "@fontsource/geist/600.css";
-import "@fontsource/geist/700.css";
-import "@fontsource/geist-mono/400.css";
-import "@fontsource/geist-mono/500.css";
+import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./states.css";
 
 // /states/<name> shows one component's states in light and dark side by side.
