@@ -2,7 +2,7 @@
   "name": "sheet",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Sheet",
   "summary": "A panel that slides in from any side at 360, 480 or 640 px, keeping the page visible as context.",
   "uses": ["button"],

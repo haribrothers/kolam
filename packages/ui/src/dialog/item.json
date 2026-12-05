@@ -2,7 +2,7 @@
   "name": "dialog",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Dialog",
   "summary": "A modal window for a focused task that keeps focus inside and the page behind still. Opens as a bottom drawer on phones.",
   "uses": ["button", "drawer"],

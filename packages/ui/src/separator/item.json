@@ -2,7 +2,7 @@
   "name": "separator",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Separator",
   "summary": "A 1 px line that divides content, horizontal or vertical, with an optional label. Decorative unless it divides menu groups or toolbars.",
   "packages": ["tailwind-variants"],
