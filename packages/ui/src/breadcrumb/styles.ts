@@ -13,7 +13,9 @@ export const breadcrumbStyles = tv({
       focusRing,
     ],
     current: "truncate font-medium text-foreground",
-    separator: "flex size-3.5 shrink-0 items-center justify-center [&_svg]:size-full",
+    // The chevron points towards the next crumb, so it flips right to left.
+    separator:
+      "flex size-3.5 shrink-0 items-center justify-center rtl:-scale-x-100 [&_svg]:size-full",
     ellipsis: [
       "inline-flex size-6 cursor-pointer items-center justify-center rounded-badge text-muted-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground data-popup-open:bg-hover data-[state=open]:bg-hover [&_svg]:size-4",
       "pointer-coarse:size-touch-min",

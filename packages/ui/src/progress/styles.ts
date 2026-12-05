@@ -26,9 +26,9 @@ export const progressStyles = tv({
       "motion-reduce:animate-[kolam-progress-sweep_calc(var(--duration-loop)*3)_linear_infinite]",
     ],
     segment:
-      "relative h-full flex-1 overflow-hidden bg-track first:rounded-l-full last:rounded-r-full",
+      "relative h-full flex-1 overflow-hidden bg-track first:rounded-s-full last:rounded-e-full",
     segmentFill:
-      "absolute inset-y-0 left-0 bg-primary transition-[width] duration-(--duration-slow) ease-standard data-complete:bg-success",
+      "absolute inset-y-0 start-0 bg-primary transition-[width] duration-(--duration-slow) ease-standard data-complete:bg-success",
     ring: "-rotate-90 shrink-0",
     ringTrack: "stroke-track",
     ringIndicator: [

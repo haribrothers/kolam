@@ -13,7 +13,7 @@ export const nativeSelectStyles = tv({
     root: "flex min-w-0 flex-col gap-1.5",
     control: "relative flex min-w-0 items-center",
     select: [
-      "peer w-full min-w-0 cursor-pointer appearance-none truncate rounded-control border border-input bg-surface pr-9 pl-3 text-foreground",
+      "peer w-full min-w-0 cursor-pointer appearance-none truncate rounded-control border border-input bg-surface ps-3 pe-9 text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       // An empty first option acts as the placeholder.
       "has-[option[value='']:checked]:text-placeholder [&_option]:text-foreground",
@@ -23,7 +23,7 @@ export const nativeSelectStyles = tv({
       touchTarget,
     ],
     chevron:
-      "pointer-events-none absolute right-3 flex size-icon-sm text-muted-foreground peer-disabled:opacity-(--opacity-disabled) [&_svg]:size-full",
+      "pointer-events-none absolute end-3 flex size-icon-sm text-muted-foreground peer-disabled:opacity-(--opacity-disabled) [&_svg]:size-full",
     error: "caption flex items-center gap-1 text-danger-text [&_svg]:size-3.5 [&_svg]:shrink-0",
   },
   variants: {

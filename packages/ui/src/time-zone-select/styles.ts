@@ -11,7 +11,7 @@ export const timeZoneSelectStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     trigger: [
-      "flex w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-left text-foreground",
+      "flex w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-start text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "data-popup-open:border-ring",
       fieldFocus,

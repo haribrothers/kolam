@@ -18,8 +18,8 @@ export const comboboxStyles = tv({
     input:
       "min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-placeholder disabled:cursor-not-allowed",
     trigger: [
-      "flex h-full shrink-0 cursor-pointer items-center justify-center pr-3 pl-1 text-muted-foreground outline-none [&_svg]:size-icon-sm",
-      "pointer-coarse:h-auto pointer-coarse:min-w-touch-min pointer-coarse:self-stretch pointer-coarse:pr-1",
+      "flex h-full shrink-0 cursor-pointer items-center justify-center ps-1 pe-3 text-muted-foreground outline-none [&_svg]:size-icon-sm",
+      "pointer-coarse:h-auto pointer-coarse:min-w-touch-min pointer-coarse:self-stretch pointer-coarse:pe-1",
     ],
     chips: "flex min-w-0 flex-1 flex-wrap items-center gap-1 py-1",
     chip: [
@@ -32,11 +32,11 @@ export const comboboxStyles = tv({
       "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
     list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",
     item: [
-      "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 pr-3 pl-8 text-sm outline-none",
+      "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 ps-8 pe-3 text-sm outline-none",
       "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "[&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-foreground",
     ],
-    indicator: "absolute left-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",
+    indicator: "absolute start-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",
     empty: "px-3 py-2 text-muted-foreground text-sm empty:hidden",
     status: "sr-only",
   },

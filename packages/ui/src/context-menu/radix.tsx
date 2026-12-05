@@ -1,6 +1,6 @@
 "use client";
 
-import { ContextMenu as RadixContextMenu } from "radix-ui";
+import { ContextMenu as RadixContextMenu, Direction as RadixDirection } from "radix-ui";
 import { useEffect, useRef } from "react";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import {
@@ -37,6 +37,7 @@ export function ContextMenu({
   // Radix waits longer before a long-press opens the menu; this opens it after the shared delay
   // by firing the contextmenu event Radix already listens for.
   const press = useRef<{ timer: number; x: number; y: number } | null>(null);
+  const direction = RadixDirection.useDirection();
   const cancelPress = () => {
     if (press.current) window.clearTimeout(press.current.timer);
     press.current = null;
@@ -110,7 +111,9 @@ export function ContextMenu({
       <RadixContextMenu.Portal container={container ?? undefined}>
         <RadixContextMenu.Content
           data-slot="context-menu-popup"
-          // Below and just right of the pointer, with the first item under it, as on Base UI.
+          // Below the pointer and just past it in the reading direction (right, or left in right
+          // to left), with the first item under it, as on Base UI.
+          side={direction === "rtl" ? "left" : "right"}
           alignOffset={-5}
           collisionPadding={8}
           className={menu.popup({

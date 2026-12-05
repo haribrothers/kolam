@@ -27,8 +27,8 @@ export const dialogStyles = tv({
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
       "motion-safe:starting:scale-98 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98",
     ],
-    close: "absolute top-3 right-3 text-muted-foreground",
-    header: "flex shrink-0 flex-col gap-1.5 pr-8",
+    close: "absolute top-3 end-3 text-muted-foreground",
+    header: "flex shrink-0 flex-col gap-1.5 pe-8",
     title: "font-semibold text-base text-foreground",
     description: "text-muted-foreground text-sm",
     // A body taller than the dialog scrolls between a fixed header and footer, with a rule on each side.

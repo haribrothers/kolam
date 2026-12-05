@@ -20,7 +20,7 @@ export const selectStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     trigger: [
-      "flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-left text-foreground",
+      "flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-start text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "data-placeholder:text-placeholder data-popup-open:border-ring data-[state=open]:border-ring",
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
@@ -29,7 +29,7 @@ export const selectStyles = tv({
       disabledControl,
       touchTarget,
     ],
-    value: "min-w-0 flex-1 truncate text-left data-placeholder:text-placeholder",
+    value: "min-w-0 flex-1 truncate text-start data-placeholder:text-placeholder",
     icon: "flex size-icon-sm shrink-0 text-muted-foreground [&_svg]:size-full",
     // Under 640 px the popup leaves its anchor and docks to the bottom of the screen as a drawer.
     // Popups share the modal layer: one opened from a dialog, sheet or drawer renders after it and
@@ -46,13 +46,13 @@ export const selectStyles = tv({
     ],
     list: "min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none",
     item: [
-      "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 pr-3 pl-8 text-sm outline-none",
+      "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 ps-8 pe-3 text-sm outline-none",
       "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "max-sm:min-h-touch-min",
     ],
     itemBody: "flex min-w-0 flex-col",
     itemDescription: "text-muted-foreground text-xs",
-    indicator: "absolute left-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",
+    indicator: "absolute start-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",
     groupLabel: "px-2 pt-1.5 pb-1 text-muted-foreground text-xs",
     separator: "-mx-1 my-1 h-px bg-border",
     error: "caption flex items-center gap-1 text-danger-text [&_svg]:size-3.5 [&_svg]:shrink-0",

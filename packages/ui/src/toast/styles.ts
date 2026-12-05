@@ -33,7 +33,7 @@ export const toastStyles = tv({
       focusRing,
     ],
     content: [
-      "flex items-start gap-3 py-3 pr-2 pl-3.5 transition-opacity duration-(--duration-base) ease-standard",
+      "flex items-start gap-3 py-3 ps-3.5 pe-2 transition-opacity duration-(--duration-base) ease-standard",
       "data-behind:opacity-0",
     ],
     icon: "mt-0.5 flex size-icon-md shrink-0 [&_svg]:size-full",

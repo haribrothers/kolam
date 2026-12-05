@@ -21,7 +21,7 @@ export const navigationMenuStyles = tv({
       "z-(--z-dropdown) w-max max-w-[min(40rem,calc(100vw-var(--spacing)*4))] rounded-overlay border border-border bg-popover p-1.5 text-foreground text-sm shadow-overlay outline-none",
     ],
     // Radix renders a panel inside its item, so it sits just below the trigger.
-    inlinePanel: "absolute top-full left-0 mt-1",
+    inlinePanel: "absolute top-full start-0 mt-1",
     panel: "grid gap-1 sm:grid-cols-2",
     link: [
       "flex min-w-56 items-start gap-2.5 rounded-badge px-2.5 py-2 text-foreground no-underline outline-none",

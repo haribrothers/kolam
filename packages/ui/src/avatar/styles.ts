@@ -16,7 +16,7 @@ export const avatarStyles = tv({
     image: "size-full object-cover",
     fallback:
       "flex size-full items-center justify-center font-medium text-avatar-foreground leading-none",
-    status: "absolute right-0 bottom-0 block rounded-full ring-2 ring-background",
+    status: "absolute end-0 bottom-0 block rounded-full ring-2 ring-background",
     group: "isolate flex items-center",
     overflow:
       "relative inline-flex shrink-0 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground leading-none ring-2 ring-background",

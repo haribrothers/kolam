@@ -22,6 +22,7 @@ function ArrowIcon() {
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
+      className="rtl:-scale-x-100"
     >
       <path d="M5 12h14M13 6l6 6-6 6" />
     </svg>

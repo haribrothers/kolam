@@ -6,9 +6,9 @@ export const autocompleteStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     group: "relative flex w-full min-w-0 items-center",
-    icon: "pointer-events-none absolute left-3 flex size-icon-sm text-muted-foreground [&_svg]:size-full",
+    icon: "pointer-events-none absolute start-3 flex size-icon-sm text-muted-foreground [&_svg]:size-full",
     input: [
-      "w-full min-w-0 rounded-control border border-input bg-surface pr-3 pl-9 text-foreground placeholder:text-placeholder",
+      "w-full min-w-0 rounded-control border border-input bg-surface ps-9 pe-3 text-foreground placeholder:text-placeholder",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       fieldFocus,
       invalidField,

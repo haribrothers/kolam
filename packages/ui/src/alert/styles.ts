@@ -11,7 +11,7 @@ export const alertStyles = tv({
     description: "text-foreground",
     action: "mt-2 flex flex-wrap items-center gap-2",
     dismiss: [
-      "-mr-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
+      "-me-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "pointer-coarse:size-touch-min [&_svg]:size-icon-sm",
       focusRing,

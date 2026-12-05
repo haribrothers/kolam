@@ -22,7 +22,9 @@ import { dateFormatHint, formatDate, parseDate, useLocale, useToday } from "../c
 export const datePickerStyles = tv({
   slots: {
     root: "flex w-full flex-col",
-    field: "w-full",
+    // A date takes its reading order from its own text, so "18 Nov 2026" stays in that order
+    // right to left.
+    field: "w-full [&_input]:[unicode-bidi:plaintext]",
     // The calendar button sits in the field's start slot, which ignores the pointer itself.
     button: [
       "relative pointer-events-auto -ms-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
@@ -33,7 +35,7 @@ export const datePickerStyles = tv({
     ],
     // The button-only variant: a field-like button that shows the date.
     trigger: [
-      "flex w-full cursor-pointer items-center gap-2 rounded-control border border-input bg-surface px-3 text-start text-foreground text-sm",
+      "flex w-full cursor-pointer items-center gap-2 rounded-control border border-input bg-surface px-3 text-start text-foreground text-sm [&>span]:[unicode-bidi:plaintext]",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "[&_svg]:size-icon-md [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
       focusRing,

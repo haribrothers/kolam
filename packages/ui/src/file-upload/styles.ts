@@ -33,7 +33,8 @@ export const fileUploadStyles = tv({
     body: "flex min-w-0 flex-1 flex-col gap-1",
     line: "flex items-baseline justify-between gap-3",
     name: "truncate font-medium",
-    size: "shrink-0 text-muted-foreground text-xs tabular-nums",
+    // A size takes its reading order from its own text, so "84 MB" never turns into "MB 84".
+    size: "shrink-0 text-muted-foreground text-xs tabular-nums [unicode-bidi:plaintext]",
     progress: "h-1 w-full overflow-hidden rounded-full bg-track",
     bar: "h-full rounded-full bg-primary transition-[width] duration-(--duration-fast) ease-standard",
     error:

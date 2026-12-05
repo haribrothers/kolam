@@ -26,7 +26,8 @@ export const phoneInputStyles = tv({
     ],
     prefix: "inline-flex shrink-0 select-none items-center gap-1.5 border-input border-e ps-3 pe-3",
     code: "font-mono font-semibold text-xs",
-    dial: "text-foreground",
+    // A dialling code reads left to right in every language, so "+91" never turns into "91+".
+    dial: "text-foreground [direction:ltr] [unicode-bidi:isolate]",
     chevron: "size-icon-sm shrink-0 text-muted-foreground",
     input: [
       "min-w-0 flex-1 bg-transparent px-3 tabular-nums outline-none",
@@ -49,7 +50,7 @@ export const phoneInputStyles = tv({
       "grid cursor-default select-none grid-cols-[1rem_1fr] items-center gap-2 rounded-badge px-2 py-1.5 text-sm outline-none",
       "data-highlighted:bg-hover",
     ],
-    itemDial: "text-muted-foreground",
+    itemDial: "text-muted-foreground [direction:ltr] [unicode-bidi:isolate]",
     empty: "px-3 py-4 text-muted-foreground text-sm empty:hidden",
   },
   variants: {

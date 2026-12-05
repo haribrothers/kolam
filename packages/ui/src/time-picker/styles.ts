@@ -29,8 +29,10 @@ export const timePickerStyles = tv({
     ],
     popup: "w-36 min-w-36! p-1!",
     list: "flex max-h-60 flex-col overflow-y-auto overscroll-contain outline-none",
+    // A time takes its reading order from its own text, so "09:30 AM" stays in that order
+    // right to left, the same as in the field.
     option: [
-      "relative flex w-full cursor-default select-none items-center rounded-badge py-1.5 ps-8 pe-3 text-sm tabular-nums outline-none",
+      "relative flex w-full cursor-default select-none items-center rounded-badge py-1.5 ps-8 pe-3 text-sm tabular-nums outline-none [unicode-bidi:plaintext]",
       "hover:bg-hover focus-visible:bg-hover",
     ],
     check: "absolute start-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",

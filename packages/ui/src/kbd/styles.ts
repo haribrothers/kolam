@@ -3,7 +3,8 @@ import { tv } from "tailwind-variants";
 
 export const kbdStyles = tv({
   slots: {
-    root: "inline-flex items-center gap-1 align-middle font-sans",
+    // A shortcut keeps the order it is pressed in (Ctrl then K), right to left as well.
+    root: "inline-flex items-center gap-1 align-middle font-sans [direction:ltr]",
     key: "inline-flex h-5 min-w-5 items-center justify-center rounded-xs border border-input bg-muted px-1 font-medium font-mono text-[0.6875rem] text-muted-foreground leading-none",
   },
 });

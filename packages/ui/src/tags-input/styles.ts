@@ -15,7 +15,7 @@ export const tagsInputStyles = tv({
       touchTarget,
     ],
     tag: [
-      "group/tag flex h-6 max-w-full items-center gap-1 rounded-chip bg-muted pr-1 pl-2 text-foreground text-xs",
+      "group/tag flex h-6 max-w-full items-center gap-1 rounded-chip bg-muted ps-2 pe-1 text-foreground text-xs",
       "has-[:focus-visible]:shadow-focus-ring data-duplicate:bg-danger-subtle data-duplicate:text-danger-text",
     ],
     tagLabel: "truncate",

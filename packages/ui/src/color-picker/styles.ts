@@ -61,7 +61,8 @@ export const colorPickerStyles = tv({
       disabledControl,
     ],
     triggerSwatch: "size-5 shrink-0 rounded-badge border border-border",
-    triggerText: "font-mono uppercase",
+    // A hex code reads left to right in every language, so "#E0502A" never turns into "E0502A#".
+    triggerText: "font-mono uppercase [direction:ltr] [unicode-bidi:isolate]",
     // On touch screens the sliders sit 44 px apart, so their thumbs never share a tap.
     panel: "flex w-60 flex-col gap-3 p-3 text-foreground pointer-coarse:gap-8",
     surface: "rounded-overlay border border-border bg-popover shadow-overlay",
@@ -87,7 +88,7 @@ export const colorPickerStyles = tv({
     row: "flex items-start gap-2",
     hexField: "flex min-w-0 flex-1 flex-col gap-1",
     hex: [
-      "w-full min-w-0 rounded-control border border-input bg-surface px-2.5 font-mono text-foreground text-sm uppercase",
+      "w-full min-w-0 rounded-control border border-input bg-surface px-2.5 font-mono text-foreground text-sm uppercase [unicode-bidi:plaintext]",
       controlHeight.md,
       touchTarget,
       "aria-invalid:border-danger aria-invalid:shadow-invalid-halo",

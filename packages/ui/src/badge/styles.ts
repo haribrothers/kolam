@@ -8,7 +8,7 @@ export const badgeStyles = tv({
     dot: "size-1.5 shrink-0 rounded-full bg-current",
     label: "truncate",
     remove: [
-      "relative -mr-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70",
+      "relative -me-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70",
       touchHitArea,
       "transition-opacity duration-(--duration-fast) ease-standard hover:opacity-100",
       "[&_svg]:size-2.5",

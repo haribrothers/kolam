@@ -67,7 +67,7 @@ export const tabsStyles = tv({
       orientation: "vertical",
       class: {
         list: "min-w-40 gap-1",
-        tab: "rounded-badge px-3 before:absolute before:inset-y-1 before:left-0 before:w-0.5 before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-foreground hover:bg-hover",
+        tab: "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-foreground hover:bg-hover",
       },
     },
     { variant: "pill", size: "md", class: { tab: "h-[calc(var(--control-h)-var(--spacing)*2)]" } },

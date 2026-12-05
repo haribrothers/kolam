@@ -15,7 +15,9 @@ export const dateRangePickerStyles = tv({
     root: "flex w-full flex-col",
     field: "relative flex w-full items-center",
     input: [
-      "peer w-full min-w-0 rounded-control border border-input bg-surface ps-9 pe-3 text-foreground text-sm",
+      // A range takes its reading order from its own text, so "9 – 14 Nov 2026" stays in that
+      // order right to left.
+      "peer w-full min-w-0 rounded-control border border-input bg-surface ps-9 pe-3 text-foreground text-sm [unicode-bidi:plaintext]",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "placeholder:text-placeholder hover:border-input-hover",
       fieldFocus,
@@ -48,7 +50,7 @@ export const dateRangePickerStyles = tv({
       focusRing,
     ],
     footer: "flex flex-wrap items-center justify-between gap-3 border-border border-t pt-3",
-    summary: "text-muted-foreground text-sm tabular-nums",
+    summary: "text-muted-foreground text-sm tabular-nums [unicode-bidi:plaintext]",
     actions: "flex gap-2",
     error:
       "mt-1.5 flex items-center gap-1.5 text-danger-text text-xs [&_svg]:size-3.5 [&_svg]:shrink-0",

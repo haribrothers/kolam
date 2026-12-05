@@ -7,7 +7,7 @@ export const stepperStyles = tv({
     step: "flex min-w-0",
     // The part that takes clicks: a button on a clickable stepper, otherwise a plain row.
     trigger: [
-      "flex min-w-0 items-center gap-2 rounded-badge text-left",
+      "flex min-w-0 items-center gap-2 rounded-badge text-start",
       "pointer-coarse:min-h-touch-min",
       "enabled:cursor-pointer enabled:hover:underline",
       "disabled:cursor-not-allowed",
