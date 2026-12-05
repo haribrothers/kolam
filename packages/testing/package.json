@@ -7,7 +7,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./primitives": "./src/primitives.ts",
-    "./fixtures": "./src/fixtures.ts"
+    "./fixtures": "./src/fixtures.ts",
+    "./theme-demo": "./fixtures/theme-demo.tsx"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
@@ -15,6 +16,8 @@
   "devDependencies": {
     "@internal/config": "workspace:*",
     "@types/node": "~24.19.4",
+    "@types/react": "catalog:",
+    "react": "catalog:",
     "typescript": "~5.9.3",
     "vitest": "~5.1.2"
   }

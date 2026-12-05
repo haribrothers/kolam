@@ -14,7 +14,7 @@ async function initialised() {
   return dir;
 }
 
-describe("kolam theme", () => {
+describe("US-TOK-05 kolam theme", () => {
   it("replaces the theme block and sets kolam.json theme", async () => {
     const dir = await initialised();
     const run = await kolam(["theme", "add", "turmeric"], { cwd: dir });
@@ -24,6 +24,11 @@ describe("kolam theme", () => {
     expect(after).not.toContain("/* kolam:theme kolam */");
     expect(after).toContain("--k-accent-500: #E8A317;");
     expect(after.match(/\/\* kolam:theme end \*\//g)).toHaveLength(1);
+    // Light and dark values on :root and data-mode, so no data-theme attribute is needed.
+    const block = after.slice(after.indexOf("/* kolam:theme turmeric */"));
+    expect(block).toContain(':where(:root, [data-mode="light"]) {');
+    expect(block).toContain(':where([data-mode="dark"]) {');
+    expect(block).not.toContain("[data-theme=");
     expect((await readJson(path.join(dir, "kolam.json"))).theme).toBe("turmeric");
   });
 
@@ -42,6 +47,9 @@ describe("kolam theme", () => {
     );
     expect(await readFile(file, "utf8")).toBe(edited);
     expect((await readJson(path.join(dir, "kolam.json"))).theme).toBe("kolam");
+    const json = await kolam(["theme", "add", "turmeric", "--yes", "--json"], { cwd: dir });
+    expect(json.exitCode).toBe(1);
+    expect(JSON.parse(json.stdout).error.code).toBe("E_CONFIRM_REQUIRED");
   });
 
   it("adds a scoped block after the theme block and keeps kolam.json theme", async () => {
@@ -72,6 +80,9 @@ describe("kolam theme", () => {
     expect(run.stdout).toContain(
       "There's no built-in theme called saffron. Use one of kolam, neutral, turmeric, peacock, indigo, high-contrast.",
     );
+    const json = await kolam(["theme", "add", "saffron", "--json"], { cwd: await initialised() });
+    expect(json.exitCode).toBe(1);
+    expect(JSON.parse(json.stdout).error.code).toBe("E_NOT_FOUND");
   });
 
   it("starts a project on another theme with init --theme", async () => {

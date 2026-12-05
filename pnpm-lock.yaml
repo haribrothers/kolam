@@ -176,6 +176,9 @@ importers:
 
   apps/site:
     dependencies:
+      '@internal/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@internal/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -204,9 +207,6 @@ importers:
       '@internal/registry-build':
         specifier: workspace:*
         version: link:../../packages/registry-build
-      '@internal/testing':
-        specifier: workspace:*
-        version: link:../../packages/testing
       '@kolamui/registry':
         specifier: workspace:*
         version: link:../../packages/registry
@@ -421,6 +421,12 @@ importers:
       '@types/node':
         specifier: ~24.19.4
         version: 24.19.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
