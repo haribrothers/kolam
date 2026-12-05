@@ -1,0 +1,13 @@
+{
+  "name": "time-zone-select",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Time zone select",
+  "summary": "Finds a time zone by city, country or offset, with the device's zone first and offsets for today's date. The value is an IANA zone.",
+  "uses": ["combobox"],
+  "packages": ["tailwind-variants", "temporal-polyfill"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"]
+  }
+}

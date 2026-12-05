@@ -19,7 +19,8 @@ interface ComponentItemJson {
 
 /**
  * Turns Kolam's component folders into a standard registry source project: one file per
- * primitive with the shared styles inlined, and a kolam-registry.json that lists them.
+ * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
+ * that lists them.
  * The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(uiSrc: string, outDir: string): Promise<RegistryManifest> {
@@ -89,12 +90,59 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       ...(hasRadix ? { variants: { radix: { files: [`registry/radix/${name}.tsx`] } } } : {}),
     });
   }
+  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir)));
+  items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
     path.join(outDir, "kolam-registry.json"),
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
   return manifest;
+}
+
+interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
+  kind: "lib";
+}
+
+/**
+ * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`) into lib
+ * items: plain modules with no primitive, installed into the project's lib folder.
+ */
+async function writeLibItems(libDir: string, outDir: string): Promise<RegistryManifest["items"]> {
+  let names: string[] = [];
+  try {
+    names = (await readdir(libDir)).sort();
+  } catch {
+    return [];
+  }
+  const items: RegistryManifest["items"] = [];
+  for (const name of names) {
+    const folder = path.join(libDir, name);
+    if (!(await stat(folder)).isDirectory()) continue;
+    const item = JSON.parse(await readFile(path.join(folder, "item.json"), "utf8")) as LibItemJson;
+    if (item.name !== name) {
+      throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
+    }
+    if (item.kind !== "lib") {
+      throw new Error(`${folder}/item.json has kind ${item.kind}; items in lib/ are kind lib.`);
+    }
+    const target = `registry/lib/${name}.ts`;
+    const source = await readFile(path.join(folder, `${name}.ts`), "utf8");
+    await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
+    await writeFile(path.join(outDir, target), linkItemImports(source, item));
+    items.push({
+      name: item.name,
+      kind: "lib",
+      version: item.version,
+      title: item.title,
+      ...(item.status ? { status: item.status } : {}),
+      ...(item.summary ? { summary: item.summary } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
+      files: [target],
+    });
+  }
+  return items;
 }
 
 /** The shared system modules (`packages/ui/system/*.ts`), by name. */

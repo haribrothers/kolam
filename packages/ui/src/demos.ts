@@ -51,6 +51,7 @@ import { PopoverDemo } from "./popover/popover.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
+import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
@@ -69,6 +70,8 @@ import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
+import { TimePickerDemo } from "./time-picker/time-picker.demo";
+import { TimeZoneSelectDemo } from "./time-zone-select/time-zone-select.demo";
 import { ToastDemo } from "./toast/toast.demo";
 import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
@@ -127,6 +130,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   progress: ProgressDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
+  "recurrence-editor": RecurrenceEditorDemo,
   resizable: ResizableDemo,
   "scroll-area": ScrollAreaDemo,
   "segmented-control": SegmentedControlDemo,
@@ -145,6 +149,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "tags-input": TagsInputDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
+  "time-picker": TimePickerDemo,
+  "time-zone-select": TimeZoneSelectDemo,
   toast: ToastDemo,
   toggle: ToggleDemo,
   "toggle-group": ToggleGroupDemo,

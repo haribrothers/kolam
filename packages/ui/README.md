@@ -20,6 +20,10 @@ Each component is one folder in `src/`, named after its registry item (kebab-cas
 
 After adding or removing a folder, run `pnpm --filter @internal/ui index` to regenerate `src/names.ts`, `src/demos.ts` and `src/states.ts`.
 
+## A lib folder
+
+Plain modules that components share, such as the `recurrence` engine, live in `lib/<name>/`: `<name>.ts`, its tests and an `item.json` with `kind: "lib"` (no primitives, no demo). `kolam add` installs them into the project's lib folder (`@/lib/<name>`). A component imports one as `../../lib/<name>/<name>` and lists `<name>` in `uses`; the build points the import at `@/lib/<name>`.
+
 ## Rules every component follows
 
 - **Props** match `reference/props.d.ts` in name and type; `test/props.test.ts` checks it. Radix may differ only where the reference says: `render` (Base UI) vs `asChild` (Radix) for custom triggers, `onClick` vs `onSelect` for menu items, slider values.

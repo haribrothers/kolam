@@ -49,6 +49,7 @@ import { PopoverStates } from "./popover/popover.states";
 import { ProgressStates } from "./progress/progress.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
+import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ResizableStates } from "./resizable/resizable.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
@@ -67,6 +68,8 @@ import { TabsStates } from "./tabs/tabs.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
 import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
+import { TimePickerStates } from "./time-picker/time-picker.states";
+import { TimeZoneSelectStates } from "./time-zone-select/time-zone-select.states";
 import { ToastStates } from "./toast/toast.states";
 import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
@@ -125,6 +128,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   progress: ProgressStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
+  "recurrence-editor": RecurrenceEditorStates,
   resizable: ResizableStates,
   "scroll-area": ScrollAreaStates,
   "segmented-control": SegmentedControlStates,
@@ -143,6 +147,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tags-input": TagsInputStates,
   textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
+  "time-picker": TimePickerStates,
+  "time-zone-select": TimeZoneSelectStates,
   toast: ToastStates,
   toggle: ToggleStates,
   "toggle-group": ToggleGroupStates,

@@ -9,11 +9,14 @@ import { execa } from "execa";
 import { stagingToken } from "../playwright.config";
 
 // Every component in the staging registry installs into both fixture apps with both primitives,
-// and the apps still type-check: what `kolam build` calls "both primitives compile".
+// and the apps still type-check: what `kolam build` calls "both primitives compile". The lib items
+// the components import are installed with them.
 const index = JSON.parse(
   await readFile(fileURLToPath(new URL("../public/r-staging/index.json", import.meta.url)), "utf8"),
 ) as { items: { name: string; kind: string }[] };
-const components = index.items.filter((item) => item.kind === "component").map((item) => item.name);
+const components = index.items
+  .filter((item) => item.kind === "component" || item.kind === "lib")
+  .map((item) => item.name);
 
 const cases: { fixture: FixtureName; css: string; rsc: boolean }[] = [
   { fixture: "next-app", css: "src/app/globals.css", rsc: true },

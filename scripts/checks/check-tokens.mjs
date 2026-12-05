@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { findRawValues } from "@kolamui/registry";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const scanned = ["packages/ui/src", "packages/ui/system", "packages/ui/states"];
+const scanned = ["packages/ui/src", "packages/ui/lib", "packages/ui/system", "packages/ui/states"];
 
 async function* sourceFiles(dir) {
   let entries;

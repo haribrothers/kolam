@@ -47,16 +47,31 @@ export function inlineSystem(source: string, system: Readonly<Record<string, str
 const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
 
 /**
- * Points imports of other items (`../label`) at the installed ui folder (`@/components/ui/label`),
- * which the CLI then rewrites to the project's alias. Every imported item must be in `uses`.
+ * An import of a lib item's module, such as `from "../../lib/recurrence/recurrence"` from a
+ * component folder or `from "../recurrence/recurrence"` from another lib folder.
+ */
+const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
+
+/**
+ * Points imports of other items at their installed folders, which the CLI then rewrites to the
+ * project's aliases: components (`../label`) at `@/components/ui/label` and lib modules
+ * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`. Every imported item must be in `uses`.
  */
 export function linkItemImports(source: string, item: { name: string; uses?: string[] }): string {
-  return source.replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
+  const check = (used: string, path: string) => {
     if (!item.uses?.includes(used)) {
-      throw new Error(`${item.name} imports ../${used}; add "${used}" to uses in its item.json.`);
+      throw new Error(`${item.name} imports ${path}; add "${used}" to uses in its item.json.`);
     }
-    return `${keyword}${quote}@/components/ui/${used}${quote}`;
-  });
+  };
+  return source
+    .replace(libImport, (match, keyword: string, quote: string, used: string) => {
+      check(used, match.slice(keyword.length + 1, -1));
+      return `${keyword}${quote}@/lib/${used}${quote}`;
+    })
+    .replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
+      check(used, `../${used}`);
+      return `${keyword}${quote}@/components/ui/${used}${quote}`;
+    });
 }
 
 export function inlineStyles(component: string, styles: string): string {

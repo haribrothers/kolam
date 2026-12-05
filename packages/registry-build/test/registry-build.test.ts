@@ -97,6 +97,33 @@ describe("linkItemImports", () => {
       /field imports \.\.\/label/,
     );
   });
+
+  it("rewrites lib imports, from a component or another lib, to the lib alias", () => {
+    const source = [
+      'import { parseRRule } from "../../lib/recurrence/recurrence";',
+      'import { Select } from "../select";',
+    ].join("\n");
+    expect(linkItemImports(source, { name: "editor", uses: ["recurrence", "select"] })).toBe(
+      [
+        'import { parseRRule } from "@/lib/recurrence";',
+        'import { Select } from "@/components/ui/select";',
+      ].join("\n"),
+    );
+    expect(
+      linkItemImports('import { parseRRule } from "../recurrence/recurrence";', {
+        name: "planning",
+        uses: ["recurrence"],
+      }),
+    ).toBe('import { parseRRule } from "@/lib/recurrence";');
+  });
+
+  it("refuses a lib import missing from uses", () => {
+    expect(() =>
+      linkItemImports('import { parseRRule } from "../../lib/recurrence/recurrence";', {
+        name: "editor",
+      }),
+    ).toThrow(/editor imports \.\.\/\.\.\/lib\/recurrence\/recurrence; add "recurrence"/);
+  });
 });
 
 describe("Kolam registry build", () => {
@@ -148,6 +175,38 @@ describe("Kolam registry build", () => {
       expect(source).toMatch(/import \{ Label \} from "@\/components\/ui\/label";/);
       expect(source).not.toMatch(/from "\.\.\//);
     }
+  });
+
+  it("turns each lib folder into a lib item that installs into the lib folder", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const recurrence = manifest.items.find((item) => item.name === "recurrence");
+    expect(recurrence).toEqual({
+      name: "recurrence",
+      kind: "lib",
+      version: expect.any(String),
+      title: "Recurrence",
+      status: "internal",
+      summary: expect.any(String),
+      packages: ["temporal-polyfill"],
+      files: ["registry/lib/recurrence.ts"],
+    });
+    const source = await readFile(path.join(out, "registry/lib/recurrence.ts"), "utf8");
+    expect(source).toMatch(/export function parseRRule/);
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    const built = staging.items.find((item) => item.name === "recurrence");
+    expect(built?.files.map((file) => [file.path, file.target])).toEqual([
+      ["recurrence.ts", "lib"],
+    ]);
+    expect(staging.index.items.find((item) => item.name === "recurrence")?.kind).toBe("lib");
+  });
+
+  it("links a component to the lib items it uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const editor = manifest.items.find((item) => item.name === "recurrence-editor");
+    expect(editor?.uses).toContain("recurrence");
+    const source = await readFile(path.join(out, "registry/ui/recurrence-editor.tsx"), "utf8");
+    expect(source).toMatch(/from "@\/lib\/recurrence";/);
+    expect(source).not.toMatch(/from "\.\.\//);
   });
 
   it("keeps internal items out of the public build and in the staging build", async () => {
