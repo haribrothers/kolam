@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Fails when component source has a raw colour, px radius or ms duration where a token belongs,
-// naming each file and line. Covers every source file of packages/ui except its tests, and the
-// site's internal overview sheet; paths given as arguments are scanned instead.
+// naming each file and line. Covers every source file of packages/ui except its tests, the site's
+// internal system sheets and the site shell (header, footer, docs and legal pages); paths given as
+// arguments are scanned instead.
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +15,10 @@ const defaults = [
   "packages/ui/system",
   "packages/ui/states",
   "apps/site/src/app/system",
+  "apps/site/src/app/(site)",
+  "apps/site/src/app/not-found.tsx",
+  "apps/site/src/app/globals.css",
+  "apps/site/src/components",
 ].map((dir) => path.join(root, dir));
 const given = process.argv.slice(2).map((p) => path.resolve(p));
 const scanned = given.length > 0 ? given : defaults;

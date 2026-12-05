@@ -7,7 +7,10 @@ export default function Home() {
         alpha; nothing is released yet.
       </p>
       <p>
-        <a className="underline underline-offset-4" href="https://github.com/haribrothers/kolam">
+        <a
+          className="underline underline-offset-4 pointer-coarse:inline-flex pointer-coarse:min-h-touch-min pointer-coarse:items-center"
+          href="https://github.com/haribrothers/kolam"
+        >
           Follow along on GitHub
         </a>
       </p>

@@ -1,0 +1,41 @@
+---
+title: Installation
+description: Set up Kolam in a new or existing React project. The CLI detects your framework, writes kolam.json and adds the theme tokens to your CSS.
+release: internal
+---
+
+## 1. Create a project
+
+Skip this step if you already have a Next.js project with Tailwind CSS 4.
+
+```bash
+npx create-next-app@latest my-app
+```
+
+## 2. Run init
+
+```bash
+npx kolamui@latest init
+```
+
+The CLI asks which primitives, theme and icons you want, then writes `kolam.json` and adds the
+theme tokens to your CSS.
+
+## 3. Add a component
+
+```bash
+npx kolamui add button dialog
+```
+
+Each component is copied to `components/ui/` as source you own. Only the packages it needs are
+installed.
+
+## 4. Use it
+
+```tsx
+import { Button } from "@/components/ui/button";
+
+export default function Page() {
+  return <Button>Save changes</Button>;
+}
+```

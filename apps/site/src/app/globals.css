@@ -16,3 +16,47 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Docs and legal page content written in MDX. Blocks marked .not-prose keep their own styles. */
+@layer components {
+  .kolam-prose {
+    @apply text-base text-foreground leading-7;
+
+    & :where(h2):not(:where(.not-prose *)) {
+      @apply mt-10 mb-3 scroll-mt-22 font-semibold text-xl tracking-tight;
+    }
+    & :where(h3):not(:where(.not-prose *)) {
+      @apply mt-8 mb-2 scroll-mt-22 font-semibold text-lg;
+    }
+    & :where(p, ul, ol, table, pre):not(:where(.not-prose *)) {
+      @apply my-4;
+    }
+    & :where(ul):not(:where(.not-prose *)) {
+      @apply list-disc ps-6;
+    }
+    & :where(ol):not(:where(.not-prose *)) {
+      @apply list-decimal ps-6;
+    }
+    & :where(li):not(:where(.not-prose *)) {
+      @apply my-1;
+    }
+    & :where(strong):not(:where(.not-prose *)) {
+      @apply font-semibold;
+    }
+    & :where(:not(pre) > code):not(:where(.not-prose *)) {
+      @apply rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.875em];
+    }
+    & :where(pre):not(:where(.not-prose *)) {
+      @apply overflow-x-auto rounded-card bg-code-surface p-4 font-mono text-code-text text-sm leading-relaxed outline-none focus-visible:shadow-focus-ring;
+    }
+    & :where(table):not(:where(.not-prose *)) {
+      @apply block w-full overflow-x-auto border-collapse text-sm;
+    }
+    & :where(th, td):not(:where(.not-prose *)) {
+      @apply border-border border-b px-3 py-2 text-start align-top;
+    }
+    & :where(th):not(:where(.not-prose *)) {
+      @apply font-semibold;
+    }
+  }
+}

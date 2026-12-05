@@ -66,3 +66,97 @@ export function isFlagEnabled(table: FlagTable, name: string, context: FlagConte
 export function enabledFlags(table: FlagTable, context: FlagContext): string[] {
   return Object.keys(table).filter((name) => isFlagEnabled(table, name, context));
 }
+
+/**
+ * Build phases. A phase ships when its work is done and released internally (canary, staging);
+ * the waves above decide when shipped phases become public. Site controls for a phase that hasn't
+ * shipped stay hidden on every build.
+ */
+export const phases = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+export type Phase = (typeof phases)[number];
+
+/**
+ * The one place that says which phases have shipped: every phase up to and including this one.
+ * Raise it in the change that ships the next phase.
+ */
+export const shippedPhase: Phase = 1;
+
+/** The wave that makes each phase public. */
+export const phaseWaves: Readonly<Record<Phase, Wave>> = {
+  0: "W1",
+  1: "W1",
+  2: "W2",
+  3: "W2",
+  4: "W3",
+  5: "W4",
+  6: "W4",
+  7: "W5",
+  8: "W6",
+  9: "W6",
+  10: "W7",
+  11: "W8",
+  12: "W9",
+};
+
+export interface PhaseFlagDefinition {
+  /** The phase that turns the control on once it ships. */
+  readonly phase: Phase;
+  /** What the flag hides, in product terms. */
+  readonly description: string;
+}
+
+/** Site controls held back until their phase ships. */
+export const phaseFlags = {
+  blocks: { phase: 4, description: "Blocks in the site header, footer and 404 page" },
+  templates: { phase: 4, description: "Templates in the site header" },
+  stableRelease: {
+    phase: 4,
+    description: "Kolam UI 1.0: the Preview chip next to the logo goes away",
+  },
+  studio: { phase: 5, description: "Studio and Open Studio links in the site header and footer" },
+  waitlist: { phase: 5, description: "The Studio waitlist section of the privacy policy" },
+  pricing: { phase: 6, description: "Pricing links, plans and the Pro and Team licence terms" },
+  figma: { phase: 10, description: "The Figma docs page" },
+  marketplace: { phase: 11, description: "Marketplace in the site footer" },
+} as const satisfies Record<string, PhaseFlagDefinition>;
+
+export type PhaseFlag = keyof typeof phaseFlags;
+
+export interface PhaseContext {
+  /** The last phase that has shipped. */
+  readonly shippedPhase: Phase;
+}
+
+export const defaultPhaseContext: PhaseContext = { shippedPhase };
+
+export function isPhase(value: number): value is Phase {
+  return (phases as readonly number[]).includes(value);
+}
+
+/**
+ * Reads KOLAM_SHIPPED_PHASE, which lets a staging build or a test preview a later phase. Without
+ * it the shipped phase above applies.
+ */
+export function phaseContextFromEnv(
+  env: Readonly<Record<string, string | undefined>>,
+): PhaseContext {
+  const raw = env.KOLAM_SHIPPED_PHASE?.trim();
+  if (!raw) return defaultPhaseContext;
+  const value = Number(raw);
+  if (!Number.isInteger(value) || !isPhase(value)) {
+    throw new Error(`KOLAM_SHIPPED_PHASE must be a phase from 0 to 12; got "${raw}".`);
+  }
+  return { shippedPhase: value };
+}
+
+export function hasPhaseShipped(phase: Phase, context: PhaseContext = defaultPhaseContext) {
+  return context.shippedPhase >= phase;
+}
+
+export function isPhaseFlagOn(name: PhaseFlag, context: PhaseContext = defaultPhaseContext) {
+  const definition: PhaseFlagDefinition | undefined = phaseFlags[name];
+  if (!definition) {
+    throw new Error(`Unknown phase flag "${name}". Add it to the phase flag table first.`);
+  }
+  return hasPhaseShipped(definition.phase, context);
+}
