@@ -1,0 +1,24 @@
+{
+  "id": "add-button",
+  "task": "Add a Save button to the home page (src/app/page.tsx) using Kolam's button component.",
+  "fixture": "next-app",
+  "reference": [
+    { "kolam": ["add", "button"] },
+    {
+      "write": {
+        "path": "src/app/page.tsx",
+        "content": "import { Button } from \"@/components/ui/button\";\n\nexport default function Home() {\n  return (\n    <main className=\"flex flex-col gap-4 bg-background p-card-padding text-foreground\">\n      <h1>Fixture: Next.js</h1>\n      <Button>Save</Button>\n    </main>\n  );\n}\n"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "type": "files-exist",
+      "paths": [".claude/skills/kolam/SKILL.md", "src/components/ui/button.tsx", "kolam.lock"]
+    },
+    { "type": "file-contains", "path": "src/app/page.tsx", "text": "@/components/ui/button" },
+    { "type": "doctor" },
+    { "type": "no-raw-colours" },
+    { "type": "tests" }
+  ]
+}

@@ -46,9 +46,11 @@
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
     "@kolamui/tokens": "workspace:*",
+    "@modelcontextprotocol/sdk": "catalog:",
     "commander": "catalog:",
     "semver": "catalog:",
-    "ts-morph": "catalog:"
+    "ts-morph": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",

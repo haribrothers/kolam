@@ -25,6 +25,8 @@ describe("kolam init writes the project files and says what changed", () => {
       ["src/lib/utils.ts", "cn() helper", "New"],
       ["package.json", "2 dependencies", "Edited"],
       ["AGENTS.md", "How agents should use Kolam", "New"],
+      [".mcp.json", "Kolam MCP server", "New"],
+      [".claude/skills/kolam/SKILL.md", "Kolam agent skill", "New"],
     ]);
     expect(run.stdout).toContain("Done. Add your first component: npx kolamui add button");
   });

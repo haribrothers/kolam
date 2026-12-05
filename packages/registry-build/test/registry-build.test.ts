@@ -12,6 +12,7 @@ import {
   tidyImports,
 } from "../src/inline-styles.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
+import { addSkillItem } from "../src/skill-item.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
 let out: string;
@@ -261,6 +262,31 @@ describe("Kolam registry build", () => {
     expect(staging.items.map((item) => item.name)).toContain("placeholder");
     expect(staging.index.items.find((item) => item.name === "placeholder")?.status).toBe(
       "internal",
+    );
+  });
+});
+
+describe("skill item", () => {
+  it("publishes the agent skill at the CLI's version, with its reference files", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const repo = fileURLToPath(new URL("../../../", import.meta.url));
+    await addSkillItem(
+      manifest,
+      path.join(repo, "skills/kolam"),
+      path.join(repo, "packages/cli/package.json"),
+      out,
+    );
+    const { version } = JSON.parse(
+      await readFile(path.join(repo, "packages/cli/package.json"), "utf8"),
+    );
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    const skill = staging.items.find((item) => item.name === "skill");
+    expect(skill).toMatchObject({ kind: "skill", version, status: "internal" });
+    const paths = skill?.files.map((file) => file.path) ?? [];
+    expect(paths).toContain("SKILL.md");
+    expect(paths).toContain("references/cli.md");
+    expect(skill?.files.find((file) => file.path === "SKILL.md")?.content).toBe(
+      await readFile(path.join(repo, "skills/kolam/SKILL.md"), "utf8"),
     );
   });
 });

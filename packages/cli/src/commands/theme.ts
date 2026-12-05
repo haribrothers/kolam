@@ -17,7 +17,8 @@ import {
   tokens,
 } from "@kolamui/tokens";
 import type { Context } from "../context";
-import { requireConfig } from "../project/config";
+import { createBackup } from "../project/backup";
+import { readLock, requireConfig } from "../project/config";
 import { detectPackageManager } from "../project/detect";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
@@ -56,6 +57,16 @@ function insertAfterImport(css: string, block: string): string {
   const at = importLine ? importLine.index + importLine[0].length : 0;
   const before = css.slice(0, at);
   return `${before}${before.endsWith("\n") || before === "" ? "" : "\n"}${block}${css.slice(at)}`;
+}
+
+/** Copies the files a theme change rewrites into .kolam/backup, so `kolam restore` can undo it. */
+async function backUp(cwd: string, files: string[]): Promise<string> {
+  return createBackup(cwd, {
+    created: [],
+    modified: files,
+    deleted: [],
+    lockBefore: await readLock(cwd),
+  });
 }
 
 /** `kolam theme list`: the free built-in themes. */
@@ -101,6 +112,7 @@ export async function themeAdd(
       const at = theme ? theme.end : css.length;
       next = `${css.slice(0, at)}${css.includes("\r\n") ? "\r\n" : "\n"}${block.trimEnd()}${css.slice(at)}`;
     }
+    const backup = await backUp(cwd, [cssPath]);
     await writeFile(cssFile, next);
     if (!out.json) out.ok(`Added ${id} for elements with data-theme="${id}" in ${cssPath}`);
     // A scoped block sits below other rules, where @import isn't allowed: missing fonts are named.
@@ -114,6 +126,7 @@ export async function themeAdd(
       scoped: id,
       css: cssPath,
       missingPackages: missing.map((font) => font.package),
+      backup,
     };
   }
 
@@ -149,6 +162,7 @@ export async function themeAdd(
   } else {
     next = insertAfterImport(css, block);
   }
+  const backup = await backUp(cwd, [cssPath, "kolam.json"]);
   await writeFile(cssFile, next);
 
   const updated = { ...raw, kolam: ctx.version, theme: id };
@@ -186,5 +200,5 @@ export async function themeAdd(
       `The theme no longer uses ${unused.join(", ")}. They stay installed; remove them if nothing else needs them.`,
     );
   }
-  return { theme: id, css: cssPath, packages: missing, unusedPackages: unused };
+  return { theme: id, css: cssPath, packages: missing, unusedPackages: unused, backup };
 }

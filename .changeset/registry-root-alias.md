@@ -2,4 +2,4 @@
 "@kolamui/registry": patch
 ---
 
-Items install into the right folders when `tsconfig.json` maps an alias to the project root (`"@/*": ["./*"]`, as many Next.js apps do). They used to land in a folder named after the alias.
+Items install into the right folders in projects whose import alias points at the project root (`"@/*": ["./*"]`), and the error codes include `E_SOURCE_NOT_ALLOWED` for agent installs from sources a project doesn't allow.

@@ -93,6 +93,11 @@ export async function kolam(
 
 export interface TestItem {
   name: string;
+  kind?: "component" | "block" | "template" | "hook" | "lib" | "skill";
+  title?: string;
+  summary?: string;
+  /** Served as `<name>.md` next to the item JSON. */
+  docs?: string;
   version?: string;
   status?: "internal" | "preview" | "stable" | "deprecated";
   deprecatedBy?: string;
@@ -111,8 +116,8 @@ export interface TestRegistry {
   url: string;
   /** Builds and serves newer versions of items; the older versioned files stay. */
   publish(items: TestItem[]): Promise<void>;
-  /** Requests the server saw: method, path and the Authorization header. */
-  requests: { path: string; authorization: string | undefined }[];
+  /** Requests the server saw: path, the Authorization header and the X-Kolam-Run header. */
+  requests: { path: string; authorization: string | undefined; run?: string | undefined }[];
   /** Replace a served item's JSON before it is sent. */
   tamper(name: string, change: (item: Record<string, unknown>) => void): void;
 }
@@ -132,9 +137,10 @@ export async function registry(
     }
     manifestItems.push({
       name: item.name,
-      kind: "component",
+      kind: item.kind ?? "component",
       version: item.version ?? "1.0.0",
-      title: item.name,
+      title: item.title ?? item.name,
+      ...(item.summary ? { summary: item.summary } : {}),
       status: item.status ?? "stable",
       ...(item.deprecatedBy ? { deprecatedBy: item.deprecatedBy } : {}),
       ...(item.uses ? { uses: item.uses } : {}),
@@ -153,6 +159,9 @@ export async function registry(
     { root, staging: true },
   );
   await writeRegistry(path.join(out, "r"), result);
+  for (const item of items) {
+    if (item.docs) await writeFile(path.join(out, "r", `${item.name}.md`), item.docs);
+  }
   const publish = async (newer: TestItem[]) => {
     const next = await registry(newer);
     for (const item of newer) {
@@ -174,10 +183,26 @@ export async function registry(
   const tampered = new Map<string, (item: Record<string, unknown>) => void>();
   const server: Server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
-    requests.push({ path: url.pathname, authorization: req.headers.authorization });
+    const run = req.headers["x-kolam-run"];
+    requests.push({
+      path: url.pathname,
+      authorization: req.headers.authorization,
+      run: Array.isArray(run) ? run[0] : run,
+    });
     if (options.token && req.headers.authorization !== `Bearer ${options.token}`) {
       res.writeHead(req.headers.authorization ? 403 : 401, { "content-type": "application/json" });
       res.end("{}");
+      return;
+    }
+    if (url.pathname.endsWith(".md")) {
+      try {
+        const text = await readFile(path.join(out, url.pathname), "utf8");
+        res.writeHead(200, { "content-type": "text/markdown" });
+        res.end(text);
+      } catch {
+        res.writeHead(404, { "content-type": "text/plain" });
+        res.end("");
+      }
       return;
     }
     try {

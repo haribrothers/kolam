@@ -17,6 +17,11 @@ const expandEnv = (value: string, env: Context["env"], scope: string) =>
     return found;
   });
 
+/** The header that ties every registry request of one run together. */
+export function runHeaders(ctx: Pick<Context, "runId">): Record<string, string> {
+  return ctx.runId ? { "X-Kolam-Run": ctx.runId } : {};
+}
+
 /** Works out the registry for an item reference such as `dialog` or `@acme/card`. */
 export function sourceFor(ref: string, ctx: Context, config: KolamJson): Source {
   if (/^https?:\/\//.test(ref)) {
@@ -27,7 +32,7 @@ export function sourceFor(ref: string, ctx: Context, config: KolamJson): Source 
       id: ref,
       name,
       registry: ref,
-      config: { baseUrl, headers: { Accept: "application/json" } },
+      config: { baseUrl, headers: { Accept: "application/json", ...runHeaders(ctx) } },
     };
   }
   const scoped = /^(@[a-z0-9-]+)\/([a-z0-9-]+)$/.exec(ref);
@@ -41,7 +46,7 @@ export function sourceFor(ref: string, ctx: Context, config: KolamJson): Source 
       );
     }
     const template = typeof entry === "string" ? entry : entry.url;
-    const headers: Record<string, string> = { Accept: "application/json" };
+    const headers: Record<string, string> = { Accept: "application/json", ...runHeaders(ctx) };
     if (typeof entry !== "string") {
       for (const [key, value] of Object.entries(entry.headers ?? {})) {
         headers[key] = expandEnv(value, ctx.env, scope);
@@ -72,7 +77,7 @@ export function sourceFor(ref: string, ctx: Context, config: KolamJson): Source 
     id: ref,
     name: ref,
     registry: "kolam",
-    config: registry,
+    config: { ...registry, headers: { ...registry.headers, ...runHeaders(ctx) } },
     ...(override ? { override: registry.baseUrl } : {}),
   };
 }

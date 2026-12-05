@@ -3,16 +3,20 @@ import type { Context } from "../context";
 import { readLock, requireConfig } from "../project/config";
 import { checkStatus, resolveAll } from "../resolve";
 import { runInstall } from "../run-install";
+import { addSkill, skillItemName } from "./skill";
 
 export interface AddOptions {
   dryRun?: boolean;
   allowPackages?: boolean;
   prefer?: "yours" | "registry";
   tui?: boolean;
+  /** `kolam add skill --ai <tools>`. */
+  ai?: string;
 }
 
 /** `kolam add`: installs items and everything they use, merging with local edits. */
 export async function add(ctx: Context, options: AddOptions, refs: string[]): Promise<unknown> {
+  if (refs.length === 1 && refs[0] === skillItemName) return addSkill(ctx, options);
   const { cwd, out } = ctx;
   const { config } = await requireConfig(cwd);
   const lock = await readLock(cwd);

@@ -1,0 +1,62 @@
+# Keeps the Kolam agent skill accurate. Every night on main, and on every release pull request
+# (label `release`, run on the pull request's merge commit), a model does each task in
+# skills/kolam/evals with the skill against a fresh fixture app, and the job fails below the pass
+# rate in skills/kolam/evals/config.json. The nightly run opens an issue listing the failing tasks.
+# Pull requests from forks never get the provider key: they replay the reference solutions only.
+name: Skill evals
+
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  TURBO_TELEMETRY_DISABLED: "1"
+
+jobs:
+  eval:
+    name: Skill evals
+    # Pull requests run only once they carry the release label.
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'release')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    env:
+      # Live model runs only where the secret is safe: never for a pull request from a fork.
+      LIVE: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && '1' || '' }}
+    steps:
+      # For a pull request this checks out its merge commit (refs/pull/<n>/merge).
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=kolamui...
+      - run: pnpm registry:build --staging
+      - name: Run the evals
+        env:
+          KOLAM_SKILL_EVAL_LIVE: ${{ env.LIVE }}
+          KOLAM_SKILL_EVAL_API_KEY: ${{ env.LIVE == '1' && secrets.SKILL_EVAL_API_KEY || '' }}
+        run: pnpm skill:eval
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: skill-eval-results
+          path: skills/kolam/evals/.results
+          if-no-files-found: ignore
+          retention-days: 30
+      - name: Open an issue for the failing tasks
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          body=skills/kolam/evals/.results/issue.md
+          if [ ! -f "$body" ]; then
+            printf 'The skill eval job failed before scoring the tasks.\n\nRun: %s\n' \
+              "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$RUNNER_TEMP/issue.md"
+            body="$RUNNER_TEMP/issue.md"
+          fi
+          gh issue create --title "Skill evals below the pass rate ($(date -u +%F))" --body-file "$body"

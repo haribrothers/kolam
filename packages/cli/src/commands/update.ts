@@ -6,6 +6,7 @@ import { readLock, requireConfig } from "../project/config";
 import { checkStatus, resolveAll } from "../resolve";
 import { runInstall } from "../run-install";
 import { newerItems } from "./diff";
+import { skillItemName, updateSkill } from "./skill";
 
 export interface UpdateOptions {
   prefer?: "yours" | "registry";
@@ -26,6 +27,7 @@ export async function update(
   options: UpdateOptions,
   names: string[],
 ): Promise<unknown> {
+  if (names.length === 1 && names[0] === skillItemName) return updateSkill(ctx, options);
   const { cwd, out } = ctx;
   const { config } = await requireConfig(cwd);
   const lock = await readLock(cwd);

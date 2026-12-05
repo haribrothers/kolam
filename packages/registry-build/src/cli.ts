@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry, isKolamError, writeRegistry } from "@kolamui/registry";
 import { writeSourceProject } from "./kolam-items.ts";
+import { addSkillItem } from "./skill-item.ts";
 import { writeThemeItems } from "./theme-items.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
@@ -31,6 +32,12 @@ try {
     await copyFile(path.join(schemaDir, from), path.join(publicDir, to));
   }
   const manifest = await writeSourceProject(uiSrc, sourceDir);
+  await addSkillItem(
+    manifest,
+    path.join(repoRoot, "skills/kolam"),
+    path.join(repoRoot, "packages/cli/package.json"),
+    sourceDir,
+  );
   const builds = [{ out: path.join(publicDir, "r"), staging: false }];
   if (staging) builds.push({ out: path.join(publicDir, "r-staging"), staging: true });
   for (const build of builds) {

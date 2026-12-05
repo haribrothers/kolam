@@ -1,0 +1,12 @@
+{
+  "id": "apply-theme",
+  "task": "Switch the project's theme to peacock.",
+  "fixture": "next-app",
+  "reference": [{ "mcp": { "tool": "kolam_apply_theme", "arguments": { "themeId": "peacock" } } }],
+  "checks": [
+    { "type": "file-contains", "path": "src/app/globals.css", "text": "/* kolam:theme peacock */" },
+    { "type": "file-contains", "path": "kolam.json", "text": "\"theme\": \"peacock\"" },
+    { "type": "doctor" },
+    { "type": "tests" }
+  ]
+}

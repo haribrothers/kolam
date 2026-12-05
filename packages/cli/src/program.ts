@@ -13,6 +13,7 @@ import { telemetry } from "./commands/telemetry";
 import { themeAdd, themeList } from "./commands/theme";
 import { update } from "./commands/update";
 import { type Context, createContext, type GlobalOptions } from "./context";
+import { mcp } from "./mcp/command";
 import { asKolamError, type Envelope, errorEnvelope } from "./output";
 import { sendTelemetry } from "./telemetry";
 import { cliVersion } from "./version";
@@ -102,6 +103,7 @@ export function createProgram(version = cliVersion()): Command {
         "registry",
       ]),
     )
+    .option("--ai <tools>", "With add skill: comma-separated AI tool ids to write the skill for.")
     .action(action("add", add));
 
   program
@@ -154,6 +156,12 @@ export function createProgram(version = cliVersion()): Command {
     .description("Check kolam.json, aliases, the theme block and installed items.")
     .option("--fix", "Add a missing kolam version to kolam.json.")
     .action(action("doctor", doctor));
+
+  program
+    .command("mcp")
+    .description("Start the Kolam MCP server for coding agents, over stdio.")
+    .option("--read-only", "Offer only the tools that read; none writes files.")
+    .action(action("mcp", mcp));
 
   program
     .command("telemetry")

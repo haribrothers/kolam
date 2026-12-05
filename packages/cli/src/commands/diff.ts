@@ -5,6 +5,7 @@ import type { Context } from "../context";
 import { planInstall, type Resolved } from "../install";
 import { readLock, requireConfig } from "../project/config";
 import { sourceFor, verboseFetch } from "../resolve";
+import { skillItemName } from "./skill";
 
 export interface DiffOptions {
   exitCode?: boolean;
@@ -30,7 +31,9 @@ export async function newerItems(
     if (!lock.items[name])
       throw new KolamError("E_NOT_FOUND", `${name} isn't installed in this project.`);
   }
-  const ids = names.length > 0 ? names : Object.keys(lock.items);
+  // The agent skill ships with the CLI and updates with `kolam update skill`, not with the rest.
+  const ids =
+    names.length > 0 ? names : Object.keys(lock.items).filter((id) => id !== skillItemName);
   const out: Newer[] = [];
   for (const id of ids) {
     const locked = lock.items[id];

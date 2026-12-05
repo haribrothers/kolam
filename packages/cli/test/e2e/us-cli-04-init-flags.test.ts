@@ -89,6 +89,8 @@ describe("kolam init runs without prompts", () => {
           { path: "src/lib/utils.ts", status: "new" },
           { path: "package.json", status: "edited" },
           { path: "AGENTS.md", status: "new" },
+          { path: ".mcp.json", status: "new" },
+          { path: ".claude/skills/kolam/SKILL.md", status: "new" },
         ],
         config: { theme: "kolam" },
       },

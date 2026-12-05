@@ -6,6 +6,7 @@ import semver from "semver";
 import type { Context } from "../context";
 import { configFile, parseConfig, readLock } from "../project/config";
 import { fetchIndex, registriesOf } from "../registry-index";
+import { skillItemName } from "./skill";
 
 export interface DoctorOptions {
   fix?: boolean;
@@ -135,7 +136,7 @@ export async function doctor(ctx: Context, options: DoctorOptions): Promise<unkn
   for (const registry of registriesOf(ctx, config)) {
     if (
       registry.name !== "kolam" ||
-      Object.values(lock.items).some((i) => i.registry === "kolam")
+      Object.entries(lock.items).some(([id, i]) => i.registry === "kolam" && id !== skillItemName)
     ) {
       const result = await fetchIndex(ctx, registry);
       if (result.ok) {
@@ -153,7 +154,8 @@ export async function doctor(ctx: Context, options: DoctorOptions): Promise<unkn
       }
     }
   }
-  const ids = Object.keys(lock.items);
+  // The agent skill isn't a component; it updates with `kolam update skill`.
+  const ids = Object.keys(lock.items).filter((id) => id !== skillItemName);
   let current = 0;
   const notes: string[] = [];
   for (const id of ids) {

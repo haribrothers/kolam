@@ -112,10 +112,16 @@ export async function runInstall(
     if (entry.source.registry !== "kolam" && !options.allowPackages) {
       const message = `${entry.source.id} wants to install npm packages: ${wanted.join(", ")}.`;
       if (ctx.options.yes || !ctx.interactive) {
-        throw new KolamError(
+        const error = new KolamError(
           "E_CONFIRM_REQUIRED",
           `${message} Run without --yes to review them, or pass --allow-packages.`,
         );
+        // The item and its packages travel with the error, for --json and the MCP server.
+        (error as KolamError & { result?: unknown }).result = {
+          item: entry.source.id,
+          packages: wanted,
+        };
+        throw error;
       }
       const yes = await confirm({
         message: `${message} Install these npm packages?`,

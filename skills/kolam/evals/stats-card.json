@@ -1,0 +1,22 @@
+{
+  "id": "stats-card",
+  "task": "Show a card on the home page (src/app/page.tsx) with the title Monthly revenue, the figure 12,400 and a muted note 'Up 8% from last month'. Use Kolam's card component and the theme's colours.",
+  "fixture": "next-app",
+  "reference": [
+    { "mcp": { "tool": "kolam_search", "arguments": { "query": "card" } } },
+    { "mcp": { "tool": "kolam_add", "arguments": { "items": ["card"] } } },
+    {
+      "write": {
+        "path": "src/app/page.tsx",
+        "content": "import { Card, CardContent, CardDescription, CardHeader, CardTitle } from \"@/components/ui/card\";\n\nexport default function Home() {\n  return (\n    <main className=\"p-card-padding\">\n      <Card>\n        <CardHeader>\n          <CardTitle>Monthly revenue</CardTitle>\n          <CardDescription>Up 8% from last month</CardDescription>\n        </CardHeader>\n        <CardContent>\n          <p className=\"font-semibold text-2xl text-foreground\">12,400</p>\n        </CardContent>\n      </Card>\n    </main>\n  );\n}\n"
+      }
+    }
+  ],
+  "checks": [
+    { "type": "files-exist", "paths": ["src/components/ui/card.tsx"] },
+    { "type": "file-contains", "path": "src/app/page.tsx", "text": "@/components/ui/card" },
+    { "type": "no-raw-colours" },
+    { "type": "doctor" },
+    { "type": "tests" }
+  ]
+}
