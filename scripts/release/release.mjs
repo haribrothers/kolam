@@ -8,6 +8,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readAllowedNames, scanDirectory } from "./scan.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const outDir = path.join(root, ".release");
@@ -112,11 +113,15 @@ async function check() {
     if (pattern) {
       const scratch = await mkdtemp(path.join(tmpdir(), "kolam-scan-"));
       run("tar", ["-xzf", tarball, "-C", scratch]);
-      try {
-        read("grep", ["-rlE", pattern, scratch]);
-        problems.push(`${pkg.name}: the tarball mentions names that must not ship.`);
-      } catch {
-        // grep exits 1 when nothing matches.
+      const allowed = await readAllowedNames(
+        path.join(root, "scripts/release/product-ai-names.txt"),
+      );
+      const hits = await scanDirectory(scratch, pattern, allowed);
+      // Only the file names are printed: the matched text itself stays out of the log.
+      if (hits.length > 0) {
+        problems.push(
+          `${pkg.name}: the tarball mentions names that must not ship (${hits.join(", ")}).`,
+        );
       }
       await rm(scratch, { recursive: true, force: true });
     }
