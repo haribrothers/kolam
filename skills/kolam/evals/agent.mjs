@@ -1,11 +1,11 @@
 // The live eval runner: a model works through a task in the fixture app with the Kolam skill it
 // was given, using the kolam CLI, the Kolam MCP tools and plain file access. It calls the Claude
-// Messages API over HTTP with the key from the environment. Only the nightly and release jobs run
-// it (KOLAM_SKILL_EVAL_LIVE=1); pull requests from forks never do.
+// Messages API through the Anthropic SDK with the key from the environment. Only the nightly and
+// release jobs run it (KOLAM_SKILL_EVAL_LIVE=1); pull requests from forks never do.
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import Anthropic from "@anthropic-ai/sdk";
 
-const apiUrl = "https://api.anthropic.com/v1/messages";
 const maxOutput = 20_000;
 
 const tools = [
@@ -128,18 +128,13 @@ export async function runAgent(task, ws, config, apiKey) {
     "The project has this agent skill installed. Follow it.",
     await installedSkill(ws),
   ].join("\n\n");
+  const client = new Anthropic({ apiKey });
   const messages = [{ role: "user", content: task.task }];
   for (let turn = 0; turn < (config.maxTurns ?? 30); turn++) {
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": apiKey,
-        "anthropic-version": "2023-06-01",
-        // A request a safety check declines is retried on another model instead of failing.
-        "anthropic-beta": "server-side-fallback-2026-07-01",
-      },
-      body: JSON.stringify({
+    // A request a safety check declines is retried on another model instead of failing.
+    const message = await client.beta.messages.create(
+      {
+        betas: ["server-side-fallback-2026-07-01"],
         model: config.model,
         max_tokens: 16000,
         thinking: { type: "adaptive" },
@@ -148,13 +143,9 @@ export async function runAgent(task, ws, config, apiKey) {
         system,
         tools,
         messages,
-      }),
-      signal: AbortSignal.timeout(10 * 60_000),
-    });
-    if (!response.ok) {
-      throw new Error(`The model API answered ${response.status}: ${clip(await response.text())}`);
-    }
-    const message = await response.json();
+      },
+      { timeout: 10 * 60_000 },
+    );
     messages.push({ role: "assistant", content: message.content });
     if (message.stop_reason === "refusal") throw new Error("The model declined the task.");
     const uses = message.content.filter((block) => block.type === "tool_use");

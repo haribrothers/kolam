@@ -27,6 +27,7 @@
     "release": "node scripts/release/release.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "~1.17.0",
     "@arethetypeswrong/cli": "~0.18.5",
     "@biomejs/biome": "~2.6.9",
     "@changesets/changelog-github": "~2.0.0",

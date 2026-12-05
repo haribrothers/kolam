@@ -2,7 +2,8 @@
 # (label `release`, run on the pull request's merge commit), a model does each task in
 # skills/kolam/evals with the skill against a fresh fixture app, and the job fails below the pass
 # rate in skills/kolam/evals/config.json. The nightly run opens an issue listing the failing tasks.
-# Pull requests from forks never get the provider key: they replay the reference solutions only.
+# Pull requests from forks never get the provider key: they replay the reference solutions only,
+# as every run does until the SKILL_EVAL_API_KEY secret is set.
 name: Skill evals
 
 on:
@@ -38,9 +39,14 @@ jobs:
       - run: pnpm registry:build --staging
       - name: Run the evals
         env:
-          KOLAM_SKILL_EVAL_LIVE: ${{ env.LIVE }}
+          # Until the provider key is set, every run replays the reference solutions.
+          KOLAM_SKILL_EVAL_LIVE: ${{ env.LIVE == '1' && secrets.SKILL_EVAL_API_KEY != '' && '1' || '' }}
           KOLAM_SKILL_EVAL_API_KEY: ${{ env.LIVE == '1' && secrets.SKILL_EVAL_API_KEY || '' }}
-        run: pnpm skill:eval
+        run: |
+          if [ -z "$KOLAM_SKILL_EVAL_LIVE" ]; then
+            echo "::notice::No live model run: replaying the reference solutions."
+          fi
+          pnpm skill:eval
       - uses: actions/upload-artifact@v7
         if: always()
         with:
