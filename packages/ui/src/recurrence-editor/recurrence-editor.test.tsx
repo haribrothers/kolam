@@ -124,13 +124,43 @@ describe.each(eachPrimitive({ "base-ui": RecurrenceEditor, radix: RecurrenceEdit
       expect(onValueChange).toHaveBeenLastCalledWith("FREQ=WEEKLY;BYDAY=MO");
     });
 
-    it('"On date" ends the rule on a date', async () => {
+    it('"On date" shows a date picker for the end date', async () => {
       const user = userEvent.setup();
       const onValueChange = vi.fn();
       renderIn(<RecurrenceEditor start={start} onValueChange={onValueChange} />);
+      expect(screen.queryByRole("textbox", { name: "End date" })).toBeNull();
       await user.click(screen.getByRole("radio", { name: "On date" }));
       expect(onValueChange).toHaveBeenLastCalledWith("FREQ=WEEKLY;BYDAY=MO;UNTIL=20270228");
       expect(sentence()).toBe("Every Monday, until 28 Feb 2027.");
+      const end = screen.getByRole("textbox", { name: "End date" });
+      // The field shows the date the way the locale writes it (en-US here).
+      expect(end).toHaveValue("Feb 28, 2027");
+      expect(screen.getByRole("button", { name: "Open calendar" })).toBeInTheDocument();
+      await user.clear(end);
+      await user.type(end, "15 Jan 2027");
+      await user.tab();
+      expect(onValueChange).toHaveBeenLastCalledWith("FREQ=WEEKLY;BYDAY=MO;UNTIL=20270115");
+      expect(sentence()).toBe("Every Monday, until 15 Jan 2027.");
+      await user.click(screen.getByRole("radio", { name: "Never" }));
+      expect(screen.queryByRole("textbox", { name: "End date" })).toBeNull();
+    });
+
+    it("the end date can't be before the start", async () => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      renderIn(
+        <RecurrenceEditor
+          start={start}
+          value="FREQ=DAILY;UNTIL=20261231"
+          onValueChange={onValueChange}
+        />,
+      );
+      const end = screen.getByRole("textbox", { name: "End date" });
+      await user.clear(end);
+      await user.type(end, "1 Nov 2026");
+      await user.tab();
+      expect(screen.getByText(/isn't available/)).toBeInTheDocument();
+      expect(onValueChange).not.toHaveBeenCalledWith(expect.stringContaining("UNTIL=20261101"));
     });
 
     it("reflects an RRULE passed in, and gives back the same text when nothing changed", async () => {

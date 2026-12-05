@@ -16,6 +16,7 @@ export const recurrenceEditorStyles = tv({
     ],
     custom: "flex flex-wrap items-center gap-2 ps-6",
     count: "w-36 shrink-0",
+    date: "w-44 shrink-0",
     note: "text-muted-foreground text-sm",
     summary:
       "flex items-start gap-2 rounded-control bg-muted px-3 py-2.5 text-foreground text-sm [&>svg]:mt-0.5 [&>svg]:size-icon-sm [&>svg]:shrink-0 [&>svg]:text-muted-foreground",

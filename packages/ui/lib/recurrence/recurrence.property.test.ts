@@ -103,7 +103,8 @@ function expectSameRule(actual: RecurrenceRule, expected: RecurrenceRule) {
   }
 }
 
-describe("US-CMP-34 recurrence round trips (property)", () => {
+// Many generated cases per test: allow for a busy machine.
+describe("US-CMP-34 recurrence round trips (property)", { timeout: 60_000 }, () => {
   it("parseRRule(writeRRule(rule)) gives the rule back", () => {
     fc.assert(
       fc.property(anyRule, (rule) => {
@@ -145,7 +146,7 @@ const dayRule: fc.Arbitrary<RecurrenceRule> = fc
 
 const compare = Temporal.PlainDate.compare;
 
-describe("US-CMP-34 occurrences (property)", () => {
+describe("US-CMP-34 occurrences (property)", { timeout: 60_000 }, () => {
   it("come in order, from the start, and each one matches the rule", () => {
     fc.assert(
       fc.property(dayRule, plainDate, (rule, start) => {

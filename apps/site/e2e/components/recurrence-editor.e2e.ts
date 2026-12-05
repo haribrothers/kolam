@@ -61,6 +61,22 @@ for (const primitives of ["base-ui", "radix"] as const) {
       );
     });
 
+    test('"On date" shows a date picker that sets the end date', async ({ page }) => {
+      const editor = page.getByRole("group", { name: "Stand-up repeats" });
+      const rule = page.locator("code");
+      await editor.getByRole("radio", { name: "On date" }).click();
+      await expect(rule).toHaveText("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270228");
+      const end = editor.getByRole("textbox", { name: "End date" });
+      await expect(end).toBeVisible();
+      await expect(editor.getByRole("textbox", { name: "Number of times" })).toHaveCount(0);
+      await end.fill("15 Jan 2027");
+      await end.press("Tab");
+      await expect(rule).toHaveText("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;UNTIL=20270115");
+      await expect(summary(page, "Stand-up repeats")).toContainText(
+        "Every weekday, until 15 Jan 2027.",
+      );
+    });
+
     test("the panel is 360 px wide", async ({ page }) => {
       const box = await page.getByRole("group", { name: "Stand-up repeats" }).boundingBox();
       expect(box?.width).toBe(360);

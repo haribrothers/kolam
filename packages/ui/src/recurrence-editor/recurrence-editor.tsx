@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Temporal } from "temporal-polyfill";
+import { Temporal } from "temporal-polyfill";
 import {
   describeRRule,
   type Frequency,
@@ -17,6 +17,7 @@ import {
   weekdays,
   writeRRule,
 } from "../../lib/recurrence/recurrence";
+import { DatePicker } from "../date-picker";
 import { NumberField } from "../number-field";
 import { RadioGroup, RadioGroupItem } from "../radio-group";
 import { SegmentedControl } from "../segmented-control";
@@ -417,6 +418,19 @@ export function RecurrenceEditor({
           }}
         />
       </div>
+      {endMode === "until" && rule.until ? (
+        <div className={styles.date()}>
+          <DatePicker
+            aria-label="End date"
+            value={rule.until instanceof Temporal.PlainDate ? rule.until : rule.until.toPlainDate()}
+            // The rule can't end before it starts.
+            disabled={(date) => Temporal.PlainDate.compare(date, start) < 0}
+            onValueChange={(date) => {
+              if (date) update({ ...rule, until: date });
+            }}
+          />
+        </div>
+      ) : null}
       {endMode === "count" ? (
         <div className={styles.count()}>
           <NumberField
