@@ -119,7 +119,8 @@ export function ToolbarStates() {
       <Panel label="overflow, More open" wide>
         <Inline>
           {(container) => (
-            <div className="w-44">
+            // Room before the toolbar, so the More menu lines up with its end on both primitives.
+            <div className="ms-12 w-44">
               <Toolbar
                 aria-label="Comment formatting"
                 overflow

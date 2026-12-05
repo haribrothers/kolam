@@ -34,13 +34,19 @@ export const sidebarStyles = tv({
       "flex h-7 shrink-0 items-center px-2 font-medium text-muted-foreground text-xs",
       "group-data-[collapsible=icon]/sidebar:hidden",
     ],
+    // A collapsible group's heading keeps the 28 px label look; its chevron is the small icon.
     groupTrigger: [
-      "flex h-7 w-full shrink-0 cursor-pointer items-center justify-between gap-2 rounded-control px-2 text-left font-medium text-muted-foreground text-xs",
-      "hover:bg-hover hover:text-foreground",
-      "[&_svg]:size-icon-sm [&_svg]:shrink-0 [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) aria-expanded:[&_svg]:rotate-180 motion-reduce:[&_svg]:transition-none",
-      "group-data-[collapsible=icon]/sidebar:hidden",
-      focusRing,
+      "min-h-7! w-full shrink-0 text-muted-foreground! text-xs! hover:text-foreground! [&>span:last-child]:size-icon-sm",
+      "group-data-[collapsible=icon]/sidebar:hidden!",
     ],
+    // The open panel clips its content as it animates; a 4 px margin keeps the items' focus rings
+    // inside it.
+    collapsible: [
+      "[&_[data-slot=collapsible-content]]:-m-1 [&_[data-slot=collapsible-content]]:p-1",
+      "[&_[data-slot=collapsible-motion]>*]:-m-1 [&_[data-slot=collapsible-motion]>*]:p-1",
+    ],
+    // The group's items sit 2 px under its heading, as in a group that does not collapse.
+    groupContent: "pt-0.5!",
     list: "flex min-w-0 flex-col gap-0.5",
     item: [
       "relative flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-control px-2 text-foreground text-sm no-underline outline-none",
@@ -52,10 +58,7 @@ export const sidebarStyles = tv({
       touchTarget,
     ],
     label: "min-w-0 flex-1 truncate group-data-[collapsible=icon]/sidebar:sr-only",
-    badge: [
-      "ms-auto shrink-0 rounded-full px-1.5 font-medium text-muted-foreground text-xs tabular-nums",
-      "group-data-[collapsible=icon]/sidebar:hidden",
-    ],
+    badge: "ms-auto tabular-nums group-data-[collapsible=icon]/sidebar:hidden!",
     subList: [
       "ms-4 flex min-w-0 flex-col gap-0.5 border-border border-s py-0.5 ps-2",
       "group-data-[collapsible=icon]/sidebar:hidden",
@@ -67,8 +70,6 @@ export const sidebarStyles = tv({
       focusRing,
       touchTarget,
     ],
-    tooltip:
-      "z-(--z-tooltip) rounded-badge bg-foreground px-2 py-1 font-medium text-background text-xs shadow-overlay",
     trigger: [
       "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-foreground",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover active:bg-hover",
@@ -86,11 +87,8 @@ export const sidebarStyles = tv({
       "peer-data-[variant=inset]:m-inset-gutter peer-data-[variant=inset]:rounded-3xl peer-data-[variant=inset]:bg-surface",
       "inset:m-inset-gutter inset:rounded-3xl inset:bg-surface",
     ],
-    backdrop: "fixed inset-0 z-(--z-overlay) bg-scrim",
-    sheet: [
-      "fixed inset-y-0 z-(--z-modal) flex w-sidebar-width max-w-[85vw] flex-col bg-sidebar text-foreground shadow-overlay outline-none",
-      "data-[side=left]:left-0 data-[side=right]:right-0",
-    ],
+    // The phone sheet is as wide as the sidebar and keeps its colour.
+    sheet: "w-sidebar-width! max-w-[85vw]! bg-sidebar!",
   },
   variants: {
     variant: {

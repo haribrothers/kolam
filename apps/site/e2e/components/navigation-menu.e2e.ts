@@ -85,7 +85,7 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(nav.getByRole("button", { name: "Products" })).toBeHidden();
       await expect(nav.getByRole("link", { name: "Docs" })).toBeHidden();
       await nav.getByRole("button", { name: "Menu" }).click();
-      const sheet = page.getByRole("dialog", { name: "Menu" });
+      const sheet = page.getByRole("dialog", { name: "Navigation" });
       await expect(sheet).toBeVisible();
       expect(
         await sheet
@@ -101,8 +101,9 @@ for (const primitives of ["base-ui", "radix"] as const) {
         "#docs",
         "#pricing",
       ]);
+      // Measured once the sheet has slid fully in.
+      await expect.poll(() => sheet.evaluate((el) => el.getBoundingClientRect().left)).toBe(0);
       const box = await sheet.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
-      expect(box.left).toBe(0);
       expect(box.height).toBe(700);
       await page.keyboard.press("Escape");
       await expect(sheet).toBeHidden();

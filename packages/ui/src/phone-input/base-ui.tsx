@@ -399,7 +399,7 @@ export function PhoneInput({
               <ChevronIcon className={styles.chevron()} />
             </Combobox.Trigger>
             <Combobox.Portal container={container ?? undefined}>
-              <Combobox.Positioner align="start" sideOffset={6} className="z-50">
+              <Combobox.Positioner align="start" sideOffset={6} className="z-(--z-modal)">
                 <Combobox.Popup className={styles.popup()} aria-label="Countries">
                   <div className={styles.searchRow()}>
                     <SearchIcon />

@@ -1,5 +1,6 @@
 "use client";
 
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Tabs as BaseTabs } from "@base-ui/react/tabs";
 import { useContext, useMemo } from "react";
 import {
@@ -54,6 +55,7 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
   const settings = useContext(TabsContext);
   const styles = tabsStyles(settings);
   const [scroller, fade] = useScrollFade();
+  const direction = useDirection();
   return (
     <div
       ref={scroller}
@@ -66,7 +68,7 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
         activateOnFocus={settings.activationMode === "automatic"}
         // Base UI lets the arrows land on a disabled tab; Kolam skips it, as Radix does.
         onKeyDownCapture={(event) => {
-          if (moveToEnabledTab(event, settings.orientation)) event.stopPropagation();
+          if (moveToEnabledTab(event, settings.orientation, direction)) event.stopPropagation();
         }}
         data-slot="tabs-list"
         className={styles.list({ className })}

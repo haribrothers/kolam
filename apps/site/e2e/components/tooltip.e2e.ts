@@ -48,7 +48,7 @@ for (const primitives of ["base-ui", "radix"] as const) {
     test('shows the shortcut in "Search ⌘K" and is at most 240 px wide', async ({ page }) => {
       await page.getByRole("button", { name: "Search" }).focus();
       await expect(tooltip(page)).toBeVisible();
-      await expect(tooltip(page).locator("kbd")).toHaveText("⌘K");
+      await expect(tooltip(page).locator("[data-slot=kbd]")).toHaveText("⌘K");
       await expect(tooltip(page)).toHaveText(/Search\s*⌘K/);
       const box = (await tooltip(page).boundingBox()) as { width: number };
       expect(box.width).toBeLessThanOrEqual(240);

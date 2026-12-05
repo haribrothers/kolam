@@ -78,7 +78,7 @@ export function CollapsibleContent({ className, children }: CollapsibleContentPr
     >
       <div data-slot="collapsible-motion" className={styles.motion()}>
         <div className={styles.body()}>
-          <div className={className}>{children}</div>
+          <div className={styles.inner({ className })}>{children}</div>
         </div>
       </div>
     </RadixCollapsible.Content>

@@ -87,7 +87,10 @@ export function DrawerContent({
   const [described, setDescribed] = useState(false);
   return (
     <RadixDialog.Portal container={container ?? undefined}>
-      {modal ? (
+      {/* Radix leaves out the overlay of a non-modal dialog, so a modal drawer in a container gets
+          the same scrim as a plain element. */}
+      {modal && container ? <div data-slot="drawer-backdrop" className={parts.backdrop()} /> : null}
+      {modal && !container ? (
         <RadixDialog.Overlay data-slot="drawer-backdrop" className={parts.backdrop()} />
       ) : null}
       <RadixDialog.Content

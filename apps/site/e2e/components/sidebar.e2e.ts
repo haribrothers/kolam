@@ -61,7 +61,7 @@ for (const primitives of ["base-ui", "radix"] as const) {
     }) => {
       await page.getByRole("button", { name: "Toggle sidebar" }).click();
       await expect.poll(() => panelWidth(page)).toBe(56);
-      const tooltip = page.locator("[data-slot=sidebar-tooltip]");
+      const tooltip = page.locator("[data-slot=tooltip]");
       // Collapsed, the count hides, so the link is named by its label alone.
       await page.getByRole("link", { name: "Inbox", exact: true }).hover();
       await expect(tooltip).toBeVisible();
@@ -142,8 +142,9 @@ for (const primitives of ["base-ui", "radix"] as const) {
         "aria-expanded",
         "true",
       );
+      // Measured once the sheet has slid fully in.
+      await expect.poll(async () => Math.round((await sheet.boundingBox())?.x ?? -1)).toBe(0);
       const box = await sheet.boundingBox();
-      expect(Math.round(box?.x ?? -1)).toBe(0);
       expect(Math.round(box?.height ?? 0)).toBe(700);
       expect(Math.round(box?.width ?? 0)).toBe(240);
       await expect(sheet.getByRole("link", { name: "Inbox 4" })).toHaveAttribute(

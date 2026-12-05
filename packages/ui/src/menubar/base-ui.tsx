@@ -1,5 +1,6 @@
 "use client";
 
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
@@ -20,6 +21,8 @@ export function Menubar({
   container,
   className,
 }: MenubarProps) {
+  // Popups render at the end of the page, so they take the reading direction along.
+  const direction = useDirection();
   return (
     <BaseMenubar aria-label={ariaLabel} data-slot="menubar" className={styles.root({ className })}>
       {menus.map((item) => (
@@ -36,6 +39,7 @@ export function Menubar({
               className={menu.positioner()}
             >
               <Menu.Popup
+                dir={direction}
                 data-slot="menubar-popup"
                 className={menu.popup({ class: "max-h-(--available-height)" })}
               >

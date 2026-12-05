@@ -17,10 +17,10 @@ import { tv } from "tailwind-variants";
 
 export const commandPaletteStyles = tv({
   slots: {
-    backdrop: "fixed inset-0 z-(--z-overlay) bg-scrim",
-    // Width 560 px, near the top of the screen so results have room to grow downwards.
+    // The dialog's window, 560 px wide and near the top of the screen so results have room to grow
+    // downwards. The panel inside draws the surface, so the window itself stays bare.
     popup:
-      "fixed top-[15vh] left-1/2 z-(--z-modal) w-[calc(100vw-2rem)] max-w-140 -translate-x-1/2 outline-none",
+      "top-[15vh]! max-w-140! translate-y-0! gap-0! border-0! bg-transparent! p-0! shadow-none!",
     panel:
       "flex w-full max-w-140 flex-col overflow-hidden rounded-overlay border border-border bg-popover text-foreground text-sm shadow-overlay",
     inputRow:
@@ -38,8 +38,7 @@ export const commandPaletteStyles = tv({
       "max-sm:min-h-touch-min",
     ],
     itemLabel: "min-w-0 flex-1 truncate",
-    shortcut: "ms-auto flex shrink-0 items-center gap-1",
-    key: "inline-flex h-5 min-w-5 items-center justify-center rounded-badge border border-border bg-surface px-1 font-sans text-muted-foreground text-xs",
+    shortcut: "ms-auto flex shrink-0 items-center",
     empty: "flex flex-col items-center gap-1 px-4 py-8 text-center",
     emptyTitle: "font-medium text-foreground",
     emptyHint: "text-muted-foreground text-xs",

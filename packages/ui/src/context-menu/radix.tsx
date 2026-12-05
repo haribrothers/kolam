@@ -110,6 +110,8 @@ export function ContextMenu({
       <RadixContextMenu.Portal container={container ?? undefined}>
         <RadixContextMenu.Content
           data-slot="context-menu-popup"
+          // Below and just right of the pointer, with the first item under it, as on Base UI.
+          alignOffset={-5}
           collisionPadding={8}
           className={menu.popup({
             class: "max-h-(--radix-context-menu-content-available-height)",

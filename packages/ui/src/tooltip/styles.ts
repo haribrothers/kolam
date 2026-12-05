@@ -1,6 +1,15 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { tv } from "tailwind-variants";
 
+/**
+ * The keys of a shortcut: split at "+" when it has one ("Mod+K"), otherwise one key per symbol
+ * with letters and digits kept together ("⌘K" is ⌘ and K; "F2" stays one key).
+ */
+export function shortcutKeys(shortcut: string): string[] {
+  if (shortcut.length > 1 && shortcut.includes("+")) return shortcut.split("+").filter(Boolean);
+  return shortcut.match(/[\p{L}\p{N}]+|\S/gu) ?? [];
+}
+
 export const tooltipStyles = tv({
   slots: {
     positioner: "z-(--z-tooltip)",
@@ -14,7 +23,11 @@ export const tooltipStyles = tv({
       "motion-safe:data-[side=left]:starting:translate-x-1 motion-safe:data-[side=left]:data-starting-style:translate-x-1",
       "motion-safe:data-[side=right]:starting:-translate-x-1 motion-safe:data-[side=right]:data-starting-style:-translate-x-1",
     ],
-    shortcut: "font-mono font-normal text-primary-foreground/70 tracking-wide",
+    // The keys read as quiet text on the tooltip's fill ("Search ⌘K"), not as boxed key caps.
+    shortcut: [
+      "[&>*+*]:-ms-1 [&_[data-slot=kbd-key]]:h-auto [&_[data-slot=kbd-key]]:min-w-0 [&_[data-slot=kbd-key]]:border-0 [&_[data-slot=kbd-key]]:bg-transparent [&_[data-slot=kbd-key]]:px-0",
+      "[&_[data-slot=kbd-key]]:font-normal [&_[data-slot=kbd-key]]:text-primary-foreground/70 [&_[data-slot=kbd-key]]:text-xs [&_[data-slot=kbd-key]]:tracking-wide",
+    ],
     // Disabled buttons get no pointer or focus events, so they sit in a focusable wrapper.
     wrapper: "inline-flex rounded-control outline-none focus-visible:shadow-focus-ring",
   },
@@ -23,7 +36,10 @@ export const tooltipStyles = tv({
 export interface TooltipProps {
   /** The short label: "Copy link". Keep it plain text; tooltips are never interactive. */
   content: ReactNode;
-  /** A keyboard shortcut shown after the label, such as "⌘K". */
+  /**
+   * A keyboard shortcut shown after the label: symbols such as "⌘K" (one key per symbol), or keys
+   * joined by "+" such as "Mod+K", where "Mod" shows ⌘ on Apple devices and Ctrl elsewhere.
+   */
   shortcut?: string;
   /** The side of the trigger it shows on. It flips when there is no room. */
   side?: "top" | "right" | "bottom" | "left";

@@ -59,6 +59,68 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(rtl).toHaveAttribute("aria-valuenow", "39");
     });
 
+    test("tab arrows follow the reading direction", async ({ page }) => {
+      const ltr = page.getByRole("tablist", { name: "Project sections" });
+      await ltr.getByRole("tab", { name: "Overview" }).focus();
+      await page.keyboard.press("ArrowRight");
+      await expect(ltr.getByRole("tab", { name: "Activity" })).toBeFocused();
+      await expect(ltr.getByRole("tab", { name: "Activity" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+
+      const rtl = page.getByRole("tablist", { name: "أقسام المشروع" });
+      await rtl.getByRole("tab", { name: "نظرة عامة" }).focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(rtl.getByRole("tab", { name: "النشاط" })).toBeFocused();
+      await expect(rtl.getByRole("tab", { name: "النشاط" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      await page.keyboard.press("ArrowRight");
+      await expect(rtl.getByRole("tab", { name: "نظرة عامة" })).toBeFocused();
+      // The next tab sits to the left of the first one in right to left.
+      const first = await rtl.getByRole("tab", { name: "نظرة عامة" }).boundingBox();
+      const second = await rtl.getByRole("tab", { name: "النشاط" }).boundingBox();
+      expect(second?.x ?? 0).toBeLessThan(first?.x ?? 0);
+    });
+
+    for (const [dir, options, moveTo, inbox, open, close] of [
+      ["ltr", "Options", "Move to", "Inbox", "ArrowRight", "ArrowLeft"],
+      ["rtl", "خيارات", "نقل إلى", "البريد الوارد", "ArrowLeft", "ArrowRight"],
+    ] as const) {
+      test(`a submenu opens with ${open}, towards the end of the line (${dir})`, async ({
+        page,
+      }) => {
+        await page.getByRole("button", { name: options }).click();
+        const trigger = page.getByRole("menuitem", { name: moveTo });
+        await trigger.focus();
+        await page.keyboard.press(close);
+        await expect(page.getByRole("menuitem", { name: inbox })).toHaveCount(0);
+        await page.keyboard.press(open);
+        const item = page.getByRole("menuitem", { name: inbox });
+        await expect(item).toBeFocused();
+        const parent = await trigger.boundingBox();
+        await expect
+          .poll(async () => {
+            const sub = await page.locator("[data-slot=dropdown-menu-sub-popup]").boundingBox();
+            if (!parent || !sub) return false;
+            return dir === "rtl"
+              ? sub.x + sub.width <= parent.x + 1
+              : sub.x >= parent.x + parent.width - 1;
+          })
+          .toBe(true);
+        // The chevron that opens the submenu points towards it.
+        const chevron = trigger.locator("svg");
+        expect(
+          await chevron.evaluate((el) => getComputedStyle(el.parentElement as Element).scale),
+        ).toBe(dir === "rtl" ? "-1 1" : "none");
+        await page.keyboard.press(close);
+        await expect(trigger).toBeFocused();
+        await expect(page.getByRole("menuitem", { name: inbox })).toHaveCount(0);
+      });
+    }
+
     test("the slider fills from the right in right to left", async ({ page }) => {
       const rtl = page.getByRole("slider", { name: /^الصوت/ });
       const thumb = await rtl.boundingBox();

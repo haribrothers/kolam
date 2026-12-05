@@ -123,7 +123,7 @@ describe.each(eachPrimitive(implementations))("US-CMP-17 NavigationMenu (%s)", (
     const user = userEvent.setup();
     renderIn(<NavigationMenu items={items} />);
     await user.click(screen.getByRole("button", { name: "Menu" }));
-    const sheet = await screen.findByRole("dialog", { name: "Menu" });
+    const sheet = await screen.findByRole("dialog", { name: "Navigation" });
     const links = within(sheet)
       .getAllByRole("link")
       .map((link) => link.getAttribute("href"));

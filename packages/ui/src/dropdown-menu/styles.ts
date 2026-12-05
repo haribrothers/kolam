@@ -1,11 +1,13 @@
 import { createContext, type ReactElement, type ReactNode, useSyncExternalStore } from "react";
 import { tv } from "tailwind-variants";
+import { isApplePlatform } from "../kbd";
 
 export const dropdownMenuStyles = tv({
   slots: {
-    positioner: "z-(--z-dropdown) outline-none",
+    // On the modal layer, so a menu opened from a dialog, sheet or drawer stacks above it.
+    positioner: "z-(--z-modal) outline-none",
     popup: [
-      "z-(--z-dropdown) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
     ],
     // Under 640 px a dropdown leaves its trigger and docks to the bottom of the screen as a drawer.
     drawerPositioner:
@@ -16,25 +18,27 @@ export const dropdownMenuStyles = tv({
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",
     ],
     item: [
-      "relative flex w-full min-w-0 cursor-default select-none items-center gap-2 rounded-badge px-2 py-1.5 text-left text-sm no-underline outline-none",
+      "relative flex w-full min-w-0 cursor-default select-none items-center gap-2 rounded-badge px-2 py-1.5 text-start text-sm no-underline outline-none",
       "transition-colors duration-(--duration-fast) ease-standard",
       "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "data-popup-open:bg-hover data-[state=open]:bg-hover",
       "max-sm:min-h-touch-min",
     ],
     destructive: "text-danger-text data-highlighted:text-danger-text",
-    checkable: "pl-8",
+    checkable: "ps-8",
     indicator:
-      "absolute left-2 flex size-icon-sm items-center justify-center text-foreground [&_svg]:size-full",
+      "absolute start-2 flex size-icon-sm items-center justify-center text-foreground [&_svg]:size-full",
     icon: "flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground in-data-disabled:text-faint-foreground [&_svg]:size-full",
     destructiveIcon: "text-danger-text",
     label: "min-w-0 flex-1 truncate",
     chevron:
-      "ml-auto flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-full",
-    shortcut: "ml-auto flex shrink-0 items-center gap-0.5 pl-4",
-    key: "inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-xs border border-border bg-surface px-1 font-sans text-[0.6875rem] text-muted-foreground leading-none in-data-disabled:text-faint-foreground",
+      "ms-auto flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground rtl:-scale-x-100 [&_svg]:size-full",
+    shortcut:
+      "ms-auto flex shrink-0 items-center ps-4 in-data-disabled:[&_[data-slot=kbd-key]]:text-faint-foreground",
     groupLabel: "px-2 pt-1.5 pb-1 text-muted-foreground text-xs",
     separator: "-mx-1 my-1 h-px shrink-0 bg-border",
+    // A submenu always stacks above the menu that opened it, whichever renders first.
+    subLayer: "z-[calc(var(--z-modal)+1)]!",
   },
 });
 
@@ -134,38 +138,10 @@ export interface DropdownMenuSeparatorProps {
   className?: string;
 }
 
-const macSymbols: Record<string, string> = {
-  mod: "⌘",
-  meta: "⌘",
-  cmd: "⌘",
-  ctrl: "⌃",
-  control: "⌃",
-  alt: "⌥",
-  option: "⌥",
-  shift: "⇧",
-  backspace: "⌫",
-  delete: "⌦",
-  enter: "↵",
-  escape: "Esc",
-};
-const otherNames: Record<string, string> = {
-  mod: "Ctrl",
-  meta: "Win",
-  cmd: "Ctrl",
-  ctrl: "Ctrl",
-  control: "Ctrl",
-  alt: "Alt",
-  option: "Alt",
-  shift: "Shift",
-  backspace: "⌫",
-  delete: "Del",
-  enter: "Enter",
-  escape: "Esc",
-};
 const ariaNames: Record<string, [mac: string, other: string]> = {
   mod: ["Meta", "Control"],
   meta: ["Meta", "Meta"],
-  cmd: ["Meta", "Control"],
+  cmd: ["Meta", "Meta"],
   ctrl: ["Control", "Control"],
   control: ["Control", "Control"],
   alt: ["Alt", "Alt"],
@@ -177,15 +153,9 @@ const ariaNames: Record<string, [mac: string, other: string]> = {
   escape: ["Escape", "Escape"],
 };
 
-/** The keys of a shortcut such as "Mod+Shift+Z", as shown on this platform: ⌘ ⇧ Z or Ctrl Shift Z. */
-export function shortcutKeys(shortcut: string, mac: boolean): string[] {
-  return shortcut
-    .split("+")
-    .filter(Boolean)
-    .map((key) => {
-      const known = (mac ? macSymbols : otherNames)[key.toLowerCase()];
-      return known ?? (key.length === 1 ? key.toUpperCase() : key);
-    });
+/** The keys of a shortcut such as "Mod+Shift+Z", one per key cap: Mod, Shift, Z. */
+export function shortcutKeys(shortcut: string): string[] {
+  return shortcut.split("+").filter(Boolean);
 }
 
 /** The shortcut in `aria-keyshortcuts` form, such as "Meta+D" or "Control+D". */
@@ -200,20 +170,14 @@ export function ariaShortcut(shortcut: string, mac: boolean): string {
     .join("+");
 }
 
-function detectApple(): boolean {
-  const nav = navigator as Navigator & { userAgentData?: { platform?: string } };
-  const platform = nav.userAgentData?.platform || nav.platform || nav.userAgent;
-  return /mac|iphone|ipad|ipod/i.test(platform);
-}
-
 /**
- * Whether shortcuts should use Apple's symbols. The server and the first render assume another
- * platform; the browser then switches to its own.
+ * Whether shortcuts are announced with Apple's keys, matching what the key caps show. The server
+ * and the first render assume another platform; the browser then switches to its own.
  */
 export function useApplePlatform(): boolean {
   return useSyncExternalStore(
     () => () => {},
-    detectApple,
+    isApplePlatform,
     () => false,
   );
 }

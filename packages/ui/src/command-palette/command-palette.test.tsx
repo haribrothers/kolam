@@ -5,13 +5,7 @@ import { type ReactNode, useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { PrimitivesProvider } from "../primitives";
-import {
-  CommandGroup,
-  CommandItem,
-  CommandPalette,
-  type CommandPaletteProps,
-  implementations,
-} from ".";
+import { CommandGroup, CommandItem, CommandPalette, type CommandPaletteProps } from ".";
 import { collectCommands, matchesQuery } from "./styles";
 
 beforeAll(() => {
@@ -71,179 +65,184 @@ function Page({ onRun }: { onRun: (name: string) => void }) {
   );
 }
 
-describe.each(eachPrimitive(implementations))("US-CMP-19 CommandPalette (%s)", (primitive) => {
-  const renderIn = (ui: ReactNode) =>
-    render(<PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>);
-  const input = () => screen.getByRole("combobox", { name: "Search commands" });
+describe.each(eachPrimitive({ "base-ui": CommandPalette, radix: CommandPalette }))(
+  "US-CMP-19 CommandPalette (%s)",
+  (primitive) => {
+    const renderIn = (ui: ReactNode) =>
+      render(<PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>);
+    const input = () => screen.getByRole("combobox", { name: "Search commands" });
 
-  it("opens with Cmd + K, focus in the input, and Ctrl + K closes it again", async () => {
-    const user = userEvent.setup();
-    renderIn(<Page onRun={() => {}} />);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    await user.keyboard("{Meta>}k{/Meta}");
-    const dialog = await screen.findByRole("dialog", { name: "Command palette" });
-    await waitFor(() => expect(within(dialog).getByRole("combobox")).toHaveFocus());
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
+    it("opens with Cmd + K, focus in the input, and Ctrl + K closes it again", async () => {
+      const user = userEvent.setup();
+      renderIn(<Page onRun={() => {}} />);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      await user.keyboard("{Meta>}k{/Meta}");
+      const dialog = await screen.findByRole("dialog", { name: "Command palette" });
+      await waitFor(() => expect(within(dialog).getByRole("combobox")).toHaveFocus());
+      await user.keyboard("{Control>}k{/Control}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
 
-  it("opens with Ctrl + K even from another control", async () => {
-    const user = userEvent.setup();
-    renderIn(<Page onRun={() => {}} />);
-    screen.getByRole("button", { name: "Elsewhere" }).focus();
-    await user.keyboard("{Control>}k{/Control}");
-    await screen.findByRole("dialog");
-    await waitFor(() => expect(input()).toHaveFocus());
-  });
+    it("opens with Ctrl + K even from another control", async () => {
+      const user = userEvent.setup();
+      renderIn(<Page onRun={() => {}} />);
+      screen.getByRole("button", { name: "Elsewhere" }).focus();
+      await user.keyboard("{Control>}k{/Control}");
+      await screen.findByRole("dialog");
+      await waitFor(() => expect(input()).toHaveFocus());
+    });
 
-  it("runs the highlighted command's onSelect on Down then Enter, and closes", async () => {
-    const user = userEvent.setup();
-    const onRun = vi.fn();
-    renderIn(<Page onRun={onRun} />);
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("{ArrowDown}");
-    const first = screen.getByRole("option", { name: "Theme editor" });
-    expect(first).toHaveAttribute("aria-selected", "true");
-    expect(input()).toHaveAttribute("aria-activedescendant", first.id);
-    await user.keyboard("{ArrowDown}{Enter}");
-    expect(onRun).toHaveBeenCalledExactlyOnceWith("Themes gallery");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
+    it("runs the highlighted command's onSelect on Down then Enter, and closes", async () => {
+      const user = userEvent.setup();
+      const onRun = vi.fn();
+      renderIn(<Page onRun={onRun} />);
+      await user.keyboard("{Control>}k{/Control}");
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("{ArrowDown}");
+      const first = screen.getByRole("option", { name: "Theme editor" });
+      expect(first).toHaveAttribute("aria-selected", "true");
+      expect(input()).toHaveAttribute("aria-activedescendant", first.id);
+      await user.keyboard("{ArrowDown}{Enter}");
+      expect(onRun).toHaveBeenCalledExactlyOnceWith("Themes gallery");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
 
-  it("runs a command on click and closes", async () => {
-    const user = userEvent.setup();
-    const onRun = vi.fn();
-    renderIn(<Page onRun={onRun} />);
-    await user.keyboard("{Control>}k{/Control}");
-    await user.click(await screen.findByRole("option", { name: "Pricing" }));
-    expect(onRun).toHaveBeenCalledWith("Pricing");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
+    it("runs a command on click and closes", async () => {
+      const user = userEvent.setup();
+      const onRun = vi.fn();
+      renderIn(<Page onRun={onRun} />);
+      await user.keyboard("{Control>}k{/Control}");
+      await user.click(await screen.findByRole("option", { name: "Pricing" }));
+      expect(onRun).toHaveBeenCalledWith("Pricing");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
 
-  it('groups results for "the" under Pages and Actions and announces the count', async () => {
-    const user = userEvent.setup();
-    renderIn(<Palette defaultOpen />);
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("the");
-    const pages = screen.getByRole("group", { name: "Pages" });
-    const actions = screen.getByRole("group", { name: "Actions" });
-    expect(
-      within(pages)
-        .getAllByRole("option")
-        .map((o) => o.textContent),
-    ).toEqual(["Theme editor", "Themes gallery"]);
-    expect(within(actions).getAllByRole("option", { name: "Toggle theme" })).toHaveLength(1);
-    expect(within(actions).getAllByRole("option")).toHaveLength(1);
-    expect(screen.getByRole("status")).toHaveTextContent("3 results");
-    // Typing highlights the first match, so Enter runs it straight away.
-    expect(screen.getByRole("option", { name: "Theme editor" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-  });
+    it('groups results for "the" under Pages and Actions and announces the count', async () => {
+      const user = userEvent.setup();
+      renderIn(<Palette defaultOpen />);
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("the");
+      const pages = screen.getByRole("group", { name: "Pages" });
+      const actions = screen.getByRole("group", { name: "Actions" });
+      expect(
+        within(pages)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
+      ).toEqual(["Theme editor", "Themes gallery"]);
+      expect(within(actions).getAllByRole("option", { name: "Toggle theme" })).toHaveLength(1);
+      expect(within(actions).getAllByRole("option")).toHaveLength(1);
+      expect(screen.getByRole("status")).toHaveTextContent("3 results");
+      // Typing highlights the first match, so Enter runs it straight away.
+      expect(screen.getByRole("option", { name: "Theme editor" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
 
-  it("matches command keywords, ignoring case", async () => {
-    const user = userEvent.setup();
-    renderIn(<Palette defaultOpen />);
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("COLOURS");
-    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Theme editor"]);
-    expect(screen.getByRole("status")).toHaveTextContent("1 result");
-  });
+    it("matches command keywords, ignoring case", async () => {
+      const user = userEvent.setup();
+      renderIn(<Palette defaultOpen />);
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("COLOURS");
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Theme editor"]);
+      expect(screen.getByRole("status")).toHaveTextContent("1 result");
+    });
 
-  it('shows No results for "zebra" and the hint when nothing matches', async () => {
-    const user = userEvent.setup();
-    renderIn(<Palette defaultOpen />);
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("zebra");
-    expect(screen.queryAllByRole("option")).toHaveLength(0);
-    expect(screen.getByText('No results for "zebra"')).toBeVisible();
-    expect(screen.getByText("Try a page name or an action.")).toBeVisible();
-    expect(screen.getByRole("status")).toHaveTextContent("No results");
-  });
+    it('shows No results for "zebra" and the hint when nothing matches', async () => {
+      const user = userEvent.setup();
+      renderIn(<Palette defaultOpen />);
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("zebra");
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      expect(screen.getByText('No results for "zebra"')).toBeVisible();
+      expect(screen.getByText("Try a page name or an action.")).toBeVisible();
+      expect(screen.getByRole("status")).toHaveTextContent("No results");
+    });
 
-  it("lists every result, the rest past eight scroll in the list", async () => {
-    renderIn(<Palette defaultOpen />);
-    await screen.findByRole("dialog");
-    const list = screen.getByRole("listbox", { name: "Commands" });
-    expect(within(list).getAllByRole("option")).toHaveLength(12);
-    expect(list.className).toMatch(/\boverflow-y-auto\b/);
-  });
+    it("lists every result, the rest past eight scroll in the list", async () => {
+      renderIn(<Palette defaultOpen />);
+      await screen.findByRole("dialog");
+      const list = screen.getByRole("listbox", { name: "Commands" });
+      expect(within(list).getAllByRole("option")).toHaveLength(12);
+      expect(list.className).toMatch(/\boverflow-y-auto\b/);
+    });
 
-  it("skips disabled commands with the arrow keys", async () => {
-    const user = userEvent.setup();
-    const onRun = vi.fn();
-    renderIn(<Palette defaultOpen onRun={onRun} />);
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("t");
-    await user.keyboard("{ArrowUp}");
-    // From the first match, Up stays put; the last enabled match is Toggle theme.
-    for (let i = 0; i < 12; i++) await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("option", { name: "Toggle theme" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    expect(screen.getByRole("option", { name: "Invite people" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await user.keyboard("{Enter}");
-    expect(onRun).toHaveBeenCalledWith("Toggle theme");
-  });
+    it("skips disabled commands with the arrow keys", async () => {
+      const user = userEvent.setup();
+      const onRun = vi.fn();
+      renderIn(<Palette defaultOpen onRun={onRun} />);
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("t");
+      await user.keyboard("{ArrowUp}");
+      // From the first match, Up stays put; the last enabled match is Toggle theme.
+      for (let i = 0; i < 12; i++) await user.keyboard("{ArrowDown}");
+      expect(screen.getByRole("option", { name: "Toggle theme" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+      expect(screen.getByRole("option", { name: "Invite people" })).toHaveAttribute(
+        "aria-disabled",
+        "true",
+      );
+      await user.keyboard("{Enter}");
+      expect(onRun).toHaveBeenCalledWith("Toggle theme");
+    });
 
-  it("shows the footer hints and a command's shortcut", async () => {
-    renderIn(<Palette defaultOpen />);
-    const dialog = await screen.findByRole("dialog");
-    const footer = dialog.querySelector("[data-slot=command-palette-footer]") as HTMLElement;
-    expect(footer).toHaveTextContent("↑↓ move");
-    expect(footer).toHaveTextContent("↵ open");
-    expect(footer).toHaveTextContent("esc close");
-    const toggle = screen.getByRole("option", { name: "Toggle theme" });
-    expect([...toggle.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["⌘", "⇧", "L"]);
-  });
+    it("shows the footer hints and a command's shortcut", async () => {
+      renderIn(<Palette defaultOpen />);
+      const dialog = await screen.findByRole("dialog");
+      const footer = dialog.querySelector("[data-slot=command-palette-footer]") as HTMLElement;
+      expect(footer).toHaveTextContent("↑↓ move");
+      expect(footer).toHaveTextContent("↵ open");
+      expect(footer).toHaveTextContent("esc close");
+      const toggle = screen.getByRole("option", { name: "Toggle theme" });
+      expect([...toggle.querySelectorAll("[data-slot=kbd-key]")].map((k) => k.textContent)).toEqual(
+        ["⌘", "⇧", "L"],
+      );
+    });
 
-  it("closes on Esc and starts empty the next time", async () => {
-    const user = userEvent.setup();
-    renderIn(<Page onRun={() => {}} />);
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() => expect(input()).toHaveFocus());
-    await user.keyboard("zebra{Escape}");
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    await user.keyboard("{Control>}k{/Control}");
-    await waitFor(() => expect(input()).toHaveFocus());
-    expect(input()).toHaveValue("");
-  });
+    it("closes on Esc and starts empty the next time", async () => {
+      const user = userEvent.setup();
+      renderIn(<Page onRun={() => {}} />);
+      await user.keyboard("{Control>}k{/Control}");
+      await waitFor(() => expect(input()).toHaveFocus());
+      await user.keyboard("zebra{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await user.keyboard("{Control>}k{/Control}");
+      await waitFor(() => expect(input()).toHaveFocus());
+      expect(input()).toHaveValue("");
+    });
 
-  it("renders in place with the inline variant", async () => {
-    const user = userEvent.setup();
-    const onRun = vi.fn();
-    renderIn(<Palette variant="inline" defaultQuery="the" onRun={onRun} />);
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getAllByRole("option")).toHaveLength(3);
-    input().focus();
-    await user.keyboard("{Enter}");
-    expect(onRun).toHaveBeenCalledWith("Theme editor");
-  });
+    it("renders in place with the inline variant", async () => {
+      const user = userEvent.setup();
+      const onRun = vi.fn();
+      renderIn(<Palette variant="inline" defaultQuery="the" onRun={onRun} />);
+      expect(screen.queryByRole("dialog")).toBeNull();
+      expect(screen.getAllByRole("option")).toHaveLength(3);
+      input().focus();
+      await user.keyboard("{Enter}");
+      expect(onRun).toHaveBeenCalledWith("Theme editor");
+    });
 
-  it("has no axe violations, with results and with none", async () => {
-    const user = userEvent.setup();
-    const { container } = renderIn(<Palette variant="inline" defaultQuery="the" />);
-    expect((await axe(container)).violations).toEqual([]);
-    input().focus();
-    await user.clear(input());
-    await user.keyboard("zebra");
-    expect((await axe(container)).violations).toEqual([]);
-  });
+    it("has no axe violations, with results and with none", async () => {
+      const user = userEvent.setup();
+      const { container } = renderIn(<Palette variant="inline" defaultQuery="the" />);
+      expect((await axe(container)).violations).toEqual([]);
+      input().focus();
+      await user.clear(input());
+      await user.keyboard("zebra");
+      expect((await axe(container)).violations).toEqual([]);
+    });
 
-  it("has no axe violations as an open dialog", async () => {
-    renderIn(<Palette defaultOpen />);
-    await screen.findByRole("dialog");
-    await act(async () => {});
-    const open = await axe(document.body, { rules: { region: { enabled: false } } });
-    expect(open.violations).toEqual([]);
-  });
-});
+    it("has no axe violations as an open dialog", async () => {
+      renderIn(<Palette defaultOpen />);
+      await screen.findByRole("dialog");
+      await act(async () => {});
+      const open = await axe(document.body, { rules: { region: { enabled: false } } });
+      expect(open.violations).toEqual([]);
+    });
+  },
+);
 
 describe("US-CMP-19 command search", () => {
   it("reads groups and commands through fragments", () => {

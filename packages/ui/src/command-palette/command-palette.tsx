@@ -1,7 +1,8 @@
 "use client";
 
-import { Dialog } from "@base-ui/react/dialog";
-import { type ReactNode, type RefObject, useId, useRef } from "react";
+import { type ReactNode, useId, useRef } from "react";
+import { Dialog, DialogContent, DialogTitle } from "../dialog";
+import { Kbd } from "../kbd";
 import {
   type Command,
   type CommandGroupProps,
@@ -38,12 +39,10 @@ export function CommandPalette({
   children,
 }: CommandPaletteProps) {
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
-  const inputRef = useRef<HTMLInputElement>(null);
   useOpenShortcut(shortcut && variant === "dialog", () => setOpen(!isOpen));
 
   const panel = (onDone: () => void) => (
     <CommandPanel
-      inputRef={inputRef}
       placeholder={placeholder}
       emptyMessage={emptyMessage}
       emptyHint={emptyHint}
@@ -57,20 +56,15 @@ export function CommandPalette({
   );
 
   if (variant === "inline") return panel(() => {});
+  // The dialog keeps its form on phones too: near the top, the on-screen keyboard leaves the
+  // results in view. Focus starts in the search field, its first control.
   return (
-    <Dialog.Root open={isOpen} onOpenChange={(next) => setOpen(next)}>
-      <Dialog.Portal>
-        <Dialog.Backdrop className={styles.backdrop()} />
-        <Dialog.Popup
-          data-slot="command-palette-dialog"
-          initialFocus={inputRef}
-          className={styles.popup()}
-        >
-          <Dialog.Title className="sr-only">Command palette</Dialog.Title>
-          {panel(() => setOpen(false))}
-        </Dialog.Popup>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Dialog open={isOpen} onOpenChange={setOpen} adaptive="dialog">
+      <DialogContent closeButton={false} className={styles.popup()}>
+        <DialogTitle className="sr-only">Command palette</DialogTitle>
+        {panel(() => setOpen(false))}
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -87,7 +81,6 @@ export function CommandItem(_props: CommandItemProps): ReactNode {
 }
 
 function CommandPanel({
-  inputRef,
   placeholder,
   emptyMessage,
   emptyHint,
@@ -97,7 +90,6 @@ function CommandPanel({
   onDone,
   children,
 }: {
-  inputRef: RefObject<HTMLInputElement | null>;
   placeholder: string;
   emptyMessage: ReactNode;
   emptyHint: ReactNode;
@@ -123,7 +115,6 @@ function CommandPanel({
       <div className={styles.inputRow()}>
         <SearchIcon />
         <input
-          ref={inputRef}
           role="combobox"
           aria-label={ariaLabel}
           aria-expanded="true"
@@ -190,11 +181,7 @@ function CommandPanel({
                   <span className={styles.itemLabel()}>{command.children}</span>
                   {command.shortcut ? (
                     <span aria-hidden="true" className={styles.shortcut()}>
-                      {shortcutKeys(command.shortcut).map((key, k) => (
-                        <kbd key={k} className={styles.key()}>
-                          {key}
-                        </kbd>
-                      ))}
+                      <Kbd keys={shortcutKeys(command.shortcut)} />
                     </span>
                   ) : null}
                 </div>

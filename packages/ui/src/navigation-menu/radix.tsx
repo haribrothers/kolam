@@ -1,7 +1,8 @@
 "use client";
 
-import { Dialog, NavigationMenu as RadixNavigationMenu } from "radix-ui";
+import { NavigationMenu as RadixNavigationMenu } from "radix-ui";
 import { useContext, useState } from "react";
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,
   type NavigationMenuLinkProps,
@@ -20,7 +21,7 @@ export function NavigationMenu({
   items,
   defaultValue,
   "aria-label": ariaLabel = "Main",
-  sheetTitle = "Menu",
+  sheetTitle = "Navigation",
   container,
   className,
 }: NavigationMenuProps) {
@@ -124,33 +125,23 @@ function PhoneSheet({
   container?: HTMLElement | null;
 }) {
   return (
-    <Dialog.Root>
-      <Dialog.Trigger
-        aria-label={title}
-        data-slot="navigation-menu-sheet-trigger"
-        className={styles.menuButton()}
-      >
-        <MenuIcon />
-      </Dialog.Trigger>
-      <Dialog.Portal container={container ?? undefined}>
-        <Dialog.Overlay className={styles.backdrop()} />
-        <Dialog.Content
-          data-slot="navigation-menu-sheet"
-          aria-describedby={undefined}
-          className={styles.sheet()}
-        >
-          <div className={styles.sheetHeader()}>
-            <Dialog.Title className={styles.sheetTitle()}>{title}</Dialog.Title>
-            <Dialog.Close aria-label="Close" className={styles.sheetClose()}>
-              <CloseIcon />
-            </Dialog.Close>
-          </div>
+    <Sheet side="left" container={container}>
+      <SheetTrigger aria-label="Menu" className={styles.menuButton()} asChild>
+        <button type="button" data-slot="navigation-menu-sheet-trigger">
+          <MenuIcon />
+        </button>
+      </SheetTrigger>
+      <SheetContent className={styles.sheet()}>
+        <SheetHeader>
+          <SheetTitle>{title}</SheetTitle>
+        </SheetHeader>
+        <SheetBody>
           <NavigationMenuPlace value="sheet">
             <SheetLinks items={items} />
           </NavigationMenuPlace>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+        </SheetBody>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -186,21 +177,6 @@ function MenuIcon() {
       aria-hidden="true"
     >
       <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }

@@ -15,7 +15,8 @@ export const autocompleteStyles = tv({
       disabledControl,
       touchTarget,
     ],
-    positioner: "z-(--z-dropdown) outline-none",
+    // On the modal layer, so a list opened from a dialog, sheet or drawer stacks above it.
+    positioner: "z-(--z-modal) outline-none",
     popup:
       "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
     list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",

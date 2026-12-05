@@ -57,7 +57,7 @@ export const colorPickerStyles = tv({
     panel: "flex w-60 flex-col gap-3 p-3 text-foreground",
     surface: "rounded-overlay border border-border bg-popover shadow-overlay",
     popup: [
-      "z-50 origin-(--transform-origin) outline-none",
+      "z-(--z-modal) origin-(--transform-origin) outline-none",
       "transition-[opacity,scale] duration-(--duration-fast) ease-standard",
       "data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0",
     ],

@@ -69,7 +69,7 @@ export function CollapsibleTrigger({ className, children, ...props }: Collapsibl
 export function CollapsibleContent({ className, children }: CollapsibleContentProps) {
   return (
     <BaseCollapsible.Panel data-slot="collapsible-content" className={styles.panel()}>
-      <div className={className}>{children}</div>
+      <div className={styles.inner({ className })}>{children}</div>
     </BaseCollapsible.Panel>
   );
 }

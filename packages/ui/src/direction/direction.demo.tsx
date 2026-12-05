@@ -2,8 +2,67 @@
 
 import { useState } from "react";
 import { ChevronRightIcon, StarIcon } from "../../demo/icons";
+import { Button } from "../button";
+import { DropdownMenu, DropdownMenuItem, DropdownMenuSub } from "../dropdown-menu";
 import { Slider } from "../slider";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "../tabs";
 import { Direction } from ".";
+
+const words = {
+  ltr: {
+    sections: "Project sections",
+    tabs: ["Overview", "Activity", "Settings"],
+    options: "Options",
+    rename: "Rename",
+    move: "Move to",
+    places: ["Inbox", "Archive"],
+  },
+  rtl: {
+    sections: "أقسام المشروع",
+    tabs: ["نظرة عامة", "النشاط", "الإعدادات"],
+    options: "خيارات",
+    rename: "إعادة التسمية",
+    move: "نقل إلى",
+    places: ["البريد الوارد", "الأرشيف"],
+  },
+} as const;
+
+/** Tabs and a menu with a submenu, whose arrow keys follow the reading direction. */
+function Controls({ dir }: { dir: "ltr" | "rtl" }) {
+  const text = words[dir];
+  return (
+    <>
+      <Tabs defaultValue="0">
+        <TabsList aria-label={text.sections}>
+          {text.tabs.map((label, index) => (
+            <TabsTab key={label} value={String(index)}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {text.tabs.map((label, index) => (
+          <TabsPanel
+            key={label}
+            value={String(index)}
+            className="pt-3 text-muted-foreground text-sm"
+          >
+            {label}
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <div>
+        <DropdownMenu trigger={<Button variant="outline">{text.options}</Button>}>
+          <DropdownMenuItem>{text.rename}</DropdownMenuItem>
+          <DropdownMenuSub label={text.move}>
+            {text.places.map((place) => (
+              <DropdownMenuItem key={place}>{place}</DropdownMenuItem>
+            ))}
+          </DropdownMenuSub>
+        </DropdownMenu>
+      </div>
+    </>
+  );
+}
 
 function Member({ name, title, testId }: { name: string; title: string; testId: string }) {
   return (
@@ -50,6 +109,7 @@ export function DirectionDemo() {
               onValueChange={(next) => setLtrVolume(next as number[])}
             />
           </div>
+          <Controls dir="ltr" />
         </section>
       </Direction>
       <Direction dir="rtl">
@@ -65,6 +125,7 @@ export function DirectionDemo() {
               onValueChange={(next) => setRtlVolume(next as number[])}
             />
           </div>
+          <Controls dir="rtl" />
         </section>
       </Direction>
     </div>

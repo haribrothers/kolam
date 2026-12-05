@@ -10,7 +10,10 @@ import { focusRing, touchTarget } from "../../system/control";
  */
 export const collapsibleStyles = tv({
   slots: {
-    root: "flex w-full flex-col gap-2",
+    root: "flex w-full flex-col",
+    // The space above the content sits inside the part that opens and closes, so a closed
+    // collapsible takes no room below its trigger whether its content stays mounted or not.
+    inner: "pt-2",
     trigger: [
       "group/trigger inline-flex min-h-8 cursor-pointer select-none items-center justify-between gap-2 rounded-control px-2 text-start font-medium text-foreground text-sm",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover",

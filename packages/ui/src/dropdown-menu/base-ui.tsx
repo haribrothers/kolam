@@ -1,7 +1,9 @@
 "use client";
 
+import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { type MouseEvent, useContext } from "react";
+import { Kbd } from "../kbd";
 import {
   ariaShortcut,
   type DropdownMenuCheckboxItemProps,
@@ -36,6 +38,8 @@ export function DropdownMenu({
   className,
   children,
 }: DropdownMenuProps) {
+  // Popups render at the end of the page, so they take the reading direction along.
+  const direction = useDirection();
   return (
     <Menu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       <Menu.Trigger render={trigger} data-slot="dropdown-menu-trigger" />
@@ -48,6 +52,7 @@ export function DropdownMenu({
           className={styles.positioner({ class: styles.drawerPositioner() })}
         >
           <Menu.Popup
+            dir={direction}
             data-slot="dropdown-menu-popup"
             className={styles.popup({
               class: [styles.drawerPopup(), "max-h-(--available-height)", className],
@@ -89,7 +94,7 @@ export function DropdownMenuItem({
         </span>
       ) : null}
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </>
   );
   const keyshortcuts = shortcut ? ariaShortcut(shortcut, apple) : undefined;
@@ -166,7 +171,7 @@ export function DropdownMenuCheckboxItem({
         <CheckIcon />
       </Menu.CheckboxItemIndicator>
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </Menu.CheckboxItem>
   );
 }
@@ -221,7 +226,7 @@ export function DropdownMenuRadioItem({
         <DotIcon />
       </Menu.RadioItemIndicator>
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </Menu.RadioItem>
   );
 }
@@ -248,6 +253,7 @@ export function DropdownMenuSub({
   className,
 }: DropdownMenuSubProps) {
   const container = useContext(MenuContainerContext);
+  const direction = useDirection();
   return (
     <Menu.SubmenuRoot defaultOpen={defaultOpen}>
       <Menu.SubmenuTrigger
@@ -266,11 +272,14 @@ export function DropdownMenuSub({
           sideOffset={6}
           alignOffset={-5}
           collisionPadding={8}
-          className={styles.positioner()}
+          className={styles.positioner({ class: styles.subLayer() })}
         >
           <Menu.Popup
+            dir={direction}
             data-slot="dropdown-menu-sub-popup"
-            className={styles.popup({ class: ["max-h-(--available-height)", className] })}
+            className={styles.popup({
+              class: [styles.subLayer(), "max-h-(--available-height)", className],
+            })}
           >
             {children}
           </Menu.Popup>
@@ -289,11 +298,7 @@ export function DropdownMenuSeparator({ className }: DropdownMenuSeparatorProps)
 function Shortcut({ keys }: { keys: string[] }) {
   return (
     <span aria-hidden="true" data-slot="dropdown-menu-shortcut" className={styles.shortcut()}>
-      {keys.map((key) => (
-        <kbd key={key} className={styles.key()}>
-          {key}
-        </kbd>
-      ))}
+      <Kbd keys={keys} />
     </span>
   );
 }

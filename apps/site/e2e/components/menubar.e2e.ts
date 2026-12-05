@@ -4,8 +4,15 @@ import { emulatePlatform } from "../support/platform";
 const trigger = (page: Page, name: string) =>
   page.getByRole("menubar", { name: "Editor" }).getByRole("menuitem", { name, exact: true });
 
+// The keys each key cap shows; the screen reader words beside them are left out.
 const keysOf = (page: Page, name: string) =>
-  page.getByRole("menu").getByRole("menuitem", { name, exact: true }).locator("kbd");
+  page
+    .getByRole("menu")
+    .getByRole("menuitem", { name, exact: true })
+    .locator("[data-slot=kbd-key]")
+    .evaluateAll((keys) =>
+      keys.map((key) => key.querySelector("[aria-hidden]")?.textContent ?? key.textContent),
+    );
 
 const openEdit = async (page: Page) => {
   await trigger(page, "Edit").focus();
@@ -62,8 +69,8 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await page.reload();
       await expect(page.locator("main[data-ready]")).toBeVisible();
       await openEdit(page);
-      await expect(keysOf(page, "Undo")).toHaveText(["Ctrl", "Z"]);
-      await expect(keysOf(page, "Copy")).toHaveText(["Ctrl", "C"]);
+      await expect.poll(() => keysOf(page, "Undo")).toEqual(["Ctrl", "Z"]);
+      await expect.poll(() => keysOf(page, "Copy")).toEqual(["Ctrl", "C"]);
     });
 
     test('shows "⌘ Z" on macOS', async ({ page }) => {
@@ -71,8 +78,8 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await page.reload();
       await expect(page.locator("main[data-ready]")).toBeVisible();
       await openEdit(page);
-      await expect(keysOf(page, "Undo")).toHaveText(["⌘", "Z"]);
-      await expect(keysOf(page, "Redo")).toHaveText(["⇧", "⌘", "Z"]);
+      await expect.poll(() => keysOf(page, "Undo")).toEqual(["⌘", "Z"]);
+      await expect.poll(() => keysOf(page, "Redo")).toEqual(["⇧", "⌘", "Z"]);
     });
   });
 }

@@ -276,7 +276,7 @@ export function ColorPicker({
       </Popover.Trigger>
       {hidden}
       <Popover.Portal container={container ?? undefined}>
-        <Popover.Positioner side="bottom" align="start" sideOffset={6} className="z-50">
+        <Popover.Positioner side="bottom" align="start" sideOffset={6} className="z-(--z-modal)">
           <Popover.Popup
             aria-label={label ?? "Colour picker"}
             className={styles.popup({ className: styles.surface() })}

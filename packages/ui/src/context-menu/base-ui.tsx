@@ -1,6 +1,7 @@
 "use client";
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
+import { useDirection } from "@base-ui/react/direction-provider";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import { type ContextMenuProps, contextMenuStyles, openFromKeyboard } from "./styles";
 
@@ -21,6 +22,8 @@ export function ContextMenu({
   onKeyDown,
   ...props
 }: ContextMenuProps) {
+  // Popups render at the end of the page, so they take the reading direction along.
+  const direction = useDirection();
   return (
     <BaseContextMenu.Root onOpenChange={(next) => onOpenChange?.(next)}>
       <BaseContextMenu.Trigger
@@ -37,6 +40,7 @@ export function ContextMenu({
       <BaseContextMenu.Portal container={container ?? undefined}>
         <BaseContextMenu.Positioner collisionPadding={8} className={menu.positioner()}>
           <BaseContextMenu.Popup
+            dir={direction}
             data-slot="context-menu-popup"
             className={menu.popup({ class: "max-h-(--available-height)" })}
           >

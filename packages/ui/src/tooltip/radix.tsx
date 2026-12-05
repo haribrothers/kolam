@@ -1,7 +1,8 @@
 "use client";
 
 import { Tooltip as RadixTooltip } from "radix-ui";
-import { type TooltipProps, tooltipStyles, triggerElement } from "./styles";
+import { Kbd } from "../kbd";
+import { shortcutKeys, type TooltipProps, tooltipStyles, triggerElement } from "./styles";
 
 const styles = tooltipStyles();
 
@@ -36,7 +37,7 @@ export function Tooltip({
             className={styles.popup({ className })}
           >
             {content}
-            {shortcut ? <kbd className={styles.shortcut()}>{shortcut}</kbd> : null}
+            {shortcut ? <Kbd keys={shortcutKeys(shortcut)} className={styles.shortcut()} /> : null}
           </RadixTooltip.Content>
         </RadixTooltip.Portal>
       </RadixTooltip.Root>

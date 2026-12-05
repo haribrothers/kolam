@@ -135,7 +135,13 @@ export function DialogContent({
   const parts = dialogStyles({ size, contained: Boolean(container) });
   return (
     <RadixDialog.Portal container={container ?? undefined}>
-      <RadixDialog.Overlay data-slot="dialog-backdrop" className={parts.backdrop()} />
+      {/* Radix leaves out the overlay of a non-modal dialog, so one in a container gets the same
+          scrim as a plain element. */}
+      {container ? (
+        <div data-slot="dialog-backdrop" className={parts.backdrop()} />
+      ) : (
+        <RadixDialog.Overlay data-slot="dialog-backdrop" className={parts.backdrop()} />
+      )}
       <RadixDialog.Content
         data-slot="dialog-content"
         data-size={size}

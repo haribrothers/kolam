@@ -1,7 +1,8 @@
 "use client";
 
 import { ContextMenu, Menubar, DropdownMenu as RadixDropdownMenu } from "radix-ui";
-import { useContext, useId, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
+import { Kbd } from "../kbd";
 import {
   ariaShortcut,
   type DropdownMenuCheckboxItemProps,
@@ -106,7 +107,7 @@ export function DropdownMenuItem({
         </span>
       ) : null}
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </>
   );
   return (
@@ -154,7 +155,7 @@ export function DropdownMenuCheckboxItem({
         <CheckIcon />
       </Parts.ItemIndicator>
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </Parts.CheckboxItem>
   );
 }
@@ -211,7 +212,7 @@ export function DropdownMenuRadioItem({
         <DotIcon />
       </Parts.ItemIndicator>
       <span className={styles.label()}>{children}</span>
-      {shortcut ? <Shortcut keys={shortcutKeys(shortcut, apple)} /> : null}
+      {shortcut ? <Shortcut keys={shortcutKeys(shortcut)} /> : null}
     </Parts.RadioItem>
   );
 }
@@ -243,6 +244,15 @@ export function DropdownMenuSub({
 }: DropdownMenuSubProps) {
   const Parts = useParts();
   const container = useContext(MenuContainerContext);
+  // A submenu open at first stays open while the menus around it take focus as they mount;
+  // after that, focus moving elsewhere closes it as usual.
+  const mounted = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      mounted.current = true;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   return (
     <Parts.Sub defaultOpen={defaultOpen}>
       <Parts.SubTrigger
@@ -259,11 +269,18 @@ export function DropdownMenuSub({
       <Parts.Portal container={container ?? undefined}>
         <Parts.SubContent
           data-slot="dropdown-menu-sub-popup"
+          onFocusOutside={(event) => {
+            if (!mounted.current) event.preventDefault();
+          }}
           sideOffset={6}
           alignOffset={-5}
           collisionPadding={8}
           className={styles.popup({
-            class: ["max-h-(--radix-dropdown-menu-content-available-height)", className],
+            class: [
+              styles.subLayer(),
+              "max-h-(--radix-dropdown-menu-content-available-height)",
+              className,
+            ],
           })}
         >
           {children}
@@ -298,11 +315,7 @@ function useControllable<T>(
 function Shortcut({ keys }: { keys: string[] }) {
   return (
     <span aria-hidden="true" data-slot="dropdown-menu-shortcut" className={styles.shortcut()}>
-      {keys.map((key) => (
-        <kbd key={key} className={styles.key()}>
-          {key}
-        </kbd>
-      ))}
+      <Kbd keys={keys} />
     </span>
   );
 }

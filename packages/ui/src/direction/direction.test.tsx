@@ -1,11 +1,14 @@
 import { eachPrimitive } from "@internal/testing/primitives";
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { Button } from "../button";
+import { DropdownMenu, DropdownMenuItem, DropdownMenuSub } from "../dropdown-menu";
 import { PrimitivesProvider } from "../primitives";
 import { Slider } from "../slider";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "../tabs";
 import { Direction, implementations } from ".";
 
 beforeAll(() => {
@@ -70,6 +73,63 @@ describe.each(eachPrimitive(implementations))("US-CMP-30 Direction (%s)", (primi
       thumb.focus();
       await user.keyboard(increase);
       expect(thumb).toHaveAttribute("aria-valuenow", "41");
+    });
+  }
+
+  for (const [dir, next] of [
+    ["ltr", "{ArrowRight}"],
+    ["rtl", "{ArrowLeft}"],
+  ] as const) {
+    it(`makes tab arrows follow the reading direction (${dir})`, async () => {
+      const user = userEvent.setup();
+      renderIn(
+        <Direction dir={dir}>
+          <Tabs defaultValue="overview">
+            <TabsList aria-label="Project sections">
+              <TabsTab value="overview">Overview</TabsTab>
+              <TabsTab value="activity">Activity</TabsTab>
+              <TabsTab value="settings">Settings</TabsTab>
+            </TabsList>
+            <TabsPanel value="overview">Overview</TabsPanel>
+            <TabsPanel value="activity">Activity</TabsPanel>
+            <TabsPanel value="settings">Settings</TabsPanel>
+          </Tabs>
+        </Direction>,
+      );
+      screen.getByRole("tab", { name: "Overview" }).focus();
+      await user.keyboard(next);
+      expect(screen.getByRole("tab", { name: "Activity" })).toHaveFocus();
+      await user.keyboard(next === "{ArrowLeft}" ? "{ArrowRight}" : "{ArrowLeft}");
+      expect(screen.getByRole("tab", { name: "Overview" })).toHaveFocus();
+    });
+  }
+
+  for (const [dir, open, close] of [
+    ["ltr", "{ArrowRight}", "{ArrowLeft}"],
+    ["rtl", "{ArrowLeft}", "{ArrowRight}"],
+  ] as const) {
+    it(`opens a submenu with the arrow towards the reading direction's end (${dir})`, async () => {
+      const user = userEvent.setup();
+      renderIn(
+        <Direction dir={dir}>
+          <DropdownMenu trigger={<Button>Options</Button>}>
+            <DropdownMenuItem>Rename</DropdownMenuItem>
+            <DropdownMenuSub label="Move to">
+              <DropdownMenuItem>Inbox</DropdownMenuItem>
+              <DropdownMenuItem>Archive</DropdownMenuItem>
+            </DropdownMenuSub>
+          </DropdownMenu>
+        </Direction>,
+      );
+      await user.click(screen.getByRole("button", { name: "Options" }));
+      const moveTo = await screen.findByRole("menuitem", { name: "Move to" });
+      moveTo.focus();
+      await user.keyboard(close);
+      expect(screen.queryByRole("menuitem", { name: "Inbox" })).toBeNull();
+      await user.keyboard(open);
+      await waitFor(() => expect(screen.getByRole("menuitem", { name: "Inbox" })).toHaveFocus());
+      await user.keyboard(close);
+      await waitFor(() => expect(moveTo).toHaveFocus());
     });
   }
 

@@ -1,7 +1,8 @@
 "use client";
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
-import { type TooltipProps, tooltipStyles, triggerElement } from "./styles";
+import { Kbd } from "../kbd";
+import { shortcutKeys, type TooltipProps, tooltipStyles, triggerElement } from "./styles";
 
 const styles = tooltipStyles();
 
@@ -41,7 +42,7 @@ export function Tooltip({
         >
           <BaseTooltip.Popup data-slot="tooltip" className={styles.popup({ className })}>
             {content}
-            {shortcut ? <kbd className={styles.shortcut()}>{shortcut}</kbd> : null}
+            {shortcut ? <Kbd keys={shortcutKeys(shortcut)} className={styles.shortcut()} /> : null}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
       </BaseTooltip.Portal>

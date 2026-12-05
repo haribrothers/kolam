@@ -39,17 +39,8 @@ export const navigationMenuStyles = tv({
       "pointer-coarse:size-touch-min",
       focusRing,
     ],
-    backdrop: "fixed inset-0 z-(--z-overlay) bg-scrim",
-    sheet: [
-      "fixed inset-y-0 left-0 z-(--z-modal) flex w-[min(20rem,85vw)] flex-col gap-4 overflow-y-auto border-border border-r bg-popover p-4 pb-[max(--spacing(4),env(safe-area-inset-bottom))] text-foreground shadow-overlay outline-none",
-    ],
-    sheetHeader: "flex items-center justify-between gap-2",
-    sheetTitle: "font-semibold text-base",
-    sheetClose: [
-      "inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground [&_svg]:size-icon-sm",
-      "pointer-coarse:size-touch-min",
-      focusRing,
-    ],
+    // The phone sheet leaves a strip of the page in view.
+    sheet: "max-w-[min(--spacing(90),85vw)]!",
     sheetList: "flex flex-col gap-4",
     sheetGroup: "flex flex-col gap-1",
     sheetHeading: "px-2.5 font-medium text-muted-foreground text-xs",
@@ -76,7 +67,7 @@ export interface NavigationMenuProps {
   defaultValue?: string;
   /** Names the navigation landmark. Defaults to "Main". */
   "aria-label"?: string;
-  /** The title of the sheet the links move into on phones. Defaults to "Menu". */
+  /** The title of the sheet the links move into on phones. Defaults to "Navigation". */
   sheetTitle?: string;
   /** Where panels render. Defaults to the end of the document body. */
   container?: HTMLElement | null;

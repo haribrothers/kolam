@@ -15,8 +15,11 @@ for (const primitives of ["base-ui", "radix"] as const) {
     test("Cmd/Ctrl + K opens it with focus in the input, 560 px wide", async ({ page }) => {
       await open(page);
       await expect(page.getByRole("combobox", { name: "Search commands" })).toBeFocused();
-      const box = await page.locator("[data-slot=command-palette]").boundingBox();
-      expect(Math.round(box?.width ?? 0)).toBe(560);
+      // Measured once the dialog has finished scaling in.
+      const palette = page.locator("[data-slot=command-palette]");
+      await expect
+        .poll(async () => Math.round((await palette.boundingBox())?.width ?? 0))
+        .toBe(560);
     });
 
     test("Down then Enter runs the highlighted command and closes", async ({ page }) => {

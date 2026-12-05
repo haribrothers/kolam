@@ -32,12 +32,14 @@ export const selectStyles = tv({
     value: "min-w-0 flex-1 truncate text-left data-placeholder:text-placeholder",
     icon: "flex size-icon-sm shrink-0 text-muted-foreground [&_svg]:size-full",
     // Under 640 px the popup leaves its anchor and docks to the bottom of the screen as a drawer.
+    // Popups share the modal layer: one opened from a dialog, sheet or drawer renders after it and
+    // so stacks above it, while toasts and tooltips stay on top.
     positioner: [
-      "z-(--z-dropdown) outline-none",
+      "z-(--z-modal) outline-none",
       "max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:transform-none!",
     ],
     popup: [
-      "z-(--z-dropdown) flex flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
       "max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:w-full! max-sm:min-w-0! max-sm:max-w-none! max-sm:max-h-[70vh]! max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-2 max-sm:pt-2 max-sm:pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
       "max-sm:shadow-[0_0_0_100vmax_var(--scrim)]",
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",

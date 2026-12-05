@@ -2,6 +2,14 @@
 
 import { useState } from "react";
 import { Button } from "../button";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "../dialog";
 import { Select, SelectGroup, SelectItem, SelectSeparator } from ".";
 
 // Items are read from the children, so keep them as elements rather than a component.
@@ -93,6 +101,26 @@ export function SelectDemo() {
         <Select aria-label="Disabled" defaultValue="team" disabled>
           {planItems}
         </Select>
+      </div>
+
+      {/* A select in a dialog opens its list above the dialog. */}
+      <div>
+        <Dialog adaptive="dialog">
+          <DialogTrigger>Change plan</DialogTrigger>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Change plan</DialogTitle>
+            </DialogHeader>
+            <DialogBody className="flex flex-col gap-2">
+              <label htmlFor="select-demo-dialog" className="font-medium text-sm">
+                New plan
+              </label>
+              <Select id="select-demo-dialog" defaultValue="free">
+                {planItems}
+              </Select>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
       </div>
     </div>
   );

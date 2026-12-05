@@ -1,10 +1,13 @@
 "use client";
 
-import { DropdownMenu, Toggle, Toolbar as ToolbarPrimitive } from "radix-ui";
+import { Toggle, Toolbar as ToolbarPrimitive } from "radix-ui";
 import { createContext, useContext, useState } from "react";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem } from "../dropdown-menu";
+import { Separator } from "../separator";
 import {
   overflowEntries,
   type ToolbarButtonProps,
+  ToolbarOrientationContext,
   type ToolbarProps,
   type ToolbarSeparatorProps,
   type ToolbarToggleGroupProps,
@@ -34,73 +37,67 @@ export function Toolbar({
   children,
 }: ToolbarProps) {
   const { rootRef, hidden } = useOverflow(overflow, orientation);
-  const [, setOpenCount] = useState(0);
+  const [, setReads] = useState(0);
+  // Reads the hidden toggles' state again: each time the menu opens, and after a toggle in it
+  // switches, once the toggle has updated.
+  const reread = () => setReads((n) => n + 1);
   const entries = overflowEntries(hidden);
 
   return (
-    <ToolbarPrimitive.Root
-      ref={rootRef}
-      data-slot="toolbar"
-      aria-label={ariaLabel}
-      orientation={orientation}
-      className={toolbarStyles({ variant }).root({ className })}
-    >
-      {children}
-      {overflow ? (
-        <DropdownMenu.Root
-          defaultOpen={defaultOverflowOpen}
-          // Reads the hidden toggles' state again each time the menu opens.
-          onOpenChange={(open) => open && setOpenCount((n) => n + 1)}
-          modal={false}
-        >
-          <DropdownMenu.Trigger asChild>
-            <ToolbarPrimitive.Button
-              type="button"
-              data-slot="toolbar-more"
-              data-overflowed=""
-              aria-label="More"
-              className={styles.button()}
-            >
-              <MoreIcon />
-            </ToolbarPrimitive.Button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal container={container ?? undefined}>
-            <DropdownMenu.Content
-              data-slot="toolbar-overflow"
-              sideOffset={4}
-              align="end"
-              className={styles.popup()}
-            >
-              {entries.map((entry, index) =>
-                entry.pressed === undefined ? (
-                  <DropdownMenu.Item
-                    key={`${index}-${entry.label}`}
-                    disabled={entry.disabled}
-                    onSelect={() => entry.element.click()}
-                    className={styles.item()}
-                  >
-                    {entry.label}
-                  </DropdownMenu.Item>
-                ) : (
-                  <DropdownMenu.CheckboxItem
-                    key={`${index}-${entry.label}`}
-                    checked={entry.pressed}
-                    disabled={entry.disabled}
-                    onCheckedChange={() => entry.element.click()}
-                    className={styles.item()}
-                  >
-                    <DropdownMenu.ItemIndicator className={styles.indicator()}>
-                      <CheckIcon />
-                    </DropdownMenu.ItemIndicator>
-                    {entry.label}
-                  </DropdownMenu.CheckboxItem>
-                ),
-              )}
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
-      ) : null}
-    </ToolbarPrimitive.Root>
+    <ToolbarOrientationContext value={orientation}>
+      <ToolbarPrimitive.Root
+        ref={rootRef}
+        data-slot="toolbar"
+        aria-label={ariaLabel}
+        orientation={orientation}
+        className={toolbarStyles({ variant }).root({ className })}
+      >
+        {children}
+        {overflow ? (
+          <DropdownMenu
+            align="end"
+            defaultOpen={defaultOverflowOpen}
+            onOpenChange={(open) => open && reread()}
+            container={container}
+            trigger={
+              <ToolbarPrimitive.Button
+                type="button"
+                data-slot="toolbar-more"
+                data-overflowed=""
+                aria-label="More"
+                className={styles.button()}
+              >
+                <MoreIcon />
+              </ToolbarPrimitive.Button>
+            }
+          >
+            {entries.map((entry, index) =>
+              entry.pressed === undefined ? (
+                <DropdownMenuItem
+                  key={`${index}-${entry.label}`}
+                  disabled={entry.disabled}
+                  onSelect={() => entry.element.click()}
+                >
+                  {entry.label}
+                </DropdownMenuItem>
+              ) : (
+                <DropdownMenuCheckboxItem
+                  key={`${index}-${entry.label}`}
+                  checked={entry.pressed}
+                  disabled={entry.disabled}
+                  onCheckedChange={() => {
+                    entry.element.click();
+                    setTimeout(reread);
+                  }}
+                >
+                  {entry.label}
+                </DropdownMenuCheckboxItem>
+              ),
+            )}
+          </DropdownMenu>
+        ) : null}
+      </ToolbarPrimitive.Root>
+    </ToolbarOrientationContext>
   );
 }
 
@@ -207,9 +204,11 @@ export function ToolbarToggleGroup({
 
 /** A thin line between groups of items. */
 export function ToolbarSeparator({ className }: ToolbarSeparatorProps) {
+  const orientation = useContext(ToolbarOrientationContext);
   return (
-    <ToolbarPrimitive.Separator
-      data-slot="toolbar-separator"
+    <Separator
+      decorative={false}
+      orientation={orientation === "horizontal" ? "vertical" : "horizontal"}
       className={styles.separator({ className })}
     />
   );
@@ -221,22 +220,6 @@ function MoreIcon() {
       <circle cx="5" cy="12" r="1.5" />
       <circle cx="12" cy="12" r="1.5" />
       <circle cx="19" cy="12" r="1.5" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5 9-11" />
     </svg>
   );
 }

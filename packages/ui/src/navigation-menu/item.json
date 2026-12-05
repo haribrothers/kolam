@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Navigation menu",
   "summary": "Top-level site links with panels that open on hover, click or the keyboard. Becomes a sheet with the same links on phones.",
+  "uses": ["sheet"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

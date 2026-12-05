@@ -35,8 +35,9 @@ function OpenOnRightClick() {
       new MouseEvent("contextmenu", {
         bubbles: true,
         cancelable: true,
-        clientX: box.left + box.width / 4,
-        clientY: box.top + 40,
+        // Whole pixels, as a real pointer reports, so the menu lands on the pixel grid.
+        clientX: Math.round(box.left + box.width / 4),
+        clientY: Math.round(box.top + 40),
       }),
     );
   }, [container]);

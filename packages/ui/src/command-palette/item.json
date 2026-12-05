@@ -5,9 +5,6 @@
   "status": "internal",
   "title": "Command palette",
   "summary": "Search and run anything from the keyboard: Cmd/Ctrl + K opens it, results group and filter as you type.",
-  "packages": ["tailwind-variants"],
-  "primitivePackages": {
-    "base-ui": ["@base-ui/react"],
-    "radix": ["radix-ui"]
-  }
+  "uses": ["dialog", "kbd"],
+  "packages": ["tailwind-variants"]
 }

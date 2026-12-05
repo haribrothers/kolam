@@ -90,6 +90,27 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await page.getByRole("button", { name: "Continue" }).click();
       await expect(page.getByText("Saved plan: team")).toBeVisible();
     });
+
+    test("shows its list above the dialog it opens from", async ({ page }) => {
+      await page.getByRole("button", { name: "Change plan" }).click();
+      const dialog = page.getByRole("dialog", { name: "Change plan" });
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("combobox", { name: "New plan" }).click();
+      const team = page.getByRole("option", { name: /^Team/ });
+      await expect(team).toBeVisible();
+      // The element drawn at the option's centre is the option, not the dialog or its scrim.
+      await expect
+        .poll(() =>
+          team.evaluate((option) => {
+            const { left, top, width, height } = option.getBoundingClientRect();
+            const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+            return hit !== null && option.contains(hit);
+          }),
+        )
+        .toBe(true);
+      await team.click();
+      await expect(dialog.getByRole("combobox", { name: "New plan" })).toHaveText(/Team/);
+    });
   });
 
   test.describe(`US-CMP-08 Select on a phone (${primitives})`, () => {

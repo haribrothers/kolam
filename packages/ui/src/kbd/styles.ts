@@ -32,7 +32,7 @@ const named: Record<string, { mac: string; other: string; spoken?: string; macSp
   esc: { mac: "Esc", other: "Esc", spoken: "Escape" },
   escape: { mac: "Esc", other: "Esc", spoken: "Escape" },
   tab: { mac: "⇥", other: "Tab", spoken: "Tab" },
-  backspace: { mac: "⌫", other: "Backspace", spoken: "Backspace" },
+  backspace: { mac: "⌫", other: "⌫", spoken: "Backspace" },
   delete: { mac: "⌦", other: "Del", spoken: "Delete" },
   space: { mac: "Space", other: "Space", spoken: "Space" },
   up: { mac: "↑", other: "↑", spoken: "Up arrow" },

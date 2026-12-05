@@ -7,7 +7,14 @@ const box = (page: Page, selector: string) =>
     .first()
     .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
 
-const keysOf = (page: Page, name: string) => page.getByRole("menuitem", { name }).locator("kbd");
+// The keys each key cap shows; the screen reader words beside them are left out.
+const keysOf = (page: Page, name: string) =>
+  page
+    .getByRole("menuitem", { name })
+    .locator("[data-slot=kbd-key]")
+    .evaluateAll((keys) =>
+      keys.map((key) => key.querySelector("[aria-hidden]")?.textContent ?? key.textContent),
+    );
 
 for (const primitives of ["base-ui", "radix"] as const) {
   test.describe(`US-CMP-15 DropdownMenu (${primitives})`, () => {
@@ -132,15 +139,15 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await emulatePlatform(page, "Win32");
       await page.reload();
       await page.getByRole("button", { name: "Project actions" }).click();
-      await expect(keysOf(page, "Duplicate")).toHaveText(["Ctrl", "D"]);
+      await expect.poll(() => keysOf(page, "Duplicate")).toEqual(["Ctrl", "D"]);
     });
 
     test('shows "⌘ D" for Duplicate on macOS', async ({ page }) => {
       await emulatePlatform(page, "MacIntel");
       await page.reload();
       await page.getByRole("button", { name: "Project actions" }).click();
-      await expect(keysOf(page, "Duplicate")).toHaveText(["⌘", "D"]);
-      await expect(keysOf(page, "Rename")).toHaveText(["F2"]);
+      await expect.poll(() => keysOf(page, "Duplicate")).toEqual(["⌘", "D"]);
+      await expect.poll(() => keysOf(page, "Rename")).toEqual(["F2"]);
     });
   });
 

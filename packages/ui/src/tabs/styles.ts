@@ -180,11 +180,14 @@ export function useScrollFade(): [
 export function moveToEnabledTab(
   event: KeyboardEvent<HTMLElement>,
   orientation: "horizontal" | "vertical",
+  direction: "ltr" | "rtl" = "ltr",
 ): boolean {
   const target = event.target as HTMLElement;
   if (target.getAttribute("role") !== "tab") return false;
-  const back = orientation === "horizontal" ? "ArrowLeft" : "ArrowUp";
-  const forward = orientation === "horizontal" ? "ArrowRight" : "ArrowDown";
+  // Left and Right follow the reading direction: in right to left, Left moves to the next tab.
+  const rtl = direction === "rtl";
+  const back = orientation === "vertical" ? "ArrowUp" : rtl ? "ArrowRight" : "ArrowLeft";
+  const forward = orientation === "vertical" ? "ArrowDown" : rtl ? "ArrowLeft" : "ArrowRight";
   if (![back, forward, "Home", "End"].includes(event.key)) return false;
   const list = target.closest("[role=tablist]");
   if (!list) return false;

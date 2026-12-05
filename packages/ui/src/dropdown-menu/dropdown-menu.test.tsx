@@ -28,6 +28,12 @@ beforeAll(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
+/** The keys a shortcut shows, as Kbd draws them (screen readers get aria-keyshortcuts). */
+const shownKeys = (element: HTMLElement) =>
+  [...element.querySelectorAll("[data-slot=kbd-key]")].map(
+    (key) => key.querySelector("[aria-hidden]")?.textContent ?? key.textContent,
+  );
+
 function ProjectMenu({
   onAction,
   ...props
@@ -197,7 +203,7 @@ describe.each(eachPrimitive(implementations))("US-CMP-15 DropdownMenu (%s)", (pr
     renderIn(<ProjectMenu />);
     await user.click(screen.getByRole("button", { name: "Project actions" }));
     const duplicate = await screen.findByRole("menuitem", { name: "Duplicate" });
-    const keys = [...duplicate.querySelectorAll("kbd")].map((kbd) => kbd.textContent);
+    const keys = shownKeys(duplicate);
     // jsdom is not an Apple platform.
     expect(keys).toEqual(["Ctrl", "D"]);
     expect(duplicate).toHaveAttribute("aria-keyshortcuts", "Control+D");
@@ -251,13 +257,26 @@ describe.each(eachPrimitive(implementations))("US-CMP-15 DropdownMenu (%s)", (pr
 });
 
 describe("US-CMP-15 shortcut keys", () => {
-  it("shows ⌘ on Apple platforms and Ctrl elsewhere", () => {
-    expect(shortcutKeys("Mod+Z", true)).toEqual(["⌘", "Z"]);
-    expect(shortcutKeys("Mod+Z", false)).toEqual(["Ctrl", "Z"]);
-    expect(shortcutKeys("Mod+Shift+z", true)).toEqual(["⌘", "⇧", "Z"]);
-    expect(shortcutKeys("Backspace", true)).toEqual(["⌫"]);
-    expect(shortcutKeys("F2", false)).toEqual(["F2"]);
+  it("splits a shortcut at + into one key cap per key", () => {
+    expect(shortcutKeys("Mod+Shift+z")).toEqual(["Mod", "Shift", "z"]);
+    expect(shortcutKeys("F2")).toEqual(["F2"]);
   });
+
+  for (const [platform, keys] of [
+    ["MacIntel", ["⌘", "⇧", "Z", "⌫"]],
+    ["Win32", ["Ctrl", "Shift", "Z", "⌫"]],
+  ] as const) {
+    it(`shows ${keys.join(" ")} on ${platform}`, () => {
+      vi.spyOn(navigator, "platform", "get").mockReturnValue(platform);
+      const { container } = render(
+        <DropdownMenu trigger={<Button>Edit</Button>} defaultOpen container={document.body}>
+          <DropdownMenuItem shortcut="Mod+Shift+Z">Redo</DropdownMenuItem>
+          <DropdownMenuItem shortcut="Backspace">Delete</DropdownMenuItem>
+        </DropdownMenu>,
+      );
+      expect(shownKeys(container.ownerDocument.body)).toEqual(keys);
+    });
+  }
 
   it("names the keys for aria-keyshortcuts", () => {
     expect(ariaShortcut("Mod+D", true)).toBe("Meta+D");

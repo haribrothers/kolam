@@ -1,5 +1,6 @@
 import {
   type ComponentProps,
+  createContext,
   type ReactNode,
   useCallback,
   useLayoutEffect,
@@ -28,20 +29,11 @@ export const toolbarStyles = tv({
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
     ],
     group: "flex flex-nowrap items-center gap-0.5 data-[orientation=vertical]:flex-col",
+    // A short 16 px line between groups, not the full height or width of the toolbar.
     separator: [
-      "shrink-0 bg-border",
-      "data-[orientation=vertical]:mx-1 data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-px",
-      "data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-4",
+      "data-[orientation=vertical]:mx-1 data-[orientation=vertical]:h-4 data-[orientation=vertical]:self-center!",
+      "data-[orientation=horizontal]:my-1 data-[orientation=horizontal]:w-4! data-[orientation=horizontal]:self-center",
     ],
-    popup:
-      "z-(--z-dropdown) min-w-40 rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
-    item: [
-      "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 pr-3 pl-8 text-sm outline-none",
-      "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
-      "max-sm:min-h-touch-min",
-    ],
-    indicator:
-      "absolute left-2 flex size-icon-sm items-center justify-center [&_svg]:size-full [&_svg]:size-icon-sm",
   },
   variants: {
     variant: {
@@ -51,6 +43,9 @@ export const toolbarStyles = tv({
   },
   defaultVariants: { variant: "default" },
 });
+
+/** The toolbar's orientation, so a separator runs across it. */
+export const ToolbarOrientationContext = createContext<"horizontal" | "vertical">("horizontal");
 
 export interface ToolbarProps {
   /** Names the toolbar for screen readers, such as "Text formatting". */

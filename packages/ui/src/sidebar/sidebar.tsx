@@ -1,7 +1,10 @@
 "use client";
 
-import { Collapsible, Dialog, Tooltip } from "radix-ui";
 import { type MouseEvent, useContext, useEffect, useId, useState } from "react";
+import { Badge } from "../badge";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
+import { Sheet, SheetContent, SheetTitle } from "../sheet";
+import { Tooltip } from "../tooltip";
 import {
   isCurrent,
   SidebarContext,
@@ -95,33 +98,24 @@ export function Sidebar({
 
   return (
     <SidebarContext value={sidebar}>
-      <Tooltip.Provider delayDuration={300}>
-        {content}
-        <Dialog.Root open={isMobile && openMobile} onOpenChange={(next) => setOpenMobile(next)}>
-          <Dialog.Portal>
-            <Dialog.Overlay className={styles.backdrop()} />
-            <Dialog.Content
-              data-slot="sidebar-sheet"
-              data-side={side}
-              data-variant={variant}
-              aria-describedby={undefined}
-              className={styles.sheet()}
+      {content}
+      <Sheet open={isMobile && openMobile} onOpenChange={setOpenMobile} side={side}>
+        <SheetContent closeButton={false} className={styles.sheet()}>
+          <SheetTitle className="sr-only">Navigation</SheetTitle>
+          <button type="button" className="sr-only" onClick={() => setOpenMobile(false)}>
+            Close navigation
+          </button>
+          <div data-state="expanded" data-side={side} className="group/sidebar contents">
+            <SidebarPanelContext
+              value={{ ...panelState, iconMode: false, onNavigate: () => setOpenMobile(false) }}
             >
-              <Dialog.Title className="sr-only">Navigation</Dialog.Title>
-              <Dialog.Close className="sr-only">Close navigation</Dialog.Close>
-              <div data-state="expanded" data-side={side} className="group/sidebar contents">
-                <SidebarPanelContext
-                  value={{ ...panelState, iconMode: false, onNavigate: () => setOpenMobile(false) }}
-                >
-                  <nav aria-label={ariaLabel} className={styles.sheetPanel()}>
-                    {children}
-                  </nav>
-                </SidebarPanelContext>
-              </div>
-            </Dialog.Content>
-          </Dialog.Portal>
-        </Dialog.Root>
-      </Tooltip.Provider>
+              <nav aria-label={ariaLabel} className={styles.sheetPanel()}>
+                {children}
+              </nav>
+            </SidebarPanelContext>
+          </div>
+        </SheetContent>
+      </Sheet>
     </SidebarContext>
   );
 }
@@ -171,22 +165,22 @@ export function SidebarGroup({
   }
   // Collapsed to icons, every item stays reachable whatever its group's state.
   return (
-    <Collapsible.Root
-      open={iconMode || open}
-      onOpenChange={(next) => setOpen(next)}
+    // biome-ignore lint/a11y/useSemanticElements: a labelled group of links, not a form fieldset.
+    <div
       role="group"
       aria-labelledby={labelId}
       data-slot="sidebar-group"
       className={styles.group({ className })}
     >
-      <Collapsible.Trigger id={labelId} className={styles.groupTrigger()}>
-        {label}
-        <ChevronIcon />
-      </Collapsible.Trigger>
-      <Collapsible.Content asChild>
-        <ul className={styles.list()}>{children}</ul>
-      </Collapsible.Content>
-    </Collapsible.Root>
+      <Collapsible open={iconMode || open} onOpenChange={setOpen} className={styles.collapsible()}>
+        <CollapsibleTrigger className={styles.groupTrigger()}>
+          <span id={labelId}>{label}</span>
+        </CollapsibleTrigger>
+        <CollapsibleContent className={styles.groupContent()}>
+          <ul className={styles.list()}>{children}</ul>
+        </CollapsibleContent>
+      </Collapsible>
+    </div>
   );
 }
 
@@ -208,43 +202,40 @@ export function SidebarItem({
 }: SidebarItemProps) {
   const { iconMode, currentPath, side, onNavigate } = useContext(SidebarPanelContext);
   const current = isCurrent(active, href, currentPath);
+  // The tooltip only shows while the sidebar is collapsed to icons, where the label is hidden.
   const [tooltipOpen, setTooltipOpen] = useState(false);
   return (
     <li data-slot="sidebar-item" className="flex min-w-0 flex-col gap-0.5">
-      <Tooltip.Root open={iconMode && tooltipOpen} onOpenChange={setTooltipOpen}>
-        <Tooltip.Trigger asChild>
-          <a
-            href={href}
-            aria-current={current ? "page" : undefined}
-            className={styles.item({ className })}
-            onClick={(event: MouseEvent<HTMLAnchorElement>) => {
-              onClick?.(event);
-              onNavigate();
-            }}
-            {...props}
-          >
-            {icon}
-            <span className={styles.label()}>{children}</span>
-            {/* The space keeps the label and the count apart in the accessible name: "Inbox 4". */}
-            {badge != null ? (
-              <>
-                {" "}
-                <span className={styles.badge()}>{badge}</span>
-              </>
-            ) : null}
-          </a>
-        </Tooltip.Trigger>
-        <Tooltip.Portal>
-          <Tooltip.Content
-            data-slot="sidebar-tooltip"
-            side={side === "left" ? "right" : "left"}
-            sideOffset={8}
-            className={styles.tooltip()}
-          >
-            {children}
-          </Tooltip.Content>
-        </Tooltip.Portal>
-      </Tooltip.Root>
+      <Tooltip
+        content={children}
+        side={side === "left" ? "right" : "left"}
+        delay={300}
+        open={iconMode && tooltipOpen}
+        onOpenChange={setTooltipOpen}
+      >
+        <a
+          href={href}
+          aria-current={current ? "page" : undefined}
+          className={styles.item({ className })}
+          onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+            onClick?.(event);
+            onNavigate();
+          }}
+          {...props}
+        >
+          {icon}
+          <span className={styles.label()}>{children}</span>
+          {/* The space keeps the label and the count apart in the accessible name: "Inbox 4". */}
+          {badge != null ? (
+            <>
+              {" "}
+              <Badge variant="secondary" size="sm" className={styles.badge()}>
+                {badge}
+              </Badge>
+            </>
+          ) : null}
+        </a>
+      </Tooltip>
       {subItems ? <ul className={styles.subList()}>{subItems}</ul> : null}
     </li>
   );
@@ -330,22 +321,6 @@ export function SidebarRail({ className }: { className?: string }) {
 /** The page next to the sidebar. In the inset style it becomes a rounded panel on the ground. */
 export function SidebarInset({ className, ...props }: SidebarSectionProps) {
   return <div data-slot="sidebar-inset" className={styles.inset({ className })} {...props} />;
-}
-
-function ChevronIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
 }
 
 function PanelIcon() {

@@ -19,8 +19,8 @@ afterEach(() => vi.restoreAllMocks());
 const noAction = () => ({ onClick: () => {}, onSelect: () => {} });
 
 const shortcutOf = (name: string) =>
-  [...screen.getByRole("menuitem", { name }).querySelectorAll("kbd")]
-    .map((kbd) => kbd.textContent)
+  [...screen.getByRole("menuitem", { name }).querySelectorAll("[data-slot=kbd-key]")]
+    .map((key) => key.querySelector("[aria-hidden]")?.textContent ?? key.textContent)
     .join(" ");
 
 describe.each(eachPrimitive(implementations))("US-CMP-17 Menubar (%s)", (primitive) => {
