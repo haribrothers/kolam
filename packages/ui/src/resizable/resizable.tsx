@@ -230,7 +230,8 @@ export function ResizablePanel({ className, children }: ResizablePanelProps) {
 
 /**
  * The handle between two panels. Drag it, or focus it and use the arrow keys (10 px a press,
- * following the reading direction); Enter collapses a collapsible panel and restores it.
+ * following the reading direction); Enter collapses a collapsible panel and restores it, and so
+ * does a double click.
  */
 export function ResizableHandle({
   "aria-label": ariaLabel = "Resize",
@@ -285,6 +286,13 @@ export function ResizableHandle({
     const moved = (horizontal ? event.clientX : event.clientY) - drag.current.start;
     moveBy(group.rtl() ? -moved : moved, drag.current.sizes, false);
   };
+  // Without dragging, a double click collapses or restores a collapsible panel, and otherwise
+  // puts the panels back to their default sizes.
+  const onDoubleClick = () => {
+    const collapsible = group.panels[before]?.collapsible || group.panels[before + 1]?.collapsible;
+    if (collapsible) group.toggleCollapse(before);
+    else group.setSizes(initialSizes(group.panels), true);
+  };
   const onPointerEnd = (event: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
@@ -309,6 +317,7 @@ export function ResizableHandle({
       data-direction={group.direction}
       data-dragging={dragging ? "" : undefined}
       onKeyDown={onKeyDown}
+      onDoubleClick={onDoubleClick}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerEnd}

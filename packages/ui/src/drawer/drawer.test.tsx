@@ -155,6 +155,32 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Drawer (%s)", (primitiv
     vi.unstubAllGlobals();
   });
 
+  it("moves between snap points by clicking the handle or with its arrow keys", async () => {
+    vi.stubGlobal("innerHeight", 800);
+    const user = userEvent.setup();
+    renderIn(<SortBy defaultOpen snapPoints={[0.5, 1]} />);
+    const drawer = await screen.findByRole("dialog");
+    await waitFor(() => expect(drawer.style.height).toBe("720px"));
+    await user.click(screen.getByRole("button", { name: "Expand drawer" }));
+    expect(drawer).toHaveAttribute("data-snap-index", "1");
+    await user.click(screen.getByRole("button", { name: "Collapse drawer" }));
+    expect(drawer).toHaveAttribute("data-snap-index", "0");
+    screen.getByRole("button", { name: "Expand drawer" }).focus();
+    await user.keyboard("{ArrowUp}");
+    expect(drawer).toHaveAttribute("data-snap-index", "1");
+    await user.keyboard("{ArrowDown}");
+    expect(drawer).toHaveAttribute("data-snap-index", "0");
+    vi.unstubAllGlobals();
+  });
+
+  it("keeps a handle without snap points out of the accessibility tree", async () => {
+    renderIn(<SortBy defaultOpen />);
+    const drawer = await screen.findByRole("dialog");
+    const handle = drawer.querySelector("[data-slot=drawer-handle]");
+    expect(handle).toHaveAttribute("aria-hidden", "true");
+    expect(handle).not.toHaveAttribute("tabindex");
+  });
+
   it("keeps its footer above the bottom safe area", async () => {
     renderIn(<SortBy defaultOpen />);
     const drawer = await screen.findByRole("dialog");

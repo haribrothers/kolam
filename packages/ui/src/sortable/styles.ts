@@ -3,9 +3,10 @@ import { tv } from "tailwind-variants";
 import { focusRing, touchHitArea } from "../../system/control";
 
 /**
- * A list people reorder by dragging or with the keyboard. While a pointer drags, the item's own
- * place becomes a dashed drop placeholder and a lifted copy follows the pointer; while the
- * keyboard moves it, the item itself moves and keeps its focus ring.
+ * A list people reorder by dragging, with the keyboard or with two clicks. While a pointer drags,
+ * the item's own place becomes a dashed drop placeholder and a lifted copy follows the pointer;
+ * while the keyboard moves it, the item itself moves and keeps its focus ring; an item picked up
+ * with a click stays lifted, with a primary border, until a second click places it.
  */
 export const sortableStyles = tv({
   slots: {
@@ -17,6 +18,7 @@ export const sortableStyles = tv({
       "pointer-coarse:min-h-touch-min",
       "group-data-placeholder/item:border-dashed group-data-placeholder/item:bg-muted",
       "group-data-keyboard/item:shadow-overlay",
+      "group-data-picked/item:border-primary group-data-picked/item:shadow-overlay",
     ],
     whole: ["cursor-grab touch-none select-none", focusRing],
     handle: [
@@ -70,6 +72,8 @@ export interface SortableItemProps {
 /** The announcements made while an item moves; positions count from 1. */
 export const announce = {
   pickedUp: (label: string) => `Picked up ${label}. Use arrows, Space to drop.`,
+  pickedUpByClick: (label: string) =>
+    `Picked up ${label}. Click the item whose place it takes, or press Escape.`,
   over: (label: string, position: number, count: number) =>
     `${label} is over position ${position} of ${count}.`,
   moved: (label: string, position: number, count: number) =>
@@ -77,7 +81,7 @@ export const announce = {
   cancelled: (label: string, position: number, count: number) =>
     `Cancelled. ${label} is back in position ${position} of ${count}.`,
   instructions:
-    "Press Space to pick up an item. Use the arrow keys to move it, Space to drop, Escape to cancel.",
+    "Press Space to pick up an item. Use the arrow keys to move it, Space to drop, Escape to cancel. Or click an item, then click the item whose place it takes.",
 };
 
 /** Moves the item at `from` to `to`, shifting the ones between. */

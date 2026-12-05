@@ -87,6 +87,32 @@ describe("US-CMP-29 Resizable", () => {
     expect(sidebar()).not.toHaveAttribute("data-collapsed");
   });
 
+  it("collapses and restores a collapsible panel with a double click", async () => {
+    const user = userEvent.setup();
+    render(<DocsSplit />);
+    await user.dblClick(handle());
+    expect(size()).toBe(0);
+    await user.dblClick(handle());
+    expect(size()).toBeCloseTo(30, 5);
+  });
+
+  it("puts panels that can't collapse back to their default sizes with a double click", async () => {
+    const user = userEvent.setup();
+    render(
+      <Resizable direction="vertical">
+        <ResizablePanel defaultSize={60}>Editor</ResizablePanel>
+        <ResizableHandle aria-label="Resize terminal" />
+        <ResizablePanel>Terminal</ResizablePanel>
+      </Resizable>,
+    );
+    const terminal = screen.getByRole("separator", { name: "Resize terminal" });
+    terminal.focus();
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(terminal).not.toHaveAttribute("aria-valuenow", "60");
+    await user.dblClick(terminal);
+    expect(terminal).toHaveAttribute("aria-valuenow", "60");
+  });
+
   it("resizes stacked panels with Up and Down", async () => {
     const user = userEvent.setup();
     render(

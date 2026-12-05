@@ -23,6 +23,8 @@ import {
 } from "@dnd-kit/sortable";
 import {
   createContext,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useCallback,
   useContext,
@@ -48,6 +50,9 @@ interface SortableContextValue {
   handle: boolean;
   /** The item a keyboard is moving, which moves itself instead of showing a placeholder. */
   keyboardId: string | null;
+  /** The item picked up with a click, waiting for a click on the place it goes. */
+  pickedId: string | null;
+  pick: (id: string) => void;
   register: (id: string, item: Registered) => () => void;
   styles: ReturnType<typeof sortableStyles>;
 }
@@ -97,7 +102,9 @@ function GripIcon() {
 
 /**
  * A list people reorder by dragging or with the keyboard: Space picks up the focused item, the
- * arrow keys move it, Space drops it and Escape puts it back. Every step is announced.
+ * arrow keys move it, Space drops it and Escape puts it back. Without dragging, a click picks an
+ * item up and a click on another item puts it in that item's place (a second click on the same
+ * item, or Escape, puts it back). Every step is announced.
  */
 export function Sortable({
   items,
@@ -118,6 +125,7 @@ export function Sortable({
   const [keyboardDrag, setKeyboardDrag] = useState(false);
   const lastOver = useRef<string | null>(null);
   const [status, setStatus] = useState("");
+  const [pickedId, setPickedId] = useState<string | null>(null);
   const reducedMotion = useReducedMotion();
 
   const sensors = useSensors(
@@ -142,9 +150,41 @@ export function Sortable({
     };
   }, []);
   const keyboardId = keyboardDrag ? activeId : null;
-  const context: SortableContextValue = { handle, keyboardId, styles, register };
+
+  const pick = (id: string) => {
+    if (pickedId === null || !ids.includes(pickedId)) {
+      setPickedId(id);
+      setStatus(announce.pickedUpByClick(labelOf(id)));
+      return;
+    }
+    const from = ids.indexOf(pickedId);
+    const to = ids.indexOf(id);
+    setPickedId(null);
+    if (from === to) {
+      setStatus(announce.cancelled(labelOf(pickedId), from + 1, ids.length));
+      return;
+    }
+    onReorder(moveId(ids, from, to));
+    setStatus(announce.moved(labelOf(pickedId), to + 1, ids.length));
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== "Escape" || pickedId === null) return;
+    event.preventDefault();
+    setPickedId(null);
+    setStatus(announce.cancelled(labelOf(pickedId), positionOf(pickedId), ids.length));
+  };
+
+  const context: SortableContextValue = {
+    handle,
+    keyboardId,
+    pickedId,
+    pick,
+    styles,
+    register,
+  };
 
   const onDragStart = ({ active }: DragStartEvent) => {
+    setPickedId(null);
     setActiveId(String(active.id));
     lastOver.current = String(active.id);
     setStatus(announce.pickedUp(labelOf(active.id)));
@@ -171,7 +211,9 @@ export function Sortable({
 
   return (
     <ItemsContext value={context}>
-      <div data-slot="sortable" className={styles.root({ className })}>
+      {/* Escape here only puts back an item picked up with a click. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: the items inside are the controls */}
+      <div data-slot="sortable" className={styles.root({ className })} onKeyDown={onKeyDown}>
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -226,7 +268,7 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
   const list = useContext(ItemsContext);
   if (!list) throw new Error("SortableItem must be inside a Sortable.");
   const name = label ?? (typeof children === "string" ? children : id);
-  const { register, styles, handle, keyboardId } = list;
+  const { register, styles, handle, keyboardId, pickedId, pick } = list;
   const reducedMotion = useReducedMotion();
   const {
     attributes,
@@ -241,6 +283,13 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
   useEffect(() => register(id, { label: name, children }), [register, id, name, children]);
 
   const keyboard = keyboardId === id;
+  const picked = pickedId === id;
+  // A click from a pointer picks up or places; Space and Enter belong to the keyboard drag, and
+  // the click that ends a pointer drag never reaches here.
+  const onClick = (event: MouseEvent) => {
+    if (event.detail === 0) return;
+    pick(id);
+  };
   const style = {
     transform: transform
       ? `translate3d(${Math.round(transform.x)}px, ${Math.round(transform.y)}px, 0)`
@@ -255,6 +304,7 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
       data-slot="sortable-item"
       data-placeholder={isDragging && !keyboard ? "" : undefined}
       data-keyboard={keyboard ? "" : undefined}
+      data-picked={picked ? "" : undefined}
       className={styles.item({ class: ["group/item", keyboard ? "z-1" : undefined] })}
     >
       {handle ? (
@@ -265,6 +315,8 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
             {...attributes}
             {...listeners}
             aria-label={`Move ${name}`}
+            aria-pressed={picked ? true : undefined}
+            onClick={onClick}
             className={styles.handle()}
           >
             <span className={styles.grip()}>
@@ -274,10 +326,17 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
           <div className={styles.content()}>{children}</div>
         </div>
       ) : (
+        // The keyboard sensor's listeners give the item its keys: Space and Enter pick it up.
+        // biome-ignore lint/a11y/useKeyWithClickEvents: the listeners spread below handle the keys
+        // biome-ignore lint/a11y/useSemanticElements: the item holds rich content a button can't
         <div
           ref={setActivatorNodeRef}
+          role="button"
+          tabIndex={0}
           {...attributes}
           {...listeners}
+          aria-pressed={picked ? true : undefined}
+          onClick={onClick}
           className={styles.box({ class: [styles.whole(), className] })}
         >
           <span className={styles.grip()}>

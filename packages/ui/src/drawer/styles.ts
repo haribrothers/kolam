@@ -2,6 +2,7 @@ import {
   type ComponentProps,
   type CSSProperties,
   createContext,
+  type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
   useCallback,
@@ -13,6 +14,7 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { focusRing } from "../../system/control";
 
 export const drawerStyles = tv({
   slots: {
@@ -35,6 +37,9 @@ export const drawerStyles = tv({
     handle: [
       "flex h-6 w-full shrink-0 cursor-grab touch-none select-none items-center justify-center pt-2 pointer-coarse:h-touch-min",
       "data-dragging:cursor-grabbing",
+      // With snap points the handle is also a button that moves between them.
+      "rounded-t-overlay",
+      focusRing,
     ],
     handleBar: "h-1 w-10 rounded-full bg-border",
     header: "flex shrink-0 flex-col gap-1 px-4 pt-2 pb-3",
@@ -60,7 +65,8 @@ export interface DrawerProps {
   onOpenChange?: (open: boolean) => void;
   /**
    * Heights the drawer settles at, smallest first: a fraction of the screen (0.5), pixels (320 or
-   * "320px") or rems ("20rem"). It opens at the first one; dragging the handle moves between them.
+   * "320px") or rems ("20rem"). It opens at the first one; dragging the handle moves between them,
+   * and so do clicking it and its arrow keys.
    */
   snapPoints?: (number | string)[];
   /**
@@ -212,11 +218,18 @@ interface Drag {
   lastY: number;
   lastTime: number;
   velocity: number;
+  /** Set once the pointer moves far enough to be a drag rather than a click. */
+  moved: boolean;
 }
+
+/** Pointer travel, in pixels, below which pressing the handle is a click, not a drag. */
+const CLICK_SLOP = 4;
 
 /**
  * Dragging the handle: the panel follows the pointer, then settles at a snap point or closes.
- * Returns the props for the panel and for the handle.
+ * With snap points the handle is a button too: a click moves to the next height (from the
+ * tallest back to the first), and the arrow keys move up and down a height, so the drag always
+ * has a keyboard and a click alternative. Returns the props for the panel and for the handle.
  */
 export function useDrawerGesture({
   open,
@@ -235,6 +248,7 @@ export function useDrawerGesture({
   const [dragOffset, setDragOffset] = useState<number | null>(null);
   const [closingOffset, setClosingOffset] = useState<number | null>(null);
   const drag = useRef<Drag | null>(null);
+  const justDragged = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -270,6 +284,7 @@ export function useDrawerGesture({
       lastY: event.clientY,
       lastTime: event.timeStamp,
       velocity: 0,
+      moved: false,
     };
     setDragOffset(restOffset);
   };
@@ -285,6 +300,7 @@ export function useDrawerGesture({
     }
     current.lastY = event.clientY;
     current.lastTime = event.timeStamp;
+    if (Math.abs(event.clientY - current.startY) >= CLICK_SLOP) current.moved = true;
     setDragOffset(Math.max(0, current.base + event.clientY - current.startY));
   };
 
@@ -292,6 +308,7 @@ export function useDrawerGesture({
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     drag.current = null;
+    justDragged.current = current.moved;
     // A pause before letting go is not a flick.
     const velocity = event.timeStamp - current.lastTime > 100 ? 0 : current.velocity;
     const moved = Math.max(0, current.base + event.clientY - current.startY);
@@ -310,6 +327,32 @@ export function useDrawerGesture({
     setDragOffset(null);
   };
 
+  const last = heights.length - 1;
+  const snapTo = (next: number) => setIndex(Math.max(0, Math.min(last, next)));
+  const onClick = () => {
+    // The click that ends a drag has already settled the panel.
+    if (justDragged.current) {
+      justDragged.current = false;
+      return;
+    }
+    snapTo(index >= last ? 0 : index + 1);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
+    const keys: Record<string, number> = {
+      ArrowUp: index + 1,
+      ArrowDown: index - 1,
+      Home: 0,
+      End: last,
+      Enter: index >= last ? 0 : index + 1,
+      " ": index >= last ? 0 : index + 1,
+    };
+    const next = keys[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    snapTo(next);
+  };
+  const snaps = heights.length > 1;
+
   const dragging = dragOffset !== null;
   return {
     popupRef,
@@ -325,7 +368,15 @@ export function useDrawerGesture({
     handleProps: {
       "data-slot": "drawer-handle",
       "data-dragging": dragging ? "" : undefined,
-      "aria-hidden": true,
+      ...(snaps
+        ? {
+            role: "button",
+            tabIndex: 0,
+            "aria-label": index >= last ? "Collapse drawer" : "Expand drawer",
+            onClick,
+            onKeyDown,
+          }
+        : { "aria-hidden": true }),
       onPointerDown,
       onPointerMove,
       onPointerUp,

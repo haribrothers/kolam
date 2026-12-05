@@ -95,7 +95,9 @@ export function DrawerDemo() {
           <DrawerContent>
             <DrawerHeader>
               <DrawerTitle>Filters</DrawerTitle>
-              <DrawerDescription>Drag the handle up to see them all.</DrawerDescription>
+              <DrawerDescription>
+                Drag the handle up, or press it, to see them all.
+              </DrawerDescription>
             </DrawerHeader>
             <DrawerBody>
               <FilterList />

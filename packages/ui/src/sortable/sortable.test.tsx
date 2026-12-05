@@ -112,6 +112,35 @@ describe("US-CMP-30 Sortable", () => {
     expect(status()).toHaveTextContent("Build is back in position 2 of 3.");
   });
 
+  it("moves an item with two clicks, without dragging", async () => {
+    const user = userEvent.setup();
+    const onReorder = vi.fn();
+    render(<Tasks onReorder={onReorder} />);
+    await user.click(item("Launch"));
+    expect(status()).toHaveTextContent(
+      "Picked up Launch. Click the item whose place it takes, or press Escape.",
+    );
+    expect(item("Launch")).toHaveAttribute("aria-pressed", "true");
+    await user.click(item("Design"));
+    expect(onReorder).toHaveBeenCalledWith(["launch", "design", "build"]);
+    expect(order()).toEqual(["Launch", "Design", "Build"]);
+    expect(status()).toHaveTextContent("Launch moved to position 1 of 3.");
+    expect(item("Launch")).not.toHaveAttribute("aria-pressed");
+  });
+
+  it("puts a clicked item back on a second click or Escape", async () => {
+    const user = userEvent.setup();
+    const onReorder = vi.fn();
+    render(<Tasks handle onReorder={onReorder} />);
+    await user.click(screen.getByRole("button", { name: "Move Build" }));
+    await user.click(screen.getByRole("button", { name: "Move Build" }));
+    expect(status()).toHaveTextContent("Cancelled. Build is back in position 2 of 3.");
+    await user.click(screen.getByRole("button", { name: "Move Design" }));
+    await user.keyboard("{Escape}");
+    expect(status()).toHaveTextContent("Cancelled. Design is back in position 1 of 3.");
+    expect(onReorder).not.toHaveBeenCalled();
+  });
+
   it("drags by a named grip button in handle mode", () => {
     render(<Tasks handle />);
     expect(screen.getByRole("button", { name: "Move Build" })).toHaveAttribute(
