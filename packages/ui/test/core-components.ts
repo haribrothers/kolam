@@ -1,0 +1,88 @@
+/**
+ * Kolam's 74 core components, by group, as registry item names. The registry must hold exactly
+ * these core components: add a name here in the same change that adds a component folder.
+ */
+export const coreComponentGroups = {
+  "Buttons & text entry": [
+    "button",
+    "button-group",
+    "toggle",
+    "toggle-group",
+    "segmented-control",
+    "copy-button",
+    "input",
+    "label",
+    "field",
+    "textarea",
+    "input-group",
+    "number-field",
+    "input-otp",
+  ],
+  "Choices & pickers": [
+    "checkbox",
+    "radio-group",
+    "switch",
+    "slider",
+    "select",
+    "native-select",
+    "combobox",
+    "autocomplete",
+    "tags-input",
+    "phone-input",
+    "color-picker",
+    "file-upload",
+    "questionnaire",
+  ],
+  Overlays: [
+    "dialog",
+    "alert-dialog",
+    "drawer",
+    "sheet",
+    "popover",
+    "hover-card",
+    "tooltip",
+    "dropdown-menu",
+    "context-menu",
+  ],
+  Navigation: [
+    "tabs",
+    "breadcrumb",
+    "pagination",
+    "navigation-menu",
+    "menubar",
+    "sidebar",
+    "command-palette",
+    "stepper",
+    "toolbar",
+  ],
+  "Data display & media": ["avatar", "badge", "item", "kbd", "table", "tree-view", "carousel"],
+  Feedback: ["alert", "toast", "progress", "meter", "spinner", "skeleton", "empty-state"],
+  Layout: [
+    "card",
+    "accordion",
+    "collapsible",
+    "separator",
+    "aspect-ratio",
+    "scroll-area",
+    "resizable",
+    "sortable",
+    "direction",
+    "typography",
+  ],
+  "Date & time": [
+    "calendar",
+    "date-picker",
+    "date-range-picker",
+    "time-picker",
+    "time-zone-select",
+    "recurrence-editor",
+  ],
+} as const;
+
+export const coreComponents: string[] = Object.values(coreComponentGroups).flat();
+
+/**
+ * Component items in the UI package that are not core components: the registry build's test item,
+ * and the theme provider, which sets the mode for the page rather than drawing a component.
+ */
+export const notCoreComponents = ["placeholder", "theme-provider"];

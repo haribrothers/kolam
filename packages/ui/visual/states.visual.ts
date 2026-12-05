@@ -1,8 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { componentNames } from "../src/names";
-
-const looks = ["light", "dark", "high-contrast"] as const;
-const primitives = ["base-ui", "radix"] as const;
+import { looks, primitives } from "./looks";
 
 // One baseline per component and look: the Radix variant must render the same as Base UI.
 for (const name of componentNames) {
