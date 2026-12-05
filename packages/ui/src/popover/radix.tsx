@@ -1,7 +1,7 @@
 "use client";
 
 import { Popover as RadixPopover } from "radix-ui";
-import { useRef } from "react";
+import { type RefObject, useRef } from "react";
 import { Button } from "../button";
 import {
   arrowPath,
@@ -32,13 +32,15 @@ export function Popover({
   align = "center",
   arrow = false,
   container,
+  anchor,
   children,
 }: PopoverProps) {
   useNestingWarning();
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
   return (
-    <PopoverContext value={{ close: () => setOpen(false), side, align, arrow, container }}>
+    <PopoverContext value={{ close: () => setOpen(false), side, align, arrow, container, anchor }}>
       <RadixPopover.Root open={isOpen} onOpenChange={setOpen}>
+        {anchor ? <RadixPopover.Anchor virtualRef={anchor as RefObject<HTMLElement>} /> : null}
         {children}
       </RadixPopover.Root>
     </PopoverContext>

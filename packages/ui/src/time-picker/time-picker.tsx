@@ -110,6 +110,8 @@ export function TimePicker({
   }
   const [open, setOpen] = useState(defaultOpen ?? false);
   const pending = useRef<Segment | null>(null);
+  // The list lines up with the whole field, not just the clock button that opens it.
+  const fieldRef = useRef<HTMLDivElement>(null);
   const emitted = useRef<string | null>((value ?? defaultValue)?.toString() ?? null);
   const segmentRefs = useRef<Partial<Record<Segment, HTMLSpanElement | null>>>({});
   const autoId = useId();
@@ -266,6 +268,7 @@ export function TimePicker({
     <div data-slot="time-picker" className={styles.root({ className })}>
       {/* biome-ignore lint/a11y/useSemanticElements: the field holds segments, not a form fieldset */}
       <div
+        ref={fieldRef}
         role="group"
         id={id}
         aria-label={ariaLabel}
@@ -319,7 +322,13 @@ export function TimePicker({
           ) : null}
         </div>
         {variant === "list" ? (
-          <Popover open={open} onOpenChange={setOpen} align="end" container={container}>
+          <Popover
+            open={open}
+            onOpenChange={setOpen}
+            align="start"
+            anchor={fieldRef}
+            container={container}
+          >
             <PopoverTrigger
               variant="ghost"
               size="icon"

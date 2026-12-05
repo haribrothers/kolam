@@ -242,7 +242,8 @@ describe.each(eachPrimitive({ "base-ui": TimePicker, radix: TimePicker }))(
       const options = within(await screen.findByRole("listbox")).getAllByRole("option");
       expect(options).toHaveLength(48);
       expect(options.slice(0, 3).map((o) => o.textContent)).toEqual(["00:00", "00:30", "01:00"]);
-      expect(options[0]).toHaveFocus();
+      // Focus moves in once the list is placed against the field.
+      await waitFor(() => expect(options[0]).toHaveFocus());
     });
 
     it("can't be changed while disabled", async () => {

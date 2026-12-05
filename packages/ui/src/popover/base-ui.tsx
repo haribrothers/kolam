@@ -31,12 +31,13 @@ export function Popover({
   align = "center",
   arrow = false,
   container,
+  anchor,
   children,
 }: PopoverProps) {
   useNestingWarning();
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
   return (
-    <PopoverContext value={{ close: () => setOpen(false), side, align, arrow, container }}>
+    <PopoverContext value={{ close: () => setOpen(false), side, align, arrow, container, anchor }}>
       <BasePopover.Root open={isOpen} onOpenChange={(next) => setOpen(next)}>
         {children}
       </BasePopover.Root>
@@ -70,13 +71,14 @@ export function PopoverTrigger({
 
 /** The panel, 200 to 360 px wide, next to the trigger. */
 export function PopoverContent({ className, children, ...aria }: PopoverContentProps) {
-  const { side, align, arrow, container } = usePopover("PopoverContent");
+  const { side, align, arrow, container, anchor } = usePopover("PopoverContent");
   return (
     <BasePopover.Portal container={container ?? undefined}>
       <BasePopover.Positioner
         className={styles.positioner()}
         side={side}
         align={align}
+        anchor={anchor}
         sideOffset={arrow ? 8 : 4}
         collisionPadding={8}
       >

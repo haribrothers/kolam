@@ -27,7 +27,8 @@ export const timePickerStyles = tv({
       "size-7! min-h-0! min-w-0! shrink-0 px-0! text-muted-foreground [&_svg]:size-icon-sm",
       touchHitArea,
     ],
-    popup: "w-36 min-w-36! p-1!",
+    // As wide as the field it lines up with (Base UI and Radix each expose its width).
+    popup: "w-[var(--anchor-width,var(--radix-popover-trigger-width))]! min-w-0! max-w-none! p-1!",
     list: "flex max-h-60 flex-col overflow-y-auto overscroll-contain outline-none",
     // A time takes its reading order from its own text, so "09:30 AM" stays in that order
     // right to left, the same as in the field.

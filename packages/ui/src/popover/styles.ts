@@ -2,6 +2,7 @@ import {
   createContext,
   type KeyboardEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -47,6 +48,11 @@ export interface PopoverProps {
   arrow?: boolean;
   /** Where the popover renders. Defaults to the end of the document body. */
   container?: HTMLElement | null;
+  /**
+   * Lines the panel up with this element instead of the trigger, such as a whole field whose
+   * button opens it.
+   */
+  anchor?: RefObject<HTMLElement | null>;
   children?: ReactNode;
 }
 
@@ -78,6 +84,7 @@ export interface PopoverState {
   align: NonNullable<PopoverProps["align"]>;
   arrow: boolean;
   container: HTMLElement | null | undefined;
+  anchor: RefObject<HTMLElement | null> | undefined;
 }
 
 export const PopoverContext = createContext<PopoverState | null>(null);
