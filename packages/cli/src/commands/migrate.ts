@@ -1,10 +1,10 @@
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { fetchItem, integrity, KolamError } from "@kolamui/registry";
+import { integrity, KolamError } from "@kolamui/registry";
 import type { Context } from "../context";
 import type { Resolved } from "../install";
 import { readLock, requireConfig } from "../project/config";
-import { sourceFor } from "../resolve";
+import { loadItem, sourceFor } from "../resolve";
 import { runInstall } from "../run-install";
 
 export interface MigrateOptions {
@@ -71,7 +71,7 @@ export async function migratePrimitives(ctx: Context, options: MigrateOptions): 
       continue;
     }
     const source = sourceFor(id, ctx, config);
-    const item = await fetchItem(source.config, source.name, { version: locked.version });
+    const item = await loadItem(ctx, source, { version: locked.version });
     if (!item.primitives?.includes(to)) {
       kept.push(id);
       continue;

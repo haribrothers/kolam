@@ -69,6 +69,7 @@ export const registryIndexEntry = z.object({
   title: z.string(),
   summary: z.string().optional(),
   status: itemStatus,
+  deprecatedBy: kebabCase.optional(),
   pro: z.boolean().optional(),
   primitives: z.array(primitives).optional(),
   meta: z.record(z.string(), z.unknown()).optional(),

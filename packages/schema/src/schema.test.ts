@@ -173,6 +173,56 @@ describe("built registry item", () => {
   });
 });
 
+describe("US-CLI-23", () => {
+  const base = { tailwind: { css: "a.css" } };
+
+  it("refuses a registry over plain http, except on localhost", () => {
+    const plain = kolamJson.safeParse({
+      ...base,
+      registries: { "@acme": "http://design.acme.example/r/{name}.json" },
+    });
+    expect(plain.success).toBe(false);
+    expect(plain.error?.issues[0]?.message).toBe(
+      "Use an https URL (http is allowed only for localhost).",
+    );
+    const plainIndex = kolamJson.safeParse({
+      ...base,
+      registries: {
+        "@acme": {
+          url: "https://acme.example/r/{name}/{version}.json",
+          index: "http://acme.example/r/index.json",
+        },
+      },
+    });
+    expect(plainIndex.success).toBe(false);
+    for (const host of ["localhost:4400", "127.0.0.1:8080"]) {
+      expect(
+        kolamJson.safeParse({ ...base, registries: { "@acme": `http://${host}/r/{name}.json` } })
+          .success,
+      ).toBe(true);
+    }
+  });
+});
+
+describe("US-CLI-45", () => {
+  it("keeps deprecatedBy on index entries", () => {
+    const parsed = registryIndex.parse({
+      name: "acme",
+      items: [
+        {
+          name: "calendar-01",
+          kind: "block",
+          version: "1.2.0",
+          title: "Calendar",
+          status: "deprecated",
+          deprecatedBy: "calendar-02",
+        },
+      ],
+    });
+    expect(parsed.items[0]?.deprecatedBy).toBe("calendar-02");
+  });
+});
+
 describe("JSON Schemas", () => {
   it("generates one schema per file format", () => {
     const schemas = jsonSchemas();

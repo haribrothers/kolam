@@ -2,7 +2,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type Choice,
-  fetchItem,
+  type GithubCommit,
   type Hunk,
   installedPrimitives,
   integrity,
@@ -20,15 +20,19 @@ import type { Context } from "./context";
 import { createBackup } from "./project/backup";
 import { writeLock } from "./project/config";
 import { applyUseClient } from "./project/transforms";
+import { loadItem } from "./resolve";
 
 /** Where an item comes from and what it is called there. */
 export interface Source {
   /** Qualified id: `dialog`, `@acme/card` or a URL. */
   id: string;
   name: string;
-  /** `kolam`, `@acme`, or the URL for an item fetched by URL. */
+  /** `kolam`, `@acme`, `github:<owner>/<repo>[@<ref>]`, or the URL for an item fetched by URL. */
   registry: string;
-  config: RegistryConfig;
+  /** The registry to fetch from; absent for GitHub sources. */
+  config?: RegistryConfig;
+  /** For GitHub sources: the repository at the commit the ref resolved to. */
+  github?: GithubCommit;
   /** A registry override used for Kolam items (`--registry` or KOLAM_REGISTRY_URL). */
   override?: string;
 }
@@ -127,9 +131,11 @@ export async function planInstall(
     const loadBase = async () => {
       if (baseFiles || !locked) return baseFiles;
       try {
-        const baseItem = await fetchItem(entry.source.config, entry.source.name, {
-          version: locked.version,
-        });
+        const baseItem = await loadItem(
+          ctx,
+          entry.source,
+          locked.ref ? { sha: locked.ref } : { version: locked.version },
+        );
         const baseConfig = { ...config, primitives: locked.primitives ?? config.primitives };
         baseFiles = new Map(
           (await transformedFiles(baseItem, ctx.cwd, baseConfig)).map((f) => [f.path, f.content]),
@@ -278,6 +284,9 @@ export async function commitInstall(
       status: entry.item.status,
       ...(primitives ? { primitives } : {}),
       ...(entry.source.override ? { source: entry.source.override } : {}),
+      ...(entry.source.github
+        ? { ref: entry.source.github.sha, pin: entry.source.github.pin }
+        : {}),
       ...(entry.item.uses?.length ? { uses: entry.item.uses } : {}),
       ...(selectPackages(entry.item, configFor(entry)).length
         ? { packages: selectPackages(entry.item, configFor(entry)) }

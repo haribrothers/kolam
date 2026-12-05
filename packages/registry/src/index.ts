@@ -1,7 +1,44 @@
-export { type BuildOptions, type BuildResult, buildRegistry, defaultTarget } from "./build";
+export {
+  type BuildOptions,
+  type BuildProblem,
+  type BuildResult,
+  buildRegistry,
+  type CheckName,
+  type CheckOptions,
+  type CheckResult,
+  checkNames,
+  checkRegistry,
+  containsSecret,
+  defaultTarget,
+  directoryFiles,
+  type ItemRawValue,
+  SECRET_FILE,
+  type SourceFiles,
+  sourceKey,
+  themeTokenCount,
+} from "./build";
 export { type DiffLine, diffLines, formatDiff, splitLines } from "./diff";
 export { type ErrorCode, exitCodes, type FieldError, isKolamError, KolamError } from "./errors";
-export { type FetchItemOptions, fetchItem, itemUrl, verifyItem } from "./fetch-item";
+export {
+  type FetchItemOptions,
+  fetchItem,
+  itemUrl,
+  refuseAccess,
+  tokenVariable,
+  verifyItem,
+} from "./fetch-item";
+export {
+  GITHUB_MAX_FILE_BYTES,
+  type GithubCommit,
+  type GithubOptions,
+  type GithubPin,
+  GithubRegistry,
+  type GithubSource,
+  githubRegistryName,
+  isGithubSource,
+  parseGithubRegistry,
+  parseGithubSource,
+} from "./github";
 export { fileBytes, integrity } from "./integrity";
 export {
   type Choice,
@@ -13,13 +50,23 @@ export {
   twoWayConflicts,
 } from "./merge";
 export { aliasToDirectory, readTsconfigPaths, stripJsonComments } from "./project-paths";
-export { findRawValues, type RawValue } from "./raw-values";
+export {
+  type AnyRawValue,
+  findRawValues,
+  type RawSize,
+  type RawValue,
+  type RawValueOptions,
+} from "./raw-values";
 export {
   defaultRegistryUrl,
   type RegistryConfig,
+  type RegistryEntry,
   type ResolveRegistryOptions,
+  registryIndexUrl,
   resolveRegistry,
+  scopedRegistry,
 } from "./registry-config";
+export { type UseCandidate, useCandidates } from "./uses";
 export {
   fallsBackToBaseUi,
   installedPrimitives,
@@ -31,4 +78,10 @@ export {
   type WrittenFile,
   writeItemFiles,
 } from "./write-files";
-export { writeRegistry } from "./write-registry";
+export {
+  type OutputPlan,
+  type PlannedOutput,
+  planRegistryOutput,
+  writeRegistry,
+  writeRegistryOutput,
+} from "./write-registry";

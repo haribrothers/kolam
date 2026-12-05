@@ -2,15 +2,33 @@ import { z } from "zod";
 import { aiSettings } from "./ai";
 import { primitives, semverVersion } from "./common";
 
+/** True for https URLs, and for plain http only on this machine (localhost). */
+export function isSecureRegistryUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value.replace(/\{(?:name|version)\}/g, "x"));
+  } catch {
+    return false;
+  }
+  if (url.protocol === "https:") return true;
+  return (
+    url.protocol === "http:" &&
+    (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]")
+  );
+}
+
+const httpsOnly = "Use an https URL (http is allowed only for localhost).";
+
 const registryUrlTemplate = z
   .string()
-  .refine((value) => value.includes("{name}"), "The URL template needs {name}.");
+  .refine((value) => value.includes("{name}"), "The URL template needs {name}.")
+  .refine(isSecureRegistryUrl, httpsOnly);
 
 const registryEntry = z.union([
   registryUrlTemplate,
   z.object({
     url: registryUrlTemplate,
-    index: z.string().optional(),
+    index: z.string().refine(isSecureRegistryUrl, httpsOnly).optional(),
     headers: z.record(z.string(), z.string()).optional(),
   }),
 ]);

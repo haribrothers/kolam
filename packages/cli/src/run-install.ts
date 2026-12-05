@@ -37,6 +37,7 @@ function result(plans: FilePlan[], packages: string[], backup?: string) {
       name: entry.source.id,
       registry: entry.source.registry,
       version: entry.item.version,
+      ...(entry.source.github ? { ref: entry.source.github.sha } : {}),
       status: entry.item.status,
       pro: false,
       files: plans

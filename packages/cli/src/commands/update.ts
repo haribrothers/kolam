@@ -5,7 +5,7 @@ import type { FilePlan, Resolved } from "../install";
 import { readLock, requireConfig } from "../project/config";
 import { checkStatus, resolveAll } from "../resolve";
 import { runInstall } from "../run-install";
-import { newerItems } from "./diff";
+import { newerItems, type PinNote, printPinNotes } from "./diff";
 import { skillItemName, updateSkill } from "./skill";
 
 export interface UpdateOptions {
@@ -36,9 +36,11 @@ export async function update(
       `Using the registry at ${resolveRegistry({ url: ctx.options.registry, env: ctx.env }).baseUrl}`,
     );
   }
-  const newer = await newerItems(ctx, config, lock, names);
+  const notes: PinNote[] = [];
+  const newer = await newerItems(ctx, config, lock, names, notes);
+  printPinNotes(ctx, notes, "update");
   if (newer.length === 0) {
-    if (!out.json) out.line("All installed items are up to date.");
+    if (!out.json && notes.length === 0) out.line("All installed items are up to date.");
     return { items: [] };
   }
   const resolved = await resolveAll(

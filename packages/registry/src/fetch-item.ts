@@ -1,7 +1,7 @@
-import { type RegistryItem, registryItem } from "@kolamui/schema";
+import { type RegistryItem, registryIndex, registryItem } from "@kolamui/schema";
 import { KolamError } from "./errors";
 import { fileBytes, integrity } from "./integrity";
-import type { RegistryConfig } from "./registry-config";
+import { type RegistryConfig, registryIndexUrl } from "./registry-config";
 
 export interface FetchItemOptions {
   /** Fetch an exact version (`<name>/<version>.json`) instead of the latest. */
@@ -14,6 +14,18 @@ export interface FetchItemOptions {
 }
 
 export function itemUrl(registry: RegistryConfig, name: string, version?: string): string {
+  if (registry.template) {
+    const template = registry.template;
+    if (template.includes("{version}")) {
+      return template
+        .replace("{name}", encodeURIComponent(name))
+        .replace("{version}", encodeURIComponent(version ?? "latest"));
+    }
+    const id = version
+      ? `${encodeURIComponent(name)}/${encodeURIComponent(version)}`
+      : encodeURIComponent(name);
+    return template.replace("{name}", id);
+  }
   const path = version
     ? `${encodeURIComponent(name)}/${encodeURIComponent(version)}`
     : encodeURIComponent(name);
@@ -26,20 +38,15 @@ export async function fetchItem(
   name: string,
   options: FetchItemOptions = {},
 ): Promise<RegistryItem> {
-  const url = itemUrl(registry, name, options.version);
+  // A template with {version} has no latest file: the index says which version is the latest.
+  const version =
+    options.version ??
+    (registry.template?.includes("{version}")
+      ? await latestFromIndex(registry, name, options)
+      : undefined);
+  const url = itemUrl(registry, name, version);
   const response = await fetchWithRetries(url, registry, options);
-  if (response.status === 401) {
-    throw new KolamError(
-      "E_UNAUTHENTICATED",
-      `The registry at ${registry.baseUrl} needs a token. Set KOLAM_REGISTRY_TOKEN.`,
-    );
-  }
-  if (response.status === 403) {
-    throw new KolamError(
-      "E_FORBIDDEN",
-      `The registry at ${registry.baseUrl} refused the token. Check KOLAM_REGISTRY_TOKEN.`,
-    );
-  }
+  refuseAccess(registry, response.status);
   if (response.status === 404) {
     throw new KolamError("E_NOT_FOUND", `We couldn't find ${name} in ${registry.baseUrl}.`);
   }
@@ -63,6 +70,54 @@ export async function fetchItem(
   }
   verifyItem(parsed.data);
   return parsed.data;
+}
+
+/** E_UNAUTHENTICATED for a 401 and E_FORBIDDEN for a 403, naming the registry that answered. */
+export function refuseAccess(registry: RegistryConfig, status: number): void {
+  if (status === 401) {
+    throw new KolamError(
+      "E_UNAUTHENTICATED",
+      registry.label
+        ? `${registry.label} returned 401. Add a headers entry with a token, e.g. \${${tokenVariable(registry.label)}}.`
+        : `The registry at ${registry.baseUrl} needs a token. Set KOLAM_REGISTRY_TOKEN.`,
+    );
+  }
+  if (status === 403) {
+    throw new KolamError(
+      "E_FORBIDDEN",
+      registry.label
+        ? `${registry.label} returned 403. Your token can't read this item.`
+        : `The registry at ${registry.baseUrl} refused the token. Check KOLAM_REGISTRY_TOKEN.`,
+    );
+  }
+}
+
+/** `registries.@acme` → `ACME_TOKEN`, the variable a person would set for that registry. */
+export function tokenVariable(label: string): string {
+  const scope = label.replace(/^registries\.@?/, "");
+  return `${scope.replace(/[^a-zA-Z0-9]+/g, "_").toUpperCase()}_TOKEN`;
+}
+
+async function latestFromIndex(
+  registry: RegistryConfig,
+  name: string,
+  options: FetchItemOptions,
+): Promise<string> {
+  const url = registryIndexUrl(registry);
+  const response = await fetchWithRetries(url, registry, options);
+  refuseAccess(registry, response.status);
+  if (!response.ok) {
+    throw new KolamError("E_REGISTRY", `Couldn't reach the registry at ${url}.`);
+  }
+  const parsed = registryIndex.safeParse(await response.json().catch(() => undefined));
+  if (!parsed.success) {
+    throw new KolamError("E_REGISTRY", `${url} didn't return a valid Kolam index.`);
+  }
+  const entry = parsed.data.items.find((item) => item.name === name);
+  if (!entry) {
+    throw new KolamError("E_NOT_FOUND", `We couldn't find ${name} in ${registry.label ?? url}.`);
+  }
+  return entry.version;
 }
 
 /** Throws E_INTEGRITY when any file's content doesn't match its sha256. */

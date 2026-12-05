@@ -8,7 +8,8 @@
     ".": "./src/index.ts",
     "./primitives": "./src/primitives.ts",
     "./fixtures": "./src/fixtures.ts",
-    "./theme-demo": "./fixtures/theme-demo.tsx"
+    "./theme-demo": "./fixtures/theme-demo.tsx",
+    "./github": "./src/github.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"

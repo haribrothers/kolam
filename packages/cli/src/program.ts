@@ -1,11 +1,16 @@
 import { Command, Option } from "commander";
 import { add } from "./commands/add";
+import { build } from "./commands/build";
+import { check } from "./commands/check";
+import { dev } from "./commands/dev";
 import { diff } from "./commands/diff";
+import { docs } from "./commands/docs";
 import { doctor } from "./commands/doctor";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
 import type { MigrateShadcnOptions } from "./commands/migrate-shadcn";
+import { registryInit } from "./commands/registry-init";
 import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
 import { search } from "./commands/search";
@@ -205,6 +210,35 @@ export function createProgram(version = cliVersion()): Command {
     .command("list")
     .description("List the built-in themes.")
     .action(action("theme list", themeList));
+
+  // Registry authoring: start a registry, preview, document, check and build it.
+  const registry = program.command("registry").description("Start and manage your own registry.");
+  registry
+    .command("init")
+    .description("Scaffold a registry project with previews, docs, checks and a build.")
+    .option("--namespace <scope>", "The registry's scope, such as @acme.")
+    .action(action("registry init", registryInit));
+  program
+    .command("dev")
+    .description("Preview every registry item in light, dark, every size and state.")
+    .option("--port <port>", "Port for the preview site (default 4400).")
+    .action(action("dev", dev));
+  program
+    .command("docs")
+    .description("Write a docs page for each registry item, with props read from its types.")
+    .action(action("docs", docs));
+  program
+    .command("check")
+    .description("Check registry items for accessibility, tokens, primitives and secrets.")
+    .option("--strict-status", "Every item needs an explicit status.")
+    .action(action("check", check));
+  program
+    .command("build")
+    .description("Build registry JSON from kolam-registry.json, ready to host anywhere.")
+    .option("--include-internal", "Build internal items too (staging).")
+    .option("--out <dir>", "Where to write the built files (default public/r).")
+    .option("--strict-status", "Every item needs an explicit status.")
+    .action(action("build", build));
 
   return program;
 }

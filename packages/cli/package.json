@@ -31,6 +31,7 @@
   "files": [
     "dist",
     "migrate",
+    "templates",
     "README.md",
     "LICENSE"
   ],
@@ -57,10 +58,24 @@
     "@internal/testing": "workspace:*",
     "@types/node": "~24.19.4",
     "@types/semver": "~7.8.0",
+    "axe-core": "~4.14.1",
     "execa": "~10.2.1",
     "fast-check": "catalog:",
+    "playwright": "~1.65.2",
     "tsdown": "catalog:",
     "typescript": "~5.9.3",
     "vitest": "~5.1.2"
+  },
+  "peerDependencies": {
+    "axe-core": ">=4.8.0",
+    "playwright": ">=1.49.0"
+  },
+  "peerDependenciesMeta": {
+    "axe-core": {
+      "optional": true
+    },
+    "playwright": {
+      "optional": true
+    }
   }
 }

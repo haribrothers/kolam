@@ -5,6 +5,62 @@ export interface RegistryConfig {
   readonly baseUrl: string;
   /** Headers sent with every request to this registry. */
   readonly headers: Readonly<Record<string, string>>;
+  /**
+   * A URL template with `{name}` and optionally `{version}`, from kolam.json `registries`. When
+   * set it replaces `<baseUrl>/<name>.json`.
+   */
+  readonly template?: string;
+  /** Where the registry's index lives, when it isn't `<baseUrl>/index.json`. */
+  readonly index?: string;
+  /** How messages name the registry, such as `registries.@acme`. */
+  readonly label?: string;
+}
+
+/** A `registries` entry of kolam.json: a URL template, or one with an index and headers. */
+export type RegistryEntry =
+  | string
+  | { readonly url: string; readonly index?: string; readonly headers?: Record<string, string> };
+
+/**
+ * The registry for a scope in kolam.json. Header values may use `${ENV_VAR}`, which is read from
+ * the environment here and never printed; an unset variable is a validation error.
+ */
+export function scopedRegistry(
+  scope: string,
+  entry: RegistryEntry,
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): RegistryConfig {
+  const template = typeof entry === "string" ? entry : entry.url;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (typeof entry !== "string") {
+    for (const [key, value] of Object.entries(entry.headers ?? {})) {
+      headers[key] = value.replace(/\$\{(\w+)\}/g, (_, name: string) => {
+        const found = env[name];
+        if (found === undefined) {
+          throw new KolamError(
+            "E_VALIDATION",
+            `registries.${scope} uses \${${name}}, which isn't set in the environment.`,
+            { fields: [{ path: `registries.${scope}.headers`, message: `Set ${name}.` }] },
+          );
+        }
+        return found;
+      });
+    }
+  }
+  const index = typeof entry === "string" ? undefined : entry.index;
+  const baseUrl = template.slice(0, Math.max(0, template.indexOf("{name}"))).replace(/\/+$/, "");
+  return {
+    baseUrl: baseUrl || template,
+    headers,
+    template,
+    index: index ?? template.replace("{name}", "index").replace("{version}", "latest"),
+    label: `registries.${scope}`,
+  };
+}
+
+/** The URL of a registry's index (`index.json`). */
+export function registryIndexUrl(registry: RegistryConfig): string {
+  return registry.index ?? `${registry.baseUrl}/index.json`;
 }
 
 /** Kolam's own registry, used when nothing else is set. */

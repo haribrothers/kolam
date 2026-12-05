@@ -16,6 +16,10 @@ export interface Output {
   /** Muted text, such as hints after a label. */
   muted(text: string): string;
   bold(text: string): string;
+  /** Text in the danger colour, such as a summary with errors. */
+  danger(text: string): string;
+  /** Text in the warning colour, such as a summary with only warnings. */
+  caution(text: string): string;
   /** Number of ! lines written, for --strict. */
   readonly warnings: number;
 }
@@ -53,6 +57,8 @@ export function createOutput(options: OutputOptions): Output {
     fail: (text) => write(`${paint(codes.red, "✖")} ${text}`),
     muted: (text) => paint(codes.dim, text),
     bold: (text) => paint(codes.bold, text),
+    danger: (text) => paint(codes.red, text),
+    caution: (text) => paint(codes.yellow, text),
     get warnings() {
       return warnings;
     },

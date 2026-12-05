@@ -41,6 +41,8 @@ export function callContext(settings: ServerSettings): CallContext {
     fail: (text) => log(`✖ ${text}`),
     muted: (text) => text,
     bold: (text) => text,
+    danger: (text) => text,
+    caution: (text) => text,
     get warnings() {
       return warned;
     },

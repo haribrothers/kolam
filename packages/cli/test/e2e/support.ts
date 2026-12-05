@@ -93,7 +93,7 @@ export async function kolam(
 
 export interface TestItem {
   name: string;
-  kind?: "component" | "block" | "template" | "hook" | "lib" | "skill";
+  kind?: "component" | "block" | "template" | "hook" | "lib" | "skill" | "theme";
   title?: string;
   summary?: string;
   /** Served as `<name>.md` next to the item JSON. */
@@ -156,7 +156,7 @@ export async function registry(
   }
   const result = await buildRegistry(
     { name: "test", items: manifestItems },
-    { root, staging: true },
+    { root, staging: true, externalUses: true },
   );
   await writeRegistry(path.join(out, "r"), result);
   for (const item of items) {

@@ -6,12 +6,19 @@ export interface RawValue {
   text: string;
 }
 
+/** A fixed px height or size, reported only when asked for. */
+export interface RawSize extends Omit<RawValue, "kind"> {
+  kind: "size";
+}
+
+export type AnyRawValue = RawValue | RawSize;
+
 const palette =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
 const colorUtilities =
   "bg|text|border|border-[trblxyse]|ring|ring-offset|fill|stroke|from|via|to|outline|decoration|divide|placeholder|caret|accent|shadow";
 
-const rules: { kind: RawValue["kind"]; pattern: RegExp }[] = [
+const rules: { kind: AnyRawValue["kind"]; pattern: RegExp }[] = [
   {
     kind: "colour",
     pattern: /(?<![\w&/-])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi,
@@ -29,6 +36,17 @@ const rules: { kind: RawValue["kind"]; pattern: RegExp }[] = [
   { kind: "duration", pattern: /(?<![\w-])\d+(?:\.\d+)?ms\b/g },
 ];
 
+/** Fixed px heights and sizes, such as h-[38px]; a control or size token belongs there. */
+const sizeRule: { kind: AnyRawValue["kind"]; pattern: RegExp } = {
+  kind: "size",
+  pattern: /\b(?:h|min-h|max-h|size)-\[\s*\d+(?:\.\d+)?px\s*\]/g,
+};
+
+export interface RawValueOptions {
+  /** Also report fixed px heights and sizes (`h-[38px]`). */
+  readonly sizes?: boolean;
+}
+
 /** Blanks out comments, keeping every line and column where it was. */
 function withoutComments(source: string): string {
   return source
@@ -43,11 +61,14 @@ function withoutComments(source: string): string {
  * Finds raw colours (hex, colour functions, Tailwind palette classes), px corner radii and ms
  * durations in component source. Components use tokens for all three, so each finding is a bug.
  */
-export function findRawValues(source: string): RawValue[] {
+export function findRawValues(source: string): RawValue[];
+export function findRawValues(source: string, options: RawValueOptions): AnyRawValue[];
+export function findRawValues(source: string, options: RawValueOptions = {}): AnyRawValue[] {
   const lines = withoutComments(source).split("\n");
-  const found: RawValue[] = [];
+  const found: AnyRawValue[] = [];
+  const active = options.sizes ? [...rules, sizeRule] : rules;
   lines.forEach((text, index) => {
-    for (const { kind, pattern } of rules) {
+    for (const { kind, pattern } of active) {
       for (const match of text.matchAll(pattern)) {
         found.push({ line: index + 1, column: (match.index ?? 0) + 1, kind, text: match[0] });
       }
