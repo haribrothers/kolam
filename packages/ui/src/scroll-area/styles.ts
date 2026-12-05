@@ -2,9 +2,10 @@ import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { tv } from "tailwind-variants";
 
 /**
- * A scrolling box with thin themed scrollbars: 8 px, 10 px under the pointer. An edge with more
- * content past it fades out, and the viewport takes keyboard focus when it scrolls, so arrows
- * and Page keys work.
+ * A scrolling box with thin themed scrollbars: a 6 px rounded thumb 2 px from the edge that grows
+ * to 10 px on a track under the pointer, and never shorter than 24 px. It stays visible so people
+ * see there is more. An edge with more content past it fades out, and the viewport takes keyboard
+ * focus when it scrolls, so arrows and Page keys work.
  */
 export const scrollAreaStyles = tv({
   slots: {
@@ -16,12 +17,16 @@ export const scrollAreaStyles = tv({
       "data-fade-left:mask-l-from-[calc(100%-var(--spacing)*6)] data-fade-right:mask-r-from-[calc(100%-var(--spacing)*6)]",
     ],
     scrollbar: [
-      "z-1 flex touch-none select-none p-px",
-      "transition-[width,height] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
-      "data-[orientation=vertical]:w-2 data-[orientation=vertical]:hover:w-2.5",
-      "data-[orientation=horizontal]:h-2 data-[orientation=horizontal]:flex-col data-[orientation=horizontal]:hover:h-2.5",
+      "group/scrollbar z-1 flex touch-none select-none rounded-full p-0.5",
+      "transition-[padding,background-color] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "hover:bg-scrollbar-track hover:p-0 data-dragging:p-0",
+      "data-[orientation=vertical]:w-2.5 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col",
     ],
-    thumb: "relative flex-1 rounded-full bg-input hover:bg-input-hover",
+    thumb: [
+      "relative flex-1 rounded-full bg-scrollbar-thumb",
+      "group-hover/scrollbar:bg-scrollbar-thumb-hover group-data-dragging/scrollbar:bg-scrollbar-thumb-hover",
+      "in-data-[orientation=vertical]:min-h-6 in-data-[orientation=horizontal]:min-w-6",
+    ],
     corner: "bg-transparent",
   },
 });
