@@ -16,7 +16,7 @@ export const tabsStyles = tv({
     root: "flex min-w-0 gap-4",
     // The list scrolls sideways when it is wider than the screen, with a fade at each cut edge.
     scroller: [
-      "min-w-0 max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+      "-m-1 min-w-0 max-w-[calc(100%+--spacing(2))] overflow-x-auto overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
       "data-fade-start:mask-l-from-[calc(100%-var(--spacing)*8)] data-fade-end:mask-r-from-[calc(100%-var(--spacing)*8)]",
     ],
     list: "relative flex w-max outline-none",
