@@ -2,7 +2,7 @@
   "name": "toast",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Toast",
   "summary": "Short-lived messages in a corner: mount <Toaster /> once and call toast(), toast.success() or toast.promise(). Pauses on hover and focus, merges repeats and stacks three at most.",
   "packages": ["tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "input",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Input",
   "summary": "A single line of text, with start and end content, a Clear button, Esc to clear a search and password reveal.",
   "packages": ["tailwind-variants"],

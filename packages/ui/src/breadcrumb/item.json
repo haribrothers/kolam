@@ -2,7 +2,7 @@
   "name": "breadcrumb",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Breadcrumb",
   "summary": "Shows where the page sits and links back up the path. Long paths collapse into a menu of hidden levels.",
   "uses": ["dropdown-menu"],

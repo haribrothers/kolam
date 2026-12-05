@@ -2,7 +2,7 @@
   "name": "skeleton",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Skeleton",
   "summary": "Grey shapes in place of loading content, inside a region that stays aria-busy until the content arrives. The shimmer stops with reduced motion.",
   "packages": ["tailwind-variants"]

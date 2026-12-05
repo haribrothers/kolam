@@ -2,7 +2,7 @@
   "name": "questionnaire",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Questionnaire",
   "summary": "Asks a few questions one at a time: single choice, multiple choice or free text, each skippable.",
   "packages": ["tailwind-variants"]

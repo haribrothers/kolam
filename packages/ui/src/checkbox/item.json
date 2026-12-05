@@ -2,7 +2,7 @@
   "name": "checkbox",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Checkbox",
   "summary": "Turns one option on or off, or shows a parent row as partly ticked. Default and card variants, with a label, description and error.",
   "packages": ["tailwind-variants"],

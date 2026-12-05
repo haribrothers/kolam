@@ -2,7 +2,7 @@
   "name": "dropdown-menu",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Dropdown menu",
   "summary": "A list of actions opened from a button, with icons, shortcuts, checkable items and submenus. Opens as a drawer on phones.",
   "packages": ["tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "button-group",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Button group",
   "summary": "Related actions joined into one control, or a main action with a menu.",
   "uses": ["button", "dropdown-menu"],

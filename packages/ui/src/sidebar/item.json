@@ -2,7 +2,7 @@
   "name": "sidebar",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Sidebar",
   "summary": "The main navigation for an app, with groups, badges and a collapsed mode that remembers itself. Opens as a sheet on phones.",
   "packages": ["tailwind-variants"],

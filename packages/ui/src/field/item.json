@@ -2,7 +2,7 @@
   "name": "field",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Field",
   "summary": "Label, control, help text and error, wired together. Errors appear after the first blur, not while typing.",
   "uses": ["label"],

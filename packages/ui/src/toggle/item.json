@@ -2,7 +2,7 @@
   "name": "toggle",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Toggle",
   "summary": "A button that stays on or off, like Bold in a text toolbar.",
   "packages": ["tailwind-variants"],

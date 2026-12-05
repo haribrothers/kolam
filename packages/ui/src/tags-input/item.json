@@ -2,7 +2,7 @@
   "name": "tags-input",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Tags input",
   "summary": "Types free-form tags: Enter, a comma or a paste adds them, with an optional limit and suggestions.",
   "packages": ["tailwind-variants"]

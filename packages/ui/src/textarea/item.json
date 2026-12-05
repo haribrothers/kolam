@@ -2,7 +2,7 @@
   "name": "textarea",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Textarea",
   "summary": "Several lines of text. Grows with its content up to a limit, counts characters near maxLength, and submits on Cmd/Ctrl + Enter.",
   "packages": ["tailwind-variants"]

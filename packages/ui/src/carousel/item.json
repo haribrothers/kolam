@@ -2,7 +2,7 @@
   "name": "carousel",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Carousel",
   "summary": "Slides that scroll sideways with arrows, dots, swipe and the arrow keys. One or several per view, and autoplay with a pause button that never runs with reduced motion.",
   "packages": ["tailwind-variants"],

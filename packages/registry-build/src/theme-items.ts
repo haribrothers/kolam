@@ -22,7 +22,7 @@ export function themeItem(theme: ThemeFile): RegistryItem {
     version: "0.1.0",
     title: theme.name,
     summary: `The ${theme.name} theme.`,
-    status: "preview",
+    status: "internal",
     files: [],
     modes: theme.modes,
     seed: theme.seed,
@@ -34,15 +34,20 @@ export function themeItem(theme: ThemeFile): RegistryItem {
   });
 }
 
-/** Writes `<dir>/<id>.json` for every free built-in theme and returns the ids. */
-export async function writeThemeItems(dir: string): Promise<string[]> {
+/**
+ * Writes `<dir>/<id>.json` for every free built-in theme and returns the ids. Public builds leave
+ * out internal themes, as they do internal items.
+ */
+export async function writeThemeItems(
+  dir: string,
+  options: { staging?: boolean } = {},
+): Promise<string[]> {
   await mkdir(dir, { recursive: true });
   const ids: string[] = [];
   for (const theme of Object.values(builtInThemeFiles)) {
-    await writeFile(
-      path.join(dir, `${theme.id}.json`),
-      `${JSON.stringify(themeItem(theme), null, 2)}\n`,
-    );
+    const item = themeItem(theme);
+    if (item.status === "internal" && !options.staging) continue;
+    await writeFile(path.join(dir, `${theme.id}.json`), `${JSON.stringify(item, null, 2)}\n`);
     ids.push(theme.id);
   }
   return ids;

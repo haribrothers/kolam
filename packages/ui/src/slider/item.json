@@ -2,7 +2,7 @@
   "name": "slider",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Slider",
   "summary": "Picks a value or a range by dragging or with the keyboard. Value tooltip, labelled marks and named range thumbs.",
   "packages": ["tailwind-variants"],

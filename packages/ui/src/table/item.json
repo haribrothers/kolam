@@ -2,7 +2,7 @@
   "name": "table",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Table",
   "summary": "Rows and columns for comparing records, named by its caption. Default and compact density, striped and bordered, a sticky header and first column, and skeleton rows while loading.",
   "packages": ["tailwind-variants"],

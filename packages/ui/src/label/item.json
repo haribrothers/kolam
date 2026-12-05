@@ -2,7 +2,7 @@
   "name": "label",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Label",
   "summary": "Names a control; clicking it focuses the control. Marks required or optional fields.",
   "packages": ["tailwind-variants"],

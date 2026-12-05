@@ -2,7 +2,7 @@
   "name": "switch",
   "kind": "component",
   "version": "0.1.0",
-  "status": "preview",
+  "status": "internal",
   "title": "Switch",
   "summary": "Turns a setting on or off right away, with no save step. Two sizes, with an optional description.",
   "packages": ["tailwind-variants"],
