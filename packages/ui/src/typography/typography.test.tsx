@@ -25,7 +25,7 @@ describe("US-CMP-27 Typography", () => {
         Text
       </Typography>,
     );
-    expect(screen.getByTestId("type").className).toMatch(/max-w-\[48ch\]/);
+    expect(screen.getByTestId("type").className).toMatch(/max-w-\[46ch\]/);
     expect(screen.getByTestId("type")).toHaveAttribute("data-variant", "prose");
   });
 

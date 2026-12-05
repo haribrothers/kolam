@@ -27,7 +27,7 @@ export const typographyStyles = tv({
       default: "[&>:where(*+*)]:mt-3",
       // Long text: more room around headings, and lines that stay under 72 characters.
       prose: [
-        "max-w-[48ch]",
+        "max-w-[46ch]",
         "[&>:where(*+*)]:mt-4 [&>:where(*+h1,*+h2)]:mt-10 [&>:where(*+h3,*+h4)]:mt-8 [&>:where(h1,h2,h3,h4)+*]:mt-3",
       ],
     },
