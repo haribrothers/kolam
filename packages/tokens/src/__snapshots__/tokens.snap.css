@@ -1,81 +1,81 @@
 /* Kolam design tokens, generated from tokens.json. data-theme selects a theme by id; data-mode is light or dark. */
 :root {
-  --k-stone-0: #FFFFFF;
-  --k-stone-25: #FAFAF9;
-  --k-stone-50: #F4F4F2;
-  --k-stone-75: #F1F0EE;
-  --k-stone-100: #EFEDEA;
-  --k-stone-125: #EDEBE7;
-  --k-stone-150: #EAE8E4;
-  --k-stone-175: #E7E5E2;
-  --k-stone-200: #E4E4E7;
-  --k-stone-225: #E2DFDA;
-  --k-stone-250: #D6D3CF;
-  --k-stone-400: #A8A5A0;
-  --k-stone-450: #8A8883;
+  --k-stone-0: #ffffff;
+  --k-stone-25: #fafaf9;
+  --k-stone-50: #f4f4f2;
+  --k-stone-75: #f1f0ee;
+  --k-stone-100: #efedea;
+  --k-stone-125: #edebe7;
+  --k-stone-150: #eae8e4;
+  --k-stone-175: #e7e5e2;
+  --k-stone-200: #e4e4e7;
+  --k-stone-225: #e2dfda;
+  --k-stone-250: #d6d3cf;
+  --k-stone-400: #a8a5a0;
+  --k-stone-450: #8a8883;
   --k-stone-500: #767470;
-  --k-stone-550: #6E6C68;
-  --k-stone-600: #5F5E5A;
-  --k-stone-650: #57554F;
-  --k-stone-700: #45454C;
-  --k-stone-710: #3F3E3B;
-  --k-stone-720: #3F3F46;
-  --k-stone-740: #3A3A40;
-  --k-stone-760: #34343A;
+  --k-stone-550: #6e6c68;
+  --k-stone-600: #5f5e5a;
+  --k-stone-650: #57554f;
+  --k-stone-700: #45454c;
+  --k-stone-710: #3f3e3b;
+  --k-stone-720: #3f3f46;
+  --k-stone-740: #3a3a40;
+  --k-stone-760: #34343a;
   --k-stone-780: #303036;
-  --k-stone-800: #2E2E33;
-  --k-stone-820: #27272A;
-  --k-stone-840: #26262B;
-  --k-stone-860: #1F1F23;
-  --k-stone-900: #18181B;
+  --k-stone-800: #2e2e33;
+  --k-stone-820: #27272a;
+  --k-stone-840: #26262b;
+  --k-stone-860: #1f1f23;
+  --k-stone-900: #18181b;
   --k-stone-920: #141416;
-  --k-stone-940: #0F0F11;
-  --k-stone-960: #0B0B0D;
-  --k-stone-980: #0A0A0B;
+  --k-stone-940: #0f0f11;
+  --k-stone-960: #0b0b0d;
+  --k-stone-980: #0a0a0b;
   --k-stone-1000: #000000;
-  --k-vermilion-50: #FDECE6;
-  --k-vermilion-100: #FBD5C8;
-  --k-vermilion-200: #F4A58C;
-  --k-vermilion-300: #F4825F;
-  --k-vermilion-400: #F26B47;
-  --k-vermilion-500: #E0502A;
-  --k-vermilion-600: #C9441F;
-  --k-vermilion-700: #B83A17;
-  --k-vermilion-800: #8F2A0F;
-  --k-vermilion-900: #5E1E0C;
-  --k-vermilion-950: #3A1C14;
-  --k-red-50: #FDE8E8;
-  --k-red-200: #FCA5A5;
-  --k-red-300: #F87171;
-  --k-red-700: #B42318;
+  --k-vermilion-50: #fdece6;
+  --k-vermilion-100: #fbd5c8;
+  --k-vermilion-200: #f4a58c;
+  --k-vermilion-300: #f4825f;
+  --k-vermilion-400: #f26b47;
+  --k-vermilion-500: #e0502a;
+  --k-vermilion-600: #c9441f;
+  --k-vermilion-700: #b83a17;
+  --k-vermilion-800: #8f2a0f;
+  --k-vermilion-900: #5e1e0c;
+  --k-vermilion-950: #3a1c14;
+  --k-red-50: #fde8e8;
+  --k-red-200: #fca5a5;
+  --k-red-300: #f87171;
+  --k-red-700: #b42318;
   --k-red-750: #962015;
-  --k-red-800: #8F1D13;
+  --k-red-800: #8f1d13;
   --k-red-900: #741810;
-  --k-red-950: #3B1414;
-  --k-green-50: #E3F4EA;
-  --k-green-400: #4ADE80;
-  --k-green-700: #15803D;
-  --k-green-750: #13703A;
-  --k-green-900: #0B5229;
-  --k-green-950: #13301F;
-  --k-amber-50: #FEF3E2;
-  --k-amber-400: #FBBF24;
-  --k-amber-700: #B45309;
-  --k-amber-900: #7A3A06;
-  --k-amber-950: #3A2A0E;
-  --k-blue-50: #E6EFF8;
-  --k-blue-200: #9CC3EA;
-  --k-blue-700: #245A91;
-  --k-blue-900: #163C63;
-  --k-blue-950: #1B2A3A;
-  --k-teal-400: #1FA39C;
-  --k-teal-500: #00918B;
-  --k-indigo-400: #7C86F0;
-  --k-indigo-500: #4F5BD5;
-  --k-turmeric-500: #E8A317;
-  --k-turmeric-600: #C48716;
-  --k-kumkum-400: #D9579C;
-  --k-kumkum-700: #9C2766;
+  --k-red-950: #3b1414;
+  --k-green-50: #e3f4ea;
+  --k-green-400: #4ade80;
+  --k-green-700: #15803d;
+  --k-green-750: #13703a;
+  --k-green-900: #0b5229;
+  --k-green-950: #13301f;
+  --k-amber-50: #fef3e2;
+  --k-amber-400: #fbbf24;
+  --k-amber-700: #b45309;
+  --k-amber-900: #7a3a06;
+  --k-amber-950: #3a2a0e;
+  --k-blue-50: #e6eff8;
+  --k-blue-200: #9cc3ea;
+  --k-blue-700: #245a91;
+  --k-blue-900: #163c63;
+  --k-blue-950: #1b2a3a;
+  --k-teal-400: #1fa39c;
+  --k-teal-500: #00918b;
+  --k-indigo-400: #7c86f0;
+  --k-indigo-500: #4f5bd5;
+  --k-turmeric-500: #e8a317;
+  --k-turmeric-600: #c48716;
+  --k-kumkum-400: #d9579c;
+  --k-kumkum-700: #9c2766;
 }
 /* Modes use :where() so that any [data-theme] block outranks them. data-mode works on any element and scopes that subtree. */
 :where(:root, [data-mode="light"]) {
@@ -105,12 +105,12 @@
   --accent-text: var(--k-vermilion-700);
   --accent-subtle: var(--k-vermilion-50);
   --ring: var(--k-vermilion-500);
-  --ring-soft: rgba(224,80,42,0.22);
+  --ring-soft: rgba(224, 80, 42, 0.22);
   --danger: var(--k-red-700);
   --danger-hover: var(--k-red-750);
   --danger-foreground: var(--k-stone-0);
   --danger-text: var(--k-red-700);
-  --danger-soft: rgba(180,35,24,0.18);
+  --danger-soft: rgba(180, 35, 24, 0.18);
   --danger-subtle: var(--k-red-50);
   --success: var(--k-green-700);
   --success-text: var(--k-green-750);
@@ -127,7 +127,7 @@
   --scrollbar-track: var(--k-stone-50);
   --skeleton: var(--k-stone-125);
   --range: var(--k-stone-125);
-  --scrim: rgba(24,24,27,0.4);
+  --scrim: rgba(24, 24, 27, 0.4);
   --backdrop-sample: var(--k-stone-50);
   --inset-ground: var(--k-stone-75);
   --sidebar: var(--k-stone-25);
@@ -155,11 +155,11 @@
   --chart-4: var(--k-turmeric-500);
   --chart-5: var(--k-kumkum-700);
   --chart-other: var(--k-stone-600);
-  --shadow-overlay: 0 8px 24px rgba(24,24,27,0.12);
-  --shadow-segment: 0 1px 2px rgba(24,24,27,0.1);
-  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 4px #E0502A;
-  --focus-halo: inset 0 0 0 1px #E0502A, 0 0 0 3px rgba(224,80,42,0.22);
-  --invalid-halo: inset 0 0 0 1px #B42318, 0 0 0 3px rgba(180,35,24,0.18);
+  --shadow-overlay: 0 8px 24px rgba(24, 24, 27, 0.12);
+  --shadow-segment: 0 1px 2px rgba(24, 24, 27, 0.1);
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #e0502a;
+  --focus-halo: inset 0 0 0 1px #e0502a, 0 0 0 3px rgba(224, 80, 42, 0.22);
+  --invalid-halo: inset 0 0 0 1px #b42318, 0 0 0 3px rgba(180, 35, 24, 0.18);
   --ring-width: 2px;
   --media-dim: 0;
 }
@@ -190,12 +190,12 @@
   --accent-text: var(--k-vermilion-200);
   --accent-subtle: var(--k-vermilion-950);
   --ring: var(--k-vermilion-400);
-  --ring-soft: rgba(242,107,71,0.3);
+  --ring-soft: rgba(242, 107, 71, 0.3);
   --danger: var(--k-red-300);
   --danger-hover: var(--k-red-200);
   --danger-foreground: var(--k-stone-900);
   --danger-text: var(--k-red-300);
-  --danger-soft: rgba(248,113,113,0.25);
+  --danger-soft: rgba(248, 113, 113, 0.25);
   --danger-subtle: var(--k-red-950);
   --success: var(--k-green-400);
   --success-text: var(--k-green-400);
@@ -212,7 +212,7 @@
   --scrollbar-track: var(--k-stone-840);
   --skeleton: var(--k-stone-840);
   --range: var(--k-stone-800);
-  --scrim: rgba(0,0,0,0.6);
+  --scrim: rgba(0, 0, 0, 0.6);
   --backdrop-sample: var(--k-stone-840);
   --inset-ground: var(--k-stone-960);
   --sidebar: var(--k-stone-920);
@@ -240,11 +240,11 @@
   --chart-4: var(--k-turmeric-600);
   --chart-5: var(--k-kumkum-400);
   --chart-other: var(--k-stone-400);
-  --shadow-overlay: 0 8px 24px rgba(0,0,0,0.5);
-  --shadow-segment: 0 0 0 0 rgba(0,0,0,0);
-  --focus-ring: 0 0 0 2px #0F0F11, 0 0 0 4px #F26B47;
-  --focus-halo: inset 0 0 0 1px #F26B47, 0 0 0 3px rgba(242,107,71,0.3);
-  --invalid-halo: inset 0 0 0 1px #F87171, 0 0 0 3px rgba(248,113,113,0.25);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-segment: 0 0 0 0 rgba(0, 0, 0, 0);
+  --focus-ring: 0 0 0 2px #0f0f11, 0 0 0 4px #f26b47;
+  --focus-halo: inset 0 0 0 1px #f26b47, 0 0 0 3px rgba(242, 107, 71, 0.3);
+  --invalid-halo: inset 0 0 0 1px #f87171, 0 0 0 3px rgba(248, 113, 113, 0.25);
   --ring-width: 2px;
   --media-dim: 0.1;
 }
@@ -276,12 +276,12 @@
     --accent-text: var(--k-vermilion-200);
     --accent-subtle: var(--k-vermilion-950);
     --ring: var(--k-vermilion-400);
-    --ring-soft: rgba(242,107,71,0.3);
+    --ring-soft: rgba(242, 107, 71, 0.3);
     --danger: var(--k-red-300);
     --danger-hover: var(--k-red-200);
     --danger-foreground: var(--k-stone-900);
     --danger-text: var(--k-red-300);
-    --danger-soft: rgba(248,113,113,0.25);
+    --danger-soft: rgba(248, 113, 113, 0.25);
     --danger-subtle: var(--k-red-950);
     --success: var(--k-green-400);
     --success-text: var(--k-green-400);
@@ -298,7 +298,7 @@
     --scrollbar-track: var(--k-stone-840);
     --skeleton: var(--k-stone-840);
     --range: var(--k-stone-800);
-    --scrim: rgba(0,0,0,0.6);
+    --scrim: rgba(0, 0, 0, 0.6);
     --backdrop-sample: var(--k-stone-840);
     --inset-ground: var(--k-stone-960);
     --sidebar: var(--k-stone-920);
@@ -326,11 +326,11 @@
     --chart-4: var(--k-turmeric-600);
     --chart-5: var(--k-kumkum-400);
     --chart-other: var(--k-stone-400);
-    --shadow-overlay: 0 8px 24px rgba(0,0,0,0.5);
-    --shadow-segment: 0 0 0 0 rgba(0,0,0,0);
-    --focus-ring: 0 0 0 2px #0F0F11, 0 0 0 4px #F26B47;
-    --focus-halo: inset 0 0 0 1px #F26B47, 0 0 0 3px rgba(242,107,71,0.3);
-    --invalid-halo: inset 0 0 0 1px #F87171, 0 0 0 3px rgba(248,113,113,0.25);
+    --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --shadow-segment: 0 0 0 0 rgba(0, 0, 0, 0);
+    --focus-ring: 0 0 0 2px #0f0f11, 0 0 0 4px #f26b47;
+    --focus-halo: inset 0 0 0 1px #f26b47, 0 0 0 3px rgba(242, 107, 71, 0.3);
+    --invalid-halo: inset 0 0 0 1px #f87171, 0 0 0 3px rgba(248, 113, 113, 0.25);
     --ring-width: 2px;
     --media-dim: 0.1;
   }
@@ -347,16 +347,16 @@
   --accent-hover: var(--k-vermilion-600);
   --accent-foreground: var(--k-stone-0);
   --accent-subtle: var(--k-vermilion-50);
-  --ring-soft: rgba(224,80,42,0.22);
+  --ring-soft: rgba(224, 80, 42, 0.22);
   --danger-foreground: var(--k-stone-0);
-  --danger-soft: rgba(180,35,24,0.18);
+  --danger-soft: rgba(180, 35, 24, 0.18);
   --danger-subtle: var(--k-red-50);
   --success-subtle: var(--k-green-50);
   --warning-subtle: var(--k-amber-50);
   --info-subtle: var(--k-blue-50);
   --skeleton: var(--k-stone-125);
   --range: var(--k-stone-125);
-  --scrim: rgba(24,24,27,0.4);
+  --scrim: rgba(24, 24, 27, 0.4);
   --backdrop-sample: var(--k-stone-50);
   --code: var(--k-stone-50);
   --media-ground: var(--k-stone-980);
@@ -371,9 +371,9 @@
   --chart-4: var(--k-turmeric-500);
   --chart-5: var(--k-kumkum-700);
   --chart-other: var(--k-stone-600);
-  --shadow-overlay: 0 8px 24px rgba(24,24,27,0.12);
-  --shadow-segment: 0 1px 2px rgba(24,24,27,0.1);
-  --invalid-halo: inset 0 0 0 1px #B42318, 0 0 0 3px rgba(180,35,24,0.18);
+  --shadow-overlay: 0 8px 24px rgba(24, 24, 27, 0.12);
+  --shadow-segment: 0 1px 2px rgba(24, 24, 27, 0.1);
+  --invalid-halo: inset 0 0 0 1px #b42318, 0 0 0 3px rgba(180, 35, 24, 0.18);
   --media-dim: 0;
   --background-sunken: var(--k-stone-0);
   --foreground: var(--k-stone-1000);
@@ -417,8 +417,8 @@
   --code-success: var(--k-green-400);
   --code-warning: var(--k-amber-400);
   --code-danger: var(--k-red-300);
-  --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 5px #B83A17;
-  --focus-halo: inset 0 0 0 1px #B83A17, 0 0 0 3px #B83A17;
+  --focus-ring: 0 0 0 2px #ffffff, 0 0 0 5px #b83a17;
+  --focus-halo: inset 0 0 0 1px #b83a17, 0 0 0 3px #b83a17;
   --ring-width: 3px;
 }
 /* prefers-contrast: more applies the contrast overrides in light mode only. */
@@ -466,8 +466,8 @@
     --code-success: var(--k-green-400);
     --code-warning: var(--k-amber-400);
     --code-danger: var(--k-red-300);
-    --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 5px #B83A17;
-    --focus-halo: inset 0 0 0 1px #B83A17, 0 0 0 3px #B83A17;
+    --focus-ring: 0 0 0 2px #ffffff, 0 0 0 5px #b83a17;
+    --focus-halo: inset 0 0 0 1px #b83a17, 0 0 0 3px #b83a17;
     --ring-width: 3px;
   }
 }
@@ -515,8 +515,8 @@
     --code-success: var(--k-green-400);
     --code-warning: var(--k-amber-400);
     --code-danger: var(--k-red-300);
-    --focus-ring: 0 0 0 2px #FFFFFF, 0 0 0 5px #B83A17;
-    --focus-halo: inset 0 0 0 1px #B83A17, 0 0 0 3px #B83A17;
+    --focus-ring: 0 0 0 2px #ffffff, 0 0 0 5px #b83a17;
+    --focus-halo: inset 0 0 0 1px #b83a17, 0 0 0 3px #b83a17;
     --ring-width: 3px;
   }
 }
@@ -572,10 +572,10 @@
   --duration-page: 640ms;
   --duration-trace: 1200ms;
   --duration-loop: 1600ms;
-  --ease-standard: cubic-bezier(.2, 0, 0, 1);
-  --ease-enter: cubic-bezier(0, 0, .2, 1);
-  --ease-exit: cubic-bezier(.4, 0, 1, 1);
-  --ease-in-out: cubic-bezier(.4, 0, .2, 1);
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --spring-snappy: 500 32; /* stiffness damping, read by @kolamui/motion */
   --spring-gentle: 260 30; /* stiffness damping, read by @kolamui/motion */
   --spring-bouncy: 400 18; /* stiffness damping, read by @kolamui/motion */
@@ -600,41 +600,188 @@
   --control-h-lg: var(--control-lg);
   --shadow-pop: var(--shadow-overlay);
 }
-[data-density="compact"] { --control-h: 32px; --card-padding: 12px; --table-row: 32px; }
-[data-density="comfortable"] { --control-h: 44px; --card-padding: 24px; --table-row: 48px; }
-[data-density="default"] { --control-h: 38px; --card-padding: 16px; --table-row: 40px; }
+[data-density="compact"] {
+  --control-h: 32px;
+  --card-padding: 12px;
+  --table-row: 32px;
+}
+[data-density="comfortable"] {
+  --control-h: 44px;
+  --card-padding: 24px;
+  --table-row: 48px;
+}
+[data-density="default"] {
+  --control-h: 38px;
+  --card-padding: 16px;
+  --table-row: 40px;
+}
 /* Hit areas: components keep a 44px minimum hit area under @media (pointer: coarse), whatever the density. */
 /* radius "none": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
-[data-radius="none"] { --radius-xs: 0px; --radius-sm: 0px; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; }
+[data-radius="none"] {
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+}
 /* radius "sm": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
-[data-radius="sm"] { --radius-xs: 2px; --radius-sm: 2px; --radius-md: 4px; --radius-lg: 6px; --radius-xl: 8px; --radius-2xl: 8px; --radius-3xl: 10px; }
+[data-radius="sm"] {
+  --radius-xs: 2px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
+  --radius-3xl: 10px;
+}
 /* radius "lg": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
-[data-radius="lg"] { --radius-xs: 6px; --radius-sm: 10px; --radius-md: 12px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 24px; --radius-3xl: 30px; }
+[data-radius="lg"] {
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-3xl: 30px;
+}
 /* radius "full": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
-[data-radius="full"] { --radius-xs: 4px; --radius-sm: 9999px; --radius-md: 9999px; --radius-lg: 16px; --radius-xl: 20px; --radius-2xl: 24px; --radius-3xl: 28px; }
+[data-radius="full"] {
+  --radius-xs: 4px;
+  --radius-sm: 9999px;
+  --radius-md: 9999px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+  --radius-3xl: 28px;
+}
 /* Scrollbars: thin and themed everywhere, so the browser's default never shows. */
 @supports selector(::-webkit-scrollbar) {
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-  ::-webkit-scrollbar-track:hover { background: var(--scrollbar-track); border-radius: 9999px; }
-  ::-webkit-scrollbar-thumb { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: 9999px; background: var(--scrollbar-thumb) padding-box; }
-  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 0; background: var(--scrollbar-thumb-hover); }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track:hover {
+    background: var(--scrollbar-track);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-width: 24px;
+    min-height: 24px;
+    border: 2px solid transparent;
+    border-radius: 9999px;
+    background: var(--scrollbar-thumb) padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 0;
+    background: var(--scrollbar-thumb-hover);
+  }
 }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
 }
-.display-xl { font-family: var(--font-sans); font-size: 60px; line-height: 1.04; font-weight: 600; letter-spacing: -0.035em; }
-.display { font-family: var(--font-sans); font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
-.h1 { font-family: var(--font-sans); font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; }
-.h2 { font-family: var(--font-sans); font-size: 28px; line-height: 1.2; font-weight: 600; letter-spacing: -0.02em; }
-.h3 { font-family: var(--font-sans); font-size: 22px; line-height: 1.3; font-weight: 600; letter-spacing: -0.015em; }
-.h4 { font-family: var(--font-sans); font-size: 18px; line-height: 1.4; font-weight: 600; }
-.lead { font-family: var(--font-sans); font-size: 17px; line-height: 1.55; font-weight: 400; }
-.body { font-family: var(--font-sans); font-size: 15px; line-height: 1.6; font-weight: 400; }
-.ui { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 400; }
-.ui-strong { font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; }
-.small { font-family: var(--font-sans); font-size: 13px; line-height: 1.45; font-weight: 400; }
-.caption { font-family: var(--font-sans); font-size: 12px; line-height: 16px; font-weight: 400; }
-.overline { font-family: var(--font-sans); font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: 0.06em; }
-.code { font-family: var(--font-mono); font-size: 13px; line-height: 1.7; font-weight: 400; }
-.code-sm { font-family: var(--font-mono); font-size: 12px; line-height: 18px; font-weight: 400; }
+.display-xl {
+  font-family: var(--font-sans);
+  font-size: 60px;
+  line-height: 1.04;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+.display {
+  font-family: var(--font-sans);
+  font-size: 44px;
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.h1 {
+  font-family: var(--font-sans);
+  font-size: 36px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.h2 {
+  font-family: var(--font-sans);
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.h3 {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.h4 {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.lead {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.55;
+  font-weight: 400;
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  font-weight: 400;
+}
+.ui {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 400;
+}
+.ui-strong {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+.small {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+.caption {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 400;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.7;
+  font-weight: 400;
+}
+.code-sm {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 400;
+}

@@ -54,12 +54,12 @@ export function generateProjectCss(tokens: Tokens, settings: ProjectSettings): s
       "  background: var(--inset-ground);",
       "}",
       '/* Inset everywhere, except inside an element marked data-layout-style="flat". */',
-      "@custom-variant inset (&:where(:not([data-layout-style=flat] *)));",
+      '@custom-variant inset (&:where(:not([data-layout-style="flat"] *)));',
     );
   } else {
     lines.push(
       '/* Flat by default; inset only inside a page shell marked data-layout-style="inset". */',
-      "@custom-variant inset (&:where([data-layout-style=inset] *));",
+      '@custom-variant inset (&:where([data-layout-style="inset"] *));',
     );
   }
   return `${lines.join("\n")}\n`;

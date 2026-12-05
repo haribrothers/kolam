@@ -132,7 +132,7 @@ describe("theme blocks", () => {
     expect(block.startsWith("/* kolam:theme turmeric */\n")).toBe(true);
     expect(block).toContain("--font-sans: var(--k-font-sans);");
     expect(block).toContain('--k-font-sans: "Geist Variable", "Geist", system-ui, sans-serif;');
-    expect(block).toContain("--k-accent-500: #E8A317;");
+    expect(block).toContain("--k-accent-500: #e8a317;");
     expect(block).toContain("--accent: var(--k-accent-500);");
     expect(block).not.toContain('[data-theme="high-contrast"]');
   });
@@ -199,7 +199,7 @@ describe("theme blocks", () => {
   it("scopes a theme to [data-theme] with its own light and dark values", () => {
     const block = generateScopedThemeBlock(tokens, "peacock");
     expect(block).toContain('[data-theme="peacock"] {');
-    expect(block).toContain("--k-accent-500: #1F8F8C;");
+    expect(block).toContain("--k-accent-500: #1f8f8c;");
     expect(block).toContain('[data-mode="dark"] [data-theme="peacock"]');
   });
 });

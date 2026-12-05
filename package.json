@@ -17,6 +17,7 @@
     "check:a11y": "turbo run test:a11y",
     "check:tokens": "node scripts/checks/check-tokens.mjs",
     "check:size": "node scripts/checks/check-size.mjs",
+    "check:format": "node scripts/checks/check-format.mjs",
     "test:visual": "pnpm --filter @internal/ui test:visual",
     "visual:update": "sh scripts/visual/update-baselines.sh",
     "registry:build": "node packages/registry-build/bin/registry-build.mjs",

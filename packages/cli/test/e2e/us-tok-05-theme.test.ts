@@ -32,7 +32,7 @@ describe("US-TOK-05 kolam theme", () => {
     const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
     expect(after).toContain("/* kolam:theme turmeric */");
     expect(after).not.toContain("/* kolam:theme kolam */");
-    expect(after).toContain("--k-accent-500: #E8A317;");
+    expect(after).toContain("--k-accent-500: #e8a317;");
     expect(after.match(/\/\* kolam:theme end \*\//g)).toHaveLength(1);
     // Light and dark values on :root and data-mode, so no data-theme attribute is needed.
     const block = after.slice(after.indexOf("/* kolam:theme turmeric */"));
@@ -46,7 +46,7 @@ describe("US-TOK-05 kolam theme", () => {
     const dir = await initialised();
     const file = path.join(dir, css);
     const edited = (await readFile(file, "utf8")).replace(
-      "--k-vermilion-500: #E0502A;",
+      "--k-vermilion-500: #e0502a;",
       "--k-vermilion-500: #D04020;",
     );
     await writeFile(file, edited);

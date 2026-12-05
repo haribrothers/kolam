@@ -52,7 +52,7 @@ export function generateTailwindTheme(
 
   return [
     "/* Kolam tokens for Tailwind CSS 4, generated from tokens.json. Import after kolam.css. */",
-    "@custom-variant dark (&:where([data-mode=dark], [data-mode=dark] *));",
+    '@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));',
     "@theme inline {",
     ...lines,
     "}",
