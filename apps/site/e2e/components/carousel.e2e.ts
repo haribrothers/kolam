@@ -130,7 +130,16 @@ for (const primitives of ["base-ui", "radix"] as const) {
       const region = carousel(page, "Featured customers");
       // The swipe is sent at screen coordinates, so the slides must be on screen first.
       await viewport(region).scrollIntoViewIfNeeded();
-      const box = await viewport(region).boundingBox();
+      // Measure once the page has stopped moving, so the touch lands on the slides.
+      let box = await viewport(region).boundingBox();
+      await expect
+        .poll(async () => {
+          const next = await viewport(region).boundingBox();
+          const settled = next !== null && box !== null && next.y === box.y && next.x === box.x;
+          box = next;
+          return settled;
+        })
+        .toBe(true);
       if (!box) throw new Error("no viewport");
       // Raw touch events: Linux headless Chrome ignores a synthesized touch scroll gesture.
       const cdp = await page.context().newCDPSession(page);
@@ -141,10 +150,10 @@ for (const primitives of ["base-ui", "radix"] as const) {
         type: "touchStart",
         touchPoints: [{ x: start, y }],
       });
-      for (let step = 1; step <= 10; step++) {
+      for (let step = 1; step <= 20; step++) {
         await cdp.send("Input.dispatchTouchEvent", {
           type: "touchMove",
-          touchPoints: [{ x: start - Math.round((distance * step) / 10), y }],
+          touchPoints: [{ x: start - Math.round((distance * step) / 20), y }],
         });
         await page.waitForTimeout(16);
       }
