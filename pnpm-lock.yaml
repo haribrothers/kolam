@@ -12,9 +12,33 @@ catalogs:
     '@base-ui/react':
       specifier: ~1.9.0
       version: 1.9.0
+    '@clack/prompts':
+      specifier: ~1.9.0
+      version: 1.9.0
+    '@dnd-kit/core':
+      specifier: ~6.3.1
+      version: 6.3.1
+    '@dnd-kit/sortable':
+      specifier: ~10.0.0
+      version: 10.0.0
+    '@fontsource-variable/geist':
+      specifier: ~5.3.0
+      version: 5.3.0
+    '@fontsource-variable/geist-mono':
+      specifier: ~5.3.0
+      version: 5.3.0
     '@opennextjs/cloudflare':
       specifier: ~1.20.20
       version: 1.20.20
+    '@size-limit/esbuild':
+      specifier: ~14.3.0
+      version: 14.3.0
+    '@size-limit/file':
+      specifier: ~14.3.0
+      version: 14.3.0
+    '@tailwindcss/node':
+      specifier: ~4.3.5
+      version: 4.3.5
     '@tailwindcss/postcss':
       specifier: ~4.3.5
       version: 4.3.5
@@ -42,12 +66,24 @@ catalogs:
     commander:
       specifier: ~15.1.0
       version: 15.1.0
+    diff:
+      specifier: ~9.0.0
+      version: 9.0.0
+    fast-check:
+      specifier: ~4.11.0
+      version: 4.11.0
     jsdom:
       specifier: ~31.0.1
       version: 31.0.1
+    libphonenumber-js:
+      specifier: ~1.13.17
+      version: 1.13.18
     next:
       specifier: ~16.5.0
       version: 16.5.0
+    node-diff3:
+      specifier: ~4.0.0
+      version: 4.0.0
     radix-ui:
       specifier: ~1.8.1
       version: 1.8.1
@@ -63,12 +99,18 @@ catalogs:
     semver:
       specifier: ~7.8.6
       version: 7.8.6
+    size-limit:
+      specifier: ~14.3.0
+      version: 14.3.0
     tailwind-variants:
       specifier: ~4.1.0
       version: 4.1.0
     tailwindcss:
       specifier: ~4.3.5
       version: 4.3.5
+    temporal-polyfill:
+      specifier: ~1.0.9
+      version: 1.0.9
     tsdown:
       specifier: ~0.23.8
       version: 0.23.8
@@ -101,12 +143,21 @@ importers:
       '@changesets/cli':
         specifier: ~3.1.0
         version: 3.1.0
+      '@kolamui/registry':
+        specifier: workspace:*
+        version: link:packages/registry
       '@kolamui/schema':
         specifier: workspace:*
         version: link:packages/schema
       '@playwright/test':
         specifier: ~1.65.2
         version: 1.65.2
+      '@size-limit/esbuild':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
+      '@size-limit/file':
+        specifier: 'catalog:'
+        version: 14.3.0(size-limit@14.3.0)
       '@types/node':
         specifier: ~24.19.4
         version: 24.19.4
@@ -116,6 +167,9 @@ importers:
       publint:
         specifier: ~0.3.25
         version: 0.3.25
+      size-limit:
+        specifier: 'catalog:'
+        version: 14.3.0
       turbo:
         specifier: ~2.11.13
         version: 2.11.13
@@ -128,6 +182,15 @@ importers:
 
   apps/site:
     dependencies:
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@internal/testing':
+        specifier: workspace:*
+        version: link:../../packages/testing
       '@internal/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -156,18 +219,18 @@ importers:
       '@internal/registry-build':
         specifier: workspace:*
         version: link:../../packages/registry-build
-      '@internal/testing':
-        specifier: workspace:*
-        version: link:../../packages/testing
       '@kolamui/registry':
         specifier: workspace:*
         version: link:../../packages/registry
       '@opennextjs/cloudflare':
         specifier: 'catalog:'
-        version: 1.20.20(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(wrangler@4.171.0(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))
+        version: 1.20.20(diff@9.0.0)(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(wrangler@4.171.0(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))
       '@playwright/test':
         specifier: ~1.65.2
         version: 1.65.2
+      '@tailwindcss/node':
+        specifier: 'catalog:'
+        version: 4.3.5
       '@tailwindcss/postcss':
         specifier: 'catalog:'
         version: 4.3.5
@@ -183,6 +246,9 @@ importers:
       execa:
         specifier: ~10.2.1
         version: 10.2.1
+      kolamui:
+        specifier: workspace:*
+        version: link:../../packages/cli
       tailwindcss:
         specifier: 'catalog:'
         version: 4.3.5
@@ -195,15 +261,24 @@ importers:
 
   packages/cli:
     dependencies:
+      '@clack/prompts':
+        specifier: 'catalog:'
+        version: 1.9.0
       '@kolamui/registry':
         specifier: workspace:*
         version: link:../registry
       '@kolamui/schema':
         specifier: workspace:*
         version: link:../schema
+      '@kolamui/tokens':
+        specifier: workspace:*
+        version: link:../tokens
       commander:
         specifier: 'catalog:'
         version: 15.1.0
+      semver:
+        specifier: 'catalog:'
+        version: 7.8.6
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -214,9 +289,33 @@ importers:
       '@types/node':
         specifier: ~24.19.4
         version: 24.19.4
+      '@types/semver':
+        specifier: ~7.8.0
+        version: 7.8.0
       execa:
         specifier: ~10.2.1
         version: 10.2.1
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
+      tsdown:
+        specifier: 'catalog:'
+        version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@5.9.3)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ~5.1.2
+        version: 5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/color:
+    devDependencies:
+      '@internal/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ~24.19.4
+        version: 24.19.4
       tsdown:
         specifier: 'catalog:'
         version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@5.9.3)
@@ -244,6 +343,12 @@ importers:
       '@kolamui/schema':
         specifier: workspace:*
         version: link:../schema
+      diff:
+        specifier: 'catalog:'
+        version: 9.0.0
+      node-diff3:
+        specifier: 'catalog:'
+        version: 4.0.0
       semver:
         specifier: 'catalog:'
         version: 7.8.6
@@ -257,6 +362,9 @@ importers:
       '@types/semver':
         specifier: ~7.8.0
         version: 7.8.0
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       tsdown:
         specifier: 'catalog:'
         version: 0.23.8(@arethetypeswrong/core@0.18.5)(publint@0.3.25)(tsx@4.23.15)(typescript@5.9.3)
@@ -275,6 +383,9 @@ importers:
       '@kolamui/schema':
         specifier: workspace:*
         version: link:../schema
+      '@kolamui/tokens':
+        specifier: workspace:*
+        version: link:../tokens
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -322,6 +433,12 @@ importers:
       '@types/node':
         specifier: ~24.19.4
         version: 24.19.4
+      '@types/react':
+        specifier: 'catalog:'
+        version: 19.3.3
+      react:
+        specifier: 'catalog:'
+        version: 19.3.1
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
@@ -334,6 +451,21 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/core':
+        specifier: 'catalog:'
+        version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable':
+        specifier: 'catalog:'
+        version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.18
       next:
         specifier: 'catalog:'
         version: 16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -349,6 +481,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 'catalog:'
@@ -374,6 +509,21 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/core':
+        specifier: 'catalog:'
+        version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable':
+        specifier: 'catalog:'
+        version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.18
       radix-ui:
         specifier: 'catalog:'
         version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -389,6 +539,9 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
       '@tailwindcss/vite':
         specifier: 'catalog:'
@@ -416,6 +569,10 @@ importers:
         version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)
 
   packages/tokens:
+    dependencies:
+      '@kolamui/color':
+        specifier: workspace:*
+        version: link:../color
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -438,6 +595,15 @@ importers:
       '@base-ui/react':
         specifier: 'catalog:'
         version: 1.9.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/core':
+        specifier: 'catalog:'
+        version: 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/sortable':
+        specifier: 'catalog:'
+        version: 10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
+      libphonenumber-js:
+        specifier: 'catalog:'
+        version: 1.13.18
       radix-ui:
         specifier: 'catalog:'
         version: 1.8.1(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -450,13 +616,31 @@ importers:
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
+      temporal-polyfill:
+        specifier: 'catalog:'
+        version: 1.0.9
     devDependencies:
+      '@fontsource-variable/geist':
+        specifier: 'catalog:'
+        version: 5.3.0
+      '@fontsource-variable/geist-mono':
+        specifier: 'catalog:'
+        version: 5.3.0
       '@internal/config':
         specifier: workspace:*
         version: link:../config
       '@internal/testing':
         specifier: workspace:*
         version: link:../testing
+      '@kolamui/tokens':
+        specifier: workspace:*
+        version: link:../tokens
+      '@playwright/test':
+        specifier: ~1.65.2
+        version: 1.65.2
+      '@tailwindcss/vite':
+        specifier: 'catalog:'
+        version: 4.3.5(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
       '@testing-library/jest-dom':
         specifier: 'catalog:'
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
@@ -475,12 +659,18 @@ importers:
       '@vitejs/plugin-react':
         specifier: 'catalog:'
         version: 6.3.1(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
+      fast-check:
+        specifier: 'catalog:'
+        version: 4.11.0
       jsdom:
         specifier: 'catalog:'
         version: 31.0.1
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: 8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)
       vitest:
         specifier: ~5.1.2
         version: 5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))
@@ -1006,6 +1196,28 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
+  '@dnd-kit/accessibility@3.1.1':
+    resolution: {integrity: sha512-2P+YgaXF+gRsIihwwY1gCsQSYnu9Zyj2py8kY5fFvUM1qm2WA2u639R6YNVfU4GWr+ZM5mqEsfHZZLoRONbemw==}
+    peerDependencies:
+      react: '>=16.8.0'
+
+  '@dnd-kit/core@6.3.1':
+    resolution: {integrity: sha512-xkGBRQQab4RLwgXxoqETICr6S5JlogafbhNsidmrkVv2YRs5MLwpjoF2qpiGjQt8S9AoxtIV603s0GIUpY5eYQ==}
+    peerDependencies:
+      react: '>=16.8.0'
+      react-dom: '>=16.8.0'
+
+  '@dnd-kit/sortable@10.0.0':
+    resolution: {integrity: sha512-+xqhmIIzvAYMGfBYYnbKuNicfSsk4RksY2XdmJhT+HAC01nix6fHCztU68jooFiMUB01Ky3F0FyOvhG/BZrWkg==}
+    peerDependencies:
+      '@dnd-kit/core': ^6.3.0
+      react: '>=16.8.0'
+
+  '@dnd-kit/utilities@3.2.2':
+    resolution: {integrity: sha512-+MKAJEOfaBe5SmV6t34p80MMKhjvUz0vRrvVJbPT0WElzaOJ/1xs+D+KDv+tD/NE5ujfrChEcshd4fLn0wpiqg==}
+    peerDependencies:
+      react: '>=16.8.0'
+
   '@dotenvx/dotenvx@2.38.2':
     resolution: {integrity: sha512-+tjy8o//H+ZkRfRWLh08UkLHCw/e74uIV27QOZ3RxKwXvGrxjEcQMfUvQJzkvK/qNTk/OsE1MlGiDB6iL+1X0g==}
     hasBin: true
@@ -1204,6 +1416,12 @@ packages:
 
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
+
+  '@fontsource-variable/geist-mono@5.3.0':
+    resolution: {integrity: sha512-vBbuwDEo9AkrqADMXOrlAR3DFcJi4/JxeuU43FoiQERnNwsfXNnvxvReZG02cQKmyk4DZkZdBZX3oTDvy2zBAw==}
+
+  '@fontsource-variable/geist@5.3.0':
+    resolution: {integrity: sha512-j0m+vLQuG5XAYoHtGCVu0spvlGreR3EzpECUVzkFmI1mTVnAO38l/NEPDCFgZ177JxzYJCLSmTQibIiYPilGrA==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2569,6 +2787,18 @@ packages:
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
 
+  '@size-limit/esbuild@14.3.0':
+    resolution: {integrity: sha512-0HvGvD5vw2j/lZ7u+koacP5UpveaFVirc8Gm0GJRfICDd+4xEpZX3ManDSnFzwlk7qe0JtJjE8d5jp5t8sUlEQ==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    peerDependencies:
+      size-limit: 14.3.0
+
+  '@size-limit/file@14.3.0':
+    resolution: {integrity: sha512-GWKOi0rorXPbYmwbT926Z91t28rg5gd5hv8ywY1FNcaYf8NbibgK5K5YabYbLkV6KpGwuuixBRtIzl3ZpPzUfw==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    peerDependencies:
+      size-limit: 14.3.0
+
   '@smithy/config-resolver@4.7.2':
     resolution: {integrity: sha512-Y1XfSefHIOub9762qm3ShafdlEE/Va8h3kLUeMq765fNeWeNLcOP2YUPr86H1SlyGwZTOqQ67RlBZPZ3k9Djgg==}
     engines: {node: '>=18.0.0'}
@@ -3265,6 +3495,10 @@ packages:
   devtools-protocol@0.0.1182435:
     resolution: {integrity: sha512-EmlkWb62wSbQNE1gRZZsi4KZYRaF5Skpp183LhRU7+sadKR06O1dHCjZmFSEG6Kv7P6S/UYLxcY3NlYwqKM99w==}
 
+  diff@9.0.0:
+    resolution: {integrity: sha512-svtcdpS8CgJyqAjEQIXdb3OjhFVVYjzGAPO8WGCmRbrml64SPw/jJD4GoE98aR7r25A0XcgrK3F02yw9R/vhQw==}
+    engines: {node: '>=0.3.1'}
+
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
@@ -3388,6 +3622,10 @@ packages:
   express@5.3.0:
     resolution: {integrity: sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g==}
     engines: {node: '>= 18'}
+
+  fast-check@4.11.0:
+    resolution: {integrity: sha512-V4Uc238rhQOdQlc+Gz7JG6SGBtrWnWL8d/6RyiBeCMcNKMhF6DZ0KkAVHJSyNV5r4lA0PmIpZ6iRpTVoz4qjoA==}
+    engines: {node: '>=12.17.0'}
 
   fast-glob@3.3.3:
     resolution: {integrity: sha512-7MptL8U0cqcFdzIzwOTHoilX9x5BrNqye7Z/LuC7kCMRio1EMSyqRK3BEAUD7sXRq4iT4AzTVuZdhgQ2TCvYLg==}
@@ -3642,6 +3880,9 @@ packages:
   launch-editor@2.14.2:
     resolution: {integrity: sha512-NHJEb30MGBCkmZXLZwz25t37QR4aY03ZzPYUJXOJaOa92uWwExI9SBQUuIznBYc1xkD7cJNGX7oc3Nl3sq2kQQ==}
 
+  libphonenumber-js@1.13.18:
+    resolution: {integrity: sha512-2Llz3WJHYERXg0S23G9oSK2FX2eVDwjJlNiCaujI7CPedP44tFfChBv6f63hzuHQJnkIXoMOxQZ0M+XmEKjc3Q==}
+
   lightningcss-android-arm64@1.33.0:
     resolution: {integrity: sha512-gEpRTalKdosp4Bb8qWtc2iOgE5SeIHlpS1up9bFq2wAyYhl1UdTObYiHe98zEM9SQvSoqQZ1IQD0JNpg3Ml5pg==}
     engines: {node: '>= 12.0.0'}
@@ -3715,6 +3956,10 @@ packages:
   lightningcss@1.33.0:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
+
+  lilconfig@3.1.5:
+    resolution: {integrity: sha512-aRAOI9Ia43ygL4o1EOmC/sc/0OFxrm7qcQngiIyWaqVnSnz932ybJ07zyCcgMNGSDP8Yxaf88Xj1zHEXmvQ4SA==}
+    engines: {node: '>=14'}
 
   lodash-es@4.18.1:
     resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
@@ -3816,6 +4061,9 @@ packages:
     engines: {node: ^10 || ^12 || ^13.7 || ^14 || >=15.0.1}
     hasBin: true
 
+  nanospinner@1.2.2:
+    resolution: {integrity: sha512-Zt/AmG6qRU3e+WnzGGLuMCEAO/dAu45stNbHY223tUxldaDAeE+FxSPsd9Q+j+paejmm0ZbrNVs5Sraqy3dRxA==}
+
   napi-windows-process-start-time@0.1.0:
     resolution: {integrity: sha512-zHxhzKsIFu3elch3eFw69WEUGc79DFhbc3nD/WEOzWL/pFFLZRW13EHnuO0c+0YjncE5uCaS9ICHxOBXkb6vPw==}
     engines: {node: '>=20'}
@@ -3846,6 +4094,10 @@ packages:
         optional: true
       sass:
         optional: true
+
+  node-diff3@4.0.0:
+    resolution: {integrity: sha512-U6ROYD85/70rtvHRa3mmB2PUHNT9R+K3Oo5WLnCtVl3aZ2GPY+lgB+vrIfwy5P/fr+Avng+loYDgk+MglPgwMQ==}
+    engines: {bun: '>=1.3.10'}
 
   node-domexception@1.0.0:
     resolution: {integrity: sha512-/jKZoMpw0F8GRwl4/eLROPA3cfcXtLApP0QzLmUT/HuPCZWyB7IY9ZrMeKw2O/nFIqPQB3PVM9aYm0F312AXDQ==}
@@ -3983,6 +4235,9 @@ packages:
   punycode@2.3.1:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
+
+  pure-rand@8.4.2:
+    resolution: {integrity: sha512-vvuOGgcuPJAirlHvuQw1TrOiw7ptaIXXmIbNuiNOY6lNGJJH49PQ1Kj4nd783nPdQhQdicgOjVI2yI/9BD6/Ng==}
 
   qs@6.17.1:
     resolution: {integrity: sha512-jd3COkaKVgGUW+ZHyEHCG9bH7RoaaiWuMgzsIBjUMVjLAaWGWpoUAVwljVvBHxRu/2qEHnadLGZrkutYUBPQJA==}
@@ -4205,6 +4460,11 @@ packages:
     resolution: {integrity: sha512-Xeg0ma58PRiVJnAZKotI4Re8LKcjRIvle3ynYviPguyb7NVYgMqnhCf0zQxxkKj26vxL0ZPsC9cicDyRDeZbwA==}
     engines: {node: '>=20'}
 
+  size-limit@14.3.0:
+    resolution: {integrity: sha512-SoT7DtEYQ9AkOIyrNmmHu8IyJyA3P/Q6EUVjUUinT0iBuaI6IOpWxwyI+teUxg8WdLwcTwbu9moKvw/LGlCE7g==}
+    engines: {node: ^22.19.0 || ^24.5.0 || >=26.0.0}
+    hasBin: true
+
   skin-tone@2.0.0:
     resolution: {integrity: sha512-kUMbT1oBJCpgrnKoSr0o6wPtvRWT9W9UKvGLwfJYO2WuahZRHOpEyL1ckyMGgMWh0UdpmaoFqKKD29WTomNEGA==}
     engines: {node: '>=8'}
@@ -4290,6 +4550,15 @@ packages:
   tapable@2.3.4:
     resolution: {integrity: sha512-NHFiWnAbMJxNNpBwiO7jJVGDuqMxT9/oV8v57RR+fgBQShkJil5inGD8/xWy0hjLyHQyX1tu27QANhlz3KBqCg==}
     engines: {node: '>=6'}
+
+  temporal-polyfill@1.0.9:
+    resolution: {integrity: sha512-DPZZyb4Q8fwVUtWCN0Ugj4ZEHC0BfNHJxqRkNKpCSC9A0m7KowVRBz6mq8SjVvafMG+f7y8uioOICCNmj+j84Q==}
+
+  temporal-spec@1.0.1:
+    resolution: {integrity: sha512-wxVoanmDeavXie1vu2JaQ3WIc3JZnWAOYFBsJyATaVsXsycKYUflGsyBmrRSnoCpZJpwPyr38VpgSUlQ8CbFxg==}
+
+  temporal-utils@1.0.5:
+    resolution: {integrity: sha512-8gRTzLbYDO3e4riWZ+wbKQ70Q8A5j8EI7fpSPgni151f/dDg26mPwfin1d/xk0TssDGuPE3hNfUwWsZf9DZi3A==}
 
   terser@5.46.0:
     resolution: {integrity: sha512-jTwoImyr/QbOWFFso3YoU3ik0jBBDJ6JTOQiy/J2YxVJdZCc+5u7skhNwiOR3FQIygFqVUPHl7qbbxtjW2K3Qg==}
@@ -5559,6 +5828,31 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
+  '@dnd-kit/accessibility@3.1.1(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      tslib: 2.9.1
+
+  '@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@dnd-kit/accessibility': 3.1.1(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
+      tslib: 2.9.1
+
+  '@dnd-kit/sortable@10.0.0(@dnd-kit/core@6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@dnd-kit/core': 6.3.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@dnd-kit/utilities': 3.2.2(react@19.3.1)
+      react: 19.3.1
+      tslib: 2.9.1
+
+  '@dnd-kit/utilities@3.2.2(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
+      tslib: 2.9.1
+
   '@dotenvx/dotenvx@2.38.2':
     dependencies:
       '@dotenvx/primitives': 3.3.1
@@ -5680,6 +5974,10 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   '@floating-ui/utils@0.2.12': {}
+
+  '@fontsource-variable/geist-mono@5.3.0': {}
+
+  '@fontsource-variable/geist@5.3.0': {}
 
   '@img/colour@1.1.0': {}
 
@@ -6040,7 +6338,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.3
 
-  '@opennextjs/aws@4.2.2(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@opennextjs/aws@4.2.2(diff@9.0.0)(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@aws-sdk/client-cloudfront': 3.984.0
@@ -6060,14 +6358,16 @@ snapshots:
       path-to-regexp: 6.3.0
       urlpattern-polyfill: 10.1.0
       yaml: 2.9.1
+    optionalDependencies:
+      diff: 9.0.0
     transitivePeerDependencies:
       - supports-color
 
-  '@opennextjs/cloudflare@1.20.20(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(wrangler@4.171.0(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))':
+  '@opennextjs/cloudflare@1.20.20(diff@9.0.0)(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(wrangler@4.171.0(@types/node@24.19.4)(vitest@5.1.2(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1))))':
     dependencies:
       '@ast-grep/napi': 0.45.3
       '@dotenvx/dotenvx': 2.38.2
-      '@opennextjs/aws': 4.2.2(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+      '@opennextjs/aws': 4.2.2(diff@9.0.0)(next@16.5.0(@playwright/test@1.65.2)(@types/node@24.19.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       ci-info: 4.5.0
       cloudflare: 4.5.0
       comment-json: 4.6.2
@@ -6924,6 +7224,15 @@ snapshots:
 
   '@sindresorhus/merge-streams@4.0.0': {}
 
+  '@size-limit/esbuild@14.3.0(size-limit@14.3.0)':
+    dependencies:
+      esbuild: 0.28.2
+      size-limit: 14.3.0
+
+  '@size-limit/file@14.3.0(size-limit@14.3.0)':
+    dependencies:
+      size-limit: 14.3.0
+
   '@smithy/config-resolver@4.7.2':
     dependencies:
       '@smithy/core': 3.42.0
@@ -7571,6 +7880,8 @@ snapshots:
 
   devtools-protocol@0.0.1182435: {}
 
+  diff@9.0.0: {}
+
   dom-accessibility-api@0.5.16: {}
 
   dom-accessibility-api@0.6.3: {}
@@ -7724,6 +8035,10 @@ snapshots:
       vary: 1.1.2
     transitivePeerDependencies:
       - supports-color
+
+  fast-check@4.11.0:
+    dependencies:
+      pure-rand: 8.4.2
 
   fast-glob@3.3.3:
     dependencies:
@@ -7968,6 +8283,8 @@ snapshots:
       picocolors: 1.1.1
       shell-quote: 1.12.0
 
+  libphonenumber-js@1.13.18: {}
+
   lightningcss-android-arm64@1.33.0:
     optional: true
 
@@ -8016,6 +8333,8 @@ snapshots:
       lightningcss-linux-x64-musl: 1.33.0
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
+
+  lilconfig@3.1.5: {}
 
   lodash-es@4.18.1: {}
 
@@ -8103,6 +8422,10 @@ snapshots:
 
   nanoid@3.3.20: {}
 
+  nanospinner@1.2.2:
+    dependencies:
+      picocolors: 1.1.1
+
   napi-windows-process-start-time@0.1.0:
     optional: true
 
@@ -8137,6 +8460,8 @@ snapshots:
       - '@next/safe-image-optimization-wasm32'
       - '@types/node'
       - babel-plugin-macros
+
+  node-diff3@4.0.0: {}
 
   node-domexception@1.0.0: {}
 
@@ -8254,6 +8579,8 @@ snapshots:
       sade: 1.8.1
 
   punycode@2.3.1: {}
+
+  pure-rand@8.4.2: {}
 
   qs@6.17.1:
     dependencies:
@@ -8589,6 +8916,11 @@ snapshots:
 
   sisteransi@2.0.1: {}
 
+  size-limit@14.3.0:
+    dependencies:
+      lilconfig: 3.1.5
+      nanospinner: 1.2.2
+
   skin-tone@2.0.0:
     dependencies:
       unicode-emoji-modifier-base: 1.0.0
@@ -8658,6 +8990,15 @@ snapshots:
   tailwindcss@4.3.5: {}
 
   tapable@2.3.4: {}
+
+  temporal-polyfill@1.0.9:
+    dependencies:
+      temporal-spec: 1.0.1
+      temporal-utils: 1.0.5
+
+  temporal-spec@1.0.1: {}
+
+  temporal-utils@1.0.5: {}
 
   terser@5.46.0:
     dependencies:

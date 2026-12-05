@@ -122,6 +122,9 @@
   --info-subtle: var(--k-blue-50);
   --track: var(--k-stone-175);
   --switch-off: var(--k-stone-250);
+  --scrollbar-thumb: var(--k-stone-250);
+  --scrollbar-thumb-hover: var(--k-stone-400);
+  --scrollbar-track: var(--k-stone-50);
   --skeleton: var(--k-stone-125);
   --range: var(--k-stone-125);
   --scrim: rgba(24,24,27,0.4);
@@ -204,6 +207,9 @@
   --info-subtle: var(--k-blue-950);
   --track: var(--k-stone-760);
   --switch-off: var(--k-stone-700);
+  --scrollbar-thumb: var(--k-stone-700);
+  --scrollbar-thumb-hover: var(--k-stone-550);
+  --scrollbar-track: var(--k-stone-840);
   --skeleton: var(--k-stone-840);
   --range: var(--k-stone-800);
   --scrim: rgba(0,0,0,0.6);
@@ -287,6 +293,9 @@
     --info-subtle: var(--k-blue-950);
     --track: var(--k-stone-760);
     --switch-off: var(--k-stone-700);
+    --scrollbar-thumb: var(--k-stone-700);
+    --scrollbar-thumb-hover: var(--k-stone-550);
+    --scrollbar-track: var(--k-stone-840);
     --skeleton: var(--k-stone-840);
     --range: var(--k-stone-800);
     --scrim: rgba(0,0,0,0.6);
@@ -392,6 +401,9 @@
   --info-text: var(--k-blue-900);
   --track: var(--k-stone-450);
   --switch-off: var(--k-stone-550);
+  --scrollbar-thumb: var(--k-stone-550);
+  --scrollbar-thumb-hover: var(--k-stone-900);
+  --scrollbar-track: var(--k-stone-125);
   --inset-ground: var(--k-stone-125);
   --sidebar: var(--k-stone-0);
   --code-surface: var(--k-stone-1000);
@@ -438,6 +450,9 @@
     --info-text: var(--k-blue-900);
     --track: var(--k-stone-450);
     --switch-off: var(--k-stone-550);
+    --scrollbar-thumb: var(--k-stone-550);
+    --scrollbar-thumb-hover: var(--k-stone-900);
+    --scrollbar-track: var(--k-stone-125);
     --inset-ground: var(--k-stone-125);
     --sidebar: var(--k-stone-0);
     --code-surface: var(--k-stone-1000);
@@ -484,6 +499,9 @@
     --info-text: var(--k-blue-900);
     --track: var(--k-stone-450);
     --switch-off: var(--k-stone-550);
+    --scrollbar-thumb: var(--k-stone-550);
+    --scrollbar-thumb-hover: var(--k-stone-900);
+    --scrollbar-track: var(--k-stone-125);
     --inset-ground: var(--k-stone-125);
     --sidebar: var(--k-stone-0);
     --code-surface: var(--k-stone-1000);
@@ -570,8 +588,8 @@
   --z-tooltip: 140;
   --opacity-disabled: 0.5;
   --opacity-placeholder-bar: 0.32;
-  --font-sans: Geist, system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --radius-control: var(--radius-md);
   --radius-overlay: var(--radius-lg);
   --radius-card: var(--radius-xl);
@@ -594,6 +612,17 @@
 [data-radius="lg"] { --radius-xs: 6px; --radius-sm: 10px; --radius-md: 12px; --radius-lg: 14px; --radius-xl: 16px; --radius-2xl: 24px; --radius-3xl: 30px; }
 /* radius "full": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
 [data-radius="full"] { --radius-xs: 4px; --radius-sm: 9999px; --radius-md: 9999px; --radius-lg: 16px; --radius-xl: 20px; --radius-2xl: 24px; --radius-3xl: 28px; }
+/* Scrollbars: thin and themed everywhere, so the browser's default never shows. */
+@supports selector(::-webkit-scrollbar) {
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
+  ::-webkit-scrollbar-track:hover { background: var(--scrollbar-track); border-radius: 9999px; }
+  ::-webkit-scrollbar-thumb { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: 9999px; background: var(--scrollbar-thumb) padding-box; }
+  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 0; background: var(--scrollbar-thumb-hover); }
+}
+@supports not selector(::-webkit-scrollbar) {
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
+}
 .display-xl { font-family: var(--font-sans); font-size: 60px; line-height: 1.04; font-weight: 600; letter-spacing: -0.035em; }
 .display { font-family: var(--font-sans); font-size: 44px; line-height: 1.05; font-weight: 600; letter-spacing: -0.03em; }
 .h1 { font-family: var(--font-sans); font-size: 36px; line-height: 1.1; font-weight: 600; letter-spacing: -0.025em; }

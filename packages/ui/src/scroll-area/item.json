@@ -1,0 +1,13 @@
+{
+  "name": "scroll-area",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scroll area",
+  "summary": "A scrolling box with thin, themed scrollbars and fading edges. The viewport takes keyboard focus when it scrolls.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "switch",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Switch",
+  "summary": "Turns a setting on or off right away, with no save step. Two sizes, with an optional description.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

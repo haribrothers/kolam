@@ -1,0 +1,9 @@
+{
+  "name": "typography",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Typography",
+  "summary": "Styles headings, body text, lists, quotes and inline code. The prose variant keeps long text under 72 characters a line.",
+  "packages": ["tailwind-variants"]
+}

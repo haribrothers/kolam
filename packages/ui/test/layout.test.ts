@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { demos } from "../src/demos";
 import { componentNames } from "../src/names";
+import { states } from "../src/states";
 
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 const components: string[] = [];
@@ -23,20 +24,31 @@ describe.each(components)("component folder %s", (name) => {
       () => true,
       () => false,
     );
+  // A component that uses no primitive (such as theme-provider) is one <name>.tsx file instead.
+  const primitiveFree = () => exists(`${name}.tsx`);
 
-  it("has base-ui.tsx, styles.ts, a demo, a test suite and item.json", async () => {
+  it("has its source, a demo, a states demo, a test suite and item.json", async () => {
+    const source = (await primitiveFree()) ? [`${name}.tsx`] : ["base-ui.tsx", "styles.ts"];
     for (const f of [
-      "base-ui.tsx",
-      "styles.ts",
+      ...source,
       `${name}.demo.tsx`,
+      `${name}.states.tsx`,
       `${name}.test.tsx`,
       "item.json",
+      "index.ts",
     ]) {
       expect(await exists(f), f).toBe(true);
     }
   });
 
+  it("keeps primitive files out of a primitive-free component", async () => {
+    if (!(await primitiveFree())) return;
+    expect(await exists("base-ui.tsx")).toBe(false);
+    expect(await exists("radix.tsx")).toBe(false);
+  });
+
   it("lists radix only when radix.tsx exists, and runs one suite over every primitive", async () => {
+    if (await primitiveFree()) return;
     const hasRadix = await exists("radix.tsx");
     const test = await readFile(file(`${name}.test.tsx`), "utf8");
     expect(test).toMatch(/eachPrimitive\(/);
@@ -50,7 +62,8 @@ describe.each(components)("component folder %s", (name) => {
     }
   });
 
-  it("has a demo registered for previews", () => {
+  it("has a demo registered for previews and a states demo for visual tests", () => {
     expect(demos[name]).toBeTypeOf("function");
+    expect(states[name]).toBeTypeOf("function");
   });
 });

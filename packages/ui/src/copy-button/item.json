@@ -1,0 +1,9 @@
+{
+  "name": "copy-button",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Copy button",
+  "summary": "Copies a value and confirms it for two seconds; if copying fails, it selects the text instead.",
+  "packages": ["tailwind-variants"]
+}

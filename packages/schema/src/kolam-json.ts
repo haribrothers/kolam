@@ -26,7 +26,7 @@ export const registries = z
         ctx.addIssue({
           code: "custom",
           path: [scope],
-          message: "A URL template with {version} needs an index URL.",
+          message: `Add an index URL to registries.${scope}.`,
         });
       }
     }

@@ -1,0 +1,14 @@
+{
+  "name": "menubar",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Menubar",
+  "summary": "A row of menus like a desktop app, with shortcuts shown as ⌘ on Apple devices and Ctrl elsewhere. For editors and tools.",
+  "uses": ["dropdown-menu"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

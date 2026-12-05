@@ -1,0 +1,14 @@
+{
+  "name": "sheet",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sheet",
+  "summary": "A panel that slides in from any side at 360, 480 or 640 px, keeping the page visible as context.",
+  "uses": ["button"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

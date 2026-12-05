@@ -1,0 +1,9 @@
+{
+  "name": "file-upload",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "File upload",
+  "summary": "Picks files by drop or browse, checks type and size first, then shows each upload with its progress.",
+  "packages": ["tailwind-variants"]
+}

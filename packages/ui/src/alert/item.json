@@ -1,0 +1,9 @@
+{
+  "name": "alert",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Alert",
+  "summary": "A message in the page with an icon, title, description and optional action. Static unless urgent, which sets role=\"alert\".",
+  "packages": ["tailwind-variants"]
+}

@@ -1,0 +1,205 @@
+import { readFile } from "node:fs/promises";
+import { hexToOklch } from "@kolamui/color";
+import { describe, expect, it } from "vitest";
+import {
+  freeThemeIds,
+  generateScopedThemeBlock,
+  generateTheme,
+  generateThemeBlock,
+  type ThemeFile,
+  tokens,
+} from "./index";
+import type { Tokens } from "./types";
+
+const fixed = /^(danger|success|warning|info|chart|code|media)(-|$)/;
+const themes = Object.fromEntries(freeThemeIds().map((id) => [id, generateTheme(tokens, id)]));
+const theme = (id: string) => themes[id] as ThemeFile;
+
+describe("generateTheme", () => {
+  it("covers the six free themes with a value for every colour token in each mode", () => {
+    expect(freeThemeIds()).toEqual([
+      "kolam",
+      "neutral",
+      "turmeric",
+      "peacock",
+      "indigo",
+      "high-contrast",
+    ]);
+    for (const [id, file] of Object.entries(themes)) {
+      const modes = file.modes === "light+dark" ? ["light", "dark"] : [file.modes];
+      for (const token of tokens.color.tokens) {
+        for (const mode of modes) {
+          expect(
+            file.tokens[token.name]?.[mode as "light"]?.value,
+            `${id} ${token.name} ${mode}`,
+          ).toBeTruthy();
+        }
+      }
+    }
+  });
+
+  it("reproduces the token file for kolam", () => {
+    for (const token of tokens.color.tokens) {
+      expect(theme("kolam").tokens[token.name]?.light?.value).toBe(token.value.light);
+      expect(theme("kolam").tokens[token.name]?.dark?.value).toBe(token.value.dark);
+      if (token.value.contrast)
+        expect(theme("kolam").tokens[token.name]?.contrast?.value).toBe(token.value.contrast);
+    }
+  });
+
+  it("makes high-contrast the kolam light values with the contrast column applied", () => {
+    expect(theme("high-contrast").modes).toBe("light");
+    for (const token of tokens.color.tokens) {
+      expect(theme("high-contrast").tokens[token.name]).toEqual({
+        light: expect.objectContaining({ value: token.value.contrast ?? token.value.light }),
+      });
+    }
+  });
+
+  it("puts turmeric's seed at accent 500 and moves vermilion refs onto the accent ramp", () => {
+    const turmeric = theme("turmeric");
+    expect(turmeric.families.accent?.["500"]).toBe("#E8A317");
+    for (const token of tokens.color.tokens) {
+      const ref = token.ref?.light;
+      if (!ref?.startsWith("vermilion.") || fixed.test(token.name) || token.check) continue;
+      if (
+        ["primary", "primary-hover", "primary-foreground", "accent-foreground"].includes(token.name)
+      )
+        continue;
+      expect(turmeric.tokens[token.name]?.light?.ref, token.name).toBe(
+        ref.replace("vermilion", "accent"),
+      );
+    }
+  });
+
+  it("moves peacock's stone refs onto its slate neutral family", () => {
+    const peacock = theme("peacock");
+    const neutral = peacock.families.neutral as Record<string, string>;
+    expect(hexToOklch(neutral["500"] as string).h).toBeCloseTo(257, -1);
+    for (const token of tokens.color.tokens) {
+      const ref = token.ref?.light;
+      if (!ref?.startsWith("stone.") || fixed.test(token.name) || token.check) continue;
+      if (
+        ["primary", "primary-hover", "primary-foreground", "accent-foreground"].includes(token.name)
+      )
+        continue;
+      expect(peacock.tokens[token.name]?.light?.ref, token.name).toBe(
+        ref.replace("stone", "neutral"),
+      );
+    }
+  });
+
+  it("keeps status, chart, code and media values from kolam in every theme", () => {
+    for (const [id, file] of Object.entries(themes)) {
+      if (id === "high-contrast") continue;
+      for (const token of tokens.color.tokens.filter((t) => fixed.test(t.name))) {
+        expect(file.tokens[token.name]?.light?.value, `${id} ${token.name}`).toBe(
+          token.value.light,
+        );
+      }
+    }
+  });
+
+  it("stops and names the token, ground and ratio when the contrast gate can't be met", () => {
+    const strict = structuredClone(tokens) as Tokens;
+    const accentText = strict.color.tokens.find((t) => t.name === "accent-text");
+    if (accentText?.check) accentText.check.min.light = 25;
+    expect(() => generateTheme(strict, "turmeric")).toThrow(
+      /^Theme "turmeric": accent-text is [\d.]+:1 on background in light, below 25:1\.$/,
+    );
+  });
+
+  it("takes the radius row of the seed's radius", () => {
+    expect(generateTheme(tokens, "mehendi").radius).toEqual(tokens.radius.settings.lg);
+  });
+
+  it("matches the committed theme files", async () => {
+    for (const id of freeThemeIds()) {
+      const committed = JSON.parse(
+        await readFile(new URL(`../themes/${id}.json`, import.meta.url), "utf8"),
+      );
+      expect(
+        committed,
+        `themes/${id}.json drifted from its seed; run pnpm --filter @kolamui/tokens themes`,
+      ).toEqual(theme(id));
+    }
+  });
+});
+
+describe("theme blocks", () => {
+  it("writes a theme's values on :root so no data-theme is needed", () => {
+    const block = generateThemeBlock(tokens, { theme: "turmeric" });
+    expect(block.startsWith("/* kolam:theme turmeric */\n")).toBe(true);
+    expect(block).toContain("--font-sans: var(--k-font-sans);");
+    expect(block).toContain('--k-font-sans: "Geist Variable", "Geist", system-ui, sans-serif;');
+    expect(block).toContain("--k-accent-500: #E8A317;");
+    expect(block).toContain("--accent: var(--k-accent-500);");
+    expect(block).not.toContain('[data-theme="high-contrast"]');
+  });
+
+  it("uses the project's radius over the theme's", () => {
+    expect(generateThemeBlock(tokens, { theme: "turmeric", radius: "lg" })).toContain(
+      "--k-radius-md: 12px;",
+    );
+    expect(generateThemeBlock(tokens, { theme: "turmeric" })).toContain("--k-radius-md: 8px;");
+  });
+
+  it("US-TOK-05 starts by importing the packages that load the theme's fonts", () => {
+    for (const id of freeThemeIds()) {
+      const lines = generateThemeBlock(tokens, { theme: id }).split("\n");
+      expect(lines.slice(0, 4), id).toEqual([
+        `/* kolam:theme ${id} */`,
+        '@import "@fontsource-variable/geist";',
+        '@import "@fontsource-variable/geist-mono";',
+        expect.not.stringMatching(/@import/),
+      ]);
+    }
+  });
+
+  it("US-TOK-05 imports a theme's own fonts and names them in the font stacks", () => {
+    const custom = structuredClone(tokens) as Tokens;
+    const seed = custom.themes.builtIn.find((t) => t.id === "peacock")?.seed;
+    if (!seed) throw new Error("peacock has no seed");
+    seed.font = { sans: "Hind", mono: "JetBrains Mono" };
+    const block = generateThemeBlock(custom, { file: generateTheme(custom, "peacock") });
+    expect(block.split("\n").slice(0, 6)).toEqual([
+      "/* kolam:theme peacock */",
+      '@import "@fontsource/hind/400.css";',
+      '@import "@fontsource/hind/500.css";',
+      '@import "@fontsource/hind/600.css";',
+      '@import "@fontsource/hind/700.css";',
+      '@import "@fontsource-variable/jetbrains-mono";',
+    ]);
+    expect(block).not.toContain("@fontsource-variable/geist");
+    expect(block).toContain('--k-font-sans: "Hind Variable", "Hind", system-ui, sans-serif;');
+    expect(block).toContain(
+      '--k-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;',
+    );
+  });
+
+  it("US-TOK-05 imports each font package once and skips fonts it can't install", () => {
+    const custom = structuredClone(tokens) as Tokens;
+    const seed = custom.themes.builtIn.find((t) => t.id === "indigo")?.seed;
+    if (!seed) throw new Error("indigo has no seed");
+    seed.font = { sans: "Inter", mono: "Inter" };
+    const imports = (block: string) => block.split("\n").filter((l) => l.startsWith("@import"));
+    expect(imports(generateThemeBlock(custom, { file: generateTheme(custom, "indigo") }))).toEqual([
+      '@import "@fontsource-variable/inter";',
+    ]);
+    seed.font = { sans: "Papyrus", mono: "Geist Mono" };
+    expect(imports(generateThemeBlock(custom, { file: generateTheme(custom, "indigo") }))).toEqual([
+      '@import "@fontsource-variable/geist-mono";',
+    ]);
+  });
+
+  it("gives scoped blocks no imports, since they sit below other rules", () => {
+    expect(generateScopedThemeBlock(tokens, "peacock")).not.toContain("@import");
+  });
+
+  it("scopes a theme to [data-theme] with its own light and dark values", () => {
+    const block = generateScopedThemeBlock(tokens, "peacock");
+    expect(block).toContain('[data-theme="peacock"] {');
+    expect(block).toContain("--k-accent-500: #1F8F8C;");
+    expect(block).toContain('[data-mode="dark"] [data-theme="peacock"]');
+  });
+});

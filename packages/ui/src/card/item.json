@@ -1,0 +1,9 @@
+{
+  "name": "card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Card",
+  "summary": "Groups related content and actions in a bordered box. Flat or inset follows the layout style; with a link the whole card is one Tab stop.",
+  "packages": ["tailwind-variants"]
+}

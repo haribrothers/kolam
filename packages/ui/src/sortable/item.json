@@ -1,0 +1,9 @@
+{
+  "name": "sortable",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sortable",
+  "summary": "A list people reorder by dragging or with the keyboard, as a list, row or grid. Each pick-up and move is announced.",
+  "packages": ["@dnd-kit/core", "@dnd-kit/sortable", "tailwind-variants"]
+}

@@ -20,6 +20,11 @@ export const sha256Integrity = z
   .regex(/^sha256-[A-Za-z0-9+/]{43}=$/, "Use a sha256 integrity value (sha256-<base64>).");
 
 export const primitives = z.enum(["base-ui", "radix"]);
+
+/** npm packages per primitive, on top of an item's `packages`. */
+export const primitivePackages = z
+  .object({ "base-ui": z.array(z.string()).optional(), radix: z.array(z.string()).optional() })
+  .strict();
 export type Primitives = z.infer<typeof primitives>;
 
 export const itemKind = z.enum(["component", "block", "template", "theme", "hook", "lib", "skill"]);
@@ -48,7 +53,7 @@ export const themeSeed = z.object({
   neutral: z.string(),
   primary: z.string(),
   radius: z.string(),
-  font: z.string(),
+  font: z.union([z.string(), z.object({ sans: z.string(), mono: z.string() })]),
 });
 
 /** Token values for a theme: `contrast` is a light-mode overlay for `prefers-contrast: more`. */

@@ -5,6 +5,7 @@ import {
   itemReference,
   itemStatus,
   kebabCase,
+  primitivePackages,
   primitives,
   semverRange,
   semverVersion,
@@ -38,6 +39,8 @@ export const manifestItem = z
     kolam: semverRange.optional(),
     primitives: z.array(primitives).optional(),
     packages: z.array(z.string()).optional(),
+    /** npm packages only one primitive needs; the CLI installs the entry for the project's. */
+    primitivePackages: primitivePackages.optional(),
     uses: z.array(itemReference).optional(),
     files: z.array(manifestFile).optional(),
     variants: z

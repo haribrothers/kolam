@@ -4,6 +4,7 @@ import {
   itemReference,
   itemStatus,
   kebabCase,
+  primitivePackages,
   primitives,
   semverRange,
   semverVersion,
@@ -39,6 +40,8 @@ export const registryItem = z.object({
   deprecatedBy: kebabCase.optional(),
   primitives: z.array(primitives).optional(),
   packages: z.array(z.string()).optional(),
+  /** npm packages only one primitive needs; the CLI installs the entry for the project's. */
+  primitivePackages: primitivePackages.optional(),
   uses: z.array(itemReference).optional(),
   files: z.array(builtFile),
   variants: z

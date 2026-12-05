@@ -20,6 +20,8 @@ next-env.d.ts
 # Built registry output (pnpm registry:build)
 apps/site/public/r/
 apps/site/public/r-staging/
+apps/site/public/schema.json
+apps/site/public/registry-schema.json
 
 # Test output
 test-results/
@@ -29,3 +31,10 @@ blob-report/
 
 .DS_Store
 .release/
+packages/ui/dist-states/
+packages/ui/.size/
+packages/ui/visual-results/
+packages/ui/visual-report/
+
+# Fixture copies that must live inside the workspace (Next.js production builds in tests)
+packages/testing/.tmp/

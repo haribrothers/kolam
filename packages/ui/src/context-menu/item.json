@@ -1,0 +1,14 @@
+{
+  "name": "context-menu",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Context menu",
+  "summary": "The same menu as a dropdown, opened at the pointer by right-click or long-press, or by Shift + F10 on the focused item.",
+  "uses": ["dropdown-menu"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

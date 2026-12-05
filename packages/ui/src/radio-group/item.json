@@ -1,0 +1,13 @@
+{
+  "name": "radio-group",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Radio group",
+  "summary": "Picks exactly one option from a short list. Vertical, horizontal and card layouts; arrow keys move and select.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

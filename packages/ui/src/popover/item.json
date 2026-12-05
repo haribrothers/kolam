@@ -1,0 +1,14 @@
+{
+  "name": "popover",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Popover",
+  "summary": "A small non-modal panel anchored to a trigger, for quick settings or details. Flips to stay on screen.",
+  "uses": ["button"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

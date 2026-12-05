@@ -1,14 +1,185 @@
-import { Command } from "commander";
+import { Command, Option } from "commander";
+import { add } from "./commands/add";
+import { diff } from "./commands/diff";
+import { doctor } from "./commands/doctor";
+import { init } from "./commands/init";
+import { list } from "./commands/list";
+import { migratePrimitives } from "./commands/migrate";
+import { remove } from "./commands/remove";
+import { restore } from "./commands/restore";
+import { search } from "./commands/search";
+import { telemetry } from "./commands/telemetry";
+import { themeAdd, themeList } from "./commands/theme";
+import { update } from "./commands/update";
+import { type Context, createContext, type GlobalOptions } from "./context";
+import { asKolamError, type Envelope, errorEnvelope } from "./output";
+import { sendTelemetry } from "./telemetry";
 import { cliVersion } from "./version";
 
-/** Builds the `kolam` command line. Commands are added here as they ship. */
+type Handler<O> = (ctx: Context, options: O, args: string[]) => Promise<unknown>;
+
+/**
+ * Runs a command with the global flags: errors become a ✖ line (or the JSON envelope) and an exit
+ * code, `--json` prints one envelope, and `--strict` turns warnings into exit 1.
+ */
+function action<O extends object>(name: string, handler: Handler<O>) {
+  return async function (this: Command, ...rest: unknown[]) {
+    const command = rest[rest.length - 1] as Command;
+    const globals = command.optsWithGlobals() as GlobalOptions & O;
+    const args = rest.slice(0, -2).flat() as string[];
+    const ctx = createContext(globals);
+    const started = performance.now();
+    try {
+      const result = await handler(ctx, globals, args);
+      if (ctx.options.json) {
+        const envelope: Envelope = { ok: true, command: name, cliVersion: ctx.version, result };
+        process.stdout.write(`${JSON.stringify(envelope)}\n`);
+      }
+      if (ctx.options.strict && ctx.out.warnings > 0) process.exitCode = 1;
+    } catch (error) {
+      const known = asKolamError(error);
+      if (!known) throw error;
+      if (ctx.options.json) {
+        const envelope = errorEnvelope(name, ctx.version, known);
+        const attached = (known as { result?: unknown }).result;
+        if (attached !== undefined) envelope.result = attached;
+        process.stdout.write(`${JSON.stringify(envelope)}\n`);
+      } else {
+        ctx.out.fail(known.message);
+      }
+      process.exitCode = known.exitCode;
+    } finally {
+      await sendTelemetry({
+        command: name,
+        cliVersion: ctx.version,
+        durationMs: Math.round(performance.now() - started),
+        exitCode: Number(process.exitCode ?? 0),
+      });
+    }
+  };
+}
+
+/** Builds the `kolam` command line. */
 export function createProgram(version = cliVersion()): Command {
-  return new Command()
+  const program = new Command()
     .name("kolam")
     .description("Add Kolam components, blocks and themes to your app.")
     .version(version, "-v, --version", "Print the CLI version.")
     .helpOption("-h, --help", "Show help.")
-    .showHelpAfterError("Run kolam --help to see the commands.");
+    .showHelpAfterError("Run kolam --help to see the commands.")
+    .option("--cwd <path>", "Run in another folder.")
+    .option("--json", "Print one JSON result on stdout.")
+    .option("-y, --yes", "Take the defaults and don't ask.")
+    .option("--strict", "Treat warnings as errors.")
+    .option("--verbose", "Print each registry request and its timing.")
+    .option("--registry <url>", "Use another Kolam registry for this run (alpha testing).");
+
+  program
+    .command("init")
+    .description("Set up Kolam in this project.")
+    .addOption(new Option("--primitives <primitives>", "base-ui or radix."))
+    .option("--theme <theme>", "A built-in theme id.")
+    .option("--icons <library>", "Icon library.")
+    .option("--layout <style>", "flat or inset.")
+    .option("--density <density>", "compact, default or comfortable.")
+    .option("--radius <radius>", "none, sm, md, lg or full.")
+    .option("--ai <tools>", "Comma-separated AI tool ids.")
+    .option("--no-ai", "Write no AI tool files.")
+    .option("-t, --template <name>", "Start from a template.")
+    .action(action("init", init));
+
+  program
+    .command("add")
+    .description("Add items from a registry.")
+    .argument("<items...>", "Item names, such as button or @acme/card.")
+    .option("--dry-run", "Show what would change without writing.")
+    .option("--allow-packages", "Allow npm packages from non-Kolam registries under --yes.")
+    .option("--no-tui", "Ask about each conflict in turn instead of the full-screen merge view.")
+    .addOption(
+      new Option("--prefer <side>", "Resolve conflicts with yours or registry.").choices([
+        "yours",
+        "registry",
+      ]),
+    )
+    .action(action("add", add));
+
+  program
+    .command("update")
+    .description("Take the newest version of installed items, merging with your edits.")
+    .argument("[items...]", "Item names; all installed items when left out.")
+    .option("--allow-packages", "Allow npm packages from non-Kolam registries under --yes.")
+    .option("--no-tui", "Ask about each conflict in turn instead of the full-screen merge view.")
+    .addOption(
+      new Option("--prefer <side>", "Resolve conflicts with yours or registry.").choices([
+        "yours",
+        "registry",
+      ]),
+    )
+    .action(action("update", update));
+
+  program
+    .command("diff")
+    .description("Show what changed upstream in installed items. Never writes files.")
+    .argument("[items...]", "Item names; all installed items when left out.")
+    .option("--exit-code", "Exit 1 when any installed item has a newer version.")
+    .action(action("diff", diff));
+
+  program
+    .command("restore")
+    .description("Put back the files from a backup in .kolam/backup.")
+    .argument("[target]", "A backup timestamp or an item name; the newest backup when left out.")
+    .action(action("restore", restore));
+
+  program
+    .command("remove")
+    .description("Back up and delete installed items.")
+    .argument("<items...>", "Item names.")
+    .option("--dry-run", "Show the files that would be deleted.")
+    .action(action("remove", remove));
+
+  program.command("list").description("List installed items.").action(action("list", list));
+
+  program
+    .command("search")
+    .description("Search Kolam and the registries in kolam.json.")
+    .argument("<query...>", "Words to look for.")
+    .option("--kind <kind>", "Only items of this kind.")
+    .option("--limit <n>", "At most this many results (default 20).")
+    .option("--all", "Include deprecated items.")
+    .action(action("search", search));
+
+  program
+    .command("doctor")
+    .description("Check kolam.json, aliases, the theme block and installed items.")
+    .option("--fix", "Add a missing kolam version to kolam.json.")
+    .action(action("doctor", doctor));
+
+  program
+    .command("telemetry")
+    .description("Turn usage data on or off, or check it.")
+    .argument("[action]", "on, off or status.")
+    .action(action("telemetry", telemetry));
+
+  const migrate = program.command("migrate").description("Move the project to other primitives.");
+  migrate
+    .command("primitives")
+    .description("Rewrite installed core items to the other primitives.")
+    .requiredOption("--to <primitives>", "radix or base-ui.")
+    .action(action("migrate primitives", migratePrimitives));
+
+  const theme = program.command("theme").description("Manage the project's theme.");
+  theme
+    .command("add")
+    .description("Use a built-in theme, or add one for part of the page with --scoped.")
+    .argument("<id>", "A built-in theme id.")
+    .option("--scoped", 'Add a [data-theme="<id>"] block instead of replacing the theme.')
+    .action(action("theme add", themeAdd));
+  theme
+    .command("list")
+    .description("List the built-in themes.")
+    .action(action("theme list", themeList));
+
+  return program;
 }
 
 export async function run(argv: readonly string[]): Promise<void> {

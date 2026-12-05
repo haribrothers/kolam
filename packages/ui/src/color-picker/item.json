@@ -1,0 +1,13 @@
+{
+  "name": "color-picker",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Color picker",
+  "summary": "Picks a colour by area, hue, hex value or swatch, with a text contrast check, in a popover or in place.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

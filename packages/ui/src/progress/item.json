@@ -1,0 +1,13 @@
+{
+  "name": "progress",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Progress",
+  "summary": "Shows how much of a task is done as a bar, steps or a ring, or that it is under way. Announces the start and the end, not every percent.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

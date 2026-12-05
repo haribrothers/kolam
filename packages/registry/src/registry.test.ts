@@ -6,12 +6,15 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   aliasToDirectory,
   buildRegistry,
+  fallsBackToBaseUi,
   fetchItem,
+  installedPrimitives,
   integrity,
   isKolamError,
   type KolamError,
   resolveRegistry,
   rewriteImports,
+  selectPackages,
   stripJsonComments,
   writeItemFiles,
   writeRegistry,
@@ -78,8 +81,17 @@ describe("resolveRegistry", () => {
     expect(registry.headers.Authorization).toBeUndefined();
   });
 
-  it("refuses a missing URL and plain http to other hosts", () => {
-    expect(() => resolveRegistry({ env: {} })).toThrow(/KOLAM_REGISTRY_URL/);
+  it("uses Kolam's registry when no URL is set, and sends no token to it", () => {
+    expect(resolveRegistry({ env: {} })).toEqual({
+      baseUrl: "https://kolamui.com/r",
+      headers: { Accept: "application/json" },
+    });
+    expect(resolveRegistry({ env: { KOLAM_REGISTRY_TOKEN: "staging-only" } }).headers).toEqual({
+      Accept: "application/json",
+    });
+  });
+
+  it("refuses plain http to other hosts", () => {
     expect(() => resolveRegistry({ env: { KOLAM_REGISTRY_URL: "http://example.com/r" } })).toThrow(
       /https/,
     );
@@ -159,6 +171,80 @@ describe("buildRegistry", () => {
     files: ["registry/ui/thing.tsx"],
     variants: { radix: { files: ["registry/radix/thing.tsx"] } },
   };
+
+  describe("release status", () => {
+    const item = (name: string, extra: Record<string, unknown>) => ({
+      ...component,
+      name,
+      primitives: undefined,
+      variants: undefined,
+      files: ["registry/ui/thing.tsx"],
+      ...extra,
+    });
+    beforeEach(async () => {
+      await put("registry/ui/thing.tsx", "export const a = 1;\n");
+    });
+
+    it("needs an explicit status in a strict build", async () => {
+      const error = await rejection(
+        buildRegistry(manifest([item("chart", { version: "1.0.0" })]), {
+          root: dir,
+          strictStatus: true,
+        }),
+      );
+      expect(error.fields?.map((f) => f.message)).toContain(
+        "chart has no status. Set internal, preview, stable or deprecated.",
+      );
+    });
+
+    it("keeps previews below 1.0.0 and stable items at 1.0.0 or higher", async () => {
+      const error = await rejection(
+        buildRegistry(
+          manifest([
+            item("early", { version: "1.2.0", status: "preview" }),
+            item("late", { version: "0.9.0", status: "stable" }),
+          ]),
+          { root: dir },
+        ),
+      );
+      expect(error.fields?.map((f) => f.message)).toEqual([
+        "early is a preview at 1.2.0; a preview item stays below 1.0.0.",
+        "late is stable at 0.9.0; a stable item is 1.0.0 or higher.",
+      ]);
+    });
+
+    it("refuses a stable item that uses an internal one and warns when it uses a preview", async () => {
+      const error = await rejection(
+        buildRegistry(
+          manifest([
+            item("base", { version: "0.1.0", status: "internal" }),
+            item("top", { version: "1.0.0", status: "stable", uses: ["base"] }),
+          ]),
+          { root: dir },
+        ),
+      );
+      expect(error.fields?.map((f) => f.message)).toEqual([
+        "top is stable but uses base, which is internal.",
+      ]);
+      const result = await buildRegistry(
+        manifest([
+          item("base", { version: "0.1.0", status: "preview" }),
+          item("top", { version: "1.0.0", status: "stable", uses: ["base"] }),
+        ]),
+        { root: dir },
+      );
+      expect(result.warnings).toEqual(["top is stable but uses base, which is a preview."]);
+    });
+
+    it("lists the internal items a public build leaves out", async () => {
+      const result = await buildRegistry(
+        manifest([item("secret", { version: "0.1.0", status: "internal" })]),
+        { root: dir },
+      );
+      expect(result.skipped).toEqual(["secret"]);
+      expect(result.index.items).toEqual([]);
+    });
+  });
 
   it("hashes files, applies the target rules and writes latest, versioned and index files", async () => {
     await put("registry/ui/thing.tsx", "export const base = 1;\n");
@@ -365,5 +451,46 @@ describe("helpers", () => {
 
   it("formats integrity values like subresource integrity", () => {
     expect(integrity("")).toBe("sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=");
+  });
+});
+
+describe("per-primitive packages", () => {
+  const item = {
+    name: "select",
+    kind: "component",
+    version: "1.0.0",
+    title: "Select",
+    status: "stable",
+    primitives: ["base-ui", "radix"],
+    packages: ["tailwind-variants"],
+    primitivePackages: { "base-ui": ["@base-ui/react"], radix: ["radix-ui"] },
+    files: [],
+  } as unknown as RegistryItem;
+  const baseOnly = {
+    ...item,
+    name: "combobox",
+    primitives: ["base-ui"],
+    primitivePackages: { "base-ui": ["@base-ui/react"] },
+  } as RegistryItem;
+
+  it("installs only the project's primitive packages", () => {
+    expect(selectPackages(item, { primitives: "base-ui" })).toEqual([
+      "@base-ui/react",
+      "tailwind-variants",
+    ]);
+    expect(selectPackages(item, { primitives: "radix" })).toEqual([
+      "radix-ui",
+      "tailwind-variants",
+    ]);
+  });
+
+  it("falls back to Base UI for an item with no Radix variant", () => {
+    expect(installedPrimitives(baseOnly, { primitives: "radix" })).toBe("base-ui");
+    expect(fallsBackToBaseUi(baseOnly, { primitives: "radix" })).toBe(true);
+    expect(fallsBackToBaseUi(item, { primitives: "radix" })).toBe(false);
+    expect(selectPackages(baseOnly, { primitives: "radix" })).toEqual([
+      "@base-ui/react",
+      "tailwind-variants",
+    ]);
   });
 });

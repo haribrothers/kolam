@@ -58,6 +58,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm exec biome ci .
+      - run: pnpm turbo run build --filter=@kolamui/registry
+      - run: pnpm check:tokens
 
   typecheck:
     name: Typecheck
@@ -99,6 +101,7 @@ jobs:
       - run: pnpm turbo run build --filter=@internal/registry-build...
       - run: pnpm registry:build --staging
       - run: node scripts/registry/validate.mjs
+      - run: pnpm check:size
 
   a11y:
     name: Accessibility
@@ -116,6 +119,38 @@ jobs:
           name: a11y-report
           path: apps/site/playwright-report
           retention-days: 7
+
+  visual:
+    name: Visual
+    needs: changes
+    if: needs.changes.outputs.ui == 'true' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    # The same image the baselines are made in (pnpm visual:update), so rendering matches.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm turbo run build --filter=@kolamui/tokens
+      - run: pnpm test:visual
+      - uses: actions/upload-artifact@v7
+        id: visual-diffs
+        if: failure()
+        with:
+          name: visual-diffs
+          path: |
+            packages/ui/visual-results
+            packages/ui/visual-report
+          retention-days: 14
+      # Links the uploaded diffs (expected, actual and diff images, and the HTML report) from the
+      # failed check and the run summary.
+      - if: failure() && steps.visual-diffs.outputs.artifact-url != ''
+        env:
+          DIFFS_URL: ${{ steps.visual-diffs.outputs.artifact-url }}
+        run: |
+          echo "::error title=Visual diff::Screenshots differ from the baselines. Diffs: $DIFFS_URL"
+          echo "### Visual diff" >> "$GITHUB_STEP_SUMMARY"
+          echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: End-to-end
@@ -182,7 +217,21 @@ jobs:
   check:
     name: check
     if: always()
-    needs: [changes, lint, typecheck, changeset, unit, registry, a11y, e2e, build, cli, templates]
+    needs:
+      [
+        changes,
+        lint,
+        typecheck,
+        changeset,
+        unit,
+        registry,
+        a11y,
+        visual,
+        e2e,
+        build,
+        cli,
+        templates,
+      ]
     runs-on: ubuntu-latest
     steps:
       - env:

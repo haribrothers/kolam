@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { inlineStyles } from "../src/inline-styles.ts";
+import { inlineStyles, inlineSystem, linkItemImports } from "../src/inline-styles.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
@@ -43,6 +43,89 @@ describe("inlineStyles", () => {
   });
 });
 
+describe("inlineSystem", () => {
+  it("replaces system imports with their code, without export", () => {
+    const source = [
+      '"use client";',
+      'import { tv } from "tailwind-variants";',
+      'import { controlHeight, focusRing } from "../../system/control";',
+      "",
+      "export const styles = tv({ base: [focusRing, controlHeight.md] });",
+    ].join("\n");
+    const system = {
+      control:
+        '// shared\nexport const focusRing = "ring";\nexport const controlHeight = { md: "h" } as const;\n',
+    };
+    expect(inlineSystem(source, system)).toBe(
+      [
+        '"use client";',
+        'import { tv } from "tailwind-variants";',
+        "",
+        '// shared\nconst focusRing = "ring";\nconst controlHeight = { md: "h" } as const;',
+        "",
+        "export const styles = tv({ base: [focusRing, controlHeight.md] });",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("leaves a file without system imports unchanged", () => {
+    expect(inlineSystem('import { a } from "b";\nexport const x = a;\n', {})).toBe(
+      'import { a } from "b";\nexport const x = a;\n',
+    );
+  });
+});
+
+describe("linkItemImports", () => {
+  it("rewrites item imports to the ui alias and leaves system and local imports alone", () => {
+    const source = [
+      'import { Label } from "../label";',
+      'import { focusRing } from "../../system/control";',
+      'import { styles } from "./styles";',
+    ].join("\n");
+    expect(linkItemImports(source, { name: "field", uses: ["label"] })).toBe(
+      [
+        'import { Label } from "@/components/ui/label";',
+        'import { focusRing } from "../../system/control";',
+        'import { styles } from "./styles";',
+      ].join("\n"),
+    );
+  });
+
+  it("refuses an item import missing from uses", () => {
+    expect(() => linkItemImports('import { Label } from "../label";', { name: "field" })).toThrow(
+      /field imports \.\.\/label/,
+    );
+  });
+
+  it("rewrites lib imports, from a component or another lib, to the lib alias", () => {
+    const source = [
+      'import { parseRRule } from "../../lib/recurrence/recurrence";',
+      'import { Select } from "../select";',
+    ].join("\n");
+    expect(linkItemImports(source, { name: "editor", uses: ["recurrence", "select"] })).toBe(
+      [
+        'import { parseRRule } from "@/lib/recurrence";',
+        'import { Select } from "@/components/ui/select";',
+      ].join("\n"),
+    );
+    expect(
+      linkItemImports('import { parseRRule } from "../recurrence/recurrence";', {
+        name: "planning",
+        uses: ["recurrence"],
+      }),
+    ).toBe('import { parseRRule } from "@/lib/recurrence";');
+  });
+
+  it("refuses a lib import missing from uses", () => {
+    expect(() =>
+      linkItemImports('import { parseRRule } from "../../lib/recurrence/recurrence";', {
+        name: "editor",
+      }),
+    ).toThrow(/editor imports \.\.\/\.\.\/lib\/recurrence\/recurrence; add "recurrence"/);
+  });
+});
+
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
     const manifest = await writeSourceProject(uiSrc, out);
@@ -54,7 +137,11 @@ describe("Kolam registry build", () => {
       files: ["registry/ui/placeholder.tsx"],
       variants: { radix: { files: ["registry/radix/placeholder.tsx"] } },
     });
-    expect(placeholder?.packages).toEqual(["@base-ui/react", "radix-ui", "tailwind-variants"]);
+    expect(placeholder?.packages).toEqual(["tailwind-variants"]);
+    expect(placeholder?.primitivePackages).toEqual({
+      "base-ui": ["@base-ui/react"],
+      radix: ["radix-ui"],
+    });
     const base = await readFile(path.join(out, "registry/ui/placeholder.tsx"), "utf8");
     expect(base).not.toMatch(/\.\/styles/);
     expect(base).toMatch(/^"use client";/);
@@ -62,6 +149,64 @@ describe("Kolam registry build", () => {
     expect(await readFile(path.join(out, "registry/radix/placeholder.tsx"), "utf8")).toMatch(
       /from "radix-ui"/,
     );
+  });
+
+  it("emits a primitive-free component as one file that serves both primitives", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const provider = manifest.items.find((item) => item.name === "theme-provider");
+    expect(provider).toMatchObject({
+      kind: "component",
+      files: ["registry/ui/theme-provider.tsx"],
+    });
+    expect(provider?.primitives).toEqual(["base-ui", "radix"]);
+    expect(provider).not.toHaveProperty("variants");
+    expect(provider).not.toHaveProperty("primitivePackages");
+    const source = await readFile(path.join(out, "registry/ui/theme-provider.tsx"), "utf8");
+    expect(source).toMatch(/^"use client";/);
+    expect(source).toMatch(/export function ThemeScript/);
+  });
+
+  it("points imports of other items at the ui folder and lists them in uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["label"]);
+    expect(manifest.items.find((item) => item.name === "toggle-group")?.uses).toEqual(["toggle"]);
+    for (const file of ["registry/ui/field.tsx", "registry/radix/field.tsx"]) {
+      const source = await readFile(path.join(out, file), "utf8");
+      expect(source).toMatch(/import \{ Label \} from "@\/components\/ui\/label";/);
+      expect(source).not.toMatch(/from "\.\.\//);
+    }
+  });
+
+  it("turns each lib folder into a lib item that installs into the lib folder", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const recurrence = manifest.items.find((item) => item.name === "recurrence");
+    expect(recurrence).toEqual({
+      name: "recurrence",
+      kind: "lib",
+      version: expect.any(String),
+      title: "Recurrence",
+      status: "internal",
+      summary: expect.any(String),
+      packages: ["temporal-polyfill"],
+      files: ["registry/lib/recurrence.ts"],
+    });
+    const source = await readFile(path.join(out, "registry/lib/recurrence.ts"), "utf8");
+    expect(source).toMatch(/export function parseRRule/);
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    const built = staging.items.find((item) => item.name === "recurrence");
+    expect(built?.files.map((file) => [file.path, file.target])).toEqual([
+      ["recurrence.ts", "lib"],
+    ]);
+    expect(staging.index.items.find((item) => item.name === "recurrence")?.kind).toBe("lib");
+  });
+
+  it("links a component to the lib items it uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out);
+    const editor = manifest.items.find((item) => item.name === "recurrence-editor");
+    expect(editor?.uses).toContain("recurrence");
+    const source = await readFile(path.join(out, "registry/ui/recurrence-editor.tsx"), "utf8");
+    expect(source).toMatch(/from "@\/lib\/recurrence";/);
+    expect(source).not.toMatch(/from "\.\.\//);
   });
 
   it("keeps internal items out of the public build and in the staging build", async () => {
@@ -73,5 +218,37 @@ describe("Kolam registry build", () => {
     expect(staging.index.items.find((item) => item.name === "placeholder")?.status).toBe(
       "internal",
     );
+  });
+});
+
+describe("theme items", () => {
+  it("publishes each free theme as a valid theme item", async () => {
+    const { themeItem } = await import("../src/theme-items.ts");
+    const { builtInThemeFiles } = await import("@kolamui/tokens");
+    const turmeric = themeItem(builtInThemeFiles.turmeric as never);
+    expect(turmeric).toMatchObject({ name: "turmeric", kind: "theme", modes: "light+dark" });
+    expect(turmeric.tokens?.light.accent).toBe("#E8A317");
+    expect(turmeric.tokens?.dark).toBeDefined();
+    const highContrast = themeItem(builtInThemeFiles["high-contrast"] as never);
+    expect(highContrast.modes).toBe("light");
+    expect(highContrast.tokens?.dark).toBeUndefined();
+  });
+});
+
+describe("mergeImports", () => {
+  it("joins imports from the same module and keeps a value import a value", async () => {
+    const { mergeImports } = await import("../src/inline-styles.ts");
+    expect(
+      mergeImports([
+        'import { type ReactElement, useRef } from "react";',
+        'import type { ComponentProps, ReactElement } from "react";',
+        'import { tv } from "tailwind-variants";',
+        'import * as React from "react";',
+      ]),
+    ).toEqual([
+      'import * as React from "react";',
+      'import { type ComponentProps, type ReactElement, useRef } from "react";',
+      'import { tv } from "tailwind-variants";',
+    ]);
   });
 });

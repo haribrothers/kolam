@@ -1,0 +1,338 @@
+/**
+ * How each core component takes part in the shared size, corner, focus and disabled system.
+ * The cross-component checks read this table, and fail when a component folder has no row, so a
+ * new component has to say which of its parts are controls, badges, overlays or cards.
+ *
+ * Selectors match parts on the component's states demo (`/preview/<name>?view=states`).
+ */
+
+export type Corner = "control" | "badge" | "overlay" | "card" | "full";
+export type Size = "sm" | "md" | "lg";
+
+/** The corner radius of each category at the default radius setting, in px. */
+export const cornerRadius: Record<Exclude<Corner, "full">, number> = {
+  control: 8,
+  badge: 6,
+  overlay: 10,
+  card: 12,
+};
+
+/** The control height of each size at the default density, in px. */
+export const controlHeight: Record<Size, number> = { sm: 32, md: 38, lg: 44 };
+
+export interface SystemRow {
+  /** Parts whose corners follow a category. */
+  corners?: [selector: string, corner: Corner][];
+  /** The sizes the control takes, and the part that carries the height (on /system/sizes). */
+  sizes?: { sizes: Size[]; part: string };
+  /**
+   * Focusable parts that show focus another way, each with the reason. Every other focusable
+   * element on the states demo must show the ring (buttons, tabs, cards, triggers) or the accent
+   * border and halo (text fields).
+   */
+  focusExceptions?: [selector: string, reason: string][];
+  /** Buttons drawn as form fields, which show the field focus instead of the ring. */
+  fieldTriggers?: string[];
+  /**
+   * Items inside a widget (options, menu items, tabs, days) that show disabled by dimming their
+   * text to the faint token, so the widget around them keeps its full contrast.
+   */
+  disabledItems?: string;
+  /** Disabled-looking parts that are not controls, each with the reason. */
+  disabledExceptions?: [selector: string, reason: string][];
+  /** Why the component has nothing for a check to measure, or keeps its own corners. */
+  note?: string;
+}
+
+const s = (slot: string) => `[data-slot="${slot}"]`;
+const allSizes: Size[] = ["sm", "md", "lg"];
+
+/** Items in a list or menu show focus by the highlight that follows the arrow keys. */
+export const highlightedItems =
+  "[role=option], [role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]";
+
+const menuItems = "[role=menuitem], [role=menuitemcheckbox], [role=menuitemradio]";
+
+export const componentSystem: Record<string, SystemRow> = {
+  accordion: {
+    corners: [[s("accordion-trigger"), "control"]],
+    disabledItems: s("accordion-trigger"),
+  },
+  alert: { corners: [[s("alert"), "control"]] },
+  "alert-dialog": {
+    corners: [
+      [s("alert-dialog-content"), "overlay"],
+      [s("button"), "control"],
+    ],
+  },
+  "aspect-ratio": { note: "A frame for media: it takes the corners of what it holds." },
+  autocomplete: {
+    corners: [
+      [s("autocomplete-input"), "control"],
+      [s("autocomplete-popup"), "overlay"],
+      [s("autocomplete-item"), "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("autocomplete-input") },
+  },
+  avatar: { corners: [[s("avatar-status"), "full"]] },
+  badge: {
+    corners: [
+      [s("badge"), "badge"],
+      [s("badge-dot"), "full"],
+    ],
+  },
+  breadcrumb: { note: "Text links between separators: no box of their own." },
+  button: {
+    corners: [[s("button"), "control"]],
+    sizes: { sizes: allSizes, part: s("button") },
+  },
+  "button-group": {
+    corners: [
+      [`${s("button-group")} > :first-child, ${s("button-group")} > :last-child`, "control"],
+    ],
+  },
+  calendar: {
+    corners: [[`${s("calendar-day")}:not([data-in-range])`, "control"]],
+    disabledItems: s("calendar-day"),
+  },
+  card: { corners: [[`${s("card")}:not([data-layout-style="inset"] *)`, "card"]] },
+  carousel: { corners: [[s("carousel-dot"), "full"]] },
+  checkbox: {
+    note: "The 18 px box keeps the small keycap corner; the card variant takes control corners.",
+  },
+  collapsible: { corners: [[s("collapsible-trigger"), "control"]] },
+  "color-picker": {
+    fieldTriggers: ['button[data-slot="color-picker"]'],
+    corners: [
+      ['div[data-slot="color-picker"]', "overlay"],
+      ["[role=slider]", "full"],
+    ],
+  },
+  combobox: {
+    corners: [
+      [s("combobox-group"), "control"],
+      [s("combobox-popup"), "overlay"],
+      [s("combobox-item"), "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("combobox-group") },
+  },
+  "command-palette": {
+    corners: [
+      [s("command-palette"), "overlay"],
+      [s("command-palette-item"), "badge"],
+    ],
+    focusExceptions: [
+      [
+        "[role=combobox]",
+        "The search box keeps focus while the arrow keys move the highlight through the list.",
+      ],
+    ],
+  },
+  "context-menu": {
+    corners: [
+      [s("context-menu-popup"), "overlay"],
+      [s("dropdown-menu-item"), "badge"],
+    ],
+    disabledItems: menuItems,
+  },
+  "copy-button": {
+    corners: [[`${s("copy-button")} > button`, "badge"]],
+    note: "Sized 28 and 32 px, to sit inside code blocks rather than beside controls.",
+  },
+  "date-picker": {
+    corners: [[s("date-picker-popup"), "overlay"]],
+    disabledItems: s("calendar-day"),
+    sizes: { sizes: allSizes, part: s("date-picker") },
+  },
+  "date-range-picker": {
+    corners: [[s("date-range-picker-popup"), "overlay"]],
+    disabledItems: s("calendar-day"),
+    sizes: { sizes: allSizes, part: s("date-range-picker") },
+  },
+  dialog: {
+    corners: [
+      [s("dialog-content"), "overlay"],
+      [s("button"), "control"],
+    ],
+  },
+  direction: { note: "Sets the reading direction for what it wraps; nothing of its own to draw." },
+  drawer: {
+    corners: [
+      [s("drawer-content"), "overlay"],
+      [`${s("drawer-handle")} > span`, "full"],
+    ],
+  },
+  "dropdown-menu": {
+    corners: [
+      [s("dropdown-menu-popup"), "overlay"],
+      [s("dropdown-menu-item"), "badge"],
+    ],
+    disabledItems: menuItems,
+  },
+  "empty-state": { corners: [[s("empty-state-icon"), "control"]] },
+  field: { note: "Wraps a control, which keeps its own corners and focus." },
+  "file-upload": { corners: [[`${s("file-upload")} .border-dashed`, "card"]] },
+  "hover-card": { corners: [[s("hover-card-content"), "overlay"]] },
+  input: {
+    corners: [[`${s("input")} > input`, "control"]],
+    sizes: { sizes: allSizes, part: s("input") },
+  },
+  "input-group": {
+    corners: [[s("input-group"), "control"]],
+    sizes: { sizes: allSizes, part: s("input-group") },
+  },
+  "input-otp": {
+    corners: [[s("input-otp-slot"), "control"]],
+    note: "Its slots are sized 40 and 48 px, to fit one character each.",
+  },
+  item: { corners: [[s("item"), "control"]] },
+  kbd: { note: "Keycaps keep the small keycap corner." },
+  label: { note: "Text only." },
+  menubar: {
+    corners: [
+      [s("menubar-popup"), "overlay"],
+      [s("menubar-trigger"), "badge"],
+      [s("dropdown-menu-item"), "badge"],
+    ],
+    disabledItems: menuItems,
+  },
+  meter: { corners: [[s("meter-indicator"), "full"]] },
+  "native-select": {
+    corners: [[s("native-select-control"), "control"]],
+    sizes: { sizes: allSizes, part: s("native-select-control") },
+  },
+  "navigation-menu": {
+    corners: [
+      [s("navigation-menu-trigger"), "control"],
+      [`:has(> * > ${s("navigation-menu-panel")})`, "overlay"],
+    ],
+  },
+  "number-field": {
+    corners: [[`${s("number-field")} [role=group]`, "control"]],
+    disabledItems: `${s("number-field")} button`,
+    sizes: { sizes: allSizes, part: s("number-field") },
+  },
+  pagination: { corners: [["[data-slot=pagination] a, [data-slot=pagination] button", "control"]] },
+  "phone-input": {
+    corners: [[`${s("phone-input")} > div:first-of-type`, "control"]],
+    sizes: { sizes: allSizes, part: s("phone-input") },
+    focusExceptions: [
+      [
+        "[role=combobox][aria-label='Search countries']",
+        "The search box keeps focus while the arrow keys move the highlight through the list.",
+      ],
+    ],
+  },
+  placeholder: { note: "A test item for the registry build; it never ships." },
+  popover: { corners: [[s("popover-content"), "overlay"]] },
+  progress: { corners: [[s("progress-indicator"), "full"]] },
+  questionnaire: { corners: [[s("questionnaire"), "card"]] },
+  "radio-group": { corners: [["[role=radio]", "full"]] },
+  "recurrence-editor": {
+    corners: [[s("recurrence-editor"), "card"]],
+    disabledItems: `${s("number-field")} button`,
+  },
+  resizable: {
+    corners: [[s("resizable-handle"), "full"]],
+    focusExceptions: [
+      [
+        s("resizable-handle"),
+        "A 1 px handle: its line and grip turn accent on focus instead of a ring around the line.",
+      ],
+    ],
+  },
+  "scroll-area": {
+    corners: [[`${s("scroll-area-scrollbar")} > div`, "full"]],
+    focusExceptions: [
+      [
+        s("scroll-area-viewport"),
+        "A scroll region clips what sits outside it, so its ring is drawn inside the edge.",
+      ],
+    ],
+  },
+  "segmented-control": {
+    corners: [
+      [s("segmented-control"), "control"],
+      [s("segmented-control-option"), "badge"],
+    ],
+    note: "Sized 28 and 32 px, as a compact switch between views.",
+  },
+  select: {
+    corners: [
+      [s("select-trigger"), "control"],
+      [s("select-popup"), "overlay"],
+      [s("select-item"), "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("select-trigger") },
+    disabledItems: "[role=option]",
+  },
+  separator: { note: "A 1 px line." },
+  sheet: { note: "Fills one edge of the screen, so it has no corners." },
+  sidebar: {
+    corners: [[`${s("sidebar-item")} > a, ${s("sidebar-item")} > button`, "control"]],
+  },
+  skeleton: { note: "Takes the shape of the content it stands in for." },
+  slider: {
+    corners: [
+      [`${s("slider")} :has(> input[type=range]), ${s("slider")} span[role=slider]`, "full"],
+    ],
+  },
+  sortable: { corners: [[`${s("sortable-item")} > [role=button]`, "control"]] },
+  spinner: { note: "A ring that turns." },
+  stepper: { corners: [[s("stepper-indicator"), "full"]] },
+  switch: { corners: [["[role=switch]", "full"]] },
+  table: { corners: [[`${s("table-container")}.border`, "card"]] },
+  tabs: {
+    corners: [[s("tabs-tab"), "badge"]],
+    sizes: { sizes: ["sm", "md"], part: s("tabs-tab") },
+    disabledItems: "[role=tab]",
+  },
+  "tags-input": {
+    corners: [[s("tags-input-group"), "control"]],
+    sizes: { sizes: ["sm", "md"], part: s("tags-input-group") },
+  },
+  textarea: { corners: [[s("textarea"), "control"]] },
+  "theme-provider": { note: "Sets the mode on the page; nothing of its own to draw." },
+  "time-picker": {
+    corners: [
+      [s("time-picker-field"), "control"],
+      [s("time-picker-option"), "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("time-picker-field") },
+  },
+  "time-zone-select": {
+    corners: [
+      [s("time-zone-select-trigger"), "control"],
+      [s("time-zone-select-popup"), "overlay"],
+      [s("time-zone-select-item"), "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("time-zone-select-trigger") },
+  },
+  toast: { corners: [[s("toast"), "overlay"]] },
+  toggle: {
+    corners: [[s("toggle"), "control"]],
+    sizes: { sizes: allSizes, part: s("toggle") },
+  },
+  "toggle-group": {
+    corners: [
+      [`${s("toggle-group")}.border`, "control"],
+      [`${s("toggle-group")}.border > ${s("toggle-group-item")}`, "badge"],
+    ],
+    sizes: { sizes: allSizes, part: s("toggle-group-item") },
+  },
+  toolbar: { corners: [[s("toolbar-button"), "badge"]] },
+  tooltip: {
+    corners: [[s("tooltip"), "badge"]],
+    note: "A one-line label: it keeps the badge corner, as drawn on the overview sheet.",
+  },
+  "tree-view": {
+    corners: [[s("tree-view-item"), "control"]],
+    disabledExceptions: [
+      [
+        s("tree-view-loading"),
+        "The loading row stands in for children on their way: a status, not a control.",
+      ],
+    ],
+  },
+  typography: { note: "Text styles." },
+};

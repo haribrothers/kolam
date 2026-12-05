@@ -1,0 +1,9 @@
+{
+  "name": "button",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Button",
+  "summary": "Starts an action. Six variants, three sizes and a square icon size, with a loading state.",
+  "packages": ["tailwind-variants"]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "tree-view",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Tree view",
+  "summary": "Nested items that open and close, like files and folders, with full keyboard support, checkboxes and folders that load their children when opened.",
+  "packages": ["tailwind-variants"],
+  "uses": ["checkbox"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "toggle-group",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Toggle group",
+  "summary": "A set of toggles. Single mode allows one on at a time; multiple mode allows any.",
+  "uses": ["toggle"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

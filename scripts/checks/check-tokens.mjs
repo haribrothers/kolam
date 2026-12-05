@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// Fails when component source has a raw colour, px radius or ms duration where a token belongs,
+// naming each file and line. Covers every source file of packages/ui except its tests, and the
+// site's internal overview sheet; paths given as arguments are scanned instead.
+import { readdir, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { findRawValues } from "@kolamui/registry";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const defaults = [
+  "packages/ui/src",
+  "packages/ui/lib",
+  "packages/ui/system",
+  "packages/ui/states",
+  "apps/site/src/app/system",
+].map((dir) => path.join(root, dir));
+const given = process.argv.slice(2).map((p) => path.resolve(p));
+const scanned = given.length > 0 ? given : defaults;
+const isSource = (name) => /\.(tsx?|css)$/.test(name) && !/\.test\.tsx?$/.test(name);
+
+async function* sourceFiles(entry) {
+  let info;
+  try {
+    info = await stat(entry);
+  } catch {
+    return;
+  }
+  if (info.isFile()) {
+    if (isSource(entry)) yield entry;
+    return;
+  }
+  for (const child of await readdir(entry, { withFileTypes: true })) {
+    yield* sourceFiles(path.join(entry, child.name));
+  }
+}
+
+const findings = [];
+for (const entry of scanned) {
+  for await (const file of sourceFiles(entry)) {
+    for (const f of findRawValues(await readFile(file, "utf8"))) {
+      findings.push(
+        `${path.relative(process.cwd(), file)}:${f.line}:${f.column}  raw ${f.kind} ${f.text}`,
+      );
+    }
+  }
+}
+
+if (findings.length > 0) {
+  console.error(`✖ ${findings.length} raw value(s) where a token belongs:\n${findings.join("\n")}`);
+  process.exit(1);
+}
+console.log("✔ Component source uses tokens only");

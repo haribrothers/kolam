@@ -1,0 +1,13 @@
+{
+  "name": "avatar",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Avatar",
+  "summary": "A person or team as a photo, initials or an icon, with a status dot, and AvatarGroup for overlapping avatars with a \"+N\" count.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

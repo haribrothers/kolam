@@ -28,19 +28,25 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
-    "./tokens.css": "./dist/tokens.css",
+    "./kolam.css": "./dist/kolam.css",
+    "./theme.css": "./dist/theme.css",
     "./tokens.json": "./dist/tokens.json",
-    "./package.json": "./package.json"
+    "./design-tokens.json": "./dist/design-tokens.json",
+    "./figma-variables.json": "./dist/figma-variables.json",
+    "./package.json": "./package.json",
+    "./themes/*.json": "./themes/*.json"
   },
   "files": [
     "dist",
+    "themes",
     "README.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "tsdown && node scripts/write-css.mjs",
+    "build": "tsdown && node scripts/write-outputs.mjs",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "themes": "node scripts/write-themes.mjs"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",
@@ -48,5 +54,8 @@
     "tsdown": "catalog:",
     "typescript": "~5.9.3",
     "vitest": "~5.1.2"
+  },
+  "dependencies": {
+    "@kolamui/color": "workspace:*"
   }
 }

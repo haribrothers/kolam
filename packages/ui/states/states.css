@@ -1,0 +1,66 @@
+@import "tailwindcss";
+@import "@kolamui/tokens/kolam.css";
+@import "@kolamui/tokens/theme.css";
+
+@custom-variant inset (&:where([data-layout-style="inset"] *));
+
+/*
+ * Forced states for the states demos: data-state-hover, data-state-focus and data-state-pressed
+ * apply the same classes as the real pseudo-class. Only this app's CSS does this; component code
+ * uses plain Tailwind variants.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-state-hover] {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus {
+  &:focus {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus-within {
+  &:focus-within {
+    @slot;
+  }
+  &[data-state-focus],
+  &:has([data-state-focus]) {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-state-pressed] {
+    @slot;
+  }
+}
+
+@source "../src";
+@source "../system";
+@source "../demo";
+@source ".";
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

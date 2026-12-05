@@ -1,4 +1,4 @@
-import { cp, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,13 +15,29 @@ export interface FixtureCopy {
   cleanup(): Promise<void>;
 }
 
+export interface CopyFixtureOptions {
+  /**
+   * Put the copy in `packages/testing/.tmp` instead of the system temp folder. Turbopack compiles
+   * only files under the workspace root, so a Next.js production build of the copy needs this to
+   * follow the linked node_modules.
+   */
+  inWorkspace?: boolean;
+}
+
 /**
  * Copies a fixture app to a temporary folder so a test can change it freely. Its installed
  * dependencies are linked, not copied, so the copy still type-checks and builds.
  */
-export async function copyFixture(name: FixtureName): Promise<FixtureCopy> {
+export async function copyFixture(
+  name: FixtureName,
+  options: CopyFixtureOptions = {},
+): Promise<FixtureCopy> {
   const source = fixtureDirectory(name);
-  const dir = await mkdtemp(path.join(tmpdir(), `kolam-${name}-`));
+  const parent = options.inWorkspace
+    ? fileURLToPath(new URL("../.tmp", import.meta.url))
+    : tmpdir();
+  await mkdir(parent, { recursive: true });
+  const dir = await mkdtemp(path.join(parent, `kolam-${name}-`));
   await cp(source, dir, {
     recursive: true,
     filter: (file) => {

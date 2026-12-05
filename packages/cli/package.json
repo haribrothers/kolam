@@ -39,15 +39,20 @@
     "test:e2e": "vitest run --project e2e"
   },
   "dependencies": {
+    "@clack/prompts": "catalog:",
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
-    "commander": "catalog:"
+    "@kolamui/tokens": "workspace:*",
+    "commander": "catalog:",
+    "semver": "catalog:"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",
     "@internal/testing": "workspace:*",
     "@types/node": "~24.19.4",
+    "@types/semver": "~7.8.0",
     "execa": "~10.2.1",
+    "fast-check": "catalog:",
     "tsdown": "catalog:",
     "typescript": "~5.9.3",
     "vitest": "~5.1.2"

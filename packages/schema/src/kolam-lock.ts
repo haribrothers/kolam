@@ -11,6 +11,10 @@ export const lockedItem = z.object({
   /** GitHub sources: the resolved commit and how the ref was pinned. */
   ref: z.string().optional(),
   pin: z.enum(["branch", "tag", "commit"]).optional(),
+  /** Items this item uses, so remove can refuse while another item needs it. */
+  uses: z.array(z.string()).optional(),
+  /** npm packages the item asked for, so remove can say which are no longer needed. */
+  packages: z.array(z.string()).optional(),
   /** Installed path → hash of the file after the install transforms. */
   files: z.record(z.string(), sha256Integrity),
 });

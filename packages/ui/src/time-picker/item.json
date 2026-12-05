@@ -1,0 +1,10 @@
+{
+  "name": "time-picker",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Time picker",
+  "summary": "Picks a time by typing in hour, minute and AM/PM segments, or from a list of times. Follows the locale for 12 or 24 hours.",
+  "uses": ["popover"],
+  "packages": ["tailwind-variants", "temporal-polyfill"]
+}

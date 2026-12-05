@@ -1,0 +1,62 @@
+import type { HTMLAttributes } from "react";
+import { tv } from "tailwind-variants";
+import { focusRing } from "../../system/control";
+
+export const treeViewStyles = tv({
+  slots: {
+    root: "flex flex-col gap-px text-foreground text-sm",
+    // Rows are 28 px tall; each level indents 16 px (set inline from the level).
+    row: [
+      "flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-control pe-2",
+      "pointer-coarse:h-touch-min",
+      "transition-colors duration-(--duration-fast) ease-standard",
+      "hover:bg-hover aria-selected:bg-nav-active aria-selected:font-medium",
+      "aria-disabled:cursor-default aria-disabled:hover:bg-transparent",
+      focusRing,
+    ],
+    expander: [
+      "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5",
+      "transition-transform duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "rtl:-scale-x-100",
+    ],
+    open: "rotate-90 rtl:-rotate-90",
+    icon: "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
+    label: "min-w-0 flex-1 truncate",
+    checkbox: "flex shrink-0 items-center",
+    loading: "text-muted-foreground",
+    spinner: "size-3.5 motion-safe:animate-spin",
+  },
+});
+
+/** One node: a folder when it has `children` (an empty array is a folder whose children load lazily). */
+export interface TreeItem {
+  id: string;
+  label: string;
+  children?: TreeItem[];
+}
+
+export interface TreeViewProps
+  extends Omit<HTMLAttributes<HTMLDivElement>, "children" | "defaultValue" | "onSelect"> {
+  /** The nodes. Ids must be unique across the whole tree. */
+  items: TreeItem[];
+  /** The ids of the open folders (controlled). */
+  expanded?: string[];
+  /** The folders open at first, when `expanded` isn't controlled. */
+  defaultExpanded?: string[];
+  onExpandedChange?: (ids: string[]) => void;
+  /** The ids of the selected nodes (controlled). With `checkboxes`, the ticked ones. */
+  selected?: string[];
+  /** The nodes selected at first, when `selected` isn't controlled. */
+  defaultSelected?: string[];
+  onSelectedChange?: (ids: string[]) => void;
+  /**
+   * Shows a checkbox on every row and lets the person tick several. Ticking a folder ticks
+   * everything in it; a folder with only some children ticked shows as partly ticked.
+   */
+  checkboxes?: boolean;
+  /**
+   * Loads a folder's children the first time it opens. A folder is lazy when its `children` is
+   * an empty array; a "Loading…" row shows until the promise settles.
+   */
+  loadChildren?: (id: string) => Promise<TreeItem[]>;
+}

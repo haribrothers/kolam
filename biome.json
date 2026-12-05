@@ -13,7 +13,8 @@
       "!**/.react-router",
       "!**/public/r",
       "!**/public/r-staging",
-      "!**/*.snap.css"
+      "!**/*.snap.css",
+      "!.changeset/*.md"
     ]
   },
   "formatter": {

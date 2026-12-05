@@ -1,0 +1,9 @@
+{
+  "name": "calendar",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Calendar",
+  "summary": "A month grid for picking a day, a range or several days, one or two months at a time. Weeks start on the locale's first day.",
+  "packages": ["tailwind-variants", "temporal-polyfill"]
+}

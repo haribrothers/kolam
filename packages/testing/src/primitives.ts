@@ -2,11 +2,15 @@
 export const primitiveNames = ["base-ui", "radix"] as const;
 export type PrimitiveName = (typeof primitiveNames)[number];
 
-export type PrimitiveImplementations<T> = Readonly<Record<PrimitiveName, T>>;
+/** Base UI is always there; Radix is missing for the Base UI-only items. */
+export type PrimitiveImplementations<T> = Readonly<{ "base-ui": T; radix?: T }>;
 
-/** `describe.each` rows: `[name, implementation]` for every primitive. */
+/** `describe.each` rows: `[name, implementation]` for every primitive the component has. */
 export function eachPrimitive<T>(
   implementations: PrimitiveImplementations<T>,
 ): [PrimitiveName, T][] {
-  return primitiveNames.map((name) => [name, implementations[name]]);
+  return primitiveNames.flatMap((name) => {
+    const implementation = implementations[name];
+    return implementation === undefined ? [] : [[name, implementation] as [PrimitiveName, T]];
+  });
 }

@@ -7,6 +7,9 @@ export interface RegistryConfig {
   readonly headers: Readonly<Record<string, string>>;
 }
 
+/** Kolam's own registry, used when nothing else is set. */
+export const defaultRegistryUrl = "https://kolamui.com/r";
+
 export interface ResolveRegistryOptions {
   /** A registry URL given on the command line; wins over the environment. */
   readonly url?: string | undefined;
@@ -16,19 +19,14 @@ export interface ResolveRegistryOptions {
 }
 
 /**
- * Works out which registry to use. KOLAM_REGISTRY_URL replaces the Kolam registry base URL
+ * Works out which registry to use: Kolam's own by default. KOLAM_REGISTRY_URL replaces the base URL
  * (testers use it to reach the password-protected staging registry) and KOLAM_REGISTRY_TOKEN
  * is sent to it as a bearer token.
  */
 export function resolveRegistry(options: ResolveRegistryOptions = {}): RegistryConfig {
   const env = options.env ?? process.env;
-  const url = options.url ?? env.KOLAM_REGISTRY_URL;
-  if (!url) {
-    throw new KolamError(
-      "E_REGISTRY",
-      "No registry URL is set. Set KOLAM_REGISTRY_URL to the registry you were given.",
-    );
-  }
+  const override = options.url ?? env.KOLAM_REGISTRY_URL;
+  const url = override ?? defaultRegistryUrl;
   let parsed: URL;
   try {
     parsed = new URL(url);
@@ -41,7 +39,8 @@ export function resolveRegistry(options: ResolveRegistryOptions = {}): RegistryC
       `The registry URL ${url} must use https (http is allowed only for localhost).`,
     );
   }
-  const token = options.token ?? env.KOLAM_REGISTRY_TOKEN;
+  // The token belongs to the registry the URL override points at; it never goes to Kolam's own.
+  const token = override ? (options.token ?? env.KOLAM_REGISTRY_TOKEN) : undefined;
   const headers: Record<string, string> = { Accept: "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   return { baseUrl: parsed.href.replace(/\/+$/, ""), headers };

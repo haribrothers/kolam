@@ -1,7 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
-import { inlineStyles } from "./inline-styles.ts";
+import { inlineStyles, inlineSystem, linkItemImports } from "./inline-styles.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -13,15 +13,19 @@ interface ComponentItemJson {
   packages?: string[];
   /** npm packages each primitive implementation needs, on top of `packages`. */
   primitivePackages?: Partial<Record<"base-ui" | "radix", string[]>>;
+  /** Other items this one imports, such as `field` using `label`. */
+  uses?: string[];
 }
 
 /**
  * Turns Kolam's component folders into a standard registry source project: one file per
- * primitive with the shared styles inlined, and a kolam-registry.json that lists them.
+ * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
+ * that lists them.
  * The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(uiSrc: string, outDir: string): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
+  const system = await readSystem(path.join(uiSrc, "..", "system"));
   const items: RegistryManifest["items"] = [];
   for (const name of (await readdir(uiSrc)).sort()) {
     const folder = path.join(uiSrc, name);
@@ -32,16 +36,45 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
     if (item.name !== name) {
       throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
     }
-    const styles = await readFile(path.join(folder, "styles.ts"), "utf8");
+    const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
+    // A component that uses no primitive is one <name>.tsx file that serves both primitives.
+    const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
+    if (
+      await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)
+    ) {
+      items.push({
+        name: item.name,
+        kind: item.kind,
+        version: item.version,
+        title: item.title,
+        ...(item.status ? { status: item.status } : {}),
+        ...(item.summary ? { summary: item.summary } : {}),
+        primitives: ["base-ui", "radix"],
+        ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+        ...uses,
+        files: [`registry/ui/${name}.tsx`],
+      });
+      continue;
+    }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
-    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles);
-    const hasRadix = await emit(outDir, `registry/radix/${name}.tsx`, folder, "radix.tsx", styles);
+    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system, item);
+    const hasRadix = await emit(
+      outDir,
+      `registry/radix/${name}.tsx`,
+      folder,
+      "radix.tsx",
+      styles,
+      system,
+      item,
+    );
     if (hasRadix) primitives.push("radix");
 
-    const packages = new Set(item.packages ?? []);
-    for (const primitive of primitives) {
-      for (const pkg of item.primitivePackages?.[primitive] ?? []) packages.add(pkg);
-    }
+    const primitivePackages = Object.fromEntries(
+      primitives.flatMap((primitive) => {
+        const list = item.primitivePackages?.[primitive];
+        return list?.length ? [[primitive, [...list].sort()]] : [];
+      }),
+    );
     items.push({
       name: item.name,
       kind: item.kind,
@@ -50,11 +83,15 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       ...(item.status ? { status: item.status } : {}),
       ...(item.summary ? { summary: item.summary } : {}),
       primitives,
-      ...(packages.size > 0 ? { packages: [...packages].sort() } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(Object.keys(primitivePackages).length > 0 ? { primitivePackages } : {}),
+      ...uses,
       files: [`registry/ui/${name}.tsx`],
       ...(hasRadix ? { variants: { radix: { files: [`registry/radix/${name}.tsx`] } } } : {}),
     });
   }
+  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir)));
+  items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
     path.join(outDir, "kolam-registry.json"),
@@ -63,12 +100,76 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
   return manifest;
 }
 
+interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
+  kind: "lib";
+}
+
+/**
+ * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`) into lib
+ * items: plain modules with no primitive, installed into the project's lib folder.
+ */
+async function writeLibItems(libDir: string, outDir: string): Promise<RegistryManifest["items"]> {
+  let names: string[] = [];
+  try {
+    names = (await readdir(libDir)).sort();
+  } catch {
+    return [];
+  }
+  const items: RegistryManifest["items"] = [];
+  for (const name of names) {
+    const folder = path.join(libDir, name);
+    if (!(await stat(folder)).isDirectory()) continue;
+    const item = JSON.parse(await readFile(path.join(folder, "item.json"), "utf8")) as LibItemJson;
+    if (item.name !== name) {
+      throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
+    }
+    if (item.kind !== "lib") {
+      throw new Error(`${folder}/item.json has kind ${item.kind}; items in lib/ are kind lib.`);
+    }
+    const target = `registry/lib/${name}.ts`;
+    const source = await readFile(path.join(folder, `${name}.ts`), "utf8");
+    await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
+    await writeFile(path.join(outDir, target), linkItemImports(source, item));
+    items.push({
+      name: item.name,
+      kind: "lib",
+      version: item.version,
+      title: item.title,
+      ...(item.status ? { status: item.status } : {}),
+      ...(item.summary ? { summary: item.summary } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
+      files: [target],
+    });
+  }
+  return items;
+}
+
+/** The shared system modules (`packages/ui/system/*.ts`), by name. */
+async function readSystem(dir: string): Promise<Record<string, string>> {
+  const modules: Record<string, string> = {};
+  let files: string[] = [];
+  try {
+    files = await readdir(dir);
+  } catch {
+    return modules;
+  }
+  for (const file of files) {
+    if (file.endsWith(".ts") && !file.endsWith(".test.ts")) {
+      modules[file.slice(0, -3)] = await readFile(path.join(dir, file), "utf8");
+    }
+  }
+  return modules;
+}
+
 async function emit(
   outDir: string,
   target: string,
   folder: string,
   file: string,
   styles: string,
+  system: Readonly<Record<string, string>>,
+  item: Pick<ComponentItemJson, "name" | "uses">,
 ): Promise<boolean> {
   let component: string;
   try {
@@ -78,6 +179,7 @@ async function emit(
   }
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
-  await writeFile(destination, inlineStyles(component, styles));
+  const joined = styles ? inlineStyles(component, styles) : component;
+  await writeFile(destination, linkItemImports(inlineSystem(joined, system), item));
   return true;
 }

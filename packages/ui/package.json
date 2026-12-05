@@ -7,30 +7,47 @@
   "exports": {
     "./demos": "./src/demos.ts",
     "./primitives": "./src/primitives.tsx",
-    "./names": "./src/names.ts"
+    "./names": "./src/names.ts",
+    "./components/*": "./src/*/index.ts",
+    "./states": "./src/states.ts",
+    "./system/*": "./system/*.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "states": "vite --config states/vite.config.ts",
+    "test:visual": "playwright test",
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwind-variants": "catalog:"
+    "tailwind-variants": "catalog:",
+    "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
+    "@fontsource-variable/geist": "catalog:",
+    "@fontsource-variable/geist-mono": "catalog:",
     "@internal/config": "workspace:*",
     "@internal/testing": "workspace:*",
+    "@kolamui/tokens": "workspace:*",
+    "@playwright/test": "~1.65.2",
+    "@tailwindcss/vite": "catalog:",
     "@testing-library/jest-dom": "catalog:",
     "@testing-library/react": "catalog:",
     "@testing-library/user-event": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "fast-check": "catalog:",
     "jsdom": "catalog:",
     "typescript": "~5.9.3",
+    "vite": "catalog:",
     "vitest": "~5.1.2",
     "vitest-axe": "catalog:"
   }

@@ -2,6 +2,78 @@
  * Joins a primitive implementation and its shared styles into the one file users install.
  * Import statements must end with a semicolon (the formatter guarantees it).
  */
+/** Relative imports of the shared system module, from a component folder or its styles. */
+const systemImport = /from\s+["'](?:\.\.\/)+system\/([\w-]+)["']/;
+
+/**
+ * Replaces imports of the shared system (`../../system/control`) with the code they import, minus
+ * `export`, so the installed file needs nothing outside itself. `system` maps module name to source.
+ */
+export function inlineSystem(source: string, system: Readonly<Record<string, string>>): string {
+  const directive = /^\s*["']use client["'];?\s*\n/.exec(source);
+  const rest = directive ? source.slice(directive[0].length) : source;
+  const { imports, body } = splitImports(rest);
+  const kept: string[] = [];
+  const inlined: string[] = [];
+  const seen = new Set<string>();
+  for (const statement of imports) {
+    const match = systemImport.exec(statement);
+    if (!match) {
+      kept.push(statement);
+      continue;
+    }
+    const name = match[1] as string;
+    const code = system[name];
+    if (code === undefined) throw new Error(`Unknown system module "${name}".`);
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const parsed = splitImports(code);
+    kept.push(...parsed.imports);
+    inlined.push(parsed.body.trim().replace(/^export\s+/gm, ""));
+  }
+  if (inlined.length === 0) return source;
+  return [
+    directive ? '"use client";\n' : "",
+    mergeImports(kept).join("\n"),
+    kept.length > 0 ? "\n\n" : "",
+    inlined.join("\n\n"),
+    "\n\n",
+    body.trim(),
+    "\n",
+  ].join("");
+}
+
+/** An import of another component folder, such as `from "../label"`. */
+const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
+
+/**
+ * An import of a lib item's module, such as `from "../../lib/recurrence/recurrence"` from a
+ * component folder or `from "../recurrence/recurrence"` from another lib folder.
+ */
+const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
+
+/**
+ * Points imports of other items at their installed folders, which the CLI then rewrites to the
+ * project's aliases: components (`../label`) at `@/components/ui/label` and lib modules
+ * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`. Every imported item must be in `uses`.
+ */
+export function linkItemImports(source: string, item: { name: string; uses?: string[] }): string {
+  const check = (used: string, path: string) => {
+    if (!item.uses?.includes(used)) {
+      throw new Error(`${item.name} imports ${path}; add "${used}" to uses in its item.json.`);
+    }
+  };
+  return source
+    .replace(libImport, (match, keyword: string, quote: string, used: string) => {
+      check(used, match.slice(keyword.length + 1, -1));
+      return `${keyword}${quote}@/lib/${used}${quote}`;
+    })
+    .replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
+      check(used, `../${used}`);
+      return `${keyword}${quote}@/components/ui/${used}${quote}`;
+    });
+}
+
 export function inlineStyles(component: string, styles: string): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(component);
   const componentRest = directive ? component.slice(directive[0].length) : component;
@@ -11,7 +83,7 @@ export function inlineStyles(component: string, styles: string): string {
     ...fromComponent.imports.filter((statement) => !/from\s+["']\.\/styles["']/.test(statement)),
     ...fromStyles.imports,
   ];
-  const unique = [...new Set(imports)];
+  const unique = mergeImports(imports);
   return [
     directive ? '"use client";\n' : "",
     unique.join("\n"),
@@ -21,6 +93,63 @@ export function inlineStyles(component: string, styles: string): string {
     fromComponent.body.trim(),
     "\n",
   ].join("");
+}
+
+/**
+ * Merges import statements that name the same module into one, so an inlined file never declares
+ * a name twice. Default and namespace imports, and side-effect imports, are kept as they are.
+ */
+export function mergeImports(statements: string[]): string[] {
+  const named = new Map<string, { specifiers: Map<string, string>; typeOnly: boolean }>();
+  const order: string[] = [];
+  const other: string[] = [];
+  for (const statement of statements) {
+    const match = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+(["'][^"']+["']);?$/s.exec(
+      statement.trim(),
+    );
+    if (!match) {
+      if (!other.includes(statement)) other.push(statement);
+      continue;
+    }
+    const [, typeKeyword, list, source] = match as unknown as [
+      string,
+      string | undefined,
+      string,
+      string,
+    ];
+    let entry = named.get(source);
+    if (!entry) {
+      entry = { specifiers: new Map(), typeOnly: true };
+      named.set(source, entry);
+      order.push(source);
+    }
+    const wholeType = Boolean(typeKeyword);
+    if (!wholeType) entry.typeOnly = false;
+    for (const raw of list
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)) {
+      const isType = wholeType || raw.startsWith("type ");
+      const name = raw.replace(/^type\s+/, "");
+      const local = name.split(/\s+as\s+/).pop() as string;
+      const existing = entry.specifiers.get(local);
+      // A name imported as a value anywhere stays a value.
+      if (existing === undefined || (existing.startsWith("type ") && !isType)) {
+        entry.specifiers.set(local, isType ? `type ${name}` : name);
+      }
+    }
+  }
+  const merged = order.map((source) => {
+    const entry = named.get(source) as { specifiers: Map<string, string>; typeOnly: boolean };
+    const specifiers = [...entry.specifiers.values()].sort((a, b) =>
+      a.replace(/^type /, "").localeCompare(b.replace(/^type /, "")),
+    );
+    if (entry.typeOnly) {
+      return `import type { ${specifiers.map((s) => s.replace(/^type /, "")).join(", ")} } from ${source};`;
+    }
+    return `import { ${specifiers.join(", ")} } from ${source};`;
+  });
+  return [...other, ...merged];
 }
 
 function splitImports(source: string): { imports: string[]; body: string } {

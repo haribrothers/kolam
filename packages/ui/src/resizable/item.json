@@ -1,0 +1,9 @@
+{
+  "name": "resizable",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Resizable",
+  "summary": "Panels with a handle between them that people drag or move with the arrow keys. Panels keep within their min and max, can collapse, and can save their sizes.",
+  "packages": ["tailwind-variants"]
+}

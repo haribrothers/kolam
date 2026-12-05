@@ -1,0 +1,9 @@
+{
+  "name": "kbd",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kbd",
+  "summary": "Shows a key or a shortcut. The mod key reads ⌘ on Apple devices and Ctrl elsewhere.",
+  "packages": ["tailwind-variants"]
+}

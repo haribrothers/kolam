@@ -1,0 +1,14 @@
+{
+  "name": "alert-dialog",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Alert dialog",
+  "summary": "Confirms something that can't be undone. Focus starts on Cancel, the scrim doesn't dismiss it, and the action can wait for typed confirmation.",
+  "uses": ["button", "input"],
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

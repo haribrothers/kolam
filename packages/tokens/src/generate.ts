@@ -1,13 +1,4 @@
-import type {
-  ColorToken,
-  ModedToken,
-  ModeValues,
-  SpringToken,
-  StaggerToken,
-  StaticToken,
-  Tokens,
-  TypeStyle,
-} from "./types";
+import type { ColorToken, ModedToken, ModeValues, SpringToken, Tokens, TypeStyle } from "./types";
 
 type Mode = keyof ModeValues;
 
@@ -89,6 +80,21 @@ function resolve(variable: ModeVariable, mode: Mode): string {
   return value;
 }
 
+/** The declarations of every mode-dependent token in one mode, as a theme block writes them. */
+export function semanticDeclarations(tokens: Tokens, mode: Mode): string[] {
+  return modeDeclarations(modeVariables(tokens), mode);
+}
+
+/** The primitive declarations of some colour families (`--k-<family>-<step>`). */
+export function familyDeclarations(families: Record<string, Record<string, string>>): string[] {
+  const out: string[] = [];
+  for (const [family, steps] of Object.entries(families)) {
+    const ordered = Object.entries(steps).sort(([a], [b]) => Number(a) - Number(b));
+    for (const [step, hex] of ordered) out.push(decl(`k-${family}-${step}`, hex));
+  }
+  return out;
+}
+
 function modeDeclarations(variables: ModeVariable[], mode: Mode): string[] {
   return variables.map((v) => decl(v.name, resolve(v, mode)));
 }
@@ -102,61 +108,81 @@ function primitiveDeclarations(tokens: Tokens): string[] {
   return out;
 }
 
-function staticDeclarations(list: StaticToken[]): string[] {
-  return list.map((t) => decl(t.name, t.value));
-}
-
 function springDeclaration(token: SpringToken): string {
   const { stiffness, damping } = token.value;
   return `${decl(token.name, `${stiffness} ${damping}`)} ${SPRING_COMMENT}`;
-}
-
-function staggerDeclarations(list: StaggerToken[]): string[] {
-  // Numeric values (such as stagger-max) are read by JavaScript only.
-  const out: string[] = [];
-  for (const t of list) {
-    if (typeof t.value === "string") out.push(decl(t.name, t.value));
-  }
-  return out;
-}
-
-function modedStaticDeclarations(list: ModedToken[]): string[] {
-  const out: string[] = [];
-  for (const t of list) {
-    if (typeof t.value === "string") out.push(decl(t.name, t.value));
-  }
-  return out;
 }
 
 function kebab(key: string): string {
   return key.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 
-/** Tokens that do not change with the colour mode, written once on :root. */
-function rootDeclarations(tokens: Tokens): string[] {
+export interface CssOptions {
+  /**
+   * Write every value that doesn't change with the mode as a `--k-` primitive and point the
+   * canonical name at it (`--radius-lg: var(--k-radius-lg)`), as in a project's theme block.
+   */
+  prefixed?: boolean;
+  /** A radius setting whose scale replaces the default radius values. */
+  radius?: keyof Omit<Tokens["radius"]["settings"], "rule">;
+  /** Write the `data-radius` rules that preview other radius settings (default true). */
+  radiusPreviews?: boolean;
+}
+
+type RootEntry = { name: string; value: string; primitive: boolean } | { raw: string };
+
+/**
+ * Every :root entry that doesn't change with the colour mode, in output order. `primitive` entries
+ * become `--k-` primitives in a prefixed build; the density defaults, springs and aliases don't.
+ */
+function rootEntries(tokens: Tokens, options: CssOptions): RootEntry[] {
   const { density, motion } = tokens;
   const defaultDensity = density.modes[density.default];
   if (!defaultDensity) {
     throw new Error(`Density "${density.default}" is not one of the density modes.`);
   }
+  const radiusScale = options.radius ? tokens.radius.settings[options.radius] : undefined;
+  const value = (name: string, v: string): RootEntry => ({ name, value: v, primitive: true });
+  const statics = (list: { name: string; value: string | number | object }[]) =>
+    list.flatMap((t) => (typeof t.value === "string" ? [value(t.name, t.value)] : []));
   return [
-    ...staticDeclarations(tokens.spacing.tokens),
-    ...staticDeclarations(tokens.radius.tokens),
-    ...staticDeclarations(tokens.size.tokens),
-    ...modedStaticDeclarations(tokens.focus.tokens),
-    decl(kebab("touchMin"), density.touchMin),
-    ...Object.entries(defaultDensity).map(([name, value]) => decl(name, value)),
-    ...staticDeclarations(tokens.layout.tokens),
-    ...staticDeclarations(tokens.chart.tokens),
-    ...staticDeclarations(motion.duration),
-    ...staticDeclarations(motion.easing),
-    ...motion.spring.map(springDeclaration),
-    ...staggerDeclarations(motion.stagger),
-    ...staticDeclarations(tokens.zIndex.tokens),
-    ...modedStaticDeclarations(tokens.opacity.tokens),
-    ...Object.entries(tokens.type.families).map(([family, stack]) => decl(`font-${family}`, stack)),
-    ...tokens.aliases.tokens.map((a) => decl(a.name, `var(${cssVar(a.to)})`)),
+    ...statics(tokens.spacing.tokens),
+    ...tokens.radius.tokens.map((t) => value(t.name, radiusScale?.[t.name] ?? t.value)),
+    ...statics(tokens.size.tokens),
+    ...statics(tokens.focus.tokens),
+    value(kebab("touchMin"), density.touchMin),
+    ...Object.entries(defaultDensity).map(([name, v]) => ({ name, value: v, primitive: false })),
+    ...statics(tokens.layout.tokens),
+    ...statics(tokens.chart.tokens),
+    ...statics(motion.duration),
+    ...statics(motion.easing),
+    ...motion.spring.map((t) => ({ raw: springDeclaration(t) })),
+    ...statics(motion.stagger),
+    ...statics(tokens.zIndex.tokens),
+    ...statics(tokens.opacity.tokens),
+    ...Object.entries(tokens.type.families).map(([family, stack]) =>
+      value(`font-${family}`, stack),
+    ),
+    ...tokens.aliases.tokens.map((a) => ({ raw: decl(a.name, `var(${cssVar(a.to)})`) })),
   ];
+}
+
+/** Tokens that do not change with the colour mode, written once on :root. */
+function rootDeclarations(tokens: Tokens, options: CssOptions): string[] {
+  return rootEntries(tokens, options).map((entry) => {
+    if ("raw" in entry) return entry.raw;
+    return decl(
+      entry.name,
+      options.prefixed && entry.primitive ? `var(${cssVar(`k-${entry.name}`)})` : entry.value,
+    );
+  });
+}
+
+/** The `--k-` primitives of a prefixed build: every value that doesn't change with the mode. */
+function prefixedPrimitives(tokens: Tokens, options: CssOptions): string[] {
+  return rootEntries(tokens, options).flatMap((entry) =>
+    "raw" in entry || !entry.primitive ? [] : [decl(`k-${entry.name}`, entry.value)],
+  );
 }
 
 function densityRules(tokens: Tokens): string[] {
@@ -218,11 +244,32 @@ function typeRules(tokens: Tokens): string[] {
 }
 
 /**
+ * Thin themed scrollbars on every scrolling box, the page included, so the browser's default never
+ * shows: a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer, on a track
+ * that only shows then. Browsers without the scrollbar pseudo-elements get the thin standard one.
+ */
+function scrollbarRules(): string[] {
+  return [
+    comment("Scrollbars: thin and themed everywhere, so the browser's default never shows."),
+    "@supports selector(::-webkit-scrollbar) {",
+    "  ::-webkit-scrollbar { width: 10px; height: 10px; }",
+    "  ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }",
+    "  ::-webkit-scrollbar-track:hover { background: var(--scrollbar-track); border-radius: 9999px; }",
+    "  ::-webkit-scrollbar-thumb { min-width: 24px; min-height: 24px; border: 2px solid transparent; border-radius: 9999px; background: var(--scrollbar-thumb) padding-box; }",
+    "  ::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active { border-width: 0; background: var(--scrollbar-thumb-hover); }",
+    "}",
+    "@supports not selector(::-webkit-scrollbar) {",
+    "  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }",
+    "}",
+  ];
+}
+
+/**
  * Generates the CSS variables for a token set: primitives, light and dark modes (by attribute and
  * by OS colour scheme), the high-contrast theme and prefers-contrast overrides, the mode-independent
  * tokens, density and radius settings, and the typography classes.
  */
-export function generateCss(tokens: Tokens): string {
+export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
   const variables = modeVariables(tokens);
   const contrast = variables.filter(hasContrast);
   const withoutContrast = variables.filter((v) => !hasContrast(v));
@@ -234,7 +281,10 @@ export function generateCss(tokens: Tokens): string {
     comment(
       `${tokens.name} design tokens, generated from tokens.json. data-theme selects a theme by id; data-mode is light or dark.`,
     ),
-    ...block(":root", primitiveDeclarations(tokens)),
+    ...block(":root", [
+      ...primitiveDeclarations(tokens),
+      ...(options.prefixed ? prefixedPrimitives(tokens, options) : []),
+    ]),
     comment(
       "Modes use :where() so that any [data-theme] block outranks them. data-mode works on any element and scopes that subtree.",
     ),
@@ -243,26 +293,32 @@ export function generateCss(tokens: Tokens): string {
     "@media (prefers-color-scheme: dark) {",
     ...block(':where(:root:not([data-mode="light"]))', dark, 1),
     "}",
-    comment(
-      "High contrast is light only: the theme block carries every value, so data-mode and the OS colour scheme never change it.",
-    ),
-    ...block(`[data-theme="${HIGH_CONTRAST_THEME}"]`, [
-      ...modeDeclarations(withoutContrast, "light"),
-      ...contrastOverrides,
-    ]),
-    comment("prefers-contrast: more applies the contrast overrides in light mode only."),
-    "@media (prefers-contrast: more) and (prefers-color-scheme: light) {",
-    ...block(':where(:root:not([data-mode="dark"]))', contrastOverrides, 1),
-    "}",
-    "@media (prefers-contrast: more) {",
-    ...block(':where([data-mode="light"])', contrastOverrides, 1),
-    "}",
-    ...block(":root", rootDeclarations(tokens)),
+    // Only a theme with a contrast set gets the high-contrast block and prefers-contrast rules.
+    ...(contrast.length === 0
+      ? []
+      : [
+          comment(
+            "High contrast is light only: the theme block carries every value, so data-mode and the OS colour scheme never change it.",
+          ),
+          ...block(`[data-theme="${HIGH_CONTRAST_THEME}"]`, [
+            ...modeDeclarations(withoutContrast, "light"),
+            ...contrastOverrides,
+          ]),
+          comment("prefers-contrast: more applies the contrast overrides in light mode only."),
+          "@media (prefers-contrast: more) and (prefers-color-scheme: light) {",
+          ...block(':where(:root:not([data-mode="dark"]))', contrastOverrides, 1),
+          "}",
+          "@media (prefers-contrast: more) {",
+          ...block(':where([data-mode="light"])', contrastOverrides, 1),
+          "}",
+        ]),
+    ...block(":root", rootDeclarations(tokens, options)),
     ...densityRules(tokens),
     comment(
       `Hit areas: components keep a ${tokens.density.touchMin} minimum hit area under @media (pointer: coarse), whatever the density.`,
     ),
-    ...radiusRules(tokens),
+    ...(options.radiusPreviews === false ? [] : radiusRules(tokens)),
+    ...scrollbarRules(),
     ...typeRules(tokens),
   ];
   return `${lines.join("\n")}\n`;

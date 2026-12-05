@@ -1,0 +1,13 @@
+{
+  "name": "hover-card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Hover card",
+  "summary": "A preview of a link's target, such as a person's profile, shown after the link is pointed at or focused for 600 ms.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

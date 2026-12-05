@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// Every core component adds at most 6 kB (minified and gzipped) to an app on its own. Only its own
+// code counts: React, the primitive libraries, the runtime packages kolam init installs in every
+// project (clsx, tailwind-merge, tailwind-variants), other Kolam items it imports and other npm
+// packages it declares are left out. The font packages init installs for the theme are loaded by
+// the project's CSS, never imported by a component, so they never reach a measured bundle.
+// Measures each built item file and each Radix variant from the staging registry with size-limit.
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import esbuildPlugin from "@size-limit/esbuild";
+import filePlugin from "@size-limit/file";
+import sizeLimit from "size-limit";
+
+const root = fileURLToPath(new URL("../../", import.meta.url));
+const registryDir = path.join(root, "apps/site/public/r-staging");
+const limit = 6 * 1024;
+const external = [
+  "react",
+  "react-dom",
+  "react/*",
+  "react-dom/*",
+  "@base-ui/react",
+  "@base-ui/react/*",
+  "radix-ui",
+  "clsx",
+  "tailwind-merge",
+  "tailwind-variants",
+  "@/*",
+];
+
+const index = JSON.parse(await readFile(path.join(registryDir, "index.json"), "utf8"));
+// Inside packages/ui so the bundler finds the packages the items import.
+const work = path.join(root, "packages/ui/.size");
+await rm(work, { recursive: true, force: true });
+const checks = [];
+try {
+  for (const entry of index.items.filter((item) => item.kind === "component")) {
+    const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
+    const variants = [
+      ["base-ui", item.files],
+      ...(item.variants?.radix ? [["radix", item.variants.radix.files]] : []),
+    ];
+    for (const [variant, files] of variants) {
+      const main = files.find((f) => /\.[jt]sx?$/.test(f.path));
+      if (!main) continue;
+      const file = path.join(work, entry.name, `${variant}.tsx`);
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, main.content);
+      const declared = item.packages ?? [];
+      checks.push({
+        name: `${entry.name} (${variant})`,
+        files: [file],
+        ignore: [...external, ...declared],
+        gzip: true,
+      });
+    }
+  }
+  const results = await sizeLimit([esbuildPlugin, filePlugin], { checks, cwd: root });
+  const over = [];
+  results.forEach((result, i) => {
+    const check = checks[i];
+    const kb = (result.size / 1024).toFixed(2);
+    if (result.size > limit) over.push(`${check.name}: ${kb} kB`);
+    else if (process.argv.includes("--verbose")) console.log(`  ${check.name}: ${kb} kB`);
+  });
+  if (over.length > 0) {
+    console.error(`✖ Over the 6 kB budget:\n${over.map((o) => `  ${o}`).join("\n")}`);
+    process.exitCode = 1;
+  } else {
+    console.log(`✔ ${checks.length} component files are within 6 kB each`);
+  }
+} finally {
+  await rm(work, { recursive: true, force: true });
+}

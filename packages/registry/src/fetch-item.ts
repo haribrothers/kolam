@@ -31,7 +31,7 @@ export async function fetchItem(
   if (response.status === 401) {
     throw new KolamError(
       "E_UNAUTHENTICATED",
-      `The registry at ${registry.baseUrl} needs a token. Set KOLAM_REGISTRY_TOKEN and try again.`,
+      `The registry at ${registry.baseUrl} needs a token. Set KOLAM_REGISTRY_TOKEN.`,
     );
   }
   if (response.status === 403) {

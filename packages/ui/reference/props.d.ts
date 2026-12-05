@@ -1,0 +1,755 @@
+// Reference prop types for the core components. The Base UI variant is the default API; Radix
+// variants differ only in three documented places: a custom trigger (`render` on Base UI,
+// `asChild` on Radix), a menu item's action (`onClick` vs `onSelect`) and the slider value
+// (`number | number[]` vs `number[]`). CI compares the public props of every component with this
+// file (test/props.test.ts).
+import type * as React from "react";
+import type { Temporal } from "temporal-polyfill";
+
+type TreeItem = { id: string; label: string; children?: TreeItem[] };
+
+export interface ButtonProps {
+  variant?: "default" | "secondary" | "outline" | "ghost" | "destructive" | "link";
+  size?: "sm" | "md" | "lg" | "icon";
+  loading?: boolean /** Base UI: render as another element */;
+  render?: React.ReactElement /** Radix variant only */;
+  asChild?: boolean;
+}
+export declare function Button(
+  props: ButtonProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ButtonGroupProps {
+  orientation?: "horizontal" | "vertical";
+  attached?: boolean;
+  "aria-label": string;
+}
+export declare function ButtonGroup(
+  props: ButtonGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ToggleProps {
+  pressed?: boolean;
+  defaultPressed?: boolean;
+  onPressedChange?: (pressed: boolean) => void;
+  variant?: "default" | "outline";
+  size?: "sm" | "md" | "lg";
+}
+export declare function Toggle(
+  props: ToggleProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ToggleGroupProps {
+  type: "single" | "multiple";
+  value?: string | string[];
+  onValueChange?: (
+    value: string | string[],
+  ) => void /** single mode: the only pressed item can't be turned off */;
+  required?: boolean;
+  variant?: "default" | "outline";
+  size?: "sm" | "md" | "lg";
+}
+export declare function ToggleGroup(
+  props: ToggleGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SegmentedControlProps {
+  options: { value: string; label: React.ReactNode; disabled?: boolean }[];
+  value?: string;
+  onValueChange?: (value: string) => void;
+  size?: "sm" | "md";
+  fullWidth?: boolean;
+}
+export declare function SegmentedControl(
+  props: SegmentedControlProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CopyButtonProps {
+  value: string;
+  label?: string;
+  onCopy?: (value: string) => void;
+  size?: "sm" | "md";
+}
+export declare function CopyButton(
+  props: CopyButtonProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface InputProps {
+  size?: "sm" | "md" | "lg";
+  invalid?: boolean;
+  start?: React.ReactNode;
+  end?: React.ReactNode;
+  clearable?: boolean;
+}
+export declare function Input(
+  props: InputProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface LabelProps {
+  required?: boolean;
+  optional?: boolean;
+  htmlFor?: string;
+}
+export declare function Label(
+  props: LabelProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface FieldProps {
+  label: React.ReactNode;
+  description?: React.ReactNode;
+  error?: React.ReactNode;
+  required?: boolean;
+  orientation?: "vertical" | "horizontal";
+}
+export declare function Field(
+  props: FieldProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TextareaProps {
+  autoGrow?: boolean;
+  minRows?: number;
+  maxRows?: number;
+  showCount?: boolean;
+  invalid?: boolean;
+}
+export declare function Textarea(
+  props: TextareaProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface InputGroupProps {
+  start?: React.ReactNode;
+  end?: React.ReactNode;
+  size?: "sm" | "md" | "lg";
+}
+export declare function InputGroup(
+  props: InputGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface NumberFieldProps {
+  value?: number;
+  onValueChange?: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  unit?: string;
+  format?: Intl.NumberFormatOptions;
+}
+export declare function NumberField(
+  props: NumberFieldProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface InputOtpProps {
+  length?: 4 | 6 | 8;
+  value?: string;
+  onValueChange?: (value: string) => void;
+  onComplete?: (value: string) => void;
+  pattern?: "digits" | "alphanumeric";
+}
+export declare function InputOtp(
+  props: InputOtpProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CheckboxProps {
+  checked?: boolean | "indeterminate";
+  onCheckedChange?: (checked: boolean) => void;
+  invalid?: boolean;
+}
+export declare function Checkbox(
+  props: CheckboxProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface RadioGroupProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  orientation?: "vertical" | "horizontal";
+  variant?: "default" | "cards";
+}
+export declare function RadioGroup(
+  props: RadioGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SwitchProps {
+  checked?: boolean;
+  onCheckedChange?: (checked: boolean) => void;
+  size?: "sm" | "md";
+}
+export declare function Switch(
+  props: SwitchProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SliderProps {
+  /** Base UI: number for one thumb, number[] for a range. Radix variant: always number[] */ value?:
+    | number
+    | number[];
+  onValueChange?: (value: number | number[]) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  marks?: number[];
+  showValue?: boolean;
+}
+export declare function Slider(
+  props: SliderProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SelectProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  placeholder?: string;
+  size?: "sm" | "md" | "lg";
+  invalid?: boolean;
+}
+export declare function Select(
+  props: SelectProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface NativeSelectProps {
+  size?: "sm" | "md" | "lg";
+  invalid?: boolean;
+}
+export declare function NativeSelect(
+  props: NativeSelectProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ComboboxProps {
+  items: { value: string; label: string }[];
+  value?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  multiple?: boolean;
+  creatable?: boolean;
+  emptyMessage?: React.ReactNode;
+}
+export declare function Combobox(
+  props: ComboboxProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AutocompleteProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  getSuggestions: (query: string) => string[] | Promise<string[]>;
+}
+export declare function Autocomplete(
+  props: AutocompleteProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TagsInputProps {
+  value?: string[];
+  onValueChange?: (value: string[]) => void;
+  max?: number;
+  validate?: (tag: string) => string | null;
+  suggestions?: string[];
+}
+export declare function TagsInput(
+  props: TagsInputProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface PhoneInputProps {
+  value?: string;
+  onValueChange?: (e164: string) => void;
+  defaultCountry?: string;
+  countries?: string[];
+}
+export declare function PhoneInput(
+  props: PhoneInputProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ColorPickerProps {
+  value?: string;
+  onValueChange?: (hex: string) => void;
+  swatches?: string[];
+  alpha?: boolean;
+  contrastAgainst?: string;
+}
+export declare function ColorPicker(
+  props: ColorPickerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface FileUploadProps {
+  accept?: string;
+  maxSize?: number;
+  multiple?: boolean;
+  onUpload: (file: File, progress: (pct: number) => void) => Promise<void>;
+  variant?: "dropzone" | "button" | "image";
+}
+export declare function FileUpload(
+  props: FileUploadProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface QuestionnaireProps {
+  questions: {
+    id: string;
+    prompt: string;
+    description?: string;
+    type: "single" | "multiple" | "text";
+    options?: { value: string; label: string; detail?: string }[];
+    optional?: boolean;
+  }[];
+  onComplete: (answers: Record<string, unknown>) => void;
+}
+export declare function Questionnaire(
+  props: QuestionnaireProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DialogProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  size?: "sm" | "md" | "lg" | "full" /** "auto": bottom drawer under 640 px */;
+  adaptive?: "auto" | "dialog" | "drawer";
+}
+export declare function Dialog(
+  props: DialogProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AlertDialogProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  destructive?: boolean;
+  confirmText?: string;
+  onConfirm: () => void | Promise<void>;
+}
+export declare function AlertDialog(
+  props: AlertDialogProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DrawerProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  snapPoints?: (number | string)[];
+  modal?: boolean;
+}
+export declare function Drawer(
+  props: DrawerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SheetProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "right" | "left" | "top" | "bottom";
+  size?: "sm" | "md" | "lg";
+}
+export declare function Sheet(
+  props: SheetProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface PopoverProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  side?: "top" | "right" | "bottom" | "left";
+  align?: "start" | "center" | "end";
+  arrow?: boolean;
+}
+export declare function Popover(
+  props: PopoverProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface HoverCardProps {
+  /** default 600 */ openDelay?: number /** default 300 */;
+  closeDelay?: number;
+}
+export declare function HoverCard(
+  props: HoverCardProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TooltipProps {
+  content: React.ReactNode;
+  shortcut?: string;
+  side?: "top" | "right" | "bottom" | "left";
+  delay?: number;
+}
+export declare function Tooltip(
+  props: TooltipProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DropdownMenuProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  align?: "start" | "center" | "end";
+}
+export declare function DropdownMenu(
+  props: DropdownMenuProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ContextMenuProps {
+  onOpenChange?: (open: boolean) => void;
+}
+export declare function ContextMenu(
+  props: ContextMenuProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TabsProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  variant?: "underline" | "pill";
+  orientation?: "horizontal" | "vertical";
+  activationMode?: "automatic" | "manual";
+}
+export declare function Tabs(
+  props: TabsProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface BreadcrumbProps {
+  items: { label: string; href?: string }[];
+  maxItems?: number;
+}
+export declare function Breadcrumb(
+  props: BreadcrumbProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface PaginationProps {
+  page: number;
+  pageCount: number;
+  onPageChange?: (page: number) => void;
+  getHref?: (page: number) => string;
+  variant?: "numbered" | "compact";
+}
+export declare function Pagination(
+  props: PaginationProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface NavigationMenuProps {
+  items: { label: string; href?: string; content?: React.ReactNode }[];
+}
+export declare function NavigationMenu(
+  props: NavigationMenuProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface MenubarProps {
+  menus: { label: string; items: React.ReactNode }[];
+}
+export declare function Menubar(
+  props: MenubarProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SidebarProps {
+  /** cookie that keeps the collapsed state; default 'kolam-sidebar-state' */ storageKey?: string;
+  collapsible?:
+    | "icon"
+    | "offcanvas"
+    | "none" /** 'inset' follows the layout style; never set it per instance to mix styles */;
+  variant?: "default" | "floating" | "inset";
+  defaultOpen?: boolean;
+  side?: "left" | "right";
+}
+export declare function Sidebar(
+  props: SidebarProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CommandPaletteProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  placeholder?: string;
+  emptyMessage?: React.ReactNode;
+}
+export declare function CommandPalette(
+  props: CommandPaletteProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface StepperProps {
+  steps: {
+    label: string;
+    description?: string;
+    status?: "complete" | "current" | "upcoming" | "error" | "skipped";
+  }[];
+  orientation?: "horizontal" | "vertical";
+  clickable?: boolean;
+}
+export declare function Stepper(
+  props: StepperProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ToolbarProps {
+  "aria-label": string;
+  orientation?: "horizontal" | "vertical";
+  overflow?: boolean;
+}
+export declare function Toolbar(
+  props: ToolbarProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AvatarProps {
+  src?: string;
+  alt?: string /** initials come from name (fallback: seed) */;
+  name?: string;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+  shape?: "circle" | "square";
+  status?:
+    | "online"
+    | "away"
+    | "offline" /** phase 3 (04-icons-illustrations): defaults to name; picks tint and generated art */;
+  seed?: string /** phase 3: what shows without a photo; default 'initials' */;
+  fallback?: "initials" | "kolam" | "geometric";
+}
+export declare function Avatar(
+  props: AvatarProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AvatarGroupProps {
+  /** avatars shown before "+N" */ max?: number;
+  size?: "xs" | "sm" | "md" | "lg" | "xl";
+}
+export declare function AvatarGroup(
+  props: AvatarGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface BadgeProps {
+  variant?:
+    | "default"
+    | "secondary"
+    | "outline"
+    | "accent"
+    | "info"
+    | "success"
+    | "warning"
+    | "danger";
+  size?: "sm" | "md";
+  dot?: boolean;
+  onRemove?: () => void;
+}
+export declare function Badge(
+  props: BadgeProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ItemProps {
+  variant?: "default" | "outline" | "muted";
+  size?: "sm" | "md";
+  selected?: boolean;
+  render?: React.ReactElement /** Radix variant only */;
+  asChild?: boolean;
+}
+export declare function Item(
+  props: ItemProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface KbdProps {
+  keys: string[];
+}
+export declare function Kbd(
+  props: KbdProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TableProps {
+  density?: "default" | "compact";
+  striped?: boolean;
+  stickyHeader?: boolean;
+}
+export declare function Table(
+  props: TableProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TreeViewProps {
+  items: TreeItem[];
+  expanded?: string[];
+  onExpandedChange?: (ids: string[]) => void;
+  selected?: string[];
+  onSelectedChange?: (ids: string[]) => void;
+  checkboxes?: boolean;
+  loadChildren?: (id: string) => Promise<TreeItem[]>;
+}
+export declare function TreeView(
+  props: TreeViewProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CarouselProps {
+  loop?: boolean;
+  autoplay?: number | false;
+  slidesPerView?: number;
+  orientation?: "horizontal" | "vertical";
+}
+export declare function Carousel(
+  props: CarouselProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AlertProps {
+  variant?:
+    | "info"
+    | "accent"
+    | "success"
+    | "warning"
+    | "danger" /** sets role="alert"; static alerts have no role */;
+  urgent?: boolean;
+  title?: React.ReactNode;
+  action?: React.ReactNode;
+  onDismiss?: () => void;
+}
+export declare function Alert(
+  props: AlertProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ToastOptions {
+  title: string;
+  description?: string;
+  variant?: "default" | "success" | "warning" | "error" | "info" | "loading";
+  action?: {
+    label: string;
+    onClick: () => void;
+  } /** ms; default 5000, or until closed when there is an action and no duration */;
+  duration?: number;
+  id?: string;
+}
+export declare const toast: {
+  (options: ToastOptions): string;
+  success(options: Omit<ToastOptions, "variant">): string;
+  error(options: Omit<ToastOptions, "variant">): string;
+  warning(options: Omit<ToastOptions, "variant">): string;
+  info(options: Omit<ToastOptions, "variant">): string;
+  promise<T>(
+    promise: Promise<T>,
+    messages: {
+      loading: string;
+      success: string | ((value: T) => string);
+      error: string | ((error: unknown) => string);
+    },
+  ): Promise<T>;
+  dismiss(id?: string): void;
+};
+/** The region: mount once near the root; toasts raised with toast() appear in it. */
+export interface ToasterProps {
+  position?: "bottom-right" | "bottom-center" | "top-right";
+}
+export declare function Toaster(props: ToasterProps & { className?: string }): React.ReactElement;
+/** One toast drawn in place (docs, previews, the motion playground); the region uses the same component. */
+export interface ToastProps {
+  title: string;
+  description?: string;
+  variant?: ToastOptions["variant"];
+  action?: ToastOptions["action"];
+}
+export declare function Toast(props: ToastProps & { className?: string }): React.ReactElement;
+export interface ProgressProps {
+  value?: number | null;
+  size?: "sm" | "md" | "lg";
+  variant?: "bar" | "circular" /** bar split into equal steps (e.g. 4 for a 4-step flow) */;
+  segments?: number;
+  label?: string;
+}
+export declare function Progress(
+  props: ProgressProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface MeterProps {
+  value: number;
+  min?: number;
+  max?: number;
+  low?: number;
+  high?: number;
+  optimum?: number;
+  label?: string;
+}
+export declare function Meter(
+  props: MeterProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SpinnerProps {
+  size?: "sm" | "md" | "lg";
+  label?: string /** show the label next to the spinner; otherwise it is visually hidden */;
+  showLabel?: boolean /** ms before it appears; default 300 */;
+  delay?: number;
+}
+export declare function Spinner(
+  props: SpinnerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SkeletonProps {
+  width?: number | string;
+  height?: number | string;
+  shape?: "text" | "circle" | "rect";
+  lines?: number;
+}
+export declare function Skeleton(
+  props: SkeletonProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface EmptyStateProps {
+  icon?: React.ReactNode /** larger art slot: Illustration (04) or KolamPattern (03) */;
+  art?: React.ReactNode;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  variant?: "first-use" | "no-results" | "error" | "no-access";
+}
+export declare function EmptyState(
+  props: EmptyStateProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CardProps {
+  /** flat or inset comes from the layout style, never from a prop */ variant?:
+    | "default"
+    | "interactive";
+  selected?: boolean;
+  padding?:
+    | "sm"
+    | "md"
+    | "lg" /** the whole card is one link; inner buttons stay separate Tab stops */;
+  href?: string;
+  render?: React.ReactElement /** Radix variant only */;
+  asChild?: boolean;
+}
+export declare function Card(
+  props: CardProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AccordionProps {
+  type: "single" | "multiple";
+  value?: string | string[];
+  onValueChange?: (value: string | string[]) => void;
+  collapsible?: boolean;
+}
+export declare function Accordion(
+  props: AccordionProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CollapsibleProps {
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+}
+export declare function Collapsible(
+  props: CollapsibleProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SeparatorProps {
+  orientation?: "horizontal" | "vertical";
+  decorative?: boolean;
+  label?: string;
+}
+export declare function Separator(
+  props: SeparatorProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AspectRatioProps {
+  ratio?: number;
+}
+export declare function AspectRatio(
+  props: AspectRatioProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ScrollAreaProps {
+  orientation?: "vertical" | "horizontal" | "both";
+  fade?: boolean;
+}
+export declare function ScrollArea(
+  props: ScrollAreaProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface ResizableProps {
+  direction: "horizontal" | "vertical";
+  autoSaveId?: string;
+}
+export declare function Resizable(
+  props: ResizableProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface SortableProps {
+  items: { id: string }[];
+  onReorder: (ids: string[]) => void;
+  orientation?: "vertical" | "horizontal" | "grid";
+  handle?: boolean;
+}
+export declare function Sortable(
+  props: SortableProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DirectionProps {
+  dir: "ltr" | "rtl";
+}
+export declare function Direction(
+  props: DirectionProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TypographyProps {
+  variant?: "default" | "prose";
+}
+export declare function Typography(
+  props: TypographyProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface CalendarProps {
+  mode?: "single" | "range" | "multiple";
+  selected?: Temporal.PlainDate | { from: Temporal.PlainDate; to?: Temporal.PlainDate };
+  onSelect?: (value: unknown) => void;
+  disabled?: (date: Temporal.PlainDate) => boolean;
+  months?: 1 | 2;
+  weekStartsOn?: 0 | 1 | 6;
+}
+export declare function Calendar(
+  props: CalendarProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DatePickerProps {
+  value?: Temporal.PlainDate | null;
+  onValueChange?: (date: Temporal.PlainDate | null) => void;
+  presets?: { label: string; value: Temporal.PlainDate }[];
+  disabled?: (date: Temporal.PlainDate) => boolean;
+}
+export declare function DatePicker(
+  props: DatePickerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface DateRangePickerProps {
+  value?: { from: Temporal.PlainDate; to: Temporal.PlainDate } | null;
+  onValueChange?: (range: { from: Temporal.PlainDate; to: Temporal.PlainDate } | null) => void;
+  presets?: { label: string; range: [Temporal.PlainDate, Temporal.PlainDate] }[];
+  maxDays?: number /** footer count: "6 days" or "5 nights" */;
+  count?: "days" | "nights";
+}
+export declare function DateRangePicker(
+  props: DateRangePickerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TimePickerProps {
+  value?: Temporal.PlainTime | null;
+  onValueChange?: (time: Temporal.PlainTime | null) => void;
+  hourCycle?: 12 | 24;
+  step?: number;
+  variant?: "segments" | "list";
+}
+export declare function TimePicker(
+  props: TimePickerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TimeZoneSelectProps {
+  value?: string;
+  onValueChange?: (zone: string) => void;
+  showCurrentTime?: boolean;
+}
+export declare function TimeZoneSelect(
+  props: TimeZoneSelectProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface RecurrenceEditorProps {
+  /** RRULE text, e.g. FREQ=WEEKLY;BYDAY=MO;COUNT=10 */ value?: string;
+  onValueChange?: (
+    rrule: string,
+  ) => void /** first occurrence; the summary lists the next dates from here */;
+  start: Temporal.PlainDate;
+  variant?: "simple" | "advanced";
+}
+export declare function RecurrenceEditor(
+  props: RecurrenceEditorProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
