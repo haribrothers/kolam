@@ -8,12 +8,15 @@ import {
   generateThemeBlock,
   layoutStyles,
   radii,
+  themeFile,
+  themeFonts,
   tokens,
 } from "@kolamui/tokens";
 import { agentsMd, agentsSection, agentsSectionStart } from "../ai-tools/agents-md";
 import { aiTools, defaultAiTools } from "../ai-tools/tools";
 import type { Context } from "../context";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
+import { unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
 
@@ -366,7 +369,9 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
-  const missing = runtimePackages.filter(
+  // The theme's fonts are self-hosted from npm packages the theme block imports.
+  const fonts = themeFonts(themeFile(answers.theme).seed);
+  const missing = [...runtimePackages, ...fonts.packages.map((font) => font.package)].filter(
     (name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name],
   );
   files.push({
@@ -422,6 +427,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     }
     out.line();
   }
+  for (const family of fonts.unknown) out.warn(unknownFontNote(answers.theme, family, cssPath));
 
   const installed = await installPackages(cwd, project.packageManager, missing);
   if (!installed) {
@@ -436,5 +442,6 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     framework: project.framework?.id ?? null,
     files: files.map((f) => ({ path: f.path, status: f.status })),
     config,
+    packages: missing,
   };
 }

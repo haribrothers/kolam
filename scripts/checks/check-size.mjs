@@ -2,8 +2,9 @@
 // Every core component adds at most 6 kB (minified and gzipped) to an app on its own. Only its own
 // code counts: React, the primitive libraries, the runtime packages kolam init installs in every
 // project (clsx, tailwind-merge, tailwind-variants), other Kolam items it imports and other npm
-// packages it declares are left out. Measures each built item file and each Radix variant from the
-// staging registry with size-limit.
+// packages it declares are left out. The font packages init installs for the theme are loaded by
+// the project's CSS, never imported by a component, so they never reach a measured bundle.
+// Measures each built item file and each Radix variant from the staging registry with size-limit.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

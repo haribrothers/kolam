@@ -104,3 +104,67 @@ describe("line endings", () => {
     expect(after.replace(/\r\n/g, "")).not.toContain("\n");
   });
 });
+
+const fontPackages = ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"];
+
+/** A fixture copy whose package.json doesn't have the theme's font packages yet. */
+async function withoutFonts(): Promise<string> {
+  const dir = await project("next-app");
+  const file = path.join(dir, "package.json");
+  const pkg = await readJson(file);
+  for (const name of fontPackages) delete pkg.dependencies[name];
+  await writeFile(file, JSON.stringify(pkg, null, 2));
+  return dir;
+}
+
+describe("US-CLI-03 kolam init self-hosts the theme's fonts", () => {
+  it("imports the theme's font packages at the top of the CSS file", async () => {
+    const dir = await withoutFonts();
+    const run = await kolam(["init", "--yes", "--no-ai"], { cwd: dir });
+    expect(run.exitCode).toBe(0);
+    const after = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
+    expect(after.split("\n").slice(0, 4)).toEqual([
+      '@import "tailwindcss";',
+      "/* kolam:theme kolam */",
+      '@import "@fontsource-variable/geist";',
+      '@import "@fontsource-variable/geist-mono";',
+    ]);
+    // Every @import comes before the first rule.
+    const firstRule = after.search(/^[^@/\s][^\n]*\{/m);
+    expect(firstRule).toBeGreaterThan(0);
+    expect(after.lastIndexOf("@import")).toBeLessThan(firstRule);
+  });
+
+  it("installs the missing font packages with the runtime packages and lists them", async () => {
+    const dir = await withoutFonts();
+    await writeFile(path.join(dir, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
+    const run = await kolam(["init", "--yes", "--no-ai"], { cwd: dir });
+    expect(run.exitCode).toBe(0);
+    expect(run.installs).toEqual([`pnpm add clsx tailwind-merge ${fontPackages.join(" ")}`]);
+    expect(run.stdout).toMatch(/package\.json\s+4 dependencies\s+Edited/);
+
+    const json = await kolam(["init", "--yes", "--no-ai", "--json"], { cwd: await withoutFonts() });
+    expect(JSON.parse(json.stdout).result.packages).toEqual([
+      "clsx",
+      "tailwind-merge",
+      ...fontPackages,
+    ]);
+  });
+
+  it("installs only the font packages the project doesn't have", async () => {
+    const run = await kolam(["init", "--yes", "--no-ai", "--json"], {
+      cwd: await project("next-app"),
+    });
+    expect(run.installs).toEqual(["npm install clsx tailwind-merge"]);
+    expect(JSON.parse(run.stdout).result.packages).toEqual(["clsx", "tailwind-merge"]);
+  });
+
+  it("prints the install command with the font packages when installing fails", async () => {
+    const run = await kolam(["init", "--yes", "--no-ai"], {
+      cwd: await withoutFonts(),
+      installExit: 1,
+    });
+    expect(run.exitCode).toBe(1);
+    expect(run.stdout).toContain(`run: npm install clsx tailwind-merge ${fontPackages.join(" ")}`);
+  });
+});

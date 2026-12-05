@@ -44,6 +44,13 @@ beforeEach(async () => {
     path.join(dir, "kolam.json"),
     JSON.stringify({ primitives: "base-ui", theme: "kolam", tailwind: { css } }),
   );
+  // The theme's fonts are installed, so nothing calls a package manager.
+  await writeFile(
+    path.join(dir, "package.json"),
+    JSON.stringify({
+      dependencies: { "@fontsource-variable/geist": "^5", "@fontsource-variable/geist-mono": "^5" },
+    }),
+  );
   const block = generateThemeBlock(tokens, { theme: "kolam", style: "flat" }).replace(
     "--k-vermilion-500: #E0502A;",
     "--k-vermilion-500: #D04020;",

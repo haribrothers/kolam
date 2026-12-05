@@ -115,7 +115,8 @@ async function searchCss(root: string, dir: string, depth: number): Promise<stri
   return null;
 }
 
-async function detectPackageManager(root: string): Promise<PackageManager> {
+/** The package manager of the nearest lockfile, else npm. */
+export async function detectPackageManager(root: string): Promise<PackageManager> {
   // The nearest lockfile wins, so a package inside a workspace uses the workspace's manager.
   let dir = root;
   for (;;) {

@@ -3,6 +3,7 @@ import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
 import { diffLines, formatDiff, KolamError } from "@kolamui/registry";
 import {
+  builtInThemeFiles,
   type Density,
   findScopedBlock,
   findThemeBlock,
@@ -12,10 +13,14 @@ import {
   type LayoutStyle,
   type Radius,
   themeFile,
+  themeFonts,
   tokens,
 } from "@kolamui/tokens";
 import type { Context } from "../context";
 import { requireConfig } from "../project/config";
+import { detectPackageManager } from "../project/detect";
+import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
+import { addCommand, installPackages } from "../project/package-manager";
 
 export interface ThemeAddOptions {
   scoped?: boolean;
@@ -67,7 +72,8 @@ export async function themeList(ctx: Context): Promise<unknown> {
 /**
  * `kolam theme add <id>`: replaces the project's theme block with another built-in theme, or with
  * `--scoped` adds a `[data-theme="<id>"]` block next to it. A hand-edited block is shown and only
- * replaced after a yes.
+ * replaced after a yes. The new theme's font packages that are missing are installed; packages of
+ * the old theme's fonts stay installed and are named so the person can remove them.
  */
 export async function themeAdd(
   ctx: Context,
@@ -97,7 +103,18 @@ export async function themeAdd(
     }
     await writeFile(cssFile, next);
     if (!out.json) out.ok(`Added ${id} for elements with data-theme="${id}" in ${cssPath}`);
-    return { theme: config.theme, scoped: id, css: cssPath };
+    // A scoped block sits below other rules, where @import isn't allowed: missing fonts are named.
+    const fonts = themeFonts(themeFile(id).seed);
+    const installed = await projectPackages(cwd);
+    const missing = fonts.packages.filter((font) => !installed.has(font.package));
+    for (const font of missing) out.warn(missingFontNote(id, font, cssPath));
+    for (const family of fonts.unknown) out.warn(unknownFontNote(id, family, cssPath));
+    return {
+      theme: config.theme,
+      scoped: id,
+      css: cssPath,
+      missingPackages: missing.map((font) => font.package),
+    };
   }
 
   const current = findThemeBlock(css);
@@ -143,5 +160,31 @@ export async function themeAdd(
         : `Added the ${id} theme block to ${cssPath}`,
     );
   }
-  return { theme: id, css: cssPath };
+
+  const fonts = themeFonts(themeFile(id).seed);
+  const previousFile = builtInThemeFiles[current?.theme ?? config.theme];
+  const previous = previousFile ? themeFonts(previousFile.seed).packages : [];
+  const installed = await projectPackages(cwd);
+  const used = new Set(fonts.packages.map((font) => font.package));
+  const missing = [...used].filter((name) => !installed.has(name));
+  const unused = previous
+    .map((font) => font.package)
+    .filter((name) => !used.has(name) && installed.has(name));
+  for (const family of fonts.unknown) out.warn(unknownFontNote(id, family, cssPath));
+  if (missing.length > 0) {
+    const manager = await detectPackageManager(cwd);
+    if (!(await installPackages(cwd, manager, missing))) {
+      throw new KolamError(
+        "E_VALIDATION",
+        `Installing the theme's fonts failed. Your files are written; run: ${addCommand(manager, missing).join(" ")}`,
+      );
+    }
+    if (!out.json) out.ok(`Installed ${missing.join(", ")} for ${id}'s fonts`);
+  }
+  if (unused.length > 0 && !out.json) {
+    out.line(
+      `The theme no longer uses ${unused.join(", ")}. They stay installed; remove them if nothing else needs them.`,
+    );
+  }
+  return { theme: id, css: cssPath, packages: missing, unusedPackages: unused };
 }
