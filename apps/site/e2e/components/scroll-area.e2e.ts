@@ -55,17 +55,27 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(page.getByTestId("short")).not.toHaveAttribute("data-fade-bottom");
     });
 
-    test("the scrollbar grows from 8 to 10 px under the pointer", async ({ page }) => {
+    test("the thumb grows from 6 to 10 px under the pointer, 2 px from the edge at rest", async ({
+      page,
+    }) => {
       const scrollbar = page
         .getByTestId("releases")
         .locator("xpath=..")
         .locator("[data-slot=scroll-area-scrollbar][data-orientation=vertical]");
-      const width = () => scrollbar.evaluate((el) => el.getBoundingClientRect().width);
-      await expect.poll(width).toBe(8);
+      const thumb = scrollbar.locator(":scope > *").first();
+      const width = () => thumb.evaluate((el) => el.getBoundingClientRect().width);
+      const gap = () =>
+        scrollbar.evaluate((el) => {
+          const bar = el.getBoundingClientRect();
+          const knob = (el.firstElementChild as HTMLElement).getBoundingClientRect();
+          return Math.round(bar.right - knob.right);
+        });
+      await expect.poll(width).toBe(6);
+      expect(await gap()).toBe(2);
       await scrollbar.hover();
       await expect.poll(width).toBe(10);
       await page.mouse.move(0, 0);
-      await expect.poll(width).toBe(8);
+      await expect.poll(width).toBe(6);
     });
 
     test("fades an edge while there is more content past it", async ({ page }) => {
