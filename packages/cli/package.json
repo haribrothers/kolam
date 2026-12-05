@@ -25,10 +25,12 @@
     "kolam": "./dist/bin.js"
   },
   "exports": {
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./migrate/shadcn-map.json": "./migrate/shadcn-map.json"
   },
   "files": [
     "dist",
+    "migrate",
     "README.md",
     "LICENSE"
   ],
@@ -40,11 +42,13 @@
   },
   "dependencies": {
     "@clack/prompts": "catalog:",
+    "@kolamui/color": "workspace:*",
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
     "@kolamui/tokens": "workspace:*",
     "commander": "catalog:",
-    "semver": "catalog:"
+    "semver": "catalog:",
+    "ts-morph": "catalog:"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",

@@ -5,6 +5,7 @@ import { doctor } from "./commands/doctor";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
+import type { MigrateShadcnOptions } from "./commands/migrate-shadcn";
 import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
 import { search } from "./commands/search";
@@ -160,12 +161,30 @@ export function createProgram(version = cliVersion()): Command {
     .argument("[action]", "on, off or status.")
     .action(action("telemetry", telemetry));
 
-  const migrate = program.command("migrate").description("Move the project to other primitives.");
+  const migrate = program
+    .command("migrate")
+    .description("Move the project to other primitives, or from shadcn/ui to Kolam.");
   migrate
     .command("primitives")
     .description("Rewrite installed core items to the other primitives.")
     .requiredOption("--to <primitives>", "radix or base-ui.")
     .action(action("migrate primitives", migratePrimitives));
+  migrate
+    .command("from-shadcn")
+    .description("Move a shadcn/ui project to Kolam: plan, choose per component, convert, undo.")
+    .option("--dry-run", "Print the plan and write nothing.")
+    .option("--allow-dirty", "Run with uncommitted changes in git.")
+    .option(
+      "--replace <components>",
+      "Comma-separated shadcn/ui components to replace without asking.",
+    )
+    .option("--keep <components>", "Comma-separated shadcn/ui components to keep without asking.")
+    .option("--no-tui", "Show diffs as plain text instead of the full-screen view.")
+    .action(
+      action("migrate from-shadcn", async (ctx, options: MigrateShadcnOptions) =>
+        (await import("./commands/migrate-shadcn")).migrateFromShadcn(ctx, options),
+      ),
+    );
 
   const theme = program.command("theme").description("Manage the project's theme.");
   theme

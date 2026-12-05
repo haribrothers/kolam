@@ -183,7 +183,8 @@ export async function detectProject(root: string): Promise<ProjectInfo> {
     const paths = await readTsconfigPaths(root);
     for (const [pattern, targets] of Object.entries(paths)) {
       const target = targets[0];
-      if (pattern.endsWith("/*") && target?.endsWith("/*")) {
+      // A target of `*` is the project root (`"@/*": ["./*"]`).
+      if (pattern.endsWith("/*") && (target === "*" || target?.endsWith("/*"))) {
         alias = { prefix: pattern.slice(0, -2), target: target.slice(0, -2) || "." };
         break;
       }

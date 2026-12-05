@@ -12,6 +12,7 @@ import {
   integrity,
   isKolamError,
   type KolamError,
+  readTsconfigPaths,
   resolveRegistry,
   rewriteImports,
   selectPackages,
@@ -418,6 +419,17 @@ describe("helpers", () => {
     expect(aliasToDirectory("@/components/ui", paths)).toBe("src/components/ui");
     expect(aliasToDirectory("~ui", paths)).toBe("app/ui");
     expect(aliasToDirectory("components/ui", {})).toBe("components/ui");
+  });
+
+  it("maps an alias for the project root (`@/*` → `./*`) to folders from the root", async () => {
+    const root = await mkdtemp(path.join(tmpdir(), "kolam-paths-"));
+    await writeFile(
+      path.join(root, "tsconfig.json"),
+      JSON.stringify({ compilerOptions: { paths: { "@/*": ["./*"] } } }),
+    );
+    const paths = await readTsconfigPaths(root);
+    expect(aliasToDirectory("@/components/ui", paths)).toBe("components/ui");
+    expect(aliasToDirectory("@/lib", paths)).toBe("lib");
   });
 
   it("rewrites only the registry's default aliases", () => {
