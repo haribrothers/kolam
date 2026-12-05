@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { Sortable, SortableItem } from ".";
+import { GripIcon } from "./sortable";
 import { sortableStyles } from "./styles";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -34,6 +35,9 @@ function Still({ label, state }: { label: string; state?: "placeholder" | "lifte
           class: [styles.whole(), state === "lifted" ? styles.overlay() : undefined],
         })}
       >
+        <span className={styles.grip()}>
+          <GripIcon />
+        </span>
         <span className={styles.content()}>{label}</span>
       </div>
     </li>

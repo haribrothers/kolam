@@ -87,7 +87,7 @@ function useReducedMotion(): boolean {
   );
 }
 
-function GripIcon() {
+export function GripIcon() {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <circle cx="9" cy="6" r="1.5" />
