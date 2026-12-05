@@ -128,6 +128,8 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await page.goto(`/preview/carousel?primitives=${primitives}`);
       await expect(page.locator("main[data-ready]")).toBeVisible();
       const region = carousel(page, "Featured customers");
+      // The swipe is sent at screen coordinates, so the slides must be on screen first.
+      await viewport(region).scrollIntoViewIfNeeded();
       const box = await viewport(region).boundingBox();
       if (!box) throw new Error("no viewport");
       const cdp = await page.context().newCDPSession(page);
