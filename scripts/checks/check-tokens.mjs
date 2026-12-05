@@ -1,33 +1,47 @@
 #!/usr/bin/env node
 // Fails when component source has a raw colour, px radius or ms duration where a token belongs,
-// naming each file and line. Covers every source file of packages/ui except its tests.
-import { readdir, readFile } from "node:fs/promises";
+// naming each file and line. Covers every source file of packages/ui except its tests, and the
+// site's internal overview sheet; paths given as arguments are scanned instead.
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRawValues } from "@kolamui/registry";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const scanned = ["packages/ui/src", "packages/ui/lib", "packages/ui/system", "packages/ui/states"];
+const defaults = [
+  "packages/ui/src",
+  "packages/ui/lib",
+  "packages/ui/system",
+  "packages/ui/states",
+  "apps/site/src/app/system",
+].map((dir) => path.join(root, dir));
+const given = process.argv.slice(2).map((p) => path.resolve(p));
+const scanned = given.length > 0 ? given : defaults;
+const isSource = (name) => /\.(tsx?|css)$/.test(name) && !/\.test\.tsx?$/.test(name);
 
-async function* sourceFiles(dir) {
-  let entries;
+async function* sourceFiles(entry) {
+  let info;
   try {
-    entries = await readdir(dir, { withFileTypes: true });
+    info = await stat(entry);
   } catch {
     return;
   }
-  for (const entry of entries) {
-    const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) yield* sourceFiles(full);
-    else if (/\.(tsx?|css)$/.test(entry.name) && !/\.test\.tsx?$/.test(entry.name)) yield full;
+  if (info.isFile()) {
+    if (isSource(entry)) yield entry;
+    return;
+  }
+  for (const child of await readdir(entry, { withFileTypes: true })) {
+    yield* sourceFiles(path.join(entry, child.name));
   }
 }
 
 const findings = [];
-for (const dir of scanned) {
-  for await (const file of sourceFiles(path.join(root, dir))) {
+for (const entry of scanned) {
+  for await (const file of sourceFiles(entry)) {
     for (const f of findRawValues(await readFile(file, "utf8"))) {
-      findings.push(`${path.relative(root, file)}:${f.line}:${f.column}  raw ${f.kind} ${f.text}`);
+      findings.push(
+        `${path.relative(process.cwd(), file)}:${f.line}:${f.column}  raw ${f.kind} ${f.text}`,
+      );
     }
   }
 }

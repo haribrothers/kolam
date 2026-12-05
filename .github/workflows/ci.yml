@@ -134,6 +134,7 @@ jobs:
       - run: pnpm turbo run build --filter=@kolamui/tokens
       - run: pnpm test:visual
       - uses: actions/upload-artifact@v7
+        id: visual-diffs
         if: failure()
         with:
           name: visual-diffs
@@ -141,6 +142,15 @@ jobs:
             packages/ui/visual-results
             packages/ui/visual-report
           retention-days: 14
+      # Links the uploaded diffs (expected, actual and diff images, and the HTML report) from the
+      # failed check and the run summary.
+      - if: failure() && steps.visual-diffs.outputs.artifact-url != ''
+        env:
+          DIFFS_URL: ${{ steps.visual-diffs.outputs.artifact-url }}
+        run: |
+          echo "::error title=Visual diff::Screenshots differ from the baselines. Diffs: $DIFFS_URL"
+          echo "### Visual diff" >> "$GITHUB_STEP_SUMMARY"
+          echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
     name: End-to-end
