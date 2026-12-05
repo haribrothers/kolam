@@ -49,7 +49,7 @@ const extraSteps: Record<string, (page: Page) => Promise<void>> = {
 function recordAnimations() {
   type Seen = { what: string; properties: string[]; essential: boolean; duration: number };
   const seen = new Map<Animation, Seen>();
-  const describe = (element: Element, pseudo: string | null) => {
+  const nameOf = (element: Element, pseudo: string | null) => {
     const slot = element.closest("[data-slot]")?.getAttribute("data-slot") ?? "";
     const own = element.getAttribute("data-slot") ?? "";
     const classes = (element.getAttribute("class") ?? "").split(/\s+/).slice(0, 6).join(".");
@@ -76,7 +76,7 @@ function recordAnimations() {
         ];
       }
       seen.set(animation, {
-        what: describe(target, effect.pseudoElement),
+        what: nameOf(target, effect.pseudoElement),
         properties,
         essential: Boolean(target.closest("[data-motion-essential]")),
         duration,

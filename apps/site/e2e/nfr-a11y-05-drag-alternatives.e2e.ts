@@ -31,7 +31,7 @@ const settle = (page: Page) =>
       }),
   );
 
-const valueOf = (control: Locator) =>
+const numberOf = (control: Locator) =>
   control.getAttribute("aria-valuenow").then((value) => Number(value));
 
 async function openFilters(page: Page) {
@@ -108,10 +108,10 @@ const rows: DragAlternative[] = [
     drag: "the handle between two panels",
     keyboard: async (page) => {
       const handle = page.getByRole("separator", { name: "Resize sidebar" });
-      const before = await valueOf(handle);
+      const before = await numberOf(handle);
       await handle.focus();
       await page.keyboard.press("ArrowRight");
-      expect(await valueOf(handle)).toBeGreaterThan(before);
+      expect(await numberOf(handle)).toBeGreaterThan(before);
       await page.keyboard.press("Enter");
       await expect(handle).toHaveAttribute("aria-valuenow", "0");
     },
@@ -176,17 +176,17 @@ const rows: DragAlternative[] = [
     drag: "the thumb along the track",
     keyboard: async (page) => {
       const volume = page.getByRole("slider", { name: "Volume" });
-      const before = await valueOf(volume);
+      const before = await numberOf(volume);
       await volume.focus();
       await page.keyboard.press("ArrowRight");
-      expect(await valueOf(volume)).toBe(before + 1);
+      expect(await numberOf(volume)).toBe(before + 1);
     },
     button: async (page) => {
       const volume = page.getByRole("slider", { name: "Volume" });
       const track = page.locator("[data-slot=slider]").first();
       const point = await pointAt(track, 0.9, 0.5);
       await page.mouse.click(point.x, point.y);
-      expect(await valueOf(volume)).toBeGreaterThan(80);
+      expect(await numberOf(volume)).toBeGreaterThan(80);
     },
   },
   {
@@ -217,10 +217,10 @@ const rows: DragAlternative[] = [
       await page.keyboard.press("ArrowRight");
       await expect(area).not.toHaveAttribute("aria-valuetext", before ?? "");
       const hue = panel.getByRole("slider", { name: "Hue" });
-      const hueBefore = await valueOf(hue);
+      const hueBefore = await numberOf(hue);
       await hue.focus();
       await page.keyboard.press("ArrowRight");
-      expect(await valueOf(hue)).not.toBe(hueBefore);
+      expect(await numberOf(hue)).not.toBe(hueBefore);
     },
     button: async (page) => {
       const panel = page.getByRole("group", { name: "Overlay colour" });
@@ -231,7 +231,7 @@ const rows: DragAlternative[] = [
       const hue = panel.getByRole("slider", { name: "Hue" });
       const huePoint = await pointAt(hue.locator(".."), 0.5, 0.5);
       await page.mouse.click(huePoint.x, huePoint.y);
-      expect(Math.abs((await valueOf(hue)) - 180)).toBeLessThan(10);
+      expect(Math.abs((await numberOf(hue)) - 180)).toBeLessThan(10);
     },
   },
   {

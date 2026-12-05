@@ -331,10 +331,10 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
         // biome-ignore lint/a11y/useSemanticElements: the item holds rich content a button can't
         <div
           ref={setActivatorNodeRef}
-          role="button"
-          tabIndex={0}
           {...attributes}
           {...listeners}
+          role="button"
+          tabIndex={0}
           aria-pressed={picked ? true : undefined}
           onClick={onClick}
           className={styles.box({ class: [styles.whole(), className] })}
