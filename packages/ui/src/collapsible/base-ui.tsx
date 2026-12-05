@@ -55,7 +55,7 @@ export function CollapsibleTrigger({ className, children, ...props }: Collapsibl
     <BaseCollapsible.Trigger
       {...props}
       data-slot="collapsible-trigger"
-      className={styles.trigger({ className })}
+      className={styles.trigger({ iconOnly: children == null || children === false, className })}
     >
       {children}
       <span className={styles.chevron()}>

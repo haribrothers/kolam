@@ -39,6 +39,10 @@ export const collapsibleStyles = tv({
     ],
     body: "min-h-0 overflow-hidden",
   },
+  variants: {
+    // A trigger with no label of its own, beside text that names it, centres its chevron.
+    iconOnly: { true: { trigger: "justify-center" } },
+  },
 });
 
 export interface CollapsibleProps {
