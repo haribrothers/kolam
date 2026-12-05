@@ -1,2 +1,2 @@
-export { ButtonGroup } from "./button-group";
-export type { ButtonGroupProps } from "./styles";
+export { ButtonGroup, ButtonGroupMenu } from "./button-group";
+export type { ButtonGroupMenuProps, ButtonGroupProps } from "./styles";

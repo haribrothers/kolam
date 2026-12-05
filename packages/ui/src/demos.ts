@@ -7,6 +7,7 @@ import { AlertDemo } from "./alert/alert.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
+import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
@@ -14,7 +15,9 @@ import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
+import { ContextMenuDemo } from "./context-menu/context-menu.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
@@ -24,9 +27,12 @@ import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { LabelDemo } from "./label/label.demo";
+import { MenubarDemo } from "./menubar/menubar.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
+import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
+import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { ProgressDemo } from "./progress/progress.demo";
@@ -41,6 +47,7 @@ import { SpinnerDemo } from "./spinner/spinner.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
+import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
@@ -56,6 +63,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
+  breadcrumb: BreadcrumbDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
   carousel: CarouselDemo,
@@ -63,7 +71,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "color-picker": ColorPickerDemo,
   combobox: ComboboxDemo,
   "command-palette": CommandPaletteDemo,
+  "context-menu": ContextMenuDemo,
   "copy-button": CopyButtonDemo,
+  "dropdown-menu": DropdownMenuDemo,
   "empty-state": EmptyStateDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
@@ -73,9 +83,12 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   item: ItemDemo,
   kbd: KbdDemo,
   label: LabelDemo,
+  menubar: MenubarDemo,
   meter: MeterDemo,
   "native-select": NativeSelectDemo,
+  "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
+  pagination: PaginationDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   progress: ProgressDemo,
@@ -90,6 +103,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   stepper: StepperDemo,
   switch: SwitchDemo,
   table: TableDemo,
+  tabs: TabsDemo,
   "tags-input": TagsInputDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,

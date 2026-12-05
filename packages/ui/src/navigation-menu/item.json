@@ -1,0 +1,13 @@
+{
+  "name": "navigation-menu",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "preview",
+  "title": "Navigation menu",
+  "summary": "Top-level site links with panels that open on hover, click or the keyboard. Becomes a sheet with the same links on phones.",
+  "packages": ["tailwind-variants"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  }
+}

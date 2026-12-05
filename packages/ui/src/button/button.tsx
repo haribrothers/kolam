@@ -6,6 +6,7 @@ import {
   type MouseEvent,
   type ReactElement,
   type ReactNode,
+  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -61,9 +62,19 @@ export function Button({
   onClick,
   type,
   style,
+  ref: forwardedRef,
   ...props
 }: ButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
+  // The button measures itself and also hands its element to a parent, such as a menu trigger.
+  const setRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      ref.current = node;
+      if (typeof forwardedRef === "function") return forwardedRef(node);
+      if (forwardedRef) forwardedRef.current = node;
+    },
+    [forwardedRef],
+  );
   const [minWidth, setMinWidth] = useState<number | undefined>(undefined);
 
   // Loading never makes the button narrower than it was.
@@ -95,7 +106,7 @@ export function Button({
   );
   const ours: AnyProps = {
     ...props,
-    ref,
+    ref: setRef,
     className: buttonStyles({ variant, size, className }),
     style: minWidth === undefined ? style : { ...style, minWidth },
     onClick: handleClick,

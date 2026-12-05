@@ -5,6 +5,7 @@ import { AlertStates } from "./alert/alert.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
+import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
 import { CarouselStates } from "./carousel/carousel.states";
@@ -12,7 +13,9 @@ import { CheckboxStates } from "./checkbox/checkbox.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
+import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
@@ -22,9 +25,12 @@ import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
 import { LabelStates } from "./label/label.states";
+import { MenubarStates } from "./menubar/menubar.states";
 import { MeterStates } from "./meter/meter.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
+import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
+import { PaginationStates } from "./pagination/pagination.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { ProgressStates } from "./progress/progress.states";
@@ -39,6 +45,7 @@ import { SpinnerStates } from "./spinner/spinner.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
+import { TabsStates } from "./tabs/tabs.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
 import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
@@ -54,6 +61,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
+  breadcrumb: BreadcrumbStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
   carousel: CarouselStates,
@@ -61,7 +69,9 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "color-picker": ColorPickerStates,
   combobox: ComboboxStates,
   "command-palette": CommandPaletteStates,
+  "context-menu": ContextMenuStates,
   "copy-button": CopyButtonStates,
+  "dropdown-menu": DropdownMenuStates,
   "empty-state": EmptyStateStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
@@ -71,9 +81,12 @@ export const states: Readonly<Record<string, ComponentType>> = {
   item: ItemStates,
   kbd: KbdStates,
   label: LabelStates,
+  menubar: MenubarStates,
   meter: MeterStates,
   "native-select": NativeSelectStates,
+  "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
+  pagination: PaginationStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   progress: ProgressStates,
@@ -88,6 +101,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   stepper: StepperStates,
   switch: SwitchStates,
   table: TableStates,
+  tabs: TabsStates,
   "tags-input": TagsInputStates,
   textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,

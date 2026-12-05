@@ -5,6 +5,6 @@
   "status": "preview",
   "title": "Button group",
   "summary": "Related actions joined into one control, or a main action with a menu.",
-  "uses": ["button"],
+  "uses": ["button", "dropdown-menu"],
   "packages": ["tailwind-variants"]
 }

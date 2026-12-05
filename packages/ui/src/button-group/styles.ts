@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 
 export const buttonGroupStyles = tv({
@@ -46,4 +46,19 @@ export interface ButtonGroupProps extends Omit<ComponentProps<"div">, "role"> {
   attached?: boolean;
   /** Names the group for assistive technology, such as "Message actions". */
   "aria-label": string;
+}
+
+export interface ButtonGroupMenuProps {
+  /** Names the menu button, such as "More publish options". */
+  label: string;
+  /** The look of the menu button; match the action beside it. */
+  variant?: "default" | "secondary" | "outline" | "ghost" | "destructive";
+  /** How the menu lines up with the group. */
+  align?: "start" | "center" | "end";
+  /** Opens the menu at first, such as in a picture of the open state. */
+  defaultOpen?: boolean;
+  /** Where the menu renders. Defaults to the end of the document body. */
+  container?: HTMLElement | null;
+  /** The menu's items: the same items a dropdown menu takes. */
+  children: ReactNode;
 }
