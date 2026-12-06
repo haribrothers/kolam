@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["switcher", "view toggle", "pill tabs", "radio buttons", "option bar"]
+  },
+  "accessibility": [
+    "It is a radio group named by its aria-label, with one radio per option.",
+    "The arrow keys move focus and selection together, skipping disabled options, and Tab leaves the control.",
+    "The selected option is marked with aria-checked as well as the highlight.",
+    "With reduced motion on, the highlight jumps to the new option instead of sliding."
+  ]
 }

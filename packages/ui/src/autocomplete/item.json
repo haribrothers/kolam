@@ -8,5 +8,16 @@
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["suggest", "typeahead", "search", "autosuggest", "lookup"]
+  },
+  "accessibility": [
+    "The input is a combobox named by its label, and its suggestions are options in a listbox.",
+    "Down moves through the suggestions, Enter accepts the highlighted one and Esc closes the list while keeping the typed text.",
+    "The \"Searching…\" row sits in a status region, so screen readers hear when async suggestions load.",
+    "The invalid state sets aria-invalid, and a disabled input can't be focused or typed in.",
+    "With reduced motion on, the loading spinner stops turning."
+  ]
 }

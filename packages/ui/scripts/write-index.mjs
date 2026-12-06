@@ -49,4 +49,34 @@ await writeFile(
     directive: "",
   }),
 );
-console.log(`✔ ${names.length} components`);
+// Extra examples: `<name>.<example>.demo.tsx` exports `<Name><Example>Demo`. The docs page shows
+// each as an example beside the main demo, and /preview/<name>?example=<example> renders it.
+const examples = [];
+for (const n of names) {
+  for (const file of (await readdir(path.join(src, n))).sort()) {
+    const match = new RegExp(`^${n}\\.([a-z0-9-]+)\\.demo\\.tsx$`).exec(file);
+    if (match) examples.push({ item: n, example: match[1], file: file.slice(0, -4) });
+  }
+}
+const key = (k) => (/^[a-z]+$/.test(k) ? k : `"${k}"`);
+const exampleImports = examples
+  .map(
+    ({ item, example, file }) =>
+      `import { ${pascal(item)}${pascal(example)}Demo } from "./${item}/${file}";`,
+  )
+  .join("\n");
+const exampleEntries = names
+  .filter((n) => examples.some((e) => e.item === n))
+  .map((n) => {
+    const own = examples
+      .filter((e) => e.item === n)
+      .map((e) => `    ${key(e.example)}: ${pascal(n)}${pascal(e.example)}Demo,`)
+      .join("\n");
+    return `  ${key(n)}: {\n${own}\n  },`;
+  })
+  .join("\n");
+await writeFile(
+  path.join(src, "examples.ts"),
+  `"use client";\n\n${header}\nimport type { ComponentType } from "react";\n${exampleImports}\n\n/** Each component's extra examples, by registry item name and example name. The main demo is in demos.ts. */\nexport const examples: Readonly<Record<string, Readonly<Record<string, ComponentType>>>> = {\n${exampleEntries}\n};\n`,
+);
+console.log(`✔ ${names.length} components, ${examples.length} extra examples`);

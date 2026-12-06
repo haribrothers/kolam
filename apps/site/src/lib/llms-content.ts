@@ -1,5 +1,13 @@
+import coverage from "@internal/ui/shadcn-coverage.json";
 import { markdownComponents } from "@/components/docs/markdown-components";
-import { siteUrl } from "./build.ts";
+import { siteEnvironment, siteUrl } from "./build.ts";
+import {
+  type CoverageEntry,
+  coverageLead,
+  coverageRows,
+  coverageUrl,
+  onlyInKolam,
+} from "./components/coverage.ts";
 import { registryItemDocs } from "./generated-data.ts";
 import { llmsFull, llmsIndex, markdownUrl, pageMarkdown } from "./llms.ts";
 import { componentItems, componentUrl, type RegistryItem } from "./registry-items.ts";
@@ -55,6 +63,48 @@ export function componentsIndexMarkdown(items: readonly RegistryItem[]): string 
   });
 }
 
+/** The Markdown of the shadcn/ui coverage page: the same rows and extras the page shows. */
+export async function coverageMarkdown(): Promise<string> {
+  const entries = coverage as CoverageEntry[];
+  const pages = (await registryItems())
+    .filter((item) => item.kind === "component")
+    .map((item) => ({
+      name: item.name,
+      title: item.title,
+      category: typeof item.meta?.category === "string" ? item.meta.category : undefined,
+    }))
+    .sort((a, b) => a.title.localeCompare(b.title));
+  const rows = coverageRows(entries, pages, siteEnvironment);
+  const kolam = (row: (typeof rows)[number]) =>
+    row.title
+      ? `[${row.title}](${markdownUrl(componentUrl(row.kolam))})${row.renamed ? ` (\`${row.kolam}\`)` : ""}`
+      : `\`${row.kolam}\`${row.plannedPhase ? ` (phase ${row.plannedPhase})` : ""}`;
+  const extras = onlyInKolam(entries, pages);
+  return pageMarkdown({
+    title: "shadcn/ui coverage",
+    description: coverageLead(rows, entries.length),
+    body: [
+      "## Component by component",
+      "",
+      "| shadcn/ui | Kolam |",
+      "| --- | --- |",
+      ...rows.map((row) => `| ${row.shadcn} | ${kolam(row)} |`),
+      ...(extras.length > 0
+        ? [
+            "",
+            "## Only in Kolam",
+            "",
+            ...extras.map((page) => `- [${page.title}](${markdownUrl(componentUrl(page.name))})`),
+          ]
+        : []),
+    ].join("\n"),
+    siteUrl,
+  });
+}
+
+/** The coverage page as llms.txt lists it. */
+export const coveragePage = { title: "shadcn/ui coverage", url: coverageUrl };
+
 /**
  * The components with a generated page: those without a content page of their own at
  * `/docs/components/<name>`.
@@ -70,11 +120,14 @@ export async function componentPageItems(): Promise<RegistryItem[]> {
 export async function llmsIndexText(): Promise<string> {
   const components = await componentPageItems();
   return llmsIndex({
-    docs: docsPagesInOrder().map((page) => ({
-      title: page.data.title,
-      url: page.url,
-      summary: page.data.description,
-    })),
+    docs: [
+      ...docsPagesInOrder().map((page) => ({
+        title: page.data.title,
+        url: page.url,
+        summary: page.data.description,
+      })),
+      coveragePage,
+    ],
     components: components.map((item) => ({
       title: item.title,
       url: componentUrl(item.name),
@@ -88,7 +141,11 @@ export async function llmsIndexText(): Promise<string> {
 export async function allPagesMarkdown(): Promise<string[]> {
   const docs = await Promise.all(docsPagesInOrder().map(docsPageMarkdown));
   const components = await componentPageItems();
-  return [...docs, ...(await Promise.all(components.map(componentMarkdown)))];
+  return [
+    ...docs,
+    await coverageMarkdown(),
+    ...(await Promise.all(components.map(componentMarkdown))),
+  ];
 }
 
 /** `/llms-full.txt` for this build. */

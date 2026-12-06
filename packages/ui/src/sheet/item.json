@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["side panel", "slide-over", "off-canvas", "flyout", "panel"]
+  },
+  "accessibility": [
+    "Focus moves into the sheet when it opens and returns to the trigger when it closes.",
+    "Esc closes it. Tab wraps between the controls inside it.",
+    "The title is the sheet's accessible name and the description is its accessible description.",
+    "The corner button is named Close.",
+    "With reduced motion on, it fades in quickly instead of sliding."
+  ]
 }

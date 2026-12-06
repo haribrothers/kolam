@@ -10,5 +10,21 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": [
+      "segmented buttons",
+      "button group",
+      "formatting buttons",
+      "pressed buttons",
+      "choice buttons"
+    ]
+  },
+  "accessibility": [
+    "It is a group named by its aria-label, and each item is a button that reports aria-pressed.",
+    "Left and Right Arrow move focus between items, skipping disabled ones.",
+    "Enter or Space switches the focused item, and in single mode turning one on turns the previous one off.",
+    "With required set, the only pressed item stays on."
+  ]
 }

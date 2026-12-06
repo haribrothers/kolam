@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Questionnaire",
   "summary": "Asks a few questions one at a time: single choice, multiple choice or free text, each skippable.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["survey", "quiz", "onboarding", "wizard", "multi-step form"]
+  },
+  "accessibility": [
+    "Each question is a radio group, a checkbox group or a text field named by its prompt.",
+    "Up and Down Arrow move focus between options without picking, Space picks, and Enter goes to the next question.",
+    "When the question changes, focus moves to its first option or field, and going back focuses the earlier answer.",
+    "The Next button's description says how many questions are left, and it stays disabled until a required question is answered."
+  ]
 }

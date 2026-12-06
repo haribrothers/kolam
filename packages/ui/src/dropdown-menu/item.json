@@ -10,5 +10,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["actions", "overflow", "kebab", "popup", "options"]
+  },
+  "accessibility": [
+    "Enter, Space or Down on the trigger opens the menu with focus on the first item, and the trigger's aria-expanded follows it.",
+    "Up and Down move between items and skip disabled ones, Right opens a submenu and Left closes it, and typing a letter jumps to the matching item.",
+    "Choosing an item or pressing Esc closes the menu and returns focus to the trigger.",
+    "Checkbox items set aria-checked and keep the menu open, a group is named by its heading, and shortcuts are announced with aria-keyshortcuts."
+  ]
 }

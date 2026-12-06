@@ -5,5 +5,16 @@
   "status": "internal",
   "title": "Sortable",
   "summary": "A list people reorder by dragging or with the keyboard, as a list, row or grid. Each pick-up and move is announced.",
-  "packages": ["@dnd-kit/core", "@dnd-kit/sortable", "tailwind-variants"]
+  "packages": ["@dnd-kit/core", "@dnd-kit/sortable", "tailwind-variants"],
+  "meta": {
+    "category": "layout",
+    "keywords": ["drag and drop", "dnd", "reorder", "draggable list", "dnd-kit"]
+  },
+  "accessibility": [
+    "Each item, or its Move grip button in handle mode, is focusable and described as sortable.",
+    "Space picks an item up, the arrow keys move it, Space drops it, and Esc puts it back.",
+    "An assertive live region announces each pick-up, move and drop with the new position.",
+    "Items can also be moved with two clicks, so dragging is never required.",
+    "With reduced motion on, items move into place with no slide or drop animation."
+  ]
 }

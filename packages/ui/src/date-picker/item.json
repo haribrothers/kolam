@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "date-time",
+    "keywords": ["calendar", "datefield", "day", "deadline", "schedule"]
+  },
+  "accessibility": [
+    "The field is a textbox named by its label, with the locale's date format as its placeholder, and the calendar button is named \"Open calendar\".",
+    "Down or Alt + Down opens the calendar in a dialog named \"Choose date\" with focus on the typed or picked day, and Esc closes it and returns focus to the field.",
+    "Inside the calendar the arrows, Page Up, Page Down, Home and End move between days, and Enter picks.",
+    "A date that doesn't exist or isn't allowed sets aria-invalid, and the reason is announced politely and linked to the field.",
+    "With reduced motion on, the calendar fades in without sliding."
+  ]
 }

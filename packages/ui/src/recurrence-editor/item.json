@@ -14,5 +14,15 @@
     "select",
     "toggle"
   ],
-  "packages": ["tailwind-variants", "temporal-polyfill"]
+  "packages": ["tailwind-variants", "temporal-polyfill"],
+  "meta": {
+    "category": "date-time",
+    "keywords": ["rrule", "repeat", "recurring event", "schedule", "ical"]
+  },
+  "accessibility": [
+    "It is a group named Repeat by default, or by its aria-label, and every control inside has its own name.",
+    "The weekday chips are toggle buttons named with the full day, such as Monday, and report aria-pressed.",
+    "The plain-language summary is a polite live region, so changes to the rule are read out.",
+    "A rule that can't be read is reported in an alert."
+  ]
 }

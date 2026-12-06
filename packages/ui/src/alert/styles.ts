@@ -44,6 +44,7 @@ export interface AlertProps extends Omit<ComponentProps<"div">, "title" | "child
    * a static note has no role.
    */
   urgent?: boolean;
+  /** The headline, such as "Payment failed". */
   title?: ReactNode;
   /** A button or link under the description, such as "Manage seats". It is a normal Tab stop. */
   action?: ReactNode;

@@ -5,5 +5,14 @@
   "status": "internal",
   "title": "Input group",
   "summary": "An input with text, icons or buttons attached to its sides. Meaningful addons (like a currency) join the accessible name; decorative ones stay out.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["addon", "prefix", "suffix", "adornment", "affix"]
+  },
+  "accessibility": [
+    "A meaningful addon, such as a currency, joins the input's accessible name, while decorative addons stay out of it.",
+    "Tab reaches the input first, then any attached button.",
+    "The invalid state sets aria-invalid on the input."
+  ]
 }

@@ -8,5 +8,16 @@
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["textfield", "textbox", "search", "password", "entry"]
+  },
+  "accessibility": [
+    "It is a native input named by its Label or aria-label, and it warns in development when it has neither, since a placeholder isn't a label.",
+    "Esc clears a search field that has a value.",
+    "The Clear button is named \"Clear\" and puts focus back in the input.",
+    "The password button is named \"Show password\" or \"Hide password\" and keeps focus when pressed.",
+    "The invalid state sets aria-invalid."
+  ]
 }

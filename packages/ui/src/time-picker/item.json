@@ -6,5 +6,16 @@
   "title": "Time picker",
   "summary": "Picks a time by typing in hour, minute and AM/PM segments, or from a list of times. Follows the locale for 12 or 24 hours.",
   "uses": ["popover"],
-  "packages": ["tailwind-variants", "temporal-polyfill"]
+  "packages": ["tailwind-variants", "temporal-polyfill"],
+  "meta": {
+    "category": "date-time",
+    "keywords": ["clock", "hours minutes", "hh:mm", "am pm", "schedule"]
+  },
+  "accessibility": [
+    "It is a group named by its aria-label, with spin buttons named Hours, Minutes and AM or PM.",
+    "Up and Down Arrow change the focused segment and wrap round, and Left and Right Arrow move between segments.",
+    "Typing digits fills a segment and moves focus on, and Backspace clears it.",
+    "An out-of-range entry marks the segment aria-invalid, links the message to it and keeps focus there.",
+    "In the list variant, the Show times button opens a list named Times with focus on the selected time, and Enter picks one."
+  ]
 }

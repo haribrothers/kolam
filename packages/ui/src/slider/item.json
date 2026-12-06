@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["range", "track bar", "volume control", "scrubber", "input range"]
+  },
+  "accessibility": [
+    "Each thumb is a slider named by aria-label, and the thumbs of a range are named Minimum and Maximum unless thumbLabels says otherwise.",
+    "The arrow keys move a thumb by one step, Page Up and Page Down by a larger step, and Home and End jump to the minimum and maximum.",
+    "A range thumb stops at the other thumb's value.",
+    "The value tooltip and the marks are hidden from screen readers, since the slider reports its value itself."
+  ]
 }

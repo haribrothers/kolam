@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Textarea",
   "summary": "Several lines of text. Grows with its content up to a limit, counts characters near maxLength, and submits on Cmd/Ctrl + Enter.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["multiline", "text box", "comment box", "long text", "message field"]
+  },
+  "accessibility": [
+    "It is a native multi-line text box named by its label or aria-label.",
+    "Enter adds a line, and Cmd or Ctrl + Enter submits its form unless submitOnModEnter is false.",
+    "The visible character count is hidden from screen readers, and a polite live region reads the count once the text reaches 90% of the limit.",
+    "The invalid prop marks it aria-invalid."
+  ]
 }

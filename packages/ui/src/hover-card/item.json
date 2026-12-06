@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["preview", "popover", "tooltip", "profile", "peek"]
+  },
+  "accessibility": [
+    "It opens 600 ms after the link is pointed at or focused, and closes 300 ms after the pointer or focus leaves.",
+    "Focus stays on the link when the card opens.",
+    "Esc closes it.",
+    "With reduced motion on, it fades in without sliding."
+  ]
 }

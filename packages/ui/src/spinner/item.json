@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Spinner",
   "summary": "Shows that something is loading for a short, unknown time. Waits 300 ms before it appears and keeps a label for screen readers.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "feedback",
+    "keywords": ["loader", "loading indicator", "busy", "throbber", "activity indicator"]
+  },
+  "accessibility": [
+    "It is a status region that announces its label, Loading by default.",
+    "The label is visually hidden unless showLabel is set, and the icon is hidden from screen readers.",
+    "It waits 300 ms before it appears, so a quick load never shows or announces it.",
+    "With reduced motion on, it keeps turning, three times slower."
+  ]
 }

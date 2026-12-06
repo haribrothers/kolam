@@ -6,5 +6,14 @@
   "title": "Table",
   "summary": "Rows and columns for comparing records, named by its caption. Default and compact density, striped and bordered, a sticky header and first column, and skeleton rows while loading.",
   "packages": ["tailwind-variants"],
-  "uses": ["skeleton"]
+  "uses": ["skeleton"],
+  "meta": {
+    "category": "data-display",
+    "keywords": ["grid", "datagrid", "rows and columns", "spreadsheet", "list view"]
+  },
+  "accessibility": [
+    "It is a native table named by its caption, with column headings scoped to their columns.",
+    "A sortable heading holds a button, and the heading reports its order with aria-sort.",
+    "While loading it is aria-busy and shows skeleton rows."
+  ]
 }

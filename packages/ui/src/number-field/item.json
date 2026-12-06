@@ -8,5 +8,16 @@
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["numeric input", "stepper input", "spinbutton", "quantity", "counter"]
+  },
+  "accessibility": [
+    "Its label is its accessible name, or aria-label when there is no visible label.",
+    "Up and Down Arrow change the value by one step, Shift with an arrow by 10 steps, and Page Up and Page Down by 100 steps.",
+    "Home and End jump to the minimum and maximum.",
+    "The Decrease and Increase buttons are named and turn disabled at the limits.",
+    "A unit or error message is linked as the field's description, and an error marks it aria-invalid."
+  ]
 }

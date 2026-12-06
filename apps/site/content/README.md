@@ -89,6 +89,23 @@ component index) is found by the build check automatically, so content can link 
 routes outside the docs, such as `/changelog` or `/themes`, go under `src/app/(site)/` so they get
 the site header and footer.
 
+## Component pages
+
+`/docs/components`, every `/docs/components/<name>` page and `/docs/components/shadcn` (the
+shadcn/ui coverage table) are generated from the component folders in `packages/ui/src`, never
+written by hand. Before each build, `scripts/component-docs.ts` records each component's page data
+in `.generated/component-docs.json` (never committed), for the components the served registry
+lists: internal ones on staging, released ones on production.
+
+A page shows the item's `title`, `summary`, `meta.category` (its index chip; none means a page but
+no card), `meta.keywords` (index filter and search) and `accessibility` from `item.json`, the props
+of `<Name>Props` with their JSDoc (common props such as `open` or `disabled` get a standard line
+when they have none), and one example per `*.demo.tsx`: `<name>.demo.tsx` is "Default" and
+`<name>.<example>.demo.tsx` adds one, ordered by `examples` in `item.json`. The registry build
+fails, naming the item, when a summary, an example or the accessibility notes are missing. The same
+page as Markdown is the item's `docs`, served as `/r/<name>.md` and `/docs/components/<name>.md`
+and copied by "Copy as Markdown".
+
 ## The build check
 
 `pnpm --filter @internal/site check:content` runs before every build (`build:next`):

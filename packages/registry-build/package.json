@@ -7,6 +7,10 @@
   "bin": {
     "kolam-registry-build": "./bin/registry-build.mjs"
   },
+  "exports": {
+    "./component-docs": "./src/component-docs.ts",
+    "./component-markdown": "./src/component-markdown.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
@@ -14,13 +18,13 @@
   "dependencies": {
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
-    "@kolamui/tokens": "workspace:*"
+    "@kolamui/tokens": "workspace:*",
+    "typescript": "~5.9.3"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",
     "@internal/ui": "workspace:*",
     "@types/node": "~24.19.4",
-    "typescript": "~5.9.3",
     "vitest": "~5.1.2"
   }
 }

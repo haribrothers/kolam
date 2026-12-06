@@ -1,5 +1,6 @@
 import { isPhaseFlagOn } from "@internal/config/flags";
 import { phaseContext } from "./build.ts";
+import { coverageUrl } from "./components/coverage.ts";
 import { readRegistryItems } from "./generated-data.ts";
 import { nodeText } from "./node-text.ts";
 import { breadcrumbFor, pagesInOrder } from "./page-tree.ts";
@@ -55,10 +56,20 @@ export function registryItems() {
   return readRegistryItems();
 }
 
+/** The pages under /docs that an app route serves rather than a content file. */
+const routePages: DocsPageInfo[] = [
+  {
+    url: coverageUrl,
+    title: "shadcn/ui coverage",
+    breadcrumb: ["Components"],
+    headings: ["Component by component", "Only in Kolam"],
+  },
+];
+
 /** Every search document of this build. */
 export async function buildSearchDocuments() {
   return searchDocuments({
-    docs: docsPagesInOrder().map(docsPageInfo),
+    docs: [...docsPagesInOrder().map(docsPageInfo), ...routePages],
     items: await registryItems(),
     phaseContext,
   });

@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Typography",
   "summary": "Styles headings, body text, lists, quotes and inline code. The prose variant keeps long text under 72 characters a line.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "layout",
+    "keywords": ["prose", "text styles", "headings", "type scale", "rich text"]
+  },
+  "accessibility": [
+    "It styles the plain elements you write, so headings, lists and quotes keep their native roles and levels.",
+    "Links stay underlined, so they aren't marked by colour alone, and show a focus ring on keyboard focus.",
+    "It adds no Tab stops or ARIA of its own.",
+    "The prose variant keeps lines short for easier reading."
+  ]
 }

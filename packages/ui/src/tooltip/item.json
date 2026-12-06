@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["hint", "hover text", "info tip", "title attribute", "label"]
+  },
+  "accessibility": [
+    "It shows at once when its trigger gets keyboard focus, and on hover after a short delay.",
+    "Esc hides it and focus stays on the trigger.",
+    "A disabled trigger is wrapped so its tooltip can still be reached by hover and by Tab.",
+    "It is a hint, so an icon button still needs its own aria-label for its name.",
+    "With reduced motion on, it fades in with no slide."
+  ]
 }

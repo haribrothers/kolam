@@ -5,5 +5,12 @@
   "status": "internal",
   "title": "Button",
   "summary": "Starts an action. Six variants, three sizes and a square icon size, with a loading state.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": { "category": "inputs-forms", "keywords": ["action", "submit", "cta", "click", "icon"] },
+  "accessibility": [
+    "It is a native button, so Enter and Space press it, and its text is its accessible name.",
+    "An icon-only button needs an aria-label, and it warns in development when it has none.",
+    "While loading it sets aria-busy and ignores clicks and Enter.",
+    "With reduced motion on, the loading spinner stops turning."
+  ]
 }

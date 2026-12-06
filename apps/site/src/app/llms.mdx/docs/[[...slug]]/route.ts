@@ -3,6 +3,7 @@ import {
   componentMarkdown,
   componentPageItems,
   componentsIndexMarkdown,
+  coverageMarkdown,
   docsPageMarkdown,
 } from "@/lib/llms-content";
 import { source } from "@/lib/source";
@@ -17,6 +18,7 @@ export async function generateStaticParams() {
   return [
     ...source.generateParams(),
     { slug: ["components"] },
+    { slug: ["components", "shadcn"] },
     ...components.map((item) => ({ slug: ["components", item.name] })),
   ];
 }
@@ -31,6 +33,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
   if (slug[0] === "components") {
     const components = await componentPageItems();
     if (slug.length === 1) return markdown(componentsIndexMarkdown(components));
+    if (slug.length === 2 && slug[1] === "shadcn") return markdown(await coverageMarkdown());
     const item = slug.length === 2 ? components.find((c) => c.name === slug[1]) : undefined;
     if (item) return markdown(await componentMarkdown(item));
   }

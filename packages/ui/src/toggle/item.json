@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["pressed state", "on off button", "stateful button", "aria-pressed", "icon button"]
+  },
+  "accessibility": [
+    "It is a button whose aria-pressed reports whether it is on, and its name stays the same either way.",
+    "Enter and Space switch it.",
+    "It is named by its text, or by aria-label when it shows only an icon.",
+    "When disabled it can't be switched."
+  ]
 }

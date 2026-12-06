@@ -73,6 +73,7 @@ export interface StepperStep {
 }
 
 export interface StepperProps {
+  /** The steps in order, each with a label and an optional description. */
   steps: StepperStep[];
   /** The index of the step the person is on. Earlier steps are complete, later ones upcoming. */
   current?: number;

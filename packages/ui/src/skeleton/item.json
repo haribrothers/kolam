@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Skeleton",
   "summary": "Grey shapes in place of loading content, inside a region that stays aria-busy until the content arrives. The shimmer stops with reduced motion.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "feedback",
+    "keywords": ["loading placeholder", "shimmer", "content loader", "ghost", "loading state"]
+  },
+  "accessibility": [
+    "Each skeleton shape is hidden from screen readers.",
+    "SkeletonRegion is aria-busy while loading and politely says its label, Loading by default, once.",
+    "When loading ends, the region shows its content and is no longer busy.",
+    "With reduced motion on, the shimmer stops and the shape stays."
+  ]
 }

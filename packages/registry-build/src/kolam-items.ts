@@ -15,15 +15,22 @@ interface ComponentItemJson {
   primitivePackages?: Partial<Record<"base-ui" | "radix", string[]>>;
   /** Other items this one imports, such as `field` using `label`. */
   uses?: string[];
+  /** Search and index data published with the item, such as `category` and `keywords`. */
+  meta?: Record<string, unknown>;
 }
 
 /**
  * Turns Kolam's component folders into a standard registry source project: one file per
  * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
- * that lists them.
+ * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
+ * registry publishes inside the item and as `<name>.md`.
  * The result builds with the same checks as any other registry.
  */
-export async function writeSourceProject(uiSrc: string, outDir: string): Promise<RegistryManifest> {
+export async function writeSourceProject(
+  uiSrc: string,
+  outDir: string,
+  docs: ReadonlyMap<string, string> = new Map(),
+): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
   const system = await readSystem(path.join(uiSrc, "..", "system"));
   const items: RegistryManifest["items"] = [];
@@ -39,6 +46,8 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
     const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
     // A component that uses no primitive is one <name>.tsx file that serves both primitives.
     const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
+    const meta = item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {};
+    const docsFile = await writeDocs(outDir, name, docs.get(name));
     if (
       await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)
     ) {
@@ -53,6 +62,8 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
         ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
         ...uses,
         files: [`registry/ui/${name}.tsx`],
+        ...docsFile,
+        ...meta,
       });
       continue;
     }
@@ -88,6 +99,8 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
       ...uses,
       files: [`registry/ui/${name}.tsx`],
       ...(hasRadix ? { variants: { radix: { files: [`registry/radix/${name}.tsx`] } } } : {}),
+      ...docsFile,
+      ...meta,
     });
   }
   items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir)));
@@ -98,6 +111,19 @@ export async function writeSourceProject(uiSrc: string, outDir: string): Promise
     `${JSON.stringify(manifest, null, 2)}\n`,
   );
   return manifest;
+}
+
+/** Writes an item's docs Markdown into the source project and returns its `docs` field. */
+async function writeDocs(
+  outDir: string,
+  name: string,
+  markdown: string | undefined,
+): Promise<{ docs?: string }> {
+  if (markdown === undefined) return {};
+  const file = `docs/${name}.md`;
+  await mkdir(path.join(outDir, "docs"), { recursive: true });
+  await writeFile(path.join(outDir, file), markdown);
+  return { docs: file };
 }
 
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {

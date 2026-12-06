@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["confirm", "confirmation", "modal", "destructive", "delete"]
+  },
+  "accessibility": [
+    "Focus moves to Cancel when it opens, or to the confirmation field when typed confirmation is needed, and returns to the trigger when it closes.",
+    "Esc and Cancel close it; clicking the scrim does not.",
+    "The title is the alert dialog's accessible name and the description is its accessible description.",
+    "While a returned promise is pending, the action sets aria-busy.",
+    "With reduced motion on, it fades in with no scale."
+  ]
 }

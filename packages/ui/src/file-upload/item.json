@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "File upload",
   "summary": "Picks files by drop or browse, checks type and size first, then shows each upload with its progress.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "media",
+    "keywords": ["dropzone", "drag-and-drop", "attachment", "browse", "picker"]
+  },
+  "accessibility": [
+    "The drop area is a button named by its call to action and the allowed types and size, and Enter or Space opens the file picker.",
+    "The file list is a polite live region, so added, rejected, finished and failed files are announced.",
+    "Each upload has a progress bar named \"Uploading\" plus the file name, and a remove button named \"Remove\" plus the file name.",
+    "Rejected, finished and failed files say so in words, such as \"Over the 10 MB limit\", \"Uploaded\" or \"Upload failed\"."
+  ]
 }

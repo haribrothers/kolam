@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "navigation",
+    "keywords": ["tablist", "panels", "view switcher", "sections", "pill nav"]
+  },
+  "accessibility": [
+    "The tab list is named by its aria-label, and each panel is named by its tab.",
+    "Left and Right Arrow move between tabs, or Up and Down when vertical, and Home and End jump to the first and last.",
+    "Disabled tabs are skipped by the arrow keys.",
+    "The panel follows focus, or with manual activation changes only on Enter or Space.",
+    "The selected tab is marked with aria-selected."
+  ]
 }

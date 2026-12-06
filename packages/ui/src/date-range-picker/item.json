@@ -9,5 +9,16 @@
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "date-time",
+    "keywords": ["calendar", "period", "span", "interval", "booking"]
+  },
+  "accessibility": [
+    "The field is a textbox named by its label, Down opens the calendar, and the calendar button is named \"Open calendar\".",
+    "The calendar opens in a dialog named \"Choose dates\" with a grid for each month, and Shift with an arrow on the end day moves the end of the range.",
+    "Esc closes it and returns focus to the field, and presets set aria-pressed when chosen.",
+    "A wrong range sets aria-invalid and says what is wrong in words, linked to the field.",
+    "With reduced motion on, the calendar fades in without sliding."
+  ]
 }

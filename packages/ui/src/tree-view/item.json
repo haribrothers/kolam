@@ -6,5 +6,16 @@
   "title": "Tree view",
   "summary": "Nested items that open and close, like files and folders, with full keyboard support, checkboxes and folders that load their children when opened.",
   "packages": ["tailwind-variants"],
-  "uses": ["checkbox"]
+  "uses": ["checkbox"],
+  "meta": {
+    "category": "data-display",
+    "keywords": ["file explorer", "hierarchy", "nested list", "folder list", "outline"]
+  },
+  "accessibility": [
+    "It is a tree named by its aria-label, and each item reports its level, its position and, for a folder, whether it is expanded.",
+    "It is one Tab stop: Up and Down Arrow move between items, Home and End go to the first and last, and typing letters jumps to a matching name.",
+    "Right Arrow opens a folder or moves to its first child, Left Arrow closes it or moves to the parent, and * opens every sibling folder.",
+    "Enter selects an item, and in the checkbox variant Space ticks it, with a partly ticked folder marked mixed.",
+    "With reduced motion on, the folder arrow turns with no animation and the loading spinner stops."
+  ]
 }

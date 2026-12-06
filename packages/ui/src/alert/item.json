@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Alert",
   "summary": "A message in the page with an icon, title, description and optional action. Static unless urgent, which sets role=\"alert\".",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "feedback",
+    "keywords": ["callout", "banner", "notice", "message", "warning"]
+  },
+  "accessibility": [
+    "Each variant has its own icon next to the title, so the status never relies on colour alone.",
+    "It has no role by default; only an urgent alert sets role=\"alert\" so screen readers announce it.",
+    "The icon is hidden from screen readers; the title and description carry the message.",
+    "The action is a normal Tab stop, and the dismiss button is named \"Dismiss\"."
+  ]
 }

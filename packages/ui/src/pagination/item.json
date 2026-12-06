@@ -6,5 +6,16 @@
   "title": "Pagination",
   "summary": "Moves between pages of results, numbered or compact, with real links that work without JavaScript and an optional page size picker.",
   "uses": ["select"],
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "navigation",
+    "keywords": ["pager", "page numbers", "paging", "next previous", "table pages"]
+  },
+  "accessibility": [
+    "It is a navigation landmark named Pagination by default, or by its aria-label.",
+    "The current page is marked with aria-current as well as its highlight.",
+    "Every enabled page and arrow control is its own Tab stop, and the arrows are named Previous page and Next page.",
+    "Previous page is disabled on the first page and Next page on the last.",
+    "In the compact variant the page count is a polite live region, and the ellipses are hidden from screen readers."
+  ]
 }

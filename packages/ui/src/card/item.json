@@ -5,5 +5,11 @@
   "status": "internal",
   "title": "Card",
   "summary": "Groups related content and actions in a bordered box. Flat or inset follows the layout style; with a link the whole card is one Tab stop.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": { "category": "layout", "keywords": ["panel", "tile", "box", "container", "surface"] },
+  "accessibility": [
+    "A card with a link is one Tab stop, and its title is the link's accessible name.",
+    "Buttons inside a linked card stay separate Tab stops.",
+    "A card without a link adds no role or Tab stop of its own."
+  ]
 }
