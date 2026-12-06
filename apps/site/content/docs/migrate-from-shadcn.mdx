@@ -1,0 +1,133 @@
+---
+title: Migrate from shadcn/ui
+description: Move a shadcn/ui project to Kolam in one command. It reads only your files, asks per component, and can be undone.
+release: internal
+wide: true
+---
+
+```text
+$ npx kolamui@latest migrate from-shadcn --dry-run
+```
+
+`--dry-run` prints the plan and writes nothing. Run it again without the flag to migrate.
+
+## 1 · Check the plan
+
+The command checks your project, then lists what it would change. It never fetches anything from
+shadcn/ui registries.
+
+**Requirements:** TypeScript, React 19, Tailwind 4, a clean git tree
+
+```text
+$ npx kolamui@latest migrate from-shadcn --dry-run
+✔ Next.js 16 (App Router) · React 19 · TypeScript
+✔ Tailwind CSS 4.3 in app/globals.css
+✔ Import alias @/* → ./* · components in components/ui
+✔ Git tree is clean
+
+Matched · 6 components
+  button.tsx → button   unchanged
+  card.tsx → card       edited
+  dialog.tsx → dialog   unchanged
+  input.tsx → input     unknown
+  sheet.tsx → sheet     unchanged
+  sonner.tsx → toast    unchanged
+No Kolam match · 1
+  form.tsx
+CSS variables · 18 to map, 1 kept
+  --brand-glow
+Files to edit · 15
+  components.json → kolam.json, app/globals.css, 13 files with imports
+
+Dry run. Nothing was written.
+```
+
+<Cards columns={3}>
+  <Card title="edited · unchanged · unknown">
+    Each file is compared with the published shadcn/ui versions. Files that match none are
+    "unknown" and treated as edited.
+  </Card>
+  <Card title="Uncommitted changes?">
+    The command stops so you can review the migration as one diff. Commit or stash first, or pass
+    `--allow-dirty`.
+  </Card>
+  <Card title="Blocks aren't converted yet.">
+    Blocks you added, like dashboard-01, stay as your own code.
+  </Card>
+</Cards>
+
+## 2 · Choose per component
+
+For each matched component, the CLI asks what to do. Unchanged files default to Replace; **edited
+files default to Keep**, so your changes are never thrown away by accident. With `--yes` it uses
+the defaults.
+
+<Cards columns={3}>
+  <Card title="Replace with Kolam (backup kept)">
+    Installs the Kolam item under its own name and rewrites imports. Your old file goes to
+    .kolam/backup. Default for unchanged files.
+  </Card>
+  <Card title="Keep mine (unmanaged)">
+    Leaves the file untouched. It isn't in kolam.lock, so kolam diff and kolam update skip it.
+    Default for edited files.
+  </Card>
+  <Card title="Review diff">
+    Shows your file next to the Kolam item, then asks Replace or Keep. Default when props differ.
+  </Card>
+</Cards>
+
+```text
+? card.tsx has local edits. What should Kolam do?
+  Replace with Kolam (backup kept)
+❯ Keep mine (unmanaged)
+  Review diff
+```
+
+## 3 · Config and tokens
+
+`components.json` becomes `kolam.json` with the same aliases, `rsc` setting and icon library.
+Your CSS variables are mapped to Kolam tokens with their values kept, and the old block stays in a
+comment marked for removal. Both tables are generated from `migrate/shadcn-map.json`, the map the
+command uses.
+
+**CSS variables**
+
+<GeneratedShadcnMap table="variables" />
+
+**Components**
+
+<GeneratedShadcnMap table="components" />
+
+Replaced components move to their Kolam name, and imports are rewritten, such as
+`@/components/ui/sonner` → `@/components/ui/toast`. A component with no Kolam match stays as your
+own code.
+
+## 4 · Check and roll back
+
+After the run, build your app and check the setup. Every file the migration touched is backed up,
+so one command puts everything back.
+
+<Cards columns={2}>
+  <Card title="kolam doctor">
+    Checks versions, `kolam.json`, tokens and your Tailwind setup.
+  </Card>
+  <Card title="kolam restore <timestamp>">
+    Undoes the migration: every changed file, `kolam.json`, the CSS file and rewritten imports go
+    back, and `kolam.lock` is removed if the migration created it. If a step fails, the CLI
+    restores the backup by itself and names the step.
+  </Card>
+</Cards>
+
+`kolam-migration.md` lists what the run did:
+
+| Section                           | What it lists                                                     |
+| --------------------------------- | ----------------------------------------------------------------- |
+| Replaced                          | The components now installed from Kolam, with their versions.     |
+| Kept                              | The components you kept as your own code.                         |
+| No Kolam match                    | shadcn/ui components Kolam has no item for yet.                   |
+| Not from shadcn/ui — left as is   | Files in your UI folder that aren't shadcn/ui components.         |
+| CSS variables                     | Each variable and the Kolam token it now sets, and the ones kept. |
+| Warnings                          | Contrast below 4.5:1 and imports Kolam's version doesn't export.  |
+| npm packages you can remove       | Packages nothing imports any more.                                |
+| Blocks                            | Blocks aren't converted yet, so they are listed as left alone.    |
+| Next steps                        | Build your app and run kolam doctor.                              |
