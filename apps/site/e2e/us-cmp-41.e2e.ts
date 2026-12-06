@@ -109,25 +109,20 @@ test.describe("US-CMP-41 Read a component page", () => {
     );
   });
 
-  test("lists the category's components with the current one marked and All components", async ({
+  test("lists every component by category, with the current one marked, and filters them", async ({
     page,
   }) => {
+    await page.goto("/docs/components");
+    const total = await page.getByTestId("component-card").count();
     await page.goto("/docs/components/dialog");
     const menu = page.getByRole("navigation", { name: "Components" });
-    await expect(menu).toContainText("Overlays");
-    const links = menu.getByRole("link");
-    await expect(links).toHaveText([
-      "Alert dialog",
-      "Context menu",
-      "Dialog",
-      "Drawer",
-      "Dropdown menu",
-      "Hover card",
-      "Popover",
-      "Sheet",
-      "Tooltip",
-      "All components",
-    ]);
+    for (const category of ["Inputs & forms", "Overlays", "Navigation", "Date & time"]) {
+      await expect(menu).toContainText(category);
+    }
+    // Every component on the index is listed, plus All components.
+    await expect(menu.getByRole("link")).toHaveCount(total + 1);
+    await expect(menu.getByRole("link", { name: "Calendar", exact: true })).toBeAttached();
+    await expect(menu.getByRole("link", { name: "Button", exact: true })).toBeAttached();
     await expect(menu.getByRole("link", { name: "Dialog", exact: true })).toHaveAttribute(
       "aria-current",
       "page",
@@ -136,6 +131,11 @@ test.describe("US-CMP-41 Read a component page", () => {
       "href",
       "/docs/components",
     );
+    await menu.getByRole("searchbox", { name: "Filter components" }).fill("date");
+    await expect(menu.getByRole("link").filter({ hasNotText: "All components" })).toHaveText([
+      "Date picker",
+      "Date range picker",
+    ]);
   });
 
   test("lists the item's versions in the changelog", async ({ page }) => {

@@ -20,7 +20,7 @@ import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import {
   type ComponentPageData,
-  categoryPages,
+  componentNavGroups,
   componentPage,
   componentPageMarkdown,
   componentPages,
@@ -103,11 +103,7 @@ export default async function ComponentDocPage({ params }: ComponentPageProps) {
     source.getPages().map((docsPage) => [docsPage.url, docsPage.data.release]),
   );
   const category = page.category ? componentCategories[page.category] : undefined;
-  const nav = {
-    category,
-    items: categoryPages(page.category).map(({ name, title }) => ({ name, title })),
-    current: page.name,
-  };
+  const nav = { groups: componentNavGroups(), current: page.name };
   const command = `npx kolamui add ${page.name}`;
 
   return (
@@ -148,6 +144,7 @@ export default async function ComponentDocPage({ params }: ComponentPageProps) {
                   themes={[...previewThemes]}
                   prompt={page.prompt}
                   markdown={componentPageMarkdown(page.name)}
+                  radix={page.primitives.includes("radix")}
                 />
 
                 <Section id="installation" title="Installation">

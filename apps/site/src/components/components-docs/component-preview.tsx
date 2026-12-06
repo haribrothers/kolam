@@ -10,13 +10,14 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
 } from "@internal/ui/components/dropdown-menu";
+import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import { Toggle } from "@internal/ui/components/toggle";
 import { useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
-import { MoonIcon } from "@/components/site/icons";
-import { previewUrl } from "@/lib/components/preview-settings";
+import { MonitorIcon, MoonIcon, PhoneIcon } from "@/components/site/icons";
+import { type PreviewPrimitives, previewUrl } from "@/lib/components/preview-settings";
 import { useExample } from "./examples";
 import { usePreviewSettings } from "./use-preview-settings";
 
@@ -35,6 +36,8 @@ export interface ComponentPreviewProps {
   prompt: string;
   /** "Copy as Markdown": the page as Markdown, the same as the registry's `<name>.md`. */
   markdown: string;
+  /** False for a Base UI-only component, which has no Radix variant. */
+  radix: boolean;
 }
 
 /** The phone width the "Phone view" preview narrows to. */
@@ -45,8 +48,9 @@ function copy(text: string) {
 }
 
 /**
- * The live preview of the chosen example in an iframe of /preview/<name>, switchable by theme,
- * mode and width, and its source in the primitives picked on the index.
+ * The live preview of the chosen example in an iframe of /preview/<name>, switchable by primitives,
+ * theme, mode and width, and its source in the chosen primitives. The primitives choice is kept in
+ * the browser, so the next component page opens on it too.
  */
 export function ComponentPreview({
   name,
@@ -55,6 +59,7 @@ export function ComponentPreview({
   themes,
   prompt,
   markdown,
+  radix,
 }: ComponentPreviewProps) {
   const { selected } = useExample();
   const { settings, update, ready } = usePreviewSettings();
@@ -66,8 +71,10 @@ export function ComponentPreview({
   const theme = themes.find((candidate) => candidate.id === settings.theme) ?? themes[0];
   const darkAllowed = theme?.dark ?? true;
   const mode = darkAllowed ? settings.mode : "light";
+  // A Base UI-only component shows Base UI whatever was picked on another page.
+  const primitives: PreviewPrimitives = radix ? settings.primitives : "base-ui";
   const source = example
-    ? settings.primitives === "radix"
+    ? primitives === "radix"
       ? (example.source.radix ?? example.source["base-ui"])
       : example.source["base-ui"]
     : "";
@@ -87,6 +94,19 @@ export function ComponentPreview({
     </Select>
   );
 
+  const primitivesControl = (
+    <SegmentedControl
+      aria-label="Primitives"
+      size="sm"
+      value={primitives}
+      onValueChange={(value) => update({ primitives: value as PreviewPrimitives })}
+      options={[
+        { value: "base-ui", label: "Base UI" },
+        { value: "radix", label: "Radix", disabled: !radix },
+      ]}
+    />
+  );
+
   return (
     <>
       <section
@@ -95,19 +115,26 @@ export function ComponentPreview({
         className="mt-8 scroll-mt-22 overflow-hidden rounded-card border border-border"
       >
         <Tabs value={tab} onValueChange={setTab} variant="pill" className="gap-0">
-          <div className="flex flex-wrap items-center gap-2 border-border border-b p-2">
-            {/* On phones the two tabs share the full width. */}
-            <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
-              <TabsList aria-label="Preview or code" className="w-full sm:w-max">
-                <TabsTab value="preview" className="flex-1 sm:flex-none">
-                  Preview
-                </TabsTab>
-                <TabsTab value="code" className="flex-1 sm:flex-none">
-                  Code
-                </TabsTab>
-              </TabsList>
+          <div className="flex flex-col gap-2 border-border border-b p-2">
+            <div className="flex flex-wrap items-center gap-2">
+              {/* On phones the two tabs share the full width. */}
+              <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
+                <TabsList aria-label="Preview or code" className="w-full sm:w-max">
+                  <TabsTab value="preview" className="flex-1 sm:flex-none">
+                    Preview
+                  </TabsTab>
+                  <TabsTab value="code" className="flex-1 sm:flex-none">
+                    Code
+                  </TabsTab>
+                </TabsList>
+              </div>
+              <div className="hidden items-center gap-2 sm:ms-auto sm:flex">
+                <CopyButton value={prompt} label="Copy prompt" />
+                <CopyButton value={markdown} label="Copy as Markdown" />
+              </div>
             </div>
-            <div className="hidden flex-wrap items-center gap-2 sm:ms-auto sm:flex">
+            <div className="hidden flex-wrap items-center gap-2 sm:flex">
+              {primitivesControl}
               <div className="w-36">{themeSelect}</div>
               <Toggle
                 variant="outline"
@@ -119,11 +146,32 @@ export function ComponentPreview({
               >
                 <MoonIcon />
               </Toggle>
-              <Toggle variant="outline" size="sm" pressed={phone} onPressedChange={setPhone}>
-                Phone view
-              </Toggle>
-              <CopyButton value={prompt} label="Copy prompt" />
-              <CopyButton value={markdown} label="Copy as Markdown" />
+              <SegmentedControl
+                aria-label="Preview width"
+                size="sm"
+                value={phone ? "phone" : "desktop"}
+                onValueChange={(value) => setPhone(value === "phone")}
+                options={[
+                  {
+                    value: "desktop",
+                    label: (
+                      <>
+                        <MonitorIcon className="size-4" />
+                        <span className="sr-only">Desktop</span>
+                      </>
+                    ),
+                  },
+                  {
+                    value: "phone",
+                    label: (
+                      <>
+                        <PhoneIcon className="size-4" />
+                        <span className="sr-only">Phone</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
             </div>
           </div>
           <TabsPanel value="preview">
@@ -136,7 +184,7 @@ export function ComponentPreview({
                     example: example.slug,
                     theme: theme?.id,
                     mode,
-                    primitives: settings.primitives,
+                    primitives,
                     width: phone ? phoneWidth : undefined,
                   })}
                   data-testid="component-preview"
@@ -163,6 +211,21 @@ export function ComponentPreview({
                   </Button>
                 }
               >
+                {radix ? (
+                  <>
+                    <DropdownMenuRadioGroup
+                      label="Primitives"
+                      value={primitives}
+                      onValueChange={(value: string) =>
+                        update({ primitives: value as PreviewPrimitives })
+                      }
+                    >
+                      <DropdownMenuRadioItem value="base-ui">Base UI</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="radix">Radix</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                    <DropdownMenuSeparator />
+                  </>
+                ) : null}
                 <DropdownMenuRadioGroup
                   label="Theme"
                   value={theme?.id ?? "kolam"}

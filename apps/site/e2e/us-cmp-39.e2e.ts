@@ -74,16 +74,15 @@ test.describe("US-CMP-39 Browse and filter the component index", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Dialog" })).toBeVisible();
   });
 
-  test('marks cards without a Radix variant "Base UI only" under Radix', async ({ page }) => {
+  test('always marks cards without a Radix variant "Base UI only", with no primitives switch', async ({
+    page,
+  }) => {
     await page.goto("/docs/components");
+    await expect(page.getByRole("radiogroup", { name: "Primitives" })).toHaveCount(0);
     const autocomplete = cards(page).and(page.locator('[data-name="autocomplete"]'));
     const dialog = cards(page).and(page.locator('[data-name="dialog"]'));
-    await expect(autocomplete).not.toContainText("Base UI only");
-    await page.getByRole("radio", { name: "Radix" }).click();
     await expect(autocomplete).toContainText("Base UI only");
     await expect(dialog).not.toContainText("Base UI only");
-    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
-    expect(JSON.parse(stored ?? "{}").primitives).toBe("radix");
   });
 
   test("draws each card's thumbnail in markup and plays its action on hover, with no frames", async ({

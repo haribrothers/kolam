@@ -1,5 +1,6 @@
 import pagesJson from "@generated/component-docs.json";
 import { registryItemDocs } from "../generated-data.ts";
+import { componentCategories } from "../registry-items.ts";
 import type { ComponentPageData } from "./page-data.ts";
 
 /**
@@ -23,9 +24,21 @@ export function componentPage(name: string): ComponentPageData | undefined {
   return pages.find((page) => page.name === name);
 }
 
-/** The other pages in a component's index category, itself included, by title. */
-export function categoryPages(category: string | undefined): ComponentPageData[] {
-  return category ? pages.filter((page) => page.category === category) : [];
+/** Every component page, grouped by index category in the index's order, each group by title. */
+export function componentNavGroups(): {
+  id: string;
+  label: string;
+  items: { name: string; title: string }[];
+}[] {
+  return Object.entries(componentCategories)
+    .map(([id, label]) => ({
+      id,
+      label,
+      items: pages
+        .filter((page) => page.category === id)
+        .map(({ name, title }) => ({ name, title })),
+    }))
+    .filter((group) => group.items.length > 0);
 }
 
 /**

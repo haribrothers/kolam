@@ -15,14 +15,35 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
     await expect(page.getByRole("tabpanel").getByRole("button", { name: /Copy/ })).toBeVisible();
   });
 
-  test("shows the source in the primitives picked on the index", async ({ page }) => {
-    await page.goto("/docs/components");
-    await page.getByRole("radio", { name: "Radix" }).click();
+  test("switches the preview and source between Base UI and Radix on the page, and keeps the choice", async ({
+    page,
+  }) => {
     await page.goto("/docs/components/item");
+    const primitives = page.getByRole("radiogroup", { name: "Primitives" });
+    await primitives.getByRole("radio", { name: "Radix" }).click();
     await expect(preview(page)).toHaveAttribute("src", /primitives=radix/);
     await page.getByRole("tab", { name: "Code" }).click();
     await expect(page.getByTestId("example-source")).toContainText("asChild");
     await expect(page.getByTestId("example-source")).not.toContainText("render={");
+    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
+    expect(JSON.parse(stored ?? "{}").primitives).toBe("radix");
+    await page.goto("/docs/components/dialog");
+    await expect(preview(page)).toHaveAttribute("src", /primitives=radix/);
+  });
+
+  test("keeps a Base UI-only component on Base UI and says so", async ({ page }) => {
+    await page.goto("/docs/components/item");
+    await page
+      .getByRole("radiogroup", { name: "Primitives" })
+      .getByRole("radio", { name: "Radix" })
+      .click();
+    await page.goto("/docs/components/combobox");
+    const radix = page
+      .getByRole("radiogroup", { name: "Primitives" })
+      .getByRole("radio", { name: "Radix" });
+    await expect(radix).toBeDisabled();
+    await expect(page.locator("main")).toContainText("Base UI only");
+    await expect(preview(page)).not.toHaveAttribute("src", /primitives=radix/);
   });
 
   test("lists the free built-in themes by display name", async ({ page }) => {
@@ -62,15 +83,14 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
     await expect(frame(page).locator('main[data-mode="dark"][data-ready]')).toBeAttached();
   });
 
-  test("narrows to 390 px in Phone view, where the dialog opens as a bottom drawer", async ({
+  test("narrows to 390 px with the phone icon, where the dialog opens as a bottom drawer", async ({
     page,
   }) => {
     await page.goto("/docs/components/dialog#example-with-a-form");
-    await page.getByRole("button", { name: "Phone view" }).click();
-    await expect(page.getByRole("button", { name: "Phone view" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const width = page.getByRole("radiogroup", { name: "Preview width" });
+    await expect(width.getByRole("radio", { name: "Desktop" })).toBeChecked();
+    await width.getByRole("radio", { name: "Phone" }).click();
+    await expect(width.getByRole("radio", { name: "Phone" })).toBeChecked();
     await expect.poll(async () => (await preview(page).boundingBox())?.width).toBe(390);
     const drawer = frame(page).locator('[data-slot="drawer-content"]');
     await expect(drawer).toBeVisible();

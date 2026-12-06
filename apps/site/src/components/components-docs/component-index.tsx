@@ -3,7 +3,6 @@
 import { Badge } from "@internal/ui/components/badge";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { Input } from "@internal/ui/components/input";
-import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
@@ -15,12 +14,10 @@ import {
   type IndexChip,
   type IndexEntry,
 } from "@/lib/components/index-model";
-import type { PreviewPrimitives } from "@/lib/components/preview-settings";
 import { ComponentThumbnail } from "./thumbnails/thumbnail";
-import { usePreviewSettings } from "./use-preview-settings";
 
 export interface ComponentIndexProps {
-  /** The title and intro, with the primitives switch beside them. */
+  /** The title and intro. */
   heading: ReactNode;
   entries: IndexEntry[];
   chips: IndexChip[];
@@ -30,16 +27,10 @@ export interface ComponentIndexProps {
 const chipClass =
   "border border-border bg-surface px-3 font-normal aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground aria-pressed:hover:bg-primary-hover";
 
-const primitiveOptions = [
-  { value: "base-ui", label: "Base UI" },
-  { value: "radix", label: "Radix" },
-];
-
 /** The filters and the grid of component cards on the component index. */
 export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps) {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
-  const { settings, update } = usePreviewSettings();
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("category");
@@ -51,21 +42,9 @@ export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps)
     [entries, category, query],
   );
 
-  const choosePrimitives = (value: string) => update({ primitives: value as PreviewPrimitives });
-
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        {heading}
-        <SegmentedControl
-          aria-label="Primitives"
-          size="sm"
-          options={primitiveOptions}
-          value={settings.primitives}
-          onValueChange={choosePrimitives}
-          className="shrink-0 self-start sm:self-end"
-        />
-      </div>
+      {heading}
       <div className="flex flex-wrap items-center gap-3">
         <div className="w-full sm:w-80">
           <Input
@@ -103,7 +82,7 @@ export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps)
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((entry) => (
-            <IndexCard key={entry.name} entry={entry} primitives={settings.primitives} />
+            <IndexCard key={entry.name} entry={entry} />
           ))}
         </ul>
       )}
@@ -112,9 +91,8 @@ export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps)
 }
 
 /** A component's card: its drawing, which plays its one action on hover or focus, and its name. */
-function IndexCard({ entry, primitives }: { entry: IndexEntry; primitives: PreviewPrimitives }) {
+function IndexCard({ entry }: { entry: IndexEntry }) {
   const href = entry.demo ?? `/docs/components/${entry.name}`;
-  const baseUiOnly = primitives === "radix" && !entry.radix;
   return (
     <li
       className="relative flex flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover"
@@ -133,7 +111,7 @@ function IndexCard({ entry, primitives }: { entry: IndexEntry; primitives: Previ
         <span className="flex flex-wrap justify-end gap-1">
           {entry.isNew ? <Badge variant="accent">New</Badge> : null}
           {entry.demo ? <Badge variant="outline">Demo</Badge> : null}
-          {baseUiOnly ? <Badge variant="secondary">Base UI only</Badge> : null}
+          {entry.radix ? null : <Badge variant="secondary">Base UI only</Badge>}
         </span>
       </div>
     </li>
