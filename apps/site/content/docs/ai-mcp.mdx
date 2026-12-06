@@ -2,7 +2,106 @@
 title: AI & MCP
 description: Give your coding agent the registry. It can search components, read their props and examples, and add them using your kolam.json, so it follows your style, primitives and icons instead of guessing.
 release: internal
+wide: true
 ---
+
+## Connect the MCP server
+
+`kolam init` connects the tools you pick in its AI tools step. To connect one by hand, choose
+your tool. Every setup runs the same server, `npx -y kolamui mcp`, in your project folder.
+
+<McpClients />
+
+Read-only mode starts the server without the tools that write files, for a first look or a shared
+machine.
+
+## Agent skill
+
+The skill is a short guide your agent reads before it works on Kolam code, so it uses the CLI,
+tokens and components the Kolam way.
+
+<AgentSkillInstall />
+
+`kolam update skill` brings in a new version of the skill and keeps your own edits.
+
+## What the agent can do
+
+<McpTools />
+
+Clients ask before running tools that write files, if you have approvals on.
+
+## See it in action
+
+One request, three tool calls. Open a step to see what the agent sent and what came back.
+
+<AgentExample request="Add a pricing section to the landing page.">
+  <ToolStep
+    tool="kolam_search"
+    summary="3 blocks match “pricing section”"
+    timing="310 ms"
+    input='{ "query": "pricing section" }'
+    output={[
+      "pricing-01  block  Three plans side by side",
+      "pricing-02  block  Plans with a monthly and yearly switch",
+      "pricing-03  block  One plan with a feature list",
+    ]}
+  />
+  <ToolStep
+    tool="kolam_get_item"
+    summary="pricing-02 · props, examples and what it uses"
+    timing="180 ms"
+    input='{ "name": "pricing-02" }'
+    output={[
+      "pricing-02 1.1.0 · block",
+      "uses: card, button, badge, segmented-control",
+      "props: plans, period, onPeriodChange",
+    ]}
+  />
+  <ToolStep
+    tool="kolam_add"
+    summary="4 files added, 1 kept"
+    timing="1.2 s"
+    input='{ "items": ["pricing-02"] }'
+    output={[
+      "+ components/blocks/pricing-02.tsx",
+      "+ components/ui/card.tsx",
+      "+ components/ui/badge.tsx",
+      "+ components/ui/segmented-control.tsx",
+      "  components/ui/button.tsx has your edits, kept",
+    ]}
+  />
+</AgentExample>
+
+<WhenShipped phase={6}>
+  <Callout tone="info">
+    Pro blocks show up in search for everyone, but only install for Pro members. The agent says so
+    instead of failing.
+  </Callout>
+</WhenShipped>
+
+## Hosted endpoint
+
+Some agents can't run a local command. They can connect to Kolam's hosted server over HTTPS
+instead.
+
+```text
+https://kolamui.com/mcp
+```
+
+It offers `kolam_search` and `kolam_get_item`, both read-only, over Kolam's public registry. It
+never reads or writes your files, so the tools that compare, audit and write stay in the local
+server. Up to 60 calls a minute.
+
+```json
+{
+  "mcpServers": {
+    "kolam": {
+      "type": "http",
+      "url": "https://kolamui.com/mcp"
+    }
+  }
+}
+```
 
 ## Docs for any AI tool
 
