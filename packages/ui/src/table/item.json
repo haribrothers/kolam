@@ -15,5 +15,6 @@
     "It is a native table named by its caption, with column headings scoped to their columns.",
     "A sortable heading holds a button, and the heading reports its order with aria-sort.",
     "While loading it is aria-busy and shows skeleton rows."
-  ]
+  ],
+  "examples": ["status-and-actions", "sortable-columns", "empty-state"]
 }

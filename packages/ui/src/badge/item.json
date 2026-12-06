@@ -6,11 +6,15 @@
   "title": "Badge",
   "summary": "A short label for a status, a count or a category, with an optional dot and remove button. Status colours always come with a word.",
   "packages": ["tailwind-variants"],
-  "meta": { "category": "data-display", "keywords": ["tag", "chip", "pill", "label", "status"] },
+  "meta": {
+    "category": "data-display",
+    "keywords": ["tag", "chip", "pill", "label", "status"]
+  },
   "accessibility": [
     "Status colours always come with a word, so the meaning never relies on colour alone.",
     "The dot is decorative and hidden from screen readers.",
     "It isn't focusable unless it is removable.",
     "The remove button is named \"Remove\" plus the badge's text, and Enter or Space removes it."
-  ]
+  ],
+  "examples": ["status-in-a-list", "notification-counts", "removable-filters"]
 }

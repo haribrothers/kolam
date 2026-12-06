@@ -19,5 +19,6 @@
     "A status dot is said in words with the name, such as \"Asha Kumar, online\", so it never relies on colour alone.",
     "An avatar with no name shows an icon and is hidden from screen readers.",
     "It isn't focusable on its own; wrap it in a link to make it a Tab stop."
-  ]
+  ],
+  "examples": ["member-list", "group-with-overflow", "teams-and-people"]
 }

@@ -20,5 +20,6 @@
     "Disabled tabs are skipped by the arrow keys.",
     "The panel follows focus, or with manual activation changes only on Enter or Space.",
     "The selected tab is marked with aria-selected."
-  ]
+  ],
+  "examples": ["settings-sections", "pill-with-counts", "vertical"]
 }
