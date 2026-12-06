@@ -105,9 +105,9 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       .click();
     const dialog = page.getByRole("dialog", { name: "Search docs" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("searchbox", { name: "Search docs" })).toBeFocused();
-    await dialog.getByRole("searchbox").fill("installation");
-    await expect(dialog.getByRole("link", { name: /Installation/ }).first()).toBeVisible();
+    await expect(dialog.getByRole("combobox", { name: /^Search docs/ })).toBeFocused();
+    await dialog.getByRole("combobox").fill("installation");
+    await expect(dialog.getByRole("option", { name: /Installation/ }).first()).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await page.keyboard.press("ControlOrMeta+k");

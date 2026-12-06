@@ -13,9 +13,9 @@ test.describe("US-SITE-32 Preview badges and unreleased pages", () => {
     expect(response?.status()).toBe(200);
     expect(response?.headers()["x-robots-tag"]).toBe("noindex");
     const llms = await (await request.get("/llms.txt")).text();
-    expect(llms).toContain("[Installation](https://staging.kolamui.com/docs/installation)");
-    const results = await (await request.get("/api/search?query=installation")).json();
-    expect(results.map((result: { url: string }) => result.url)).toContain("/docs/installation");
+    expect(llms).toContain("[Installation](https://staging.kolamui.com/docs/installation.md)");
+    const { entries } = await (await request.get("/api/search/entries")).json();
+    expect(entries.map((entry: { url: string }) => entry.url)).toContain("/docs/installation");
   });
 
   test("puts the Preview badge by the title, a label in the sidebar and the banner", async ({

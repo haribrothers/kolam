@@ -22,6 +22,8 @@ apps/site/public/r/
 apps/site/public/r-staging/
 apps/site/public/schema.json
 apps/site/public/registry-schema.json
+# The recorded kolam init output the installation guide shows (apps/site scripts/init-output.ts)
+apps/site/.generated/
 
 # Test output
 test-results/

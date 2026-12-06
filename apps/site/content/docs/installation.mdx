@@ -4,7 +4,11 @@ description: Set up Kolam in a new or existing React project. The CLI detects yo
 release: internal
 ---
 
+<FrameworkGuide>
+
 ## 1. Create a project
+
+<Framework id="next">
 
 Skip this step if you already have a Next.js project with Tailwind CSS 4.
 
@@ -12,14 +16,91 @@ Skip this step if you already have a Next.js project with Tailwind CSS 4.
 npx create-next-app@latest my-app
 ```
 
-## 2. Run init
+</Framework>
+
+<Framework id="vite">
+
+Skip this step if you already have a Vite project with React, TypeScript and Tailwind CSS 4.
 
 ```bash
-npx kolamui@latest init
+npm create vite@latest my-app -- --template react-ts
+cd my-app
+npm install tailwindcss @tailwindcss/vite
+npm install -D @types/node
 ```
 
-The CLI asks which primitives, theme and icons you want, then writes `kolam.json` and adds the
-theme tokens to your CSS.
+Replace the contents of `src/index.css` with Tailwind:
+
+```css
+@import "tailwindcss";
+```
+
+Add the Tailwind plugin and the `@` import alias to `vite.config.ts`:
+
+```ts
+import path from "node:path";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: { alias: { "@": path.resolve(__dirname, "./src") } },
+});
+```
+
+Then add the same alias to `compilerOptions` in `tsconfig.json` and `tsconfig.app.json`:
+
+```json
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "@/*": ["./src/*"] }
+  }
+}
+```
+
+</Framework>
+
+<Framework id="react-router">
+
+Skip this step if you already have a React Router app in framework mode with Tailwind CSS 4. The
+starter comes with Tailwind CSS 4 and the `~/*` import alias.
+
+```bash
+npx create-react-router@latest my-app
+```
+
+</Framework>
+
+<Framework id="manual">
+
+Kolam works in any React 19 project with TypeScript and Tailwind CSS 4. Set Tailwind up the way
+your framework's docs describe, then follow the manual steps below.
+
+</Framework>
+
+## 2. Run init
+
+<InitTerminal />
+
+<Framework id="next vite react-router astro tanstack-start">
+
+With `--yes`, init takes every default: Base UI, the kolam theme, lucide icons and the flat
+layout. Leave it out to choose each one.
+
+</Framework>
+
+<Framework id="manual">
+
+<ManualSetup />
+
+</Framework>
+
+<Callout>
+  Using Radix already? Choose **Radix** at the Primitives prompt, or set `"primitives": "radix"` in
+  kolam.json. Components without a Radix version fall back to Base UI and the CLI tells you which.
+</Callout>
 
 ## 3. Add a component
 
@@ -27,15 +108,11 @@ theme tokens to your CSS.
 npx kolamui add button dialog
 ```
 
-Each component is copied to `components/ui/` as source you own. Only the packages it needs are
-installed.
+Each component is copied to <ComponentsFolder /> as source you own. Only the packages it needs
+are installed.
 
 ## 4. Use it
 
-```tsx
-import { Button } from "@/components/ui/button";
+<UseIt />
 
-export default function Page() {
-  return <Button>Save changes</Button>;
-}
-```
+</FrameworkGuide>

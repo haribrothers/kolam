@@ -31,6 +31,9 @@ export const docs = defineDocs({
   docs: {
     schema: docsPageSchema,
     mdxOptions: applyMdxPreset({ rehypeCodeOptions: false }),
+    // Each page's Markdown, for /docs/<slug>.md, llms-full.txt and "Copy page as Markdown". MDX
+    // components render their own Markdown form (components/docs/markdown-components.tsx).
+    postprocess: { includeProcessedMarkdown: { output: "function", headingIds: false } },
   },
 });
 

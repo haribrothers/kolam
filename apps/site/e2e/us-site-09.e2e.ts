@@ -84,7 +84,7 @@ test.describe("US-SITE-09 homepage on a phone", () => {
       });
     }).toPass();
     const dialog = page.getByRole("dialog", { name: "Search docs" });
-    await expect(dialog.getByRole("searchbox", { name: "Search docs" })).toBeFocused();
+    await expect(dialog.getByRole("combobox", { name: /^Search docs/ })).toBeFocused();
     // Once the opening scale has settled, the dialog covers the whole screen.
     await expect
       .poll(async () => {

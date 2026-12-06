@@ -1,0 +1,15 @@
+---
+title: Theming and tokens
+description: Every colour, size, radius, shadow and animation in Kolam comes from a token. Change a token and every component that uses it follows. Tokens are stored in the W3C design-token format and built into CSS variables for Tailwind.
+release: internal
+full: true
+---
+
+<TokenReference />
+
+## What init adds to your CSS
+
+The theme block goes inline into the CSS file named by `tailwind.css` in kolam.json. Nothing
+imports `@kolamui/tokens`: the values live in your project, so you can change any of them.
+
+<ThemeBlockCode />

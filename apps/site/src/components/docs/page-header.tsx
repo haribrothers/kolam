@@ -2,6 +2,7 @@ import { Alert } from "@internal/ui/components/alert";
 import { Badge } from "@internal/ui/components/badge";
 import { Breadcrumb, type BreadcrumbItem } from "@internal/ui/components/breadcrumb";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { proseLink } from "@/components/site/styles";
 import type { Release } from "@/lib/release";
 
@@ -10,13 +11,15 @@ export interface PageHeaderProps {
   title: string;
   description?: string | undefined;
   release: Release;
+  /** Buttons under the lead, such as "Copy page as Markdown". */
+  actions?: ReactNode;
 }
 
 /**
  * The top of a docs page: breadcrumb, title and lead. A preview page also gets the Preview badge
  * by its title and a banner saying its API may change.
  */
-export function PageHeader({ breadcrumb, title, description, release }: PageHeaderProps) {
+export function PageHeader({ breadcrumb, title, description, release, actions }: PageHeaderProps) {
   const preview = release === "preview";
   return (
     <header className="flex flex-col">
@@ -43,6 +46,7 @@ export function PageHeader({ breadcrumb, title, description, release }: PageHead
       {description ? (
         <p className="mt-4 text-lg text-muted-foreground leading-relaxed">{description}</p>
       ) : null}
+      {actions ? <div className="mt-4 flex flex-wrap gap-2">{actions}</div> : null}
     </header>
   );
 }

@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { phaseContext } from "@/lib/build";
 import { approvedShowcaseEntries } from "@/lib/showcase";
+import { searchDialogProps } from "@/lib/site-content";
 import {
   footerColumns,
   headerNav,
@@ -15,7 +16,7 @@ import { SearchProvider } from "./search";
 /** The header, main content and footer that every site page shares. */
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
-    <SearchProvider>
+    <SearchProvider {...searchDialogProps()}>
       <div className="flex min-h-dvh flex-col">
         <a
           href="#content"

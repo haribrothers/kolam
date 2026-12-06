@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { HomePage } from "@/components/home/home-page";
 import { SearchProvider } from "@/components/site/search";
 import { siteEnvironment } from "@/lib/build";
+import { searchDialogProps } from "@/lib/site-content";
 
 export const metadata: Metadata = {
   title: "Homepage with every phase shipped",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 export default function HomePreviewPage() {
   if (siteEnvironment === "production") notFound();
   return (
-    <SearchProvider>
+    <SearchProvider {...searchDialogProps()}>
       <HomePage context={{ shippedPhase: 12 }} componentCount={null} />
     </SearchProvider>
   );

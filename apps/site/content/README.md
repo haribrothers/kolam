@@ -44,8 +44,43 @@ Defined in `src/components/docs/mdx-components.tsx`:
 - `<WhenShipped phase={n}>…</WhenShipped>`: content left out until phase `n` ships. Never put a
   heading inside it (the outline would list it); the build check refuses that.
 - `<LicenceFileLink />`: the button to the repository's `LICENSE` file.
+- `<FrameworkGuide>…</FrameworkGuide>`: framework tabs over a guide (one per framework `kolam init`
+  detects, then Manual). Inside it, `<Framework id="next vite">…</Framework>` shows content for
+  those frameworks only; the chosen framework is remembered across pages. Keep headings outside
+  `<Framework>` so the outline lists each step once.
+- `<InitTerminal />`, `<ComponentsFolder />`, `<UseIt />`, `<ManualSetup />`: the installation
+  guide's per-framework parts, rendered from the real `kolam init --yes` output that
+  `scripts/init-output.ts` records before every build (never hand-copied).
+- `<Callout>…</Callout>`: an accent note, such as the Radix callout.
+- `<TokenReference />` and `<ThemeBlockCode />`: the token tables from `@kolamui/tokens` and the
+  theme block exactly as init writes it.
+- `<AiDocsFiles />` and `<CopyPromptSample />`: the "Docs for any AI tool" previews and the copy
+  buttons' explanation.
 
-Add a component there when a page needs one, built from `packages/ui` and the tokens.
+Add a component there when a page needs one, built from `packages/ui` and the tokens, and give it a
+Markdown form in `src/components/docs/markdown-components.tsx` (see below).
+
+Fenced code blocks get a copy button. In a terminal block, only the lines starting with `$ ` are
+copied, without the prompt.
+
+`full: true` in the frontmatter makes a page full width with no outline column, for wide tables
+such as the token reference.
+
+## Markdown, llms.txt and search
+
+Every docs page is also served as Markdown at `/docs/<slug>.md` (and `/docs.md`), behind its "Copy
+page as Markdown" button, and in `/llms-full.txt`; `/llms.txt` lists each page's `.md` with its
+`description`, then every component. Component pages (`/docs/components/<name>.md`) use the item
+Markdown the registry build writes next to the item, or its summary and install command until it
+does. All of it is built at build time from the pages and items the build publishes.
+
+An MDX component that isn't plain text needs a Markdown form: a server component in
+`markdown-components.tsx` that calls `asMarkdown()` and returns its content as Markdown (all
+framework tabs, every token group, the whole code). Without one, the Markdown shows its JSX.
+
+Search (⌘K) is an Orama index built at build time (`/api/search`) and searched in the browser. It
+finds components (titles, names and `meta.keywords` from the registry), blocks once phase 4 ships,
+and docs pages (titles and headings).
 
 ## Pages that aren't content files
 

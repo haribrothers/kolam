@@ -8,6 +8,8 @@ const pages = [
   "/",
   "/docs",
   "/docs/installation",
+  "/docs/theming",
+  "/docs/ai-mcp",
   "/legal/terms",
   "/legal/privacy",
   "/legal/licence",
@@ -46,7 +48,16 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/docs/installation");
     await page.getByRole("button", { name: /^Search docs/ }).click();
-    await expect(page.getByRole("dialog", { name: "Search docs" })).toBeVisible();
+    const search = page.getByRole("dialog", { name: "Search docs" });
+    await expect(search).toBeVisible();
+    await expect(search.getByRole("option").first()).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // With results, and with nothing found.
+    await search.getByRole("combobox").fill("button");
+    await expect(search.getByRole("option", { name: /Button/ }).first()).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await search.getByRole("combobox").fill("zebra");
+    await expect(search.getByText('No results for "zebra"')).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Docs menu" }).click();

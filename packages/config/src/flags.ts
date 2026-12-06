@@ -107,7 +107,7 @@ export interface PhaseFlagDefinition {
 
 /** Site controls held back until their phase ships. */
 export const phaseFlags = {
-  blocks: { phase: 4, description: "Blocks in the site header, footer and 404 page" },
+  blocks: { phase: 4, description: "Blocks in the site header, footer, 404 page and search" },
   templates: { phase: 4, description: "Templates in the site header" },
   stableRelease: {
     phase: 4,
@@ -115,7 +115,10 @@ export const phaseFlags = {
   },
   studio: { phase: 5, description: "Studio and Open Studio links in the site header and footer" },
   waitlist: { phase: 5, description: "The Studio waitlist section of the privacy policy" },
-  pricing: { phase: 6, description: "Pricing links, plans and the Pro and Team licence terms" },
+  pricing: {
+    phase: 6,
+    description: "Pricing links, plans, the Pro and Team licence terms and Pro tags in search",
+  },
   figma: { phase: 10, description: "The Figma docs page" },
   marketplace: { phase: 11, description: "Marketplace in the site footer" },
 } as const satisfies Record<string, PhaseFlagDefinition>;

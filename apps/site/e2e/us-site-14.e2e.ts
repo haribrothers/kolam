@@ -28,7 +28,7 @@ test.describe("US-SITE-14 404 page", () => {
     await page.goto("/guides/getting-started-with-kolam");
     await page.getByRole("main").getByRole("button", { name: "Search docs" }).click();
     const dialog = page.getByRole("dialog", { name: "Search docs" });
-    await expect(dialog.getByRole("searchbox")).toHaveValue("getting started with kolam");
+    await expect(dialog.getByRole("combobox")).toHaveValue("getting started with kolam");
   });
 
   test("goes home from Go to home", async ({ page }) => {

@@ -7,7 +7,20 @@ import type { ComponentProps, ReactNode } from "react";
 import { GitHubIcon } from "@/components/site/icons";
 import { proseLink } from "@/components/site/styles";
 import { phaseContext } from "@/lib/build";
+import { nodeText } from "@/lib/node-text";
 import { licenceFileUrl } from "@/lib/site-nav";
+import { AiDocsFiles, CopyPromptSample } from "./ai-docs";
+import { CodeBlock } from "./code-block";
+import { Framework } from "./framework-tabs";
+import {
+  Callout,
+  ComponentsFolder,
+  FrameworkGuide,
+  InitTerminal,
+  ManualSetup,
+  UseIt,
+} from "./install-guide";
+import { ThemeBlockCode, TokenReference } from "./token-reference";
 
 /** A grid of linked cards, such as the Introduction page's next steps. */
 function Cards({ children }: { children: ReactNode }) {
@@ -53,10 +66,13 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   );
 }
 
-/** Code blocks scroll sideways on narrow screens, so they take keyboard focus. */
-function Pre(props: ComponentProps<"pre">) {
-  // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
-  return <pre tabIndex={0} {...props} />;
+/** A fenced code block, with a copy button. */
+function Pre({ children, ...props }: ComponentProps<"pre">) {
+  return (
+    <CodeBlock code={nodeText(children).replace(/\n$/, "")} {...props}>
+      {children}
+    </CodeBlock>
+  );
 }
 
 /** The components every docs and legal page can use in MDX. */
@@ -67,4 +83,15 @@ export const mdxComponents: MDXComponents = {
   Card,
   WhenShipped,
   LicenceFileLink,
+  FrameworkGuide,
+  Framework,
+  InitTerminal,
+  ComponentsFolder,
+  UseIt,
+  ManualSetup,
+  Callout,
+  TokenReference,
+  ThemeBlockCode,
+  AiDocsFiles,
+  CopyPromptSample,
 };

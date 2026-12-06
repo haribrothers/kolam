@@ -1,6 +1,7 @@
-import type { Phase } from "@internal/config/flags";
+import { isPhaseFlagOn, type Phase } from "@internal/config/flags";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { searchFieldLabel } from "../../lib/search";
 import { SearchProvider } from "../site/search";
 import { HomePage } from "./home-page";
 
@@ -8,6 +9,8 @@ import { HomePage } from "./home-page";
 export function renderHome(phase: Phase, componentCount: number | null = 76): string {
   return renderToStaticMarkup(
     createElement(SearchProvider, {
+      suggestions: [],
+      label: searchFieldLabel(isPhaseFlagOn("blocks", { shippedPhase: phase })),
       children: createElement(HomePage, { context: { shippedPhase: phase }, componentCount }),
     }),
   );

@@ -4,9 +4,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "next dev --port 3000",
+    "dev": "pnpm run data && next dev --port 3000",
     "build": "opennextjs-cloudflare build",
-    "build:next": "node scripts/check-content.ts && node ../../packages/registry-build/bin/registry-build.mjs --staging && next build",
+    "build:next": "node scripts/check-content.ts && pnpm run data && next build",
+    "data": "node ../../packages/registry-build/bin/registry-build.mjs --staging && node scripts/registry-data.ts && node scripts/init-output.ts",
     "check:content": "node scripts/check-content.ts",
     "start": "wrangler dev --port 3000",
     "deploy": "opennextjs-cloudflare deploy",

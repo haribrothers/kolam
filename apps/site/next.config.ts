@@ -37,6 +37,13 @@ const config: NextConfig = {
     KOLAM_SHIPPED_PHASE: String(shippedPhase),
     KOLAM_COMPONENT_COUNT: componentCount(),
   },
+  async rewrites() {
+    // Every docs page as Markdown: /docs.md and /docs/<slug>.md.
+    return [
+      { source: "/docs.md", destination: "/llms.mdx/docs" },
+      { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*" },
+    ];
+  },
   async headers() {
     // Staging is never indexed by search engines.
     if (siteEnvironment !== "staging") return [];
