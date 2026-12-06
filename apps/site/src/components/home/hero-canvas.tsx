@@ -4,45 +4,157 @@ import { Avatar, AvatarGroup } from "@internal/ui/components/avatar";
 import { Badge } from "@internal/ui/components/badge";
 import { Switch } from "@internal/ui/components/switch";
 import { Toast } from "@internal/ui/components/toast";
-import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { floating } from "./content";
+import { plainToast } from "./styles";
+
+// The kolam on a 3 × 3 pulli grid, dots 80 apart: an outer loop, a four-petal line through the
+// centre, a ring round the middle dot and one round each corner dot. Drawn in this order.
+const strokes = [
+  "M220 50 Q390 50 390 220 Q390 390 220 390 Q50 390 50 220 Q50 50 220 50",
+  "M220 50 Q220 220 390 220 Q220 220 220 390 Q220 220 50 220 Q220 220 220 50",
+  "M220 180 Q260 180 260 220 Q260 260 220 260 Q180 260 180 220 Q180 180 220 180",
+];
+const cornerRings = [
+  { x: 140, y: 140 },
+  { x: 300, y: 140 },
+  { x: 300, y: 300 },
+  { x: 140, y: 300 },
+];
+const dots = [140, 220, 300].flatMap((y) => [140, 220, 300].map((x) => ({ x, y })));
 
 /**
- * One unbroken line around a 3 × 3 pulli grid (dots 80 apart), drawn by the diagonal sikku rule
- * with the crossings chosen so it closes into a single loop.
+ * The drawing itself. With motion it loops: the dots pop in one by one, the line traces round
+ * them, the guides measure it, the line dims and the loop becomes a button, then it starts again.
+ * Still, it shows all of that finished. The phone drawing is cropped to the kolam, without the
+ * grid and the guides.
  */
-const kolamPath =
-  "M47.2 47.2Q14.4 80 47.2 100Q80 120 100 140Q120 160 140 180Q160 200 180 220Q200 240 180 272.8Q160 305.6 140 272.8Q120 240 140 220Q160 200 180 180Q200 160 220 140Q240 120 272.8 100Q305.6 80 272.8 47.2Q240 14.4 220 47.2Q200 80 220 100Q240 120 272.8 140Q305.6 160 272.8 180Q240 200 220 220Q200 240 220 272.8Q240 305.6 272.8 272.8Q305.6 240 272.8 220Q240 200 220 180Q200 160 180 140Q160 120 140 100Q120 80 140 47.2Q160 14.4 180 47.2Q200 80 180 100Q160 120 140 140Q120 160 100 180Q80 200 47.2 220Q14.4 240 47.2 272.8Q80 305.6 100 272.8Q120 240 100 220Q80 200 47.2 180Q14.4 160 47.2 140Q80 120 100 100Q120 80 100 47.2Q80 14.4 47.2 47.2Z";
+function KolamDrawing({ compact, className }: { compact: boolean; className: string }) {
+  return (
+    <svg
+      aria-hidden="true"
+      focusable={false}
+      viewBox={compact ? "40 40 360 360" : "0 0 440 440"}
+      data-slot="kolam-drawing"
+      className={`home-kolam block h-auto w-full rounded-2xl border border-border bg-background ${className}`}
+    >
+      {compact ? null : (
+        <>
+          <path
+            className="stroke-nav-active"
+            strokeWidth="1"
+            d="M0 60H440M0 140H440M0 220H440M0 300H440M0 380H440M60 0V440M140 0V440M220 0V440M300 0V440M380 0V440"
+          />
+          <g
+            data-slot="kolam-guide"
+            className="home-kolam-guide fill-none stroke-faint-foreground"
+            strokeWidth="1"
+          >
+            <path d="M50 26H390M50 21V31M390 21V31M414 50V390M409 50H419M409 390H419" />
+            <path d="M110 185V255M330 185V255" strokeDasharray="3 4" />
+          </g>
+          <g className="home-kolam-guide fill-muted-foreground font-mono" fontSize="11">
+            <text x="220" y="18" textAnchor="middle">
+              pulli 3 × 3 · 1 line · 0 lifts
+            </text>
+            <text x="404" y="224" textAnchor="end" transform="rotate(-90 404 224)">
+              340
+            </text>
+            <text x="24" y="426">
+              {"kolam → <Button />"}
+            </text>
+            <text x="416" y="426" textAnchor="end">
+              --radius-xl
+            </text>
+          </g>
+        </>
+      )}
+      <g
+        data-slot="kolam-lines"
+        className="home-kolam-lines fill-none stroke-accent"
+        strokeWidth={compact ? 2.6 : 2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {strokes.map((d, index) => (
+          <path
+            key={d}
+            data-slot="kolam-line"
+            data-order={index + 1}
+            className="home-kolam-line"
+            pathLength={1}
+            d={d}
+          />
+        ))}
+        {cornerRings.map((ring, index) => (
+          <circle
+            key={`${ring.x}-${ring.y}`}
+            data-slot="kolam-line"
+            data-order={strokes.length + index + 1}
+            className="home-kolam-line"
+            pathLength={1}
+            cx={ring.x}
+            cy={ring.y}
+            r="30"
+          />
+        ))}
+      </g>
+      <g data-slot="pulli" className="fill-foreground">
+        {dots.map((dot, index) => (
+          <circle
+            key={`${dot.x}-${dot.y}`}
+            className="home-kolam-dot"
+            style={{ "--order": index } as CSSProperties}
+            cx={dot.x}
+            cy={dot.y}
+            r={compact ? 4.5 : 4}
+          />
+        ))}
+      </g>
+      <rect
+        data-slot="kolam-outline"
+        className="home-kolam-outline fill-none stroke-primary"
+        pathLength={1}
+        x="110"
+        y="190"
+        width="220"
+        height="60"
+        rx="16"
+        strokeWidth={compact ? 2.2 : 2}
+      />
+      <g data-slot="kolam-button" className="home-kolam-button">
+        <rect className="fill-primary" x="110" y="190" width="220" height="60" rx="16" />
+        <text
+          x="220"
+          y="227"
+          textAnchor="middle"
+          fontSize={compact ? 20 : 19}
+          className="fill-primary-foreground font-medium font-sans"
+        >
+          Get started
+        </text>
+      </g>
+    </svg>
+  );
+}
 
-const dots = [80, 160, 240].flatMap((y) => [80, 160, 240].map((x) => ({ x, y })));
-/** Grid lines through the dots, across the whole canvas. */
-const gridLines = [-40, 0, 80, 160, 240, 320, 360];
-
-/**
- * pending: waiting to scroll into view (line and chips hidden, only when motion is allowed);
- * tracing: the line draws and the chips fade up; done: everything still.
- */
-type TraceState = "pending" | "tracing" | "done";
-
-/** A floating chip: the `index` sets its place in the fade-up stagger. */
+/** A piece floating beside the drawing. `framed` is false for a component with its own frame. */
 function Chip({
-  index,
+  pace,
   framed = true,
   className,
   children,
 }: {
-  index: number;
-  /** False for a component that draws its own floating frame, such as a toast. */
+  pace: Record<string, string | number>;
   framed?: boolean;
   className: string;
   children: ReactNode;
 }) {
-  // The stagger between chips: three quarters of the stagger token, 30 ms at the default.
-  const style = { transitionDelay: `calc(var(--stagger) * 0.75 * ${index})` } as CSSProperties;
   return (
     <div
       data-slot="hero-chip"
-      style={style}
-      className={`absolute z-10 ${framed ? "rounded-card border border-border bg-popover shadow-overlay" : ""} group-data-[trace=done]/canvas:transition-none group-data-[trace=tracing]/canvas:transition-[opacity,translate] group-data-[trace=tracing]/canvas:duration-(--duration-slow) group-data-[trace=tracing]/canvas:ease-enter motion-safe:group-data-[trace=pending]/canvas:translate-y-2 motion-safe:group-data-[trace=pending]/canvas:opacity-0 ${className}`}
+      style={pace as CSSProperties}
+      className={`home-bob absolute z-10 ${framed ? "flex items-center gap-2.5 rounded-card border border-border bg-popover px-3.5 py-2.5 text-foreground text-sm shadow-overlay" : ""} ${className}`}
     >
       {children}
     </div>
@@ -50,120 +162,46 @@ function Chip({
 }
 
 /**
- * The hero's kolam drawing: the line traces once, the first time the canvas scrolls into view,
- * and the chips around it fade up and stay. With reduced motion everything shows finished. It is
- * decorative, so assistive technology skips it and nothing inside takes focus.
+ * The hero's kolam drawing with the pieces that float beside it: four on a wide screen, two on a
+ * phone. It is decorative, so assistive technology skips it and nothing inside takes focus.
  */
 export function HeroCanvas() {
-  const ref = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<TraceState>("pending");
-
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setState("done");
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        // A tab opened in the background finishes at once instead of tracing unseen.
-        setState(document.hidden ? "done" : "tracing");
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(element);
-    // Leaving the tab mid-trace completes it, so the visitor returns to the finished drawing.
-    const onVisibility = () => {
-      if (document.hidden) setState((current) => (current === "tracing" ? "done" : current));
-    };
-    document.addEventListener("visibilitychange", onVisibility);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener("visibilitychange", onVisibility);
-    };
-  }, []);
-
   return (
     <div
-      ref={ref}
       data-slot="hero-canvas"
-      data-trace={state}
       aria-hidden="true"
       inert
-      className="group/canvas relative mx-auto mt-12 w-full max-w-md pb-6 md:mt-14 md:max-w-page md:pb-0"
+      className="relative mt-3 w-full md:mt-2 md:flex md:h-[30rem] md:max-w-page md:justify-center"
     >
-      {/* Without JavaScript the drawing shows finished. */}
-      <noscript>
-        <style>
-          {
-            "[data-trace] path,[data-trace] [data-slot=hero-chip]{stroke-dashoffset:0!important;opacity:1!important;translate:none!important}"
-          }
-        </style>
-      </noscript>
-      <div className="relative mx-auto aspect-[11/12] w-full max-w-[27.5rem] overflow-hidden rounded-2xl border border-border bg-background">
-        <svg
-          aria-hidden="true"
-          viewBox="-60 -80 440 480"
-          className="absolute inset-0 size-full"
-          focusable={false}
-        >
-          <g className="stroke-border" strokeWidth="1">
-            {gridLines.map((at) => (
-              <line key={`v${at}`} x1={at} y1={-80} x2={at} y2={400} />
-            ))}
-            {gridLines.map((at) => (
-              <line key={`h${at}`} x1={-60} y1={at} x2={380} y2={at} />
-            ))}
-          </g>
-          <path
-            data-slot="kolam-line"
-            d={kolamPath}
-            pathLength={1}
-            strokeDasharray="1"
-            className="fill-none stroke-accent ease-in-out group-data-[trace=done]/canvas:transition-none group-data-[trace=tracing]/canvas:transition-[stroke-dashoffset] group-data-[trace=tracing]/canvas:duration-(--duration-trace) motion-safe:group-data-[trace=pending]/canvas:[stroke-dashoffset:1]"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            onTransitionEnd={() => setState("done")}
-          />
-          <g data-slot="pulli" className="fill-foreground">
-            {dots.map((dot) => (
-              <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r="4" />
-            ))}
-          </g>
-        </svg>
-        <span className="code-sm absolute start-4 top-3 text-muted-foreground">pulli 3 × 3</span>
-        <span className="code-sm absolute end-4 bottom-3 text-muted-foreground">
-          1 line · 0 lifts
-        </span>
-      </div>
+      <KolamDrawing compact={false} className="max-md:hidden md:w-[27.5rem]" />
+      <KolamDrawing compact className="md:hidden" />
 
-      <Chip index={0} className="start-[8%] top-[24%] -rotate-1 px-3 py-2 max-md:hidden">
+      <Chip pace={floating(9, 0, -2)} className="start-[8%] top-[7.375rem] max-md:hidden">
         <Switch size="sm" defaultChecked label="Weekly digest" />
       </Chip>
-      <Chip index={1} framed={false} className="end-0 -top-4 rotate-1 md:end-[10%] md:top-[18%]">
-        <Toast variant="success" title="Changes saved" className="w-auto" />
-      </Chip>
       <Chip
-        index={2}
-        className="start-[10%] bottom-[2%] flex items-center gap-2 px-3 py-2 max-md:hidden"
+        framed={false}
+        pace={floating(11, 3, 2)}
+        className="-end-1.5 -top-3.5 md:start-[74%] md:end-auto md:top-24"
       >
+        <Toast variant="success" title="Changes saved" className={plainToast} />
+      </Chip>
+      <Chip pace={floating(10, 5, 1)} className="start-[12%] top-[20.625rem] max-md:hidden">
         <AvatarGroup size="sm">
           <Avatar name="Asha Kumar" seed="AK" />
           <Avatar name="Ravi Shah" seed="RS" />
           <Avatar name="Divya Menon" seed="DM" />
         </AvatarGroup>
-        <span className="text-muted-foreground text-sm">3 editing</span>
+        <span className="text-muted-foreground">3 editing</span>
       </Chip>
       <Chip
-        index={3}
-        className="start-0 bottom-0 flex -rotate-1 items-center gap-3 px-3 py-2 md:start-auto md:end-[11%] md:bottom-[10%]"
+        pace={floating(8, 2, -1)}
+        className="-start-1.5 -bottom-3.5 md:start-[76%] md:top-[19.75rem] md:bottom-auto"
       >
-        <Badge variant="success">Paid</Badge>
-        <span className="text-foreground text-sm tabular-nums">$1,240.00</span>
+        <Badge variant="success" className="rounded-full">
+          Paid
+        </Badge>
+        <span className="tabular-nums">$1,240.00</span>
       </Chip>
     </div>
   );

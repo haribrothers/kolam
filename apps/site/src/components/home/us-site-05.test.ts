@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { homeLinks, shippedKits, whyKolamCards } from "./content";
 import { renderHome, textOf } from "./render";
@@ -41,6 +42,19 @@ describe("US-SITE-05 Why Kolam with four live cards", () => {
     ]) {
       expect(text).toContain(line);
     }
+  });
+
+  it("types the output in 32 steps over a 10 s loop that starts part-way through", () => {
+    const markup = renderHome(2);
+    expect(markup).toMatch(/data-slot="terminal-output" class="home-type /);
+    expect(markup).toContain('<span data-slot="terminal-command">npx kolamui update dialog</span>');
+    const css = readFileSync(new URL("./home.css", import.meta.url), "utf8").replace(/\s+/g, " ");
+    expect(css).toContain(
+      ".home-type { animation: home-type calc(var(--duration-loop) * 6.25) steps(32) calc(var(--duration-loop) * -2.5) infinite both; }",
+    );
+    expect(css).toContain(
+      "@keyframes home-type { 0%, 8% { clip-path: inset(0 100% 0 0); } 30%, 100% { clip-path: inset(0 0 0 0); } }",
+    );
   });
 
   it("shows one theme's primary, accent and radius beside three labelled previews", () => {

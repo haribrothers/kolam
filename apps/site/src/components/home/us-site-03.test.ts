@@ -34,6 +34,22 @@ describe("US-SITE-03 live components in Pieces, not pages", () => {
     expect(markup).toContain('aria-label="Calendar range"');
   });
 
+  it("floats eight pieces on the board, each at its own pace, and draws the open list", () => {
+    const markup = renderHome(2);
+    const pieces = [...markup.matchAll(/data-slot="board-piece" style="([^"]*)"/g)].map(
+      (match) => match[1],
+    );
+    expect(pieces).toHaveLength(8);
+    expect(new Set(pieces).size).toBe(8);
+    expect(markup.match(/class="home-bob home-bob-hold /g)).toHaveLength(8);
+    // The picture of the open list names the same options as the select, and no plan before
+    // pricing ships.
+    const list = (phase: 2 | 6) =>
+      /data-slot="select-preview"[^>]*>([\s\S]*?)<\/ul>/.exec(renderHome(phase))?.[1] ?? "";
+    expect(textOf(list(2))).toBe("Personal Team Company");
+    expect(textOf(list(6))).toBe("Free Pro Team");
+  });
+
   it("offers Free, Pro and Team in the select once pricing ships, and no plan names before", () => {
     expect(boardSelectSample({ shippedPhase: 6 })).toMatchObject({
       value: "team",

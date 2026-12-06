@@ -122,9 +122,24 @@ export type StudioThemeId = (typeof studioThemes)[number]["id"];
 export const swatchTokens = [
   { token: "accent", label: "Accent" },
   { token: "accent-subtle", label: "Accent subtle" },
-  { token: "primary", label: "Primary" },
-  { token: "muted", label: "Muted" },
+  { token: "chart-4", label: "Highlight" },
+  { token: "background-sunken", label: "Ground" },
 ] as const;
+
+/** The loop token's length at the default motion scale, in seconds. */
+const loopSeconds = 1.6;
+
+/**
+ * The pace of a floating piece: one bob takes `seconds` at the default motion scale and starts
+ * `startAt` seconds in, so neighbours never move together; `tilt` turns the piece, in degrees.
+ */
+export function floating(seconds: number, startAt = 0, tilt = 0): Record<string, string | number> {
+  return {
+    "--bob": seconds / loopSeconds,
+    "--bob-delay": -startAt / loopSeconds,
+    "--tilt": `${tilt}deg`,
+  };
+}
 
 /** The terminal lines of the "Update without losing your edits" card, after the command. */
 export const updateDemo = {
@@ -150,7 +165,9 @@ export type ThumbnailKind =
   | "form"
   | "crm"
   | "bento"
-  | "kanban";
+  | "kit-calendar"
+  | "kit-kanban"
+  | "kit-chat";
 
 /** A whole app or kit, shown as a thumbnail once the phase that ships its page is out. */
 export interface ShowcaseItem {
@@ -218,21 +235,21 @@ export const kits: readonly Kit[] = [
   {
     label: "Calendar",
     href: "/blocks/calendars/calendar-01",
-    thumbnail: "calendar",
+    thumbnail: "kit-calendar",
     phase: 9,
     item: "calendar-01",
   },
   {
     label: "Kanban",
     href: "/blocks/planning/project-board-01",
-    thumbnail: "kanban",
+    thumbnail: "kit-kanban",
     phase: 9,
     item: "project-board-01",
   },
   {
     label: "AI chat",
     href: "/templates/agent-chat-01/preview",
-    thumbnail: "ai-chat",
+    thumbnail: "kit-chat",
     phase: 4,
     item: "agent-chat-01",
   },

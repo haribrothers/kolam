@@ -12,27 +12,41 @@ import { focusRing } from "@internal/ui/system/control";
 import { type CSSProperties, type ReactNode, useId, useState } from "react";
 import { SearchIcon } from "../site/icons";
 import { useSearchDialog } from "../site/search";
-import { boardRadius, type Option, radiusVariables } from "./content";
+import { boardRadius, floating, type Option, radiusVariables } from "./content";
+import { CheckIcon } from "./icons";
+import { MotionScope } from "./motion";
+import { plainToast } from "./styles";
 
 type PlainDate = NonNullable<ReturnType<typeof dateFromString>>;
+type DateRange = { from: PlainDate; to?: PlainDate };
 
 const november = dateFromString("2026-11-01") as PlainDate;
 const eighteenth = dateFromString("2026-11-18") as PlainDate;
+const twentyFirst = dateFromString("2026-11-21") as PlainDate;
 
-/** A piece on the board: a flat card. `tilt` turns pieces that hold no control, for texture. */
+/** The floating frame of a piece that has none of its own. */
+const frame = "rounded-card border border-border bg-popover shadow-overlay";
+/** On a phone the board's buttons are the small size, so two fit beside the select. */
+const compactOnPhone = "max-lg:h-control-sm max-lg:px-3";
+
+/**
+ * A piece floating on the board. It bobs at its own pace and holds still while someone points at
+ * it or works inside it.
+ */
 function Piece({
-  className = "",
-  tilt = "",
+  pace,
+  className,
   children,
 }: {
-  className?: string;
-  tilt?: string;
+  pace: Record<string, string | number>;
+  className: string;
   children: ReactNode;
 }) {
   return (
     <div
       data-slot="board-piece"
-      className={`rounded-card border border-border bg-surface p-3 ${tilt} ${className}`}
+      style={pace as CSSProperties}
+      className={`home-bob home-bob-hold absolute ${className}`}
     >
       {children}
     </div>
@@ -44,8 +58,8 @@ export interface PiecesBoardProps {
 }
 
 /**
- * Working Kolam components on one board. The radius slider rewrites the board's radius tokens, so
- * every piece's corners follow it live.
+ * Working Kolam components floating on one board. The radius slider rewrites the board's radius
+ * tokens, so every piece's corners follow it live. A phone shows six of the eight pieces.
  */
 export function PiecesBoard({ select }: PiecesBoardProps) {
   const { openSearch } = useSearchDialog();
@@ -53,21 +67,30 @@ export function PiecesBoard({ select }: PiecesBoardProps) {
   const [radius, setRadius] = useState<number>(boardRadius.initial);
   const [plan, setPlan] = useState(select.value);
   const [range, setRange] = useState("week");
-  const [day, setDay] = useState<PlainDate>(eighteenth);
+  const [days, setDays] = useState<DateRange>({ from: eighteenth, to: twentyFirst });
 
   return (
-    <div
+    <MotionScope
       data-slot="pieces-board"
       data-radius-px={radius}
       style={radiusVariables(radius) as CSSProperties}
-      className="relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-4 overflow-hidden rounded-2xl border border-border bg-muted bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-size-[20px_20px] p-4 sm:p-6 md:grid-cols-4 md:gap-x-10 md:gap-y-12 md:p-14"
+      className="home-board-dots relative h-[23.75rem] overflow-hidden rounded-3xl bg-inset-ground lg:h-[27.5rem] lg:overflow-visible"
     >
-      <div className="flex gap-2 md:col-start-1 md:row-start-1 md:mt-3 md:ms-4">
-        <Button>Publish</Button>
-        <Button variant="outline">Preview</Button>
-      </div>
+      <Piece
+        pace={floating(9)}
+        className="start-4 top-[1.375rem] flex gap-1.5 lg:start-[6%] lg:top-15 lg:gap-2"
+      >
+        <Button className={compactOnPhone}>Publish</Button>
+        {/* The narrowest phones have room for one button beside the select. */}
+        <Button variant="outline" className={`max-[374px]:hidden ${compactOnPhone}`}>
+          Preview
+        </Button>
+      </Piece>
 
-      <div className="min-w-0 md:col-start-2 md:row-start-1">
+      <Piece
+        pace={floating(11, 4)}
+        className="end-[4%] top-[1.375rem] flex w-[9.375rem] flex-col gap-1.5 max-[359px]:w-30 lg:start-[30%] lg:end-auto lg:top-10 lg:w-50"
+      >
         <label htmlFor={`${id}-select`} className="sr-only">
           {select.label}
         </label>
@@ -78,11 +101,30 @@ export function PiecesBoard({ select }: PiecesBoardProps) {
             </SelectItem>
           ))}
         </Select>
-      </div>
+        {/* A picture of the open list under the trigger; the real list opens from the trigger. */}
+        <ul
+          aria-hidden="true"
+          data-slot="select-preview"
+          className="rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay"
+        >
+          {select.options.map((option) => (
+            <li
+              key={option.value}
+              className={`flex items-center gap-1.5 rounded-badge px-2 py-1.5 ${option.value === plan ? "bg-hover font-medium" : ""}`}
+            >
+              {option.value === plan ? <CheckIcon className="size-icon-sm" /> : null}
+              {option.label}
+            </li>
+          ))}
+        </ul>
+      </Piece>
 
-      <Piece className="col-span-2 flex flex-col gap-3 md:col-span-1 md:col-start-3 md:row-start-1 md:mt-4 md:w-full">
+      <Piece
+        pace={floating(10, 2, -1)}
+        className={`start-3.5 top-[5.625rem] flex w-34 flex-col gap-2.5 px-3.5 py-2.5 lg:start-[56%] lg:top-[4.375rem] lg:w-55 ${frame}`}
+      >
         <div className="flex items-center justify-between text-sm">
-          <span id={`${id}-radius`} className="font-medium text-foreground">
+          <span id={`${id}-radius`} className="text-foreground">
             Radius
           </span>
           <output
@@ -104,18 +146,34 @@ export function PiecesBoard({ select }: PiecesBoardProps) {
         />
       </Piece>
 
-      <button
-        type="button"
-        onClick={() => openSearch()}
-        aria-keyshortcuts="Meta+K Control+K"
-        className={`inline-flex h-control w-full items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover pointer-coarse:min-h-touch-min col-span-2 md:col-span-1 md:col-start-4 md:row-start-1 md:mt-2 ${focusRing}`}
-      >
-        <SearchIcon className="size-icon-md shrink-0" />
-        <span>Search docs</span>
-        <Kbd keys={["mod", "K"]} className="ms-auto" />
-      </button>
+      <Piece pace={floating(8, 6)} className="start-[79%] top-[2.875rem] max-lg:hidden">
+        <button
+          type="button"
+          onClick={() => openSearch()}
+          aria-keyshortcuts="Meta+K Control+K"
+          className={`inline-flex h-control-lg cursor-pointer items-center gap-2.5 whitespace-nowrap px-3.5 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:text-foreground ${frame} ${focusRing}`}
+        >
+          <SearchIcon className="size-icon-md shrink-0" />
+          <span>Search docs</span>
+          <Kbd keys={["mod", "K"]} className="ms-4" />
+        </button>
+      </Piece>
 
-      <div className="col-span-2 md:col-span-1 md:col-start-3 md:row-start-2 md:mt-10 md:ms-6">
+      <Piece
+        pace={floating(12, 3, 1)}
+        className={`end-[7%] top-[15.625rem] w-46 px-3.5 py-2.5 lg:start-[8%] lg:end-auto lg:top-[14.375rem] lg:w-55 ${frame}`}
+      >
+        <Progress
+          value={64}
+          label="Uploading logo.svg"
+          className="[&_[data-slot=progress-indicator]]:bg-accent"
+        />
+      </Piece>
+
+      <Piece
+        pace={floating(9, 5)}
+        className="start-[1.125rem] top-[12.25rem] rounded-control shadow-overlay lg:start-[58%] lg:top-[15.625rem]"
+      >
         <SegmentedControl
           aria-label="Calendar range"
           options={[
@@ -126,31 +184,30 @@ export function PiecesBoard({ select }: PiecesBoardProps) {
           value={range}
           onValueChange={setRange}
         />
-      </div>
+      </Piece>
+
+      <Piece pace={floating(13, 7, 2)} className="start-[78%] top-[13.125rem] max-lg:hidden">
+        {/* Drawn at three quarters of its size, so the whole month fits on the board. */}
+        <div className={`p-2 [zoom:0.75] ${frame}`}>
+          <Calendar
+            aria-label="November"
+            mode="range"
+            locale="en-US"
+            weekStartsOn={1}
+            defaultMonth={november}
+            today={eighteenth}
+            selected={days}
+            onSelect={(value) => setDays(value as DateRange)}
+          />
+        </div>
+      </Piece>
 
       <Piece
-        tilt="md:rotate-[0.6deg]"
-        className="col-span-2 md:col-span-1 md:col-start-1 md:row-start-2 md:ms-8 md:w-[calc(100%+2rem)]"
+        pace={floating(10, 1, -1)}
+        className="start-[1.375rem] top-[19.875rem] lg:start-[33%] lg:top-[20.625rem]"
       >
-        <Progress value={64} label="Uploading logo.svg" />
+        <Toast variant="success" title="Theme published" className={plainToast} />
       </Piece>
-
-      <Piece className="col-span-2 justify-self-start max-[479px]:hidden md:col-span-1 md:col-start-4 md:row-span-2 md:row-start-2 md:-mt-4 md:justify-self-end">
-        <Calendar
-          aria-label="November"
-          locale="en-US"
-          weekStartsOn={1}
-          defaultMonth={november}
-          selected={day}
-          onSelect={(value) => setDay(value as PlainDate)}
-        />
-      </Piece>
-
-      <div className="col-span-2 md:col-span-1 md:col-start-2 md:row-start-3 md:-mt-6 md:ms-6">
-        <div className="inline-block md:-rotate-[0.8deg]">
-          <Toast variant="success" title="Theme published" className="w-auto" />
-        </div>
-      </div>
-    </div>
+    </MotionScope>
   );
 }

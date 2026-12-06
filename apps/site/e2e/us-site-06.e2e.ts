@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { holdAt, hydrated, loopOf, styleOf } from "./support/home-motion";
 
 // The marquee is held back until phase 4, so its behaviour is tested on the staging-only preview
 // of the homepage with every phase shipped.
@@ -7,15 +8,6 @@ const section = (page: Page) => page.locator("section[aria-labelledby=blocks-tit
 const row = (page: Page, index: number) =>
   section(page).locator("[data-slot=marquee-row]").nth(index);
 const track = (page: Page, index: number) => row(page, index).locator("[data-slot=marquee-track]");
-const animation = (page: Page, index: number) =>
-  track(page, index).evaluate((el) => {
-    const style = getComputedStyle(el);
-    return {
-      name: style.animationName,
-      duration: style.animationDuration,
-      state: style.animationPlayState,
-    };
-  });
 
 test.describe("US-SITE-06 blocks marquee", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -37,10 +29,9 @@ test.describe("US-SITE-06 blocks marquee", () => {
       "/blocks",
     );
     // The copies that close each loop are hidden from assistive technology.
-    await expect(
-      section(page).locator("[data-slot=marquee-card]:not([tabindex]) [data-slot=card-label]"),
-    ).toHaveText([
-      "MarketingNew",
+    const cards = section(page).locator("[data-slot=marquee-card]:not([tabindex])");
+    await expect(cards.locator("[data-slot=card-label]")).toHaveText([
+      "Marketing",
       "Dashboards",
       "eCommerce",
       "Data tables",
@@ -53,45 +44,100 @@ test.describe("US-SITE-06 blocks marquee", () => {
       "CRM",
       "Bento",
     ]);
+    // "New" is drawn on the Marketing card's picture.
+    await expect(cards.first().locator("[aria-hidden=true]")).toContainText("New");
     await expect(section(page).getByRole("link", { name: "Dashboards" })).toHaveCount(1);
+    await expect(section(page).getByRole("link", { name: "Marketing", exact: true })).toHaveCount(
+      1,
+    );
+    // Each card is 270 px wide with a 160 px picture.
+    const card = await cards.first().boundingBox();
+    expect(card?.width).toBeCloseTo(270, 1);
+    expect((await cards.first().locator("[aria-hidden=true]").boundingBox())?.height).toBeCloseTo(
+      160,
+      1,
+    );
   });
 
-  test("scrolls row one left and row two right, about 40 seconds a loop", async ({ page }) => {
+  test("scrolls row one left in 70 seconds and row two right in 84, without a jump", async ({
+    page,
+  }) => {
     await page.goto(preview);
+    await hydrated(page);
     await section(page).scrollIntoViewIfNeeded();
-    expect(await animation(page, 0)).toMatchObject({
-      name: "kolam-marquee-start",
-      duration: "40s",
+    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    expect(await loopOf(track(page, 0))).toMatchObject({
+      name: "home-marquee",
+      duration: 70_000,
+      direction: "normal",
+      iterations: Number.POSITIVE_INFINITY,
       state: "running",
     });
-    expect(await animation(page, 1)).toMatchObject({
-      name: "kolam-marquee-end",
-      duration: "40s",
+    expect(await loopOf(track(page, 1))).toMatchObject({
+      name: "home-marquee",
+      duration: 84_000,
+      direction: "reverse",
       state: "running",
     });
-    const x = () => track(page, 0).evaluate((el) => el.getBoundingClientRect().x);
-    const start = await x();
-    await page.waitForTimeout(600);
-    expect(await x()).toBeLessThan(start);
+    expect(await styleOf(track(page, 0), "animation-timing-function")).toBe("linear");
+    const x = (index: number) => track(page, index).evaluate((el) => el.getBoundingClientRect().x);
+    const [first, second] = [await x(0), await x(1)];
+    await page.waitForTimeout(700);
+    expect(await x(0)).toBeLessThan(first);
+    expect(await x(1)).toBeGreaterThan(second);
+
+    // The start and the end of a lap look the same: the second copy of the cards stands exactly
+    // where the first stood.
+    const firstCard = (index: number) =>
+      row(page, 0)
+        .locator("ul")
+        .nth(index)
+        .locator("[data-slot=marquee-card]")
+        .first()
+        .evaluate((el) => el.getBoundingClientRect().x);
+    await holdAt(track(page, 0), 0);
+    const startX = await firstCard(0);
+    expect(startX).toBe(0);
+    await holdAt(track(page, 0), 70_000 - 0.001);
+    expect(await firstCard(1)).toBeCloseTo(startX, 0);
+  });
+
+  test("fades both rows out at the edges of the screen", async ({ page }) => {
+    await page.goto(preview);
+    const mask = await styleOf(row(page, 0).locator(".."), "mask-image");
+    expect(mask).toContain("linear-gradient(to right, rgba(0, 0, 0, 0), rgb(0, 0, 0) 160px");
   });
 
   test("pauses a row while a card in it is hovered or focused", async ({ page }) => {
     await page.goto(preview);
+    await hydrated(page);
     await section(page).scrollIntoViewIfNeeded();
+    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    const state = async (index: number) => (await loopOf(track(page, index)))?.state;
     await row(page, 0).hover();
-    expect((await animation(page, 0)).state).toBe("paused");
-    expect((await animation(page, 1)).state).toBe("running");
+    expect(await state(0)).toBe("paused");
+    expect(await state(1)).toBe("running");
     await page.mouse.move(0, 0);
     await row(page, 1).getByRole("link").first().focus();
-    expect((await animation(page, 1)).state).toBe("paused");
-    expect((await animation(page, 0)).state).toBe("running");
+    expect(await state(1)).toBe("paused");
+    expect(await state(0)).toBe("running");
+  });
+
+  test("pauses both rows while the section is off screen", async ({ page }) => {
+    await page.goto(preview);
+    await hydrated(page);
+    await expect(section(page)).toHaveAttribute("data-motion", "paused");
+    expect(await styleOf(track(page, 0), "animation-play-state")).toBe("paused");
+    await section(page).scrollIntoViewIfNeeded();
+    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    expect(await styleOf(track(page, 0), "animation-play-state")).toBe("running");
   });
 
   test("keeps the rows still and scrollable by hand with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(preview);
-    expect((await animation(page, 0)).name).toBe("none");
-    expect((await animation(page, 1)).name).toBe("none");
+    expect(await loopOf(track(page, 0))).toBeNull();
+    expect(await loopOf(track(page, 1))).toBeNull();
     const scroller = await row(page, 0).evaluate((el) => ({
       overflow: getComputedStyle(el).overflowX,
       scrollable: el.scrollWidth > el.clientWidth,
@@ -110,16 +156,15 @@ test.describe("US-SITE-06 blocks marquee", () => {
     await expect(page).toHaveURL(/\/templates\/dashboard\/preview$/);
   });
 
-  test("shows two cards per view and Browse all blocks below the rows on a phone", async ({
+  test("shows 220 px cards, slower laps and Browse all blocks below the rows on a phone", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(preview);
     const cards = row(page, 0).locator("[data-slot=marquee-card]");
-    const width = (await cards.first().boundingBox())?.width ?? 0;
-    expect(width * 2).toBeLessThan(390);
-    expect(width * 3).toBeGreaterThan(390);
+    expect((await cards.first().boundingBox())?.width).toBeCloseTo(220, 1);
+    expect((await loopOf(track(page, 0)))?.duration).toBe(50_000);
+    expect((await loopOf(track(page, 1)))?.duration).toBe(60_000);
     const browse = section(page).getByRole("link", { name: "Browse all blocks" });
     await expect(browse).toBeVisible();
     const rowBottom = await row(page, 1).evaluate((el) => el.getBoundingClientRect().bottom);

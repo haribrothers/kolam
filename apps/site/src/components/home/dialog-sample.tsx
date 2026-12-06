@@ -23,7 +23,7 @@ export function DialogSample({ primitives }: { primitives: Primitives }) {
     <main
       data-primitives={primitives}
       data-ready={container ? "" : undefined}
-      className="h-dvh overflow-hidden bg-muted"
+      className="h-dvh overflow-hidden bg-inset-ground"
     >
       <h1 className="sr-only">Delete project? dialog on {primitives}</h1>
       <div
@@ -41,15 +41,14 @@ export function DialogSample({ primitives }: { primitives: Primitives }) {
               onConfirm={() => {}}
               container={container}
             >
-              <AlertDialogContent className="max-w-72">
+              <AlertDialogContent className="max-h-none max-w-72">
                 <AlertDialogHeader>
                   <AlertDialogTitle>Delete project?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Acme web and its 12 pages will be removed.
-                  </AlertDialogDescription>
+                  <AlertDialogDescription>This can't be undone.</AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter className="flex-row justify-end">
-                  <AlertDialogCancel />
+                  {/* Drawn with the focus ring an opening dialog gives its safest button. */}
+                  <AlertDialogCancel className="shadow-focus-ring" />
                   <AlertDialogAction>Delete</AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

@@ -1,10 +1,8 @@
 import { expect, type Page, test } from "@playwright/test";
+import { hydrated as ready } from "./support/home-motion";
 
 const command = "npx kolamui@latest init";
 const hero = (page: Page) => page.locator("section[aria-labelledby=home-title]");
-/** The page has hydrated: the hero drawing, in view at this size, has left its first state. */
-const ready = (page: Page) =>
-  expect(page.locator("[data-slot=hero-canvas]")).not.toHaveAttribute("data-trace", "pending");
 const copyButton = (page: Page) =>
   hero(page).locator("[data-slot=install-command]").getByRole("button");
 

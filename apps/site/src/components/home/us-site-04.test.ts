@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { homeLinks, homeSections, studioThemes } from "./content";
+import { homeLinks, homeSections, studioThemes, swatchTokens } from "./content";
 import { renderHome, textOf } from "./render";
 import { studioThemeCss } from "./theme-samples";
 
@@ -28,6 +28,33 @@ describe("US-SITE-04 Studio band with a theme switch", () => {
     expect(markup).toContain('aria-label="Theme"');
     expect(markup.match(/data-swatch="/g)).toHaveLength(4);
     expect(markup).toContain(`href="${homeLinks.studio}"`);
+  });
+
+  it("shows the accent, its tint, the highlight and the ground as swatches", () => {
+    expect(swatchTokens.map((swatch) => swatch.token)).toEqual([
+      "accent",
+      "accent-subtle",
+      "chart-4",
+      "background-sunken",
+    ]);
+    const markup = renderHome(5);
+    expect([...markup.matchAll(/data-swatch="([^"]+)"/g)].map((match) => match[1])).toEqual(
+      swatchTokens.map((swatch) => swatch.token),
+    );
+  });
+
+  it("starts on Kolam with three windows that bob, and does not cycle before the page runs", () => {
+    const markup = renderHome(5);
+    expect(markup).toMatch(
+      /data-slot="studio-windows" aria-hidden="true" data-studio-theme="kolam"/,
+    );
+    expect(markup.match(/data-slot="mock-window"/g)).toHaveLength(3);
+    const band = markup.slice(
+      markup.indexOf('data-slot="studio-band"'),
+      markup.indexOf('aria-labelledby="why-title"'),
+    );
+    expect(band.match(/class="home-bob /g)).toHaveLength(3);
+    expect(markup).not.toContain("data-cycling");
   });
 
   it("hides See Pro until phase 6 ships, then links it to the pricing page", () => {
