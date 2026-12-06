@@ -30,8 +30,8 @@ test.describe("US-CMP-41 Read a component page", () => {
   test("shows the install command with a copy button and what it adds", async ({ page }) => {
     await page.goto("/docs/components/dialog");
     const installation = page.getByRole("region", { name: "Installation" });
-    await expect(installation.locator("pre")).toHaveText("npx kolamui add dialog");
-    await expect(installation.getByRole("button", { name: "Copy install command" })).toBeVisible();
+    await expect(installation.locator("pre")).toHaveText("$ npx kolamui add dialog");
+    await expect(installation.getByRole("button", { name: "Copy code" })).toBeVisible();
     await expect(installation).toContainText(
       "Adds components/ui/dialog.tsx and, if missing, button and drawer.",
     );

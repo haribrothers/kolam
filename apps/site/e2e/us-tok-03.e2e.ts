@@ -108,10 +108,8 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
     await page
       .getByRole("heading", { name: "What init adds to your CSS" })
       .scrollIntoViewIfNeeded();
-    const block = page.locator("[data-slot=code-block]", {
-      has: page.locator("pre[data-theme-block]"),
-    });
-    await block.getByRole("button", { name: "Copy" }).click();
+    const block = page.locator("[data-theme-block]");
+    await block.getByRole("button", { name: "Copy code" }).click();
     const recorded = JSON.parse(await readFile(".generated/init-output.json", "utf8"));
     const written: string = recorded.frameworks.next.themeBlock;
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(written.trimEnd());

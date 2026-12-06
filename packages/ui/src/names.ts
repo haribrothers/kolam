@@ -16,6 +16,7 @@ export const componentNames = [
   "card",
   "carousel",
   "checkbox",
+  "code-block",
   "collapsible",
   "color-picker",
   "combobox",

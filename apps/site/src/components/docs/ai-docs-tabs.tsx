@@ -26,7 +26,7 @@ export function AiDocsTabs({ files }: { files: AiDocsTab[] }) {
       </TabsList>
       {files.map((file) => (
         <TabsPanel key={file.label} value={file.label} className="mt-3">
-          <CodeBlock code={file.preview} className="max-h-96" data-preview={file.label} />
+          <CodeBlock code={file.preview} language="markdown" data-preview={file.label} />
           <p className="mt-2 text-sm">
             <a href={file.href} className={proseLink}>
               {file.shown}

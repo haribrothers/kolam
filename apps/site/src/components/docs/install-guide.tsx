@@ -45,30 +45,6 @@ export async function FrameworkGuide({ children }: { children: ReactNode }) {
   return <FrameworkTabs tabs={visibleGuideTabs(outputs)}>{children}</FrameworkTabs>;
 }
 
-function TerminalLine({ line }: { line: string }) {
-  if (line.startsWith("$ ")) {
-    return (
-      <>
-        <span className="text-code-comment">$ </span>
-        {line.slice(2)}
-      </>
-    );
-  }
-  const mark = /^(✔|!|✖) /.exec(line)?.[1];
-  if (mark) {
-    const tone =
-      mark === "✔" ? "text-code-success" : mark === "!" ? "text-code-warning" : "text-code-danger";
-    return (
-      <>
-        <span className={tone}>{mark}</span>
-        {line.slice(1)}
-      </>
-    );
-  }
-  if (line.startsWith("Done.")) return <span className="font-semibold">{line}</span>;
-  return <>{line}</>;
-}
-
 /** The real `kolam init --yes` output for the chosen framework, recorded from the CLI. */
 export async function InitTerminal() {
   const outputs = await readInitOutputs();
@@ -76,14 +52,7 @@ export async function InitTerminal() {
   for (const [id, output] of detectedOutputs(outputs)) {
     const text = terminalText(outputs, output);
     content[id] = (
-      <CodeBlock code={text} data-terminal={id}>
-        {text.split("\n").map((line, index) => (
-          <span key={index}>
-            {index > 0 ? "\n" : null}
-            <TerminalLine line={line} />
-          </span>
-        ))}
-      </CodeBlock>
+      <CodeBlock code={text} variant="terminal" collapseAfter={false} data-terminal={id} />
     );
   }
   return <PerFramework content={content} />;
@@ -105,10 +74,10 @@ export async function ComponentsFolder() {
 export async function UseIt() {
   const outputs = await readInitOutputs();
   const content: Partial<Record<GuideTab, ReactNode>> = {
-    manual: <CodeBlock code={useItCode(outputs.frameworks.vite)} />,
+    manual: <CodeBlock code={useItCode(outputs.frameworks.vite)} language="tsx" />,
   };
   for (const [id, output] of detectedOutputs(outputs)) {
-    content[id] = <CodeBlock code={useItCode(output)} />;
+    content[id] = <CodeBlock code={useItCode(output)} language="tsx" />;
   }
   return <PerFramework content={content} />;
 }
@@ -123,28 +92,28 @@ export async function ManualSetup() {
       <ol>
         <li>
           <p>Install the packages components and the theme use:</p>
-          <CodeBlock code={install} />
+          <CodeBlock code={install} language="bash" />
         </li>
         <li>
           <p>
             Paste the theme tokens right after <code>@import "tailwindcss";</code> in the CSS file
             that imports Tailwind:
           </p>
-          <CodeBlock code={(output.themeBlock ?? "").trimEnd()} className="max-h-80" />
+          <CodeBlock code={(output.themeBlock ?? "").trimEnd()} language="css" />
         </li>
         <li>
           <p>
             Add the <code>cn()</code> helper as{" "}
             <code>{output.utilsPath ?? "src/lib/utils.ts"}</code>:
           </p>
-          <CodeBlock code={(output.utils ?? "").trimEnd()} />
+          <CodeBlock code={(output.utils ?? "").trimEnd()} language="typescript" />
         </li>
         <li>
           <p>
             Create <code>kolam.json</code> in the project root, with your CSS file and import
             aliases:
           </p>
-          <CodeBlock code={manualKolamJson(output).trimEnd()} />
+          <CodeBlock code={manualKolamJson(output).trimEnd()} language="json" />
         </li>
       </ol>
     </>

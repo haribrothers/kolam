@@ -15,7 +15,7 @@
   { "shadcn": "Carousel", "kolam": "carousel" },
   { "shadcn": "Chart", "kolam": "chart", "planned": true, "phase": 3 },
   { "shadcn": "Checkbox", "kolam": "checkbox" },
-  { "shadcn": "Code Block", "kolam": "code-block", "planned": true, "phase": 3 },
+  { "shadcn": "Code Block", "kolam": "code-block" },
   { "shadcn": "Collapsible", "kolam": "collapsible" },
   { "shadcn": "Combobox", "kolam": "combobox" },
   { "shadcn": "Command", "kolam": "command-palette" },

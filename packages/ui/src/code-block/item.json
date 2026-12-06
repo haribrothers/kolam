@@ -1,0 +1,23 @@
+{
+  "name": "code-block",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Code block",
+  "summary": "Code, terminal output and diffs on the dark code surface, with a file name or tabs, line numbers, highlighted lines and Copy.",
+  "packages": ["shiki", "tailwind-variants"],
+  "uses": ["tabs"],
+  "meta": {
+    "category": "data-display",
+    "keywords": ["code", "snippet", "syntax highlighting", "terminal", "diff", "shiki", "pre"]
+  },
+  "accessibility": [
+    "Copy is a button named \"Copy code\"; it reads \"Copied\" with a check for two seconds and a polite live region announces it.",
+    "If copying fails, the code is selected and the block says to press ⌘C (Ctrl+C off macOS).",
+    "A block that scrolls sideways takes keyboard focus, so the arrow keys can scroll it; wrap wraps lines instead.",
+    "Tabs move with the arrow keys, and Copy copies the shown tab.",
+    "Diff lines keep their + and − signs and terminal lines their ✔ ! ✖ markers, so colour is never the only cue.",
+    "Line numbers are hidden from screen readers; \"Show N more lines\" reports its state with aria-expanded."
+  ],
+  "examples": ["terminal", "diff", "tabs"]
+}

@@ -34,7 +34,6 @@ const plannedEntries = [
   { name: "message-scroller", title: "Message scroller", category: "ai-chat", phase: 3 },
   { name: "prompt-input", title: "Prompt input", category: "ai-chat", phase: 3 },
   { name: "trace", title: "Trace", category: "ai-chat", phase: 3 },
-  { name: "code-block", title: "Code block", category: "data-display", phase: 3 },
   { name: "chart", title: "Chart", category: "advanced", phase: 3 },
   { name: "data-table", title: "Data table", category: "advanced", phase: 3 },
   { name: "file-manager", title: "File manager", category: "advanced", phase: 8 },
@@ -118,7 +117,7 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     const built = [...items.values()]
       .filter((item) => item.meta?.category)
       .map((item) => ({ name: item.name, category: item.meta?.category }));
-    expect(built).toHaveLength(74);
+    expect(built).toHaveLength(75);
     const index = [...built, ...plannedEntries];
     expect(new Set(index.map((entry) => entry.name)).size).toBe(index.length);
     expect(index).toHaveLength(97);

@@ -1,29 +1,48 @@
-import { CopyButton } from "@internal/ui/components/copy-button";
-import type { ComponentProps, ReactNode } from "react";
-import { copyTextOf } from "@/lib/copy-text";
+import { CodeBlock as KolamCodeBlock } from "@internal/ui/components/code-block";
+import type { ReactNode } from "react";
 
-/** The copy button over a code block, legible on the dark code surface. */
-const onCode =
-  "absolute end-2 top-2 [&_button]:text-code-comment [&_button:hover]:bg-transparent [&_button:hover]:text-code-text";
+/** A block whose lines start with a `$` prompt is terminal output, coloured as one. */
+function isTerminal(code: string): boolean {
+  return code.split("\n").some((line) => /^\$\s/.test(line));
+}
 
 /**
- * A code block with a copy button. `code` is the text it holds; the button copies the commands of
- * a terminal block without their `$` prompt, and anything else as written. Code blocks scroll
- * sideways on narrow screens, so they take keyboard focus.
+ * The docs' code block: Kolam's own code block, with syntax colours from Shiki and a Copy button.
+ * A terminal block copies only its commands, without the `$` prompt. `data-*` attributes go on a
+ * wrapper so pages and tests can find a block.
  */
 export function CodeBlock({
   code,
-  children,
+  language,
+  title,
+  variant,
+  lineNumbers,
+  collapseAfter,
   className,
-  ...props
-}: Omit<ComponentProps<"pre">, "children"> & { code: string; children?: ReactNode }) {
+  ...data
+}: {
+  code: string;
+  language?: string;
+  title?: string;
+  variant?: "code" | "terminal" | "diff";
+  lineNumbers?: boolean;
+  collapseAfter?: number | false;
+  className?: string;
+  children?: ReactNode;
+  [attribute: `data-${string}`]: string | undefined;
+}) {
+  const { children: _children, ...attributes } = data as typeof data & { children?: ReactNode };
+  const shown = variant ?? (isTerminal(code) ? "terminal" : language === "diff" ? "diff" : "code");
   return (
-    <div data-slot="code-block" className="relative">
-      {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard. */}
-      <pre tabIndex={0} className={["pe-12", className].filter(Boolean).join(" ")} {...props}>
-        {children ?? code}
-      </pre>
-      <CopyButton value={copyTextOf(code)} variant="inline" className={onCode} />
+    <div data-slot="docs-code-block" className={className} {...attributes}>
+      <KolamCodeBlock
+        code={code}
+        language={language}
+        title={title}
+        variant={shown}
+        lineNumbers={lineNumbers}
+        collapseAfter={collapseAfter}
+      />
     </div>
   );
 }

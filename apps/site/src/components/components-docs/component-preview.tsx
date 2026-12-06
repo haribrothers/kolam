@@ -14,6 +14,7 @@ import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import { Toggle } from "@internal/ui/components/toggle";
 import { useState } from "react";
+import { CodeBlock } from "@/components/docs/code-block";
 import { MoonIcon } from "@/components/site/icons";
 import { previewUrl } from "@/lib/components/preview-settings";
 import { useExample } from "./examples";
@@ -192,19 +193,14 @@ export function ComponentPreview({
                 </DropdownMenuItem>
               </DropdownMenu>
             </div>
-            <div className="relative">
-              <pre
-                // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
-                tabIndex={0}
-                data-testid="example-source"
-                className="max-h-112 overflow-auto bg-code-surface p-4 pe-14 font-mono text-code-text text-sm leading-relaxed outline-none focus-visible:shadow-focus-ring"
-              >
-                <code>{source}</code>
-              </pre>
-              <div className="absolute end-3 top-3">
-                <CopyButton value={source} label="Copy" />
-              </div>
-            </div>
+            <CodeBlock
+              code={source}
+              language="tsx"
+              title={`${name}.tsx`}
+              collapseAfter={false}
+              className="[&_pre]:max-h-112 [&_pre]:overflow-auto"
+              data-testid="example-source"
+            />
           </TabsPanel>
         </Tabs>
       </section>

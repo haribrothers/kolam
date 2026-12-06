@@ -1,4 +1,3 @@
-import { CopyButton } from "@internal/ui/components/copy-button";
 import {
   Table,
   TableBody,
@@ -16,6 +15,7 @@ import { ComponentMenu } from "@/components/components-docs/component-menu";
 import { ComponentNav } from "@/components/components-docs/component-nav";
 import { ComponentPreview } from "@/components/components-docs/component-preview";
 import { ExampleProvider, ExamplesList } from "@/components/components-docs/examples";
+import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import {
@@ -151,18 +151,7 @@ export default async function ComponentDocPage({ params }: ComponentPageProps) {
                 />
 
                 <Section id="installation" title="Installation">
-                  <div className="relative">
-                    <pre
-                      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
-                      tabIndex={0}
-                      className="overflow-x-auto whitespace-pre rounded-card bg-code-surface p-4 pe-14 font-mono text-code-text text-sm outline-none focus-visible:shadow-focus-ring"
-                    >
-                      <code>{command}</code>
-                    </pre>
-                    <div className="absolute end-3 top-1/2 -translate-y-1/2">
-                      <CopyButton value={command} aria-label="Copy install command" />
-                    </div>
-                  </div>
+                  <CodeBlock code={`$ ${command}`} variant="terminal" data-install="" />
                   <p className="text-muted-foreground text-sm">{page.installNote}</p>
                 </Section>
 

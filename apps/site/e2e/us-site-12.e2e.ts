@@ -57,7 +57,7 @@ test.describe("US-SITE-12 Follow the installation guide for my framework", () =>
       ["React Router", "react-router"],
     ] as const) {
       await page.getByRole("tab", { name: tab }).click();
-      const terminal = page.locator(`pre[data-terminal="${id}"]`);
+      const terminal = page.locator(`[data-terminal="${id}"] pre`);
       const expected = [`$ ${outputs.command}`, ...(outputs.frameworks[id].lines ?? [])].join("\n");
       await expect(terminal).toHaveText(expected, { useInnerText: true });
     }
@@ -93,23 +93,21 @@ test.describe("US-SITE-12 Follow the installation guide for my framework", () =>
     await page.goto("/docs");
     await page.goto("/docs/installation");
     await expect(page.getByRole("tab", { name: "Vite" })).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator('pre[data-terminal="vite"]')).toBeVisible();
+    await expect(page.locator('[data-terminal="vite"] pre')).toBeVisible();
   });
 
   test("copies a command without the $ prompt", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/docs/installation");
-    const terminal = page.locator("[data-slot=code-block]", {
-      has: page.locator('pre[data-terminal="next"]'),
-    });
-    await terminal.getByRole("button", { name: "Copy" }).click();
+    const terminal = page.locator('[data-terminal="next"]');
+    await terminal.getByRole("button", { name: "Copy code" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "npx kolamui@latest init --yes",
     );
     const add = page.locator("[data-slot=code-block]", {
       hasText: "npx kolamui add button dialog",
     });
-    await add.getByRole("button", { name: "Copy" }).click();
+    await add.getByRole("button", { name: "Copy code" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "npx kolamui add button dialog",
     );

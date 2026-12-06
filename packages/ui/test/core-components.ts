@@ -1,5 +1,6 @@
 /**
- * Kolam's 74 core components, by group, as registry item names. The registry must hold exactly
+ * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 74;
+ * "Chat & code" grows to 8 as its components land (82 in all). The registry must hold exactly
  * these core components: add a name here in the same change that adds a component folder.
  */
 export const coreComponentGroups = {
@@ -77,6 +78,7 @@ export const coreComponentGroups = {
     "time-zone-select",
     "recurrence-editor",
   ],
+  "Chat & code": ["code-block"],
 } as const;
 
 export const coreComponents: string[] = Object.values(coreComponentGroups).flat();

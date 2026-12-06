@@ -17,6 +17,7 @@ import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
+import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
@@ -96,6 +97,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   card: CardDemo,
   carousel: CarouselDemo,
   checkbox: CheckboxDemo,
+  "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
   "color-picker": ColorPickerDemo,
   combobox: ComboboxDemo,

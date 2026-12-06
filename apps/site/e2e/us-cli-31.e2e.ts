@@ -13,7 +13,7 @@ test.describe("US-CLI-31 Point non-MCP tools to Markdown docs", () => {
       ["button.md", "/docs/components/button.md"],
     ] as const) {
       await page.getByRole("tab", { name: label }).click();
-      await expect(page.locator(`pre[data-preview="${label}"]`)).toBeVisible();
+      await expect(page.locator(`[data-preview="${label}"] pre`)).toBeVisible();
       await expect(
         page.getByRole("link", { name: new RegExp(`${href.replace(/\./g, "\\.")}$`) }),
       ).toHaveAttribute("href", href);
@@ -24,7 +24,7 @@ test.describe("US-CLI-31 Point non-MCP tools to Markdown docs", () => {
     page,
   }) => {
     await page.goto("/docs/ai-mcp");
-    const preview = page.locator('pre[data-preview="llms.txt"]');
+    const preview = page.locator('[data-preview="llms.txt"] pre');
     const text = (await preview.textContent()) ?? "";
     expect(text.split("\n").slice(0, 5)).toEqual([
       "# Kolam",

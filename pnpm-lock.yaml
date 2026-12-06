@@ -111,6 +111,9 @@ catalogs:
     semver:
       specifier: ~7.8.6
       version: 7.8.6
+    shiki:
+      specifier: ~4.6.0
+      version: 4.6.0
     size-limit:
       specifier: ~14.3.0
       version: 14.3.0
@@ -529,6 +532,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      shiki:
+        specifier: 'catalog:'
+        version: 4.6.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
@@ -587,6 +593,9 @@ importers:
       react-router:
         specifier: 'catalog:'
         version: 7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      shiki:
+        specifier: 'catalog:'
+        version: 4.6.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0
@@ -664,6 +673,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      shiki:
+        specifier: 'catalog:'
+        version: 4.6.0
       tailwind-variants:
         specifier: 'catalog:'
         version: 4.1.0

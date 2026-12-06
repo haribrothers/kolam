@@ -3,7 +3,7 @@ import { Button } from "@internal/ui/components/button";
 import { CardDescription, CardTitle, Card as KolamCard } from "@internal/ui/components/card";
 import type { MDXComponents } from "mdx/types";
 import Link from "next/link";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, isValidElement, type ReactNode } from "react";
 import { GitHubIcon } from "@/components/site/icons";
 import { proseLink } from "@/components/site/styles";
 import { phaseContext } from "@/lib/build";
@@ -66,13 +66,13 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   );
 }
 
-/** A fenced code block, with a copy button. */
-function Pre({ children, ...props }: ComponentProps<"pre">) {
-  return (
-    <CodeBlock code={nodeText(children).replace(/\n$/, "")} {...props}>
-      {children}
-    </CodeBlock>
-  );
+/** A fenced code block: Kolam's code block, coloured by the fence's language. */
+function Pre({ children }: ComponentProps<"pre">) {
+  const fence = isValidElement<{ className?: string }>(children)
+    ? children.props.className
+    : undefined;
+  const language = /language-([\w-]+)/.exec(fence ?? "")?.[1];
+  return <CodeBlock code={nodeText(children).replace(/\n$/, "")} language={language} />;
 }
 
 /** The components every docs and legal page can use in MDX. */

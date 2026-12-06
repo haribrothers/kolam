@@ -28,5 +28,5 @@ export function TokenReference() {
 /** The theme block exactly as `kolam init` wrote it into a new project's CSS file. */
 export async function ThemeBlockCode() {
   const block = (await readInitOutputs()).frameworks.next.themeBlock ?? "";
-  return <CodeBlock code={block.trimEnd()} data-theme-block="" className="max-h-96" />;
+  return <CodeBlock code={block.trimEnd()} language="css" data-theme-block="" />;
 }

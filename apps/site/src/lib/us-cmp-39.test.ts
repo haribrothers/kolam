@@ -46,9 +46,9 @@ const doc = (name: string) => {
 };
 
 describe("US-CMP-39 Browse and filter the component index", () => {
-  it("counts the items with an index category in the registry the build serves: 74 on staging", () => {
-    expect(staging).toHaveLength(74);
-    expect(countLabel(staging.length)).toBe("74 components");
+  it("counts the items with an index category in the registry the build serves: 75 on staging", () => {
+    expect(staging).toHaveLength(75);
+    expect(countLabel(staging.length)).toBe("75 components");
     expect(countLabel(1)).toBe("1 component");
   });
 

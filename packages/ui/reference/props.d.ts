@@ -68,6 +68,26 @@ export interface CopyButtonProps {
 export declare function CopyButton(
   props: CopyButtonProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface CodeBlockTab {
+  label: string;
+  code: string;
+  language?: string;
+}
+export interface CodeBlockProps {
+  code?: string;
+  language?: string;
+  tabs?: CodeBlockTab[];
+  title?: string;
+  variant?: "code" | "terminal" | "diff";
+  size?: "sm" | "md";
+  lineNumbers?: boolean;
+  highlight?: number[];
+  collapseAfter?: number | false;
+  wrap?: boolean;
+}
+export declare function CodeBlock(
+  props: CodeBlockProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;
