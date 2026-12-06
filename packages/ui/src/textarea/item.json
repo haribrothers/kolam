@@ -15,5 +15,6 @@
     "Enter adds a line, and Cmd or Ctrl + Enter submits its form unless submitOnModEnter is false.",
     "The visible character count is hidden from screen readers, and a polite live region reads the count once the text reaches 90% of the limit.",
     "The invalid prop marks it aria-invalid."
-  ]
+  ],
+  "examples": ["auto-grow-reply", "character-limit", "feedback-form"]
 }

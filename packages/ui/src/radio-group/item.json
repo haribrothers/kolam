@@ -19,5 +19,6 @@
     "Tab moves focus into the group onto the selected radio.",
     "The arrow keys move focus to the next or previous radio and select it, skipping disabled ones.",
     "Clicking the label, or anywhere on a card, selects the radio."
-  ]
+  ],
+  "examples": ["with-descriptions", "option-cards", "in-a-form"]
 }

@@ -20,5 +20,6 @@
     "The trigger is named by its label or aria-label, and an error message is linked as its description.",
     "The selected option shows a check as well as aria-selected.",
     "When a required select is submitted empty, focus moves to it and its message shows."
-  ]
+  ],
+  "examples": ["grouped-options", "in-a-form", "controlled"]
 }

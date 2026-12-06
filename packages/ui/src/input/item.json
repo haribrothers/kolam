@@ -19,5 +19,6 @@
     "The Clear button is named \"Clear\" and puts focus back in the input.",
     "The password button is named \"Show password\" or \"Hide password\" and keeps focus when pressed.",
     "The invalid state sets aria-invalid."
-  ]
+  ],
+  "examples": ["with-adornments", "validation-on-blur", "read-only-and-disabled"]
 }

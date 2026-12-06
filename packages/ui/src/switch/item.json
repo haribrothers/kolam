@@ -19,5 +19,6 @@
     "Space toggles it, and clicking its label toggles it too.",
     "When disabled it is skipped by Tab and its label stays readable.",
     "With reduced motion on, the thumb moves across at once instead of sliding."
-  ]
+  ],
+  "examples": ["notification-preferences", "dependent-settings", "compact-toolbar"]
 }
