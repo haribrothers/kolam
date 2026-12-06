@@ -266,7 +266,27 @@ export function shippedKits(context?: PhaseContext): { kits: Kit[]; command: str
   return { kits: shown, command: `npx kolamui add ${first.item}` };
 }
 
-/** The four "Why Kolam" cards, in order; the kits card is left out until a kit has shipped. */
-export function whyKolamCards(context?: PhaseContext): ("update" | "theme" | "kits" | "a11y")[] {
-  return shippedKits(context) ? ["update", "theme", "kits", "a11y"] : ["update", "theme", "a11y"];
+/**
+ * The four "Why Kolam" cards, in order. Until a kit has shipped, the third card shows what agents
+ * can already do with Kolam instead of the kits.
+ */
+export function whyKolamCards(
+  context?: PhaseContext,
+): ("update" | "theme" | "kits" | "agents" | "a11y")[] {
+  return ["update", "theme", shippedKits(context) ? "kits" : "agents", "a11y"];
 }
+
+/** The agent transcript on the "Ready for your coding agent" card: a request, then the tool calls. */
+export const agentDemo = {
+  request: "Add a pricing section with a billing switch",
+  calls: [
+    { tool: "kolam_search", input: "pricing toggle", result: "3 matches" },
+    { tool: "kolam_get_item", input: "segmented-control", result: "props · docs · a11y notes" },
+    {
+      tool: "kolam_add",
+      input: "segmented-control",
+      result: "+ components/ui/segmented-control.tsx",
+    },
+  ],
+  surfaces: ["MCP server", "llms.txt", "Agent skill"],
+};

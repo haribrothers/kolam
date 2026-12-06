@@ -130,6 +130,17 @@
       calc(var(--duration-loop) * -2.5) infinite both;
   }
 
+  /* The agent card's tool calls appear one after another, hold, then start again. */
+  .home-step {
+    animation: home-step-1 calc(var(--duration-loop) * 6.25) var(--ease-enter) infinite both;
+  }
+  .home-step[data-step="2"] {
+    animation-name: home-step-2;
+  }
+  .home-step[data-step="3"] {
+    animation-name: home-step-3;
+  }
+
   /* A marquee row moves one copy of its cards per lap; `--laps` is the lap in loop cycles. */
   .home-marquee {
     animation: home-marquee calc(var(--duration-loop) * var(--laps, 43.75)) linear infinite;
@@ -337,6 +348,54 @@
   30%,
   100% {
     clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes home-step-1 {
+  0%,
+  10% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  16%,
+  92% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes home-step-2 {
+  0%,
+  28% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  34%,
+  92% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes home-step-3 {
+  0%,
+  46% {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  52%,
+  92% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  100% {
+    opacity: 0;
   }
 }
 

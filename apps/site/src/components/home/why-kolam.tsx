@@ -1,7 +1,7 @@
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { homeLinks, type Kit } from "./content";
+import { agentDemo, homeLinks, type Kit } from "./content";
 import { MotionScope } from "./motion";
 import { PrimitivesDemo } from "./primitives-demo";
 import { eyebrow, sectionTitle } from "./styles";
@@ -166,6 +166,52 @@ function KitsDemo({ kits, command }: { kits: Kit[]; command: string }) {
   );
 }
 
+function AgentDemo() {
+  return (
+    <div
+      data-slot="agent-demo"
+      className="absolute inset-3 flex flex-col gap-2 md:inset-4 md:gap-2.5"
+    >
+      {/* Screen readers get the exchange once; the steps are only drawn appearing. */}
+      <p className="sr-only">
+        {`Request: ${agentDemo.request}. `}
+        {agentDemo.calls.map((call) => `${call.tool} ${call.input}: ${call.result}`).join(". ")}
+      </p>
+      <div aria-hidden="true" className="flex min-h-0 flex-1 flex-col gap-1.5 md:gap-2">
+        <p className="self-end rounded-card rounded-ee-xs bg-surface px-3 py-1.5 text-foreground text-xs shadow-overlay md:text-[0.8125rem]">
+          {agentDemo.request}
+        </p>
+        <ol className="flex flex-col gap-1 md:gap-1.5">
+          {agentDemo.calls.map((call, index) => (
+            <li
+              key={call.tool}
+              data-step={index + 1}
+              className="home-step flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-[0.65625rem] md:py-1.5 md:text-[0.71875rem]"
+            >
+              <span className="text-success-text">✔</span>
+              <span className="text-foreground">{call.tool}</span>
+              <span className="truncate text-muted-foreground">{call.input}</span>
+              <span className="ms-auto shrink-0 text-muted-foreground max-md:hidden">
+                {call.result}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <ul aria-label="What agents read" className="flex gap-1.5">
+        {agentDemo.surfaces.map((surface) => (
+          <li
+            key={surface}
+            className="rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-[0.65625rem] text-muted-foreground md:text-[0.71875rem]"
+          >
+            {surface}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** "Why Kolam": four reasons with small demos, then the one link to the migration guide. */
 export function WhyKolam({
   themeValues,
@@ -215,7 +261,16 @@ export function WhyKolam({
             >
               <KitsDemo kits={kits.kits} command={kits.command} />
             </ReasonCard>
-          ) : null}
+          ) : (
+            <ReasonCard
+              id="agents"
+              label="mcp · llms.txt"
+              title="Ready for your coding agent"
+              description="An MCP server, Markdown docs and an agent skill let your editor's agent find, read and install Kolam components the way the docs describe."
+            >
+              <AgentDemo />
+            </ReasonCard>
+          )}
           <ReasonCard
             id="a11y"
             label="base-ui · radix"

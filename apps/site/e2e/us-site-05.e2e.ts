@@ -113,7 +113,7 @@ test.describe("US-SITE-05 Why Kolam with four live cards", () => {
     );
   });
 
-  test("leaves the kits card out while no kit has shipped, keeping the others in order", async ({
+  test("shows the agent card in the kits card's place while no kit has shipped", async ({
     page,
   }) => {
     await page.goto("/");
@@ -121,8 +121,30 @@ test.describe("US-SITE-05 Why Kolam with four live cards", () => {
     await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
       "Update without losing your edits",
       "One theme everywhere",
+      "Ready for your coding agent",
       "Accessible by default",
     ]);
+  });
+
+  test("reveals the agent's tool calls one after another, and shows them all with reduced motion", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const steps = card(page, "agents").locator(".home-step");
+    await expect(steps).toHaveCount(3);
+    const names = await steps.evaluateAll((els) =>
+      els.map((el) => getComputedStyle(el).animationName),
+    );
+    expect(names).toEqual(["home-step-1", "home-step-2", "home-step-3"]);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    const still = card(page, "agents").locator(".home-step");
+    for (const step of await still.all()) {
+      await expect(step).toBeVisible();
+      expect(await step.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+      expect(await step.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    }
   });
 
   test("re-renders the Delete project? sample on the chosen primitive with the same look", async ({

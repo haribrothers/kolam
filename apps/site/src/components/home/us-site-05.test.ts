@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeLinks, shippedKits, whyKolamCards } from "./content";
+import { agentDemo, homeLinks, shippedKits, whyKolamCards } from "./content";
 import { renderHome, textOf } from "./render";
 import { kolamThemeValues } from "./theme-samples";
 
@@ -78,14 +78,29 @@ describe("US-SITE-05 Why Kolam with four live cards", () => {
     expect(textOf(renderHome(9))).toContain("$ npx kolamui add calendar-01");
   });
 
-  it("leaves out kits whose phase hasn't shipped, and the whole card while none has", () => {
+  it("leaves out kits whose phase hasn't shipped, and shows the agent card while none has", () => {
     expect(shippedKits({ shippedPhase: 4 })?.kits.map((kit) => kit.label)).toEqual(["AI chat"]);
     expect(shippedKits({ shippedPhase: 3 })).toBeNull();
-    expect(whyKolamCards({ shippedPhase: 3 })).toEqual(["update", "theme", "a11y"]);
+    expect(whyKolamCards({ shippedPhase: 3 })).toEqual(["update", "theme", "agents", "a11y"]);
     expect(whyKolamCards({ shippedPhase: 4 })).toEqual(["update", "theme", "kits", "a11y"]);
     const early = renderHome(2);
     expect(textOf(early)).not.toContain("Apps, not just components");
-    expect(early.match(/data-slot="why-card"/g)).toHaveLength(3);
+    expect(textOf(early)).toContain("Ready for your coding agent");
+    expect(early.match(/data-slot="why-card"/g)).toHaveLength(4);
+    expect(textOf(renderHome(4))).not.toContain("Ready for your coding agent");
+  });
+
+  it("shows the agent's request, its three Kolam tool calls and what agents read", () => {
+    const text = textOf(renderHome(2));
+    expect(text).toContain(agentDemo.request);
+    for (const call of agentDemo.calls) expect(text).toContain(`${call.tool} ${call.input}`);
+    expect(agentDemo.calls.map((call) => call.tool)).toEqual([
+      "kolam_search",
+      "kolam_get_item",
+      "kolam_add",
+    ]);
+    for (const surface of ["MCP server", "llms.txt", "Agent skill"])
+      expect(text).toContain(surface);
   });
 
   it("ends with the one link that names another kit, to the migration guide", () => {
