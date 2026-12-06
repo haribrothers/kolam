@@ -1,6 +1,8 @@
 import { type Tokens, tokens } from "@kolamui/tokens";
 import { describe, expect, it } from "vitest";
+import { themeSettings } from "./theme-settings";
 import {
+  groupColourRows,
   shortUsage,
   tokenReference,
   tokenTabLabels,
@@ -147,5 +149,53 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
     expect(shortUsage("Card, table and divider lines. Decorative.")).toBe(
       "Card, table and divider lines",
     );
+  });
+
+  it("puts every colour in exactly one group, the rarely changed ones last and collapsed", () => {
+    const rows = tokenReference(tokens).colour;
+    const groups = groupColourRows(rows);
+    expect(groups.flatMap((group) => group.rows)).toHaveLength(rows.length);
+    expect(new Set(groups.flatMap((group) => group.rows.map((row) => row.name))).size).toBe(
+      rows.length,
+    );
+    expect(groups.map((group) => group.collapsed)).toEqual([
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(groups.find((group) => group.id === "grounds")?.rows.map((row) => row.name)).toContain(
+      "background",
+    );
+  });
+
+  it("describes the five theme settings from the token package", () => {
+    const settings = themeSettings(tokens);
+    expect(settings.map((setting) => setting.key)).toEqual([
+      "accent",
+      "neutral",
+      "primary",
+      "radius",
+      "fonts",
+    ]);
+    expect(settings[0]?.current).toBe("#E0502A");
+    expect(settings[1]?.options.map((option) => option.label)).toEqual([
+      "stone",
+      "zinc",
+      "slate",
+      "tinted",
+    ]);
+    expect(settings[3]?.options.map((option) => option.label)).toEqual([
+      "none",
+      "sm",
+      "md",
+      "lg",
+      "full",
+    ]);
+    for (const setting of settings) expect(setting.command).toMatch(/^kolam theme set /);
   });
 });

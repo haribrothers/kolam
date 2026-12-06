@@ -8,7 +8,10 @@ import { TokenTables } from "./token-tables";
 export function TokenReference() {
   return (
     <>
-      <ol aria-label="Token tiers" className="not-prose my-6 grid gap-3 sm:grid-cols-3">
+      <ol
+        aria-label="Token tiers"
+        className="not-prose my-6 grid list-none gap-3 ps-0 sm:grid-cols-3"
+      >
         {tokenTiers(tokens).map((tier) => (
           <li
             key={tier.title}

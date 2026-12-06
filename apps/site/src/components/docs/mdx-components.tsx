@@ -20,6 +20,7 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
+import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
 
 /** A grid of linked cards, such as the Introduction page's next steps. */
@@ -91,6 +92,7 @@ export const mdxComponents: MDXComponents = {
   ManualSetup,
   Callout,
   TokenReference,
+  ThemeSettings,
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,

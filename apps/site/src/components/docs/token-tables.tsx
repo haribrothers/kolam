@@ -1,6 +1,11 @@
 "use client";
 
 import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@internal/ui/components/collapsible";
+import {
   Table,
   TableBody,
   TableCell,
@@ -11,7 +16,13 @@ import {
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import { Tooltip } from "@internal/ui/components/tooltip";
 import { focusRing } from "@internal/ui/system/control";
-import { type TokenRow, type TokenTab, tokenTabLabels, tokenTabs } from "@/lib/token-reference";
+import {
+  groupColourRows,
+  type TokenRow,
+  type TokenTab,
+  tokenTabLabels,
+  tokenTabs,
+} from "@/lib/token-reference";
 
 function Swatch({ color }: { color: string }) {
   return (
@@ -61,10 +72,10 @@ function Value({ row }: { row: TokenRow }) {
   );
 }
 
-function TokenTable({ tab, rows }: { tab: TokenTab; rows: TokenRow[] }) {
+function TokenTable({ tab, rows, label }: { tab: TokenTab; rows: TokenRow[]; label?: string }) {
   const colour = tab === "colour";
   return (
-    <Table aria-label={`${tokenTabLabels[tab]} tokens`}>
+    <Table aria-label={label ?? `${tokenTabLabels[tab]} tokens`}>
       <TableHeader>
         <TableRow>
           <TableHead>Token</TableHead>
@@ -111,6 +122,49 @@ function TokenTable({ tab, rows }: { tab: TokenTab; rows: TokenRow[] }) {
   );
 }
 
+/**
+ * The colour tab: the colours people use in their own code first, each group in its own table;
+ * code, chart and component-specific colours follow the theme by themselves and start collapsed.
+ */
+function ColourGroups({ rows }: { rows: TokenRow[] }) {
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="text-muted-foreground text-sm">
+        All {rows.length} colours are built from the five settings above. You'll use the first
+        groups in your own code; the collapsed ones follow your theme on their own.
+      </p>
+      {groupColourRows(rows).map((group) => {
+        const table = (
+          <TokenTable tab="colour" rows={group.rows} label={`${group.title} colour tokens`} />
+        );
+        if (!group.collapsed) {
+          return (
+            <section key={group.id} data-colour-group={group.id} className="flex flex-col gap-2">
+              <h3 className="font-semibold text-foreground text-sm">
+                {group.title}{" "}
+                <span className="font-normal text-muted-foreground">{group.rows.length}</span>
+              </h3>
+              {table}
+            </section>
+          );
+        }
+        return (
+          <Collapsible key={group.id} className="flex flex-col gap-2">
+            <section data-colour-group={group.id} className="flex flex-col gap-2">
+              <h3 className="font-semibold text-foreground text-sm">
+                <CollapsibleTrigger data-colour-group-trigger={group.id}>
+                  {group.title} · {group.rows.length} · rarely changed
+                </CollapsibleTrigger>
+              </h3>
+              <CollapsibleContent>{table}</CollapsibleContent>
+            </section>
+          </Collapsible>
+        );
+      })}
+    </div>
+  );
+}
+
 /** The tab list and one table per token group. */
 export function TokenTables({ groups }: { groups: Record<TokenTab, TokenRow[]> }) {
   return (
@@ -124,7 +178,11 @@ export function TokenTables({ groups }: { groups: Record<TokenTab, TokenRow[]> }
       </TabsList>
       {tokenTabs.map((tab) => (
         <TabsPanel key={tab} value={tab} className="mt-4">
-          <TokenTable tab={tab} rows={groups[tab]} />
+          {tab === "colour" ? (
+            <ColourGroups rows={groups[tab]} />
+          ) : (
+            <TokenTable tab={tab} rows={groups[tab]} />
+          )}
         </TabsPanel>
       ))}
     </Tabs>

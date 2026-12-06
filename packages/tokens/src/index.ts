@@ -47,6 +47,8 @@ export {
   builtInTheme,
   fontStack,
   generateTheme,
+  generateThemeFromSeed,
+  neutralFamilyNames,
   type ThemeFile,
   type ThemeValue,
   themeTokens,

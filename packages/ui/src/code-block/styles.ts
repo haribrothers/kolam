@@ -12,7 +12,7 @@ export const codeBlockStyles = tv({
       "[--shiki-token-punctuation:var(--code-punctuation)] [--shiki-token-link:var(--code-string)] [--shiki-token-inserted:var(--code-success)] [--shiki-token-deleted:var(--code-danger)]",
     ],
     header:
-      "flex h-9.5 shrink-0 items-center justify-between gap-3 border-code-text/10 border-b ps-3.5 pe-1.5 font-sans text-code-comment text-sm",
+      "flex h-9.5 shrink-0 items-center justify-between gap-3 border-code-text/10 border-b ps-3.5 pe-2 font-sans text-code-comment text-sm pointer-coarse:h-11",
     label: "flex min-w-0 items-center gap-2 font-mono [&_svg]:size-icon-sm [&_svg]:shrink-0",
     name: "truncate",
     copy: [
@@ -23,7 +23,8 @@ export const codeBlockStyles = tv({
       touchHitArea,
     ],
     check: "text-code-success",
-    floatingCopy: "absolute end-1.5 top-1.5 z-1",
+    // Far enough from the edges that Copy's 44 px tap area stays inside the block on touch screens.
+    floatingCopy: "absolute end-2 top-2 z-1",
     message:
       "absolute end-2 top-full z-(--z-tooltip) mt-1 w-max max-w-72 rounded-badge border border-border bg-popover px-2 py-1.5 font-sans text-foreground text-xs shadow-overlay",
     tabs: "min-w-0 gap-0",

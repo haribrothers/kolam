@@ -15,7 +15,7 @@ import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
 import { search } from "./commands/search";
 import { telemetry } from "./commands/telemetry";
-import { themeAdd, themeList } from "./commands/theme";
+import { themeAdd, themeList, themeSet } from "./commands/theme";
 import { update } from "./commands/update";
 import { type Context, createContext, type GlobalOptions } from "./context";
 import { mcp } from "./mcp/command";
@@ -210,6 +210,13 @@ export function createProgram(version = cliVersion()): Command {
     .command("list")
     .description("List the built-in themes.")
     .action(action("theme list", themeList));
+  theme
+    .command("set")
+    .description(
+      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them.",
+    )
+    .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
+    .action(action("theme set", themeSet));
 
   // Registry authoring: start a registry, preview, document, check and build it.
   const registry = program.command("registry").description("Start and manage your own registry.");

@@ -6,6 +6,7 @@ import {
   generateScopedThemeBlock,
   generateTheme,
   generateThemeBlock,
+  generateThemeFromSeed,
   type ThemeFile,
   tokens,
 } from "./index";
@@ -201,5 +202,39 @@ describe("theme blocks", () => {
     expect(block).toContain('[data-theme="peacock"] {');
     expect(block).toContain("--k-accent-500: #1f8f8c;");
     expect(block).toContain('[data-mode="dark"] [data-theme="peacock"]');
+  });
+});
+
+describe("generateThemeFromSeed", () => {
+  it("expands a custom seed by the built-in rule: a seed equal to peacock's gives peacock's values", () => {
+    const peacock = theme("peacock");
+    const custom = generateThemeFromSeed(tokens, peacock.seed);
+    expect(custom.id).toBe("local:custom");
+    expect(custom.name).toBe("Custom");
+    expect(custom.tokens).toEqual(peacock.tokens);
+    expect(custom.families).toEqual(peacock.families);
+  });
+
+  it("puts a new accent at accent 500 and keeps every contrast check passing", () => {
+    const custom = generateThemeFromSeed(tokens, {
+      ...theme("kolam").seed,
+      accent: "#2F6FB0",
+      primary: "accent",
+    });
+    expect(custom.families.accent?.["500"]?.toLowerCase()).toBe("#2f6fb0");
+    expect(custom.tokens.primary?.light?.ref).toBe("accent.900");
+  });
+
+  it("refuses a seed it can't expand, saying what to use", () => {
+    const seed = theme("kolam").seed;
+    expect(() => generateThemeFromSeed(tokens, { ...seed, accent: "blue" })).toThrow(
+      "six-digit hex colour",
+    );
+    expect(() => generateThemeFromSeed(tokens, { ...seed, neutral: "sand" })).toThrow(
+      "stone, zinc, slate, tinted",
+    );
+    expect(() => generateThemeFromSeed(tokens, { ...seed, primary: "brand" })).toThrow(
+      "neutral or accent",
+    );
   });
 });

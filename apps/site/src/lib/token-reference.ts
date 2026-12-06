@@ -330,3 +330,89 @@ export function tokenTiers(tokens: Tokens): { title: string; text: string; examp
     },
   ];
 }
+
+/**
+ * The colour tab's groups, in order. The first five are the colours people use in their own code;
+ * the rest follow the theme on their own and start collapsed.
+ */
+export const colourGroups = [
+  {
+    id: "grounds",
+    title: "Grounds and surfaces",
+    names: [
+      "background",
+      "background-sunken",
+      "surface",
+      "surface-2",
+      "popover",
+      "muted",
+      "sidebar",
+    ],
+  },
+  {
+    id: "text",
+    title: "Text",
+    names: ["foreground", "muted-foreground", "faint-foreground", "placeholder"],
+  },
+  {
+    id: "brand",
+    title: "Primary and accent",
+    names: [
+      "primary",
+      "primary-hover",
+      "primary-foreground",
+      "accent",
+      "accent-hover",
+      "accent-foreground",
+      "accent-text",
+      "accent-subtle",
+    ],
+  },
+  {
+    id: "states",
+    title: "Borders, hover and focus",
+    names: [
+      "border",
+      "input",
+      "input-hover",
+      "hover",
+      "muted-hover",
+      "nav-active",
+      "ring",
+      "ring-soft",
+    ],
+  },
+  { id: "status", title: "Status", pattern: /^(danger|success|warning|info)(-|$)/ },
+  { id: "code", title: "Code", pattern: /^code(-|$)/, collapsed: true },
+  { id: "data", title: "Charts and avatars", pattern: /^(chart|avatar)-/, collapsed: true },
+  { id: "component", title: "Component-specific", collapsed: true },
+] as const satisfies readonly {
+  id: string;
+  title: string;
+  names?: readonly string[];
+  pattern?: RegExp;
+  collapsed?: boolean;
+}[];
+
+export type ColourGroupId = (typeof colourGroups)[number]["id"];
+
+/** The colour rows by group, in the groups' order; a colour no group names is component-specific. */
+export function groupColourRows(
+  rows: TokenRow[],
+): { id: ColourGroupId; title: string; collapsed: boolean; rows: TokenRow[] }[] {
+  const groupOf = (name: string): ColourGroupId => {
+    for (const group of colourGroups) {
+      if ("names" in group && (group.names as readonly string[]).includes(name)) return group.id;
+      if ("pattern" in group && group.pattern.test(name)) return group.id;
+    }
+    return "component";
+  };
+  return colourGroups
+    .map((group) => ({
+      id: group.id,
+      title: group.title,
+      collapsed: "collapsed" in group && group.collapsed === true,
+      rows: rows.filter((row) => groupOf(row.name) === group.id),
+    }))
+    .filter((group) => group.rows.length > 0);
+}

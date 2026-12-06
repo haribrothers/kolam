@@ -36,15 +36,22 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
       ["Motion", "motion"],
     ] as const) {
       await page.getByRole("tab", { name: label }).click();
-      const rows = page.getByRole("table", { name: `${label} tokens` }).locator("tbody tr");
+      const panel = page.getByRole("tabpanel");
+      // The colour tab collapses its rarely changed groups: open them to see every row.
+      for (const trigger of await panel.locator("[data-colour-group-trigger]").all()) {
+        await trigger.click();
+      }
+      const rows = panel.locator("tbody tr");
       await expect(rows).toHaveCount(groups[key].length);
-      await expect(rows.first().locator("td").first()).toHaveText(groups[key][0]?.token ?? "");
+      if (key !== "colour") {
+        await expect(rows.first().locator("td").first()).toHaveText(groups[key][0]?.token ?? "");
+      }
     }
   });
 
   test("shows Token, Light, Dark, Tailwind and Used for on the Colour tab", async ({ page }) => {
     await page.goto("/docs/theming");
-    const table = page.getByRole("table", { name: "Colour tokens" });
+    const table = page.getByRole("table", { name: "Grounds and surfaces colour tokens" });
     await expect(table.locator("thead th")).toHaveText([
       "Token",
       "Light",
@@ -60,6 +67,45 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
       "bg-background",
       "Page background",
     ]);
+  });
+
+  test("groups the colours, everyday ones first and the rarely changed ones collapsed", async ({
+    page,
+  }) => {
+    await page.goto("/docs/theming");
+    const groups = page.locator("[data-colour-group]");
+    await expect(groups).toHaveCount(8);
+    expect(
+      await groups.evaluateAll((els) => els.map((el) => el.getAttribute("data-colour-group"))),
+    ).toEqual(["grounds", "text", "brand", "states", "status", "code", "data", "component"]);
+    const code = page.locator("[data-colour-group-trigger=code]");
+    await expect(code).toHaveAttribute("aria-expanded", "false");
+    await expect(code).toContainText("rarely changed");
+    await code.click();
+    await expect(page.getByRole("table", { name: "Code colour tokens" })).toBeVisible();
+  });
+
+  test("leads with the five theme settings, each with its options and command", async ({
+    page,
+  }) => {
+    await page.goto("/docs/theming");
+    const settings = page.getByRole("list", { name: "Theme settings" }).locator("> li");
+    await expect(settings.locator("h3")).toHaveText([
+      "1Accent",
+      "2Neutral",
+      "3Primary",
+      "4Radius",
+      "5Fonts",
+    ]);
+    await expect(page.locator("[data-setting=neutral] [data-option]")).toHaveText([
+      "stone",
+      "zinc",
+      "slate",
+      "tinted",
+    ]);
+    await expect(page.locator("[data-setting=accent] pre")).toHaveText(
+      "$ npx kolamui theme set accent=#2F6FB0",
+    );
   });
 
   test("ends a checked token's use with its contrast ratio", async ({ page }) => {

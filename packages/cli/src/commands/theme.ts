@@ -10,8 +10,11 @@ import {
   freeThemeIds,
   generateScopedThemeBlock,
   generateThemeBlock,
+  generateThemeFromSeed,
   type LayoutStyle,
+  neutralFamilyNames,
   type Radius,
+  type ThemeFile,
   themeFile,
   themeFonts,
   tokens,
@@ -22,6 +25,11 @@ import { readLock, requireConfig } from "../project/config";
 import { detectPackageManager } from "../project/detect";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
+
+/** The theme id of a project whose theme was set with `kolam theme set`. */
+const CUSTOM_THEME = "local:custom";
+
+type ThemeSeed = ThemeFile["seed"];
 
 export interface ThemeAddOptions {
   scoped?: boolean;
@@ -99,7 +107,6 @@ export async function themeAdd(
   const cssPath = config.tailwind.css;
   const cssFile = path.join(cwd, cssPath);
   const css = await readFile(cssFile, "utf8");
-  const settings = blockSettings(raw);
 
   if (options.scoped) {
     const block = withEol(generateScopedThemeBlock(tokens, id), css);
@@ -130,23 +137,78 @@ export async function themeAdd(
     };
   }
 
+  return writeThemeBlock(ctx, { raw, cssPath, css, id, rerun: `kolam theme add ${id}` });
+}
+
+/**
+ * The block that the theme named in a block's header writes with these settings, or null when it
+ * can't be rebuilt: a `local:custom` block comes from kolam.json's `themeSeed`, a built-in one from
+ * its theme file; any other local or Studio theme has no source to compare with.
+ */
+function expectedBlock(themeId: string, raw: Record<string, unknown>): string | null {
+  const settings = blockSettings(raw);
+  try {
+    if (themeId === CUSTOM_THEME) {
+      const seed = raw.themeSeed as ThemeSeed | undefined;
+      if (!seed) return null;
+      return generateThemeBlock(tokens, {
+        file: generateThemeFromSeed(tokens, seed),
+        ...settings,
+      }).trimEnd();
+    }
+    return generateThemeBlock(tokens, { theme: themeId, ...settings }).trimEnd();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Replaces the project's theme block (or adds one after Tailwind's import) with the block of a
+ * built-in theme or a generated file, after a yes when the current block has hand edits; then
+ * updates kolam.json, installs the new fonts that are missing and names the ones no longer used.
+ */
+async function writeThemeBlock(
+  ctx: Context,
+  {
+    raw,
+    cssPath,
+    css,
+    id,
+    file,
+    seed,
+    radius,
+    rerun,
+    done,
+  }: {
+    raw: Record<string, unknown>;
+    cssPath: string;
+    css: string;
+    id: string;
+    file?: ThemeFile;
+    seed?: ThemeSeed;
+    radius?: Radius;
+    rerun: string;
+    done?: (replaced: string | null) => string;
+  },
+): Promise<Record<string, unknown>> {
+  const { cwd, out } = ctx;
+  const cssFile = path.join(cwd, cssPath);
+  const settings = { ...blockSettings(raw), ...(radius ? { radius } : {}) };
   const current = findThemeBlock(css);
-  const block = withEol(generateThemeBlock(tokens, { theme: id, ...settings }), css);
+  const block = withEol(
+    generateThemeBlock(tokens, file ? { file, ...settings } : { theme: id, ...settings }),
+    css,
+  );
   let next: string;
   if (current) {
     const text = css.slice(current.start, current.end).replace(/\r\n/g, "\n");
-    let expected: string | null = null;
-    try {
-      expected = generateThemeBlock(tokens, { theme: current.theme, ...settings }).trimEnd();
-    } catch {
-      expected = null;
-    }
+    const expected = expectedBlock(current.theme, raw);
     if (expected !== null && text !== expected) {
       const message = `The ${current.theme} theme block has local changes.`;
       if (ctx.options.yes || !ctx.interactive) {
         throw new KolamError(
           "E_CONFIRM_REQUIRED",
-          `${message} Run kolam theme add ${id} without --yes to review them.`,
+          `${message} Run ${rerun} without --yes to review them.`,
         );
       }
       out.warn(message);
@@ -165,19 +227,31 @@ export async function themeAdd(
   const backup = await backUp(cwd, [cssPath, "kolam.json"]);
   await writeFile(cssFile, next);
 
-  const updated = { ...raw, kolam: ctx.version, theme: id };
+  const { themeSeed: _previousSeed, ...rest } = raw;
+  const updated = {
+    ...rest,
+    kolam: ctx.version,
+    theme: id,
+    ...(radius ? { radius } : {}),
+    ...(seed ? { themeSeed: seed } : {}),
+  };
   await writeFile(path.join(cwd, "kolam.json"), `${JSON.stringify(updated, null, 2)}\n`);
   if (!out.json) {
     out.ok(
-      current
-        ? `Replaced the ${current.theme} theme block with ${id} in ${cssPath}`
-        : `Added the ${id} theme block to ${cssPath}`,
+      done
+        ? done(current?.theme ?? null)
+        : current
+          ? `Replaced the ${current.theme} theme block with ${id} in ${cssPath}`
+          : `Added the ${id} theme block to ${cssPath}`,
     );
   }
 
-  const fonts = themeFonts(themeFile(id).seed);
-  const previousFile = builtInThemeFiles[current?.theme ?? config.theme];
-  const previous = previousFile ? themeFonts(previousFile.seed).packages : [];
+  const fonts = themeFonts((file ?? themeFile(id)).seed);
+  const previousSeed =
+    current?.theme === CUSTOM_THEME
+      ? (raw.themeSeed as ThemeSeed | undefined)
+      : builtInThemeFiles[current?.theme ?? String(raw.theme ?? "kolam")]?.seed;
+  const previous = previousSeed ? themeFonts(previousSeed).packages : [];
   const installed = await projectPackages(cwd);
   const used = new Set(fonts.packages.map((font) => font.package));
   const missing = [...used].filter((name) => !installed.has(name));
@@ -201,4 +275,102 @@ export async function themeAdd(
     );
   }
   return { theme: id, css: cssPath, packages: missing, unusedPackages: unused, backup };
+}
+
+const settingKeys = ["accent", "neutral", "primary", "radius", "sans", "mono"] as const;
+type SettingKey = (typeof settingKeys)[number];
+const radii: Radius[] = ["none", "sm", "md", "lg", "full"];
+
+/** Reads `key=value` pairs, naming the first one that isn't a known setting with a valid value. */
+function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
+  if (args.length === 0) {
+    throw new KolamError(
+      "E_VALIDATION",
+      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans and mono.",
+    );
+  }
+  const settings: Partial<Record<SettingKey, string>> = {};
+  for (const arg of args) {
+    const at = arg.indexOf("=");
+    const key = (at > 0 ? arg.slice(0, at) : arg) as SettingKey;
+    const value = at > 0 ? arg.slice(at + 1).trim() : "";
+    if (!settingKeys.includes(key)) {
+      throw new KolamError(
+        "E_VALIDATION",
+        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans or mono.`,
+        { fields: [{ path: key, message: "Not a theme setting." }] },
+      );
+    }
+    if (!value) throw new KolamError("E_VALIDATION", `Give ${key} a value, such as ${key}=…`);
+    const fail = (rule: string) => {
+      throw new KolamError("E_VALIDATION", `${key} must be ${rule}.`, {
+        fields: [{ path: key, message: `Use ${rule}.` }],
+      });
+    };
+    if (key === "accent" && !/^#?[0-9a-fA-F]{6}$/.test(value))
+      fail("a six-digit hex colour, such as #2F6FB0");
+    if (key === "neutral" && !(neutralFamilyNames as readonly string[]).includes(value))
+      fail(`one of ${neutralFamilyNames.join(", ")}`);
+    if (key === "primary" && value !== "neutral" && value !== "accent") fail("neutral or accent");
+    if (key === "radius" && !radii.includes(value as Radius)) fail(`one of ${radii.join(", ")}`);
+    settings[key] = key === "accent" && !value.startsWith("#") ? `#${value}` : value;
+  }
+  return settings;
+}
+
+/**
+ * `kolam theme set accent=#2F6FB0 neutral=slate primary=accent radius=lg sans=Inter mono="JetBrains
+ * Mono"`: changes the five things a theme is made from and rebuilds every colour from them, with
+ * every contrast check. The seed starts from the project's current theme and is kept in kolam.json,
+ * so later calls change only what they name; the theme becomes `local:custom`.
+ */
+export async function themeSet(ctx: Context, _options: object, args: string[]): Promise<unknown> {
+  const changes = parseSettings(args);
+  const { cwd } = ctx;
+  const { raw, config } = await requireConfig(cwd);
+  if (config.theme.startsWith("studio:")) {
+    throw new KolamError(
+      "E_VALIDATION",
+      `This project uses the Studio theme ${config.theme}. Change it in Studio, or start from a built-in theme with kolam theme add kolam.`,
+    );
+  }
+  const base: ThemeSeed =
+    config.theme === CUSTOM_THEME && raw.themeSeed
+      ? (raw.themeSeed as ThemeSeed)
+      : (builtInThemeFiles[config.theme] ?? themeFile("kolam")).seed;
+  const baseFont = typeof base.font === "string" ? { sans: base.font, mono: base.font } : base.font;
+  const seed: ThemeSeed = {
+    accent: (changes.accent ?? base.accent).toUpperCase(),
+    neutral: changes.neutral ?? base.neutral,
+    primary: changes.primary ?? base.primary,
+    radius: changes.radius ?? (raw.radius as string | undefined) ?? base.radius,
+    font: { sans: changes.sans ?? baseFont.sans, mono: changes.mono ?? baseFont.mono },
+  };
+  let file: ThemeFile;
+  try {
+    file = generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message.replace(/^Theme "[^"]+": /, "") : "";
+    throw new KolamError(
+      "E_VALIDATION",
+      `That accent can't keep every colour readable: ${reason} Try a darker or more saturated accent.`,
+      { fields: [{ path: "accent", message: "Try a darker or more saturated accent." }] },
+    );
+  }
+  const cssPath = config.tailwind.css;
+  const css = await readFile(path.join(cwd, cssPath), "utf8");
+  const named = settingKeys.filter((key) => changes[key] !== undefined);
+  const result = await writeThemeBlock(ctx, {
+    raw,
+    cssPath,
+    css,
+    id: CUSTOM_THEME,
+    file,
+    seed,
+    ...(changes.radius ? { radius: changes.radius as Radius } : {}),
+    rerun: `kolam theme set ${args.join(" ")}`,
+    done: () =>
+      `Set ${named.map((key) => `${key} to ${changes[key]}`).join(", ")}. Rebuilt ${Object.keys(file.tokens).length} colours in ${cssPath}; every contrast check passes.`,
+  });
+  return { ...result, seed };
 }
