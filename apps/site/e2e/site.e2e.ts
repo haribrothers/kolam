@@ -1,11 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-test("the home page says Kolam isn't released yet", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Kolam" })).toBeVisible();
-  await expect(page.getByText(/private alpha/)).toBeVisible();
-});
-
 test("an unknown preview is a 404", async ({ request }) => {
   const response = await request.get("/preview/not-a-component");
   expect(response.status()).toBe(404);

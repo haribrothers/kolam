@@ -84,7 +84,8 @@ function SearchPanel({
 
   const results = (data?.items ?? []).flatMap((item) => ("rows" in item ? item.rows : [item]));
   return (
-    <DialogContent>
+    // On a phone the search fills the screen.
+    <DialogContent className="max-sm:top-0 max-sm:left-0 max-sm:h-dvh max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:translate-none max-sm:rounded-none max-sm:border-0">
       <DialogHeader>
         <DialogTitle>Search docs</DialogTitle>
       </DialogHeader>

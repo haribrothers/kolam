@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { homeLinks, shippedKits, whyKolamCards } from "./content";
+import { renderHome, textOf } from "./render";
+import { kolamThemeValues } from "./theme-samples";
+
+describe("US-SITE-05 Why Kolam with four live cards", () => {
+  it("shows the heading, the lead and all four cards in order once a kit has shipped", () => {
+    const text = textOf(renderHome(9));
+    const order = [
+      "Why Kolam",
+      "Copy-in components you can still update, theme and ship as whole apps.",
+      "Update without losing your edits",
+      "One theme everywhere",
+      "Apps, not just components",
+      "Accessible by default",
+    ].map((copy) => text.indexOf(copy));
+    expect(order.every((at) => at >= 0)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it("gives each card its copy", () => {
+    const text = textOf(renderHome(9));
+    for (const copy of [
+      "Your copy stays yours. kolam diff shows what changed upstream, and updates merge around your edits.",
+      "Make a theme in Studio once; code, docs and Figma read the same tokens.",
+      "Whole working screens, free and MIT, installed as source you can change.",
+      "Keyboard, screen reader and contrast tested on both primitives. Motion respects reduced-motion.",
+    ]) {
+      expect(text).toContain(copy);
+    }
+  });
+
+  it("shows the update transcript in full when it renders, before any typing", () => {
+    const text = textOf(renderHome(2));
+    for (const line of [
+      "$ npx kolamui update dialog",
+      "dialog 1.3.0 → 1.4.0",
+      "✔ merged 3 upstream changes",
+      "✔ kept your 2 edits",
+      "Backup saved · undo with kolam restore",
+    ]) {
+      expect(text).toContain(line);
+    }
+  });
+
+  it("shows one theme's primary, accent and radius beside three labelled previews", () => {
+    expect(kolamThemeValues()).toEqual([
+      { name: "--primary", value: expect.stringMatching(/^#[0-9A-F]{6}$/) },
+      { name: "--accent", value: expect.stringMatching(/^#[0-9A-F]{6}$/) },
+      { name: "--radius-md", value: "8px" },
+    ]);
+    const text = textOf(renderHome(2));
+    for (const label of ["--primary", "--accent", "--radius-md", "Your app", "Docs preview"]) {
+      expect(text).toContain(label);
+    }
+    expect(text).toContain("Figma Variables");
+  });
+
+  it("shows the calendar, kanban and AI chat kits with the calendar install command", () => {
+    expect(shippedKits({ shippedPhase: 9 })).toMatchObject({
+      kits: [{ label: "Calendar" }, { label: "Kanban" }, { label: "AI chat" }],
+      command: "npx kolamui add calendar-01",
+    });
+    expect(textOf(renderHome(9))).toContain("$ npx kolamui add calendar-01");
+  });
+
+  it("leaves out kits whose phase hasn't shipped, and the whole card while none has", () => {
+    expect(shippedKits({ shippedPhase: 4 })?.kits.map((kit) => kit.label)).toEqual(["AI chat"]);
+    expect(shippedKits({ shippedPhase: 3 })).toBeNull();
+    expect(whyKolamCards({ shippedPhase: 3 })).toEqual(["update", "theme", "a11y"]);
+    expect(whyKolamCards({ shippedPhase: 4 })).toEqual(["update", "theme", "kits", "a11y"]);
+    const early = renderHome(2);
+    expect(textOf(early)).not.toContain("Apps, not just components");
+    expect(early.match(/data-slot="why-card"/g)).toHaveLength(3);
+  });
+
+  it("ends with the one link that names another kit, to the migration guide", () => {
+    const markup = renderHome(12);
+    expect(markup).toMatch(
+      new RegExp(
+        `href="${homeLinks.migrate}"[^>]*>Coming from shadcn/ui\\? Migrate in one command →`,
+      ),
+    );
+    expect(textOf(markup).match(/shadcn/g)).toHaveLength(1);
+  });
+});
