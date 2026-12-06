@@ -1,4 +1,4 @@
-import { cp, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { cp, mkdtemp, readdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -94,6 +94,10 @@ describe("US-CMP-43 Build every component page from one template", () => {
     ]);
     expect(doc("button").examples.map((example) => example.slug)).toEqual([
       "default",
+      "with-icons",
+      "loading-on-submit",
+      "icon-toolbar",
+      "as-a-link",
       "all-variants",
     ]);
   });
@@ -138,12 +142,14 @@ describe("US-CMP-43 Build every component page from one template", () => {
       item.name = "status-pill";
       item.title = "Status pill";
     });
-    for (const [from, to] of [
-      ["badge.demo.tsx", "status-pill.demo.tsx"],
-      ["badge.tsx", "status-pill.tsx"],
-    ] as const) {
-      await cp(path.join(src, "status-pill", from), path.join(src, "status-pill", to));
-      await rm(path.join(src, "status-pill", from));
+    const folder = path.join(src, "status-pill");
+    for (const file of await readdir(folder)) {
+      if (file.startsWith("badge.")) {
+        await rename(
+          path.join(folder, file),
+          path.join(folder, file.replace("badge", "status-pill")),
+        );
+      }
     }
     const pages = await readComponentDocs(src);
     expect(pages.map((page) => page.name)).toEqual(["badge", "status-pill"]);

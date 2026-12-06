@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { componentExamples } from "./support/component-examples";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the component index and a component page, in light and dark, at desktop and phone
@@ -64,6 +65,27 @@ for (const example of examples) {
         );
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       });
+    }
+  }
+}
+
+// Every extra example of the most used components, in both modes and with both primitives.
+for (const { name, slugs } of componentExamples) {
+  for (const slug of slugs) {
+    for (const mode of ["light", "dark"]) {
+      for (const primitives of ["base-ui", "radix"]) {
+        test(`${name} example ${slug} · ${mode} · ${primitives} has no axe violations`, async ({
+          page,
+        }) => {
+          await page.goto(`/preview/${name}?example=${slug}&mode=${mode}&primitives=${primitives}`);
+          await expect(page.locator("main[data-ready]")).toBeVisible();
+          // Sheets, dialogs and menus that start open fade in; check their colours once they have.
+          await page.waitForFunction(() =>
+            document.getAnimations().every((animation) => animation.playState !== "running"),
+          );
+          expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+        });
+      }
     }
   }
 }

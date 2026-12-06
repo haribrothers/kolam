@@ -20,7 +20,14 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
   }) => {
     await page.goto("/docs/components/button");
     const examples = page.getByRole("list", { name: "Examples" }).getByRole("button");
-    await expect(examples).toHaveText(["Default", "All variants"]);
+    await expect(examples).toHaveText([
+      "Default",
+      "With icons",
+      "Loading on submit",
+      "Icon toolbar",
+      "As a link",
+      "All variants",
+    ]);
     await examples.filter({ hasText: "All variants" }).click();
     await expect(page).toHaveURL(/#example-all-variants$/);
     await expect(preview(page)).toHaveAttribute("src", /example=all-variants/);
