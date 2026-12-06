@@ -57,6 +57,12 @@ export function Field({
   );
   const length = child?.props.value !== undefined ? String(child.props.value).length : typed.length;
 
+  // Once mounted, the label points at the control's id itself: a native control such as a
+  // textarea isn't registered with the field, so the primitive's own link would lead nowhere.
+  // Base UI controls take that same id a moment after mounting.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
   // Errors wait until the person leaves the field or submits the form, never mid-typing.
   const [touched, setTouched] = useState(false);
   const showError = Boolean(error) && touched;
@@ -110,6 +116,7 @@ export function Field({
       {...props}
     >
       <FieldPrimitive.Label
+        {...(mounted ? { htmlFor: controlId } : {})}
         render={<Label required={required} disabled={disabled} className={styles.label()} />}
       >
         {label}

@@ -24,7 +24,12 @@ export function SwitchNotificationPreferencesDemo() {
           defaultChecked
         />
         <Switch label="Weekly summary" description="One email on Monday morning." />
-        <Switch label="Security alerts (always on)" defaultChecked disabled />
+        <Switch
+          label="Security alerts"
+          description="Always on, to keep your account safe."
+          defaultChecked
+          disabled
+        />
       </div>
     </section>
   );

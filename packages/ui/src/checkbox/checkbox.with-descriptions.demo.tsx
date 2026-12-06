@@ -29,7 +29,8 @@ export function CheckboxWithDescriptionsDemo() {
       <Checkbox
         name="emails"
         value="security"
-        label="A new device signs in (always on)"
+        label="A new device signs in"
+        description="Always on, to keep your account safe."
         defaultChecked
         disabled
       />

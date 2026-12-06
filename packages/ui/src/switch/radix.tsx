@@ -19,11 +19,13 @@ export function Switch({
 }: SwitchProps) {
   const id = useId();
   const labelId = `${id}-label`;
+  const controlId = props.id ?? `${id}-control`;
   const descriptionId = `${id}-description`;
   const styles = switchStyles({ size, described: Boolean(description) });
   const control = (
     <RadixSwitch.Root
       {...props}
+      id={controlId}
       checked={checked}
       defaultChecked={defaultChecked}
       onCheckedChange={(next) => onCheckedChange?.(next)}
@@ -37,8 +39,13 @@ export function Switch({
   );
   if (!label) return control;
   return (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the switch inside is the labelled control
-    <label className={styles.field({ className })} data-disabled={props.disabled || undefined}>
+    // The label's for points at the switch button too, so its description reads as part of a
+    // disabled control when the switch is disabled, as the label already does.
+    <label
+      htmlFor={controlId}
+      className={styles.field({ className })}
+      data-disabled={props.disabled || undefined}
+    >
       {control}
       <span className={styles.text()}>
         <span id={labelId} className={styles.label()}>
