@@ -10,6 +10,7 @@ import { phaseContext } from "@/lib/build";
 import { nodeText } from "@/lib/node-text";
 import { licenceFileUrl } from "@/lib/site-nav";
 import { AiDocsFiles, CopyPromptSample } from "./ai-docs";
+import { cliMdxComponents } from "./cli/mdx";
 import { CodeBlock } from "./code-block";
 import { Framework } from "./framework-tabs";
 import {
@@ -23,16 +24,51 @@ import {
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
 
-/** A grid of linked cards, such as the Introduction page's next steps. */
-function Cards({ children }: { children: ReactNode }) {
-  return <div className="not-prose my-6 grid gap-4 sm:grid-cols-2">{children}</div>;
+const cardColumns = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+} as const;
+
+/** A grid of cards, such as the Introduction page's next steps. */
+function Cards({ columns = 2, children }: { columns?: 2 | 3; children: ReactNode }) {
+  return <div className={`not-prose my-6 grid gap-4 ${cardColumns[columns]}`}>{children}</div>;
 }
 
-function Card({ title, href, description }: { title: string; href: string; description?: string }) {
+/**
+ * A card: a link when it has `href`, otherwise a note. `command` shows the command the card is
+ * about above its title; the text is `description` or the card's content.
+ */
+function Card({
+  title,
+  href,
+  description,
+  command,
+  children,
+}: {
+  title: string;
+  href?: string;
+  description?: string;
+  command?: string;
+  children?: ReactNode;
+}) {
+  const text = description ?? children;
   return (
     <KolamCard href={href}>
+      {command ? (
+        <code className="mb-2 block w-fit rounded-badge bg-muted px-1.5 py-0.5 font-mono text-foreground text-xs">
+          {command}
+        </code>
+      ) : null}
       <CardTitle>{title}</CardTitle>
-      {description ? <CardDescription>{description}</CardDescription> : null}
+      {text ? (
+        // MDX wraps a card's content in paragraphs, so the description is a div around them.
+        <CardDescription
+          render={description ? undefined : <div />}
+          className="[&_code]:font-mono [&_code]:text-foreground [&_code]:text-xs"
+        >
+          {text}
+        </CardDescription>
+      ) : null}
     </KolamCard>
   );
 }
@@ -40,6 +76,11 @@ function Card({ title, href, description }: { title: string; href: string; descr
 /** Content for a later phase: left out until that phase ships. Never wrap a heading in it. */
 function WhenShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
   return hasPhaseShipped(phase, phaseContext) ? children : null;
+}
+
+/** Content shown only until a phase ships, such as wording a later phase replaces. */
+function UntilShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
+  return hasPhaseShipped(phase, phaseContext) ? null : children;
 }
 
 function LicenceFileLink() {
@@ -76,11 +117,14 @@ function Pre({ children }: ComponentProps<"pre">) {
     ? children.props.className
     : undefined;
   const language = /language-([\w-]+)/.exec(fence ?? "")?.[1];
+  const code = nodeText(children).replace(/\n$/, "");
+  // A block only a few lines over the fold isn't worth folding.
+  const short = code.split("\n").length <= 20;
   return (
     <CodeBlock
-      code={nodeText(children).replace(/\n$/, "")}
+      code={code}
       language={language}
-      collapseAfter={language === "text" ? false : undefined}
+      collapseAfter={language === "text" || short ? false : undefined}
     />
   );
 }
@@ -92,6 +136,7 @@ export const mdxComponents: MDXComponents = {
   Cards,
   Card,
   WhenShipped,
+  UntilShipped,
   LicenceFileLink,
   FrameworkGuide,
   Framework,
@@ -105,4 +150,5 @@ export const mdxComponents: MDXComponents = {
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,
+  ...cliMdxComponents,
 };

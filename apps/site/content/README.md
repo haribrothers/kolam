@@ -40,9 +40,32 @@ Headings (`##`, `###`) make the "On this page" outline. Links to other docs page
 
 Defined in `src/components/docs/mdx-components.tsx`:
 
-- `<Cards>` with `<Card title href description />`: linked cards.
+- `<Cards columns={2|3}>` with `<Card title href description />`: linked cards. Without `href` a
+  card is a note; its text can be the card's content instead of `description`, and `command`
+  shows the command it is about.
 - `<WhenShipped phase={n}>…</WhenShipped>`: content left out until phase `n` ships. Never put a
   heading inside it (the outline would list it); the build check refuses that.
+  `<UntilShipped phase={n}>` is the opposite, for wording a later phase replaces.
+- `<Callout tone="accent|info|warning" title="…">`: a note; see below.
+- `<Columns>` puts two blocks side by side from 768 px; `<Labelled label="…">` gives a block in it
+  a small heading.
+- Markdown tables render as the library's `Table`.
+
+The CLI and registry pages have their own components in `src/components/docs/cli/` (`mdx.tsx`
+lists them, `markdown.tsx` holds their Markdown forms). They read the CLI's own definitions from
+`kolamui/reference.json`, which the CLI build writes, so commands, flags, prompts, MCP tools and
+agent setups are never hand-copied:
+
+- `<InitReplay>` with `<InitFlags>`, `<InitFlag flag>` and `<InitNote>`: the `kolam init` replay.
+- `<KolamJsonExample />`, `<KolamJsonOptions />`: the `kolam.json` page, from the schema.
+- `<GeneratedCliReference />`, `<GeneratedShadcnMap table="variables|components" />`: expanded
+  into headings and tables when the page compiles (`src/lib/remark-generated.ts`).
+- `<RegistryStarter />`, `<StarterComponent />`, `<StarterManifestEntry />`, `<DevPreview />`,
+  `<ItemTypes />`, `<PublishManifest />`, `<PublishBuild />`: the registry author pages.
+- `<VariantPicker />`, `<ThemeSwitchSample />`: the "Build on Kolam" previews.
+- `<MergeViewPicture alt caption />`, `<KeyHints hints />`: the merge view, drawn by the CLI.
+- `<McpClients />`, `<McpTools />`, `<AgentSkillInstall />`, `<AgentExample request>` with
+  `<ToolStep tool summary timing input output />`: the "AI & MCP" page.
 - `<LicenceFileLink />`: the button to the repository's `LICENSE` file.
 - `<FrameworkGuide>…</FrameworkGuide>`: framework tabs over a guide (one per framework `kolam init`
   detects, then Manual). Inside it, `<Framework id="next vite">…</Framework>` shows content for
@@ -64,7 +87,8 @@ Fenced code blocks get a copy button. In a terminal block, only the lines starti
 copied, without the prompt.
 
 `full: true` in the frontmatter makes a page full width with no outline column, for wide tables
-such as the token reference.
+such as the token reference. `wide: true` keeps the outline and widens the text column, for pages
+with side-by-side blocks and tables.
 
 ## Markdown, llms.txt and search
 

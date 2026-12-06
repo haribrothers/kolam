@@ -18,6 +18,8 @@ export function CodeBlock({
   variant,
   lineNumbers,
   collapseAfter,
+  size,
+  wrap,
   className,
   ...data
 }: {
@@ -27,6 +29,8 @@ export function CodeBlock({
   variant?: "code" | "terminal" | "diff";
   lineNumbers?: boolean;
   collapseAfter?: number | false;
+  size?: "sm" | "md";
+  wrap?: boolean;
   className?: string;
   children?: ReactNode;
   [attribute: `data-${string}`]: string | undefined;
@@ -42,6 +46,8 @@ export function CodeBlock({
         variant={shown}
         lineNumbers={lineNumbers}
         collapseAfter={collapseAfter}
+        size={size}
+        wrap={wrap}
       />
     </div>
   );

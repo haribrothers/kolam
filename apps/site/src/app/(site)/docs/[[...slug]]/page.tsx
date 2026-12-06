@@ -30,14 +30,16 @@ export default async function DocsPage({ params }: DocsPageProps) {
   const page = source.getPage((await params).slug);
   if (!page) notFound();
   const tree = source.getPageTree();
-  const { body: Body, toc, title, description, release, full } = page.data;
+  const { body: Body, toc, title, description, release, full, wide } = page.data;
+  const width = full ? "max-w-page" : wide ? "max-w-4xl" : "max-w-prose";
   const markdown = await docsPageMarkdown(page);
 
   return (
     <TocProvider toc={toc}>
       <div className="flex justify-center gap-12 px-4 py-8 sm:px-8 lg:py-12 xl:px-12">
-        {/* A full-width page, such as a wide reference table, has no outline column. */}
-        <main className={`flex w-full min-w-0 flex-col ${full ? "max-w-page" : "max-w-prose"}`}>
+        {/* A full-width page, such as a wide reference table, has no outline column; a wide page
+            keeps it. */}
+        <main className={`flex w-full min-w-0 flex-col ${width}`}>
           <PageHeader
             breadcrumb={breadcrumbFor(tree, page.url)}
             title={title}

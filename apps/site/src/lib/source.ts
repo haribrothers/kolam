@@ -5,6 +5,7 @@ import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 import { phaseContext, siteEnvironment } from "./build.ts";
 import { isPageBuilt, parsePhase, releases } from "./release.ts";
+import { remarkGenerated } from "./remark-generated.ts";
 
 /**
  * The site's content collections: docs pages (content/docs) and legal pages (content/legal).
@@ -15,6 +16,8 @@ const docsPageSchema = pageSchema.extend({
   release: z.enum(releases).default("stable"),
   /** The phase that ships the page; production leaves it out until then. */
   phase: z.number().int().min(0).max(12).optional(),
+  /** A wider content column, for pages with examples side by side. The outline stays. */
+  wide: z.boolean().default(false),
 });
 
 const legalPageSchema = z.object({
@@ -30,7 +33,11 @@ export const docs = defineDocs({
   dir: "content/docs",
   docs: {
     schema: docsPageSchema,
-    mdxOptions: applyMdxPreset({ rehypeCodeOptions: false }),
+    mdxOptions: applyMdxPreset({
+      rehypeCodeOptions: false,
+      // Generated sections are expanded first, so their headings reach the outline.
+      remarkPlugins: (plugins) => [remarkGenerated, ...plugins],
+    }),
     // Each page's Markdown, for /docs/<slug>.md, llms-full.txt and "Copy page as Markdown". MDX
     // components render their own Markdown form (components/docs/markdown-components.tsx).
     postprocess: { includeProcessedMarkdown: { output: "function", headingIds: false } },

@@ -14,6 +14,7 @@ import {
   tokenTiers,
 } from "@/lib/token-reference";
 import { aiDocsFiles, copyActions, copyPromptSample } from "./ai-docs-content";
+import { cliMarkdownComponents } from "./cli/markdown";
 import { detectedOutputs, terminalText, useItCode } from "./install-guide";
 
 /**
@@ -35,14 +36,34 @@ async function Cards({ children }: { children: ReactNode }) {
   return `${(await md`${children}`).replace(/\n{2,}/g, "\n").trim()}\n\n`;
 }
 
-function Card({ title, href, description }: { title: string; href: string; description?: string }) {
+async function Card({
+  title,
+  href,
+  description,
+  command,
+  children,
+}: {
+  title: string;
+  href?: string;
+  description?: string;
+  command?: string;
+  children?: ReactNode;
+}) {
   asMarkdown();
-  return `- [${title}](${href})${description ? `: ${description}` : ""}\n`;
+  const name = title.replace(/\s*→$/, "");
+  const text = description ?? (await md`${children}`).replace(/\s+/g, " ").trim();
+  const lead = href ? `[${name}](${href})` : `**${name}**`;
+  return `- ${lead}${command ? ` (\`${command}\`)` : ""}${text ? `: ${text}` : ""}\n`;
 }
 
 function WhenShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
   asMarkdown();
   return hasPhaseShipped(phase, phaseContext) ? children : null;
+}
+
+function UntilShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
+  asMarkdown();
+  return hasPhaseShipped(phase, phaseContext) ? null : children;
 }
 
 function LicenceFileLink() {
@@ -109,9 +130,9 @@ async function ManualSetup() {
   ].join("");
 }
 
-function Callout({ children }: { children: ReactNode }) {
+function Callout({ title, children }: { title?: string; children?: ReactNode }) {
   asMarkdown();
-  return md.linePrefix("> ")`${children}`;
+  return md.linePrefix("> ")`${title ? `**${title}**\n\n` : ""}${children}`;
 }
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
@@ -164,6 +185,7 @@ export const markdownComponents = {
   Cards,
   Card,
   WhenShipped,
+  UntilShipped,
   LicenceFileLink,
   FrameworkGuide,
   Framework,
@@ -176,4 +198,5 @@ export const markdownComponents = {
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,
+  ...cliMarkdownComponents,
 };

@@ -120,10 +120,18 @@ export async function ManualSetup() {
   );
 }
 
-/** A highlighted note, such as the Radix callout. */
-export function Callout({ children }: { children: ReactNode }) {
+/** A highlighted note, such as the Radix callout. `tone` picks its colour; accent by default. */
+export function Callout({
+  tone = "accent",
+  title,
+  children,
+}: {
+  tone?: "accent" | "info" | "warning";
+  title?: string;
+  children?: ReactNode;
+}) {
   return (
-    <Alert variant="accent" className="not-prose my-6">
+    <Alert variant={tone} title={title} className="not-prose my-6">
       {children}
     </Alert>
   );
