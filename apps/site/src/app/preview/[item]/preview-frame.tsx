@@ -19,11 +19,12 @@ export function PreviewFrame({
   theme: string | undefined;
   primitives: Primitives;
   view?: "demo" | "states";
-  /** One of the item's extra examples; the main demo when missing or unknown. */
+  /** One of the item's extra examples, or `all-variants`; the main demo when missing or unknown. */
   example?: string | undefined;
 }) {
+  // The docs page's "All variants" example is the component's states sheet.
   const Demo =
-    view === "states"
+    view === "states" || example === "all-variants"
       ? states[item]
       : ((example ? examples[item]?.[example] : undefined) ?? demos[item]);
   const [ready, setReady] = useState(false);

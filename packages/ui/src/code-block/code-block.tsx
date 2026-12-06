@@ -443,7 +443,12 @@ export function CodeBlock({
             {copyButton}
           </div>
           {tabs.map((item) => (
-            <TabsPanel key={item.label} value={item.label} className={styles.panel()}>
+            <TabsPanel
+              key={item.label}
+              value={item.label}
+              focusable={false}
+              className={styles.panel()}
+            >
               <CodeLines
                 {...lineProps}
                 code={item.code}

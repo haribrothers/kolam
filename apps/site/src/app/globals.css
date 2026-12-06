@@ -7,6 +7,55 @@
 /* A component index card hovered or focused: its thumbnail plays its one action. */
 @custom-variant thumb-on (&:where([data-thumb]:is(:hover, :focus-within) *));
 
+/*
+ * Forced states for the components' states sheets (the "All variants" example and the system
+ * checks): data-state-hover, data-state-focus and data-state-pressed apply the same classes as
+ * the real pseudo-class, so a hover or focus can be shown still.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-state-hover] {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus {
+  &:focus {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus-within {
+  &:focus-within {
+    @slot;
+  }
+  &[data-state-focus],
+  &:has([data-state-focus]) {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-state-pressed] {
+    @slot;
+  }
+}
+
 /* Component source lives in the workspace UI package; the theme demo fixture uses it. */
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";

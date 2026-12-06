@@ -15,6 +15,27 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
     await expect(page.getByRole("tabpanel").getByRole("button", { name: /Copy/ })).toBeVisible();
   });
 
+  test("ends the examples with All variants: every state of the component, hover and focus held still", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    const examples = page.getByRole("list", { name: "Examples" }).getByRole("button");
+    await expect(examples).toHaveText(["Default", "All variants"]);
+    await examples.filter({ hasText: "All variants" }).click();
+    await expect(page).toHaveURL(/#example-all-variants$/);
+    await expect(preview(page)).toHaveAttribute("src", /example=all-variants/);
+    const hovered = frame(page).locator("button[data-state-hover]").first();
+    const plain = frame(page).getByRole("button", { name: "Default" });
+    await expect(hovered).toBeVisible();
+    const background = (locator: typeof plain) =>
+      locator.evaluate((element) => getComputedStyle(element).backgroundColor);
+    expect(await background(hovered)).not.toBe(await background(plain));
+    await page.getByRole("tab", { name: "Code" }).click();
+    const source = page.getByTestId("example-source");
+    await expect(source).toContainText('variant="destructive"');
+    await expect(source).not.toContainText("data-state-");
+  });
+
   test("switches the preview and source between Base UI and Radix on the page, and keeps the choice", async ({
     page,
   }) => {

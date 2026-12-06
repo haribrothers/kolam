@@ -92,10 +92,15 @@ export function TabsTab({ value, children, count, disabled, className, ...data }
 }
 
 /** The content shown while its tab is open. */
-export function TabsPanel({ value, children, className }: TabsPanelProps) {
+export function TabsPanel({ value, children, className, focusable = true }: TabsPanelProps) {
   const styles = tabsStyles(useContext(TabsContext));
   return (
-    <RadixTabs.Content value={value} data-slot="tabs-panel" className={styles.panel({ className })}>
+    <RadixTabs.Content
+      value={value}
+      data-slot="tabs-panel"
+      tabIndex={focusable ? undefined : -1}
+      className={styles.panel({ className })}
+    >
       {children}
     </RadixTabs.Content>
   );

@@ -9,6 +9,7 @@ import {
   exampleSource,
   readComponentDocs,
   renderToAsChild,
+  withoutForcedStates,
 } from "../src/component-docs.ts";
 import { componentMarkdown, componentPrompt, installNote } from "../src/component-markdown.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
@@ -89,8 +90,25 @@ describe("US-CMP-43 Build every component page from one template", () => {
       ["scrollable-content", "Scrollable content"],
       ["nested-dialog", "Nested dialog"],
       ["drawer-on-phones", "Drawer on phones"],
+      ["all-variants", "All variants"],
     ]);
-    expect(doc("button").examples.map((example) => example.slug)).toEqual(["default"]);
+    expect(doc("button").examples.map((example) => example.slug)).toEqual([
+      "default",
+      "all-variants",
+    ]);
+  });
+
+  it("adds an All variants example from the states sheet, without its forced states", () => {
+    for (const component of docs) {
+      expect(component.examples.at(-1)?.slug, component.name).toBe("all-variants");
+    }
+    const sheet = doc("button").examples.at(-1)?.source["base-ui"] ?? "";
+    expect(sheet).toContain('variant="destructive"');
+    expect(sheet).toContain('from "@/components/ui/button"');
+    expect(sheet).not.toContain("data-state-");
+    expect(withoutForcedStates('<A data-state-focus={focus ? "" : undefined}>')).toBe("<A>");
+    expect(withoutForcedStates('<A data-state-hover="" b>')).toBe("<A b>");
+    expect(withoutForcedStates("<A\n  data-state-focus\n/>")).toBe("<A\n/>");
   });
 
   it("gives every component a summary, an install command, an example and accessibility notes", () => {

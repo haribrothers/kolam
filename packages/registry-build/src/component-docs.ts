@@ -23,7 +23,10 @@ export interface ComponentProp {
 }
 
 export interface ComponentExample {
-  /** `default` for `<name>.demo.tsx`, otherwise the middle of `<name>.<slug>.demo.tsx`. */
+  /**
+   * `default` for `<name>.demo.tsx`, `all-variants` for `<name>.states.tsx`, otherwise the
+   * middle of `<name>.<slug>.demo.tsx`.
+   */
   slug: string;
   title: string;
   /** The example's source as a project would write it, per primitives when they differ. */
@@ -216,7 +219,33 @@ async function readExamples(
     ...order.filter((slug) => found.has(slug)),
     ...rest.sort(),
   ];
-  return slugs.map((slug) => ({ slug, title: exampleTitle(slug), raw: found.get(slug) ?? "" }));
+  const examples = slugs.map((slug) => ({
+    slug,
+    title: exampleTitle(slug),
+    raw: found.get(slug) ?? "",
+  }));
+  // The states sheet is the last example: every variant, size and state side by side.
+  const sheet = `${name}.states.tsx`;
+  if (examples.length > 0 && files.includes(sheet)) {
+    const raw = withoutForcedStates(await readFile(path.join(dir, sheet), "utf8"));
+    examples.push({ slug: allVariants, title: exampleTitle(allVariants), raw });
+  }
+  return examples;
+}
+
+/** The slug of the example made from a component's states sheet. */
+export const allVariants = "all-variants";
+
+/**
+ * A states sheet's source without its forced-state attributes (`data-state-hover`,
+ * `data-state-focus`, `data-state-pressed`): the preview uses them to hold a hover or focus
+ * still, and in a project those states come from the pointer and keyboard.
+ */
+export function withoutForcedStates(source: string): string {
+  return source.replace(
+    /\s+data-state-(?:hover|focus|pressed)(?:=(?:""|\{[^{}]*\}))?(?=[\s/>])/g,
+    "",
+  );
 }
 
 /**

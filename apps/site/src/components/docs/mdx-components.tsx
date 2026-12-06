@@ -67,13 +67,22 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   );
 }
 
-/** A fenced code block: Kolam's code block, coloured by the fence's language. */
+/**
+ * A fenced code block: Kolam's code block, coloured by the fence's language. A plain `text`
+ * block, such as the licence, is read in full, so it never folds behind "Show more lines".
+ */
 function Pre({ children }: ComponentProps<"pre">) {
   const fence = isValidElement<{ className?: string }>(children)
     ? children.props.className
     : undefined;
   const language = /language-([\w-]+)/.exec(fence ?? "")?.[1];
-  return <CodeBlock code={nodeText(children).replace(/\n$/, "")} language={language} />;
+  return (
+    <CodeBlock
+      code={nodeText(children).replace(/\n$/, "")}
+      language={language}
+      collapseAfter={language === "text" ? false : undefined}
+    />
+  );
 }
 
 /** The components every docs and legal page can use in MDX. */

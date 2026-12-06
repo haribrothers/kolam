@@ -56,6 +56,7 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
       "Scrollable content",
       "Nested dialog",
       "Drawer on phones",
+      "All variants",
     ]);
     const boxes = await Promise.all((await examples.all()).map((button) => button.boundingBox()));
     const lefts = new Set(boxes.map((box) => Math.round(box?.x ?? -1)));
