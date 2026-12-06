@@ -1,0 +1,118 @@
+---
+title: Merging updates
+description: Kolam components are your source code, so you can edit them. When a new version comes out, kolam update merges it into your copy. Lines only one side changed merge on their own, and you choose where both sides changed.
+release: internal
+wide: true
+---
+
+## How Kolam knows what you changed
+
+Every update compares three versions of each file. Kolam keeps the version you installed in
+`kolam.lock` and fetches that exact version again as the merge base, so it can tell your edits
+apart from the registry's changes.
+
+1. **The version in `kolam.lock`**: 1.3.0, the one you installed. Fetched again from
+   `/r/button/1.3.0.json`.
+2. **Your file**: `components/ui/button.tsx` as it is on disk, with your edits.
+3. **The new version**: 1.4.0 from the registry.
+
+```json
+{
+  "lockfileVersion": 1,
+  "items": {
+    "button": {
+      "version": "1.3.0",
+      "registry": "kolam",
+      "status": "stable",
+      "primitives": "base-ui",
+      "files": {
+        "components/ui/button.tsx": "sha256-9f2c…e41a"
+      }
+    }
+  }
+}
+```
+
+`version` is the merge base. The hash is of the file as Kolam installed it. If your file still
+matches it, you haven't edited it and the update simply replaces it.
+
+## Updates that merge on their own
+
+Kolam compares the three versions hunk by hunk. Most updates finish without a question.
+
+| A hunk changed in | Kolam                         |
+| ----------------- | ----------------------------- |
+| Neither           | Leaves it as is.              |
+| Only the registry | Takes the new lines.          |
+| Only your file    | Keeps your lines.             |
+| Both              | Marks a conflict and asks you. |
+
+```text
+$ npx kolamui diff button
+button 1.3.0 → 1.4.0
+button.tsx yours ← 1.3.0 → Kolam 1.4.0
+✔ brand variant: only in yours, kept
+✔ link variant: only in Kolam, will be added
+$ npx kolamui update button
+✔ Updated button.tsx to 1.4.0. Your brand variant is kept.
+Backup in .kolam/backup · undo with kolam restore button
+```
+
+## Conflicts and the merge view
+
+When you and the registry changed the same lines, the merge view opens in your terminal. Yours is
+on the left, the registry on the right, and the result below. Pick a side for each conflict, then
+apply.
+
+<MergeViewPicture
+  alt="The kolam merge view for components/ui/button.tsx, 1.3.0 to 1.4.0: three files listed, button.tsx needing a choice. Your brand variant is on the left, the registry's new link variant on the right, and the result below shows both between conflict markers until you choose Mine, Theirs or Both."
+  caption="The merge view after npx kolamui add dialog button, with a conflict in button.tsx."
+/>
+
+<KeyHints
+  hints={[
+    ["j k", "hunk"],
+    ["m", "mine"],
+    ["t", "theirs"],
+    ["b", "both"],
+    ["e", "open in $EDITOR"],
+    ["a", "apply"],
+  ]}
+/>
+
+<Callout title="Nothing is written until you apply. Quit leaves every file as it was.">
+  Quitting exits with code 2 and leaves `kolam.lock` unchanged.
+</Callout>
+
+## Without a terminal UI
+
+In CI, or when stdin or stdout isn't a terminal, the merge view never opens. Choose what happens
+to conflicts with flags.
+
+| Flag or result      | What happens                                                                                  |
+| ------------------- | --------------------------------------------------------------------------------------------- |
+| `--yes`             | Never asks. Files without conflicts are written; files with conflicts are left as they are.   |
+| `--prefer yours`    | Keeps your lines in every conflicting hunk. Exits 0.                                          |
+| `--prefer registry` | Takes the registry's lines in every conflicting hunk. Exits 0.                                |
+| `--no-tui`          | Plain prompts, one hunk at a time, for screen readers and narrow terminals.                   |
+| exit code 2         | Conflicts were left without a choice. Nothing in those files was written.                     |
+
+```text
+$ npx kolamui update --yes
+✔ Updated dialog.tsx to 1.3.0.
+✔ Updated input.tsx to 1.2.0. Your edits are kept.
+✖ 1 conflict needs a choice. Run without --yes or pass --prefer=yours|registry.
+```
+
+## Backups and restore
+
+Before Kolam changes or deletes a file, it copies it to `.kolam/backup/<timestamp>/` and tells you
+where. The 20 newest backups are kept.
+
+| Command                    | Effect                                                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `kolam restore`            | Puts back the newest backup: changed and deleted files return, files it created are deleted, and kolam.lock goes back.   |
+| `kolam restore button`     | Restores only button's files from its newest backup, and only button's entry in kolam.lock.                              |
+| `kolam restore <timestamp>` | Restores that backup, such as 2026-11-30T10-04-12-381. With no match, it lists the timestamps you have and exits 1.     |
+
+A restore backs up your current files first, so you can undo it too.

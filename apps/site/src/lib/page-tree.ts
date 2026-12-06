@@ -65,13 +65,32 @@ export function pagesInOrder(nodes: readonly Node[]): Item[] {
   return pages;
 }
 
+/** Each page inside a folder that has its own page, by URL, with that folder's page. */
+function folderPages(nodes: readonly Node[], owner?: Item, found = new Map<string, Item>()) {
+  for (const node of nodes) {
+    if (node.type === "page" && owner) found.set(node.url, owner);
+    if (node.type !== "folder") continue;
+    const index = (node as Folder).index as Item | undefined;
+    if (index && owner) found.set(index.url, owner);
+    // Pages keep the outermost folder, so Previous leaves a nested group in one step.
+    folderPages(node.children, owner ?? index, found);
+  }
+  return found;
+}
+
 /**
  * The pages before and after a page in sidebar order, for the Previous and Next cards. Links in
- * the sidebar that aren't docs pages, such as "All components", are skipped.
+ * the sidebar that aren't docs pages, such as "All components", are skipped. Previous never goes
+ * into another folder: after a folder's pages it is the folder's own page, not the last page
+ * inside it.
  */
 export function neighbours(tree: Root, url: string): { previous?: Item; next?: Item } {
   const pages = pagesInOrder(tree.children).filter((page) => page.$ref !== undefined);
   const index = pages.findIndex((page) => page.url === url);
   if (index === -1) return {};
-  return { previous: pages[index - 1], next: pages[index + 1] };
+  const owners = folderPages(tree.children);
+  const before = pages[index - 1];
+  const owner = before ? owners.get(before.url) : undefined;
+  const previous = owner && owner.url !== url && owners.get(url) !== owner ? owner : before;
+  return { previous, next: pages[index + 1] };
 }
