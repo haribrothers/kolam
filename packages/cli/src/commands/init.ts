@@ -122,6 +122,58 @@ function parseTheme(value: string): string {
   );
 }
 
+/**
+ * Every question init can ask after checking the project, in order, with its options and default.
+ * A flag answers its question, so only the ones without a flag are asked.
+ */
+export function initPromptSteps(): Step[] {
+  return [
+    {
+      kind: "select",
+      key: "primitives",
+      message: "Which primitives should components use?",
+      initial: "base-ui",
+      options: [
+        { value: "base-ui", label: "Base UI", hint: "recommended · small, unstyled, well tested" },
+        { value: "radix", label: "Radix UI", hint: "pick this if your app already uses Radix" },
+      ],
+    },
+    {
+      kind: "select",
+      key: "theme",
+      message: "Theme",
+      initial: "kolam",
+      options: freeThemes.map((t) => ({ value: t.id, label: t.name, hint: t.id })),
+    },
+    {
+      kind: "select",
+      key: "icons",
+      message: "Icons",
+      initial: "lucide",
+      options: iconLibrary.options
+        .filter((id) => id !== "custom")
+        .map((id) => ({ value: id, label: id })),
+    },
+    {
+      kind: "select",
+      key: "layout",
+      message: "Layout",
+      initial: "flat",
+      options: [
+        { value: "flat", label: "flat", hint: "cards with a border" },
+        { value: "inset", label: "inset", hint: "soft floating panels" },
+      ],
+    },
+    {
+      kind: "multiselect",
+      key: "ai",
+      message: "AI tools (space to toggle)",
+      initial: defaultAiTools,
+      options: aiTools.map((t) => ({ value: t.id, label: t.label })),
+    },
+  ];
+}
+
 interface Answers {
   primitives: "base-ui" | "radix";
   theme: string;
@@ -147,61 +199,9 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     ai: defaultAiTools,
   };
 
-  const steps: Step[] = [];
-  if (!given.primitives) {
-    steps.push({
-      kind: "select",
-      key: "primitives",
-      message: "Which primitives should components use?",
-      initial: "base-ui",
-      options: [
-        { value: "base-ui", label: "Base UI", hint: "recommended · small, unstyled, well tested" },
-        { value: "radix", label: "Radix UI", hint: "pick this if your app already uses Radix" },
-      ],
-    });
-  }
-  if (!given.theme) {
-    steps.push({
-      kind: "select",
-      key: "theme",
-      message: "Theme",
-      initial: "kolam",
-      options: freeThemes.map((t) => ({ value: t.id, label: t.name, hint: t.id })),
-    });
-  }
-  if (!given.icons) {
-    steps.push({
-      kind: "select",
-      key: "icons",
-      message: "Icons",
-      initial: "lucide",
-      options: iconLibrary.options
-        .filter((id) => id !== "custom")
-        .map((id) => ({ value: id, label: id })),
-    });
-  }
-  if (!given.layout) {
-    steps.push({
-      kind: "select",
-      key: "layout",
-      message: "Layout",
-      initial: "flat",
-      options: [
-        { value: "flat", label: "flat", hint: "cards with a border" },
-        { value: "inset", label: "inset", hint: "soft floating panels" },
-      ],
-    });
-  }
-  if (given.ai === undefined) {
-    steps.push({
-      kind: "multiselect",
-      key: "ai",
-      message: "AI tools (space to toggle)",
-      initial: defaultAiTools,
-      options: aiTools.map((t) => ({ value: t.id, label: t.label })),
-    });
-  }
-
+  const steps = initPromptSteps().filter((step) =>
+    step.key === "ai" ? given.ai === undefined : !given[step.key as keyof typeof given],
+  );
   let asked: Record<string, string | string[]> = {};
   if (steps.length > 0 && !ctx.options.yes) {
     if (!ctx.interactive) {

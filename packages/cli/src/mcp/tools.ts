@@ -1,6 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { fetchItem, KolamError, selectPackages } from "@kolamui/registry";
+import {
+  fetchItem,
+  type IndexedRegistry,
+  itemDocs,
+  itemResult,
+  KolamError,
+  searchEntries,
+  selectPackages,
+} from "@kolamui/registry";
 import type { KolamJson, KolamLock } from "@kolamui/schema";
 import {
   findThemeBlock,
@@ -19,7 +27,6 @@ import { checkStatus, resolveAll, sourceFor, verboseFetch } from "../resolve";
 import { runInstall } from "../run-install";
 import { auditProject } from "./audit";
 import { callContext, type ServerSettings } from "./context";
-import { accessibilityNotes, itemDocs, usageExample } from "./item-docs";
 import { readThemeTokens } from "./theme-tokens";
 
 /** What a tool returns: a result object and, for tools that change files, one line per change. */
@@ -53,13 +60,6 @@ const attached = (error: unknown): Record<string, unknown> => {
 const withWarnings = (result: Record<string, unknown>, warnings: string[]) =>
   warnings.length > 0 ? { ...result, warnings } : result;
 
-/** Search words: lower case, at least two characters. */
-const words = (query: string) =>
-  query
-    .toLowerCase()
-    .split(/[^a-z0-9]+/)
-    .filter((word) => word.length > 1);
-
 /**
  * `kolam_search`: items from Kolam and every registry in kolam.json, ranked by how many of the
  * query's words they match (a match in the name counts most). Deprecated items are left out.
@@ -70,48 +70,19 @@ export async function searchTool(
 ): Promise<ToolOutcome> {
   const { ctx, warnings } = callContext(settings);
   const { config } = await requireConfig(ctx.cwd);
-  const wanted = words(input.query);
-  if (wanted.length === 0) {
-    throw new KolamError("E_VALIDATION", "Search for at least one word, such as pricing.", {
-      fields: [{ path: "query", message: "Use at least one word of two or more letters." }],
-    });
-  }
-  const found: (Record<string, unknown> & { score: number; name: string })[] = [];
+  // Checks the query before any registry request.
+  searchEntries([], input.query);
+  const indexed: IndexedRegistry[] = [];
   for (const registry of registriesOf(ctx, config)) {
     const index = await fetchIndex(ctx, registry);
     if (!index.ok) {
       ctx.out.warn(`Couldn’t reach the registry at ${registry.config.baseUrl}.`);
       continue;
     }
-    for (const entry of index.index.items) {
-      if (input.kind && entry.kind !== input.kind) continue;
-      if (entry.status === "deprecated") continue;
-      const keywords = Array.isArray(entry.meta?.keywords) ? entry.meta.keywords.join(" ") : "";
-      const name = entry.name.toLowerCase();
-      const text = `${entry.title} ${entry.summary ?? ""} ${keywords}`.toLowerCase();
-      const score = wanted.reduce(
-        (sum, word) => sum + (name.includes(word) ? 3 : text.includes(word) ? 1 : 0),
-        0,
-      );
-      if (score === 0) continue;
-      const qualified = registry.name === "kolam" ? entry.name : `${registry.name}/${entry.name}`;
-      found.push({
-        score,
-        name: qualified,
-        registry: registry.name,
-        kind: entry.kind,
-        title: entry.title,
-        summary: entry.summary ?? entry.title,
-        version: entry.version,
-        status: entry.status,
-        pro: Boolean(entry.pro),
-        install: `npx kolamui add ${qualified}`,
-      });
-    }
+    indexed.push({ name: registry.name, entries: index.index.items });
   }
-  found.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
-  const items = found.slice(0, 20).map(({ score: _score, ...item }) => item);
-  return { result: withWarnings({ items, total: found.length }, warnings) };
+  const found = searchEntries(indexed, input.query, input.kind);
+  return { result: withWarnings({ ...found }, warnings) };
 }
 
 /** `kolam_get_item`: one item as it would install here, with its docs and dependencies. */
@@ -134,32 +105,18 @@ export async function getItemTool(
       .filter((file) => file.encoding === "base64")
       .map((file) => path.posix.basename(file.path)),
   );
-  return {
-    result: withWarnings(
-      {
-        name: source.id,
-        registry: source.registry,
-        kind: item.kind,
-        title: item.title,
-        summary: item.summary ?? item.title,
-        version: item.version,
-        status: item.status,
-        pro: Boolean(item.pro),
-        uses: item.uses ?? [],
-        packages: selectPackages(item, config),
-        files: files.map((file) =>
-          binary.has(path.posix.basename(file.path))
-            ? { path: file.path, encoding: "base64" }
-            : { path: file.path, content: file.content.toString("utf8") },
-        ),
-        docs,
-        usage: usageExample(item, docs),
-        accessibility: accessibilityNotes(item, docs),
-        install: `npx kolamui add ${source.id}`,
-      },
-      warnings,
+  const result = itemResult(item, {
+    id: source.id,
+    registry: source.registry,
+    packages: selectPackages(item, config),
+    files: files.map((file) =>
+      binary.has(path.posix.basename(file.path))
+        ? { path: file.path, encoding: "base64" as const }
+        : { path: file.path, content: file.content.toString("utf8") },
     ),
-  };
+    docs,
+  });
+  return { result: withWarnings({ ...result }, warnings) };
 }
 
 function studioNotYet(): KolamError {

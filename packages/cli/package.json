@@ -26,7 +26,8 @@
   },
   "exports": {
     "./package.json": "./package.json",
-    "./migrate/shadcn-map.json": "./migrate/shadcn-map.json"
+    "./migrate/shadcn-map.json": "./migrate/shadcn-map.json",
+    "./reference.json": "./dist/reference.json"
   },
   "files": [
     "dist",
