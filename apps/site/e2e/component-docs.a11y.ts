@@ -19,11 +19,8 @@ for (const scheme of ["light", "dark"] as const) {
       for (const path of pages) {
         test(`${path} has no axe violations`, async ({ page }) => {
           await page.goto(path);
-          if (path !== "/docs/components/shadcn") {
-            const frame =
-              path === "/docs/components"
-                ? page.getByTestId("component-card").first().frameLocator("iframe")
-                : page.frameLocator('[data-testid="component-preview"]');
+          if (path !== "/docs/components/shadcn" && path !== "/docs/components") {
+            const frame = page.frameLocator('[data-testid="component-preview"]');
             await expect(frame.locator("main[data-ready]")).toBeAttached({ timeout: 30_000 });
           }
           const results = await new AxeBuilder({ page }).analyze();
@@ -61,6 +58,10 @@ for (const example of examples) {
       }) => {
         await page.goto(`/preview/dialog?example=${example}&${look}&primitives=${primitives}`);
         await expect(page.locator("main[data-ready]")).toBeVisible();
+        // An open dialog fades in; check its colours once it has.
+        await page.waitForFunction(() =>
+          document.getAnimations().every((animation) => animation.playState !== "running"),
+        );
         expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       });
     }

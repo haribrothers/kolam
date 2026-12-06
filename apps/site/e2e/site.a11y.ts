@@ -51,6 +51,10 @@ for (const scheme of ["light", "dark"] as const) {
     const search = page.getByRole("dialog", { name: "Search docs" });
     await expect(search).toBeVisible();
     await expect(search.getByRole("option").first()).toBeVisible();
+    // The dialog fades in; check its colours once it has.
+    await page.waitForFunction(() =>
+      document.getAnimations().every((animation) => animation.playState !== "running"),
+    );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     // With results, and with nothing found.
     await search.getByRole("combobox").fill("button");

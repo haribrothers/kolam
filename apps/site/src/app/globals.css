@@ -4,6 +4,8 @@
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */
 @custom-variant inset (&:where([data-layout-style="inset"] *));
+/* A component index card hovered or focused: its thumbnail plays its one action. */
+@custom-variant thumb-on (&:where([data-thumb]:is(:hover, :focus-within) *));
 
 /* Component source lives in the workspace UI package; the theme demo fixture uses it. */
 @source "../../../../packages/ui/src";

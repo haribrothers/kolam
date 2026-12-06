@@ -7,7 +7,7 @@ import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import { SearchIcon } from "@/components/site/icons";
 import {
   countLabel,
@@ -15,7 +15,8 @@ import {
   type IndexChip,
   type IndexEntry,
 } from "@/lib/components/index-model";
-import { type PreviewPrimitives, previewUrl } from "@/lib/components/preview-settings";
+import type { PreviewPrimitives } from "@/lib/components/preview-settings";
+import { ComponentThumbnail } from "./thumbnails/thumbnail";
 import { usePreviewSettings } from "./use-preview-settings";
 
 export interface ComponentIndexProps {
@@ -34,11 +35,11 @@ const primitiveOptions = [
   { value: "radix", label: "Radix" },
 ];
 
-/** The filters and the grid of live previews on the component index. */
+/** The filters and the grid of component cards on the component index. */
 export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps) {
   const [category, setCategory] = useState("all");
   const [query, setQuery] = useState("");
-  const { settings, update, ready } = usePreviewSettings();
+  const { settings, update } = usePreviewSettings();
 
   useEffect(() => {
     const wanted = new URLSearchParams(window.location.search).get("category");
@@ -102,12 +103,7 @@ export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps)
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {shown.map((entry) => (
-            <IndexCard
-              key={entry.name}
-              entry={entry}
-              primitives={settings.primitives}
-              showPreview={ready}
-            />
+            <IndexCard key={entry.name} entry={entry} primitives={settings.primitives} />
           ))}
         </ul>
       )}
@@ -115,117 +111,18 @@ export function ComponentIndex({ heading, entries, chips }: ComponentIndexProps)
   );
 }
 
-/**
- * Card previews load a few at a time, and only once their card is near the screen: each one is a
- * page of its own, and loading dozens at once starves the browser.
- */
-const previewQueue = (() => {
-  const limit = 3;
-  let active = 0;
-  const waiting: (() => void)[] = [];
-  const next = () => {
-    while (active < limit && waiting.length > 0) {
-      active++;
-      waiting.shift()?.();
-    }
-  };
-  return {
-    /** Calls `start` when a slot is free; the returned function gives the slot back. */
-    take(start: () => void): () => void {
-      let state: "waiting" | "running" | "done" = "waiting";
-      const run = () => {
-        state = "running";
-        start();
-      };
-      waiting.push(run);
-      next();
-      return () => {
-        if (state === "waiting") waiting.splice(waiting.indexOf(run), 1);
-        else if (state === "running") {
-          active--;
-          next();
-        }
-        state = "done";
-      };
-    },
-  };
-})();
-
-function CardPreview({ src, title }: { src: string | undefined; title: string }) {
-  const box = useRef<HTMLDivElement>(null);
-  const release = useRef<(() => void) | null>(null);
-  const [near, setNear] = useState(false);
-  const [loading, setLoading] = useState(false);
-
-  useEffect(() => {
-    const element = box.current;
-    if (!element) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setNear(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: "200px" },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!near) return;
-    release.current = previewQueue.take(() => setLoading(true));
-    return () => {
-      release.current?.();
-      release.current = null;
-    };
-  }, [near]);
-
-  return (
-    <div
-      ref={box}
-      className="relative h-36 overflow-hidden bg-background-sunken"
-      aria-hidden="true"
-    >
-      {src && loading ? (
-        <iframe
-          src={src}
-          title={title}
-          tabIndex={-1}
-          inert
-          onLoad={() => {
-            release.current?.();
-            release.current = null;
-          }}
-          className="pointer-events-none absolute start-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 rtl:origin-top-right"
-        />
-      ) : null}
-    </div>
-  );
-}
-
-function IndexCard({
-  entry,
-  primitives,
-  showPreview,
-}: {
-  entry: IndexEntry;
-  primitives: PreviewPrimitives;
-  showPreview: boolean;
-}) {
+/** A component's card: its drawing, which plays its one action on hover or focus, and its name. */
+function IndexCard({ entry, primitives }: { entry: IndexEntry; primitives: PreviewPrimitives }) {
   const href = entry.demo ?? `/docs/components/${entry.name}`;
   const baseUiOnly = primitives === "radix" && !entry.radix;
   return (
     <li
       className="relative flex flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover"
       data-testid="component-card"
+      data-thumb=""
       data-name={entry.name}
     >
-      <CardPreview
-        src={showPreview ? previewUrl(entry.name, { primitives }) : undefined}
-        title={`${entry.title} preview`}
-      />
+      <ComponentThumbnail name={entry.name} />
       <div className="flex min-h-12 items-center justify-between gap-2 border-border border-t px-3 py-2">
         <Link
           href={href}

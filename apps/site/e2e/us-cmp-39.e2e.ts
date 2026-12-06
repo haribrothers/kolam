@@ -69,35 +69,54 @@ test.describe("US-CMP-39 Browse and filter the component index", () => {
 
   test("opens a component's page from its card", async ({ page }) => {
     await page.goto("/docs/components");
-    await cards(page)
-      .filter({ hasText: /^Dialog/ })
-      .getByRole("link")
-      .click();
+    await cards(page).and(page.locator('[data-name="dialog"]')).getByRole("link").click();
     await expect(page).toHaveURL(/\/docs\/components\/dialog$/, { timeout: 30_000 });
     await expect(page.getByRole("heading", { level: 1, name: "Dialog" })).toBeVisible();
   });
 
   test('marks cards without a Radix variant "Base UI only" under Radix', async ({ page }) => {
     await page.goto("/docs/components");
-    const autocomplete = cards(page).filter({ hasText: /^Autocomplete/ });
-    const dialog = cards(page).filter({ hasText: /^Dialog/ });
+    const autocomplete = cards(page).and(page.locator('[data-name="autocomplete"]'));
+    const dialog = cards(page).and(page.locator('[data-name="dialog"]'));
     await expect(autocomplete).not.toContainText("Base UI only");
     await page.getByRole("radio", { name: "Radix" }).click();
     await expect(autocomplete).toContainText("Base UI only");
     await expect(dialog).not.toContainText("Base UI only");
-    await expect(cards(page).first().locator("iframe")).toHaveAttribute("src", /primitives=radix/, {
-      timeout: 30_000,
-    });
     const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
     expect(JSON.parse(stored ?? "{}").primitives).toBe("radix");
   });
 
-  test("renders each card's preview from the preview route", async ({ page }) => {
+  test("draws each card's thumbnail in markup and plays its action on hover, with no frames", async ({
+    page,
+  }) => {
     await page.goto("/docs/components");
-    const frame = cards(page).first().locator("iframe");
-    await expect(frame).toHaveAttribute("src", "/preview/accordion");
-    await expect(
-      cards(page).first().frameLocator("iframe").locator("main[data-ready]"),
-    ).toBeAttached({ timeout: 30_000 });
+    await expect(page.locator("[data-testid=component-card] iframe")).toHaveCount(0);
+    const thumbnails = page.getByTestId("component-thumbnail");
+    await expect(thumbnails).toHaveCount(await cards(page).count());
+    await expect(page.locator("[data-thumbnail=fallback]")).toHaveCount(0);
+    const segmented = cards(page).and(page.locator('[data-name="segmented-control"]'));
+    const pill = segmented.getByTestId("component-thumbnail").locator("span").first();
+    const before = await pill.evaluate((el) => getComputedStyle(el).translate);
+    await segmented.hover();
+    await expect.poll(() => pill.evaluate((el) => getComputedStyle(el).translate)).not.toBe(before);
+  });
+
+  test("shows each thumbnail's end state at once with reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/components");
+    const toggle = cards(page)
+      .and(page.locator('[data-name="switch"]'))
+      .getByTestId("component-thumbnail");
+    const moving = await toggle.locator("span").evaluateAll(
+      (els) =>
+        els.filter((el) => {
+          const style = getComputedStyle(el);
+          return (
+            style.transitionProperty !== "none" &&
+            style.transitionDuration.split(",").some((part) => part.trim() !== "0s")
+          );
+        }).length,
+    );
+    expect(moving).toBe(0);
   });
 });
