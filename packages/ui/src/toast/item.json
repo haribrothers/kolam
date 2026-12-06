@@ -20,5 +20,6 @@
     "Each toast has a button named Close.",
     "Each variant shows its own icon as well as its colour.",
     "With reduced motion on, toasts appear and close with no slide or scale."
-  ]
+  ],
+  "examples": ["undo-action", "async-save", "error-with-retry"]
 }

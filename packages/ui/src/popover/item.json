@@ -21,5 +21,6 @@
     "Tab can leave it for the control after the trigger, which closes it.",
     "The panel is a dialog named by the aria-label you give it.",
     "With reduced motion on, it fades in with no slide."
-  ]
+  ],
+  "examples": ["with-a-form", "field-help"]
 }

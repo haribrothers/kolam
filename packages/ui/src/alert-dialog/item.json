@@ -21,5 +21,6 @@
     "The title is the alert dialog's accessible name and the description is its accessible description.",
     "While a returned promise is pending, the action sets aria-busy.",
     "With reduced motion on, it fades in with no scale."
-  ]
+  ],
+  "examples": ["discard-changes", "async-action", "confirm-publish"]
 }

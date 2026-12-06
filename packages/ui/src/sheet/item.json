@@ -21,5 +21,6 @@
     "The title is the sheet's accessible name and the description is its accessible description.",
     "The corner button is named Close.",
     "With reduced motion on, it fades in quickly instead of sliding."
-  ]
+  ],
+  "examples": ["edit-form", "navigation", "filters"]
 }

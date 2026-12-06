@@ -21,5 +21,6 @@
     "A disabled trigger is wrapped so its tooltip can still be reached by hover and by Tab.",
     "It is a hint, so an icon button still needs its own aria-label for its name.",
     "With reduced motion on, it fades in with no slide."
-  ]
+  ],
+  "examples": ["toolbar-shortcuts", "disabled-button"]
 }
