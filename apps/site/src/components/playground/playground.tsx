@@ -45,6 +45,15 @@ import {
   switchPrimitives,
   switchTheme,
 } from "@/lib/playground/sandbox";
+import {
+  applyShared,
+  decodeShared,
+  encodeShared,
+  shareDataFromHash,
+  shareState,
+  shareUrl,
+} from "@/lib/playground/share";
+import { stackBlitzProject } from "@/lib/playground/stackblitz";
 import { deleteSavedSandbox, loadSavedSandbox, saveSandbox } from "@/lib/playground/storage";
 import { CodeEditor } from "./code-editor";
 import { FileTree } from "./file-tree";
@@ -69,7 +78,13 @@ function useWide(): boolean {
 }
 
 /** Where the sandbox on screen came from, which decides what the footer says and when it saves. */
-type Origin = "starter" | "saved";
+type Origin = "starter" | "saved" | "shared";
+
+function clearHash() {
+  if (window.location.hash) {
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}`);
+  }
+}
 
 const toolbarLabel = "flex items-center gap-1.5 text-muted-foreground text-sm";
 
@@ -83,6 +98,7 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
   const [sandbox, setSandbox] = useState<Sandbox | null>(null);
   const [items, setItems] = useState<PlaygroundItem[]>([]);
   const [shown, setShown] = useState<Sandbox | null>(null);
+  const [origin, setOrigin] = useState<Origin>("starter");
   const [saved, setSaved] = useState<"no" | "yes" | "failed">("no");
   const [failure, setFailure] = useState<string | null>(null);
   const [openFiles, setOpenFiles] = useState<string[]>(["App.tsx", "globals.css"]);
@@ -93,10 +109,12 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
     null,
   );
   const [resetOpen, setResetOpen] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const latest = useRef<Sandbox | null>(null);
   const originRef = useRef<Origin>("starter");
   const timer = useRef<number | undefined>(undefined);
+  const stackBlitz = useRef<Promise<typeof import("@stackblitz/sdk")> | null>(null);
 
   const defaults = useCallback((): { primitives: Primitives; theme: string } => {
     // A new sandbox starts on the primitives and theme picked on the component pages.
@@ -127,6 +145,7 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
     setSandbox(next);
     setShown(next);
     setItems(nextItems);
+    setOrigin(from);
     setOpenFiles(["App.tsx", "globals.css"]);
     setActive("App.tsx");
   }, []);
@@ -141,15 +160,21 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
   }, []);
 
   /**
-   * Takes a change and saves it in this browser. Typing waits for a pause; other changes run and
-   * save at once.
+   * Takes a change. A shared sandbox becomes the person's own with their first change: it is then
+   * saved, replacing the copy saved before, and the link leaves the address bar. Typing waits for a
+   * pause; other changes run and save at once.
    */
   const commit = useCallback(
     (next: Sandbox, settle: boolean) => {
       latest.current = next;
       setSandbox(next);
-      if (originRef.current === "starter") {
+      if (originRef.current === "shared") {
         originRef.current = "saved";
+        setOrigin("saved");
+        clearHash();
+      } else if (originRef.current === "starter") {
+        originRef.current = "saved";
+        setOrigin("saved");
       }
       window.clearTimeout(timer.current);
       const flush = () => {
@@ -164,11 +189,39 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
     [persist],
   );
 
-  // Opens the sandbox saved in this browser, else the starter.
+  // Opens the sandbox in the link, else the one saved in this browser, else the starter.
   // Runs once, when the playground opens.
   useEffect(() => {
     let cancelled = false;
+    stackBlitz.current = import("@stackblitz/sdk");
     void (async () => {
+      const data = shareDataFromHash(window.location.hash);
+      if (data !== null) {
+        try {
+          const shared = await decodeShared(data);
+          if (!manifest.themes.some((theme) => theme.id === shared.t)) {
+            throw new Error("Unknown theme");
+          }
+          const [resolved, themeCss] = await Promise.all([
+            resolveItems(shared.i, registry.item),
+            registry.theme(shared.t),
+          ]);
+          const baseline = buildSandbox({
+            items: resolved,
+            primitives: shared.p,
+            theme: shared.t,
+            themeCss,
+          });
+          if (!cancelled) show(applyShared(shared, baseline.files), resolved, "shared");
+          return;
+        } catch {
+          clearHash();
+          toast.error({
+            title: "This link couldn't be read",
+            description: "It may be cut short. The starter files are open instead.",
+          });
+        }
+      }
       let stored: Sandbox | null = null;
       try {
         stored = await loadSavedSandbox();
@@ -273,9 +326,61 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
     } catch {
       // Nothing was saved, or storage is blocked: the starter opens either way.
     }
+    clearHash();
     const fresh = await starter();
     show(fresh.sandbox, fresh.items, "starter");
     setSaved("no");
+  };
+
+  const openStackBlitz = async () => {
+    const current = latest.current;
+    if (!current) return;
+    stackBlitz.current ??= import("@stackblitz/sdk");
+    const sdk = (await stackBlitz.current).default;
+    sdk.openProject(stackBlitzProject(current, items, manifest.versions), {
+      newWindow: true,
+      openFile: "App.tsx",
+    });
+  };
+
+  const share = async () => {
+    const current = latest.current;
+    if (!current) return;
+    setSharing(true);
+    try {
+      const themeCss = await registry.theme(current.theme);
+      const baseline = buildSandbox({
+        items,
+        primitives: current.primitives,
+        theme: current.theme,
+        themeCss,
+      });
+      const encoded = await encodeShared(shareState(current, baseline.files));
+      if (!encoded.fits) {
+        toast.warning({
+          title: "Too big to share as a link",
+          description: "This sandbox is over 8 KB compressed. Open it in StackBlitz to share it.",
+          action: { label: "Open in StackBlitz", onClick: () => void openStackBlitz() },
+        });
+        return;
+      }
+      const url = shareUrl(window.location.href, encoded.data);
+      try {
+        await navigator.clipboard.writeText(url);
+        toast.success({
+          title: "Link copied",
+          description: "Anyone with the link sees these files. Nothing is stored on our servers.",
+        });
+      } catch {
+        window.history.replaceState(null, "", url);
+        toast.error({
+          title: "Couldn't copy the link",
+          description: "It's in the address bar now. Copy it from there.",
+        });
+      }
+    } finally {
+      setSharing(false);
+    }
   };
 
   const files = useMemo(
@@ -297,9 +402,11 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
   const footer =
     saved === "failed"
       ? "Couldn't save in this browser"
-      : saved === "yes"
-        ? "Saved in this browser"
-        : "Changes are saved in this browser";
+      : origin === "shared"
+        ? "Shared sandbox · your saved copy is kept until you edit"
+        : saved === "yes"
+          ? "Saved in this browser"
+          : "Changes are saved in this browser";
 
   const primitivesSelect = (
     // biome-ignore lint/a11y/noLabelWithoutControl: the select inside is the labelled control
@@ -426,6 +533,14 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
               >
                 Reset
               </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void openStackBlitz()}
+                disabled={!sandbox}
+              >
+                Open in StackBlitz
+              </Button>
             </>
           ) : (
             <Toggle
@@ -438,6 +553,9 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
               Code
             </Toggle>
           )}
+          <Button size="sm" onClick={() => void share()} loading={sharing} disabled={!sandbox}>
+            Share link
+          </Button>
           {wide ? null : (
             <DropdownMenu
               align="end"
@@ -471,6 +589,9 @@ export function Playground({ manifest }: { manifest: PlaygroundManifest }) {
                 ))}
               </DropdownMenuRadioGroup>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => void openStackBlitz()}>
+                Open in StackBlitz
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={() => setResetOpen(true)}>Reset</DropdownMenuItem>
             </DropdownMenu>
           )}
