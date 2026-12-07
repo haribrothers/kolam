@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { phaseContext } from "@/lib/build";
-import { approvedShowcaseEntries } from "@/lib/showcase";
 import { searchDialogProps } from "@/lib/site-content";
 import {
   footerColumns,
@@ -9,6 +8,7 @@ import {
   showsOpenStudio,
   showsPreviewChip,
 } from "@/lib/site-nav";
+import { showcaseEntries } from "@/lib/site-pages";
 import { Footer } from "./footer";
 import { Header } from "./header";
 import { SearchProvider } from "./search";
@@ -33,7 +33,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           {children}
         </div>
         <Footer
-          columns={footerColumns(phaseContext, approvedShowcaseEntries.length)}
+          columns={footerColumns(phaseContext, showcaseEntries().length)}
           phoneLinks={phoneFooterLinks(phaseContext)}
         />
       </div>
