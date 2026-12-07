@@ -17,6 +17,7 @@ const defaults = [
   "apps/site/src/app/system",
   "apps/site/src/app/(site)",
   "apps/site/src/app/not-found.tsx",
+  "apps/site/src/app/playground",
   "apps/site/src/app/globals.css",
   "apps/site/src/components",
 ].map((dir) => path.join(root, dir));

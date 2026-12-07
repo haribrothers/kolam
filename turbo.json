@@ -12,7 +12,8 @@
         "!.next/cache/**",
         ".open-next/**",
         "public/r/**",
-        "public/r-staging/**"
+        "public/r-staging/**",
+        "public/playground/**"
       ]
     },
     "typecheck": {

@@ -1,8 +1,10 @@
 import contentJson from "@generated/content.json";
 import initOutputsJson from "@generated/init-output.json";
+import playgroundJson from "@generated/playground.json";
 import registryJson from "@generated/registry.json";
 import { registryIndex } from "@kolamui/schema";
 import type { InitOutputs } from "./init-output.ts";
+import type { PlaygroundManifest } from "./playground/manifest.ts";
 import type { RegistryItem } from "./registry-items.ts";
 import type { ShowcaseEntry } from "./showcase.ts";
 import type { ThemeRecord } from "./themes.ts";
@@ -37,6 +39,11 @@ export function registryItemDocs(name: string): string | undefined {
 /** The free themes of the registry this build serves, in `kolam theme list` order. */
 export function readRegistryThemes(): ThemeRecord[] {
   return registry.themes ?? [];
+}
+
+/** What the playground offers from the served registry. */
+export function readPlaygroundManifest(): PlaygroundManifest {
+  return playgroundJson as unknown as PlaygroundManifest;
 }
 
 /** The approved showcase entries, by name. */

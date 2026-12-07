@@ -33,9 +33,14 @@ export function setMode(mode: "light" | "dark") {
   }
 }
 
+/** Whether the site shows dark mode: the visitor's choice, or else the system setting. */
+export function useDarkMode(): boolean {
+  return useSyncExternalStore(subscribe, isDark, () => false);
+}
+
 /** Switches between light and dark. Pressed means dark. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const dark = useSyncExternalStore(subscribe, isDark, () => false);
+  const dark = useDarkMode();
   return (
     <Button
       variant="ghost"
