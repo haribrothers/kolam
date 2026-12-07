@@ -1,0 +1,3 @@
+# Text files check out with LF on every system, as they are committed, so Windows checkouts match
+# what the tools and tests write and compare.
+* text=auto eol=lf

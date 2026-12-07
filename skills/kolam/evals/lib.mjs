@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 export const evalsDir = fileURLToPath(new URL(".", import.meta.url));
 export const skillDir = path.resolve(evalsDir, "..");
@@ -15,7 +15,8 @@ export const kolamSchema = path.join(repoRoot, "packages/schema/dist/json/kolam.
 /** Loads a module the CLI depends on (the MCP SDK), resolved from the CLI package. */
 export async function importFromCli(specifier) {
   const require = createRequire(path.join(repoRoot, "packages/cli/package.json"));
-  return import(require.resolve(specifier));
+  // import() takes a URL; a Windows path such as D:\... would read as a URL scheme.
+  return import(pathToFileURL(require.resolve(specifier)).href);
 }
 
 export async function loadConfig(dir = evalsDir) {

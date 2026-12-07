@@ -1,7 +1,6 @@
 import { createHash } from "node:crypto";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
-import { fileURLToPath } from "node:url";
 
 /** A commit of a fake repository: its files by path. */
 export interface FakeCommit {
@@ -41,7 +40,9 @@ export function sha(label: string): string {
   return createHash("sha1").update(label).digest("hex");
 }
 
-const preload = fileURLToPath(new URL("./github-preload.mjs", import.meta.url));
+// --import takes a URL: a Windows path such as D:\... would read as a URL scheme. Encoded, it has
+// no spaces to split NODE_OPTIONS on either.
+const preload = new URL("./github-preload.mjs", import.meta.url).href;
 
 /**
  * A local stand-in for GitHub's REST API (repos, git refs, tags, commits, trees) and its raw file

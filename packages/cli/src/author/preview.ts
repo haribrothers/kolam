@@ -244,7 +244,9 @@ export default {
       load(id) {
         const file = id.split("?")[0];
         if (Object.hasOwn(settings.overrides, file)) return settings.overrides[file];
-        const real = isFile(file) ? realpathSync(file) : file;
+        // The native call, as the overrides were keyed: on Windows only it expands short names
+        // such as RUNNER~1.
+        const real = isFile(file) ? realpathSync.native(file) : file;
         if (Object.hasOwn(settings.overrides, real)) return settings.overrides[real];
         return undefined;
       },
