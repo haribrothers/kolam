@@ -4,11 +4,13 @@ import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
 import { z } from "zod";
 import { phaseContext, siteEnvironment } from "./build.ts";
+import { releaseSchema } from "./changelog.ts";
 import { isPageBuilt, parsePhase, releases } from "./release.ts";
 import { remarkGenerated } from "./remark-generated.ts";
 
 /**
- * The site's content collections: docs pages (content/docs) and legal pages (content/legal).
+ * The site's content collections: docs pages (content/docs), legal pages (content/legal) and
+ * releases (content/changelog).
  * Code blocks are styled with the code tokens, so no syntax theme is compiled into the pages.
  */
 
@@ -48,6 +50,15 @@ export const legal = defineCollections({
   type: "doc",
   dir: "content/legal",
   schema: legalPageSchema,
+  mdxOptions: applyMdxPreset({ rehypeCodeOptions: false }),
+});
+
+/** One file per release; everything the changelog shows is in its frontmatter. */
+export const changelog = defineCollections({
+  type: "doc",
+  dir: "content/changelog",
+  files: ["*.mdx"],
+  schema: releaseSchema,
   mdxOptions: applyMdxPreset({ rehypeCodeOptions: false }),
 });
 

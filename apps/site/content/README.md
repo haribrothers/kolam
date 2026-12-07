@@ -3,10 +3,89 @@
 Everything the site renders from files lives here. Pages are MDX, compiled by Fumadocs
 (`fumadocs-mdx`, declared in `src/lib/source.ts`).
 
-| Folder   | Becomes                                            |
-| -------- | -------------------------------------------------- |
-| `docs/`  | `/docs/…`, the sidebar, search and `/llms.txt`     |
-| `legal/` | `/legal/terms`, `/legal/privacy`, `/legal/licence` |
+| Folder or file | Becomes                                            |
+| -------------- | -------------------------------------------------- |
+| `docs/`        | `/docs/…`, the sidebar, search and `/llms.txt`     |
+| `legal/`       | `/legal/terms`, `/legal/privacy`, `/legal/licence` |
+| `changelog/`   | `/changelog` and its feed, `/changelog/rss.xml`    |
+| `roadmap.json` | `/roadmap`                                         |
+| `showcase/`    | `/showcase`                                        |
+
+## Add a release to the changelog
+
+One file per release, `changelog/<version>.mdx`. Everything the page and the feed show is in the
+frontmatter; leave the body empty.
+
+```mdx
+---
+version: 0.2.0
+date: "2026-12-01"
+title: Toast rewrite
+entries:
+  - type: breaking
+    area: components
+    text: Toast moves to a `Toaster` provider with stacking and swipe to dismiss.
+  - type: fixed
+    area: cli
+    text: "`kolam add` no longer overwrites an edited `utils.ts`."
+breaking: Run `npx kolamui update toast` — your local edits are kept and conflicts are marked.
+---
+```
+
+- `version` is semver and `date` is `YYYY-MM-DD`. Releases are listed newest first.
+- `type` is `new`, `improved`, `fixed` or `breaking`. `area` is `components`, `blocks`, `cli`,
+  `studio` or `figma`; an area gets its filter chip once a release has an entry in it.
+- `text` is one sentence. Backticks make code and `[text](/docs/…)` makes a link; nothing else is
+  formatted.
+- A release with a `breaking` entry needs `breaking`: what to run or change, shown in the callout
+  after "Breaking change". The build fails without it.
+- The feed holds the latest 50 releases. Each release's address is `/changelog#v<version>`.
+
+`/system/changelog-states` (staging only) shows the page with sample releases.
+
+## Change the roadmap
+
+`roadmap.json` lists `items`, each with a `title`, an `area` (the small label, such as "Studio")
+and a `column`: `now`, `next` or `later`. Items keep their order in the file. An optional `href`
+links the item to a page of this site.
+
+The roadmap may name features that haven't shipped, but until pricing is public it names no plan
+and no price: write a paid feature as the feature it is ("Kolam Studio theme editor"). The build
+check fails on a plan name or a price, and on an `href` to a page the build doesn't publish.
+
+## Add a site to the showcase
+
+Sites are submitted with the "Submit a site for the showcase" issue form
+(`.github/ISSUE_TEMPLATE/showcase.yml`). Nothing is listed without review. To approve one:
+
+1. Save its screenshot as `apps/site/public/showcase/<slug>.webp`, 1280 × 800 px.
+2. Add `showcase/<slug>.json`:
+
+   ```json
+   {
+     "name": "Site name",
+     "url": "https://…",
+     "category": "dashboard",
+     "theme": "Peacock",
+     "image": "/showcase/<slug>.webp"
+   }
+   ```
+
+   `category` is `marketing`, `dashboard`, `ecommerce`, `ai` or `docs`. `theme` is the theme's
+   display name.
+
+The site appears after the next deploy. To remove a site, delete its two files. The footer links
+the showcase once six sites are listed. `/system/showcase-states` (staging only) shows the page
+with sample sites.
+
+## Themes gallery
+
+`/themes` has no content file: it lists the theme items of the registry the build serves
+(`/r/themes/<id>.json`), so an `internal` theme shows only on staging and a `preview` theme
+carries the Preview badge. Descriptions come from the built-in themes in `@kolamui/tokens`. Paid
+themes are listed from registry index entries that carry `pro: true`, `meta.thumbnail`,
+`meta.swatches` and `meta.modes`, and only once pricing is public; their tokens never reach the
+page. `/system/themes-states` (staging only) shows the gallery as it looks then.
 
 ## Add a docs page
 
@@ -134,7 +213,9 @@ and copied by "Copy as Markdown".
 
 `pnpm --filter @internal/site check:content` runs before every build (`build:next`):
 
-- every build fails on a bad `release` or `phase` and on a heading inside `<WhenShipped>`;
+- every build fails on a bad `release` or `phase`, on a heading inside `<WhenShipped>`, on a
+  roadmap that isn't valid or names a plan or a price before pricing is public, and on a link from
+  the changelog or the roadmap to a page the build leaves out;
 - a production build (`KOLAM_SITE_ENV=production`) also fails on a link from a published page to a
   page production leaves out or to a page that doesn't exist, and on any placeholder such as
   `[DATE]` or `[PLACEHOLDER: …]` in a legal page;

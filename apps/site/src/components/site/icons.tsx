@@ -74,6 +74,23 @@ export function ExternalLinkIcon(props: IconProps) {
   );
 }
 
+export function RssIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="M5 11a8 8 0 0 1 8 8M5 4a15 15 0 0 1 15 15" />
+      <circle cx="5.5" cy="18.5" r="1.5" />
+    </svg>
+  );
+}
+
+export function ArrowUpRightIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="M7 17 17 7M8 7h9v9" />
+    </svg>
+  );
+}
+
 export function GitHubIcon(props: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable={false} {...props}>
