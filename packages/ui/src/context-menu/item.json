@@ -10,5 +10,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["right-click", "long-press", "actions", "popup", "shift-f10"]
+  },
+  "accessibility": [
+    "Right-click, a 500 ms long-press, Shift + F10 or the Menu key on a focused item opens the menu.",
+    "Esc closes it.",
+    "Checkbox items set aria-checked and keep the menu open when toggled.",
+    "Shortcuts are announced with aria-keyshortcuts, and disabled items set aria-disabled."
+  ]
 }

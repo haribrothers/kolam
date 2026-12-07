@@ -125,6 +125,7 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
       css,
       packages: ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"],
       unusedPackages: geist,
+      backup: expect.stringMatching(/^\.kolam\/backup\//),
     });
   });
 
@@ -185,6 +186,7 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
       scoped: "turmeric",
       css,
       missingPackages: ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"],
+      backup: expect.stringMatching(/^\.kolam\/backup\//),
     });
   });
 });

@@ -26,8 +26,11 @@ export const meterStyles = tv({
 export type MeterLevel = "ok" | "low" | "high" | "full";
 
 export interface MeterProps extends Omit<ComponentProps<"div">, "children"> {
+  /** The measured amount, such as 7 seats used. */
   value: number;
+  /** The lowest value of the range. */
   min?: number;
+  /** The highest value of the range. */
   max?: number;
   /** At or below this, the level is low. */
   low?: number;

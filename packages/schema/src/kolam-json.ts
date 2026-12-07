@@ -1,16 +1,34 @@
 import { z } from "zod";
 import { aiSettings } from "./ai";
-import { primitives, semverVersion } from "./common";
+import { primitives, semverVersion, themeSeed } from "./common";
+
+/** True for https URLs, and for plain http only on this machine (localhost). */
+export function isSecureRegistryUrl(value: string): boolean {
+  let url: URL;
+  try {
+    url = new URL(value.replace(/\{(?:name|version)\}/g, "x"));
+  } catch {
+    return false;
+  }
+  if (url.protocol === "https:") return true;
+  return (
+    url.protocol === "http:" &&
+    (url.hostname === "localhost" || url.hostname === "127.0.0.1" || url.hostname === "[::1]")
+  );
+}
+
+const httpsOnly = "Use an https URL (http is allowed only for localhost).";
 
 const registryUrlTemplate = z
   .string()
-  .refine((value) => value.includes("{name}"), "The URL template needs {name}.");
+  .refine((value) => value.includes("{name}"), "The URL template needs {name}.")
+  .refine(isSecureRegistryUrl, httpsOnly);
 
 const registryEntry = z.union([
   registryUrlTemplate,
   z.object({
     url: registryUrlTemplate,
-    index: z.string().optional(),
+    index: z.string().refine(isSecureRegistryUrl, httpsOnly).optional(),
     headers: z.record(z.string(), z.string()).optional(),
   }),
 ]);
@@ -61,6 +79,15 @@ export const kolamJson = z.object({
     prefix: z.string().default(""),
   }),
   theme: themeId.default("kolam"),
+  /** The seed of a theme set with `kolam theme set` (`theme` is then `local:custom`). */
+  themeSeed: themeSeed
+    .extend({
+      accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, such as #2F6FB0."),
+      neutral: z.enum(["stone", "zinc", "slate", "tinted"]),
+      primary: z.enum(["neutral", "accent"]),
+      font: z.object({ sans: z.string(), mono: z.string() }),
+    })
+    .optional(),
   radius: z.enum(["none", "sm", "md", "lg", "full"]).default("md"),
   density: z.enum(["compact", "default", "comfortable"]).default("default"),
   iconLibrary: iconLibrary.default("lucide"),

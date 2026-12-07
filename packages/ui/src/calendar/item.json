@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Calendar",
   "summary": "A month grid for picking a day, a range or several days, one or two months at a time. Weeks start on the locale's first day.",
-  "packages": ["tailwind-variants", "temporal-polyfill"]
+  "packages": ["tailwind-variants", "temporal-polyfill"],
+  "meta": {
+    "category": "date-time",
+    "keywords": ["date", "month", "day", "datepicker", "schedule"]
+  },
+  "accessibility": [
+    "Each month is a grid named by its month and year, and each day is a button named by its full date.",
+    "One day is in the tab order; the arrows move by day and week, Home and End go to the ends of the week, Page Up and Page Down move by month and Shift with Page Up or Page Down moves by year.",
+    "Enter or Space picks the focused day, and in range mode Shift with an arrow moves the end of the range.",
+    "Today has aria-current=\"date\" and a ring, and disabled days are struck through, so neither relies on colour alone."
+  ]
 }

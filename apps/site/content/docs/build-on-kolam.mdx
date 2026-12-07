@@ -1,0 +1,112 @@
+---
+title: Build on Kolam
+description: Five rules for adding your own variants, components and blocks. Follow them and what you build keeps working with every theme, both primitives and each Kolam update.
+release: internal
+wide: true
+---
+
+## 1 · Add a variant
+
+Kolam components are files in your project, so a new variant is one line in the component's own
+variant list. Read the theme's tokens instead of a fixed colour, and a team on another theme gets
+their own brand colour.
+
+```tsx
+const buttonVariants = cva("…", {
+  variants: {
+    variant: {
+      default: "bg-primary text-primary-foreground hover:bg-primary-hover",
+      // Your variant: one line, styled with tokens.
+      brand: "bg-accent-subtle text-accent-text hover:bg-accent-subtle/70",
+    },
+  },
+});
+```
+
+<VariantPicker />
+
+## 2 · Build from Kolam pieces
+
+**Compose; don't copy the insides.** Import Kolam's components from your UI folder and arrange
+them. Your item stays small, and it picks up every fix Kolam makes to the pieces.
+
+<Columns>
+  <StarterComponent />
+  <div>
+    <StarterManifestEntry />
+    <Callout tone="info" title="What uses does">
+      Anyone who runs kolam add @acme/data-card also gets Kolam's card and badge, if they don't
+      have them. If they changed their own button or card, Kolam leaves their version alone.
+    </Callout>
+  </div>
+</Columns>
+
+## 3 · Style with tokens, never raw values
+
+A raw value is right for one theme. A token is right for all of them, in light and dark.
+
+| For            | Use                                    | Not                             |
+| -------------- | -------------------------------------- | ------------------------------- |
+| Colour         | `bg-accent`, `text-success`            | ~~`bg-[#1F7A4D]`~~              |
+| Corners        | `rounded-card`, `rounded-control`      | ~~`rounded-[10px]`~~            |
+| Control height | `h-control`                            | ~~`h-[38px]`~~                  |
+| Motion         | `duration-(--duration-fast)`           | ~~`duration-[150ms]`~~          |
+| Text colour    | `text-foreground`, `text-muted-foreground` | ~~`text-gray-500`~~         |
+
+<ThemeSwitchSample />
+
+`kolam check` fails an item that uses a raw colour, and names the file and line.
+
+## 4 · Work with both primitives
+
+Every Kolam component has the same props on Base UI and on Radix. Build on the components, not on
+the library under them, and your items work in both kinds of project.
+
+<Cards columns={3}>
+  <Card title="Import from your UI folder">
+    Use `@/components/ui/dialog`, never `@base-ui/react` or `radix-ui` directly. The project's
+    own copy already speaks the right library.
+  </Card>
+  <Card title="Say what you support">
+    List `"primitives": ["base-ui", "radix"]` on the item in `kolam-registry.json`. An item for
+    one library names only that one.
+  </Card>
+  <Card title="Let the checks prove it">
+    `kolam check` renders each preview on both libraries and fails when one of them breaks.
+  </Card>
+</Cards>
+
+## 5 · Stay in sync with Kolam
+
+`kolam diff` shows what a new version would change in your copy, and `kolam update` merges it.
+Changes on one side merge on their own, so a variant you added is still there afterwards.
+
+```text
+$ npx kolamui diff button
+button 1.3.0 → 1.4.0
+button.tsx yours ← 1.3.0 → Kolam 1.4.0
+✔ brand variant: only in yours, kept
+✔ link variant: only in Kolam, will be added
+$ npx kolamui update button
+✔ Updated button.tsx to 1.4.0. Your brand variant is kept.
+Backup in .kolam/backup · undo with kolam restore button
+```
+
+[See a merge with conflicts →](/docs/merging-updates)
+
+## Share what you built
+
+<Cards>
+  <Card title="Start a registry →" href="/docs/start-a-registry">
+    One command creates a project with previews, docs and checks.
+  </Card>
+  <Card title="Publish a registry →" href="/docs/publish-a-registry">
+    <UntilShipped phase={6}>Host it yourself.</UntilShipped>
+    <WhenShipped phase={6}>Host it yourself or on Kolam Cloud.</WhenShipped>
+  </Card>
+  <WhenShipped phase={11}>
+    <Card title="List it on the Marketplace →" href="/marketplace">
+      Share your registry with every Kolam team.
+    </Card>
+  </WhenShipped>
+</Cards>

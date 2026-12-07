@@ -1,10 +1,13 @@
 import { componentNames } from "@internal/ui/names";
+import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
+import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
 import { PreviewFrame } from "./preview-frame";
 
 const modes = ["light", "dark"] as const;
 const primitives = ["base-ui", "radix"] as const;
 const views = ["demo", "states"] as const;
+const themeIds = previewThemes.map((theme) => theme.id);
 
 type Search = Record<string, string | string[] | undefined>;
 
@@ -18,13 +21,20 @@ function pick<T extends string>(
     : fallback;
 }
 
+// Themes that kolam.css doesn't carry come in as scoped blocks, as `kolam theme add --scoped`
+// writes them, so the preview picks its theme with data-theme alone.
+const scopedCss: Readonly<Record<string, string>> = Object.fromEntries(
+  scopedPreviewThemes.map((id) => [id, generateScopedThemeBlock(tokens, id)]),
+);
+
 export function generateStaticParams() {
   return componentNames.map((item) => ({ item }));
 }
 
 /**
  * Renders one component's demos for previews and accessibility checks:
- * `?mode=light|dark`, `?theme=high-contrast` (light only) and `?primitives=base-ui|radix`.
+ * `?mode=light|dark`, `?theme=<free theme id>` (high contrast is light only),
+ * `?primitives=base-ui|radix` and `?example=<name>` for one of the docs page's extra examples.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -37,14 +47,20 @@ export default async function PreviewPage({
   const { item } = await params;
   const search = await searchParams;
   if (!(componentNames as readonly string[]).includes(item)) notFound();
-  const theme = search.theme === "high-contrast" ? "high-contrast" : undefined;
+  const chosen = pick(search.theme, themeIds, "kolam");
+  const theme = chosen === "kolam" ? undefined : chosen;
+  const example = typeof search.example === "string" ? search.example : undefined;
   return (
-    <PreviewFrame
-      item={item}
-      mode={theme ? "light" : pick(search.mode, modes, "light")}
-      theme={theme}
-      primitives={pick(search.primitives, primitives, "base-ui")}
-      view={pick(search.view, views, "demo")}
-    />
+    <>
+      {theme && scopedCss[theme] ? <style>{scopedCss[theme]}</style> : null}
+      <PreviewFrame
+        item={item}
+        mode={theme === "high-contrast" ? "light" : pick(search.mode, modes, "light")}
+        theme={theme}
+        primitives={pick(search.primitives, primitives, "base-ui")}
+        view={pick(search.view, views, "demo")}
+        example={example}
+      />
+    </>
   );
 }

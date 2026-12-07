@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "navigation",
+    "keywords": ["navbar", "mega menu", "header links", "dropdown", "site nav"]
+  },
+  "accessibility": [
+    "It is a navigation landmark named Main by default, or by its aria-label.",
+    "Tab moves between the top-level triggers and links. Enter or Down Arrow opens a trigger's panel.",
+    "Esc closes the open panel and returns focus to its trigger, even from a link inside it.",
+    "The link for the current page is marked with aria-current.",
+    "On phones the links move into a sheet named Navigation, opened from a button named Menu."
+  ]
 }

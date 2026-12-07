@@ -10,5 +10,17 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["form", "validation", "helper-text", "error-message", "form-control"]
+  },
+  "accessibility": [
+    "The label's for points at the control, so the label is the control's accessible name.",
+    "The description and the error are linked to the control with aria-describedby.",
+    "The error appears after the person leaves the field or submits the form, never while typing, and sets aria-invalid until the value is fixed.",
+    "The error has an icon and text as well as the danger border, so it never relies on colour alone.",
+    "A required field shows an asterisk on the label and sets aria-required on the control."
+  ],
+  "examples": ["sign-up-form", "character-count", "horizontal-settings"]
 }

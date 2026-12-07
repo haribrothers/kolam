@@ -5,5 +5,14 @@
   "status": "internal",
   "title": "Kbd",
   "summary": "Shows a key or a shortcut. The mod key reads ⌘ on Apple devices and Ctrl elsewhere.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "data-display",
+    "keywords": ["keyboard", "shortcut", "hotkey", "keycap", "key"]
+  },
+  "accessibility": [
+    "It is never focusable.",
+    "Mac symbols such as ⌘ and ⇧ are read out in words, such as \"Command\" and \"Shift\".",
+    "The mod key shows ⌘ on Apple devices and Ctrl elsewhere."
+  ]
 }

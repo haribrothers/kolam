@@ -2,9 +2,13 @@ import { copyFile, mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildRegistry, isKolamError, writeRegistry } from "@kolamui/registry";
+import { buildRegistry, isKolamError } from "@kolamui/registry";
+import { readComponentDocs } from "./component-docs.ts";
+import { componentMarkdown } from "./component-markdown.ts";
 import { writeSourceProject } from "./kolam-items.ts";
+import { addSkillItem } from "./skill-item.ts";
 import { writeThemeItems } from "./theme-items.ts";
+import { writeRegistryFolder } from "./write-output.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const uiSrc = path.join(repoRoot, "packages/ui/src");
@@ -30,7 +34,18 @@ try {
   for (const [from, to] of schemaFiles) {
     await copyFile(path.join(schemaDir, from), path.join(publicDir, to));
   }
-  const manifest = await writeSourceProject(uiSrc, sourceDir);
+  // Every component page's Markdown, published as the item's docs; a component missing part of
+  // its page fails the build here, naming the item.
+  const markdown = new Map(
+    (await readComponentDocs(uiSrc)).map((doc) => [doc.name, componentMarkdown(doc)]),
+  );
+  const manifest = await writeSourceProject(uiSrc, sourceDir, markdown);
+  await addSkillItem(
+    manifest,
+    path.join(repoRoot, "skills/kolam"),
+    path.join(repoRoot, "packages/cli/package.json"),
+    sourceDir,
+  );
   const builds = [{ out: path.join(publicDir, "r"), staging: false }];
   if (staging) builds.push({ out: path.join(publicDir, "r-staging"), staging: true });
   for (const build of builds) {
@@ -39,7 +54,7 @@ try {
       staging: build.staging,
       strictStatus: true,
     });
-    await writeRegistry(build.out, result);
+    await writeRegistryFolder(build.out, result);
     const relative = path.relative(repoRoot, build.out);
     const skipped = result.skipped.length;
     const note =

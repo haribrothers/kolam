@@ -6,5 +6,16 @@
   "title": "Sidebar",
   "summary": "The main navigation for an app, with groups, badges and a collapsed mode that remembers itself. Opens as a sheet on phones.",
   "uses": ["badge", "collapsible", "sheet", "tooltip"],
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "navigation",
+    "keywords": ["side nav", "app shell", "navigation drawer", "nav rail", "left menu"]
+  },
+  "accessibility": [
+    "It is a navigation landmark named Main by default, and each group is labelled by its heading.",
+    "Cmd or Ctrl + B collapses and expands it from anywhere except a text field, and the Toggle sidebar button reports aria-expanded.",
+    "When collapsed to icons, each item shows its name in a tooltip on hover and focus.",
+    "The link for the current page is marked with aria-current, and on phones the sidebar opens as a sheet that Esc closes.",
+    "With reduced motion on, it collapses and expands without animating its width."
+  ]
 }

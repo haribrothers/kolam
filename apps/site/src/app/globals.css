@@ -4,6 +4,57 @@
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */
 @custom-variant inset (&:where([data-layout-style="inset"] *));
+/* A component index card hovered or focused: its thumbnail plays its one action. */
+@custom-variant thumb-on (&:where([data-thumb]:is(:hover, :focus-within) *));
+
+/*
+ * Forced states for the components' states sheets (the "All variants" example and the system
+ * checks): data-state-hover, data-state-focus and data-state-pressed apply the same classes as
+ * the real pseudo-class, so a hover or focus can be shown still.
+ */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-state-hover] {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus {
+  &:focus {
+    @slot;
+  }
+  &[data-state-focus] {
+    @slot;
+  }
+}
+@custom-variant focus-within {
+  &:focus-within {
+    @slot;
+  }
+  &[data-state-focus],
+  &:has([data-state-focus]) {
+    @slot;
+  }
+}
+@custom-variant active {
+  &:active {
+    @slot;
+  }
+  &[data-state-pressed] {
+    @slot;
+  }
+}
 
 /* Component source lives in the workspace UI package; the theme demo fixture uses it. */
 @source "../../../../packages/ui/src";
@@ -11,8 +62,78 @@
 @source "../../../../packages/ui/demo";
 @source "../../../../packages/testing/fixtures/theme-demo.tsx";
 
+/*
+ * Until Geist loads, text is set in a local sans-serif resized to Geist's metrics, so lines keep
+ * their width and height when the font swaps in and the page doesn't move.
+ */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 106.28%;
+  ascent-override: 94.56%;
+  descent-override: 27.76%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Geist Mono Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 131.49%;
+  ascent-override: 76.43%;
+  descent-override: 22.43%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font-sans: "Geist Variable", "Geist", "Geist Fallback", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/* Docs and legal page content written in MDX. Blocks marked .not-prose keep their own styles. */
+@layer components {
+  .kolam-prose {
+    @apply text-base text-foreground leading-7;
+
+    & :where(h2):not(:where(.not-prose *)) {
+      @apply mt-10 mb-3 scroll-mt-22 font-semibold text-xl tracking-tight;
+    }
+    & :where(h3):not(:where(.not-prose *)) {
+      @apply mt-8 mb-2 scroll-mt-22 font-semibold text-lg;
+    }
+    & :where(p, ul, ol, table, pre):not(:where(.not-prose *)) {
+      @apply my-4;
+    }
+    & :where(ul):not(:where(.not-prose *)) {
+      @apply list-disc ps-6;
+    }
+    & :where(ol):not(:where(.not-prose *)) {
+      @apply list-decimal ps-6;
+    }
+    & :where(li):not(:where(.not-prose *)) {
+      @apply my-1;
+    }
+    & :where(strong):not(:where(.not-prose *)) {
+      @apply font-semibold;
+    }
+    & :where(:not(pre) > code):not(:where(.not-prose *)) {
+      @apply rounded-xs bg-muted px-1 py-0.5 font-mono text-[0.875em];
+    }
+    & :where(pre):not(:where(.not-prose *)) {
+      @apply overflow-x-auto rounded-card bg-code-surface p-4 font-mono text-code-text text-sm leading-relaxed outline-none focus-visible:shadow-focus-ring;
+    }
+    & :where(table):not(:where(.not-prose *)) {
+      @apply block w-full overflow-x-auto border-collapse text-sm;
+    }
+    & :where(th, td):not(:where(.not-prose *)) {
+      @apply border-border border-b px-3 py-2 text-start align-top;
+    }
+    & :where(th):not(:where(.not-prose *)) {
+      @apply font-semibold;
+    }
+  }
 }

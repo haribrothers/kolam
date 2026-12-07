@@ -123,6 +123,7 @@ describe("US-TOK-05 kolam theme", () => {
       css,
       packages: fontPackages,
       unusedPackages: [],
+      backup: expect.stringMatching(/^\.kolam\/backup\//),
     });
   });
 

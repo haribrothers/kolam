@@ -9,5 +9,15 @@
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "date-time",
+    "keywords": ["tz", "utc offset", "iana", "gmt", "world clock"]
+  },
+  "accessibility": [
+    "The trigger is named by its aria-label or aria-labelledby and shows the zone with its UTC offset as text.",
+    "The open list has a field named Search time zones that filters by city, country or offset.",
+    "Down Arrow moves through the matches and Enter picks one.",
+    "The chosen zone is marked with aria-selected in the list."
+  ]
 }

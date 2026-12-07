@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "layout",
+    "keywords": ["divider", "hr", "horizontal rule", "line", "rule"]
+  },
+  "accessibility": [
+    "It is decorative by default and hidden from assistive tech with role none.",
+    "With decorative set to false it is a separator, and a vertical one reports its orientation.",
+    "A label reads as plain text when decorative, and names the separator when it is not.",
+    "It is never focusable."
+  ]
 }

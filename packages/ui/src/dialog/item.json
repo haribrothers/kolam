@@ -4,11 +4,28 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Dialog",
-  "summary": "A modal window for a focused task that keeps focus inside and the page behind still. Opens as a bottom drawer on phones.",
+  "summary": "A window over the page that asks for the person’s attention. On phones it opens as a drawer from the bottom.",
   "uses": ["button", "drawer"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["modal", "popup", "window", "lightbox", "overlay"]
+  },
+  "accessibility": [
+    "Focus moves into the dialog when it opens and returns to the trigger when it closes.",
+    "Esc closes it, or only the top one when dialogs are nested. Tab stays inside it and the page behind is inert.",
+    "The title is the dialog's accessible name and the description is its accessible description; it warns in development when there is no title.",
+    "With reduced motion on, it fades in with no scale."
+  ],
+  "examples": [
+    "with-a-form",
+    "destructive-confirmation",
+    "scrollable-content",
+    "nested-dialog",
+    "drawer-on-phones"
+  ]
 }

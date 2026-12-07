@@ -121,6 +121,11 @@ export interface TabsPanelProps {
   value: string;
   children?: ReactNode;
   className?: string;
+  /**
+   * Whether the panel itself is a tab stop. Turn it off when the panel's content already takes
+   * focus, such as a scrollable code block, so the keyboard doesn't stop twice.
+   */
+  focusable?: boolean;
 }
 
 /** The look and activation the tabs share with their list and panels. */

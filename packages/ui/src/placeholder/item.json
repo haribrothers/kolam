@@ -9,5 +9,11 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": { "keywords": ["stub", "coming soon", "todo", "mock content", "wireframe"] },
+  "accessibility": [
+    "It has the note role and its title is its accessible name.",
+    "A separator divides the title from the body.",
+    "It holds nothing focusable, so it adds no Tab stop."
+  ]
 }

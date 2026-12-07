@@ -6,5 +6,15 @@
   "title": "Button group",
   "summary": "Related actions joined into one control, or a main action with a menu.",
   "uses": ["button", "dropdown-menu"],
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["split", "segmented", "actions", "toolbar", "dropdown"]
+  },
+  "accessibility": [
+    "The buttons sit in a group named by its aria-label.",
+    "Each button stays its own Tab stop.",
+    "In the split version, Enter or Space on the menu button opens the menu with focus on its first item.",
+    "Choosing an item runs it and returns focus to the menu button."
+  ]
 }

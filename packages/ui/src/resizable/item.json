@@ -5,5 +5,16 @@
   "status": "internal",
   "title": "Resizable",
   "summary": "Panels with a handle between them that people drag or move with the arrow keys. Panels keep within their min and max, can collapse, and can save their sizes.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "layout",
+    "keywords": ["split pane", "splitter", "panel group", "divider", "split view"]
+  },
+  "accessibility": [
+    "Each handle is a focusable separator named Resize by default, or by its aria-label, and reports the size of the panel before it.",
+    "Left and Right Arrow resize side-by-side panels, and Up and Down Arrow resize stacked ones.",
+    "Home and End move to the panel's minimum and maximum size.",
+    "Enter collapses a collapsible panel and restores it.",
+    "With reduced motion on, the handle changes colour with no transition."
+  ]
 }

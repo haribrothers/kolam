@@ -1,0 +1,24 @@
+---
+title: kolam init
+description: Sets up Kolam in an existing React project in under a minute. Every prompt has a flag, so CI can run it with --yes.
+release: internal
+full: true
+---
+
+<InitReplay>
+  <InitFlags>
+    <InitFlag flag="--yes">Accept every default</InitFlag>
+    <InitFlag flag="--primitives radix">Skip the primitives prompt</InitFlag>
+    <InitFlag flag="--layout inset">Use the inset layout style</InitFlag>
+    <InitFlag flag="--no-ai">Skip AGENTS.md and .mcp.json</InitFlag>
+    <WhenShipped phase={4}>
+      <InitFlag flag="--template <name>">Start from a template</InitFlag>
+    </WhenShipped>
+    <WhenShipped phase={6}>
+      <InitFlag flag="--theme <link>">Use a theme from Studio</InitFlag>
+    </WhenShipped>
+  </InitFlags>
+  <InitNote>
+    Already set up? `init` stops and points you to `kolam doctor` instead of overwriting anything.
+  </InitNote>
+</InitReplay>

@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "data-display",
+    "keywords": ["profile", "user", "initials", "picture", "photo"]
+  },
+  "accessibility": [
+    "It is an image named by the person's name, whether it shows the photo or the initials.",
+    "A status dot is said in words with the name, such as \"Asha Kumar, online\", so it never relies on colour alone.",
+    "An avatar with no name shows an icon and is hidden from screen readers.",
+    "It isn't focusable on its own; wrap it in a link to make it a Tab stop."
+  ],
+  "examples": ["member-list", "group-with-overflow", "teams-and-people"]
 }

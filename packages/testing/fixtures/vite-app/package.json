@@ -19,6 +19,7 @@
     "react-dom": "catalog:",
     "react-router": "catalog:",
     "tailwind-variants": "catalog:",
+    "shiki": "catalog:",
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {

@@ -103,10 +103,15 @@ export function TabsTab({ value, children, count, disabled, className, ...data }
 }
 
 /** The content shown while its tab is open. */
-export function TabsPanel({ value, children, className }: TabsPanelProps) {
+export function TabsPanel({ value, children, className, focusable = true }: TabsPanelProps) {
   const styles = tabsStyles(useContext(TabsContext));
   return (
-    <BaseTabs.Panel value={value} data-slot="tabs-panel" className={styles.panel({ className })}>
+    <BaseTabs.Panel
+      value={value}
+      data-slot="tabs-panel"
+      tabIndex={focusable ? undefined : -1}
+      className={styles.panel({ className })}
+    >
       {children}
     </BaseTabs.Panel>
   );

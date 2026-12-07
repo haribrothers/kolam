@@ -9,5 +9,17 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["dropdown", "picker", "listbox", "option list", "chooser"]
+  },
+  "accessibility": [
+    "Enter, Space or Down Arrow opens it and moves focus to the selected option.",
+    "Typing letters jumps to the matching option, and Esc closes the list and returns focus to the trigger.",
+    "The trigger is named by its label or aria-label, and an error message is linked as its description.",
+    "The selected option shows a check as well as aria-selected.",
+    "When a required select is submitted empty, focus moves to it and its message shows."
+  ],
+  "examples": ["grouped-options", "in-a-form", "controlled"]
 }

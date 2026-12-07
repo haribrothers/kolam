@@ -1,0 +1,66 @@
+name: Submit a site for the showcase
+description: Built something with Kolam UI? Ask for it to be listed on the showcase.
+title: "Showcase: "
+labels: ["showcase"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for building with Kolam. A maintainer reviews every submission, and nothing is
+        listed without review. An approved site appears after the next deploy of the site.
+
+        This issue is public, so only share what you are happy to see published. To take your
+        site off the showcase later, comment here or open a new issue; it is removed in the next
+        deploy.
+  - type: input
+    id: name
+    attributes:
+      label: Site name
+      description: The name shown under the screenshot.
+      placeholder: Acme Analytics
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+      description: The public address of the site. It must start with https://.
+      placeholder: https://analytics.acme.example
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Marketing
+        - Dashboard
+        - eCommerce
+        - AI app
+        - Docs
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: The Kolam theme the site uses, or "Custom" for your own.
+      placeholder: Peacock
+    validations:
+      required: true
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Drag an image here. 1280 × 800 px (16:10) works best, with no personal data in view.
+    validations:
+      required: true
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before you submit
+      options:
+        - label: The site uses Kolam UI components.
+          required: true
+        - label: I own the site or have permission to submit it, and the screenshot can be shown on kolamui.com.
+          required: true

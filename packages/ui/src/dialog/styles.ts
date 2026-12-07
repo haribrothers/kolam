@@ -32,7 +32,7 @@ export const dialogStyles = tv({
     title: "font-semibold text-base text-foreground",
     description: "text-muted-foreground text-sm",
     // A body taller than the dialog scrolls between a fixed header and footer, with a rule on each side.
-    body: "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 data-scrollable:border-border data-scrollable:border-y data-scrollable:py-4",
+    body: "-mx-5 min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 outline-none focus-visible:shadow-focus-ring data-scrollable:border-border data-scrollable:border-y data-scrollable:py-4",
     footer: "flex shrink-0 flex-col-reverse gap-2 sm:flex-row sm:justify-end",
   },
   variants: {

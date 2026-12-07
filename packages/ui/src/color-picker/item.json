@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["colour", "hex", "swatch", "eyedropper", "hue"]
+  },
+  "accessibility": [
+    "The area, hue and opacity controls are sliders named \"Saturation and brightness\", \"Hue\" and \"Opacity\"; the arrows move them by 1 and Shift with an arrow by 10.",
+    "The hex field is named \"Hex colour\", and swatches are buttons named by their value that set aria-pressed when picked.",
+    "The trigger is named by the label and the current colour, and the panel opens as a dialog named by the label.",
+    "The contrast check states the ratio and verdict in words.",
+    "With reduced motion on, the panel fades in with no scale."
+  ]
 }

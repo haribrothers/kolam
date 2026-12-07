@@ -1,0 +1,31 @@
+---
+title: kolam.json
+description: One file tells the CLI, the MCP server and Studio how your project is set up. kolam init writes it; you can edit it by hand. Every key is optional except tailwind.css.
+release: internal
+wide: true
+---
+
+## Example
+
+Click a key to see what it does.
+
+<KolamJsonExample />
+
+## All options
+
+<KolamJsonOptions />
+
+## Check your config
+
+`kolam doctor` validates the file, compares aliases with `tsconfig.json` and lists components
+with updates. It never changes files, except `kolam doctor --fix`, which only adds a missing
+`kolam` version.
+
+```text
+$ npx kolamui doctor
+✔ kolam.json matches the schema
+✔ aliases match tsconfig.json paths
+✔ 18 components installed, 16 up to date
+! button has local edits and 1.4.0 is available → npx kolamui add button
+! tabs 1.2.1 → 1.4.0 → npx kolamui add tabs
+```

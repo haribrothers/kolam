@@ -1,13 +1,21 @@
-import { cp, mkdir, mkdtemp, rm, symlink } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, rm, stat, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-export const fixtureNames = ["next-app", "vite-app"] as const;
+export const fixtureNames = ["next-app", "vite-app", "shadcn-next-app"] as const;
 export type FixtureName = (typeof fixtureNames)[number];
 
+/**
+ * Fixture apps outside the workspace: their dependencies are never installed (tests read only
+ * their files), so they can list packages the monorepo doesn't use.
+ */
+const standalone: Partial<Record<FixtureName, string>> = {
+  "shadcn-next-app": "../shadcn-fixtures/next-app",
+};
+
 export function fixtureDirectory(name: FixtureName): string {
-  return fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url));
+  return fileURLToPath(new URL(standalone[name] ?? `../fixtures/${name}`, import.meta.url));
 }
 
 export interface FixtureCopy {
@@ -45,6 +53,11 @@ export async function copyFixture(
       return !/^(node_modules|\.next|dist|\.react-router)(\/|$)/.test(relative);
     },
   });
-  await symlink(path.join(source, "node_modules"), path.join(dir, "node_modules"), "junction");
+  const modules = path.join(source, "node_modules");
+  const installed = await stat(modules).then(
+    () => true,
+    () => false,
+  );
+  if (installed) await symlink(modules, path.join(dir, "node_modules"), "junction");
   return { dir, cleanup: () => rm(dir, { recursive: true, force: true }) };
 }

@@ -41,6 +41,7 @@ export interface PaginationProps extends Omit<ComponentProps<"nav">, "children" 
   pageSize?: number;
   /** Shows a page size picker with these choices. */
   pageSizeOptions?: number[];
+  /** Called with the page size the person picks. */
   onPageSizeChange?: (pageSize: number) => void;
   /** Names the navigation landmark. Defaults to "Pagination". */
   "aria-label"?: string;

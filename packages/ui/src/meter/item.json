@@ -8,5 +8,11 @@
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": { "category": "feedback", "keywords": ["gauge", "usage", "quota", "level", "capacity"] },
+  "accessibility": [
+    "It is a meter named by its label.",
+    "Its aria-valuetext says the value in words, such as \"8 of 10, Nearly full\".",
+    "Warning and danger colours always come with a word, such as \"Nearly full\" or \"Limit reached this month\", so the level never relies on colour alone."
+  ]
 }

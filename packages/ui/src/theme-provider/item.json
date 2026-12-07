@@ -4,5 +4,11 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Theme provider",
-  "summary": "Switches light, dark and system mode and the theme, with a pre-paint script so pages never flash."
+  "summary": "Switches light, dark and system mode and the theme, with a pre-paint script so pages never flash.",
+  "meta": { "keywords": ["dark mode", "light mode", "color scheme", "theming", "next-themes"] },
+  "accessibility": [
+    "It renders no visible UI of its own, so it adds no Tab stops.",
+    "In system mode it follows the operating system's light or dark setting as it changes, with no reload.",
+    "Its pre-paint script applies the stored mode before the page shows, so the page never flashes the wrong colours."
+  ]
 }

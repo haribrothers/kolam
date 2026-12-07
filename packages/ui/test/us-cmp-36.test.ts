@@ -26,11 +26,13 @@ async function componentItems(): Promise<string[]> {
   return items.sort();
 }
 
-describe("US-CMP-36 the 74 core components", () => {
-  it("lists 74 components in 8 groups, each once", () => {
-    expect(Object.keys(coreComponentGroups)).toHaveLength(8);
-    expect(coreComponents).toHaveLength(74);
-    expect(new Set(coreComponents).size).toBe(74);
+describe("US-CMP-36 the core components", () => {
+  it("lists 74 components on the first eight sheets and the built Chat & code ones, each once", () => {
+    const groups = Object.entries(coreComponentGroups);
+    expect(groups).toHaveLength(9);
+    expect(groups.slice(0, 8).flatMap(([, names]) => names)).toHaveLength(74);
+    expect(coreComponentGroups["Chat & code"].length).toBeLessThanOrEqual(8);
+    expect(new Set(coreComponents).size).toBe(coreComponents.length);
   });
 
   it("matches the registry's core component items one to one", async () => {

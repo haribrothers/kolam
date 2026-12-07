@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["tick", "tickbox", "toggle", "consent", "indeterminate"]
+  },
+  "accessibility": [
+    "It is a checkbox named by its label, and its description is its accessible description.",
+    "Space ticks and unticks it.",
+    "A partly ticked parent shows the indeterminate mark.",
+    "When the form validates an unchecked required box, it shows the error and sets aria-invalid."
+  ],
+  "examples": ["select-all", "with-descriptions", "card-options"]
 }

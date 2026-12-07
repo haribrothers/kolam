@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "feedback",
+    "keywords": ["loading bar", "upload status", "completion", "percentage", "ring"]
+  },
+  "accessibility": [
+    "It has the progressbar role, named by its label or aria-label, and reports its value as a percentage.",
+    "A status region announces only when the work starts and when it completes, not every percent.",
+    "When complete it shows a check as well as the success colour.",
+    "With reduced motion on, the indeterminate bar and ring keep moving, three times slower and at an even pace."
+  ]
 }

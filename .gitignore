@@ -20,8 +20,11 @@ next-env.d.ts
 # Built registry output (pnpm registry:build)
 apps/site/public/r/
 apps/site/public/r-staging/
+apps/site/public/playground/
 apps/site/public/schema.json
 apps/site/public/registry-schema.json
+# The recorded kolam init output the installation guide shows (apps/site scripts/init-output.ts)
+apps/site/.generated/
 
 # Test output
 test-results/
@@ -41,3 +44,6 @@ packages/testing/.tmp/
 
 # Scratch folder of the built-file format check
 /.format-check/
+
+# Lighthouse CI reports
+.lighthouseci/

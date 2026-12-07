@@ -68,7 +68,20 @@ export async function planItemFiles(
   config: KolamJson,
 ): Promise<PlannedFile[]> {
   const root = path.resolve(projectDir);
-  const paths = await readTsconfigPaths(root);
+  return planItemFilesWith(item, root, config, await readTsconfigPaths(root));
+}
+
+/**
+ * Plans an item's files as `planItemFiles` does, for a project whose tsconfig paths are already
+ * known, so nothing is read from disk (a hosted service plans for a default project this way).
+ */
+export function planItemFilesWith(
+  item: RegistryItem,
+  projectDir: string,
+  config: KolamJson,
+  paths: Record<string, string[]>,
+): PlannedFile[] {
+  const root = path.resolve(projectDir);
   return selectFiles(item, config).map((file) => {
     const directory = targetDirectory(item, file, config, paths);
     const relative = path.posix.normalize(path.posix.join(directory, file.path));

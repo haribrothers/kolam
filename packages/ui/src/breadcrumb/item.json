@@ -6,5 +6,15 @@
   "title": "Breadcrumb",
   "summary": "Shows where the page sits and links back up the path. Long paths collapse into a menu of hidden levels.",
   "uses": ["dropdown-menu"],
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "navigation",
+    "keywords": ["path", "trail", "crumbs", "hierarchy", "location"]
+  },
+  "accessibility": [
+    "It is a navigation landmark named \"Breadcrumb\", with the levels in a list.",
+    "The current page is plain text with aria-current=\"page\", and every other level is a link and a Tab stop.",
+    "Separators are hidden from screen readers.",
+    "Hidden levels sit behind a button named \"Show hidden levels\"; Enter opens their menu with focus on the first link."
+  ]
 }

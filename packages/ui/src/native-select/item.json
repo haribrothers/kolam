@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Native select",
   "summary": "The browser's own select, styled to match. Works without JavaScript; best for long, plain lists.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["dropdown", "picker", "option list", "html", "form control"]
+  },
+  "accessibility": [
+    "It is the browser's own select, so the browser handles its keyboard and its list of options.",
+    "Its accessible name comes from a linked label or aria-label.",
+    "An error message is linked as its description and the field is marked aria-invalid, with an icon beside the text.",
+    "When a required select is submitted empty, focus moves to it and its message shows."
+  ]
 }

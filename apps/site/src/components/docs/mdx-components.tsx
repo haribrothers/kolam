@@ -1,0 +1,154 @@
+import { hasPhaseShipped, type Phase } from "@internal/config/flags";
+import { Button } from "@internal/ui/components/button";
+import { CardDescription, CardTitle, Card as KolamCard } from "@internal/ui/components/card";
+import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
+import { type ComponentProps, isValidElement, type ReactNode } from "react";
+import { GitHubIcon } from "@/components/site/icons";
+import { proseLink } from "@/components/site/styles";
+import { phaseContext } from "@/lib/build";
+import { nodeText } from "@/lib/node-text";
+import { licenceFileUrl } from "@/lib/site-nav";
+import { AiDocsFiles, CopyPromptSample } from "./ai-docs";
+import { cliMdxComponents } from "./cli/mdx";
+import { CodeBlock } from "./code-block";
+import { Framework } from "./framework-tabs";
+import {
+  Callout,
+  ComponentsFolder,
+  FrameworkGuide,
+  InitTerminal,
+  ManualSetup,
+  UseIt,
+} from "./install-guide";
+import { ThemeSettings } from "./theme-settings";
+import { ThemeBlockCode, TokenReference } from "./token-reference";
+
+const cardColumns = {
+  2: "sm:grid-cols-2",
+  3: "sm:grid-cols-2 lg:grid-cols-3",
+} as const;
+
+/** A grid of cards, such as the Introduction page's next steps. */
+function Cards({ columns = 2, children }: { columns?: 2 | 3; children: ReactNode }) {
+  return <div className={`not-prose my-6 grid gap-4 ${cardColumns[columns]}`}>{children}</div>;
+}
+
+/**
+ * A card: a link when it has `href`, otherwise a note. `command` shows the command the card is
+ * about above its title; the text is `description` or the card's content.
+ */
+function Card({
+  title,
+  href,
+  description,
+  command,
+  children,
+}: {
+  title: string;
+  href?: string;
+  description?: string;
+  command?: string;
+  children?: ReactNode;
+}) {
+  const text = description ?? children;
+  return (
+    <KolamCard href={href}>
+      {command ? (
+        <code className="mb-2 block w-fit rounded-badge bg-muted px-1.5 py-0.5 font-mono text-foreground text-xs">
+          {command}
+        </code>
+      ) : null}
+      <CardTitle>{title}</CardTitle>
+      {text ? (
+        // MDX wraps a card's content in paragraphs, so the description is a div around them.
+        <CardDescription
+          render={description ? undefined : <div />}
+          className="[&_code]:font-mono [&_code]:text-foreground [&_code]:text-xs"
+        >
+          {text}
+        </CardDescription>
+      ) : null}
+    </KolamCard>
+  );
+}
+
+/** Content for a later phase: left out until that phase ships. Never wrap a heading in it. */
+function WhenShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
+  return hasPhaseShipped(phase, phaseContext) ? children : null;
+}
+
+/** Content shown only until a phase ships, such as wording a later phase replaces. */
+function UntilShipped({ phase, children }: { phase: Phase; children: ReactNode }) {
+  return hasPhaseShipped(phase, phaseContext) ? null : children;
+}
+
+function LicenceFileLink() {
+  return (
+    <p className="not-prose">
+      <Button variant="outline" render={<a href={licenceFileUrl} />} startIcon={<GitHubIcon />}>
+        View the LICENSE file on GitHub
+      </Button>
+    </p>
+  );
+}
+
+function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
+  if (href.startsWith("/")) {
+    return (
+      <Link href={href} className={proseLink} {...props}>
+        {children}
+      </Link>
+    );
+  }
+  return (
+    <a href={href} className={proseLink} {...props}>
+      {children}
+    </a>
+  );
+}
+
+/**
+ * A fenced code block: Kolam's code block, coloured by the fence's language. A plain `text`
+ * block, such as the licence, is read in full, so it never folds behind "Show more lines".
+ */
+function Pre({ children }: ComponentProps<"pre">) {
+  const fence = isValidElement<{ className?: string }>(children)
+    ? children.props.className
+    : undefined;
+  const language = /language-([\w-]+)/.exec(fence ?? "")?.[1];
+  const code = nodeText(children).replace(/\n$/, "");
+  // A block only a few lines over the fold isn't worth folding.
+  const short = code.split("\n").length <= 20;
+  return (
+    <CodeBlock
+      code={code}
+      language={language}
+      collapseAfter={language === "text" || short ? false : undefined}
+    />
+  );
+}
+
+/** The components every docs and legal page can use in MDX. */
+export const mdxComponents: MDXComponents = {
+  a: Anchor,
+  pre: Pre,
+  Cards,
+  Card,
+  WhenShipped,
+  UntilShipped,
+  LicenceFileLink,
+  FrameworkGuide,
+  Framework,
+  InitTerminal,
+  ComponentsFolder,
+  UseIt,
+  ManualSetup,
+  Callout,
+  TokenReference,
+  ThemeSettings,
+  ThemeBlockCode,
+  AiDocsFiles,
+  CopyPromptSample,
+  ...cliMdxComponents,
+};

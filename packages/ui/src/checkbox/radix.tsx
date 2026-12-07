@@ -67,6 +67,7 @@ export function Checkbox({
 }: CheckboxProps) {
   const id = useId();
   const labelId = `${id}-label`;
+  const controlId = props.id ?? `${id}-control`;
   const descriptionId = `${id}-description`;
   const errorId = `${id}-error`;
   const styles = checkboxStyles({ variant });
@@ -77,6 +78,7 @@ export function Checkbox({
   const control = (
     <RadixCheckbox.Root
       {...props}
+      id={controlId}
       checked={checked}
       defaultChecked={defaultChecked}
       onCheckedChange={(next) => onCheckedChange?.(next === true)}
@@ -92,8 +94,13 @@ export function Checkbox({
     </RadixCheckbox.Root>
   );
   const field = label ? (
-    // biome-ignore lint/a11y/noLabelWithoutControl: the checkbox inside is the labelled control
-    <label className={styles.field({ className })} data-disabled={props.disabled || undefined}>
+    // The label's for points at the checkbox button too, so its description reads as part of a
+    // disabled control when the checkbox is disabled, as the label already does.
+    <label
+      htmlFor={controlId}
+      className={styles.field({ className })}
+      data-disabled={props.disabled || undefined}
+    >
       {control}
       <span className={styles.text()}>
         <span id={labelId} className={styles.label()}>

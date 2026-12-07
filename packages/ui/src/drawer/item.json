@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "overlays",
+    "keywords": ["bottom-sheet", "sheet", "vaul", "panel", "slide-up"]
+  },
+  "accessibility": [
+    "Focus moves into the drawer when it opens, and Esc closes it and returns focus to the trigger.",
+    "The title is the drawer's accessible name.",
+    "With snap points the handle is a button named \"Expand drawer\" or \"Collapse drawer\", and Up and Down move between snap points; without them the handle is hidden from screen readers.",
+    "A non-modal drawer has no scrim and leaves the page behind usable.",
+    "With reduced motion on, it fades in quickly instead of sliding up."
+  ]
 }

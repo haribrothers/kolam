@@ -100,9 +100,12 @@ export interface ToasterProps {
 }
 
 export interface ToastProps {
+  /** What happened, such as "Changes saved". */
   title: string;
+  /** One more line under the title. */
   description?: string;
   variant?: ToastVariant;
+  /** A button in the toast, such as "Undo". */
   action?: ToastOptions["action"];
   className?: string;
 }

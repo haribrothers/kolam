@@ -6,5 +6,16 @@
   "title": "Carousel",
   "summary": "Slides that scroll sideways with arrows, dots, swipe and the arrow keys. One or several per view, and autoplay with a pause button that never runs with reduced motion.",
   "packages": ["tailwind-variants"],
-  "uses": ["button"]
+  "uses": ["button"],
+  "meta": {
+    "category": "media",
+    "keywords": ["slider", "slideshow", "gallery", "swiper", "slides"]
+  },
+  "accessibility": [
+    "It is a region with the carousel role description, named by its aria-label or \"Slides\" by default, and each slide is a group named like \"Slide 2 of 4\".",
+    "Left and Right, or Up and Down when vertical, move between slides while focus is inside it, and a polite live region announces the new slide.",
+    "Slides out of view are inert, so Tab skips them, and the previous, next and dot buttons are named.",
+    "Autoplay pauses on hover or focus, always shows a pause button and stays silent while running.",
+    "With reduced motion on, autoplay never starts on its own and slides jump instead of scrolling smoothly."
+  ]
 }

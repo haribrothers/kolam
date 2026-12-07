@@ -8,5 +8,14 @@
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["caption", "form", "required", "optional", "name"]
+  },
+  "accessibility": [
+    "It is a native label, so it names its control and clicking it focuses the control.",
+    "The required asterisk is hidden from screen readers, so it stays out of the accessible name.",
+    "\"(optional)\" is read as part of the name."
+  ]
 }

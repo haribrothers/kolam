@@ -1,0 +1,52 @@
+import contentJson from "@generated/content.json";
+import initOutputsJson from "@generated/init-output.json";
+import playgroundJson from "@generated/playground.json";
+import registryJson from "@generated/registry.json";
+import { registryIndex } from "@kolamui/schema";
+import type { InitOutputs } from "./init-output.ts";
+import type { PlaygroundManifest } from "./playground/manifest.ts";
+import type { RegistryItem } from "./registry-items.ts";
+import type { ShowcaseEntry } from "./showcase.ts";
+import type { ThemeRecord } from "./themes.ts";
+
+/**
+ * Data the site build records before Next.js builds the pages (scripts/init-output.ts,
+ * scripts/registry-data.ts and scripts/content-data.ts), imported so it is part of the build:
+ * nothing reads files at runtime.
+ */
+
+/** What `kolam init --yes` printed and wrote in a fresh project of each framework. */
+export async function readInitOutputs(): Promise<InitOutputs> {
+  return initOutputsJson as unknown as InitOutputs;
+}
+
+const registry = registryJson as unknown as {
+  items: unknown[];
+  docs: Record<string, string>;
+  themes?: ThemeRecord[];
+};
+
+/** The items of the registry this build serves. */
+export async function readRegistryItems(): Promise<RegistryItem[]> {
+  return registryIndex.parse({ name: "kolam", items: registry.items }).items;
+}
+
+/** The item docs the registry build wrote next to an item, if any. */
+export function registryItemDocs(name: string): string | undefined {
+  return registry.docs[name];
+}
+
+/** The free themes of the registry this build serves, in `kolam theme list` order. */
+export function readRegistryThemes(): ThemeRecord[] {
+  return registry.themes ?? [];
+}
+
+/** What the playground offers from the served registry. */
+export function readPlaygroundManifest(): PlaygroundManifest {
+  return playgroundJson as unknown as PlaygroundManifest;
+}
+
+/** The approved showcase entries, by name. */
+export function readShowcaseEntries(): ShowcaseEntry[] {
+  return (contentJson as unknown as { showcase: ShowcaseEntry[] }).showcase;
+}

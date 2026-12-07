@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { Input } from "../input";
 import { PrimitivesProvider } from "../primitives";
+import { Select, SelectItem } from "../select";
+import { Textarea } from "../textarea";
 import { implementations } from ".";
 
 afterEach(() => vi.restoreAllMocks());
@@ -153,6 +155,48 @@ describe.each(eachPrimitive(implementations))("Field (%s)", (name, Field) => {
       ),
     );
     expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("names a textarea and marks it invalid and required, like an input", async () => {
+    const { container } = render(
+      wrap(
+        <Field
+          label="Bio"
+          description="Shown on your profile."
+          required
+          error="Write at least 20 characters"
+        >
+          <Textarea />
+        </Field>,
+      ),
+    );
+    const bio = screen.getByRole("textbox", { name: /^Bio/ });
+    fireEvent.blur(bio);
+    expect(bio).toHaveAttribute("aria-invalid", "true");
+    expect(bio).toHaveAttribute("aria-required", "true");
+    expect(bio).toHaveAccessibleDescription(
+      /Shown on your profile\..*Write at least 20 characters/,
+    );
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("names a select's trigger and marks it invalid and required", async () => {
+    const { container } = render(
+      wrap(
+        <Field label="Role" required error="Choose a role">
+          <Select placeholder="Choose a role">
+            <SelectItem value="editor">Editor</SelectItem>
+            <SelectItem value="viewer">Viewer</SelectItem>
+          </Select>
+        </Field>,
+      ),
+    );
+    const role = screen.getByRole("combobox", { name: /^Role/ });
+    fireEvent.blur(role);
+    expect(role).toHaveAttribute("aria-invalid", "true");
+    expect(role).toHaveAttribute("aria-required", "true");
+    expect(role).toHaveAccessibleDescription("Choose a role");
+    expect((await axe(container)).violations).toEqual([]);
   });
 
   it("has no axe violations", async () => {

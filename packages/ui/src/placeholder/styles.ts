@@ -20,5 +20,6 @@ export const placeholderStyles = tv({
 export interface PlaceholderProps extends ComponentProps<"div"> {
   /** Short label for what will go here. Also names the note for assistive technology. */
   title: string;
+  /** `dashed` draws a dashed edge, for a slot still to be filled. */
   tone?: "neutral" | "dashed";
 }

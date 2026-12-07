@@ -3,7 +3,7 @@ import path from "node:path";
 import { KolamError } from "@kolamui/registry";
 import type { Context } from "../context";
 import { backupRoot, createBackup, listBackups, readBackup } from "../project/backup";
-import { readLock, writeLock } from "../project/config";
+import { lockFile, readLock, writeLock } from "../project/config";
 
 async function exists(file: string): Promise<boolean> {
   try {
@@ -95,6 +95,9 @@ export async function restore(ctx: Context, _options: object, args: string[]): P
     if (before) lock.items[item] = before;
     else delete lock.items[item];
     await writeLock(cwd, lock);
+  } else if (manifest.created.includes(lockFile)) {
+    // The run made kolam.lock, so undoing it leaves none.
+    await rm(path.join(cwd, lockFile), { force: true });
   } else {
     await writeLock(cwd, manifest.lockBefore);
   }

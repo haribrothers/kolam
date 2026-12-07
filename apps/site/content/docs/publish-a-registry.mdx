@@ -1,0 +1,90 @@
+---
+title: Publish a registry
+description: A registry is a folder of JSON files. List your items, build, put the files on any host, and your team installs them with kolam add.
+release: internal
+wide: true
+---
+
+## 1 · List your items in kolam-registry.json
+
+`kolam-registry.json` names every item you share: what kind it is, its version and release status,
+the files it ships and the Kolam items it uses. `kolam registry init` writes the first one for you.
+
+<Columns>
+  <PublishManifest />
+  <ItemTypes />
+</Columns>
+
+New items start as `internal`. Change `status` to `preview` or `stable` when an item is ready to
+share; `kolam build` leaves internal items out.
+
+## 2 · Build
+
+`kolam build` runs every check, then writes one JSON file per item and an index. Each file carries
+the item's version, its status and a sha256 hash of every file, so an install can tell that nothing
+changed on the way. Pick an item line to see the file it wrote.
+
+<PublishBuild />
+
+When a check fails, nothing in `public/r` is changed.
+
+## 3 · Host the files
+
+`public/r` is plain static files. Deploy the folder with your site, or copy it to any host that
+serves JSON: a static host, an object store, or your own server. Then check that an item answers.
+
+```text
+$ curl -s https://design.acme.example/r/data-card.json | head -3
+{
+  "name": "data-card",
+  "kind": "component",
+```
+
+<Callout tone="warning" title="Keeping it private?">
+  Put the files behind any check that reads a request header. Consumers pass the token with a
+  headers entry in kolam.json.
+</Callout>
+
+<WhenShipped phase={6}>
+  On Kolam Cloud, `kolam publish` uploads the built files to your team's registry instead, and
+  members install with their own sign-in.
+</WhenShipped>
+
+## 4 · Install from it
+
+Anyone who uses your registry adds its address to `kolam.json` once, under a scope of your choice.
+`{name}` is replaced with the item's name.
+
+<Columns>
+  <Labelled label="A public registry">
+
+```json
+{
+  "registries": {
+    "@acme": "https://design.acme.example/r/{name}.json"
+  }
+}
+```
+
+  </Labelled>
+  <Labelled label="A private registry, with the token read from the environment">
+
+```json
+{
+  "registries": {
+    "@acme": {
+      "url": "https://design.acme.example/r/{name}.json",
+      "headers": { "Authorization": "Bearer ${ACME_TOKEN}" }
+    }
+  }
+}
+```
+
+  </Labelled>
+</Columns>
+
+Then items install by scope and name. Kolam's own items that yours use come along, from Kolam.
+
+```text
+$ npx kolamui@latest add @acme/data-card
+```

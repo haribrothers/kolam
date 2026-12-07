@@ -128,6 +128,13 @@ export const componentSystem: Record<string, SystemRow> = {
       ],
     ],
   },
+  "code-block": {
+    corners: [
+      [s("code-block-copy"), "badge"],
+      [`${s("code-block")} [role=tab]`, "badge"],
+    ],
+    note: "Dark in both modes with 10 px corners; Copy, tabs and Show more are 28 px, to sit inside the 38 px header.",
+  },
   "context-menu": {
     corners: [
       [s("context-menu-popup"), "overlay"],

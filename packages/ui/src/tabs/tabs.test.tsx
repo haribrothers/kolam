@@ -166,6 +166,23 @@ describe.each(eachPrimitive(implementations))("US-CMP-16 Tabs (%s)", (primitive)
     expect(scroller.className).toMatch(/data-fade-end:mask-r-from/);
   });
 
+  it("leaves a panel out of the tab order when its content takes focus itself", async () => {
+    renderIn(
+      <Tabs defaultValue="code">
+        <TabsList aria-label="Files">
+          <TabsTab value="code">Code</TabsTab>
+        </TabsList>
+        <TabsPanel value="code" focusable={false}>
+          <button type="button">Copy</button>
+        </TabsPanel>
+      </Tabs>,
+    );
+    await userEvent.tab();
+    expect(screen.getByRole("tab", { name: "Code" })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Copy" })).toHaveFocus();
+  });
+
   it("has no axe violations", async () => {
     const { container } = renderIn(
       <>

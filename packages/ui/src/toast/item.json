@@ -9,5 +9,17 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "feedback",
+    "keywords": ["sonner", "notification", "snackbar", "alert message", "flash message"]
+  },
+  "accessibility": [
+    "F6 or Alt + T moves focus into the toast region.",
+    "Hovering or focusing a toast pauses its timer, and a toast with an action stays until it is closed or acted on.",
+    "Each toast has a button named Close.",
+    "Each variant shows its own icon as well as its colour.",
+    "With reduced motion on, toasts appear and close with no slide or scale."
+  ],
+  "examples": ["undo-action", "async-save", "error-with-retry"]
 }

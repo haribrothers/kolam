@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["option buttons", "single choice", "choice cards", "exclusive choice", "options"]
+  },
+  "accessibility": [
+    "The group is named by its aria-label and each radio by its label, with its description linked.",
+    "Tab moves focus into the group onto the selected radio.",
+    "The arrow keys move focus to the next or previous radio and select it, skipping disabled ones.",
+    "Clicking the label, or anywhere on a card, selects the radio."
+  ],
+  "examples": ["with-descriptions", "option-cards", "in-a-form"]
 }

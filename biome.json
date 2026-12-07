@@ -58,7 +58,7 @@
   },
   "overrides": [
     {
-      "includes": ["scripts/**"],
+      "includes": ["scripts/**", "skills/**/evals/**"],
       "linter": {
         "rules": {
           "suspicious": {

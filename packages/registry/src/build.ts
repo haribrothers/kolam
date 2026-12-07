@@ -12,6 +12,7 @@ import {
 import semver from "semver";
 import { type FieldError, KolamError } from "./errors";
 import { integrity } from "./integrity";
+import { type AnyRawValue, findRawValues } from "./raw-values";
 
 export interface BuildOptions {
   /** The registry project's root folder; every file must resolve inside it. */
@@ -20,6 +21,8 @@ export interface BuildOptions {
   readonly staging?: boolean;
   /** Every item must set its status explicitly (Kolam's own registries). */
   readonly strictStatus?: boolean;
+  /** Bare `uses` names that aren't items of this registry are Kolam's (third-party registries). */
+  readonly externalUses?: boolean;
 }
 
 export interface BuildResult {
@@ -31,10 +34,79 @@ export interface BuildResult {
   readonly warnings: string[];
 }
 
+/** The groups a build reports its checks in. */
+export type CheckName = "schema" | "names" | "files" | "secrets" | "aliases" | "status";
+export const checkNames: readonly CheckName[] = [
+  "schema",
+  "names",
+  "files",
+  "secrets",
+  "aliases",
+  "status",
+];
+
+/** One problem a check found, with the item and source file it belongs to when there is one. */
+export interface BuildProblem {
+  readonly check: CheckName;
+  readonly message: string;
+  /** Where in kolam-registry.json, such as `items.0.files`. */
+  readonly path?: string;
+  readonly item?: string;
+}
+
+/** A hard-coded value in an item's source file. */
+export type ItemRawValue = AnyRawValue & {
+  readonly item: string;
+  /** The source path in the registry project, such as `registry/ui/data-card.tsx`. */
+  readonly file: string;
+};
+
+/** Where a registry's source files come from: a folder on disk or a repository at a commit. */
+export interface SourceFiles {
+  /** The files a glob matches (relative, with forward slashes); a plain path is returned as is. */
+  expand(pattern: string): Promise<string[]>;
+  /** Why a file can't be used (outside the project, missing, a symbolic link, too large), if so. */
+  problem(file: string): Promise<string | undefined>;
+  read(file: string): Promise<Uint8Array>;
+}
+
+export interface CheckOptions {
+  /** Staging builds include `internal` items; public builds leave them out. */
+  readonly staging?: boolean;
+  /** Every item must set its status explicitly (Kolam's own registries). */
+  readonly strictStatus?: boolean;
+  /**
+   * Bare `uses` names that aren't items of this registry name Kolam items instead of failing the
+   * build; they are listed in `externalUses` for the caller to check.
+   */
+  readonly externalUses?: boolean;
+  /** Check that `@/components/ui/*` and `@/hooks/*` imports name a file or a used item. */
+  readonly imports?: boolean;
+  /** Build only these items (the others are still read for names and status). */
+  readonly only?: readonly string[];
+}
+
+export interface CheckResult {
+  /** Every item that passed into the build, `internal` ones only in staging builds. */
+  readonly items: RegistryItem[];
+  readonly index: RegistryIndex;
+  readonly skipped: string[];
+  readonly problems: BuildProblem[];
+  readonly warnings: BuildProblem[];
+  readonly rawValues: ItemRawValue[];
+  /** Bare `uses` names that aren't items of this registry. */
+  readonly externalUses: { item: string; name: string }[];
+  /** Source path of each built file, by item name and built path, for line references. */
+  readonly sources: Map<string, Map<string, string>>;
+  /** The manifest, once it parsed. */
+  readonly manifest?: RegistryManifest;
+}
+
 const MAX_ASSET_BYTES = 300 * 1024;
 const MAX_ITEM_ASSET_BYTES = 2 * 1024 * 1024;
 const ASSET_EXTENSIONS = new Set([".webp", ".jpg", ".jpeg", ".png", ".svg"]);
-const SECRET_FILE = /(^|\/)(\.env(\..*)?|.*\.(pem|key|p12|pfx))$/i;
+/** File names that hold secrets: env files and private keys. */
+export const SECRET_FILE = /(^|\/)(\.env(\..*)?|.*\.(pem|key|p12|pfx))$/i;
 const SECRET_CONTENT = [
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
   /\bgh[pousr]_[A-Za-z0-9]{36,}\b/,
@@ -43,7 +115,9 @@ const SECRET_CONTENT = [
   /\bsk_live_[A-Za-z0-9]{16,}\b/,
   /\bAKIA[0-9A-Z]{16}\b/,
   /\bxox[abpr]-[A-Za-z0-9-]{10,}\b/,
+  /\bkol_[a-z]+_[A-Za-z0-9]{16,}\b/,
 ];
+const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|css)$/;
 
 /**
  * Builds a registry from its source manifest: validates the manifest, reads and hashes every
@@ -53,94 +127,212 @@ export async function buildRegistry(
   manifestInput: unknown,
   options: BuildOptions,
 ): Promise<BuildResult> {
-  const parsed = registryManifest.safeParse(manifestInput);
-  if (!parsed.success) {
+  const result = await checkRegistry(manifestInput, directoryFiles(options.root), {
+    ...(options.staging ? { staging: true } : {}),
+    ...(options.strictStatus ? { strictStatus: true } : {}),
+    ...(options.externalUses ? { externalUses: true } : {}),
+  });
+  const schema = result.problems.filter((problem) => problem.check === "schema" && problem.path);
+  if (!result.manifest) {
     throw new KolamError("E_VALIDATION", "kolam-registry.json has errors.", {
-      fields: parsed.error.issues.map((issue) => ({
-        path: issue.path.join("."),
-        message: issue.message,
-      })),
+      fields: toFields(schema),
     });
   }
-  const manifest = parsed.data;
-  const problems: FieldError[] = [];
-  const names = new Set(manifest.items.map((item) => item.name));
-  const root = path.resolve(options.root);
+  if (result.problems.length > 0) {
+    throw new KolamError("E_VALIDATION", "The registry has build errors.", {
+      fields: toFields(result.problems),
+    });
+  }
+  return {
+    items: result.items,
+    index: result.index,
+    skipped: result.skipped,
+    warnings: result.warnings.map((warning) => warning.message),
+  };
+}
 
-  const items: RegistryItem[] = [];
-  const warnings: string[] = [];
+function toFields(problems: BuildProblem[]): FieldError[] {
+  return problems.map((problem) => ({ path: problem.path ?? "", message: problem.message }));
+}
+
+/**
+ * Runs the static checks on a manifest and builds what passes. Unlike `buildRegistry` it never
+ * throws for a problem in the registry: problems, warnings and raw values come back grouped by
+ * check, so a caller can print each one and decide what fails.
+ */
+export async function checkRegistry(
+  manifestInput: unknown,
+  source: SourceFiles,
+  options: CheckOptions = {},
+): Promise<CheckResult> {
+  const problems: BuildProblem[] = [];
+  const warnings: BuildProblem[] = [];
+  const rawValues: ItemRawValue[] = [];
+  const externalUses: { item: string; name: string }[] = [];
+  const sources = new Map<string, Map<string, string>>();
+  const empty = (): CheckResult => ({
+    items: [],
+    index: { name: "registry", items: [] },
+    skipped: [],
+    problems,
+    warnings,
+    rawValues,
+    externalUses,
+    sources,
+  });
+
+  const parsed = registryManifest.safeParse(manifestInput);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const at = issue.path.join(".");
+      const field = issue.path[issue.path.length - 1];
+      const inFiles = issue.path.includes("files") || issue.path.includes("variants");
+      const check: CheckName = inFiles
+        ? "files"
+        : issue.path[0] === "items" && (field === "name" || field === "version")
+          ? "names"
+          : "schema";
+      problems.push({ check, path: at, message: `kolam-registry.json ${at}: ${issue.message}` });
+    }
+    return empty();
+  }
+  const manifest = parsed.data;
+  const names = new Set(manifest.items.map((item) => item.name));
   const statusOf = new Map(manifest.items.map((item) => [item.name, item.status]));
+  const items: RegistryItem[] = [];
+
   for (const [index, item] of manifest.items.entries()) {
     const at = (field: string) => `items.${index}.${field}`;
+    const add = (list: BuildProblem[], check: CheckName, field: string, message: string) =>
+      list.push({ check, path: at(field), item: item.name, message });
     if (options.strictStatus && !item.status) {
-      problems.push({
-        path: at("status"),
-        message: `${item.name} has no status. Set internal, preview, stable or deprecated.`,
-      });
+      add(
+        problems,
+        "status",
+        "status",
+        `${item.name} has no status. Set internal, preview, stable or deprecated.`,
+      );
     }
+    // Only an explicit status (or a strict build) sets the version rule.
     if (item.status === "preview" && semver.gte(item.version, "1.0.0")) {
-      problems.push({
-        path: at("version"),
-        message: `${item.name} is a preview at ${item.version}; a preview item stays below 1.0.0.`,
-      });
+      add(
+        problems,
+        "status",
+        "version",
+        `${item.name} is a preview at ${item.version}; a preview item stays below 1.0.0.`,
+      );
     }
     if (item.status === "stable" && semver.lt(item.version, "1.0.0")) {
-      problems.push({
-        path: at("version"),
-        message: `${item.name} is stable at ${item.version}; a stable item is 1.0.0 or higher.`,
-      });
+      add(
+        problems,
+        "status",
+        "version",
+        `${item.name} is stable at ${item.version}; a stable item is 1.0.0 or higher.`,
+      );
     }
     if ((item.status ?? "stable") === "stable") {
       for (const used of item.uses ?? []) {
         const usedStatus = statusOf.get(used);
         if (usedStatus === "internal") {
-          problems.push({
-            path: at("uses"),
-            message: `${item.name} is stable but uses ${used}, which is internal.`,
-          });
+          add(
+            problems,
+            "status",
+            "uses",
+            `${item.name} is stable but uses ${used}, which is internal.`,
+          );
         } else if (usedStatus === "preview") {
-          warnings.push(`${item.name} is stable but uses ${used}, which is a preview.`);
+          add(
+            warnings,
+            "status",
+            "uses",
+            `${item.name} is stable but uses ${used}, which is a preview.`,
+          );
         }
       }
     }
+    if (item.deprecatedBy && !names.has(item.deprecatedBy) && !options.externalUses) {
+      add(
+        problems,
+        "names",
+        "deprecatedBy",
+        `${item.name} is deprecated by ${item.deprecatedBy}, which isn't an item in this registry.`,
+      );
+    }
     for (const used of item.uses ?? []) {
-      if (!used.startsWith("@") && !names.has(used)) {
-        problems.push({ path: at("uses"), message: `${used} isn't an item in this registry.` });
-      }
+      if (used.startsWith("@") || names.has(used)) continue;
+      if (options.externalUses) externalUses.push({ item: item.name, name: used });
+      else add(problems, "aliases", "uses", `${used} isn't an item in this registry.`);
     }
     const range = item.kolam ?? manifest.kolam;
     if (range && !semver.validRange(range)) {
-      problems.push({ path: at("kolam"), message: `${range} isn't a valid version range.` });
+      add(problems, "schema", "kolam", `${range} isn't a valid version range.`);
     }
-    const files = await readFiles(root, item, item.files ?? [], problems, at("files"));
+    if (item.from) {
+      add(
+        problems,
+        "schema",
+        "from",
+        `${item.name} takes its tokens from a Studio theme link, which isn't available yet. Put the tokens in the item instead.`,
+      );
+    }
+    for (const primitive of Object.keys(item.primitivePackages ?? {})) {
+      if (!item.primitives?.includes(primitive as "base-ui" | "radix")) {
+        add(
+          problems,
+          "schema",
+          `primitivePackages.${primitive}`,
+          `primitivePackages names ${primitive}, which the item does not list in primitives.`,
+        );
+      }
+    }
+    if (options.only && !options.only.includes(item.name)) continue;
+
+    const itemSources = new Map<string, string>();
+    sources.set(item.name, itemSources);
+    const context: ReadContext = { source, item, problems, at, sources: itemSources };
+    const files = await readFiles(context, item.files ?? [], at("files"));
     const variants: NonNullable<RegistryItem["variants"]> = {};
+    const tagged = files.map((file) => ({ file, key: sourceKey(file) }));
     for (const key of ["radix", "next", "vite"] as const) {
       const variant = item.variants?.[key];
       if (variant) {
-        variants[key] = {
-          files: await readFiles(root, item, variant.files, problems, at(`variants.${key}`)),
-        };
+        const read = await readFiles(context, variant.files, at(`variants.${key}`), key);
+        variants[key] = { files: read };
+        tagged.push(...read.map((file) => ({ file, key: sourceKey(file, key) })));
       }
     }
-    // An item that lists radix without radix files ships one file that works with both.
-    for (const primitive of Object.keys(item.primitivePackages ?? {})) {
-      if (!item.primitives?.includes(primitive as "base-ui" | "radix")) {
-        problems.push({
-          path: at(`primitivePackages.${primitive}`),
-          message: `primitivePackages names ${primitive}, which the item does not list in primitives.`,
-        });
+    const allFiles = tagged.map((entry) => entry.file);
+    checkAssets(allFiles, problems, item.name, at);
+    for (const { file, key } of tagged) {
+      if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
+      const from = itemSources.get(key) ?? file.path;
+      for (const value of findRawValues(file.content, { sizes: true })) {
+        rawValues.push({ ...value, item: item.name, file: from });
       }
     }
-    checkAssets([...files, ...Object.values(variants).flatMap((v) => v.files)], problems, at);
-    items.push(toBuiltItem(item, range, files, variants));
+    if (options.imports) checkImports(item, tagged, names, problems, at, itemSources);
+    let docs: string | undefined;
+    if (item.docs) {
+      const problem = await source.problem(item.docs);
+      if (problem) add(problems, "files", "docs", problem);
+      else docs = Buffer.from(await source.read(item.docs)).toString("utf8");
+    }
+    items.push(toBuiltItem(item, range, files, variants, docs));
   }
 
-  if (problems.length > 0) {
-    throw new KolamError("E_VALIDATION", "The registry has build errors.", { fields: problems });
-  }
   const shipped = items.filter((item) => options.staging || item.status !== "internal");
   const skipped = items.filter((item) => !shipped.includes(item)).map((item) => item.name);
-  return { items: shipped, index: toIndex(manifest, shipped), skipped, warnings };
+  return {
+    items: shipped,
+    index: toIndex(manifest, shipped),
+    skipped,
+    problems,
+    warnings,
+    rawValues,
+    externalUses,
+    sources,
+    manifest,
+  };
 }
 
 function toBuiltItem(
@@ -148,6 +340,7 @@ function toBuiltItem(
   range: string | undefined,
   files: BuiltFile[],
   variants: NonNullable<RegistryItem["variants"]>,
+  docs: string | undefined,
 ): RegistryItem {
   const built: RegistryItem = {
     name: item.name,
@@ -168,6 +361,7 @@ function toBuiltItem(
   if (item.tokens) built.tokens = item.tokens;
   if (item.modes) built.modes = item.modes;
   if (item.seed) built.seed = item.seed;
+  if (docs !== undefined) built.docs = docs;
   if (item.meta) built.meta = item.meta;
   if (item.builder) built.builder = item.builder;
   return built;
@@ -183,12 +377,24 @@ function toIndex(manifest: RegistryManifest, items: RegistryItem[]): RegistryInd
       version: item.version,
       title: item.title,
       status: item.status,
+      ...(item.deprecatedBy ? { deprecatedBy: item.deprecatedBy } : {}),
       ...(item.summary ? { summary: item.summary } : {}),
       ...(item.pro ? { pro: item.pro } : {}),
       ...(item.primitives ? { primitives: item.primitives } : {}),
       ...(item.meta ? { meta: item.meta } : {}),
     })),
   };
+}
+
+/** How many tokens a theme item sets, counting each name once across its modes. */
+export function themeTokenCount(item: Pick<RegistryItem, "tokens">): number {
+  const tokens = item.tokens;
+  if (!tokens) return 0;
+  return new Set([
+    ...Object.keys(tokens.light),
+    ...Object.keys(tokens.dark ?? {}),
+    ...Object.keys(tokens.contrast ?? {}),
+  ]).size;
 }
 
 /** The folder a file installs into, from its item's kind and where it sits in the source. */
@@ -208,76 +414,147 @@ export function defaultTarget(kind: ManifestItem["kind"], sourcePath: string): s
   }
 }
 
+interface ReadContext {
+  source: SourceFiles;
+  item: ManifestItem;
+  problems: BuildProblem[];
+  at: (field: string) => string;
+  sources: Map<string, string>;
+}
+
+const isGlob = (pattern: string) => /[*?[\]{}]/.test(pattern);
+
+/**
+ * The key `CheckResult.sources` files are listed under: `<target>/<path>`, with the variant first
+ * for variant files (`radix:ui/button.tsx`).
+ */
+export function sourceKey(file: Pick<BuiltFile, "target" | "path">, variant?: string): string {
+  return `${variant ? `${variant}:` : ""}${file.target}/${file.path}`;
+}
+
 async function readFiles(
-  root: string,
-  item: ManifestItem,
+  context: ReadContext,
   entries: ManifestFile[],
-  problems: FieldError[],
   at: string,
+  variant?: string,
 ): Promise<BuiltFile[]> {
+  const { source, item, problems } = context;
+  const fail = (check: CheckName, message: string) =>
+    problems.push({ check, path: at, item: item.name, message });
   const files: BuiltFile[] = [];
   for (const entry of entries) {
     const spec = typeof entry === "string" ? { path: entry } : entry;
-    const matches = await expand(root, spec.path);
+    const pattern = spec.path.replace(/\\/g, "/");
+    const matches = await source.expand(pattern);
     if (matches.length === 0) {
-      problems.push({ path: at, message: `${spec.path} doesn't match any file.` });
+      fail("files", `${spec.path} doesn't match any file.`);
       continue;
     }
+    const fixed = pattern.split("/").findIndex((segment) => isGlob(segment));
+    const base = fixed === -1 ? "" : pattern.split("/").slice(0, fixed).join("/");
     for (const match of matches) {
-      const problem = await checkInsideRoot(root, match.source);
+      const problem = await source.problem(match);
       if (problem) {
-        problems.push({ path: at, message: problem });
+        fail("files", problem);
         continue;
       }
-      if (SECRET_FILE.test(match.source)) {
-        problems.push({ path: at, message: `${match.source} looks like a secret file.` });
+      if (SECRET_FILE.test(match)) {
+        fail("secrets", `${match} looks like a secret file.`);
         continue;
       }
+      const extension = path.posix.extname(match).toLowerCase();
       const encoding =
         "encoding" in spec && spec.encoding
           ? spec.encoding
-          : ASSET_EXTENSIONS.has(path.extname(match.source).toLowerCase()) &&
-              path.extname(match.source).toLowerCase() !== ".svg"
+          : ASSET_EXTENSIONS.has(extension) && extension !== ".svg"
             ? "base64"
             : "utf8";
-      const bytes = await readFile(path.join(root, match.source));
+      const bytes = Buffer.from(await source.read(match));
       const content = encoding === "base64" ? bytes.toString("base64") : bytes.toString("utf8");
-      if (encoding === "utf8" && SECRET_CONTENT.some((pattern) => pattern.test(content))) {
-        problems.push({ path: at, message: `${match.source} contains what looks like a secret.` });
+      if (encoding === "utf8" && SECRET_CONTENT.some((secret) => secret.test(content))) {
+        fail("secrets", `${match} contains what looks like a secret.`);
         continue;
       }
+      const relative = !isGlob(pattern)
+        ? path.posix.basename(match)
+        : base
+          ? path.posix.relative(base, match)
+          : match;
       const file: BuiltFile = {
-        path: match.relative,
-        target: ("target" in spec && spec.target) || defaultTarget(item.kind, match.source),
+        path: relative,
+        target: ("target" in spec && spec.target) || defaultTarget(item.kind, match),
         content,
         sha256: integrity(bytes),
       };
       if (encoding === "base64") file.encoding = "base64";
+      context.sources.set(sourceKey(file, variant), match);
       files.push(file);
     }
   }
   return files;
 }
 
-/** Expands a path or glob. A file's install path is relative to the glob's fixed prefix. */
-async function expand(
-  root: string,
-  pattern: string,
-): Promise<{ source: string; relative: string }[]> {
-  const normalized = pattern.replace(/\\/g, "/");
-  if (!/[*?[\]{}]/.test(normalized)) {
-    return [{ source: normalized, relative: path.posix.basename(normalized) }];
+/** True when a file's text looks like it holds a secret (keys and access tokens). */
+export function containsSecret(content: string): boolean {
+  return SECRET_CONTENT.some((secret) => secret.test(content));
+}
+
+/**
+ * `@/components/ui/<name>` and `@/hooks/<name>` imports must name a file of the item itself, an
+ * item it uses, or a file of an item it uses from this registry.
+ */
+function checkImports(
+  item: ManifestItem,
+  tagged: { file: BuiltFile; key: string }[],
+  names: Set<string>,
+  problems: BuildProblem[],
+  at: (field: string) => string,
+  sources: Map<string, string>,
+): void {
+  const own = new Set(
+    tagged.map(({ file }) => `${file.target}/${file.path.replace(/\.[^.]+$/, "")}`),
+  );
+  const used = new Set((item.uses ?? []).map((use) => use.replace(/^@[^/]+\//, "")));
+  for (const { file, key } of tagged) {
+    if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
+    const lines = file.content.split("\n");
+    lines.forEach((line, index) => {
+      for (const match of line.matchAll(/["']@\/(components\/ui|hooks)\/([\w./-]+)["']/g)) {
+        const folder = match[1] === "hooks" ? "hooks" : "ui";
+        const target = (match[2] as string).replace(/\.[^./]+$/, "");
+        const name = target.split("/")[0] as string;
+        if (own.has(`${folder}/${target}`) || used.has(name)) continue;
+        const from = sources.get(key) ?? file.path;
+        const hint = names.has(name) || folder === "ui" ? ` Add ${name} to uses.` : "";
+        problems.push({
+          check: "aliases",
+          path: at("files"),
+          item: item.name,
+          message: `${path.posix.basename(from)}:${index + 1} imports @/${match[1]}/${match[2]}, which isn't a file of ${item.name} or an item it uses.${hint}`,
+        });
+      }
+    });
   }
-  const fixed = normalized.split("/").findIndex((segment) => /[*?[\]{}]/.test(segment));
-  const base = normalized.split("/").slice(0, fixed).join("/");
-  const results: { source: string; relative: string }[] = [];
-  for await (const match of glob(normalized, { cwd: root, withFileTypes: false })) {
-    const source = String(match).split(path.sep).join("/");
-    const stat = await lstat(path.join(root, source)).catch(() => undefined);
-    if (!stat?.isFile() && !stat?.isSymbolicLink()) continue;
-    results.push({ source, relative: base ? path.posix.relative(base, source) : source });
-  }
-  return results.sort((a, b) => a.source.localeCompare(b.source));
+}
+
+/** The files of a registry project folder; nothing outside it, and no symbolic links. */
+export function directoryFiles(rootInput: string): SourceFiles {
+  const root = path.resolve(rootInput);
+  return {
+    async expand(pattern) {
+      if (!isGlob(pattern)) return [pattern];
+      const results: string[] = [];
+      for await (const match of glob(pattern, { cwd: root, withFileTypes: false })) {
+        const file = String(match).split(path.sep).join("/");
+        const stat = await lstat(path.join(root, file)).catch(() => undefined);
+        if (!stat?.isFile() && !stat?.isSymbolicLink()) continue;
+        results.push(file);
+      }
+      return results.sort((a, b) => a.localeCompare(b));
+    },
+    problem: (file) => checkInsideRoot(root, file),
+    read: (file) => readFile(path.join(root, file)),
+  };
 }
 
 /** Files must resolve inside the project without following symbolic links. */
@@ -297,21 +574,22 @@ async function checkInsideRoot(root: string, source: string): Promise<string | u
   return undefined;
 }
 
-function checkAssets(files: BuiltFile[], problems: FieldError[], at: (f: string) => string): void {
+function checkAssets(
+  files: BuiltFile[],
+  problems: BuildProblem[],
+  item: string,
+  at: (f: string) => string,
+): void {
   let total = 0;
+  const fail = (message: string) =>
+    problems.push({ check: "files", path: at("files"), item, message });
   for (const file of files) {
     if (file.encoding !== "base64") continue;
     const extension = path.extname(file.path).toLowerCase();
     const size = Buffer.from(file.content, "base64").byteLength;
     total += size;
-    if (!ASSET_EXTENSIONS.has(extension)) {
-      problems.push({ path: at("files"), message: `${file.path}: use webp, jpg, png or svg.` });
-    }
-    if (size > MAX_ASSET_BYTES) {
-      problems.push({ path: at("files"), message: `${file.path} is larger than 300 KB.` });
-    }
+    if (!ASSET_EXTENSIONS.has(extension)) fail(`${file.path}: use webp, jpg, png or svg.`);
+    if (size > MAX_ASSET_BYTES) fail(`${file.path} is larger than 300 KB.`);
   }
-  if (total > MAX_ITEM_ASSET_BYTES) {
-    problems.push({ path: at("files"), message: "The item's assets are larger than 2 MB." });
-  }
+  if (total > MAX_ITEM_ASSET_BYTES) fail("The item's assets are larger than 2 MB.");
 }

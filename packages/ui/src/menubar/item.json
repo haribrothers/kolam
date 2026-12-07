@@ -10,5 +10,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "navigation",
+    "keywords": ["application", "desktop", "toolbar", "navbar", "app-bar"]
+  },
+  "accessibility": [
+    "It is a menubar named by its aria-label, and each menu trigger sets aria-expanded.",
+    "Down opens a menu with focus on its first item, and Right moves to the next menu and opens it.",
+    "Esc closes the open menu.",
+    "Shortcuts show ⌘ on Apple devices and Ctrl elsewhere, and are announced with aria-keyshortcuts."
+  ]
 }

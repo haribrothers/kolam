@@ -1,0 +1,1074 @@
+{
+  "version": 1,
+  "components": {
+    "accordion": {
+      "kolam": "accordion",
+      "hashes": [
+        "08c2e6ecda631ca2",
+        "0974f61719184a2e",
+        "320d95b5712fbe0e",
+        "45a3cb508f657327",
+        "570e7866f853da80",
+        "6b84cb28b5c8e212",
+        "b475c2415628f760",
+        "bb865ece4172af81",
+        "bd726e5cb279bdfc",
+        "dcbfb3243a26096f",
+        "dfe7ad288374678b",
+        "ec15907f3f475479",
+        "fbc7cdc4cd1ecb1f"
+      ],
+      "lines": "081719 343202 40a0f7 483c23 4b00b7 61b43a 6512a6 65c46c 6cef69 737391 7858c5 87e80a 88a29e 92be88 9322a8 9473f0 9ae046 b3c53b b5e896 b78984 d240e8 e023fe e24af3 f5cc7f ff1734"
+    },
+    "alert": {
+      "kolam": "alert",
+      "hashes": [
+        "1c038bd39a654b99",
+        "47fdcd188263d304",
+        "5950ac01377e7eed",
+        "798218fddd9446e8",
+        "afeb8ee000195794",
+        "d6e89ae408b96a39",
+        "ed78a053a9db783f"
+      ],
+      "lines": "04c9e4 05663a 386036 3f9073 456705 4e4671 626eb6 6b3966 82b7d5 95b8a0 9c61f1 a63949 a64063 b1a138 c18c47 d8a261 ecd295 f31796",
+      "missing": ["AlertDescription", "AlertTitle"]
+    },
+    "alert-dialog": {
+      "kolam": "alert-dialog",
+      "hashes": [
+        "003810dd96fa9b29",
+        "09424627db89d13f",
+        "11b7bcf8218b3d07",
+        "311bede35f785d7b",
+        "358ee55bf8d90c66",
+        "4bc1a1df02d3aafe",
+        "5ab57317c19d0edd",
+        "920a3021851e36d9",
+        "92ca41a4b8b2a190",
+        "a4f7723c3d25cc25",
+        "bc19688c98a6c694",
+        "c648a726f98571ed",
+        "ec2d2689aacee685"
+      ],
+      "lines": "01019d 067cbe 070e26 0a9923 0fb97f 0fbe9f 130317 13722a 156137 15b1be 16ed6f 1a4a99 1b760a 2128de 2220fa 2e11f5 2fdf9a 35c689 3d935c 3de819 464e0c 4e2982 5b0d5e 5c2318 5eadd2 5f32cf 5f4a52 626eb6 62dbfb 65a04c 67e34a 684519 6a5516 7341cd 73f3e7 79ac09 7a9ed8 7e4864 87599d 8bf105 933497 93f190 9898e9 9a4c88 a1f9a9 a39251 a52589 a5cc46 bc33ad bd9bd6 c0b090 c1a4c6 c5d3fb c6318e c848e6 c88ebf c94ad0 c95d47 d5bc49 d6420c dc1fdc dd8ec4 e55887 e65589 e9d4fb ea50fb f1c28b f4be28 f5ced8",
+      "missing": ["AlertDialogMedia"]
+    },
+    "aspect-ratio": {
+      "kolam": "aspect-ratio",
+      "hashes": ["08b0aa0b05efc573", "3ce0684d13f8572a", "c6db82ab2401e402"],
+      "lines": "3b19ed 926b55 a3b65e cde921"
+    },
+    "attachment": {
+      "kolam": null,
+      "hashes": [
+        "12df00dcd73f8fc2",
+        "2b21884b65f6ed32",
+        "4dba8314c3cc0571",
+        "6375cd75aca0b01e",
+        "89cfda93d5739377",
+        "9ebb1f2cba520a36",
+        "ac556b94c74481b2",
+        "cc6bac54b32ee87f"
+      ],
+      "lines": "067cbe 092683 0990bb 0a4d57 0ec93e 0fa0fd 0fb97f 16c28a 1eeb7e 1f5783 1fd198 22e432 29c740 2a6911 2bceed 30a201 30a69f 32f414 399846 3e8fe5 408ef0 41f712 480300 4a1428 4bd1a3 5105d0 54053d 5b422a 5e6655 5e7cdc 5f4a52 626eb6 67f28d 6aa697 6b3966 762b25 7671fe 76ae4f 848a20 86319e 86bfd4 8afc82 8bfab5 8d1ddf 959b7d 9f538e a3b8ff a9794d abb9e8 b3f95c b71fa1 b78c17 cc9501 d02947 d21f02 d3262b d51d18 d75e3d d8bd7c d943ba da2cfa df469d eb6e08 f1d0e6 f1d9be f330ef f4d0c2 fca017"
+    },
+    "avatar": {
+      "kolam": "avatar",
+      "hashes": [
+        "5a38012f8831c9e0",
+        "6c1370c789ff9378",
+        "871bb881ed1731c2",
+        "9deedc4692b6fd28",
+        "9f47712a5a79348d",
+        "aca0c42fbd938b11",
+        "c8366b36288d546f",
+        "fb33bc4865b74d1f"
+      ],
+      "lines": "067cbe 0fb97f 190799 1d13b6 1d9d53 20bad2 226eff 307222 37f97f 512437 53a463 5dc3b4 5fd77f 626eb6 665a46 697e91 94a09f 99521e 9b7ec7 a87650 ab5630 be2a89 c3f86d c6884c cbd5d7 d30f78 de4de2 e8c851 f0d667 f337af f69073 f7c9a4",
+      "missing": ["AvatarBadge", "AvatarFallback", "AvatarGroupCount", "AvatarImage"]
+    },
+    "badge": {
+      "kolam": "badge",
+      "hashes": [
+        "0311bb21a5dc8c1e",
+        "5a493ef7ca9dfad3",
+        "6284639f30019eca",
+        "968ba07bf3bc8d65",
+        "a8fb8586a3ddd820",
+        "ac24435d9954a37f",
+        "b3ca1e88c656dc8e",
+        "b848a26685137643",
+        "d7381e8f8e367252",
+        "dab689d836ad3292",
+        "db977d821af56ae3"
+      ],
+      "lines": "046e09 0e4b87 12fcb4 131d28 480300 669ab6 672138 68fb52 6b3966 6cefb1 7341cd 890964 95b8a0 995f34 ae81ac b5d1c0 cc47f4 cf7577 d02947 fe8012"
+    },
+    "breadcrumb": {
+      "kolam": "breadcrumb",
+      "hashes": [
+        "1e0398de1d4e2c41",
+        "2825d04a727aded5",
+        "38b323cd1ab64e41",
+        "42fbd9a1834dc4d8",
+        "6b153792863dc404",
+        "9c3330c2c3fff7f7",
+        "9e44e91df4f68316",
+        "c3d3dcb0d82fc5e9",
+        "dac469c286c7cefa",
+        "e7bc436e6506ce9c"
+      ],
+      "lines": "0cd863 1473a3 1cda16 22e1ed 281add 2c44bb 2f0049 32f414 352706 4df796 572e81 585063 5d9368 6338f5 67f28d 6f8109 764079 7e6692 83d952 8567f0 9365e8 9da38a a1ad9f a61db3 b042ee c30533 c703a0 db1c40 e17ca7 ea89ad edb0d1 fb67fd fc26e2 ffba1f",
+      "missing": [
+        "BreadcrumbEllipsis",
+        "BreadcrumbItem",
+        "BreadcrumbLink",
+        "BreadcrumbList",
+        "BreadcrumbPage",
+        "BreadcrumbSeparator"
+      ]
+    },
+    "bubble": {
+      "kolam": null,
+      "hashes": [
+        "07dcda2fcc3a79df",
+        "12f9960cc554c27d",
+        "45f62107299848fe",
+        "64bcd36ae5bef0c9",
+        "6db5ec204f5bc542",
+        "90f2154c46b68060",
+        "9b5142b8307975ff",
+        "b24960ac0cd3e4ac"
+      ],
+      "lines": "008455 01520b 09a4a4 147214 1472e4 1cbd67 1cee46 278359 2b6070 2b904e 2e389f 2edf1d 32f414 355aa2 36b414 417bf2 480300 52957f 5308b4 6580e4 6b3966 6cc6a3 7341cd 790629 803136 853ddf 8cac62 8eea7e 95b8a0 99b4d3 a22498 a72846 ab0450 adb07c b15bdc bf9ec6 c595ae d02947 d8bd7c e53487 e70dbb f08fea f3ad43"
+    },
+    "button": {
+      "kolam": "button",
+      "hashes": [
+        "10d27fe76a393ebc",
+        "1c662cd307226c27",
+        "3042fe03197e2afb",
+        "3379110a22b558b0",
+        "38ae2261d1accd16",
+        "415ccc47cf69a2a8",
+        "557e27d5d3159c33",
+        "a5a9e67e923370b4",
+        "c2b999a96781e6c9",
+        "ec55be1b80955deb",
+        "eff75f2b1fdf9b57",
+        "f6720a1b5242ca53",
+        "f9b78086cac6f9d1"
+      ],
+      "lines": "00c372 067cbe 0fb97f 235f6b 25ca2f 32f414 3e41ca 3e8c2d 4242a8 480300 4a2050 568479 5e7cdc 6b3966 70da3c 7341cd 73a400 88987a 8a5ea3 8d8efa 950b58 95b8a0 abecd1 b40a28 b6d1b4 be9612 c452fb cd2f9f d02947 d80b59 f0cc28"
+    },
+    "button-group": {
+      "kolam": "button-group",
+      "hashes": [
+        "213ac31770dd3026",
+        "24c1445228913c45",
+        "3ceb1e76f3097f1e",
+        "758b4e2df0e4bb46",
+        "7c861671c7df17a0",
+        "7e07aaefe83b7872",
+        "82447804e51b7afc",
+        "bd19441f3b9c004d",
+        "d8e2cdb1b1ad1fa4",
+        "d91a725b0bee0a26",
+        "e3716d270e9ef645",
+        "fe5b34be03fca98f"
+      ],
+      "lines": "0089d7 03e86b 13ec2b 1f336f 1f912e 23c680 32f414 37a24b 428743 47377d 480300 59a800 5d1c16 5fc13f 6580e4 6a9589 6b3966 934c4f a6eaf5 adb07c b3aa25 b69303 d3262b e16794 e5b208 eb5fed",
+      "missing": ["ButtonGroupSeparator", "ButtonGroupText"]
+    },
+    "calendar": {
+      "kolam": "calendar",
+      "packages": ["react-day-picker", "date-fns"],
+      "hashes": [
+        "02f9642d5f9f7f34",
+        "1faf4dd938abe992",
+        "25181e40469c1ec6",
+        "3b339b3efe76bfc1",
+        "4e3359f08e424e6c",
+        "5649a036adfd97b4",
+        "5a96989fc3f61a48",
+        "85547550718d5f6d",
+        "b1def379ec429743",
+        "cf596531a08341af",
+        "ebdb6ee811eda6a7",
+        "f8db36cd52b0dd9d"
+      ],
+      "lines": "029b88 065e10 08416d 0fef06 1b6b10 1c1536 1f3d0f 20bbcf 267b64 282b9f 2aa040 2ab782 30fb62 31258f 399abb 3b54c3 3d9c79 3dc615 3f6d86 405a9d 414b5f 41be73 447396 49c0cd 4c82d8 4e3d92 4ebc3c 4f29d7 50a44b 5233b0 535857 55ea07 5ebab1 5f4a52 665e25 6871dc 689c2a 697bc0 6a99f9 6c4694 6cd41a 6ed13f 6fa42b 7023e6 70573e 71c94d 725c3c 72646e 7c891b 7d7a60 81e6bc 830f2d 869be6 8c3664 8c5ed1 8c8ede 903523 950e9d 971570 97ba08 9c1487 9d2eb8 9d9e22 9f1471 a06a0f a24d71 a2d6f2 a78f54 ad05c9 aea489 afe3a7 b0493b b147ce b1b163 b504fe b59b72 b6f0d4 b755ba b7b751 ba9b26 bcbeb2 bdb198 c2acbf c30efb c58137 c602a6 cb4916 cd4a2a cfb587 d396f0 d3ff7e d7543c d8cb1f db9e9e ddaf0f e0307f e147c1 e167b6 e8ebfb e93a43 ecca8a ece8c8 f0b7a3 f0dc96 f3ae62 fc5ffa",
+      "missing": ["CalendarDayButton"]
+    },
+    "card": {
+      "kolam": "card",
+      "hashes": [
+        "39480d5b63e46554",
+        "525c4bb2c051987b",
+        "69afcf9c8e58ca6c",
+        "8b8f57b4b78193b9",
+        "a5df908d83abf430",
+        "b388456b2daa54b0",
+        "bc5c8671f68e75fb",
+        "bff82c165ffc5bf1"
+      ],
+      "lines": "05bd9b 0c0e1c 17a4c3 2b323a 3e73df 3f6b6c 4b9b52 55a997 56dcbe 65a0e8 7d5b8b 906458 93f190 988ee9 aa9255 ad742b aecfd9 b3d589 c48129 cde52c e71196 efde3e"
+    },
+    "carousel": {
+      "kolam": "carousel",
+      "packages": ["embla-carousel-react"],
+      "hashes": ["1a6b4ab89b791b04", "41eb8f9eb519f9fd", "5a4ff73c804e86c8", "afa5212b5181cca9"],
+      "lines": "015ce8 02e682 05882d 103455 11d1d8 18a515 1c00ea 1df202 22dc38 22f0f5 266efe 26f8d1 28cd1f 28cfaa 2a16e0 2a2b94 2c6ed8 2f8c20 2ff169 32a13a 35127d 35340e 356b5b 374919 3bfd9d 3d9516 3df796 3e3a70 3e8042 4366d7 484a5c 490854 4da634 4db0de 4e297b 523636 52a4f6 52f170 56d542 56e2ac 586736 5cf57a 5dab36 5f7c42 619f31 6409a2 6a5516 7303eb 75d324 834df4 83c167 864e73 875019 8c779f 8d7ac8 905587 93fac9 94597b 9b4714 9c7f55 9dbb18 9f538e 9fe803 a7327c ac4c84 ad2930 af813a af8392 b07eeb b2c0b1 b4a815 b71fa1 b829b0 b9c811 bc27e0 bdb198 bee94e c080df c1aa33 c22d74 c62595 c7c32c c92e6e c9bbd4 d1cc0b d50713 db427b e33970 e34398 ed0360 eea7c1 f0622a f0b214 ffafe3",
+      "missing": [
+        "CarouselApi",
+        "CarouselContent",
+        "CarouselItem",
+        "CarouselNext",
+        "CarouselPrevious"
+      ]
+    },
+    "chart": {
+      "kolam": null,
+      "hashes": [
+        "01d0f938274894f6",
+        "1e460c700b7b39f5",
+        "b40d1236f168c746",
+        "c6b033450ab7b919",
+        "e61f0541dd467e07"
+      ],
+      "lines": "002193 009ad6 0267e6 040959 05fa20 07cf45 0a8301 0e77fc 109aa6 10c8b6 119253 13cf63 142cb6 14b73a 15252f 158944 1695f1 1706d1 1731a7 17cf65 19574d 208ce4 208d02 209ef7 218004 228c7e 22c17a 2443dd 2593da 2654c7 26dd63 286b0b 2953b9 2c7928 2e5328 308ff6 30f84f 342ec6 35201e 3543fc 39432e 39aa82 3ab028 3da1c8 3e3c7b 40bafd 4114e8 41bfbd 41c332 41d41c 45cdd0 476adc 479054 49fc7e 4c75d2 4cbd09 4cf5c5 502a1c 510a02 54a589 5907c8 5911b1 5a4696 5ec47a 5f8aba 5f9106 5fa1c9 6057fd 60c1ac 72c0d7 81f3b1 824c7b 847527 87c6c4 886619 894b2e 909534 910cd3 93e77a 951dc3 968e17 96d591 971db2 9943a3 99d699 9a75de a2558a a47ada a4f22f a5425a a56420 a85cbe a86e2b a93c2f ac3d2e adb07c aef412 b1b783 b3ea9b b4653d b6d135 b910b8 be48f7 bf4c2e c44c44 c6f398 c7f77a c9cc3c caef72 cb45c3 cc214c cc2fc2 ccbbec cf5c06 d0031f d4cb50 d82bcd d90b61 da2729 da91d5 db383c db830f dcdc81 dd5fef dde69c df1a83 dfe4e6 dff5cf e26a98 e38a32 e7ae58 ea6d63 eac425 ecdd0f efe4d7 f1294e f34aee f4bc8f f52747 f71ff6 f759f0 f910f5 fa6c06 fb37ac ffcaa8"
+    },
+    "checkbox": {
+      "kolam": "checkbox",
+      "hashes": [
+        "47fcdd5fc47d345d",
+        "5d63ceb67188dfa3",
+        "6b11e8c6c0898ab3",
+        "8053b3607f733e93",
+        "8c35c8de6e7d22de",
+        "a00efa27983e7a2c",
+        "a800ea4614c47995",
+        "ac33ac95800b89f7",
+        "ac389a574651c8be",
+        "da6b44ffd4b26117",
+        "e39e88b3a7311c9c",
+        "f30d774803f5e676",
+        "f351771bb36d0f01"
+      ],
+      "lines": "0ca0a0 10d576 360016 7d2a70 7fb708 9343d5 c1bd40 cb8ab2 e93b96 ec4deb fd2046 ffa097"
+    },
+    "collapsible": {
+      "kolam": "collapsible",
+      "hashes": ["3de60b605e64c835", "6f5be8ba164c1777", "eb4ee2a9ddb3c566"],
+      "lines": "075b13 179640 2785af 341256 3f294c 4561cf 50c825 55b3d1 77ea90 802acd c573d4 e4fb57"
+    },
+    "combobox": {
+      "kolam": "combobox",
+      "hashes": [
+        "19dd2b7e9c72b614",
+        "2362db069c94a4e5",
+        "2a7f1efcde2236a7",
+        "600b0fb39575adea",
+        "7b15918037b1682d",
+        "b4b40025dae71e4c",
+        "c2f950d0b240b010",
+        "cabf63aaedf2a935",
+        "de30901793562e3f",
+        "f0d145ae2b10b8b3",
+        "fddc333a9b68d429"
+      ],
+      "lines": "007492 00f153 01f159 02b4bc 02d908 0434ec 053602 088aa3 09a4a4 0a1c1c 0b14d1 132779 15cb94 161588 18f5a4 190650 1da300 1dee42 1fa0c2 210011 217f9a 21e505 25da3f 26c18b 2acfca 2be59b 2e952b 310cae 31b23b 34bf45 351ae3 3c07c8 3c3d2f 3c7bb1 3ebcd5 40e2e6 41cf28 421586 4587dd 46095d 4677b0 49f436 4a4f62 4a5de1 4d2341 4e570c 4ed001 592375 5b2021 5d2f50 5ed453 5f10bd 5f2d0d 5f4a52 5f795e 61409a 629846 63c118 6792e0 68576a 6e1b17 6e40bc 6eb095 6f6ada 7065ad 733bad 769448 790629 79e850 7db30b 7ecd9d 7f7496 7fc356 86491f 8732a6 873a14 8eb494 8f148e 8f79f6 900bd6 91d9a5 9233e7 95a113 9ca7e1 a3024b a3dfe7 a6b411 aa45a7 ac12e3 ad9d4c b643d9 b734d2 b749f4 b7f774 b90632 bb637a bdf678 bffd46 c07e37 c0b19e c20bd3 c2453d c819f5 cb641e cc11b7 cc5a74 cd7f01 cd9e06 cee8a5 d5c386 d6ca13 d86f8e d95b70 da01c5 e796ce e8f4fe e9fa15 eafdee ee671e ee7c51 ef883e f44f3b f7c804 f83e65 f926e9 f9c3ff fa9c80",
+      "missing": [
+        "ComboboxChip",
+        "ComboboxChips",
+        "ComboboxChipsInput",
+        "ComboboxCollection",
+        "ComboboxContent",
+        "ComboboxEmpty",
+        "ComboboxGroup",
+        "ComboboxInput",
+        "ComboboxItem",
+        "ComboboxLabel",
+        "ComboboxList",
+        "ComboboxSeparator",
+        "ComboboxTrigger",
+        "ComboboxValue",
+        "useComboboxAnchor"
+      ]
+    },
+    "command": {
+      "kolam": "command-palette",
+      "exports": {
+        "Command": "CommandPalette",
+        "CommandDialog": "CommandPalette"
+      },
+      "packages": ["cmdk"],
+      "hashes": [
+        "08f929b74e372d70",
+        "11f74d5009a1eedc",
+        "13dc2d1e35226de8",
+        "3c42fd812d7e5f11",
+        "45f0cb405a5e6e57",
+        "465a32995549fed9",
+        "57e4095a22c79ddb",
+        "69af70a50cc2fab2",
+        "6daa3f43e7b8211b",
+        "924fef47d5e04a13",
+        "d0a952f178c3f7d4",
+        "ddddd41174fef8b6",
+        "e01c39192e1ebd52"
+      ],
+      "lines": "04293f 044d61 097c5a 0da7e6 1d9820 20bd44 2557a7 294aff 2bf11a 321bed 3246ae 3314ff 3a0b9a 42710b 467bd7 49b6ed 522009 54e7a2 586dee 5affb2 5cfe43 621c5b 66a1d1 67f28d 684525 687d10 6a79ac 6f9d24 7a3110 801e83 81716d 8644f8 9077dd 92fda7 956a36 979ce9 97fd8a 9ede8d a3985c a3e9e2 a546eb a7b7a2 a9001d ad3ba1 c4a96c c57f39 c8b5ad ca09ba ca1947 cb9f97 d5cd7d d9e5b3 df2e24 e37a55 eaafa8 eb9193 f0f03a f1ae8c f505db f73ee7 f791b2 ff21cc",
+      "missing": [
+        "CommandEmpty",
+        "CommandInput",
+        "CommandList",
+        "CommandSeparator",
+        "CommandShortcut"
+      ]
+    },
+    "context-menu": {
+      "kolam": "context-menu",
+      "hashes": [
+        "1067edbd92668e80",
+        "1557c06645c5797c",
+        "4d2ea821e4bc2b23",
+        "5369fc82c51df067",
+        "61c1cc075c6f585b",
+        "633c5c1f2cf06b3f",
+        "6a8ded17fd30dca0",
+        "a15664ae2d26bbfa",
+        "ad2e50bb4194f23c",
+        "b3abf3bb92fc028d",
+        "de3e31564f47d6fb",
+        "e0b4a3b4f726556f",
+        "e5f09b2d58bc730d"
+      ],
+      "lines": "03fbeb 0de90e 103885 119b52 12b579 12e526 1a42d4 1d1e2e 1e89d5 1f0723 22917b 22d27b 2a65ad 300288 3618f0 36a54c 39968f 3f3d94 42ae71 441727 4466aa 48cc32 4c5bd8 4ce946 4d2341 4de8ba 4fc01d 548ddd 55e0a8 5bff4a 5cd04a 6111c3 62487a 62f1c9 65a5e2 669beb 67f28d 6a5f00 6e19a1 6fcdf5 714e2a 72a2e5 7341cd 740f58 7a5518 7e9834 801e83 88044d 8e27bc 8f4c08 9061dd 907588 911ba5 92749f 930924 958392 999da1 a2640c a6885a af8114 b158b0 b1e59a b5c564 b654ce b67971 ba6595 bacce6 bcdf4e be4f79 c0990e c1eeea c30fcc c85c73 cce0f5 cea112 d02947 d0e3ce d1dc52 d4903d d60e6e d8df2b dc6cb6 dd5fee e32007 e6bb3d eb2a02 f50773 f6af1d f9ce8e fb0ecb fd6df2",
+      "missing": [
+        "ContextMenuCheckboxItem",
+        "ContextMenuContent",
+        "ContextMenuGroup",
+        "ContextMenuItem",
+        "ContextMenuLabel",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuSeparator",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubContent",
+        "ContextMenuSubTrigger",
+        "ContextMenuTrigger"
+      ]
+    },
+    "dialog": {
+      "kolam": "dialog",
+      "hashes": [
+        "0179d67c2bee5740",
+        "123f6e5b9ed49421",
+        "264109f12eb9d8c7",
+        "371e11684c43406b",
+        "4027b58afb02e007",
+        "428569dcdbe1b5f6",
+        "5c424f45cfd92626",
+        "632d73ee93f2b274",
+        "673cb555372318eb",
+        "6e8c60c6ba236a96",
+        "736fee3305008c48",
+        "f9c982ed8114c253",
+        "ffe86d141c764c93"
+      ],
+      "lines": "04ff68 0da7e6 1019d4 18faaf 1d36f1 297eb3 317b85 321bed 32d898 37bbbc 467bd7 4c0f0f 4c57f6 5ae3f7 627dc1 650750 667ee6 66836c 7ac956 7b6e7e 7f626e 841bfc 87f790 882944 8b831f 8bab46 8de40a 93f190 94eac2 9ab10e 9e2c87 a07198 a39251 adb07c ae450a aee283 b83b7b c2a013 c382a8 c4ce7a c59233 c7001e cbc54d d28c93 d790a4 db5fa5 dbb64a ddefc8 e13094 f11279 f37c43 f6b286 f933dd fe138a"
+    },
+    "direction": {
+      "kolam": "direction",
+      "hashes": ["ab76d53aee6608ca", "cf4e22f59e0c253b"],
+      "lines": "062f9e 20b8c0 312e1b 35bcdc 39765f bd2c28 bfe2f5",
+      "missing": ["DirectionProvider", "useDirection"]
+    },
+    "drawer": {
+      "kolam": "drawer",
+      "packages": ["vaul"],
+      "hashes": [
+        "1263722c39c400a1",
+        "31233b9a149b2a08",
+        "47f1a35244dc6082",
+        "47ff6248307a4ac0",
+        "6aabb6b345171dc2",
+        "6dd9f2e7ad7cff21",
+        "9c62084e9496580f",
+        "b17af0bc690cd1af",
+        "b62812c8d33992d1",
+        "c5058d0c00677bd8",
+        "f658747c36ab26ac",
+        "f9a27af6fac8912b"
+      ],
+      "lines": "08275a 0c15ca 0e4e44 2411c8 2639a9 2801ca 3096a7 325bab 341db1 39e0cc 3f0074 3f5474 408aac 41b050 43a414 63ffd4 6d519e 6e0e7f 6e9947 6f680e 79c80f 7cc6ff 7e059c 821c82 8f44cc 903eaf 93f190 95c6bc 96a658 991f06 9eaf83 a39251 a928cb ab0a08 ae8d7c ae8e7e b09156 ba3d72 c13825 c28605 c33a23 d5b3c6 dfe3c0 e89b74 f039b7 f33d8d fd61ef"
+    },
+    "dropdown-menu": {
+      "kolam": "dropdown-menu",
+      "hashes": [
+        "01b823147e4774ad",
+        "025f8b723981388e",
+        "36fa7f5d46f6171a",
+        "6f4f9ee9a6bb4b67",
+        "75224e4b3f8608cf",
+        "7745f3927e254368",
+        "815dccc237bc95bb",
+        "97664ec535634701",
+        "aca10633792d03bb",
+        "add0bdc83e01db7b",
+        "e72d187032767449",
+        "f40638ba9053044e",
+        "f4cc33ba46a0a079"
+      ],
+      "lines": "000910 0de6a1 0e5cdf 119b52 166041 1d8685 1f0269 1f0723 1f8249 225f0a 298c93 2a1c88 2e5749 31ee56 34b2eb 3556d3 3d719f 3f3b3f 3f3d94 3f56a7 4250d4 4663a7 482c37 490f5e 4aaec4 4d2341 4fc01d 52628f 55e0a8 571074 5dd75e 5de2bb 5ed453 5fd063 640d69 64bd5b 66dc57 67f28d 7341cd 7441ee 746c26 76f508 774a12 7e7951 801e83 87b4b3 88f4bd 8cf1d1 8dfcbf 907588 90c57e 9550c8 958800 9707f7 986de0 9da6b4 a34541 a468aa a7b0ad a7fcbf aa50c5 acc328 b25e67 b4a281 b76634 b89325 bbf5ee bcdf4e bd5dc3 c054fa c0bf9e c7ec8b c8acd8 caaf16 d02947 d0f165 d7fb53 deb163 dee640 df2eee e12d95 e1cc55 e8dd6f e998a3 ebc6d4 f0f661 f23543 f2636b f50773 f5156a fa2d24 fb8c5a fc4536 ffd848",
+      "missing": [
+        "DropdownMenuContent",
+        "DropdownMenuLabel",
+        "DropdownMenuShortcut",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger",
+        "DropdownMenuTrigger"
+      ]
+    },
+    "empty": {
+      "kolam": "empty-state",
+      "exports": {
+        "Empty": "EmptyState"
+      },
+      "hashes": [
+        "02318f1912b01b3f",
+        "3ebbc56c675fea47",
+        "416b9e79250bd707",
+        "9f975582a0290dbc",
+        "a506c7665171485d",
+        "c3ce218951912881"
+      ],
+      "lines": "189eb5 39d79b 3efd15 4a29f5 4a40e4 4a626b 67a01c 6b3966 7341cd 73a671 79f47e 7e3fc4 95b8a0 9ac687 9c1988 a27f93 a66ab1 be1cca c1f11c d02947 d0698b d4163b e6e8b5 ee0466 fd0b05 fd20fe fd9ae0 fdf3b7",
+      "missing": ["EmptyContent", "EmptyDescription", "EmptyHeader", "EmptyMedia", "EmptyTitle"]
+    },
+    "field": {
+      "kolam": "field",
+      "hashes": [
+        "2d5d37b9e49d2e83",
+        "31b4979a0d190b1b",
+        "9e33263b6d9cf687",
+        "bdd32345a81d7847",
+        "d050ec229df4a405",
+        "ddf2ecae335e36a6",
+        "f669d981d8bfa9b6"
+      ],
+      "lines": "00a53a 01075b 044870 04d52c 07fd60 0c8c97 10737b 118e4a 1b5353 298282 2e7bd3 302866 329864 358cf2 35a662 3bc432 3c4e1e 3d1d7b 428743 438384 4df785 53f279 549fdb 55d586 577278 58c3e9 595c36 62f548 650763 65d331 6b3966 732d70 73bc2a 7bb0b9 7f52cd 823f58 850f73 868252 879500 8a88b3 8c1067 9a0023 9b4efd 9dfbdc 9e7236 9ea487 9ebf1e adb07c b1d3ca b75e21 b986d5 bdc439 bf813c c0c1e9 c3ad11 c4b822 c89e89 cac2ef cb18ef cc16b7 cc9d94 d00430 d02947 d3262b ddfd24 df7e37 e3d9c2 e62134 ead8ca ec2b1d ef4f9e f9c68d fb255e",
+      "missing": [
+        "FieldContent",
+        "FieldDescription",
+        "FieldError",
+        "FieldGroup",
+        "FieldLabel",
+        "FieldLegend",
+        "FieldSeparator",
+        "FieldSet",
+        "FieldTitle"
+      ]
+    },
+    "form": {
+      "kolam": null,
+      "hashes": ["9c345c2690b80cd4", "d50adf86568f7624", "dd6d535f2680f498"],
+      "lines": "029718 0b75ff 0de07e 10c1c0 11d08d 134439 1661ad 1d5ca4 1dcc62 1f4767 23ee47 365cac 39dae5 3acf01 3b92ad 3e6796 434a80 46aa16 475cc5 482d30 50d3af 5c7f28 5f2d1d 682365 6b3912 6c5a13 6d265f 703841 72b4f2 7414be 80544b 81221a 8864b3 89420d 89c222 8b7015 8bc1a7 93417f 93f190 9662c4 9a838a a0b410 a304ed a4938d b30e17 b4fe88 bf6711 c0ac61 c1ebee ca2c6f cad682 cd55ca ce030a d1f39a d2cf4f e636b8 ebbabd eee240 f0614a f4eec1 fdb801 ff3ecd"
+    },
+    "hover-card": {
+      "kolam": "hover-card",
+      "hashes": [
+        "00d989d8a4e31a73",
+        "00f9086b1412843e",
+        "09a61ba0cab6e8cc",
+        "2032864652061eb5",
+        "23e2456499bc1566",
+        "24753864860f8e42",
+        "564b9eb390acf782",
+        "5a552128dcb89244",
+        "5b28423b3416011d",
+        "82099d6be3f97b2b",
+        "c04e3881c446ebbc",
+        "e757fb76c43b462e"
+      ],
+      "lines": "01b508 1dc150 23a6be 26e593 2f4072 31696a 37508b 5736c2 5ed453 64f5b0 65bc6d 7c9a3f 8b97a8 93b0df 95daea f38d77"
+    },
+    "input": {
+      "kolam": "input",
+      "hashes": [
+        "2844bc2029f5d384",
+        "2a5dd075aabf3230",
+        "6299a6a387dc55e5",
+        "65848da76834211a",
+        "7bc520a631f0ea65",
+        "7bfd0eff6c53a38c",
+        "a387752d3db4ac3f",
+        "b0a8546054e6f2dc",
+        "b326e2af874b14aa",
+        "b3c9cc27dd775b4a",
+        "c3709b58497f7e31",
+        "db3578546555bd0e",
+        "e967c641fdce7eab"
+      ],
+      "lines": "116c3a 3618bb 66410c 7ae1f3 7c5f13 8801df"
+    },
+    "input-group": {
+      "kolam": "input-group",
+      "hashes": [
+        "148c7cddcb268d0e",
+        "2c9657447b7ce2c6",
+        "31ab9bd7a6027c3b",
+        "360f0bafc7348381",
+        "43fe9709e8bd57cd",
+        "4f90120720daca7d",
+        "5d8f45d5cd610050",
+        "6209f8e926d0fe4a",
+        "7e0b28c5c87c1615",
+        "9619ce86ee549a9c",
+        "e9dad28bc940ca29",
+        "f0e8e2b9ec9dbef2"
+      ],
+      "lines": "02520d 05c31c 067cbe 1e9261 2b3ac7 2e389f 36ce55 3e3252 3e6f06 3f6465 4478a9 48fb88 4a4f62 4b123c 51c441 55455d 55a1dc 59f071 5b7676 5ff804 69b3a5 6ac309 6b3966 6ba2b3 6c4404 6f6ada 74ecfe 7b11bd 7ec663 83ac0d 89b33d 8a389d 8c6c43 8cfa60 8f8927 94597b 96d9b7 9ddfe4 ad3277 add131 b1457a bb637a be2dc9 c5117a c68f9d cc7705 d36fa0 d4dfec d5930c dae627 dddca1 de83b5 eff3a7 fc9a90 fccf6e",
+      "missing": [
+        "InputGroupAddon",
+        "InputGroupButton",
+        "InputGroupInput",
+        "InputGroupText",
+        "InputGroupTextarea"
+      ]
+    },
+    "input-otp": {
+      "kolam": "input-otp",
+      "exports": {
+        "InputOTP": "InputOtp"
+      },
+      "packages": ["input-otp"],
+      "hashes": [
+        "0289387da4673477",
+        "0db5f62f35671c3f",
+        "51e851d70b6c1a4a",
+        "7c4799e3597f2780",
+        "8efae9156cab91c1",
+        "a9f66a98b739c156",
+        "b06b6294edee39d8",
+        "cf050f7161c5fbe0"
+      ],
+      "lines": "00c446 0270d8 0d3536 132623 2fbbd8 32cfb1 37952c 452bf6 476746 4b6fdb 50a50f 50d7ab 659a6d 659b9f 6f79ef 8ea213 adb07c b81059 c241aa c375f7 c5a933 c840ef dcef61 e8ea45 eb7fcc",
+      "missing": ["InputOTPGroup", "InputOTPSeparator", "InputOTPSlot"]
+    },
+    "item": {
+      "kolam": "item",
+      "hashes": [
+        "10e3ad26a77b61ae",
+        "11ac2ccc78b481a8",
+        "49300179902220aa",
+        "50e266b5b5a2328e",
+        "553f367548ed403a",
+        "666030d75bb38a5f",
+        "7e00294cf0f586e8",
+        "87d62876fe9a729c",
+        "90983640aa7cfef8",
+        "941e53f7bd61a922",
+        "9c52c4e2261e7b66",
+        "bf03bbd0c41d2d8d"
+      ],
+      "lines": "01b556 01d799 067cbe 080028 0b2dff 0c94af 0db7c1 0fb97f 16da58 1a9426 2571b7 2872ea 29b4c7 2b9eea 2c1038 39ff5d 480300 487d13 4d4ab0 4e783b 513d3f 568479 595c36 5ab945 6580e4 6b3966 6c0067 7341cd 81c2f6 8970da 934c4f 95b8a0 9a1390 9a381b a1d868 a254ed a2cceb a613ee a905fe a9ad03 a9b6c0 ba7785 cb8a21 cba39e cecddc d02947 d20646 d8bd7c dce40f de6c0b e06a30 e1b22f e1e860 e6e8b5 ea2974",
+      "missing": ["ItemFooter", "ItemHeader", "ItemSeparator"]
+    },
+    "kbd": {
+      "kolam": "kbd",
+      "hashes": [
+        "0c025e7736d435f5",
+        "1e477363fca474e2",
+        "4519664928ae950c",
+        "6088c3a5432338b1",
+        "9df7c5847263a68b"
+      ],
+      "lines": "17ed21 3a3d18 4a66cc 601c9b 9290d4 e39d0a eb2fbc eef716",
+      "missing": ["KbdGroup"]
+    },
+    "label": {
+      "kolam": "label",
+      "hashes": [
+        "6ee39553fd2468b0",
+        "a161d8098e6114f3",
+        "bec48d20e3585301",
+        "bf780efbbf1e9fb4",
+        "c042ea6131285b43",
+        "dead9c882daf80a1",
+        "e69cfc27d78c9ef3"
+      ],
+      "lines": "0b75ff 306d85 4401bb 4cf3ea bcb2bc cc9bc2"
+    },
+    "marker": {
+      "kolam": null,
+      "hashes": [
+        "05c4675391a05b30",
+        "2ead06c9daa13b2c",
+        "3496e9fb2b45c675",
+        "3599b0219717a9dd",
+        "70684ab95476a9ef",
+        "cb274bf1a82a53ae"
+      ],
+      "lines": "02b2c1 0479d6 16d34c 192652 1b48cf 2f0049 31cf0f 32f414 40ce44 411625 480300 6580e4 7341cd b15dfa b2136c b356ce bd43eb c521c9 d02947 d0c6f7 d16bd5 d8bd7c"
+    },
+    "menubar": {
+      "kolam": "menubar",
+      "hashes": [
+        "3203e5775e7b3de7",
+        "372babef2c13d5a1",
+        "64c3f8dfa849d7c6",
+        "64dc2b6a9a052ac7",
+        "7a6670390815d918",
+        "866f79a07d663e1b",
+        "875c8ee49069e48a",
+        "8b88c55746cd844e",
+        "a370d3d80e591671",
+        "c60cf8211c3de2bb",
+        "c8b405da21cb85e1",
+        "cef7d1815a249640",
+        "def61eb2c47c9ec3"
+      ],
+      "lines": "00df72 021f67 05d6bf 068029 084263 09a4a4 119b52 13a196 154260 155622 1cffd5 1ecff6 1f0723 256490 27b1fe 27cacf 2de893 35c9cb 37f466 389f78 396319 39b0f5 3f3d94 442158 45a8f0 4d2341 4e53d7 4e6af3 4fc01d 50f0dd 574be5 576319 5a2588 5c2ecc 5ed453 5f0840 662c95 67f28d 6c7d63 6cb3f8 72e4ea 7341cd 76f30d 7b2e8f 801e83 826f73 84f253 8d97a6 8eb2e6 8fd91d 907588 995d7c 9a93e8 9e3db8 9e47aa a733ef ace5b9 af6663 afde3f b35c3c bc83cd bcdf4e bfa319 c00c4c c18884 c54a70 c7463b c85e5f cc05bb cc2708 cddc37 d02947 d18aae d4d749 d52634 d6d3e4 d7509a d75dee db7828 dbc0aa e09405 e40d59 e4fb63 e5aa9c e99129 ed8bfd edd6b5 ef883e f25000 f44841 f50773 fa2d24 fe4a40 febe25",
+      "missing": [
+        "MenubarCheckboxItem",
+        "MenubarContent",
+        "MenubarGroup",
+        "MenubarItem",
+        "MenubarLabel",
+        "MenubarMenu",
+        "MenubarRadioGroup",
+        "MenubarRadioItem",
+        "MenubarSeparator",
+        "MenubarShortcut",
+        "MenubarSub",
+        "MenubarSubContent",
+        "MenubarSubTrigger",
+        "MenubarTrigger"
+      ]
+    },
+    "message": {
+      "kolam": null,
+      "hashes": ["018a1cc8f03fbd86", "1beb1523d1933184", "4bd0da2b253cf1ed", "c75c12a58149d9e6"],
+      "lines": "09a4a4 0c3d07 19d53e 1e5a92 29b871 2b72e5 2e389f 36b414 454dc3 5ffa12 7473ac 7acb28 864613 a2ca3e a31664 c3c315 c79c09 d4180c e1501a f25a55 fdfe38"
+    },
+    "message-scroller": {
+      "kolam": null,
+      "hashes": ["10f2e34aad89f9fe", "3be9d4305fa48486", "d836779ab8685edb"],
+      "lines": "067cbe 09c1f5 13dd4a 19929c 19cc02 222858 2ddee3 2fc0f1 33eac2 35c689 37a394 3d4ad2 3df1cc 3f8244 4131f0 462607 53e877 599ffb 5e0054 62d6e5 62ee45 67e99a 6d0f21 6eec8c 722cfe 74c297 7c6703 81c1b8 859db6 8681e5 89cde3 8fc2df 9ea1bb a52423 aeb681 b608db b851a3 ba62fa ba9ac5 be6fdf c39fef c8ca73 cdbdb2 cdd6a8 d02947 d51751 da8760 dd4cb5 e17391 e9ec7d ee6791 f059df f89acd fd1332"
+    },
+    "native-select": {
+      "kolam": "native-select",
+      "hashes": [
+        "14f51c9f47a34643",
+        "2ed123935ae35ba3",
+        "5977b78b71c1871a",
+        "a7bd4c1b961c92f3",
+        "efa8029f33cccbf2",
+        "f74a68320999bccd"
+      ],
+      "lines": "067cbe 0fb97f 116c3a 15cb94 1e8507 2f0049 35dd21 38df25 402c33 66410c 70f708 721724 74f583 8026d5 98dcbd a96373 bbca6b cb7dc1 d30905 e304ce ec0050 eeb596",
+      "missing": ["NativeSelectOptGroup", "NativeSelectOption"]
+    },
+    "navigation-menu": {
+      "kolam": "navigation-menu",
+      "hashes": [
+        "16c67b3c1083afb0",
+        "179f5cd3dab4dd26",
+        "3407b4a218304b8f",
+        "5c56bda25883e9c0",
+        "6367ca07840f2e1a",
+        "6f77548f5b274c90",
+        "74f3b1b937e42582",
+        "846cc40e56e43b59",
+        "a06d96a582ac207f",
+        "b957085b9a149a96",
+        "e0ceb1b1b7ffac68",
+        "f63117984b82a4f1",
+        "fcae6c46ce354673"
+      ],
+      "lines": "01138e 04a862 138798 13d58d 15cb94 2379cc 298609 2a8867 2e317b 2f0049 39c52a 3c9f8c 3d9516 4033cd 408829 40e786 4233b0 444a00 48eca1 4c25b7 524a75 58195e 60b761 63a84f 665978 680b41 68d3f2 69815a 6b35dc 703523 74925f 7bdba7 7ce9ff 7ff977 816af0 87376c 878ba8 8872f5 8baf8f 8d97e8 a1917e a49c48 a79179 ae7d45 ba61f4 be6032 c389cb c5a19c d3f2bd d85a18 db2570 dd41ab ddac4e dded57 df9c82 e12694 e35a93 e39728 ef3a17 f0c40e f114f4 f7da97 fecf11",
+      "missing": [
+        "NavigationMenuContent",
+        "NavigationMenuIndicator",
+        "NavigationMenuItem",
+        "NavigationMenuList",
+        "NavigationMenuTrigger",
+        "NavigationMenuViewport"
+      ]
+    },
+    "pagination": {
+      "kolam": "pagination",
+      "hashes": [
+        "081cd12e8209c8da",
+        "276c2f46bb5ace30",
+        "5abe383b6dd61858",
+        "6d66283fc04f3901",
+        "8322e502f351c5b3",
+        "9506dbd19ddd0c28",
+        "97c5482c4eb06941",
+        "a5fc0e6d21bf3157",
+        "c41cdc3801e8509b"
+      ],
+      "lines": "01973a 06748e 0787b7 0bb8f6 0df8a1 1b6b10 1ee080 2165a6 295e32 3639fe 3b54c3 4127b9 428182 4c80cd 67f28d 689a93 6fd40c 739192 7badd9 865820 899605 8d7946 8d8c6c 8faf81 91e6c0 94de9e 95ce24 9d673d a3cc31 a6f9a1 a914ef aa6743 afe3a7 bab2d0 bb98d3 bc6d45 bd5fa6 be9da9 bed2bd c30533 cc5bba d38faa d48410 dcd510 eb7fcc fb60fd fdf293",
+      "missing": [
+        "PaginationContent",
+        "PaginationEllipsis",
+        "PaginationItem",
+        "PaginationLink",
+        "PaginationNext",
+        "PaginationPrevious"
+      ]
+    },
+    "popover": {
+      "kolam": "popover",
+      "hashes": [
+        "04cf38bf94abd3fe",
+        "1e76d23b3e08ffef",
+        "41079cc9f6bc23f2",
+        "57dd8137bca5b110",
+        "715a29fd73efb97c",
+        "a150e64c47eab854",
+        "b2d2074598343c9c",
+        "b7afbf1a39abf37b",
+        "ce553d5027a6e4c8",
+        "d180c5eb7022afd4",
+        "d5ebc8cb60ef8a8a",
+        "d853c561833e5458",
+        "e0ba23a8c92b15bf"
+      ],
+      "lines": "03d1fb 094247 0e3c27 1b87f4 2bdb9b 2f8497 3740ad 39db1f 3e1b3d 47c2e1 4ee376 553a41 57bf14 5ed453 6a73b3 6b4599 84e5d2 85311a 86e16f 89467e 93b0df 9782b0 a0621b a7b940 bdbe0b d3f2b5 dbee3f e3823f ebf5fd",
+      "missing": ["PopoverAnchor", "PopoverDescription", "PopoverHeader", "PopoverTitle"]
+    },
+    "progress": {
+      "kolam": "progress",
+      "hashes": [
+        "29b14525235a1064",
+        "3a96ff59b9f6cd41",
+        "487c5dbe1896a6c9",
+        "62867bfee64030a1",
+        "8509f853c22deb6e",
+        "8a61b1b60ca25bea",
+        "8b2b529f73b73f6a",
+        "c8d9267da1b91413",
+        "ce6f6f8bb43ab44a",
+        "cf35d5ec51067fd7",
+        "d7a31bc5a619ec2b",
+        "ebe5b9cb500cbd9c",
+        "fd25bcba572b7c28"
+      ],
+      "lines": "37995a 6a95f8 71a5e6 8f004f 90f570 9f574a bf049c e68340 ed10aa ed4467 ef3c27"
+    },
+    "radio-group": {
+      "kolam": "radio-group",
+      "hashes": [
+        "19b7e850a60482c3",
+        "2deb9b5299aa156c",
+        "74f87531da1fde8d",
+        "94a2094c7af1bb08",
+        "9ba7808b7404cdf2",
+        "a671c9d36feb9903",
+        "f17a9ba97933dbc4"
+      ],
+      "lines": "220ed4 26eacf 3601c5 3c6965 40529c 51eb22 6f474f 7de079 8baa8c 8d5782 9bd136 9cbf11 a14581 adba06 b0a24e b4047b d48a55"
+    },
+    "resizable": {
+      "kolam": "resizable",
+      "packages": ["react-resizable-panels"],
+      "hashes": ["39217bd6945ec7a9", "67b6fc8350192688", "be7df63b7584141a", "ec46212856397326"],
+      "lines": "124c65 267e59 2817d0 2ec46c 435ee8 497a9f 4b4412 560b61 56bd59 5facce 815aac 893a7d 910c48 ab799e b04c2a b1d487 b35c26 ef4d56",
+      "missing": ["ResizablePanelGroup"]
+    },
+    "scroll-area": {
+      "kolam": "scroll-area",
+      "hashes": [
+        "379b3d4f3eaa17cf",
+        "74b62a3f87b66739",
+        "7eae585a8b3eb767",
+        "843570dd926e2c9a",
+        "cfe83fbd88089700",
+        "d7d02600effca55d"
+      ],
+      "lines": "013a46 03ab6f 080c68 0c7bfa 1a06a0 2ea855 345b07 3d9516 428743 59a800 6e1c3b 754ac1 75dfc6 78bd0f 7cf9ce 840bae 8427e3 8643d5 8ea66b 98dac9 9968ee aa76ce af926c bb64a9 d15e22 f1c392 f753f0",
+      "missing": ["ScrollBar"]
+    },
+    "select": {
+      "kolam": "select",
+      "hashes": [
+        "4b64a26bfab6f88e",
+        "6088e09f48161362",
+        "62ec55d51a32b879",
+        "6d3a0333c0f2dd5b",
+        "78a6864b87777ce0",
+        "7c610e94ac135c52",
+        "99d79b8059d074f5",
+        "a8fbc23cc1d7e9f9",
+        "b8936f21d1af9539",
+        "cd79cba6cfc95e4a",
+        "d68194777f55bc16",
+        "efea82b44cf8473e",
+        "f925fb29f8ad3e87"
+      ],
+      "lines": "00fbad 04e627 067cbe 09d8cb 0be408 0cf188 0d8d9e 0ef73f 0fb97f 0fd6a6 153188 17eb61 1bdab6 1e39ea 1fc8c2 286ce0 315b34 3752dc 39e356 3b03e5 47cee8 4be88e 4c5c97 4f2f46 59eb23 6295ac 643e43 6afc43 6d4874 6ee250 73b690 785736 7b697e 7c39ad 7f6a3e 8042f9 889c58 8d98f3 93b0df 964b54 998734 99dc31 9c94ef 9cc669 a51f22 a8aaef ad1a7c b10e1d b1445d b43435 b9a8b2 ba47c9 baa9c6 bab452 bebfdf bf5a8b c2edcd c6acbe c735b5 c7e32d ca28b0 cb766f cd30c7 d04c21 d10488 d19c91 d5791a df30ef e26750 e4bcf0 e53516 eab5f8 f3f50d f50773 fbe951 fc704a febdd3",
+      "missing": [
+        "SelectContent",
+        "SelectLabel",
+        "SelectScrollDownButton",
+        "SelectScrollUpButton",
+        "SelectTrigger",
+        "SelectValue"
+      ]
+    },
+    "separator": {
+      "kolam": "separator",
+      "hashes": ["27e605bf54abe12b", "43800f854578a6ec", "c956c4cca4b8442f", "e2f6737a9ea8231b"],
+      "lines": "41a1b0 59a800 8835bf 96f9e4 9ce642 9f538e c6e1dc df3ec6 e41071 f784e1"
+    },
+    "sheet": {
+      "kolam": "sheet",
+      "hashes": [
+        "09a940d58d16e2af",
+        "126e976f843c3581",
+        "387368b903501b74",
+        "4d3ecfe7df96f773",
+        "66d295290f94a8ec",
+        "6f55e3a827dd547f",
+        "861a7d1eb1b9c4d5",
+        "aadd573c537aacae",
+        "abc231f47f2705db",
+        "ef6cb59500e32994",
+        "f095cde2e6326d84",
+        "f5190b30b4190cb1",
+        "fb7c99c0fffddc57"
+      ],
+      "lines": "01f6df 04ff68 06896a 0bff86 0da7e6 0e82b4 1002e8 189a5d 1c485a 1cae35 1d727e 2655d0 2920f7 321bed 39eb53 3c3f71 3e0841 3f18c1 47f8fd 4c3761 5350ef 535f8c 570007 587209 5c536b 639535 67dfbd 6b73f6 7055a7 73dd07 774a91 7e059c 83468f 93f190 94eac2 9556a2 969491 9a332c 9ad7f0 9eaf83 9ebadd a2792f a39251 b6f39b b8134b c0a2e2 cbc34e d7edac d8951d dce261 de46c3 deb6ea e2856b e6105d f8b6b6 ff63f6"
+    },
+    "sidebar": {
+      "kolam": "sidebar",
+      "hashes": [
+        "24cd83ecfcaa9ce8",
+        "3bf554ed120a3f86",
+        "45f9936e3c5993f1",
+        "4cc9d0ce10feca7f",
+        "52c41e9191de95f3",
+        "57c35ebeca39817c",
+        "5e300da618147fe7",
+        "9e6d29e9cbf35f4b",
+        "a57f2e6aa35a1b35",
+        "b83a2c094069f913",
+        "c28180e049ca8e46",
+        "eefa0a01d251fe78"
+      ],
+      "lines": "019b63 01d617 038443 044698 0506fc 053a37 067cbe 06a5b8 06f60f 08b02e 0a2c83 0a31c0 0b0643 0bbb0f 0db67f 0df493 0fb97f 1035a3 105ce1 114eba 12ca95 13af62 13d78c 1587ac 163bbf 168413 17cc9c 19001b 191f8e 1cda16 206da7 2265fb 23244e 263a7c 26d5fa 2775d9 2c4c2d 2d39de 2dfb09 2e4f8a 2f1c2f 307083 31829f 31bd58 32c082 32f414 34a836 352706 352b89 357ef1 3600a5 360593 361f5d 36327a 38fb60 39e234 3a444a 3a6791 3ae71e 3b4a9b 3b5d91 3c3715 406ccc 414da9 417e25 42a1bb 44abdb 451454 456fe4 480300 48bfcd 491294 49219c 4a99f3 4b39ef 4c90ec 4f68ef 4f8581 4f8ef5 4fc9c6 51ce6e 52153a 54bac7 559758 5615b3 567cfc 568479 572e81 574c08 57a4ce 57a52a 595cdd 59cf10 59eebb 5a0270 5b422a 5b74c7 5c0cb3 5d3fd9 5d7234 5e3e39 5e6f2b 5e7cdc 5e8818 5fb41c 60a9b1 62472f 626dbe 626eb6 63795a 656c24 6580e4 658f2b 68e1ca 69383b 699044 6b368f 6b3966 6e5e1f 713524 716fd9 71fe8f 7303eb 73373d 7341cd 73e45f 774a91 79864d 79e64a 7b257c 7b44de 7bb814 7c6b9a 7cacff 7e54ee 7e9a88 81ffb1 822060 830188 8513fa 85f397 8881bd 895730 8a7700 8d5e6b 8d7b38 8d87aa 8de0be 8f5cb8 905dbc 918b77 92a981 92fcf7 933a76 934c4f 945a69 95b8a0 95f5b4 95f819 97cde1 97d2fc 98ca9b 98e8aa 98f893 99ae50 9ab50c 9adf59 9b74de 9ec73b a1fa5b a2d1fd a2dc27 a36743 a543d4 a57d46 a6b15a a6f88d a72846 a7a6c4 a7c011 a7fb42 a80b94 aab77c ab6ca8 ad3324 adb07c ae52b0 b0806d b18106 b19326 b39b97 b45d0d b46387 b46ce9 b486c1 b54c7e b56f23 b6d888 b71fa1 b75985 b7c585 b83e12 b86e76 b930d1 b97721 b997d6 ba4ee8 bc3f42 bc8019 bdb0a6 bdb198 bf43cb bf6074 c03f94 c086f3 c28d65 c2a713 c40ff4 c42ac4 c562d1 c5db76 cbaacc cd44a3 cdb71e ce90a7 cf4264 cf4b6d cf9861 d02947 d07a11 d1037e d1e614 d209f7 d28d42 d38faa d4bf29 d556d3 d80130 d90b61 d945b0 da4272 dac82d db10bc dd80d2 df4612 e15be3 e19c5a e1afd2 e30b37 e4a54e e5aa60 e742db e7b0d8 e9410a ea335c ea80df eb41f9 eb7fcc ecc91a edef72 ee520f ef9a4e f01097 f04377 f2d5e7 f2fc10 f44356 f4d0c2 f6d127 f7d7bd f8266e f8f75e f90425 fc3072 fc3d50 fc76bb fd126f fd7bae fd86d7 fd9355 fe3196",
+      "missing": [
+        "SidebarGroupAction",
+        "SidebarGroupContent",
+        "SidebarGroupLabel",
+        "SidebarInput",
+        "SidebarMenu",
+        "SidebarMenuAction",
+        "SidebarMenuBadge",
+        "SidebarMenuButton",
+        "SidebarMenuItem",
+        "SidebarMenuSkeleton",
+        "SidebarMenuSub",
+        "SidebarMenuSubButton",
+        "SidebarMenuSubItem",
+        "SidebarSeparator"
+      ]
+    },
+    "skeleton": {
+      "kolam": "skeleton",
+      "hashes": [
+        "4a1e9bb4ba6eccd5",
+        "60e72c09f31f79f1",
+        "8110bba70d0cb9fe",
+        "87608e7cc815ad3d",
+        "a72a9d8fc1c1999b",
+        "ba48dd5be5a6a137"
+      ],
+      "lines": "1647b7 21ae27 9d0188 f9a74d"
+    },
+    "slider": {
+      "kolam": "slider",
+      "hashes": [
+        "2279a712f5759b22",
+        "234e38fef59169bd",
+        "2b41a761edd06ef5",
+        "4c094a6e0f60c050",
+        "4c1037aef37f9b04",
+        "4cf8e064fc51beda",
+        "608dd02072f89754",
+        "61e959d046f72e29",
+        "73cf97f0e2f9d5a0",
+        "76b9856ca58a4cfc",
+        "7f3a84b28bf618eb",
+        "b1ef421e329e76f8",
+        "e438d502a2fdbe45"
+      ],
+      "lines": "092245 0f3d09 1dfdcf 2670e3 272272 3bb8fa 40a334 652680 6dc288 772bcf 8317f1 85aa31 85ee29 967df6 a89831 ae4530 baa501 bcbc7f d64bb8 da0b3b dd3b89 ec43b4 f31e67"
+    },
+    "sonner": {
+      "kolam": "toast",
+      "packages": ["sonner"],
+      "packageImports": ["sonner"],
+      "hashes": ["2b9394cdb125784f", "a3868f2a8aafd8e2", "d710958c55eee616", "f93091b355ef5bea"],
+      "lines": "08ba7e 1b6b10 290e0a 306a9c 600abb 692851 70ea29 7345a8 80b21a 8c4a85 9294fd 986263 a3a651 adaf78 b8e693 c37639 c889d5 d90b61"
+    },
+    "spinner": {
+      "kolam": "spinner",
+      "hashes": ["3e6e6e8d37fb4069", "9fb9e91c4b316fab", "d07526a2f8219625"],
+      "lines": "bf5521 cecf66 e183b0 e55333"
+    },
+    "switch": {
+      "kolam": "switch",
+      "hashes": [
+        "020bf55cdeab5fed",
+        "2559cfcb6413672c",
+        "3f4936fc8b05bb08",
+        "3ff5ecfbf910463a",
+        "48369cfafae2ac8f",
+        "4ab1189c16f0f94e",
+        "7d8a88c8de0b3602",
+        "b3454ca8aabfa1a9",
+        "ba5867cd3145af12",
+        "bd29ce723e952bc7",
+        "cade191544b3bbda",
+        "d19d34ae7475fc6b",
+        "e015a9e8d30ba64d"
+      ],
+      "lines": "067cbe 0fb97f 274960 667b02 76db50 8f4300 93ee7d 9abd2f b9461d ba4531 cd30c7 fb3634 ff4678"
+    },
+    "table": {
+      "kolam": "table",
+      "hashes": [
+        "1da243956282c040",
+        "24c4df80dbf8a12c",
+        "75c2355a58861229",
+        "a1fbe01e606e3b32",
+        "a4a6972c2d47d465",
+        "deb1017cae910423"
+      ],
+      "lines": "096af8 1553c4 24ee5f 2f4295 30d5cc 3f8319 3f9860 3fe4d1 48c71c 4d7ac3 4fcb62 7fe9c5 8b1d67 8e5300 908fbd 982772 a1e250 a59223 a88f68 aa0732 ade2f1 c3ed75 d1f02a d7480c df787f e1f129 f87f4f"
+    },
+    "tabs": {
+      "kolam": "tabs",
+      "hashes": [
+        "0f63f6d3f4173ef8",
+        "1497ab1e6bc68c0a",
+        "17ac21cc0ab551c4",
+        "2d69298463183408",
+        "3786f2eb1b8d2377",
+        "387b50b136d8eb7c",
+        "3cb17f78388aa753",
+        "6f74706bc6b53f9e",
+        "8e95bc4de21cb2fa",
+        "d56e92e148630b4c",
+        "d9958fd005db42bc",
+        "f693f137182d25a3",
+        "fa35f3098e2fbb56"
+      ],
+      "lines": "05ecba 180a62 256d8f 257886 37a750 38bdbf 47cfd9 59a800 5fc35c 67d892 6b3966 6c08b4 7341cd 784465 83cd96 89a4e3 95b8a0 97e2cd 9db37b 9e4f77 9f538e a6fbef aa5b84 b2a786 b41662 b98bd7 b9d8d2 be84d8 c59667 d02947 d0584e d3262b e15310 eb85b3 f530b5",
+      "missing": ["TabsContent", "TabsTrigger"]
+    },
+    "textarea": {
+      "kolam": "textarea",
+      "hashes": [
+        "0aba1953726b164f",
+        "18549381ec54e2f8",
+        "541c145c223d0216",
+        "7a94711799c63e15",
+        "7c7122fc969c6222",
+        "aaf46918c590c2bf",
+        "ec7c92aaed80f692",
+        "fa0ce5e86f2d8315"
+      ],
+      "lines": "2d9cc2 78be16 9e16a2 e72b2d"
+    },
+    "toggle": {
+      "kolam": "toggle",
+      "hashes": [
+        "17175bb48716c652",
+        "1833a5c0c3ae6e14",
+        "5183d2ff73c5d8fe",
+        "5716e39aaff3f816",
+        "59d930a1c4293a9f",
+        "93a47abfbec4b1d8",
+        "955fa1bb97505b7a",
+        "97ba316b2eb6d329",
+        "b03aec7f763fb87a",
+        "b57b73de836aaa29",
+        "c9a401b2e134f28d",
+        "d3a372088233c0bb",
+        "e12629357d290ca6"
+      ],
+      "lines": "158768 546285 568479 6647bd 6b3966 722bb8 8110a7 858040 878038 95b8a0 99769d bf0bbf c5ac7c ca88f8 e6e8b5 e7a530 f3a386"
+    },
+    "toggle-group": {
+      "kolam": "toggle-group",
+      "hashes": [
+        "001fb9e26ae2a910",
+        "11592e3f7673ef51",
+        "1a9ff6f6c931f8e1",
+        "44454fbd51ff5e4c",
+        "52bf2d4ca6f2fe01",
+        "559071b322a77fdb",
+        "643bd83048368e9b",
+        "6c5e82476e8b86b1",
+        "b9001ebc5e2331d5",
+        "c801c3f0996e9e51",
+        "f0f3585f6640768a",
+        "f372c745cde35976"
+      ],
+      "lines": "0321bd 067cbe 0d7bb9 142cce 1651da 19d8b2 1e49f3 1f8be6 20343b 2883f8 2f27fc 3282d8 32cd7c 333632 568479 61c188 61c3af 6647bd 69671c 746d4d 7be34c 81be10 95b8a0 9ac369 9d7afc b14a5f ce90c0 d02947 d7a347 dd1f64 efb752 f40ac6 fb4080"
+    },
+    "tooltip": {
+      "kolam": "tooltip",
+      "hashes": [
+        "0cf4cd44a75a2071",
+        "10753a6a2f3770cc",
+        "40d3831bdbab446d",
+        "6c4d295445f268fe",
+        "8b1a0c07f276ccc4",
+        "ba28639c49f85ef2",
+        "d9b0d40ff68a3b2c",
+        "da5e88fd55b605c2",
+        "e5993a46ce5fa29a"
+      ],
+      "lines": "0cbe00 0e3844 1c7f89 1ecddc 218b22 26e4c5 2999ec 3203ed 4b819a 57f004 5b9dd3 5ed453 8e151f a6c1ad ae8d46 b0c277 b24598 b75a03 bff8e5 dea4eb eda56f f39d37 fd4a17",
+      "missing": ["TooltipContent", "TooltipProvider", "TooltipTrigger"]
+    }
+  },
+  "variables": {
+    "--background": "--background",
+    "--foreground": "--foreground",
+    "--card": "--surface",
+    "--card-foreground": "--foreground",
+    "--popover": "--popover",
+    "--popover-foreground": "--foreground",
+    "--primary": "--primary",
+    "--primary-foreground": "--primary-foreground",
+    "--secondary": "--muted",
+    "--secondary-foreground": "--foreground",
+    "--muted": "--muted",
+    "--muted-foreground": "--muted-foreground",
+    "--accent": "--hover",
+    "--accent-foreground": "--foreground",
+    "--destructive": "--danger",
+    "--destructive-foreground": "--danger-foreground",
+    "--border": "--border",
+    "--input": "--input",
+    "--ring": "--ring",
+    "--radius": "--radius-md",
+    "--chart-1": "--chart-1",
+    "--chart-2": "--chart-2",
+    "--chart-3": "--chart-3",
+    "--chart-4": "--chart-4",
+    "--chart-5": "--chart-5",
+    "--sidebar": "--sidebar",
+    "--sidebar-background": "--sidebar"
+  }
+}

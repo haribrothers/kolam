@@ -1,17 +1,24 @@
 import { Command, Option } from "commander";
 import { add } from "./commands/add";
+import { build } from "./commands/build";
+import { check } from "./commands/check";
+import { dev } from "./commands/dev";
 import { diff } from "./commands/diff";
+import { docs } from "./commands/docs";
 import { doctor } from "./commands/doctor";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
+import type { MigrateShadcnOptions } from "./commands/migrate-shadcn";
+import { registryInit } from "./commands/registry-init";
 import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
 import { search } from "./commands/search";
 import { telemetry } from "./commands/telemetry";
-import { themeAdd, themeList } from "./commands/theme";
+import { themeAdd, themeList, themeSet } from "./commands/theme";
 import { update } from "./commands/update";
 import { type Context, createContext, type GlobalOptions } from "./context";
+import { mcp } from "./mcp/command";
 import { asKolamError, type Envelope, errorEnvelope } from "./output";
 import { sendTelemetry } from "./telemetry";
 import { cliVersion } from "./version";
@@ -101,6 +108,7 @@ export function createProgram(version = cliVersion()): Command {
         "registry",
       ]),
     )
+    .option("--ai <tools>", "With add skill: comma-separated AI tool ids to write the skill for.")
     .action(action("add", add));
 
   program
@@ -155,17 +163,41 @@ export function createProgram(version = cliVersion()): Command {
     .action(action("doctor", doctor));
 
   program
+    .command("mcp")
+    .description("Start the Kolam MCP server for coding agents, over stdio.")
+    .option("--read-only", "Offer only the tools that read; none writes files.")
+    .action(action("mcp", mcp));
+
+  program
     .command("telemetry")
     .description("Turn usage data on or off, or check it.")
     .argument("[action]", "on, off or status.")
     .action(action("telemetry", telemetry));
 
-  const migrate = program.command("migrate").description("Move the project to other primitives.");
+  const migrate = program
+    .command("migrate")
+    .description("Move the project to other primitives, or from shadcn/ui to Kolam.");
   migrate
     .command("primitives")
     .description("Rewrite installed core items to the other primitives.")
     .requiredOption("--to <primitives>", "radix or base-ui.")
     .action(action("migrate primitives", migratePrimitives));
+  migrate
+    .command("from-shadcn")
+    .description("Move a shadcn/ui project to Kolam: plan, choose per component, convert, undo.")
+    .option("--dry-run", "Print the plan and write nothing.")
+    .option("--allow-dirty", "Run with uncommitted changes in git.")
+    .option(
+      "--replace <components>",
+      "Comma-separated shadcn/ui components to replace without asking.",
+    )
+    .option("--keep <components>", "Comma-separated shadcn/ui components to keep without asking.")
+    .option("--no-tui", "Show diffs as plain text instead of the full-screen view.")
+    .action(
+      action("migrate from-shadcn", async (ctx, options: MigrateShadcnOptions) =>
+        (await import("./commands/migrate-shadcn")).migrateFromShadcn(ctx, options),
+      ),
+    );
 
   const theme = program.command("theme").description("Manage the project's theme.");
   theme
@@ -178,6 +210,42 @@ export function createProgram(version = cliVersion()): Command {
     .command("list")
     .description("List the built-in themes.")
     .action(action("theme list", themeList));
+  theme
+    .command("set")
+    .description(
+      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them.",
+    )
+    .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
+    .action(action("theme set", themeSet));
+
+  // Registry authoring: start a registry, preview, document, check and build it.
+  const registry = program.command("registry").description("Start and manage your own registry.");
+  registry
+    .command("init")
+    .description("Scaffold a registry project with previews, docs, checks and a build.")
+    .option("--namespace <scope>", "The registry's scope, such as @acme.")
+    .action(action("registry init", registryInit));
+  program
+    .command("dev")
+    .description("Preview every registry item in light, dark, every size and state.")
+    .option("--port <port>", "Port for the preview site (default 4400).")
+    .action(action("dev", dev));
+  program
+    .command("docs")
+    .description("Write a docs page for each registry item, with props read from its types.")
+    .action(action("docs", docs));
+  program
+    .command("check")
+    .description("Check registry items for accessibility, tokens, primitives and secrets.")
+    .option("--strict-status", "Every item needs an explicit status.")
+    .action(action("check", check));
+  program
+    .command("build")
+    .description("Build registry JSON from kolam-registry.json, ready to host anywhere.")
+    .option("--include-internal", "Build internal items too (staging).")
+    .option("--out <dir>", "Where to write the built files (default public/r).")
+    .option("--strict-status", "Every item needs an explicit status.")
+    .action(action("build", build));
 
   return program;
 }

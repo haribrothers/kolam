@@ -6,18 +6,20 @@
   "type": "module",
   "exports": {
     "./demos": "./src/demos.ts",
+    "./examples": "./src/examples.ts",
     "./primitives": "./src/primitives.tsx",
     "./names": "./src/names.ts",
     "./components/*": "./src/*/index.ts",
     "./states": "./src/states.ts",
-    "./system/*": "./system/*.ts"
+    "./system/*": "./system/*.ts",
+    "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
     "test:visual": "playwright test",
-    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts"
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
@@ -28,6 +30,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "tailwind-variants": "catalog:",
+    "shiki": "catalog:",
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {

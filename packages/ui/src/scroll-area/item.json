@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "layout",
+    "keywords": ["scrollbar", "overflow", "custom scrollbar", "viewport", "scroll container"]
+  },
+  "accessibility": [
+    "When its content overflows, the viewport joins the Tab order so it can be scrolled with the keyboard.",
+    "When nothing overflows, it stays out of the Tab order.",
+    "With aria-label or aria-labelledby, a scrolling viewport is a named region.",
+    "With reduced motion on, the scrollbar changes size and colour with no transition."
+  ]
 }

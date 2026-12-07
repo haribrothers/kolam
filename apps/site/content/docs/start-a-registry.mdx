@@ -1,0 +1,82 @@
+---
+title: Start a registry
+description: Build your own components, blocks and themes on top of Kolam and share them with one command. The starter gives you a working project with previews, docs and checks.
+release: internal
+wide: true
+---
+
+## 1 · Run the starter
+
+One command asks what you are building and creates the project. Pick an answer to see the files
+that project gets.
+
+<RegistryStarter />
+
+Your items import Kolam's components instead of copying them, so Kolam stays a dependency: when
+Kolam fixes a bug in `card`, everyone who installs your `data-card` gets the fix.
+
+## 2 · Work on it locally
+
+Four commands take an item from a first draft to files you can host.
+
+<Cards>
+  <Card command="kolam dev" title="Preview every state">
+    Opens a local preview of each item in light and dark, loading and empty, and in every theme you
+    list. Saving a file reloads its previews.
+  </Card>
+  <Card command="kolam docs" title="Docs pages for free">
+    Writes a docs page per item from its props and previews. Your own text on the page is kept.
+  </Card>
+  <Card command="kolam check" title="Checks before you ship">
+    Checks labels and roles, contrast, both primitives, reduced motion, raw colours and secrets.
+  </Card>
+  <Card command="kolam build" title="Build and publish">
+    <UntilShipped phase={6}>
+      Writes public/r JSON from kolam-registry.json, ready to host anywhere.
+    </UntilShipped>
+    <WhenShipped phase={6}>
+      Writes public/r JSON from kolam-registry.json, ready to host yourself or on Kolam Cloud.
+    </WhenShipped>
+  </Card>
+</Cards>
+
+`kolam dev` shows the starter component in each state:
+
+<DevPreview />
+
+`kolam check` names the file and line to fix:
+
+```text
+$ npx kolamui check
+✔ Labels and roles on 3 items
+✔ Contrast 4.5:1 in light and dark
+✔ Works with Base UI and Radix
+✔ Respects reduced motion
+✖ data-card.tsx:14 uses #1F7A4D. Use the success token.
+✔ No secrets in files
+1 to fix before you publish
+```
+
+## 3 · The starter component
+
+The starter writes one component to learn from. It is built from Kolam's `card` and `badge`,
+styled only with tokens, and listed in `kolam-registry.json`.
+
+<StarterComponent />
+
+## Next
+
+<Cards>
+  <Card title="Build on Kolam →" href="/docs/build-on-kolam">
+    Five rules that keep your items working with every theme, both primitives and Kolam updates.
+  </Card>
+  <Card title="Publish a registry →" href="/docs/publish-a-registry">
+    <UntilShipped phase={6}>Host it yourself, public or private.</UntilShipped>
+    <WhenShipped phase={6}>Host it yourself or on Kolam Cloud, public or private.</WhenShipped>
+  </Card>
+  <WhenShipped phase={11}>
+    <Card title="List it on the Marketplace →" href="/marketplace">
+      Share your registry with every Kolam team.
+    </Card>
+  </WhenShipped>
+</Cards>

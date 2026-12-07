@@ -94,7 +94,43 @@ export function builtInTheme(tokens: Tokens, id: string): BuiltInTheme {
  * the contrast set applied.
  */
 export function generateTheme(tokens: Tokens, id: string): ThemeFile {
-  const theme = builtInTheme(tokens, id);
+  return expandTheme(tokens, builtInTheme(tokens, id));
+}
+
+/** The neutral families a seed can name: Kolam's own stone, zinc, slate, or tinted with the accent. */
+export const neutralFamilyNames = ["stone", ...Object.keys(neutralFamilies)] as const;
+
+/**
+ * A theme from a custom seed, by the same rule as the built-in themes, under its own id (such as
+ * `local:custom`). Throws when the accent can't pass the contrast gate, naming the token.
+ */
+export function generateThemeFromSeed(
+  tokens: Tokens,
+  seed: BuiltInTheme["seed"],
+  { id = "local:custom", name = "Custom" }: { id?: string; name?: string } = {},
+): ThemeFile {
+  if (!/^#[0-9a-fA-F]{6}$/.test(seed.accent)) {
+    throw new Error(`The accent must be a six-digit hex colour, such as #2F6FB0.`);
+  }
+  if (!(neutralFamilyNames as readonly string[]).includes(seed.neutral)) {
+    throw new Error(`The neutral must be one of ${neutralFamilyNames.join(", ")}.`);
+  }
+  if (seed.primary !== "neutral" && seed.primary !== "accent") {
+    throw new Error(`primary must be neutral or accent.`);
+  }
+  return expandTheme(tokens, {
+    id,
+    name,
+    tier: "free",
+    modes: "light+dark",
+    seed,
+    description: "",
+  });
+}
+
+/** Expands a theme's seed by the theme rule (see generateTheme). */
+function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
+  const id = theme.id;
   const families = tokens.color.primitives.families;
   const stone = families.stone as Family;
   const vermilion = families.vermilion as Family;

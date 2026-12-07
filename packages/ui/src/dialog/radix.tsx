@@ -207,6 +207,8 @@ export function DialogBody({ className, ...props }: DialogSectionProps) {
     <div
       data-slot="dialog-body"
       data-scrollable={scrollable ? "" : undefined}
+      // A body that scrolls is a Tab stop, so it can be scrolled from the keyboard.
+      tabIndex={scrollable ? 0 : undefined}
       className={styles.body({ className })}
       {...props}
       ref={ref}

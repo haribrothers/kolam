@@ -1,0 +1,21 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "paths": {
+      "@/components/ui/*": ["./components/ui/*", "./registry/ui/*"],
+      "@/components/blocks/*": ["./components/blocks/*", "./registry/blocks/*"],
+      "@/hooks/*": ["./hooks/*", "./registry/hooks/*"],
+      "@/lib/*": ["./lib/*", "./registry/lib/*"],
+      "@/*": ["./*"]
+    }
+  },
+  "include": ["registry", "previews", "components", "hooks", "lib"]
+}

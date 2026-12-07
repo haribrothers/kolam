@@ -43,11 +43,13 @@ export interface TreeViewProps
   expanded?: string[];
   /** The folders open at first, when `expanded` isn't controlled. */
   defaultExpanded?: string[];
+  /** Called with the ids of the open folders when one opens or closes. */
   onExpandedChange?: (ids: string[]) => void;
   /** The ids of the selected nodes (controlled). With `checkboxes`, the ticked ones. */
   selected?: string[];
   /** The nodes selected at first, when `selected` isn't controlled. */
   defaultSelected?: string[];
+  /** Called with the ids of the selected nodes when the selection changes. */
   onSelectedChange?: (ids: string[]) => void;
   /**
    * Shows a checkbox on every row and lets the person tick several. Ticking a folder ticks

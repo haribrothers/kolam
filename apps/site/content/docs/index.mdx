@@ -1,0 +1,38 @@
+---
+title: Introduction
+description: Kolam is a React UI kit you copy into your app as source, theme once and keep up to date without losing your edits.
+release: internal
+---
+
+<Cards>
+  <Card
+    title="Installation"
+    href="/docs/installation"
+    description="Set up Kolam in a new or existing React project."
+  />
+  <Card
+    title="Theming & tokens"
+    href="/docs/theming"
+    description="Change colours, radius, fonts and density in one place."
+  />
+  <Card title="CLI" href="/docs/cli" description="Every kolam command and flag." />
+  <Card
+    title="AI & MCP"
+    href="/docs/ai-mcp"
+    description="Let your AI tools search, read and add Kolam items."
+  />
+</Cards>
+
+## What you get
+
+Kolam gives you components, blocks and templates for React. Each one is a file in your project:
+you read it, change it and ship it like any other code. Components run on Base UI or Radix,
+use Tailwind CSS 4 and take their colours, corners and spacing from your theme tokens.
+
+## How it works
+
+1. **Add** a component with the `kolam` CLI. It copies the source into your project and installs
+   only the packages that component needs.
+2. **Theme** it once. Every component reads the same tokens, so one change reaches every screen.
+3. **Update** when a new version comes out. The CLI merges upstream changes around your edits and
+   saves a backup first.

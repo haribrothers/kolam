@@ -2,3 +2,4 @@
 # list `kolam init` offers. The release scan ignores these strings, and only these, when it checks a
 # packed tarball for names that must not ship. One string per line; a line starting with # is a note.
 Claude Code
+.claude/skills/kolam

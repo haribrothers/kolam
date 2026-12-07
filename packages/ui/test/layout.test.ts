@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { demos } from "../src/demos";
+import { examples } from "../src/examples";
 import { componentNames } from "../src/names";
 import { states } from "../src/states";
 
@@ -15,6 +16,20 @@ for (const name of await readdir(src)) {
 
 it("lists every component folder in names.ts", () => {
   expect([...componentNames].sort()).toEqual(components.sort());
+});
+
+it("lists every extra example file in examples.ts", async () => {
+  const files: string[] = [];
+  for (const name of components) {
+    for (const file of await readdir(path.join(src, name))) {
+      const match = new RegExp(`^${name}\\.([a-z0-9-]+)\\.demo\\.tsx$`).exec(file);
+      if (match) files.push(`${name}/${match[1]}`);
+    }
+  }
+  const listed = Object.entries(examples).flatMap(([name, own]) =>
+    Object.keys(own).map((example) => `${name}/${example}`),
+  );
+  expect(listed.sort()).toEqual(files.sort());
 });
 
 describe.each(components)("component folder %s", (name) => {

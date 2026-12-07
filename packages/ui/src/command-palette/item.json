@@ -6,5 +6,16 @@
   "title": "Command palette",
   "summary": "Search and run anything from the keyboard: Cmd/Ctrl + K opens it, results group and filter as you type.",
   "uses": ["dialog", "kbd"],
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "navigation",
+    "keywords": ["command", "cmdk", "search", "launcher", "spotlight", "shortcut"]
+  },
+  "accessibility": [
+    "Cmd + K or Ctrl + K opens and closes it, and focus starts in the search field.",
+    "It is a dialog named \"Command palette\", and its search field is a combobox named \"Search commands\".",
+    "Down and Up move the highlight through the commands with aria-activedescendant, skipping disabled ones, and Enter runs the highlighted command.",
+    "Esc closes it, and a status region announces the number of results as you type.",
+    "With reduced motion on, it fades in with no scale."
+  ]
 }

@@ -68,6 +68,7 @@ export interface QuestionnaireQuestion {
 }
 
 export interface QuestionnaireProps {
+  /** The questions, asked one at a time in this order. */
   questions: QuestionnaireQuestion[];
   /** Called on Finish with every answer by question id; skipped questions are null. */
   onComplete: (answers: Record<string, unknown>) => void;

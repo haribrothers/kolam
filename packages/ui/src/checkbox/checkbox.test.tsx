@@ -80,6 +80,22 @@ describe.each(eachPrimitive(implementations))("US-CMP-06 Checkbox (%s)", (_name,
     expect(box.closest("label")).toHaveAttribute("data-disabled");
   });
 
+  it("keeps a disabled checkbox's description inside a label tied to the disabled control", () => {
+    render(
+      <Checkbox
+        label="A new device signs in"
+        description="Always on, to keep your account safe."
+        disabled
+      />,
+    );
+    const label = screen.getByText("Always on, to keep your account safe.").closest("label");
+    // The label's for, or a native input inside it: either way checkers read its text as disabled.
+    const control = label?.htmlFor
+      ? document.getElementById(label.htmlFor)
+      : label?.querySelector("input");
+    expect(control).toBeDisabled();
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <>

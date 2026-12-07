@@ -8,5 +8,16 @@
   "packages": ["libphonenumber-js", "tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["tel", "mobile number", "country code", "dialling code", "e.164"]
+  },
+  "accessibility": [
+    "The number field takes its accessible name from a linked label or aria-label.",
+    "The country select is named with the country and its dialling code, such as Country: India +91, and shows a code, not a flag.",
+    "Enter opens the country list with focus in a field named Search countries, and typing filters it.",
+    "A length or error message is linked as the field's description and marks it aria-invalid.",
+    "With reduced motion on, the country list fades in with no scale."
+  ]
 }

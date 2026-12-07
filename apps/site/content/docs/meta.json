@@ -1,0 +1,25 @@
+{
+  "title": "Docs",
+  "pages": [
+    "---Getting started---",
+    "index",
+    "installation",
+    "kolam-json",
+    "theming",
+    "dark-mode",
+    "primitives",
+    "motion",
+    "icons",
+    "---Tooling---",
+    "cli",
+    "merging-updates",
+    "migrate-from-shadcn",
+    "start-a-registry",
+    "build-on-kolam",
+    "publish-a-registry",
+    "ai-mcp",
+    "figma",
+    "---Components---",
+    "[All components](/docs/components)"
+  ]
+}

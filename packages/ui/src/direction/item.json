@@ -8,5 +8,11 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": { "category": "layout", "keywords": ["rtl", "ltr", "bidi", "i18n", "locale"] },
+  "accessibility": [
+    "It sets the dir attribute on a wrapper that adds no box, role or Tab stop.",
+    "Arrow keys in sliders and tabs follow the reading direction, so in right-to-left Left increases a slider and moves to the next tab.",
+    "Submenus open with the arrow towards the end of the reading direction and close with the opposite arrow."
+  ]
 }

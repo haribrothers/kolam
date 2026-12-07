@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { createOutput, type Output } from "./output";
 import { cliVersion } from "./version";
@@ -21,6 +22,8 @@ export interface Context {
   /** Prompts are allowed only when stdin and stdout are terminals and CI is unset. */
   readonly interactive: boolean;
   readonly version: string;
+  /** Sent as X-Kolam-Run with every registry request of this run (or of one MCP tool call). */
+  readonly runId?: string;
 }
 
 export interface ContextOverrides {
@@ -40,5 +43,6 @@ export function createContext(options: GlobalOptions, overrides: ContextOverride
     env,
     interactive: stdinTTY && stdoutTTY && !env.CI && !options.json,
     version: cliVersion(),
+    runId: randomUUID(),
   };
 }

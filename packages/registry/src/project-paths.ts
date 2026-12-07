@@ -28,11 +28,12 @@ export function aliasToDirectory(alias: string, paths: Record<string, string[]>)
   for (const [pattern, targets] of Object.entries(paths)) {
     const target = targets[0];
     if (!target) continue;
-    if (pattern.endsWith("/*") && target.endsWith("/*")) {
+    // A target of `*` is the project root (`"@/*": ["./*"]` after joining with baseUrl).
+    if (pattern.endsWith("/*") && (target === "*" || target.endsWith("/*"))) {
       const prefix = pattern.slice(0, -1);
       if (alias.startsWith(prefix))
         return path.posix.normalize(target.slice(0, -1) + alias.slice(prefix.length));
-      if (`${alias}/` === prefix) return path.posix.normalize(target.slice(0, -2));
+      if (`${alias}/` === prefix) return path.posix.normalize(target.slice(0, -2) || ".");
     } else if (pattern === alias) {
       return path.posix.normalize(target);
     }

@@ -15,6 +15,7 @@ import { CalendarStates } from "./calendar/calendar.states";
 import { CardStates } from "./card/card.states";
 import { CarouselStates } from "./carousel/carousel.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
+import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
 import { ComboboxStates } from "./combobox/combobox.states";
@@ -94,6 +95,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   card: CardStates,
   carousel: CarouselStates,
   checkbox: CheckboxStates,
+  "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
   "color-picker": ColorPickerStates,
   combobox: ComboboxStates,

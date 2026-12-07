@@ -1,6 +1,6 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { aliasToDirectory, KolamError } from "@kolamui/registry";
+import { aliasToDirectory, integrity, KolamError } from "@kolamui/registry";
 import { type AiTool, aiTool, iconLibrary } from "@kolamui/schema";
 import {
   densities,
@@ -12,13 +12,22 @@ import {
   themeFonts,
   tokens,
 } from "@kolamui/tokens";
-import { agentsMd, agentsSection, agentsSectionStart } from "../ai-tools/agents-md";
+import { agentsMd, agentsSection, agentsSectionStart, withSkillBlock } from "../ai-tools/agents-md";
+import {
+  bundledSkillFiles,
+  findSkillBlock,
+  mcpSetups,
+  skillUnits,
+  withKolamServer,
+} from "../ai-tools/skill";
 import { aiTools, defaultAiTools } from "../ai-tools/tools";
 import type { Context } from "../context";
+import { readLock, writeLock } from "../project/config";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
 import { unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
+import { skillItemName } from "./skill";
 
 export interface InitOptions {
   primitives?: string;
@@ -40,6 +49,8 @@ interface PlannedFile {
   status: FileStatus;
   /** Contents to write; absent when the file is kept or changed by the package manager. */
   content?: string;
+  /** Written, but not listed on its own (a skill's reference files). */
+  hidden?: boolean;
 }
 
 /** The free built-in themes init offers, in prompt order. Pro themes are not listed. */
@@ -111,6 +122,58 @@ function parseTheme(value: string): string {
   );
 }
 
+/**
+ * Every question init can ask after checking the project, in order, with its options and default.
+ * A flag answers its question, so only the ones without a flag are asked.
+ */
+export function initPromptSteps(): Step[] {
+  return [
+    {
+      kind: "select",
+      key: "primitives",
+      message: "Which primitives should components use?",
+      initial: "base-ui",
+      options: [
+        { value: "base-ui", label: "Base UI", hint: "recommended · small, unstyled, well tested" },
+        { value: "radix", label: "Radix UI", hint: "pick this if your app already uses Radix" },
+      ],
+    },
+    {
+      kind: "select",
+      key: "theme",
+      message: "Theme",
+      initial: "kolam",
+      options: freeThemes.map((t) => ({ value: t.id, label: t.name, hint: t.id })),
+    },
+    {
+      kind: "select",
+      key: "icons",
+      message: "Icons",
+      initial: "lucide",
+      options: iconLibrary.options
+        .filter((id) => id !== "custom")
+        .map((id) => ({ value: id, label: id })),
+    },
+    {
+      kind: "select",
+      key: "layout",
+      message: "Layout",
+      initial: "flat",
+      options: [
+        { value: "flat", label: "flat", hint: "cards with a border" },
+        { value: "inset", label: "inset", hint: "soft floating panels" },
+      ],
+    },
+    {
+      kind: "multiselect",
+      key: "ai",
+      message: "AI tools (space to toggle)",
+      initial: defaultAiTools,
+      options: aiTools.map((t) => ({ value: t.id, label: t.label })),
+    },
+  ];
+}
+
 interface Answers {
   primitives: "base-ui" | "radix";
   theme: string;
@@ -136,61 +199,9 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     ai: defaultAiTools,
   };
 
-  const steps: Step[] = [];
-  if (!given.primitives) {
-    steps.push({
-      kind: "select",
-      key: "primitives",
-      message: "Which primitives should components use?",
-      initial: "base-ui",
-      options: [
-        { value: "base-ui", label: "Base UI", hint: "recommended · small, unstyled, well tested" },
-        { value: "radix", label: "Radix UI", hint: "pick this if your app already uses Radix" },
-      ],
-    });
-  }
-  if (!given.theme) {
-    steps.push({
-      kind: "select",
-      key: "theme",
-      message: "Theme",
-      initial: "kolam",
-      options: freeThemes.map((t) => ({ value: t.id, label: t.name, hint: t.id })),
-    });
-  }
-  if (!given.icons) {
-    steps.push({
-      kind: "select",
-      key: "icons",
-      message: "Icons",
-      initial: "lucide",
-      options: iconLibrary.options
-        .filter((id) => id !== "custom")
-        .map((id) => ({ value: id, label: id })),
-    });
-  }
-  if (!given.layout) {
-    steps.push({
-      kind: "select",
-      key: "layout",
-      message: "Layout",
-      initial: "flat",
-      options: [
-        { value: "flat", label: "flat", hint: "cards with a border" },
-        { value: "inset", label: "inset", hint: "soft floating panels" },
-      ],
-    });
-  }
-  if (given.ai === undefined) {
-    steps.push({
-      kind: "multiselect",
-      key: "ai",
-      message: "AI tools (space to toggle)",
-      initial: defaultAiTools,
-      options: aiTools.map((t) => ({ value: t.id, label: t.label })),
-    });
-  }
-
+  const steps = initPromptSteps().filter((step) =>
+    step.key === "ai" ? given.ai === undefined : !given[step.key as keyof typeof given],
+  );
   let asked: Record<string, string | string[]> = {};
   if (steps.length > 0 && !ctx.options.yes) {
     if (!ctx.interactive) {
@@ -380,6 +391,8 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     status: missing.length > 0 ? "edited" : "kept",
   });
 
+  const snippets: { tool: string; where: string; snippet: string }[] = [];
+  const skillHashes: Record<string, string> = {};
   if (answers.ai !== false) {
     const input = {
       css: cssPath,
@@ -387,17 +400,24 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
       primitives: answers.primitives,
       style: answers.layout,
     };
+    const skill = skillUnits(await bundledSkillFiles(), answers.ai);
+    // Tools that read AGENTS.md get the skill as a block inside its Kolam section.
+    const block = skill.find((unit) => unit.section)?.content;
     const agentsFile = path.join(cwd, "AGENTS.md");
     if (await exists(agentsFile)) {
       const current = await readFile(agentsFile, "utf8");
-      if (current.includes(agentsSectionStart)) {
+      const hasSection = current.includes(agentsSectionStart);
+      if (hasSection && (!block || findSkillBlock(current))) {
         files.push({ path: "AGENTS.md", label: "How agents should use Kolam", status: "kept" });
       } else {
         files.push({
           path: "AGENTS.md",
           label: "How agents should use Kolam",
           status: "edited",
-          content: `${current.trimEnd()}\n\n${agentsSection(input)}\n`,
+          content:
+            block && hasSection
+              ? withSkillBlock(current, block, input, null)
+              : `${current.trimEnd()}\n\n${agentsSection(input, block)}\n`,
         });
       }
     } else {
@@ -405,7 +425,49 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
         path: "AGENTS.md",
         label: "How agents should use Kolam",
         status: "new",
-        content: agentsMd(input),
+        content: agentsMd(input, block),
+      });
+    }
+
+    // The MCP server: a config file where the tool reads one from the project, a snippet otherwise.
+    for (const setup of mcpSetups(answers.ai)) {
+      if (setup.kind === "snippet") {
+        const label = aiTools.find((t) => t.id === setup.tool)?.label ?? setup.tool;
+        snippets.push({ tool: label, where: setup.where, snippet: setup.snippet });
+        continue;
+      }
+      const target = path.join(cwd, setup.path);
+      const existing = (await exists(target)) ? await readFile(target, "utf8") : null;
+      const merged = withKolamServer(existing, setup.key, setup.entry);
+      if (!merged) {
+        out.warn(`${setup.path} isn't valid JSON, so the kolam server wasn't added to it.`);
+        files.push({ path: setup.path, label: "Kolam MCP server", status: "kept" });
+      } else if (!merged.changed) {
+        files.push({ path: setup.path, label: "Kolam MCP server", status: "kept" });
+      } else {
+        files.push({
+          path: setup.path,
+          label: "Kolam MCP server",
+          status: existing === null ? "new" : "edited",
+          content: merged.content,
+        });
+      }
+    }
+
+    // The skill's own files. One that is already there stays as it is; kolam update skill merges.
+    for (const unit of skill.filter((u) => !u.section)) {
+      skillHashes[unit.path] = integrity(Buffer.from(unit.content));
+      const hidden = unit.path.includes("/references/");
+      if (await exists(path.join(cwd, unit.path))) {
+        if (!hidden) files.push({ path: unit.path, label: "Kolam agent skill", status: "kept" });
+        continue;
+      }
+      files.push({
+        path: unit.path,
+        label: "Kolam agent skill",
+        status: "new",
+        content: unit.content,
+        ...(hidden ? { hidden: true } : {}),
       });
     }
   }
@@ -416,16 +478,37 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, file.content);
   }
+  if (answers.ai !== false) {
+    // The skill is recorded like an installed item, so kolam update skill can merge later.
+    const lock = await readLock(cwd);
+    lock.items[skillItemName] = {
+      version: ctx.version,
+      registry: "kolam",
+      status: "stable",
+      files: skillHashes,
+    };
+    await writeLock(cwd, lock);
+  }
 
+  const listed = files.filter((f) => !f.hidden);
   if (!out.json) {
-    const width = Math.max(...files.map((f) => f.path.length)) + 2;
-    const labelWidth = Math.max(...files.map((f) => f.label.length)) + 2;
+    const width = Math.max(...listed.map((f) => f.path.length)) + 2;
+    const labelWidth = Math.max(...listed.map((f) => f.label.length)) + 2;
     out.line();
-    for (const file of files) {
+    for (const file of listed) {
       const status = file.status === "new" ? "New" : file.status === "edited" ? "Edited" : "Kept";
       out.line(`  ${file.path.padEnd(width)}${out.muted(file.label.padEnd(labelWidth))}${status}`);
     }
     out.line();
+    for (const { tool, where, snippet } of snippets) {
+      out.line(
+        snippet.startsWith("{")
+          ? `${tool}: Kolam can't write ${where} for you; paste this to add the MCP server:`
+          : `${tool}: start the Kolam MCP server with this command:`,
+      );
+      for (const line of snippet.split("\n")) out.line(`    ${line}`);
+      out.line();
+    }
   }
   for (const family of fonts.unknown) out.warn(unknownFontNote(answers.theme, family, cssPath));
 
@@ -440,8 +523,9 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   return {
     framework: project.framework?.id ?? null,
-    files: files.map((f) => ({ path: f.path, status: f.status })),
+    files: listed.map((f) => ({ path: f.path, status: f.status })),
     config,
     packages: missing,
+    ...(snippets.length > 0 ? { mcpSnippets: snippets } : {}),
   };
 }

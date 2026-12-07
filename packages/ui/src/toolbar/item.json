@@ -10,5 +10,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "navigation",
+    "keywords": ["action bar", "button bar", "formatting bar", "command bar", "tool strip"]
+  },
+  "accessibility": [
+    "It has the toolbar role, named by its aria-label, and reports its orientation.",
+    "It is one Tab stop: Tab enters on one item and the next Tab leaves.",
+    "Left and Right Arrow move between items, and Home and End go to the first and last.",
+    "Toggles report aria-pressed, and Enter or Space switches them.",
+    "Items that don't fit move into a menu named More, where toggles are checkbox menu items."
+  ]
 }

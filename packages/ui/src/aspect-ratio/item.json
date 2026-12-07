@@ -4,5 +4,11 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Aspect ratio",
-  "summary": "Keeps media or embeds at a fixed shape as their width changes, with the CSS aspect-ratio property."
+  "summary": "Keeps media or embeds at a fixed shape as their width changes, with the CSS aspect-ratio property.",
+  "meta": { "category": "media", "keywords": ["ratio", "embed", "video", "image", "responsive"] },
+  "accessibility": [
+    "It is a plain box with no role or name of its own.",
+    "The image, video or embed inside keeps its own accessible name, such as its alt text.",
+    "It never takes focus."
+  ]
 }

@@ -13,6 +13,8 @@ export const exitCodes = {
   E_PREVIEW_ITEM: 1,
   E_ITEM_IN_USE: 1,
   E_DIRTY_TREE: 1,
+  E_SOURCE_NOT_ALLOWED: 1,
+  E_RATE_LIMITED: 1,
   E_MERGE_UNRESOLVED: 2,
 } as const;
 

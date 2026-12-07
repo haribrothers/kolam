@@ -5,5 +5,15 @@
   "status": "internal",
   "title": "Stepper",
   "summary": "Shows progress through a multi-step task, horizontal or vertical, with error steps and clickable completed steps.",
-  "packages": ["tailwind-variants"]
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "category": "navigation",
+    "keywords": ["wizard", "multi-step", "progress tracker", "checkout flow", "onboarding"]
+  },
+  "accessibility": [
+    "It is an ordered list named Progress by default, or by its aria-label.",
+    "The current step is marked with aria-current.",
+    "Each step's status is said in words, such as completed or has an error, and shown with a check or ! as well as colour.",
+    "On a clickable stepper, completed and current steps are buttons in the Tab order and future steps are disabled."
+  ]
 }

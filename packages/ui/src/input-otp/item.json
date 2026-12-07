@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["pin", "verification", "one-time-code", "2fa", "passcode"]
+  },
+  "accessibility": [
+    "The boxes sit in a group named by its aria-label, and each box is named like \"Character 2 of 6\".",
+    "Typing moves to the next box and Backspace moves back, and pasting fills every box.",
+    "The first box sets autocomplete=\"one-time-code\", so the browser can offer a code the phone received.",
+    "An error sets aria-invalid on every box and is linked to them with aria-describedby."
+  ]
 }

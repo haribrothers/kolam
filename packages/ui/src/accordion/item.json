@@ -9,5 +9,15 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "layout",
+    "keywords": ["expand", "faq", "disclosure", "sections", "toggle"]
+  },
+  "accessibility": [
+    "Each trigger is a button named by its text, and aria-expanded follows whether its section is open.",
+    "Enter and Space open and close the focused section.",
+    "Down and Up move focus between triggers and skip disabled items.",
+    "With reduced motion on, sections open and close at once with no height or fade animation."
+  ]
 }

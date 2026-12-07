@@ -9,5 +9,16 @@
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
-  }
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["on off", "boolean", "toggle control", "setting", "enable disable"]
+  },
+  "accessibility": [
+    "It has the switch role and is named by its label or aria-label, with a description linked when given.",
+    "Space toggles it, and clicking its label toggles it too.",
+    "When disabled it is skipped by Tab and its label stays readable.",
+    "With reduced motion on, the thumb moves across at once instead of sliding."
+  ],
+  "examples": ["notification-preferences", "dependent-settings", "compact-toolbar"]
 }

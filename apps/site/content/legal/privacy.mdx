@@ -1,0 +1,55 @@
+---
+title: Privacy policy
+description: What the Kolam site and the kolam CLI collect, and what they don't.
+updated: "[DATE]"
+---
+
+This policy covers the Kolam website and the `kolam` command-line tool. It is run by
+[PLACEHOLDER: the legal name and address of the operator]. Questions go to
+[PLACEHOLDER: privacy contact email].
+
+## The website
+
+The site has no analytics, no tracking scripts, no advertising and no third-party cookies. Fonts,
+scripts and styles are served from this site, so your browser doesn't contact anyone else to show
+a page.
+
+Your choice of light or dark mode is kept in your browser's local storage under
+`kolam-site-theme`. It never leaves your device.
+
+The site is hosted on Cloudflare, which processes the technical data every web request carries,
+such as your IP address and browser, to deliver pages and to protect the site from abuse.
+[PLACEHOLDER: how long the hosting provider keeps request logs.]
+
+<WhenShipped phase={5}>
+
+**The Studio waitlist.** When you join the Studio waitlist we keep your email address to send
+you an invite. We use it only for that, and delete it when you ask or when the waitlist closes.
+
+</WhenShipped>
+
+## The kolam CLI
+
+Telemetry is off until you turn it on with `kolam telemetry on`. When it is on, each command sends
+one event after it ends with exactly these fields:
+
+| Field         | What it is                                                 |
+| ------------- | ---------------------------------------------------------- |
+| `command`     | the command's name, such as `add`                          |
+| `cliVersion`  | the version of the CLI                                     |
+| `durationMs`  | how long the command took, in milliseconds                 |
+| `exitCode`    | the code the command exited with                           |
+| `anonymousId` | a random id created when you turned telemetry on           |
+
+The CLI never sends file paths, item names, file content, your git remote or the values in
+`kolam.json`, and it never uploads your project's source. Setting `DO_NOT_TRACK=1` or
+`KOLAM_TELEMETRY=0` turns telemetry off for that shell. `kolam telemetry off` deletes the
+anonymous id. Raw events are kept for 30 days; after that only totals remain.
+
+`kolam theme pull` reports which theme a project uses only when you opt in with `--report` or
+`reportThemeUsage` in `kolam.json`.
+
+## Your rights
+
+You can ask what we hold about you, have it corrected or deleted, and complain to your data
+protection authority. [PLACEHOLDER: the authority and the legal basis for each use above.]

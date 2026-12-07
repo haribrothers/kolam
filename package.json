@@ -21,11 +21,13 @@
     "test:visual": "pnpm --filter @internal/ui test:visual",
     "visual:update": "sh scripts/visual/update-baselines.sh",
     "registry:build": "node packages/registry-build/bin/registry-build.mjs",
+    "skill:eval": "node skills/kolam/evals/run.mjs",
     "changeset": "changeset",
     "version-packages": "changeset version && biome format --write --no-errors-on-unmatched .",
     "release": "node scripts/release/release.mjs"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "~1.17.0",
     "@arethetypeswrong/cli": "~0.18.5",
     "@biomejs/biome": "~2.6.9",
     "@changesets/changelog-github": "~2.0.0",

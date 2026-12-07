@@ -1,8 +1,13 @@
-import { type RegistryConfig, resolveRegistry } from "@kolamui/registry";
+import {
+  type RegistryConfig,
+  registryIndexUrl,
+  resolveRegistry,
+  scopedRegistry,
+} from "@kolamui/registry";
 import type { KolamJson } from "@kolamui/schema";
 import { type RegistryIndex, registryIndex } from "@kolamui/schema";
 import type { Context } from "./context";
-import { verboseFetch } from "./resolve";
+import { runHeaders, verboseFetch } from "./resolve";
 
 export interface Registry {
   /** `kolam` or a scope such as `@acme`. */
@@ -13,22 +18,15 @@ export interface Registry {
 
 /** Kolam's registry and every scoped registry in kolam.json, with where their index lives. */
 export function registriesOf(ctx: Context, config: KolamJson): Registry[] {
-  const kolam = resolveRegistry({ url: ctx.options.registry, env: ctx.env });
+  const resolved = resolveRegistry({ url: ctx.options.registry, env: ctx.env });
+  const kolam = { ...resolved, headers: { ...resolved.headers, ...runHeaders(ctx) } };
   const out: Registry[] = [{ name: "kolam", url: `${kolam.baseUrl}/index.json`, config: kolam }];
   for (const [scope, entry] of Object.entries(config.registries)) {
-    const template = typeof entry === "string" ? entry : entry.url;
-    const index = typeof entry === "string" ? undefined : entry.index;
-    const headers: Record<string, string> = { Accept: "application/json" };
-    if (typeof entry !== "string") {
-      for (const [key, value] of Object.entries(entry.headers ?? {})) {
-        headers[key] = value.replace(/\$\{(\w+)\}/g, (_, name: string) => ctx.env[name] ?? "");
-      }
-    }
-    out.push({
-      name: scope,
-      url: index ?? template.replace("{name}", "index"),
-      config: { baseUrl: template.slice(0, template.lastIndexOf("/")), headers },
-    });
+    // An unset header variable sends an empty value; search reports the registry's answer.
+    const env = new Proxy(ctx.env, { get: (target, key: string) => target[key] ?? "" });
+    const registry = scopedRegistry(scope, entry, env);
+    const config = { ...registry, headers: { ...registry.headers, ...runHeaders(ctx) } };
+    out.push({ name: scope, url: registryIndexUrl(config), config });
   }
   return out;
 }
