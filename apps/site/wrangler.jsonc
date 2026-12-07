@@ -18,5 +18,21 @@
   "ratelimits": [
     { "name": "MCP_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // The public site, deployed with `pnpm deploy:production` from the public preview (W2). It
+  // inherits the settings above except its name, route and rate limiter, and has no
+  // KOLAM_REGISTRY_TOKEN, so the staging registry stays closed.
+  "env": {
+    "production": {
+      "name": "kolam-site",
+      "routes": [{ "pattern": "kolamui.com", "custom_domain": true }],
+      "ratelimits": [
+        {
+          "name": "MCP_RATE_LIMITER",
+          "namespace_id": "1002",
+          "simple": { "limit": 60, "period": 60 }
+        }
+      ]
+    }
+  }
 }
