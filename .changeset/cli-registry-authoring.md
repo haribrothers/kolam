@@ -1,7 +1,0 @@
----
-"kolamui": minor
----
-
-Start and publish your own registry. `kolam registry init` scaffolds a registry project (components, a full kit or themes only) with a sample component, a hook, a theme, previews and docs, and adds the Kolam items its previews use. `kolam dev` opens a preview site on port 4400 (or the next free one) showing every item in light and dark, in every size and state, with a theme picker and instant reloads. `kolam docs` writes a docs page per item with a props table read from its types. `kolam check` runs the build checks plus accessibility, contrast, both-primitives and reduced-motion checks in Chromium when Playwright is installed, and names the token to use for raw colours, sizes and durations. `kolam build` writes `public/r` (or `--out`), never rewrites a built version with different content, leaves internal items out unless `--include-internal`, and `--strict-status` needs an explicit status on every item.
-
-`kolam add` installs items from public GitHub repositories (`github:owner/repo/item`, pinned with `@branch`, `@tag` or `@commit`), with `kolam diff` and `kolam update` following the pin. Items a scoped item uses come from Kolam unless written as `@scope/name`, falling back to the item's own registry; a scope that isn't in kolam.json is refused. Registries in kolam.json can use `{version}` templates with an index, a 401 or 403 says which registry answered, and runs that span registries say which items came from where.
