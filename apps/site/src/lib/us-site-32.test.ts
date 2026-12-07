@@ -3,13 +3,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { checkContent } from "../../scripts/check-content";
+import { indexEntries } from "./components/index-model";
 import {
   checkDocs,
+  docsPublicPages,
   docsUrlFromFile,
+  findPathLinks,
   findSiteLinks,
   pageGateFromFrontmatter,
 } from "./content-check";
 import { isPageBuilt, siteEnvironmentFromEnv } from "./release";
+import { heldBackSections } from "./site-nav";
+import { galleryThemes, type ThemeRecord } from "./themes";
 
 const page = (relativePath: string, release: string, body = "", extra = "") => ({
   file: `content/docs/${relativePath}`,
@@ -108,6 +113,77 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
     expect(result.errors[0]).toMatch(/content\/docs\/index\.mdx: "release" must be/);
   });
 
+  it("leaves internal themes out of the production gallery and marks preview themes", () => {
+    const theme = (name: string, status: ThemeRecord["status"]): ThemeRecord => ({
+      name,
+      title: name,
+      status,
+      modes: "light+dark",
+      tokens: { light: {}, dark: {} },
+    });
+    const themes = [
+      theme("kolam", "stable"),
+      theme("peacock", "preview"),
+      theme("monsoon", "internal"),
+      theme("retired", "deprecated"),
+    ];
+    const production = galleryThemes({ themes, environment: "production" });
+    expect(production.map((item) => [item.id, item.preview])).toEqual([
+      ["kolam", false],
+      ["peacock", true],
+    ]);
+    const staging = galleryThemes({ themes, environment: "staging" });
+    expect(staging.map((item) => item.id)).toEqual(["kolam", "peacock", "monsoon"]);
+  });
+
+  it("marks a preview component's card on the component index", () => {
+    const doc = (name: string, status: string) => ({
+      name,
+      title: name,
+      category: "layout",
+      keywords: [],
+      primitives: ["base-ui", "radix"],
+      status,
+    });
+    const entries = indexEntries([doc("card", "stable"), doc("table", "preview")]);
+    expect(entries.map((entry) => [entry.name, entry.preview])).toEqual([
+      ["card", false],
+      ["table", true],
+    ]);
+  });
+
+  it("finds every link to a path of the site in the changelog and the roadmap", () => {
+    expect(
+      findPathLinks(
+        'text: See [AI & MCP](/docs/ai-mcp#tools) and https://kolamui.com/docs.\n{ "href": "/studio/" }',
+      ),
+    ).toEqual([
+      { line: 1, href: "/docs/ai-mcp" },
+      { line: 2, href: "/studio" },
+    ]);
+  });
+
+  it("knows which docs pages and site sections a build leaves out, and why", () => {
+    const pages = [
+      page("index.mdx", "stable"),
+      page("cli.mdx", "internal"),
+      page("figma.mdx", "stable", "", "phase: 10\n"),
+    ];
+    const production = docsPublicPages(pages, { environment: "production" });
+    expect([...production.published]).toEqual(["/docs"]);
+    expect([...production.heldBack]).toEqual([
+      ["/docs/cli", "release: internal"],
+      ["/docs/figma", "release: stable, phase 10"],
+    ]);
+    expect(docsPublicPages(pages, { environment: "staging" }).heldBack.size).toBe(0);
+    expect([...heldBackSections({ shippedPhase: 4 })]).toEqual([
+      ["/studio", "ships in phase 5"],
+      ["/pricing", "ships in phase 6"],
+      ["/marketplace", "ships in phase 11"],
+    ]);
+    expect(heldBackSections({ shippedPhase: 12 }).size).toBe(0);
+  });
+
   describe("the build check over a content folder", () => {
     let root: string;
     afterEach(async () => {
@@ -131,6 +207,65 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
       expect((await checkContent(root, "production")).errors).toEqual([
         "content/docs/index.mdx:6 links to /docs/secret, which isn't public (release: internal)",
       ]);
+    });
+
+    it("fails production on a link from the changelog or the roadmap to an internal page", async () => {
+      root = await mkdtemp(path.join(tmpdir(), "kolam-content-"));
+      await mkdir(path.join(root, "content/docs"), { recursive: true });
+      await mkdir(path.join(root, "content/changelog"), { recursive: true });
+      await mkdir(path.join(root, "src/app/(site)/themes"), { recursive: true });
+      await mkdir(path.join(root, "src/app/(site)/studio"), { recursive: true });
+      await mkdir(path.join(root, "src/app/system/sheet"), { recursive: true });
+      await writeFile(path.join(root, "src/app/(site)/themes/page.tsx"), "");
+      await writeFile(path.join(root, "src/app/(site)/studio/page.tsx"), "");
+      await writeFile(path.join(root, "src/app/system/sheet/page.tsx"), "");
+      await writeFile(
+        path.join(root, "content/docs/secret.mdx"),
+        "---\ntitle: Secret\nrelease: internal\n---\n",
+      );
+      await writeFile(
+        path.join(root, "content/changelog/0.1.0.mdx"),
+        [
+          "---",
+          "version: 0.1.0",
+          "entries:",
+          "  - type: new",
+          "    area: cli",
+          "    text: See [the secret](/docs/secret) and [themes](/themes).",
+          "---",
+          "",
+        ].join("\n"),
+      );
+      await writeFile(
+        path.join(root, "content/roadmap.json"),
+        JSON.stringify(
+          {
+            items: [
+              { title: "Theme editor", area: "Studio", column: "next", href: "/studio" },
+              { title: "Sheet", area: "Docs", column: "now", href: "/system/sheet" },
+            ],
+          },
+          null,
+          2,
+        ),
+      );
+      const production = await checkContent(root, "production");
+      expect(production.errors).toEqual([
+        "content/changelog/0.1.0.mdx:6 links to /docs/secret, which isn't public (release: internal)",
+        "content/roadmap.json:7 links to /studio, which isn't public (ships in phase 5)",
+        "content/roadmap.json:13 links to /system/sheet, which doesn't exist",
+      ]);
+      // Staging publishes internal pages, but a section whose phase hasn't shipped stays closed.
+      const staging = await checkContent(root, "staging");
+      expect(staging.errors).toEqual([
+        "content/roadmap.json:7 links to /studio, which isn't public (ships in phase 5)",
+      ]);
+      expect(staging.warnings).toEqual([
+        "content/roadmap.json:13 links to /system/sheet, which doesn't exist",
+      ]);
+      expect((await checkContent(root, "staging", { KOLAM_SHIPPED_PHASE: "5" })).errors).toEqual(
+        [],
+      );
     });
   });
 });

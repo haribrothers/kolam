@@ -109,6 +109,7 @@ function IndexCard({ entry }: { entry: IndexEntry }) {
           {entry.title}
         </Link>
         <span className="flex flex-wrap justify-end gap-1">
+          {entry.preview ? <Badge variant="outline">Preview</Badge> : null}
           {entry.isNew ? <Badge variant="accent">New</Badge> : null}
           {entry.demo ? <Badge variant="outline">Demo</Badge> : null}
           {entry.radix ? null : <Badge variant="secondary">Base UI only</Badge>}

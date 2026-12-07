@@ -115,6 +115,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       keywords: ["auto update", "side panel"],
       radix: true,
       isNew: false,
+      preview: false,
     };
     expect(matchesQuery(entry, "panel")).toBe(true);
     expect(matchesQuery(entry, "date")).toBe(false);

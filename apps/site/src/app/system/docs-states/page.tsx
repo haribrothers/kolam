@@ -1,7 +1,9 @@
 import type { Root } from "fumadocs-core/page-tree";
 import type { Metadata } from "next";
+import { ComponentIndex } from "@/components/components-docs/component-index";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
 import { PageHeader } from "@/components/docs/page-header";
+import { type IndexEntry, visibleChips } from "@/lib/components/index-model";
 import type { Release } from "@/lib/release";
 
 export const metadata: Metadata = {
@@ -23,7 +25,32 @@ const releases: Record<string, Release> = {
   "/docs/data-table": "preview",
 };
 
-/** Internal: how a preview docs page and a preview sidebar entry look, next to a stable one. */
+/** Two index cards: one for a component still in preview, one for a stable component. */
+const cards: IndexEntry[] = [
+  {
+    name: "table",
+    title: "Table",
+    category: "data-display",
+    keywords: [],
+    radix: true,
+    isNew: false,
+    preview: true,
+  },
+  {
+    name: "badge",
+    title: "Badge",
+    category: "data-display",
+    keywords: [],
+    radix: true,
+    isNew: false,
+    preview: false,
+  },
+];
+
+/**
+ * Internal: how a preview docs page, a preview sidebar entry and a preview card of the component
+ * index look, next to stable ones.
+ */
 export default function DocsStatesPage() {
   return (
     <div className="flex min-h-dvh gap-12 bg-background p-8">
@@ -43,6 +70,15 @@ export default function DocsStatesPage() {
           description="Starts an action."
           release="stable"
         />
+        <section aria-label="Component index cards" className="flex flex-col gap-4">
+          <ComponentIndex
+            heading={
+              <h2 className="font-semibold text-foreground text-xl">Component index cards</h2>
+            }
+            entries={cards}
+            chips={visibleChips(cards)}
+          />
+        </section>
       </main>
     </div>
   );

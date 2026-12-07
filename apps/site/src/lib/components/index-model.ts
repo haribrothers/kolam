@@ -14,6 +14,8 @@ export interface IndexEntry {
   radix: boolean;
   /** The first published version is under 60 days old. */
   isNew: boolean;
+  /** Still a preview: the card carries the Preview badge. */
+  preview: boolean;
   /** Kit items open their full demo instead of a docs page. */
   demo?: string;
 }
@@ -37,6 +39,7 @@ export function indexEntries(
     keywords: string[];
     primitives: string[];
     isNew?: boolean;
+    status?: string | undefined;
     demo?: string | undefined;
   }[],
   categories: readonly IndexChip[] = indexCategories,
@@ -51,6 +54,7 @@ export function indexEntries(
       keywords: page.keywords,
       radix: page.primitives.includes("radix"),
       isNew: page.isNew ?? false,
+      preview: page.status === "preview",
       ...(page.demo ? { demo: page.demo } : {}),
     }))
     .sort((a, b) => a.title.localeCompare(b.title));

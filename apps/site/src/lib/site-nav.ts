@@ -1,4 +1,9 @@
-import { isPhaseFlagOn, type PhaseContext, type PhaseFlag } from "@internal/config/flags";
+import {
+  isPhaseFlagOn,
+  type PhaseContext,
+  type PhaseFlag,
+  phaseFlags,
+} from "@internal/config/flags";
 
 export const repositoryUrl = "https://github.com/haribrothers/kolam";
 export const licenceFileUrl = `${repositoryUrl}/blob/main/LICENSE`;
@@ -26,6 +31,21 @@ const headerLinks: readonly NavLink[] = [
   { label: "Studio", href: studioPath, flag: "studio" },
   { label: "Pricing", href: "/pricing", flag: "pricing" },
 ];
+
+/** The sections that open only once their phase ships and haven't yet, each with why. */
+export function heldBackSections(context?: PhaseContext): Map<string, string> {
+  const held = new Map<string, string>();
+  const links: readonly NavLink[] = [
+    ...headerLinks,
+    { label: "Marketplace", href: "/marketplace", flag: "marketplace" },
+  ];
+  for (const link of links) {
+    if (link.flag && !isPhaseFlagOn(link.flag, context)) {
+      held.set(link.href, `ships in phase ${phaseFlags[link.flag].phase}`);
+    }
+  }
+  return held;
+}
 
 /** The header's sections, in order, without the ones whose phase hasn't shipped. */
 export function headerNav(context?: PhaseContext): NavLink[] {

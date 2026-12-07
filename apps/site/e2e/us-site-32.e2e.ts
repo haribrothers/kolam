@@ -36,10 +36,44 @@ test.describe("US-SITE-32 Preview badges and unreleased pages", () => {
     await expect(page.getByRole("link", { name: "Button", exact: true })).toBeVisible();
   });
 
+  test("marks a preview component's card on the component index, and no other", async ({
+    page,
+  }) => {
+    await page.goto("/system/docs-states");
+    const cards = page.getByRole("region", { name: "Component index cards" });
+    const card = (name: string) => cards.locator(`[data-testid=component-card][data-name=${name}]`);
+    await expect(card("table").getByText("Preview", { exact: true })).toBeVisible();
+    await expect(card("badge").getByText("Preview", { exact: true })).toHaveCount(0);
+  });
+
+  test("lists internal themes on staging and badges only the preview ones", async ({ page }) => {
+    // Every built-in theme is internal today, so staging lists them without a badge.
+    await page.goto("/themes");
+    await expect(page.getByTestId("theme-card")).toHaveCount(6);
+    await expect(page.getByTestId("theme-card").getByText("Preview", { exact: true })).toHaveCount(
+      0,
+    );
+    // A theme at preview carries the badge next to its modes.
+    await page.goto("/system/themes-states");
+    const card = (id: string) => page.locator(`[data-testid=theme-card][data-theme-id="${id}"]`);
+    await expect(card("turmeric").getByText("Preview", { exact: true })).toBeVisible();
+    await expect(card("peacock").getByText("Preview", { exact: true })).toHaveCount(0);
+  });
+
+  test("serves the changelog the Preview chip links to", async ({ page }) => {
+    await page.goto("/");
+    await page
+      .getByRole("banner")
+      .getByRole("link", { name: /^Preview/ })
+      .click();
+    await expect(page).toHaveURL(/\/changelog$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Changelog" })).toBeVisible();
+  });
+
   test("shows the Preview chip by the logo while Kolam is below 1.0, linking the changelog", async ({
     page,
   }) => {
-    for (const path of ["/", "/docs", "/legal/terms"]) {
+    for (const path of ["/", "/docs", "/legal/terms", "/themes", "/changelog", "/roadmap"]) {
       await page.goto(path);
       const chip = page.getByRole("banner").getByRole("link", { name: /^Preview/ });
       await expect(chip).toBeVisible();
