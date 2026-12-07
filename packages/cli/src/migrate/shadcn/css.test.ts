@@ -8,8 +8,12 @@ import { shadcnMap } from "./map";
 
 const fixtureCss = () =>
   readFile(path.join(fixtureDirectory("shadcn-next-app"), "app/globals.css"), "utf8");
-const convert = (css: string) =>
-  convertTheme(css, { tokens, map: shadcnMap.variables, name: "shadcn" });
+// A Windows checkout gives the fixture CRLF line endings, which the conversion keeps; the
+// assertions below read lines, so they compare with LF.
+const convert = (css: string) => {
+  const result = convertTheme(css, { tokens, map: shadcnMap.variables, name: "shadcn" });
+  return { ...result, css: result.css.replaceAll("\r\n", "\n") };
+};
 
 /** The declarations of the first block whose selector line is exactly `selector`. */
 function block(css: string, selector: string, from = 0): string {

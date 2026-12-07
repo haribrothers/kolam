@@ -160,6 +160,8 @@ test.describe("US-SITE-31 Share a sandbox as a link or open it in StackBlitz", (
     // A real link cut in half.
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: baseURL });
     await replaceCode(page, app("Half a link", `// ${noise(2000)}\n`));
+    // Typing is saved after a pause, when the preview runs it; the cut link opens after that.
+    await previewShows(page, "Half a link");
     await page.getByRole("button", { name: "Share link" }).click();
     await expect(toast(page, "Link copied")).toBeVisible();
     const link = await copiedLink(page);

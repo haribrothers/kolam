@@ -196,6 +196,7 @@ jobs:
         with:
           name: lighthouse-report
           path: apps/site/.lighthouseci
+          include-hidden-files: true
           retention-days: 7
 
   cli:
@@ -211,6 +212,8 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm turbo run build --filter=kolamui...
+      # kolam check and kolam dev render items in Chromium, an optional peer the tests install.
+      - run: pnpm --filter kolamui exec playwright install --with-deps chromium
       - run: pnpm --filter kolamui test
       - run: pnpm --filter kolamui test:e2e
 

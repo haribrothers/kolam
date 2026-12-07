@@ -44,6 +44,9 @@ test.describe("US-CLI-14 Explore kolam.json on its docs page", () => {
   });
 
   test("a hash link opens the page on that key", async ({ page }) => {
+    // A link from elsewhere loads the page fresh. Changing only the hash of the page the hook just
+    // opened can land before it hydrates, when Next.js writes back the address it started with.
+    await page.goto("about:blank");
     await page.goto("/docs/kolam-json#iconLibrary");
     await expect(card(page)).toContainText("iconLibrary");
     // Every pack the format accepts, not only the best known.

@@ -19,10 +19,11 @@ test.describe("US-SITE-15 Open docs search from anywhere", () => {
 
   test("opens while typing in another field", async ({ page }) => {
     await page.goto("/docs/installation");
+    // Added to the body, which hydration leaves alone; inside the page, hydration can remove it.
     await page.evaluate(() => {
       const input = document.createElement("input");
       input.setAttribute("aria-label", "Other field");
-      document.querySelector("main")?.prepend(input);
+      document.body.append(input);
     });
     await page.getByRole("textbox", { name: "Other field" }).focus();
     await page.keyboard.press("ControlOrMeta+k");
