@@ -149,9 +149,9 @@ describe("US-SITE-25 Browse and filter themes", () => {
     expect(filterThemes(themes, "community")).toEqual([]);
   });
 
-  it("hides the Pro chip until pricing is public and any chip that would list nothing", () => {
-    expect(labels(2)).toEqual(["All", "Free"]);
-    expect(labels(5)).toEqual(["All", "Free"]);
+  it("hides the Free and Pro chips until pricing is public and any chip that would list nothing", () => {
+    expect(labels(2)).toEqual(["All"]);
+    expect(labels(5)).toEqual(["All"]);
     expect(labels(6)).toEqual(["All", "Free", "Pro", "Dark"]);
   });
 

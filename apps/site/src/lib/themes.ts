@@ -155,7 +155,8 @@ export function filterThemes(themes: readonly GalleryTheme[], chip: ThemeChipId)
 }
 
 /**
- * "All" and every chip that would list a theme. Pro waits for pricing and Community for the
+ * "All" and every chip that would list a theme. Free and Pro wait for pricing (until then every
+ * theme is free, so "Free" would only repeat "All" and hint at a paid tier) and Community for the
  * marketplace, whatever the registry holds.
  */
 export function themeChips(
@@ -165,7 +166,7 @@ export function themeChips(
   return themeChipIds
     .filter((id) => {
       if (id === "all") return true;
-      if (id === "pro" && !isPhaseFlagOn("pricing", phaseContext)) return false;
+      if ((id === "free" || id === "pro") && !isPhaseFlagOn("pricing", phaseContext)) return false;
       if (id === "community" && !isPhaseFlagOn("marketplace", phaseContext)) return false;
       return filterThemes(themes, id).length > 0;
     })

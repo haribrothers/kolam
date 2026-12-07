@@ -53,11 +53,12 @@ test.describe("US-SITE-25 Browse and filter themes", () => {
     await expect(page.getByTestId("theme-count")).toHaveText("6 themes");
   });
 
-  test("hides the Pro, Dark and Community chips and every Pro badge before pricing is public", async ({
+  test("hides the Free, Pro, Dark and Community chips and every Pro badge before pricing is public", async ({
     page,
   }) => {
     await page.goto("/themes");
-    await expect(chips(page)).toHaveText(["All", "Free"]);
+    // "All" alone filters nothing, so the chip row isn't shown.
+    await expect(chips(page)).toHaveCount(0);
     await expect(page.getByRole("main")).not.toContainText(/\bPro\b/);
     await expect(page.getByRole("main")).not.toContainText(/Mehendi|Lotus|Midnight/);
     await expect(cards(page).locator("img")).toHaveCount(0);
@@ -200,14 +201,17 @@ test.describe("US-SITE-25 Browse and filter themes", () => {
         ).length;
       });
     expect(focusable).toBe(0);
-    // From the chips, Tab goes straight to the first card's Copy command.
-    await chips(page).first().focus();
+    // From the heading, Tab goes straight to the first card's Copy command.
+    await page.getByRole("heading", { level: 1 }).evaluate((heading: HTMLElement) => {
+      heading.tabIndex = -1;
+      heading.focus();
+    });
     await page.keyboard.press("Tab");
     await expect(cards(page).first().getByRole("button", { name: "Copy command" })).toBeFocused();
   });
 
   test("shows Free themes for the Free chip and keeps the choice in the URL", async ({ page }) => {
-    await page.goto("/themes");
+    await page.goto(sheet);
     await page.getByRole("button", { name: "Free", exact: true }).click();
     await expect(page).toHaveURL(/\?filter=free$/);
     await expect(names(page)).toHaveText(free);
