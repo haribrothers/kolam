@@ -205,9 +205,10 @@ test.describe("US-SITE-29 Edit code and see a live preview in the playground", (
     expect(policy).toContain(`frame-src ${bundlerOrigin}`);
     expect(policy).toContain("form-action 'self' https://stackblitz.com");
     expect(policy).toContain("connect-src 'self'");
-    // Other pages are unchanged.
+    // Other pages show only the site's own frames and post only to the site.
     const docs = await page.goto("/docs");
-    expect(docs?.headers()["content-security-policy"]).toBeUndefined();
+    expect(docs?.headers()["content-security-policy"]).toContain("frame-src 'self';");
+    expect(docs?.headers()["content-security-policy"]).toContain("form-action 'self';");
   });
 
   test("reads the staging items from a copy the browser can fetch", async ({ request }) => {

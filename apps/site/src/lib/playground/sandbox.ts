@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 
 /**
  * A playground sandbox: the files a person edits (App.tsx, the components under components/ui,

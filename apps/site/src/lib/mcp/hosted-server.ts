@@ -20,7 +20,7 @@ import type {
   JsonSchemaValidator,
   jsonSchemaValidator,
 } from "@modelcontextprotocol/sdk/validation";
-import { z } from "zod";
+import { z } from "../zod.ts";
 
 /** The only tools the endpoint offers without a token; both read the public registry. */
 export const hostedTools = ["kolam_search", "kolam_get_item"] as const;

@@ -2,11 +2,11 @@ import { loader, type Source } from "fumadocs-core/source";
 import { pageSchema } from "fumadocs-core/source/schema";
 import { applyMdxPreset } from "fumadocs-mdx/config";
 import { defineCollections, defineDocs } from "fumadocs-mdx/macro";
-import { z } from "zod";
 import { phaseContext, siteEnvironment } from "./build.ts";
 import { releaseSchema } from "./changelog.ts";
 import { isPageBuilt, parsePhase, releases } from "./release.ts";
 import { remarkGenerated } from "./remark-generated.ts";
+import { z } from "./zod.ts";
 
 /**
  * The site's content collections: docs pages (content/docs), legal pages (content/legal) and

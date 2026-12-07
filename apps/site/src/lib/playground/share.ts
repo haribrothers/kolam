@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "../zod.ts";
 import type { Primitives, Sandbox, SandboxFiles } from "./sandbox.ts";
 
 /**

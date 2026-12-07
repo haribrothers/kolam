@@ -1,13 +1,8 @@
 import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
-import {
-  playgroundContentSecurityPolicy,
-  sandpackBundlerOrigin,
-} from "./src/lib/playground/security.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -32,14 +27,6 @@ function componentCount(): string {
   }
 }
 
-/** The installed Sandpack client's version, which names its bundler's origin. */
-function sandpackClientVersion(): string {
-  // The package doesn't export its package.json, so it is read next to the resolved entry.
-  const entry = createRequire(import.meta.url).resolve("@codesandbox/sandpack-client");
-  const manifest = new URL("../package.json", pathToFileURL(entry));
-  return (JSON.parse(readFileSync(manifest, "utf8")) as { version: string }).version;
-}
-
 const config: NextConfig = {
   transpilePackages: ["@internal/ui", "@internal/testing", "@internal/config"],
   outputFileTracingRoot: repoRoot,
@@ -58,24 +45,10 @@ const config: NextConfig = {
     ];
   },
   async headers() {
-    const playground = {
-      source: "/playground",
-      headers: [
-        {
-          key: "Content-Security-Policy",
-          value: playgroundContentSecurityPolicy({
-            bundlerOrigin: sandpackBundlerOrigin(sandpackClientVersion()),
-            development: process.env.NODE_ENV === "development",
-          }),
-        },
-      ],
-    };
-    // Staging is never indexed by search engines.
-    if (siteEnvironment !== "staging") return [playground];
-    return [
-      { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
-      playground,
-    ];
+    // Staging is never indexed by search engines. The Worker in front of the site adds each
+    // page's Content Security Policy.
+    if (siteEnvironment !== "staging") return [];
+    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },
 };
 

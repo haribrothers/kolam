@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "./zod.ts";
 
 /**
  * The changelog: one release per file in content/changelog, each with a version, a date, a title

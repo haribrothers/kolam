@@ -1,5 +1,5 @@
-import { z } from "zod";
 import { repositoryUrl } from "./site-nav.ts";
+import { z } from "./zod.ts";
 
 /**
  * The showcase: sites built with Kolam, one approved entry per file in content/showcase. Entries

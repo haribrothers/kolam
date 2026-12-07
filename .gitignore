@@ -44,3 +44,6 @@ packages/testing/.tmp/
 
 # Scratch folder of the built-file format check
 /.format-check/
+
+# Lighthouse CI reports
+.lighthouseci/

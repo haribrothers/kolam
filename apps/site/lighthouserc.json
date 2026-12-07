@@ -1,0 +1,43 @@
+{
+  "ci": {
+    "collect": {
+      "startServerCommand": "pnpm exec wrangler dev --port 3700",
+      "startServerReadyPattern": "Ready on",
+      "startServerReadyTimeout": 120000,
+      "url": [
+        "http://localhost:3700/",
+        "http://localhost:3700/docs",
+        "http://localhost:3700/docs/installation",
+        "http://localhost:3700/docs/theming",
+        "http://localhost:3700/docs/cli",
+        "http://localhost:3700/docs/components",
+        "http://localhost:3700/docs/components/button",
+        "http://localhost:3700/docs/components/dialog",
+        "http://localhost:3700/docs/components/date-picker",
+        "http://localhost:3700/themes"
+      ],
+      "numberOfRuns": 3,
+      "settings": {
+        "onlyCategories": ["performance", "accessibility"],
+        "chromeFlags": "--headless=new"
+      }
+    },
+    "assert": {
+      "assertions": {
+        "largest-contentful-paint": [
+          "error",
+          { "maxNumericValue": 2000, "aggregationMethod": "median" }
+        ],
+        "cumulative-layout-shift": [
+          "error",
+          { "maxNumericValue": 0.05, "aggregationMethod": "median" }
+        ],
+        "categories:accessibility": ["error", { "minScore": 0.95, "aggregationMethod": "median" }]
+      }
+    },
+    "upload": {
+      "target": "filesystem",
+      "outputDir": ".lighthouseci"
+    }
+  }
+}

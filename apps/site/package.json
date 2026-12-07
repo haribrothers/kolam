@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "pnpm run data && next dev --port 3000",
-    "build": "opennextjs-cloudflare build",
+    "build": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && node scripts/content-security-policy.ts",
     "build:next": "node scripts/check-content.ts && pnpm run data && next build",
     "data": "node ../../packages/registry-build/bin/registry-build.mjs --staging && node scripts/registry-data.ts && node scripts/playground-data.ts && node scripts/content-data.ts && node scripts/component-docs.ts && node scripts/init-output.ts",
     "check:content": "node scripts/check-content.ts",
@@ -15,9 +15,11 @@
     "test": "vitest run",
     "test:e2e": "playwright test --project=e2e",
     "test:staging": "playwright test --project=e2e e2e/staging-registry.e2e.ts",
-    "test:a11y": "playwright test --project=a11y"
+    "test:a11y": "playwright test --project=a11y",
+    "lighthouse": "lhci autorun"
   },
   "dependencies": {
+    "@base-ui/react": "catalog:",
     "@codemirror/autocomplete": "catalog:",
     "@codemirror/commands": "catalog:",
     "@codemirror/lang-css": "catalog:",
@@ -48,6 +50,7 @@
   "devDependencies": {
     "@axe-core/playwright": "catalog:",
     "@internal/config": "workspace:*",
+    "@lhci/cli": "catalog:",
     "@internal/registry-build": "workspace:*",
     "@opennextjs/cloudflare": "catalog:",
     "@playwright/test": "~1.65.2",
