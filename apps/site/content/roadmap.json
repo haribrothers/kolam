@@ -1,0 +1,22 @@
+{
+  "items": [
+    { "title": "Docs site and public registry", "area": "Docs", "column": "now" },
+    { "title": "MCP server and agent skill", "area": "AI tools", "column": "now" },
+    { "title": "Motion presets and effects", "area": "Motion", "column": "now" },
+    { "title": "Icon set and icon browser", "area": "Icons", "column": "now" },
+    { "title": "Data table and charts", "area": "Data", "column": "now" },
+
+    { "title": "Blocks and starter templates", "area": "Blocks", "column": "next" },
+    { "title": "AI chat blocks and agent chat template", "area": "AI", "column": "next" },
+    { "title": "Kolam UI 1.0 with a stable component API", "area": "Components", "column": "next" },
+    { "title": "Kolam Studio theme editor", "area": "Studio", "column": "next" },
+
+    { "title": "Accounts and cloud-saved themes", "area": "Accounts", "column": "later" },
+    { "title": "Studio builder with drag and drop", "area": "Studio", "column": "later" },
+    { "title": "Rich-text editor, file and media kits", "area": "Editors", "column": "later" },
+    { "title": "Meeting calendar and kanban", "area": "Planning", "column": "later" },
+    { "title": "Figma plugin and Figma kit", "area": "Figma", "column": "later" },
+    { "title": "Business kits: CRM, helpdesk, billing", "area": "Kits", "column": "later" },
+    { "title": "Community marketplace", "area": "Marketplace", "column": "later" }
+  ]
+}

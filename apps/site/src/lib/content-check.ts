@@ -1,4 +1,4 @@
-import type { PhaseContext } from "@internal/config/flags";
+import { isPhaseFlagOn, type PhaseContext } from "@internal/config/flags";
 import {
   defaultRelease,
   isPageBuilt,
@@ -7,11 +7,12 @@ import {
   parsePhase,
   type SiteEnvironment,
 } from "./release.ts";
+import { planWords, roadmapSchema } from "./roadmap.ts";
 
 /**
- * Checks the site's content files before a build: release frontmatter, links between docs pages
- * and placeholders left in legal pages. Pure functions over file text, so the build script and
- * the tests share them.
+ * Checks the site's content files before a build: release frontmatter, links between docs pages,
+ * links from the changelog and the roadmap, plan names on the roadmap and placeholders left in
+ * legal pages. Pure functions over file text, so the build script and the tests share them.
  */
 
 export interface CheckResult {
@@ -186,6 +187,107 @@ export function checkHeldBackHeadings(files: readonly ContentFile[]): CheckResul
         const line = lineOf(source, block.index + heading.index);
         result.errors.push(`${file}:${line} has a heading inside <WhenShipped>: ${heading[0]}`);
       }
+    }
+  }
+  return result;
+}
+
+/** Every link to a path of this site in a text: a Markdown link target or a quoted path. */
+export function findPathLinks(source: string): { line: number; href: string }[] {
+  const found: { line: number; href: string }[] = [];
+  for (const match of source.matchAll(/["'(](\/(?!\/)[^"')\s]*)["')]/g)) {
+    const href = (match[1] ?? "").replace(/[?#].*$/, "").replace(/(.)\/$/, "$1");
+    found.push({ line: lineOf(source, match.index), href });
+  }
+  return found;
+}
+
+export interface PublicPages {
+  /** Every address this build serves: docs pages, legal pages and the site's own routes. */
+  published: ReadonlySet<string>;
+  /** Addresses that exist but this build leaves out, with why, such as "release: internal". */
+  heldBack: ReadonlyMap<string, string>;
+}
+
+/** The docs pages a build publishes and the ones it leaves out, with the reason for each. */
+export function docsPublicPages(
+  pages: readonly DocsPageFile[],
+  options: Pick<CheckOptions, "environment" | "phaseContext" | "routeUrls">,
+): { published: Set<string>; heldBack: Map<string, string> } {
+  const published = new Set<string>(options.routeUrls ?? []);
+  const heldBack = new Map<string, string>();
+  for (const page of pages) {
+    const url = docsUrlFromFile(page.relativePath);
+    let gate: PageGate;
+    try {
+      gate = pageGateFromFrontmatter(parseFrontmatter(page.source));
+    } catch {
+      // A bad release or phase is reported by the docs check.
+      continue;
+    }
+    if (isPageBuilt(gate, options.environment, options.phaseContext)) published.add(url);
+    else {
+      const phase = gate.phase === undefined ? "" : `, phase ${gate.phase}`;
+      heldBack.set(url, `release: ${gate.release}${phase}`);
+    }
+  }
+  return { published, heldBack };
+}
+
+/**
+ * Links from content outside the docs, such as the changelog and the roadmap, must reach a page
+ * this build publishes. A link to a page the build leaves out fails the build, naming the file
+ * and the link; a link to nothing fails production and warns on staging.
+ */
+export function checkPathLinks(
+  files: readonly ContentFile[],
+  pages: PublicPages,
+  environment: SiteEnvironment,
+): CheckResult {
+  const result: CheckResult = { errors: [], warnings: [] };
+  for (const { file, source } of files) {
+    for (const link of findPathLinks(source)) {
+      if (pages.published.has(link.href)) continue;
+      const where = `${file}:${link.line}`;
+      const reason = pages.heldBack.get(link.href);
+      if (reason) {
+        result.errors.push(`${where} links to ${link.href}, which isn't public (${reason})`);
+      } else {
+        const message = `${where} links to ${link.href}, which doesn't exist`;
+        (environment === "production" ? result.errors : result.warnings).push(message);
+      }
+    }
+  }
+  return result;
+}
+
+/**
+ * The roadmap file must be valid, and until pricing is public it names no plan and no price: a
+ * paid feature is written as the feature it is.
+ */
+export function checkRoadmap(roadmap: ContentFile, phaseContext?: PhaseContext): CheckResult {
+  const result: CheckResult = { errors: [], warnings: [] };
+  let data: unknown;
+  try {
+    data = JSON.parse(roadmap.source);
+  } catch (error) {
+    result.errors.push(`${roadmap.file} isn't valid JSON: ${(error as Error).message}`);
+    return result;
+  }
+  const parsed = roadmapSchema.safeParse(data);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      result.errors.push(`${roadmap.file}: ${issue.path.join(".")} ${issue.message}`);
+    }
+    return result;
+  }
+  if (isPhaseFlagOn("pricing", phaseContext)) return result;
+  for (const item of parsed.data.items) {
+    const words = [...planWords(item.title), ...planWords(item.area)];
+    if (words.length > 0) {
+      result.errors.push(
+        `${roadmap.file}: "${item.title}" names a plan or a price (${words.join(", ")}) before pricing is public`,
+      );
     }
   }
   return result;
