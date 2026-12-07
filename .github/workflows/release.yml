@@ -47,16 +47,18 @@ jobs:
       - name: Install the canary from npm
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        # A new version can take minutes to reach every npm mirror. --prefer-online skips npm's
-        # cached package metadata, which would otherwise keep reporting the version as missing.
+        # npm can take several minutes to process a new version before it installs. Tries every 30
+        # seconds for up to 20 minutes, with a last try at the deadline. --prefer-online skips
+        # npm's cached package metadata, which would otherwise keep reporting the version as missing.
         run: |
           out=""
-          for attempt in 1 2 3 4 5 6 7 8; do
-            if out=$(cd "$RUNNER_TEMP" && npx --yes --prefer-online "kolamui@$VERSION" --version 2>"$RUNNER_TEMP/npx.log"); then
-              break
-            fi
+          deadline=$((SECONDS + 1200))
+          attempt=1
+          until out=$(cd "$RUNNER_TEMP" && npx --yes --prefer-online "kolamui@$VERSION" --version 2>"$RUNNER_TEMP/npx.log"); do
+            if [ "$SECONDS" -ge "$deadline" ]; then break; fi
             echo "Attempt $attempt: kolamui@$VERSION is not installable yet."
-            sleep $((attempt * 15))
+            attempt=$((attempt + 1))
+            sleep 30
           done
           echo "npx kolamui@$VERSION --version → $out"
           test "$out" = "$VERSION" || { cat "$RUNNER_TEMP/npx.log"; exit 1; }
