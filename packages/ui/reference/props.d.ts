@@ -164,6 +164,31 @@ export interface AttachmentProps {
 export declare function Attachment(
   props: AttachmentProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface TraceStep {
+  id: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  status: "pending" | "running" | "done" | "failed" | "skipped";
+  /** such as "1.2 s" */
+  duration?: string;
+  input?: unknown;
+  output?: unknown;
+  detail?: React.ReactNode;
+  /** a subagent's steps */
+  steps?: TraceStep[];
+}
+export interface TraceProps {
+  steps: TraceStep[];
+  variant?: "default" | "compact";
+  open?: string[];
+  onOpenChange?: (ids: string[]) => void;
+  /** default "Steps" */
+  "aria-label"?: string;
+}
+export declare function Trace(
+  props: TraceProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface MessageScrollerProps {
   /** default true; false keeps the reader's place even at the bottom */
   followNewest?: boolean;

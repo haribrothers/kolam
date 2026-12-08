@@ -81,6 +81,7 @@ import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
 import { ToolbarStates } from "./toolbar/toolbar.states";
 import { TooltipStates } from "./tooltip/tooltip.states";
+import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypographyStates } from "./typography/typography.states";
 
@@ -166,6 +167,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "toggle-group": ToggleGroupStates,
   toolbar: ToolbarStates,
   tooltip: TooltipStates,
+  trace: TraceStates,
   "tree-view": TreeViewStates,
   typography: TypographyStates,
 };

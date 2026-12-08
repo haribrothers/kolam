@@ -368,6 +368,15 @@ export const componentSystem: Record<string, SystemRow> = {
     sizes: { sizes: allSizes, part: s("toggle-group-item") },
   },
   toolbar: { corners: [[s("toolbar-button"), "badge"]] },
+  trace: {
+    corners: [
+      [s("trace"), "card"],
+      ["button[data-trace-row]", "control"],
+      [s("trace-icon"), "badge"],
+      [s("code-block-copy"), "badge"],
+    ],
+    note: "A card of 36 px rows; a row with detail is a disclosure button, and the detail holds code blocks.",
+  },
   tooltip: {
     corners: [[s("tooltip"), "badge"]],
     note: "A one-line label: it keeps the badge corner, as drawn on the overview sheet.",

@@ -82,6 +82,7 @@ export const componentNames = [
   "toggle-group",
   "toolbar",
   "tooltip",
+  "trace",
   "tree-view",
   "typography",
 ] as const;

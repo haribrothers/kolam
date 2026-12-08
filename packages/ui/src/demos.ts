@@ -83,6 +83,7 @@ import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
 import { ToolbarDemo } from "./toolbar/toolbar.demo";
 import { TooltipDemo } from "./tooltip/tooltip.demo";
+import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypographyDemo } from "./typography/typography.demo";
 
@@ -168,6 +169,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "toggle-group": ToggleGroupDemo,
   toolbar: ToolbarDemo,
   tooltip: TooltipDemo,
+  trace: TraceDemo,
   "tree-view": TreeViewDemo,
   typography: TypographyDemo,
 };

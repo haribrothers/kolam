@@ -80,6 +80,8 @@ import { ToastErrorWithRetryDemo } from "./toast/toast.error-with-retry.demo";
 import { ToastUndoActionDemo } from "./toast/toast.undo-action.demo";
 import { TooltipDisabledButtonDemo } from "./tooltip/tooltip.disabled-button.demo";
 import { TooltipToolbarShortcutsDemo } from "./tooltip/tooltip.toolbar-shortcuts.demo";
+import { TraceAgentDemo } from "./trace/trace.agent.demo";
+import { TraceCompactDemo } from "./trace/trace.compact.demo";
 
 /** Each component's extra examples, by registry item name and example name. The main demo is in demos.ts. */
 export const examples: Readonly<Record<string, Readonly<Record<string, ComponentType>>>> = {
@@ -213,5 +215,9 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
   tooltip: {
     "disabled-button": TooltipDisabledButtonDemo,
     "toolbar-shortcuts": TooltipToolbarShortcutsDemo,
+  },
+  trace: {
+    agent: TraceAgentDemo,
+    compact: TraceCompactDemo,
   },
 };

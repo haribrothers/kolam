@@ -63,6 +63,6 @@
   { "shadcn": "Toggle", "kolam": "toggle" },
   { "shadcn": "Toggle Group", "kolam": "toggle-group" },
   { "shadcn": "Tooltip", "kolam": "tooltip" },
-  { "shadcn": "Trace", "kolam": "trace", "planned": true, "phase": 3 },
+  { "shadcn": "Trace", "kolam": "trace" },
   { "shadcn": "Typography", "kolam": "typography" }
 ]

@@ -77,4 +77,23 @@ export const chat: Record<string, () => ReactNode> = {
       </span>
     </span>
   ),
+  trace: () => (
+    <span className="absolute inset-x-5 top-6 flex flex-col gap-0.5 rounded-card border border-border bg-surface p-1.5 text-xs">
+      <span className="flex h-8 items-center gap-2 px-1.5">
+        <span className="size-5 shrink-0 rounded-badge bg-muted" />
+        <span className="flex-1 font-medium">Searched the docs</span>
+        <span className="text-muted-foreground tabular-nums">1.2 s</span>
+        <span className="text-success-text">✓</span>
+      </span>
+      <span className="flex h-8 items-center gap-2 px-1.5">
+        <span className="size-5 shrink-0 rounded-badge bg-muted" />
+        <span
+          className={`${anim} flex-1 font-medium text-muted-foreground thumb-on:text-foreground`}
+        >
+          Writing the answer
+        </span>
+        <span className="size-3 rounded-full border-2 border-track border-t-accent motion-safe:thumb-on:animate-spin" />
+      </span>
+    </span>
+  ),
 };

@@ -78,7 +78,15 @@ export const coreComponentGroups = {
     "time-zone-select",
     "recurrence-editor",
   ],
-  "Chat & code": ["code-block", "bubble", "message", "marker", "message-scroller", "attachment"],
+  "Chat & code": [
+    "code-block",
+    "bubble",
+    "message",
+    "marker",
+    "message-scroller",
+    "attachment",
+    "trace",
+  ],
 } as const;
 
 export const coreComponents: string[] = Object.values(coreComponentGroups).flat();

@@ -1,0 +1,22 @@
+{
+  "name": "trace",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Trace",
+  "summary": "The steps an assistant took, one row each, with the tool's input and output, why a step failed and a subagent's steps one click away.",
+  "packages": ["tailwind-variants"],
+  "uses": ["code-block", "collapsible", "spinner"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "agent", "tool call", "steps", "reasoning", "subagent", "timeline"]
+  },
+  "accessibility": [
+    "The steps are an ordered list named \"Steps\" by default, and each row's status word (Done, Running, Waiting, Failed or Skipped) is read with it.",
+    "A step with detail is a disclosure button: Enter or Space opens it and aria-expanded reports the state. A step without detail is not a Tab stop.",
+    "Status never rests on colour: each one has its own icon and word.",
+    "With reduced motion a running step's title stops shimmering and its spinner turns three times slower.",
+    "Rows are 44 px tall on touch screens."
+  ],
+  "examples": ["agent", "compact"]
+}
