@@ -120,8 +120,8 @@ describe("US-SITE-02 hero kolam drawing", () => {
   it("times every loop from the motion tokens and pauses them all off screen", () => {
     const moving = movingRules();
     expect(moving).not.toMatch(/\d(ms|s)\b/);
-    expect(moving).toMatch(/\[data-motion="paused"\] \* \{\s*animation-play-state: paused;/);
-    expect(renderHome(12).match(/data-motion="running"/g)?.length).toBeGreaterThanOrEqual(5);
+    expect(moving).toMatch(/\[data-home-motion="paused"\] \* \{\s*animation-play-state: paused;/);
+    expect(renderHome(12).match(/data-home-motion="running"/g)?.length).toBeGreaterThanOrEqual(5);
   });
 
   it("keeps the canvas out of the accessibility tree", () => {

@@ -74,13 +74,13 @@ test.describe("US-SITE-05 Why Kolam with four live cards", () => {
   test("pauses the terminal loop while the card is off screen", async ({ page }) => {
     await page.goto("/");
     await hydrated(page);
-    await expect(section(page)).toHaveAttribute("data-motion", "paused");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(output(page), "animation-play-state")).toBe("paused");
     await card(page, "update").scrollIntoViewIfNeeded();
-    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
     expect(await styleOf(output(page), "animation-play-state")).toBe("running");
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(section(page)).toHaveAttribute("data-motion", "paused");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(output(page), "animation-play-state")).toBe("paused");
   });
 

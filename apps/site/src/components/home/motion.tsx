@@ -72,5 +72,5 @@ type MotionScopeProps = ComponentProps<"div"> & {
 export function MotionScope({ as: Tag = "div", ...props }: MotionScopeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(ref);
-  return <Tag ref={ref} data-motion={onScreen === false ? "paused" : "running"} {...props} />;
+  return <Tag ref={ref} data-home-motion={onScreen === false ? "paused" : "running"} {...props} />;
 }

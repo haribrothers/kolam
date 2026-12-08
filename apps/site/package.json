@@ -36,6 +36,7 @@
     "@internal/ui": "workspace:*",
     "@kolamui/registry": "workspace:*",
     "@kolamui/schema": "workspace:*",
+    "@kolamui/motion": "workspace:*",
     "@kolamui/tokens": "workspace:*",
     "@lezer/highlight": "catalog:",
     "@modelcontextprotocol/sdk": "catalog:",

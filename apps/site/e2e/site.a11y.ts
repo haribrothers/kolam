@@ -9,6 +9,7 @@ const pages = [
   "/docs",
   "/docs/installation",
   "/docs/theming",
+  "/docs/motion",
   "/docs/ai-mcp",
   "/docs/kolam-json",
   "/docs/cli",

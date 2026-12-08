@@ -112,7 +112,7 @@ test.describe("US-SITE-04 Studio band with a theme switch", () => {
     await expect(band(page)).toHaveAttribute("data-cycling", "");
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(band(page)).not.toHaveAttribute("data-cycling", "");
-    await expect(band(page)).toHaveAttribute("data-motion", "paused");
+    await expect(band(page)).toHaveAttribute("data-home-motion", "paused");
   });
 
   test("bobs the three windows at their own pace", async ({ page }) => {

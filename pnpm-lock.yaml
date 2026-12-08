@@ -299,6 +299,9 @@ importers:
       '@internal/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@kolamui/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
       '@kolamui/registry':
         specifier: workspace:*
         version: link:../../packages/registry

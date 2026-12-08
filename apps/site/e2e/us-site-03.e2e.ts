@@ -83,7 +83,7 @@ test.describe("US-SITE-03 live components in Pieces, not pages", () => {
     await page.goto("/");
     await hydrated(page);
     await board(page).scrollIntoViewIfNeeded();
-    await expect(board(page)).toHaveAttribute("data-motion", "running");
+    await expect(board(page)).toHaveAttribute("data-home-motion", "running");
     const loops = await Promise.all(
       Array.from({ length: 8 }, (_, index) => loopOf(pieces(page).nth(index))),
     );
@@ -120,10 +120,10 @@ test.describe("US-SITE-03 live components in Pieces, not pages", () => {
   test("pauses the pieces while the board is off screen", async ({ page }) => {
     await page.goto("/");
     await hydrated(page);
-    await expect(board(page)).toHaveAttribute("data-motion", "paused");
+    await expect(board(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(pieces(page).first(), "animation-play-state")).toBe("paused");
     await board(page).scrollIntoViewIfNeeded();
-    await expect(board(page)).toHaveAttribute("data-motion", "running");
+    await expect(board(page)).toHaveAttribute("data-home-motion", "running");
     expect(await styleOf(pieces(page).first(), "animation-play-state")).toBe("running");
   });
 

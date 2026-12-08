@@ -1,0 +1,64 @@
+---
+title: Motion
+description: "@kolamui/motion gives every component the same timing and feel. Simple transitions run in CSS with no JavaScript. Springs, gestures and layout moves load Motion only when a component needs them."
+release: internal
+---
+
+```bash
+npx kolamui add motion
+```
+
+This writes `components/motion.tsx` (`Motion`, `MotionList`, `MotionConfig`, `useReducedMotion`)
+and installs `@kolamui/motion`. The motion tokens already came with your theme.
+
+## Principles
+
+<Cards columns={4}>
+  <Card title="Show what changed">
+    Motion explains cause and effect. Never decoration on its own.
+  </Card>
+  <Card title="Quick by default">Most UI motion is 120–320 ms. Nothing blocks input.</Card>
+  <Card title="Interruptible">Closing a menu mid-animation reverses from where it is.</Card>
+  <Card title="Respects reduced motion">
+    Movement becomes a fade. Loops stop on the final frame.
+  </Card>
+</Cards>
+
+## Use a preset
+
+<UsePreset />
+
+Pass an exit preset to `exit` and wrap the element in `MotionPresence`, from
+`@kolamui/motion/presence`, to animate it out. Exits take 25% less time than the matching enter and
+use `--ease-exit`.
+
+## Motion tokens
+
+<MotionTokens />
+
+## Play on scroll
+
+```tsx
+<Motion preset="fade-up" trigger="in-view">
+  <Card>…</Card>
+</Motion>
+```
+
+With `trigger="in-view"` the preset plays once a quarter of the element has scrolled into view
+(`amount`, 0 to 1). A `MotionList` staggers its items in then. It plays once, or each time it comes
+back with `once={false}`; an element already in view plays straight away. Content is hidden only
+after the page has hydrated, so a page without JavaScript shows everything.
+
+## Reduced motion
+
+When the system asks for reduced motion, every preset swaps movement for a short fade at
+`--duration-fast`, looping animations stop on their last frame, and springs become instant. `shake`
+and `wiggle` play nothing, so the element stays where it is, and `highlight` keeps its colour flash.
+Force a setting for a part of the page with `MotionConfig`:
+
+```tsx
+<MotionConfig reducedMotion="always">…</MotionConfig>
+```
+
+`always` reduces motion whatever the system says and wins over `never`, which ignores the system
+setting (for kiosks and demos only).

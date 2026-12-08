@@ -21,16 +21,18 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
+import { MotionTokens, UsePreset } from "./motion-docs";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
 
 const cardColumns = {
   2: "sm:grid-cols-2",
   3: "sm:grid-cols-2 lg:grid-cols-3",
+  4: "sm:grid-cols-2 lg:grid-cols-4",
 } as const;
 
 /** A grid of cards, such as the Introduction page's next steps. */
-function Cards({ columns = 2, children }: { columns?: 2 | 3; children: ReactNode }) {
+function Cards({ columns = 2, children }: { columns?: 2 | 3 | 4; children: ReactNode }) {
   return <div className={`not-prose my-6 grid gap-4 ${cardColumns[columns]}`}>{children}</div>;
 }
 
@@ -146,6 +148,8 @@ export const mdxComponents: MDXComponents = {
   ManualSetup,
   Callout,
   TokenReference,
+  MotionTokens,
+  UsePreset,
   ThemeSettings,
   ThemeBlockCode,
   AiDocsFiles,

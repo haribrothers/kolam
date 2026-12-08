@@ -204,21 +204,21 @@ test.describe("US-SITE-02 hero kolam drawing", () => {
   test("pauses every loop while the hero is off screen or the tab is hidden", async ({ page }) => {
     await page.goto("/");
     await hydrated(page);
-    await expect(hero(page)).toHaveAttribute("data-motion", "running");
+    await expect(hero(page)).toHaveAttribute("data-home-motion", "running");
     expect(await styleOf(dots(page).first(), "animation-play-state")).toBe("running");
 
     await page.locator("footer").scrollIntoViewIfNeeded();
-    await expect(hero(page)).toHaveAttribute("data-motion", "paused");
+    await expect(hero(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(dots(page).first(), "animation-play-state")).toBe("paused");
     expect(await styleOf(chips(page).first(), "animation-play-state")).toBe("paused");
     await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(hero(page)).toHaveAttribute("data-motion", "running");
+    await expect(hero(page)).toHaveAttribute("data-home-motion", "running");
 
     await setTabHidden(page, true);
-    await expect(hero(page)).toHaveAttribute("data-motion", "paused");
+    await expect(hero(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(lines(page).first(), "animation-play-state")).toBe("paused");
     await setTabHidden(page, false);
-    await expect(hero(page)).toHaveAttribute("data-motion", "running");
+    await expect(hero(page)).toHaveAttribute("data-home-motion", "running");
     expect(await styleOf(lines(page).first(), "animation-play-state")).toBe("running");
   });
 

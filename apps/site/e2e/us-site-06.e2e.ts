@@ -65,7 +65,7 @@ test.describe("US-SITE-06 blocks marquee", () => {
     await page.goto(preview);
     await hydrated(page);
     await section(page).scrollIntoViewIfNeeded();
-    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
     expect(await loopOf(track(page, 0))).toMatchObject({
       name: "home-marquee",
       duration: 70_000,
@@ -112,7 +112,7 @@ test.describe("US-SITE-06 blocks marquee", () => {
     await page.goto(preview);
     await hydrated(page);
     await section(page).scrollIntoViewIfNeeded();
-    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
     const state = async (index: number) => (await loopOf(track(page, index)))?.state;
     await row(page, 0).hover();
     expect(await state(0)).toBe("paused");
@@ -126,10 +126,10 @@ test.describe("US-SITE-06 blocks marquee", () => {
   test("pauses both rows while the section is off screen", async ({ page }) => {
     await page.goto(preview);
     await hydrated(page);
-    await expect(section(page)).toHaveAttribute("data-motion", "paused");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
     expect(await styleOf(track(page, 0), "animation-play-state")).toBe("paused");
     await section(page).scrollIntoViewIfNeeded();
-    await expect(section(page)).toHaveAttribute("data-motion", "running");
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
     expect(await styleOf(track(page, 0), "animation-play-state")).toBe("running");
   });
 
