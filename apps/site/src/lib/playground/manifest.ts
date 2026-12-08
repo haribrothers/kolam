@@ -40,11 +40,25 @@ export interface ManifestItem {
   status: string;
   pro?: boolean | undefined;
   uses?: string[] | undefined;
+  packages?: string[] | undefined;
 }
 
-/** Free and listed: deprecated items and items for paying customers are never offered. */
+/**
+ * npm packages a sandbox can't install yet: npm holds only a placeholder under the name, so items
+ * that need one are not offered.
+ */
+export const unpublishedPackages = ["@kolamui/motion"];
+
+/**
+ * Free, listed and installable: deprecated items, items for paying customers and items that need an
+ * unpublished package are never offered.
+ */
 function offered(item: ManifestItem): boolean {
-  return item.status !== "deprecated" && item.pro !== true;
+  return (
+    item.status !== "deprecated" &&
+    item.pro !== true &&
+    !(item.packages ?? []).some((name) => unpublishedPackages.includes(name))
+  );
 }
 
 /** Every name an item needs through `uses`, the item itself included; undefined if one is missing. */

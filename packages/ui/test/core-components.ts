@@ -92,8 +92,19 @@ export const coreComponentGroups = {
 
 export const coreComponents: string[] = Object.values(coreComponentGroups).flat();
 
+/** The motion effects: component items that bring a page to life, kept apart from the core set. */
+export const effects = [
+  "marquee",
+  "number-ticker",
+  "pulli-field",
+  "spotlight-card",
+  "text-shimmer",
+  "typewriter",
+];
+
 /**
  * Component items in the UI package that are not core components: the registry build's test item,
- * and the theme provider, which sets the mode for the page rather than drawing a component.
+ * the theme provider, which sets the mode for the page rather than drawing a component, and the
+ * motion effects.
  */
-export const notCoreComponents = ["placeholder", "theme-provider"];
+export const notCoreComponents = ["placeholder", "theme-provider", ...effects];

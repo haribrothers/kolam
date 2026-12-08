@@ -1,0 +1,18 @@
+{
+  "name": "number-ticker",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Number ticker",
+  "summary": "A number whose digits roll to each new value over 600 ms, in tabular figures, and announce the final value once. It jumps straight to the value with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "keywords": ["counter", "count up", "stat", "animated number", "odometer", "effect"]
+  },
+  "accessibility": [
+    "Screen readers hear only the final number, once: the rolling digits are hidden from them and a polite live region carries the value.",
+    "Tabular figures keep the digits from shifting while they roll.",
+    "It waits while off screen or in a hidden tab, then rolls on. With reduced motion on it shows the new value at once."
+  ]
+}

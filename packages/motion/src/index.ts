@@ -21,3 +21,4 @@ export {
   type MotionSide,
   motionPresets,
 } from "./presets";
+export { type NumberTickerOptions, useNumberTicker } from "./ticker";

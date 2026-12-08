@@ -132,6 +132,19 @@ With `trigger="in-view"` the preset plays when `amount` of the element (0 to 1, 
 
 Content waits hidden only once the page has hydrated, so server-rendered pages, printed pages and pages whose JavaScript fails to load show everything.
 
+## Roll a number
+
+```tsx
+const ref = useRef<HTMLSpanElement>(null);
+const shown = useNumberTicker(installs, ref);
+
+<span ref={ref} className="tabular-nums">
+  {Math.round(shown)}
+</span>;
+```
+
+`useNumberTicker` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-ticker` effect (`npx kolamui add number-ticker`) uses it and has screen readers hear only the final number.
+
 ## Reduced motion
 
 When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), `shake` and `wiggle` play nothing (the element stays where it is), `highlight` keeps its colour flash, a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.

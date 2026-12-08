@@ -1,0 +1,18 @@
+{
+  "name": "pulli-field",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli field",
+  "summary": "A kolam dot grid behind a hero or a section, with waves rippling out from the centre in your accent colour. It rests off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "backgrounds",
+    "keywords": ["background", "dot grid", "kolam", "ripple", "wave", "pattern", "effect"]
+  },
+  "accessibility": [
+    "The dots are decorative and hidden from screen readers; the content on top reads as usual.",
+    "The waves stop while the field is off screen or the tab is hidden.",
+    "With reduced motion on, every dot rests in the faint colour and nothing moves."
+  ]
+}

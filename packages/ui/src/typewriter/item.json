@@ -1,0 +1,18 @@
+{
+  "name": "typewriter",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Typewriter",
+  "summary": "Types a line one character at a time with a blinking caret, while screen readers get the full text from the start. With reduced motion the full text shows at once.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "keywords": ["typing", "type on", "caret", "terminal text", "hero text", "effect"]
+  },
+  "accessibility": [
+    "Screen readers get the full text from the start; the characters as they appear are hidden from them.",
+    "The caret is decorative.",
+    "Typing waits while off screen or in a hidden tab. With reduced motion on the full text shows at once and the caret holds still."
+  ]
+}

@@ -43,6 +43,7 @@ import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { LabelDemo } from "./label/label.demo";
 import { MarkerDemo } from "./marker/marker.demo";
+import { MarqueeDemo } from "./marquee/marquee.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
@@ -50,12 +51,14 @@ import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
+import { NumberTickerDemo } from "./number-ticker/number-ticker.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
+import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
@@ -70,11 +73,13 @@ import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { SpotlightCardDemo } from "./spotlight-card/spotlight-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
+import { TextShimmerDemo } from "./text-shimmer/text-shimmer.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { TimePickerDemo } from "./time-picker/time-picker.demo";
@@ -86,6 +91,7 @@ import { ToolbarDemo } from "./toolbar/toolbar.demo";
 import { TooltipDemo } from "./tooltip/tooltip.demo";
 import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
+import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
@@ -130,6 +136,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   kbd: KbdDemo,
   label: LabelDemo,
   marker: MarkerDemo,
+  marquee: MarqueeDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
@@ -137,12 +144,14 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
+  "number-ticker": NumberTickerDemo,
   pagination: PaginationDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
+  "pulli-field": PulliFieldDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "recurrence-editor": RecurrenceEditorDemo,
@@ -157,11 +166,13 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spinner: SpinnerDemo,
+  "spotlight-card": SpotlightCardDemo,
   stepper: StepperDemo,
   switch: SwitchDemo,
   table: TableDemo,
   tabs: TabsDemo,
   "tags-input": TagsInputDemo,
+  "text-shimmer": TextShimmerDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
   "time-picker": TimePickerDemo,
@@ -173,5 +184,6 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   tooltip: TooltipDemo,
   trace: TraceDemo,
   "tree-view": TreeViewDemo,
+  typewriter: TypewriterDemo,
   typography: TypographyDemo,
 };

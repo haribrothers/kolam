@@ -410,4 +410,11 @@ export const componentSystem: Record<string, SystemRow> = {
     ],
   },
   typography: { note: "Text styles." },
+  // The motion effects.
+  marquee: { corners: [[s("marquee"), "control"]] },
+  "number-ticker": { note: "A number in running text." },
+  "pulli-field": { note: "A background; the section it fills sets its corners." },
+  "spotlight-card": { corners: [[s("spotlight-card"), "card"]] },
+  "text-shimmer": { note: "Text." },
+  typewriter: { note: "Text." },
 };

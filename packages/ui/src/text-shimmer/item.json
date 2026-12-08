@@ -1,0 +1,18 @@
+{
+  "name": "text-shimmer",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text shimmer",
+  "summary": "A sheen that sweeps across a headline while the text stays readable at 4.5:1. The text is plain off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "keywords": ["shine", "sheen", "gradient text", "headline", "shimmer", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the text as it is; the sheen is only colour.",
+    "Both colours of the sheen keep 4.5:1 contrast on the background and surface tokens.",
+    "The sheen stops off screen and in a hidden tab. With reduced motion on the text is plain foreground."
+  ]
+}

@@ -1,0 +1,65 @@
+"use client";
+
+import { type Ref, useEffect, useRef, useState } from "react";
+import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { caretKeyframes, type TypewriterProps, typewriterStyles } from "./styles";
+
+/** One character's time: --duration-fast on the element, in ms. */
+function characterTime(element: HTMLElement): number {
+  const value = getComputedStyle(element).getPropertyValue("--duration-fast").trim();
+  const number = Number.parseFloat(value);
+  if (!Number.isFinite(number)) return 0;
+  return value.endsWith("ms") ? number : number * 1000;
+}
+
+/**
+ * Types its text one character at a time, one per --duration-fast, with a blinking caret. Screen
+ * readers get the full text from the start. Typing waits while off screen or in a hidden tab; with
+ * reduced motion the full text shows at once.
+ */
+export function Typewriter({
+  text,
+  as: Element = "span",
+  className,
+  ref,
+  ...props
+}: TypewriterProps) {
+  const own = useRef<HTMLElement | null>(null);
+  const still = useStill(own);
+  const onScreen = useOnScreen(own);
+  // How far it has typed, and of which text: a new text starts again from its first character.
+  const [progress, setProgress] = useState({ text, count: 0 });
+  const typed = progress.text === text ? progress.count : 0;
+  const styles = typewriterStyles();
+
+  useEffect(() => {
+    const element = own.current;
+    if (still || !onScreen || !element || typed >= text.length) return;
+    const time = characterTime(element);
+    const next = time ? typed + 1 : text.length;
+    if (!time) return setProgress({ text, count: next });
+    const timer = setTimeout(() => setProgress({ text, count: next }), time);
+    return () => clearTimeout(timer);
+  }, [still, onScreen, typed, text]);
+
+  const shown = still ? text : text.slice(0, typed);
+  return (
+    <Element
+      {...props}
+      ref={shareRef(own, ref as Ref<HTMLElement>)}
+      data-slot="typewriter"
+      data-still={still ? "" : undefined}
+      data-paused={onScreen ? undefined : ""}
+      className={styles.root({ className })}
+    >
+      <style href="kolam-caret" precedence="kolam">
+        {caretKeyframes}
+      </style>
+      <span className={styles.full()}>{text}</span>
+      <span aria-hidden="true">
+        {shown}
+        <span className={styles.caret()} />
+      </span>
+    </Element>
+  );
+}
