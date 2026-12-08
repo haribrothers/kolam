@@ -55,6 +55,7 @@ import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
 import { ProgressDemo } from "./progress/progress.demo";
+import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
@@ -141,6 +142,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
   progress: ProgressDemo,
+  "prompt-input": PromptInputDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "recurrence-editor": RecurrenceEditorDemo,

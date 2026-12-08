@@ -54,6 +54,7 @@ export const componentNames = [
   "placeholder",
   "popover",
   "progress",
+  "prompt-input",
   "questionnaire",
   "radio-group",
   "recurrence-editor",

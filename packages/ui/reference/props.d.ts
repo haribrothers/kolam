@@ -189,6 +189,35 @@ export interface TraceProps {
 export declare function Trace(
   props: TraceProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface PromptInputModel {
+  value: string;
+  label: string;
+  description?: string;
+}
+export interface PromptInputProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  onSubmit: (message: { text: string; files: File[] }) => void;
+  /** "streaming" turns Send into Stop */
+  status?: "ready" | "streaming";
+  onStop?: () => void;
+  placeholder?: string;
+  attachments?: React.ReactNode;
+  /** shows "Attach files"; pasted files arrive here too */
+  onAttach?: (files: File[]) => void;
+  /** content of the "Tools" menu */
+  tools?: React.ReactNode;
+  models?: PromptInputModel[];
+  model?: string;
+  onModelChange?: (value: string) => void;
+  disabled?: boolean;
+  note?: React.ReactNode;
+  variant?: "default" | "compact";
+  maxLength?: number;
+}
+export declare function PromptInput(
+  props: PromptInputProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface MessageScrollerProps {
   /** default true; false keeps the reader's place even at the bottom */
   followNewest?: boolean;

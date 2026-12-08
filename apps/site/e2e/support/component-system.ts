@@ -273,6 +273,25 @@ export const componentSystem: Record<string, SystemRow> = {
   placeholder: { note: "A test item for the registry build; it never ships." },
   popover: { corners: [[s("popover-content"), "overlay"]] },
   progress: { corners: [[s("progress-indicator"), "full"]] },
+  "prompt-input": {
+    corners: [
+      [`${s("prompt-input-toolbar")} [data-prompt-send]`, "full"],
+      [`${s("prompt-input-toolbar")} [data-prompt-model]`, "control"],
+    ],
+    focusExceptions: [
+      [
+        `${s("prompt-input")} ${s("textarea")}`,
+        "The text area draws no box: the prompt input around it shows the ring edge and halo.",
+      ],
+    ],
+    disabledExceptions: [
+      [
+        `${s("prompt-input")} ${s("textarea")}`,
+        "The whole prompt input dims to 50%, so the text area inside it does not dim again.",
+      ],
+    ],
+    note: "A field with 16 px corners; its icon buttons are 28 px and Send is a 32 px circle.",
+  },
   questionnaire: { corners: [[s("questionnaire"), "card"]] },
   "radio-group": { corners: [["[role=radio]", "full"]] },
   "recurrence-editor": {

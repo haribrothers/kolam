@@ -77,6 +77,20 @@ export const chat: Record<string, () => ReactNode> = {
       </span>
     </span>
   ),
+  "prompt-input": () => (
+    <span className="absolute inset-x-5 top-8 flex flex-col gap-3 rounded-2xl border border-input bg-surface p-3 text-xs">
+      <span className="text-muted-foreground">Ask Acme Assistant anything</span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        <span className="size-4 rounded-badge border border-border" />
+        <span>Standard ⌄</span>
+        <span
+          className={`${anim} ms-auto flex size-7 items-center justify-center rounded-full bg-muted text-muted-foreground thumb-on:bg-primary thumb-on:text-primary-foreground`}
+        >
+          ↑
+        </span>
+      </span>
+    </span>
+  ),
   trace: () => (
     <span className="absolute inset-x-5 top-6 flex flex-col gap-0.5 rounded-card border border-border bg-surface p-1.5 text-xs">
       <span className="flex h-8 items-center gap-2 px-1.5">

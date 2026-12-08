@@ -54,6 +54,7 @@ import { MessageScrollerHistoryDemo } from "./message-scroller/message-scroller.
 import { MessageScrollerLongConversationDemo } from "./message-scroller/message-scroller.long-conversation.demo";
 import { PopoverFieldHelpDemo } from "./popover/popover.field-help.demo";
 import { PopoverWithAFormDemo } from "./popover/popover.with-a-form.demo";
+import { PromptInputCompactDemo } from "./prompt-input/prompt-input.compact.demo";
 import { RadioGroupInAFormDemo } from "./radio-group/radio-group.in-a-form.demo";
 import { RadioGroupOptionCardsDemo } from "./radio-group/radio-group.option-cards.demo";
 import { RadioGroupWithDescriptionsDemo } from "./radio-group/radio-group.with-descriptions.demo";
@@ -171,6 +172,9 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
   popover: {
     "field-help": PopoverFieldHelpDemo,
     "with-a-form": PopoverWithAFormDemo,
+  },
+  "prompt-input": {
+    compact: PromptInputCompactDemo,
   },
   "radio-group": {
     "in-a-form": RadioGroupInAFormDemo,

@@ -86,6 +86,7 @@ export const coreComponentGroups = {
     "message-scroller",
     "attachment",
     "trace",
+    "prompt-input",
   ],
 } as const;
 

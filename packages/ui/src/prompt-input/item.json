@@ -1,0 +1,22 @@
+{
+  "name": "prompt-input",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Prompt input",
+  "summary": "Where people write to an assistant, with files, a tools menu, a model menu and send or stop.",
+  "packages": ["tailwind-variants"],
+  "uses": ["attachment", "button", "dropdown-menu", "textarea", "tooltip"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "composer", "prompt", "message box", "send", "assistant", "model picker"]
+  },
+  "accessibility": [
+    "The text area is labelled \"Message\" for assistive technology; Enter sends, Shift + Enter adds a line, and Enter that picks a word in an input method never sends.",
+    "\"Send message\" stays disabled until there is text or a file; while a reply streams it becomes \"Stop the reply\".",
+    "\"Attach files\" and \"Tools\" are named icon buttons; the model menu lists the app's models with the current one checked.",
+    "Focus inside shows the ring edge and its soft halo around the whole input.",
+    "Disabled, it dims to 50% and says why in the note under it."
+  ],
+  "examples": ["compact"]
+}

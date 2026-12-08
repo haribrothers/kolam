@@ -53,6 +53,7 @@ import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
 import { ProgressStates } from "./progress/progress.states";
+import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
@@ -139,6 +140,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   placeholder: PlaceholderStates,
   popover: PopoverStates,
   progress: ProgressStates,
+  "prompt-input": PromptInputStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "recurrence-editor": RecurrenceEditorStates,
