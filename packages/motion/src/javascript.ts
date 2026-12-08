@@ -90,13 +90,19 @@ export function playPop(element: HTMLElement): Playback {
 
 /**
  * `flip`: turns the card to its back face over `--duration-slower` with `--ease-standard`, seen
- * from `--perspective-near`. The card ends on its back face even if Motion can't load.
+ * from `--perspective-near`, or over the `duration` and `ease` the wrapper was given. The card
+ * ends on its back face even if Motion can't load.
  */
 export function playFlip(element: HTMLElement): Playback {
   let running: Playback | undefined;
   let stopped = false;
-  const duration = readSeconds(element, "--duration-slower");
-  const ease = readCubicBezier(element, "--ease-standard");
+  const duration =
+    readSeconds(element, "--k-motion-duration") ?? readSeconds(element, "--duration-slower");
+  const ease =
+    token(element, "--k-motion-ease") === "linear"
+      ? "linear"
+      : (readCubicBezier(element, "--k-motion-ease") ??
+        readCubicBezier(element, "--ease-standard"));
   const perspective = token(element, "--perspective-near");
   if (duration === null || !ease || !perspective) return { stop() {} };
   const turn = (degrees: number) => `perspective(${perspective}) rotateY(${degrees}deg)`;

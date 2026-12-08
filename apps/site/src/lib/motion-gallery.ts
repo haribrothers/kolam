@@ -166,6 +166,8 @@ export interface GalleryPreset {
   description: string;
   /** "200ms · ease-enter", "1.6s loop · linear", "spring-bouncy · 400 / 18". */
   timing: string;
+  /** Played by CSS keyframes, or by Motion in JavaScript. */
+  engine: "css" | "javascript";
   /** Turns in depth: the card carries a "3D" tag. */
   depth: boolean;
   /** Loops while its card is hovered or focused. */
@@ -232,6 +234,7 @@ export function galleryPresets(
       group: info.group,
       description: own.description,
       timing: timingOf(name, own, tokens),
+      engine: info.engine,
       depth: Boolean(info.depth),
       loops: Boolean(own.loops),
       spring,

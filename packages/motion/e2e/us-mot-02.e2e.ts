@@ -101,6 +101,22 @@ test.describe("US-MOT-02", () => {
     });
   });
 
+  test("duration and ease replace the timing of a JavaScript preset too", async ({ page }) => {
+    await page.goto("/?scene=overrides");
+    const turn = (id: string) =>
+      page.getByTestId(id).evaluate((element) => {
+        const [running] = element.getAnimations();
+        const effect = running?.effect;
+        return effect
+          ? { duration: effect.getComputedTiming().duration, easing: effect.getTiming().easing }
+          : null;
+      });
+    await expect.poll(() => turn("flip"), { timeout: 5000 }).not.toBeNull();
+    expect(await turn("flip")).toEqual({ duration: 320, easing: "cubic-bezier(0, 0, 0.2, 1)" });
+    await expect.poll(() => turn("flip-linear"), { timeout: 5000 }).not.toBeNull();
+    expect(await turn("flip-linear")).toEqual({ duration: 480, easing: "linear" });
+  });
+
   test("clicks and typing reach content while it is still animating in", async ({ page }) => {
     await page.goto("/?scene=input");
     const form = page.getByTestId("form");

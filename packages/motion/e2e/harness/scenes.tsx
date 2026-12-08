@@ -211,6 +211,14 @@ export const scenes: Record<string, ComponentType> = {
       <Motion preset="fade-up" ease="standard" delay={40} data-testid="standard">
         <Box label="standard" />
       </Motion>
+      <Motion preset="flip" duration={320} ease="enter" data-testid="flip" className="h-16 w-40">
+        <Box label="Front" />
+        <Box label="Back" />
+      </Motion>
+      <Motion preset="flip" ease="linear" data-testid="flip-linear" className="h-16 w-40">
+        <Box label="Front" />
+        <Box label="Back" />
+      </Motion>
     </div>
   ),
 
