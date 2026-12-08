@@ -21,6 +21,8 @@ export const motionPresets = {
   fade: { group: "enter", engine: "css", reduced: "fade" },
   "fade-up": { group: "enter", engine: "css", reduced: "fade" },
   pop: { group: "enter", engine: "javascript", reduced: "fade" },
+  "pulse-ring": { group: "attention", engine: "css", reduced: "final-frame" },
+  shimmer: { group: "attention", engine: "css", reduced: "final-frame" },
 } as const satisfies Record<string, MotionPresetInfo>;
 
 export type BuiltInMotionPreset = keyof typeof motionPresets;

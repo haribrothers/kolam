@@ -43,23 +43,27 @@ CSS presets need no JavaScript, so they also work from server components: import
 <ul data-motion-list="fade-up">…</ul>
 ```
 
-| Preset    | Group | What it does                                          | Reduced motion |
-| --------- | ----- | ----------------------------------------------------- | -------------- |
-| `fade`    | Enter | Opacity only (`--duration-base`, `--ease-enter`)      | fade           |
-| `fade-up` | Enter | Rises 12 px while it fades in (`--duration-base`)     | fade           |
-| `pop`     | Enter | Scales up on `--spring-bouncy` with a small overshoot | fade           |
+| Preset       | Group     | What it does                                          | Reduced motion |
+| ------------ | --------- | ----------------------------------------------------- | -------------- |
+| `fade`       | Enter     | Opacity only (`--duration-base`, `--ease-enter`)      | fade           |
+| `fade-up`    | Enter     | Rises 12 px while it fades in (`--duration-base`)     | fade           |
+| `pop`        | Enter     | Scales up on `--spring-bouncy` with a small overshoot | fade           |
+| `pulse-ring` | Attention | Loops a fading ring every 1.6 s (`--duration-loop`)   | final frame    |
+| `shimmer`    | Attention | Loops a sheen every 1.6 s (`--duration-loop`, linear) | final frame    |
 
 `pop` is a JavaScript preset: Motion (motion.dev) runs it and loads the first time one plays, so pages that use only CSS presets never download it.
 
 ## Reduced motion
 
-When the system asks for reduced motion, every preset plays its reduced form: a fade at `--duration-fast` (120 ms).
+When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.
 
 ```tsx
 <MotionConfig reducedMotion="always">…</MotionConfig>;
 ```
 
-`MotionConfig` sets the rule for everything inside it: `user` (default) follows the system setting, `always` reduces motion whatever the system says, and `never` ignores it (for kiosks and demos only). `always` wins over `never`. `useReducedMotion()` returns `true` where motion is reduced.
+`MotionConfig` sets the rule for everything inside it: `user` (default) follows the system setting, `always` reduces motion whatever the system says, and `never` ignores it (for kiosks and demos only). `always` wins over `never`. `useReducedMotion()` returns `true` where motion is reduced. Kolam components and the `motion-reduce:` and `motion-safe:` Tailwind variants follow the same rule.
+
+The project's rule is `motion.reducedMotion` in `kolam.json` (`"user"` by default); `kolam add motion` writes it into `components/motion.tsx`. `"never"` makes presets play normally whatever the system says, for kiosks and demos only.
 
 ## Licence
 

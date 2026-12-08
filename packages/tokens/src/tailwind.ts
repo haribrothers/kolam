@@ -1,9 +1,44 @@
 import type { Tokens } from "./types";
 
+const always = '[data-reduced-motion="always"], [data-reduced-motion="always"] *';
+const never = '[data-reduced-motion="never"], [data-reduced-motion="never"] *';
+
+/**
+ * `motion-reduce:` and `motion-safe:` follow the system setting and `data-reduced-motion` on the
+ * element or an ancestor: "always" reduces motion whatever the system says, "never" ignores the
+ * system setting, and "always" wins over "never".
+ */
+const reducedMotionVariants = [
+  "/* Reduced motion: the system setting, or data-reduced-motion (always wins over never). */",
+  "@custom-variant motion-reduce {",
+  "  @media (prefers-reduced-motion: reduce) {",
+  `    &:not(:where(${never})) {`,
+  "      @slot;",
+  "    }",
+  "  }",
+  `  &:where(${always}) {`,
+  "    @slot;",
+  "  }",
+  "}",
+  "@custom-variant motion-safe {",
+  "  @media (prefers-reduced-motion: no-preference) {",
+  `    &:not(:where(${always})) {`,
+  "      @slot;",
+  "    }",
+  "  }",
+  `  &:where(${never}):not(`,
+  `    :where(${always})`,
+  "  ) {",
+  "    @slot;",
+  "  }",
+  "}",
+];
+
 /**
  * The Tailwind CSS 4 mapping: an `@theme inline` block that points Tailwind's theme namespaces at
- * the Kolam variables (so `bg-surface`, `rounded-card`, `shadow-overlay`, `h-control` work), and
- * the `dark:` variant that follows `data-mode`. Kolam's own variables are unlayered, so they win
+ * the Kolam variables (so `bg-surface`, `rounded-card`, `shadow-overlay`, `h-control` work), the
+ * `dark:` variant that follows `data-mode`, and `motion-reduce:` and `motion-safe:` variants that
+ * also follow `data-reduced-motion`. Kolam's own variables are unlayered, so they win
  * over Tailwind's defaults of the same name. With `prefixed`, values that never change with the
  * mode point straight at their `--k-` primitive, as in a project's theme block.
  */
@@ -57,6 +92,7 @@ export function generateTailwindTheme(
   return [
     "/* Kolam tokens for Tailwind CSS 4, generated from tokens.json. Import after kolam.css. */",
     '@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));',
+    ...reducedMotionVariants,
     "@theme inline {",
     ...lines,
     "}",

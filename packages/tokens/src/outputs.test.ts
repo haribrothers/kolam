@@ -68,6 +68,35 @@ describe("generateTailwindTheme", () => {
       '@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));',
     );
   });
+
+  it("makes motion-reduce: and motion-safe: follow data-reduced-motion as well as the system", () => {
+    const always = '[data-reduced-motion="always"], [data-reduced-motion="always"] *';
+    const never = '[data-reduced-motion="never"], [data-reduced-motion="never"] *';
+    expect(theme).toContain(
+      [
+        "@custom-variant motion-reduce {",
+        "  @media (prefers-reduced-motion: reduce) {",
+        `    &:not(:where(${never})) {`,
+        "      @slot;",
+        "    }",
+        "  }",
+        `  &:where(${always}) {`,
+      ].join("\n"),
+    );
+    expect(theme).toContain(
+      [
+        "@custom-variant motion-safe {",
+        "  @media (prefers-reduced-motion: no-preference) {",
+        `    &:not(:where(${always})) {`,
+        "      @slot;",
+        "    }",
+        "  }",
+        `  &:where(${never}):not(`,
+        `    :where(${always})`,
+        "  ) {",
+      ].join("\n"),
+    );
+  });
 });
 
 describe("generateProjectCss", () => {

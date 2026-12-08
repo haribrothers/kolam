@@ -26,6 +26,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -53,6 +54,8 @@ interface SortableContextValue {
   /** The item picked up with a click, waiting for a click on the place it goes. */
   pickedId: string | null;
   pick: (id: string) => void;
+  /** Motion is reduced here, so items move without a transition. */
+  reducedMotion: boolean;
   register: (id: string, item: Registered) => () => void;
   styles: ReturnType<typeof sortableStyles>;
 }
@@ -79,12 +82,25 @@ function subscribeReducedMotion(onChange: () => void) {
   return () => query?.removeEventListener("change", onChange);
 }
 
-function useReducedMotion(): boolean {
-  return useSyncExternalStore(
+/**
+ * Whether motion is reduced here: the system setting, or data-reduced-motion on an ancestor
+ * ("always" reduces motion whatever the system says, "never" ignores the system setting, and
+ * "always" wins).
+ */
+function useReducedMotion(element: RefObject<HTMLElement | null>): boolean {
+  const system = useSyncExternalStore(
     subscribeReducedMotion,
     () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false,
     () => false,
   );
+  const [setting, setSetting] = useState<"always" | "never" | null>(null);
+  useEffect(() => {
+    const node = element.current;
+    if (node?.closest('[data-reduced-motion="always"]')) setSetting("always");
+    else if (node?.closest('[data-reduced-motion="never"]')) setSetting("never");
+    else setSetting(null);
+  }, [element]);
+  return setting === "always" || (setting !== "never" && system);
 }
 
 export function GripIcon() {
@@ -126,7 +142,8 @@ export function Sortable({
   const lastOver = useRef<string | null>(null);
   const [status, setStatus] = useState("");
   const [pickedId, setPickedId] = useState<string | null>(null);
-  const reducedMotion = useReducedMotion();
+  const root = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion(root);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -179,6 +196,7 @@ export function Sortable({
     keyboardId,
     pickedId,
     pick,
+    reducedMotion,
     styles,
     register,
   };
@@ -213,7 +231,12 @@ export function Sortable({
     <ItemsContext value={context}>
       {/* Escape here only puts back an item picked up with a click. */}
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the items inside are the controls */}
-      <div data-slot="sortable" className={styles.root({ className })} onKeyDown={onKeyDown}>
+      <div
+        ref={root}
+        data-slot="sortable"
+        className={styles.root({ className })}
+        onKeyDown={onKeyDown}
+      >
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
@@ -268,8 +291,7 @@ export function SortableItem({ id, label, className, children }: SortableItemPro
   const list = useContext(ItemsContext);
   if (!list) throw new Error("SortableItem must be inside a Sortable.");
   const name = label ?? (typeof children === "string" ? children : id);
-  const { register, styles, handle, keyboardId, pickedId, pick } = list;
-  const reducedMotion = useReducedMotion();
+  const { register, styles, handle, keyboardId, pickedId, pick, reducedMotion } = list;
   const {
     attributes,
     listeners,

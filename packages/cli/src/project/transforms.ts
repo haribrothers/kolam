@@ -15,3 +15,15 @@ export function applyUseClient(source: string, config: Pick<KolamJson, "rsc">): 
   if (config.rsc === true && !has && clientApis.test(source)) return `"use client";\n\n${source}`;
   return source;
 }
+
+const projectReducedMotion =
+  /^(const projectReducedMotion: ReducedMotionSetting = )"(?:user|always|never)";$/m;
+
+/**
+ * The reduced-motion transform: the motion file's project setting becomes `motion.reducedMotion`
+ * from kolam.json ("user" when it isn't set).
+ */
+export function applyReducedMotion(source: string, config: Pick<KolamJson, "motion">): string {
+  const setting = config.motion?.reducedMotion ?? "user";
+  return source.replace(projectReducedMotion, `$1"${setting}";`);
+}

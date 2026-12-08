@@ -5,6 +5,7 @@ import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
@@ -56,17 +57,24 @@ function PlayIcon() {
   );
 }
 
-/** Whether the person asked for reduced motion; follows changes to the setting. */
-function useReducedMotion(): boolean {
+/**
+ * Whether motion is reduced here: the person's system setting, or data-reduced-motion on an
+ * ancestor ("always" reduces motion whatever the system says, "never" ignores the system setting,
+ * and "always" wins). Follows changes to the system setting.
+ */
+function useReducedMotion(element: RefObject<HTMLElement | null>): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
+    const node = element.current;
+    if (node?.closest('[data-reduced-motion="always"]')) return setReduced(true);
+    if (node?.closest('[data-reduced-motion="never"]')) return setReduced(false);
     if (typeof window.matchMedia !== "function") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(query.matches);
     const onChange = () => setReduced(query.matches);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, []);
+  }, [element]);
   return reduced;
 }
 
@@ -100,7 +108,7 @@ export function Carousel({
   const [index, setIndex] = useState(() => Math.min(Math.max(0, defaultIndex), last));
   const viewport = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion(viewport);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);

@@ -1,5 +1,5 @@
 import { type ComponentType, useState } from "react";
-import { Motion, MotionList, type MotionPreset, motionPresets } from "../../src";
+import { Motion, MotionConfig, MotionList, type MotionPreset, motionPresets } from "../../src";
 
 /** A plain card to animate. */
 function Box({ label }: { label: string }) {
@@ -107,6 +107,35 @@ export const scenes: Record<string, ComponentType> = {
 
   /** A form that takes input while it is still animating in. */
   input: () => <InputScene />,
+
+  /** The reduced-motion settings, around and on an element. */
+  config: () => (
+    <div className="flex flex-wrap gap-4 p-6">
+      <MotionConfig reducedMotion="always">
+        <Motion preset="fade-up" data-testid="always">
+          <Box label="always" />
+        </Motion>
+      </MotionConfig>
+      <MotionConfig reducedMotion="never">
+        <Motion preset="fade-up" data-testid="never">
+          <Box label="never" />
+        </Motion>
+        <MotionConfig reducedMotion="always">
+          <Motion preset="fade-up" data-testid="always-in-never">
+            <Box label="always in never" />
+          </Motion>
+        </MotionConfig>
+      </MotionConfig>
+      <Motion preset="fade-up" reducedMotion="never" data-testid="own-never">
+        <Box label="its own never" />
+      </Motion>
+      <MotionConfig reducedMotion="always">
+        <Motion preset="pop" data-testid="pop-always">
+          <Box label="pop, always" />
+        </Motion>
+      </MotionConfig>
+    </div>
+  ),
 
   /** Motion tokens used through Tailwind and through var(). */
   tokens: () => (

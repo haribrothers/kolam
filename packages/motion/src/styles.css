@@ -6,7 +6,8 @@
  * 8th). The Motion and MotionList wrappers write these attributes and the timing overrides below.
  *
  * Reduced motion: under prefers-reduced-motion: reduce, or inside data-reduced-motion="always",
- * movement becomes a fade at --duration-fast. data-reduced-motion="never" ignores the system
+ * movement becomes a fade at --duration-fast and a loop stops on its final frame (each preset's
+ * reduced form is listed in presets.ts). data-reduced-motion="never" ignores the system
  * setting inside it; "always" wins over "never".
  */
 
@@ -23,6 +24,26 @@
   }
 }
 
+@keyframes k-shimmer {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes k-pulse-ring {
+  from {
+    opacity: 1;
+    box-shadow: 0 0 0 0 var(--primary);
+  }
+  to {
+    opacity: 0;
+    box-shadow: 0 0 0 var(--space-3) var(--primary);
+  }
+}
+
 /* Timing a wrapper overrides with its duration, ease and delay props; reset on each preset. */
 :where([data-motion], [data-motion-list]) {
   --k-motion-duration: initial;
@@ -32,12 +53,14 @@
   --k-motion-index: 0;
 }
 
+/* --k-motion-start is when the preset starts; a loop's ring or sheen reads it too. */
 :where([data-motion], [data-motion-list] > *) {
-  animation-delay: calc(
+  --k-motion-start: calc(
     var(--k-motion-delay, var(--duration-instant)) +
     var(--k-motion-index) *
     var(--k-stagger, var(--stagger))
   );
+  animation-delay: var(--k-motion-start);
   animation-fill-mode: both;
 }
 
@@ -80,7 +103,46 @@
 
 /* pop is a JavaScript preset: Motion runs it with --spring-bouncy, so it has no keyframes here. */
 
-/* Reduced motion: a fade at --duration-fast. */
+/* Attention: loops drawn on a layer over the element, so its own look is untouched. */
+
+:where([data-motion="shimmer"], [data-motion-list="shimmer"] > *) {
+  position: relative;
+  overflow: hidden;
+}
+
+:is([data-motion="shimmer"], [data-motion-list="shimmer"] > *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--surface) 60%, transparent),
+    transparent
+  );
+  animation: k-shimmer var(--k-motion-duration, var(--duration-loop)) var(--k-motion-ease, linear)
+    var(--k-motion-start) infinite;
+}
+
+:where([data-motion="pulse-ring"], [data-motion-list="pulse-ring"] > *) {
+  position: relative;
+}
+
+:is([data-motion="pulse-ring"], [data-motion-list="pulse-ring"] > *)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: k-pulse-ring var(--k-motion-duration, var(--duration-loop))
+    var(--k-motion-ease, var(--ease-standard)) var(--k-motion-start) infinite;
+}
+
+/*
+ * Reduced motion: movement becomes a fade at --duration-fast, and a loop stops still on its final
+ * frame (the sheen and the ring have gone).
+ */
 
 @media (prefers-reduced-motion: reduce) {
   :is([data-motion], [data-motion-list] > *):not(
@@ -89,6 +151,27 @@
     animation-name: k-fade;
     animation-duration: var(--duration-fast);
     animation-timing-function: var(--ease-enter);
+  }
+
+  :is(
+    [data-motion="shimmer"],
+    [data-motion-list="shimmer"] > *,
+    [data-motion="pulse-ring"],
+    [data-motion-list="pulse-ring"] > *
+  ):not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *)) {
+    animation-name: none;
+  }
+
+  :is(
+    [data-motion="shimmer"],
+    [data-motion-list="shimmer"] > *,
+    [data-motion="pulse-ring"],
+    [data-motion-list="pulse-ring"] > *
+  ):not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *))::after {
+    animation-duration: var(--duration-instant);
+    animation-delay: var(--duration-instant);
+    animation-iteration-count: 1;
+    animation-fill-mode: forwards;
   }
 }
 
@@ -101,10 +184,40 @@
   animation-timing-function: var(--ease-enter);
 }
 
-/* Printed pages show everything at rest. */
+:is(
+  [data-motion="shimmer"],
+  [data-motion-list="shimmer"] > *,
+  [data-motion="pulse-ring"],
+  [data-motion-list="pulse-ring"] > *
+):where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
+  animation-name: none;
+}
+
+:is(
+  [data-motion="shimmer"],
+  [data-motion-list="shimmer"] > *,
+  [data-motion="pulse-ring"],
+  [data-motion-list="pulse-ring"] > *
+):where([data-reduced-motion="always"], [data-reduced-motion="always"] *)::after {
+  animation-duration: var(--duration-instant);
+  animation-delay: var(--duration-instant);
+  animation-iteration-count: 1;
+  animation-fill-mode: forwards;
+}
+
+/* Printed pages show everything at rest, with no sheen or ring. */
 @media print {
   :is([data-motion], [data-motion-list] > *) {
     /* biome-ignore lint/complexity/noImportantStyles: a printed page never waits for motion. */
     animation: none !important;
+  }
+
+  :is(
+    [data-motion="shimmer"],
+    [data-motion-list="shimmer"] > *,
+    [data-motion="pulse-ring"],
+    [data-motion-list="pulse-ring"] > *
+  )::after {
+    content: none;
   }
 }

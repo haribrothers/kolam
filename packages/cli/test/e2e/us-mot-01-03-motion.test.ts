@@ -57,3 +57,31 @@ describe("US-MOT-01", () => {
     expect(Object.keys(lock.items.motion.files)).toEqual(["src/components/motion.tsx"]);
   });
 });
+
+describe("US-MOT-03", () => {
+  for (const setting of ["always", "never"] as const) {
+    it(`writes motion.reducedMotion "${setting}" from kolam.json into the motion file`, async () => {
+      const server = await registry([await motionItem()]);
+      const dir = await setUp({ motion: { reducedMotion: setting } });
+      const run = await kolam(["add", "motion"], {
+        cwd: dir,
+        env: { KOLAM_REGISTRY_URL: server.url },
+      });
+      expect(run.exitCode).toBe(0);
+      const file = await readFile(path.join(dir, "src/components/motion.tsx"), "utf8");
+      expect(file).toContain(`const projectReducedMotion: ReducedMotionSetting = "${setting}";`);
+    });
+  }
+
+  it('leaves the system setting in charge when kolam.json has no motion key ("user")', async () => {
+    const server = await registry([await motionItem()]);
+    const dir = await setUp();
+    const run = await kolam(["add", "motion"], {
+      cwd: dir,
+      env: { KOLAM_REGISTRY_URL: server.url },
+    });
+    expect(run.exitCode).toBe(0);
+    const file = await readFile(path.join(dir, "src/components/motion.tsx"), "utf8");
+    expect(file).toContain('const projectReducedMotion: ReducedMotionSetting = "user";');
+  });
+});

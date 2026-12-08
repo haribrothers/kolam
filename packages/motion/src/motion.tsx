@@ -111,7 +111,11 @@ function useMergedRef<T>(own: { current: T | null }, outer: Ref<T> | undefined) 
   );
 }
 
-/** Plays a JavaScript preset on mount, unless motion is reduced. */
+/**
+ * Plays a JavaScript preset on mount, unless motion is reduced (by the system, a `MotionConfig` or
+ * a `data-reduced-motion="always"` ancestor). Reduced, a spring never runs: the element is at its
+ * end state and the CSS fade plays instead.
+ */
 function useJavaScriptPreset(
   element: { current: HTMLElement | null },
   preset: string,
@@ -120,6 +124,7 @@ function useJavaScriptPreset(
   useLayoutEffect(() => {
     const node = element.current;
     if (!node || reduced || !isBuiltInPreset(preset)) return;
+    if (node.closest('[data-reduced-motion="always"]')) return;
     if (motionPresets[preset].engine !== "javascript") return;
     let playback: Playback | undefined;
     if (preset === "pop") playback = playPop(node);
