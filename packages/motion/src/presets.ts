@@ -20,9 +20,17 @@ export interface MotionPresetInfo {
 export const motionPresets = {
   fade: { group: "enter", engine: "css", reduced: "fade" },
   "fade-up": { group: "enter", engine: "css", reduced: "fade" },
+  "slide-in-right": { group: "enter", engine: "css", reduced: "fade" },
+  "scale-in": { group: "enter", engine: "css", reduced: "fade" },
   pop: { group: "enter", engine: "javascript", reduced: "fade" },
+  "blur-in": { group: "enter", engine: "css", reduced: "fade" },
+  "stagger-list": { group: "layout", engine: "css", reduced: "fade" },
+  collapse: { group: "layout", engine: "css", reduced: "fade" },
+  flip: { group: "layout", engine: "javascript", reduced: "fade" },
+  shake: { group: "attention", engine: "css", reduced: "fade" },
   "pulse-ring": { group: "attention", engine: "css", reduced: "final-frame" },
   shimmer: { group: "attention", engine: "css", reduced: "final-frame" },
+  trace: { group: "kolam", engine: "css", reduced: "fade" },
 } as const satisfies Record<string, MotionPresetInfo>;
 
 export type BuiltInMotionPreset = keyof typeof motionPresets;

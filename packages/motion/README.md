@@ -43,15 +43,36 @@ CSS presets need no JavaScript, so they also work from server components: import
 <ul data-motion-list="fade-up">…</ul>
 ```
 
-| Preset       | Group     | What it does                                          | Reduced motion |
-| ------------ | --------- | ----------------------------------------------------- | -------------- |
-| `fade`       | Enter     | Opacity only (`--duration-base`, `--ease-enter`)      | fade           |
-| `fade-up`    | Enter     | Rises 12 px while it fades in (`--duration-base`)     | fade           |
-| `pop`        | Enter     | Scales up on `--spring-bouncy` with a small overshoot | fade           |
-| `pulse-ring` | Attention | Loops a fading ring every 1.6 s (`--duration-loop`)   | final frame    |
-| `shimmer`    | Attention | Loops a sheen every 1.6 s (`--duration-loop`, linear) | final frame    |
+| Preset           | Group     | What it does                                                                  | Reduced motion  |
+| ---------------- | --------- | ----------------------------------------------------------------------------- | --------------- |
+| `fade`           | Enter     | Opacity only (`--duration-base`, `--ease-enter`)                              | fade            |
+| `fade-up`        | Enter     | Rises 12 px while it fades in (`--duration-base`)                             | fade            |
+| `slide-in-right` | Enter     | Moves in from the right edge, in either direction (`--duration-slow`)         | fade            |
+| `scale-in`       | Enter     | Grows from 94% while it fades in (`--duration-base`)                          | fade            |
+| `pop`            | Enter     | Scales up on `--spring-bouncy` with a small overshoot                         | fade            |
+| `blur-in`        | Enter     | Sharpens while it fades in (`--duration-slow`)                                | fade            |
+| `stagger-list`   | Layout    | Its children rise in 40 ms apart (`--stagger`), up to the 8th                 | fade            |
+| `collapse`       | Layout    | Grows its height from nothing (`--duration-base`, `--ease-standard`)          | fade            |
+| `flip`           | Layout    | Turns a card to its back face (`--duration-slower`, `--perspective-near`)     | fade, back face |
+| `shake`          | Attention | Moves side to side (`--duration-slow`)                                        | fade            |
+| `pulse-ring`     | Attention | Loops a fading ring every 1.6 s (`--duration-loop`)                           | final frame     |
+| `shimmer`        | Attention | Loops a sheen every 1.6 s (`--duration-loop`, linear)                         | final frame     |
+| `trace`          | Kolam     | Draws an SVG's lines as one line, 480 ms to 1.2 s by length (`--ease-in-out`) | fade, drawn     |
 
-`pop` is a JavaScript preset: Motion (motion.dev) runs it and loads the first time one plays, so pages that use only CSS presets never download it.
+`pop` and `flip` are JavaScript presets: Motion (motion.dev) runs them and loads the first time one plays, so pages that use only CSS presets never download it.
+
+```tsx
+<Motion preset="flip">
+  <Card>Front</Card>
+  <Card>Back</Card>
+</Motion>
+
+<Motion preset="trace">
+  <svg>…</svg>
+</Motion>
+```
+
+`flip` stacks its first child (the front) and its second (the back); a face turned away is hidden, so text never shows mirrored. `trace` draws every line of the SVG inside it, one after another, a millisecond per pixel of length; with only the CSS, give each line `pathLength="1"`.
 
 ## Reduced motion
 

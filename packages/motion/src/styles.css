@@ -24,6 +24,49 @@
   }
 }
 
+@keyframes k-slide-in-right {
+  from {
+    translate: 100% 0;
+  }
+}
+
+@keyframes k-scale-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes k-blur-in {
+  from {
+    opacity: 0;
+    filter: blur(var(--space-2));
+  }
+}
+
+/* Clipped only while it grows, so focus rings and shadows show once it is open. */
+@keyframes k-collapse {
+  from {
+    height: 0;
+    opacity: 0;
+    overflow: clip;
+  }
+  to {
+    overflow: clip;
+  }
+}
+
+@keyframes k-shake {
+  20%,
+  60% {
+    translate: calc(var(--space-1) * -1) 0;
+  }
+  40%,
+  80% {
+    translate: var(--space-1) 0;
+  }
+}
+
 @keyframes k-shimmer {
   from {
     translate: -100% 0;
@@ -44,6 +87,15 @@
   }
 }
 
+@keyframes k-trace {
+  from {
+    stroke-dashoffset: var(--k-trace-length, 1);
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 /* Timing a wrapper overrides with its duration, ease and delay props; reset on each preset. */
 :where([data-motion], [data-motion-list]) {
   --k-motion-duration: initial;
@@ -53,8 +105,11 @@
   --k-motion-index: 0;
 }
 
-/* --k-motion-start is when the preset starts; a loop's ring or sheen reads it too. */
-:where([data-motion], [data-motion-list] > *) {
+/*
+ * --k-motion-start is when the preset starts; a loop's ring or sheen and a traced line read it too.
+ * stagger-list staggers its direct children like a list.
+ */
+:where([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *) {
   --k-motion-start: calc(
     var(--k-motion-delay, var(--duration-instant)) +
     var(--k-motion-index) *
@@ -65,25 +120,25 @@
 }
 
 /* A list's children start one after another; the 9th and later start with the 8th. */
-[data-motion-list] > :nth-child(2) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(2) {
   --k-motion-index: 1;
 }
-[data-motion-list] > :nth-child(3) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(3) {
   --k-motion-index: 2;
 }
-[data-motion-list] > :nth-child(4) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(4) {
   --k-motion-index: 3;
 }
-[data-motion-list] > :nth-child(5) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(5) {
   --k-motion-index: 4;
 }
-[data-motion-list] > :nth-child(6) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(6) {
   --k-motion-index: 5;
 }
-[data-motion-list] > :nth-child(7) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(7) {
   --k-motion-index: 6;
 }
-[data-motion-list] > :nth-child(n + 8) {
+:is([data-motion-list], [data-motion="stagger-list"]) > :nth-child(n + 8) {
   --k-motion-index: 7;
 }
 
@@ -101,9 +156,70 @@
   animation-timing-function: var(--k-motion-ease, var(--ease-enter));
 }
 
+/* Always from the right edge, whatever the page direction: for sheets and drawers. */
+:is([data-motion="slide-in-right"], [data-motion-list="slide-in-right"] > *) {
+  animation-name: k-slide-in-right;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+:is([data-motion="scale-in"], [data-motion-list="scale-in"] > *) {
+  animation-name: k-scale-in;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
 /* pop is a JavaScript preset: Motion runs it with --spring-bouncy, so it has no keyframes here. */
 
-/* Attention: loops drawn on a layer over the element, so its own look is untouched. */
+:is([data-motion="blur-in"], [data-motion-list="blur-in"] > *) {
+  animation-name: k-blur-in;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/* Layout */
+
+:is([data-motion="stagger-list"], [data-motion-list="stagger-list"]) > * {
+  animation-name: k-fade-up;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+:is([data-motion="collapse"], [data-motion-list="collapse"] > *) {
+  interpolate-size: allow-keywords;
+  animation-name: k-collapse;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-standard));
+  animation-fill-mode: backwards;
+}
+
+/*
+ * flip: the first child is the front face and the second the back, stacked. Motion turns the card
+ * to its back face; a face turned away is hidden, so its text never shows mirrored.
+ */
+:where([data-motion="flip"]) {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+[data-motion="flip"] > * {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+[data-motion="flip"] > :nth-child(2) {
+  rotate: y 180deg;
+}
+
+/* Attention */
+
+:is([data-motion="shake"], [data-motion-list="shake"] > *) {
+  animation-name: k-shake;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-standard));
+}
+
+/* Loops are drawn on a layer over the element, so its own look is untouched. */
 
 :where([data-motion="shimmer"], [data-motion-list="shimmer"] > *) {
   position: relative;
@@ -140,12 +256,27 @@
 }
 
 /*
- * Reduced motion: movement becomes a fade at --duration-fast, and a loop stops still on its final
- * frame (the sheen and the ring have gone).
+ * Kolam: trace draws every line of an SVG inside it, one after another, as one continuous line.
+ * Motion measures the lines and sets their lengths and timing, from --duration-slower for a short
+ * line to --duration-trace for a long one. Without it, give each line pathLength="1".
+ */
+[data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+  stroke-dasharray: var(--k-trace-length, 1);
+  animation-name: k-trace;
+  animation-duration: var(--k-trace-duration, var(--k-motion-duration, var(--duration-slower)));
+  animation-timing-function: var(--k-motion-ease, var(--ease-in-out));
+  animation-delay: calc(var(--k-motion-start) + var(--k-trace-delay, var(--duration-instant)));
+  animation-fill-mode: both;
+}
+
+/*
+ * Reduced motion: movement becomes a fade at --duration-fast, a loop stops still on its final
+ * frame (the sheen and the ring have gone), a flipped card shows its back face flat, and a traced
+ * line is drawn already.
  */
 
 @media (prefers-reduced-motion: reduce) {
-  :is([data-motion], [data-motion-list] > *):not(
+  :is([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *):not(
     :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
   ) {
     animation-name: k-fade;
@@ -154,12 +285,15 @@
   }
 
   :is(
+    [data-motion="stagger-list"],
     [data-motion="shimmer"],
     [data-motion-list="shimmer"] > *,
     [data-motion="pulse-ring"],
-    [data-motion-list="pulse-ring"] > *
+    [data-motion-list="pulse-ring"] > *,
+    [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect)
   ):not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *)) {
     animation-name: none;
+    stroke-dasharray: none;
   }
 
   :is(
@@ -173,9 +307,19 @@
     animation-iteration-count: 1;
     animation-fill-mode: forwards;
   }
+
+  [data-motion="flip"]:not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *))
+    > :first-child {
+    visibility: hidden;
+  }
+
+  [data-motion="flip"]:not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *))
+    > :nth-child(2) {
+    rotate: none;
+  }
 }
 
-:is([data-motion], [data-motion-list] > *):where(
+:is([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *):where(
   [data-reduced-motion="always"],
   [data-reduced-motion="always"] *
 ) {
@@ -185,12 +329,15 @@
 }
 
 :is(
+  [data-motion="stagger-list"],
   [data-motion="shimmer"],
   [data-motion-list="shimmer"] > *,
   [data-motion="pulse-ring"],
-  [data-motion-list="pulse-ring"] > *
+  [data-motion-list="pulse-ring"] > *,
+  [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect)
 ):where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
   animation-name: none;
+  stroke-dasharray: none;
 }
 
 :is(
@@ -205,11 +352,29 @@
   animation-fill-mode: forwards;
 }
 
-/* Printed pages show everything at rest, with no sheen or ring. */
+[data-motion="flip"]:where([data-reduced-motion="always"], [data-reduced-motion="always"] *)
+  > :first-child {
+  visibility: hidden;
+}
+
+[data-motion="flip"]:where([data-reduced-motion="always"], [data-reduced-motion="always"] *)
+  > :nth-child(2) {
+  rotate: none;
+}
+
+/* Printed pages show everything at rest, with no sheen or ring and every line drawn. */
 @media print {
-  :is([data-motion], [data-motion-list] > *) {
+  :is(
+    [data-motion],
+    :is([data-motion-list], [data-motion="stagger-list"]) > *,
+    [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect)
+  ) {
     /* biome-ignore lint/complexity/noImportantStyles: a printed page never waits for motion. */
     animation: none !important;
+  }
+
+  [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect) {
+    stroke-dasharray: none;
   }
 
   :is(

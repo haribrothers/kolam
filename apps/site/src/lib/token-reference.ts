@@ -302,6 +302,13 @@ export function tokenReference(tokens: Tokens): Record<TokenTab, TokenRow[]> {
         tailwind: "",
         usedFor: t.usage,
       })),
+      ...tokens.motion.depth.map((t) => ({
+        token: cssVar(t.name),
+        name: t.name,
+        value: t.value,
+        tailwind: "",
+        usedFor: t.usage,
+      })),
     ],
   };
 }

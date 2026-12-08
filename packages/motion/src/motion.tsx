@@ -9,8 +9,9 @@ import {
   useRef,
 } from "react";
 import { type ReducedMotionSetting, useReducedMotion } from "./config";
-import { type Playback, playPop } from "./javascript";
+import { type Playback, playFlip, playPop } from "./javascript";
 import { isBuiltInPreset, type MotionPreset, motionPresets } from "./presets";
+import { measureTrace } from "./trace";
 
 /** The easing tokens a preset's easing can be swapped for. */
 export type MotionEase = "standard" | "enter" | "exit" | "in-out" | "linear";
@@ -128,8 +129,18 @@ function useJavaScriptPreset(
     if (motionPresets[preset].engine !== "javascript") return;
     let playback: Playback | undefined;
     if (preset === "pop") playback = playPop(node);
+    if (preset === "flip") playback = playFlip(node);
     return () => playback?.stop();
   }, [element, preset, reduced]);
+}
+
+/** Measures the lines `trace` draws, so its time follows their length. */
+function useTrace(element: { current: HTMLElement | null }, preset: string, duration?: number) {
+  useLayoutEffect(() => {
+    const node = element.current;
+    if (!node || preset !== "trace") return;
+    return measureTrace(node, duration);
+  }, [element, preset, duration]);
 }
 
 /**
@@ -153,6 +164,7 @@ export function Motion({
   const own = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion(reducedMotion);
   useJavaScriptPreset(own, preset, reduced);
+  useTrace(own, preset, duration);
   return (
     <Element
       {...rest}

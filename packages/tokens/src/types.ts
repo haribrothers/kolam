@@ -161,6 +161,8 @@ export interface Tokens {
     easing: StaticToken[];
     spring: SpringToken[];
     stagger: StaggerToken[];
+    /** CSS 3D for presets and effects: the same in every scheme. */
+    depth: StaticToken[];
   };
   chart: { tokens: StaticToken[] };
   zIndex: { tokens: StaticToken[] };

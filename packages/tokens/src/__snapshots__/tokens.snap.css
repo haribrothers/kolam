@@ -580,6 +580,7 @@
   --spring-gentle: 260 30; /* stiffness damping, read by @kolamui/motion */
   --spring-bouncy: 400 18; /* stiffness damping, read by @kolamui/motion */
   --stagger: 40ms;
+  --perspective-near: 600px;
   --z-sticky: 20;
   --z-dropdown: 50;
   --z-overlay: 100;

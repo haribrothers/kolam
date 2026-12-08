@@ -2,9 +2,11 @@ import { expect, type Locator, test } from "@playwright/test";
 import { motionPresets } from "../src/presets";
 
 const presets = Object.entries(motionPresets);
+// stagger-list moves its children and trace its lines; US-MOT-05 checks those.
 const fading = presets
   .filter(([, info]) => info.engine === "css" && info.reduced === "fade")
-  .map(([name]) => name);
+  .map(([name]) => name)
+  .filter((name) => name !== "stagger-list" && name !== "trace");
 const loops = presets.filter(([, info]) => info.reduced === "final-frame").map(([name]) => name);
 
 /** The animation an element runs, as its computed name and duration. */

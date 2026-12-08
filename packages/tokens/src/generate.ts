@@ -197,6 +197,7 @@ function rootEntries(tokens: Tokens, options: CssOptions): RootEntry[] {
     ...statics(motion.easing),
     ...motion.spring.map((t) => ({ raw: springDeclaration(t) })),
     ...statics(motion.stagger),
+    ...statics(motion.depth),
     ...statics(tokens.zIndex.tokens),
     ...statics(tokens.opacity.tokens),
     ...Object.entries(tokens.type.families).map(([family, stack]) =>

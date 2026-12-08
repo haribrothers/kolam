@@ -109,6 +109,50 @@ export const scenes: Record<string, ComponentType> = {
   input: () => <InputScene />,
 
   /** The reduced-motion settings, around and on an element. */
+  /** The layout presets that need more than one box, and trace. */
+  layout: () => (
+    <div className="flex flex-wrap items-start gap-6 p-6">
+      <Motion as="ul" preset="stagger-list" data-testid="stagger-list">
+        {rows(5)}
+      </Motion>
+      <Motion preset="collapse" data-testid="collapse">
+        <div className="h-24 w-40 rounded-card border border-border bg-surface" />
+      </Motion>
+      <Motion preset="flip" data-testid="flip" className="h-16 w-40">
+        <div data-testid="front" className="rounded-card border border-border bg-surface">
+          Front
+        </div>
+        <div data-testid="back" className="rounded-card border border-border bg-surface">
+          Back
+        </div>
+      </Motion>
+    </div>
+  ),
+
+  /** Lines of 100, 800 and 2000 px for trace, and two lines drawn as one. */
+  trace: () => (
+    <div className="flex flex-col gap-4 p-6">
+      {[100, 800, 2000].map((length) => (
+        <Motion key={length} preset="trace" data-testid={`trace-${length}`}>
+          <svg width={length} height="4" aria-hidden="true">
+            <path d={`M0 2H${length}`} stroke="currentColor" strokeWidth="2" />
+          </svg>
+        </Motion>
+      ))}
+      <Motion preset="trace" data-testid="trace-two">
+        <svg width="600" height="4" aria-hidden="true">
+          <path d="M0 2H200" stroke="currentColor" strokeWidth="2" />
+          <path d="M200 2H600" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </Motion>
+      <Motion preset="trace" duration={700} data-testid="trace-own">
+        <svg width="100" height="4" aria-hidden="true">
+          <path d="M0 2H100" stroke="currentColor" strokeWidth="2" />
+        </svg>
+      </Motion>
+    </div>
+  ),
+
   config: () => (
     <div className="flex flex-wrap gap-4 p-6">
       <MotionConfig reducedMotion="always">

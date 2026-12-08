@@ -31,6 +31,7 @@ function allTokenNames(source: Tokens): string[] {
     ...source.motion.easing.map((t) => t.name),
     ...source.motion.spring.map((t) => t.name),
     ...source.motion.stagger.map((t) => t.name),
+    ...source.motion.depth.map((t) => t.name),
     ...source.aliases.tokens.map((t) => t.name),
   ];
 }

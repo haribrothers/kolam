@@ -34,6 +34,17 @@ export function readSeconds(element: Element, name: string): number | null {
   return value.endsWith("ms") ? number / 1000 : number;
 }
 
+/** A `cubic-bezier()` easing token as its four numbers. */
+export function readCubicBezier(
+  element: Element,
+  name: string,
+): [number, number, number, number] | null {
+  const match = /^cubic-bezier\(([^)]*)\)$/.exec(token(element, name));
+  const numbers = match?.[1]?.split(",").map(Number) ?? [];
+  if (numbers.length !== 4 || !numbers.every(Number.isFinite)) return null;
+  return numbers as [number, number, number, number];
+}
+
 /** Something that can be stopped: a running Motion animation. */
 export interface Playback {
   stop(): void;
@@ -72,6 +83,36 @@ export function playPop(element: HTMLElement): Playback {
       running?.stop();
       // Stopped early (unmounted, or motion became reduced): show the end state.
       element.style.opacity = "";
+      element.style.transform = "";
+    },
+  };
+}
+
+/**
+ * `flip`: turns the card to its back face over `--duration-slower` with `--ease-standard`, seen
+ * from `--perspective-near`. The card ends on its back face even if Motion can't load.
+ */
+export function playFlip(element: HTMLElement): Playback {
+  let running: Playback | undefined;
+  let stopped = false;
+  const duration = readSeconds(element, "--duration-slower");
+  const ease = readCubicBezier(element, "--ease-standard");
+  const perspective = token(element, "--perspective-near");
+  if (duration === null || !ease || !perspective) return { stop() {} };
+  const turn = (degrees: number) => `perspective(${perspective}) rotateY(${degrees}deg)`;
+  const showBack = () => {
+    if (!stopped) element.style.transform = turn(180);
+  };
+  loadMotion().then(({ animate }) => {
+    if (stopped) return;
+    const animation = animate(element, { transform: [turn(0), turn(180)] }, { duration, ease });
+    running = animation;
+    animation.finished.then(showBack, () => {});
+  }, showBack);
+  return {
+    stop() {
+      stopped = true;
+      running?.stop();
       element.style.transform = "";
     },
   };
