@@ -36,7 +36,9 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
       ["Motion", "motion"],
     ] as const) {
       await page.getByRole("tab", { name: label }).click();
-      const panel = page.getByRole("tabpanel");
+      // The picked tab's own panel: the previous one can still be on the page for a moment.
+      const panel = page.getByRole("tabpanel", { name: label });
+      await expect(panel).toBeVisible();
       // The colour tab collapses its rarely changed groups: open them to see every row.
       for (const trigger of await panel.locator("[data-colour-group-trigger]").all()) {
         await trigger.click();
