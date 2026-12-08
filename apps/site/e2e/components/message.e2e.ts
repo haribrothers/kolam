@@ -199,8 +199,16 @@ test.describe("US-CMP-45 Message", () => {
     await open(page, "view=states");
     const caret = page.locator("main [data-slot=message-caret]");
     await expect(caret).toHaveCount(1);
-    expect(await caret.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-    expect(await opacity(caret)).toBe("1");
+    // The caret can be drawn again just after the page loads, and one read as it is replaced has
+    // no styles, so read both values together until they settle.
+    await expect
+      .poll(() =>
+        caret.evaluate((el) => {
+          const style = getComputedStyle(el);
+          return `${style.animationName} ${style.opacity}`;
+        }),
+      )
+      .toBe("none 1");
   });
 
   for (const look of looks) {
