@@ -30,15 +30,26 @@ const external = [
   "@/*",
 ];
 
-// Published runtime packages, measured from their build. @kolamui/motion's entry stays within 4 kB;
+// Published runtime packages, measured from their build. @kolamui/motion's entry stays within 4 kB,
+// and each subpath adds at most 2 kB to it (measured with the entry, less the entry on its own);
 // Motion (motion.dev) loads on demand, so it is left out.
+const motionDist = path.join(root, "packages/motion/dist");
+const motionIgnore = ["react", "react-dom", "react/*", "motion"];
 const packageChecks = [
   {
     name: "@kolamui/motion",
-    files: [path.join(root, "packages/motion/dist/index.js")],
-    ignore: ["react", "react-dom", "react/*", "motion"],
+    files: [path.join(motionDist, "index.js")],
+    ignore: motionIgnore,
     gzip: true,
     budget: 4 * 1024,
+  },
+  {
+    name: "@kolamui/motion/presence",
+    files: [path.join(motionDist, "index.js"), path.join(motionDist, "presence.js")],
+    ignore: motionIgnore,
+    gzip: true,
+    budget: 2 * 1024,
+    more: "@kolamui/motion",
   },
 ];
 
@@ -76,8 +87,11 @@ try {
   results.forEach((result, i) => {
     const check = checks[i];
     const budget = check.budget ?? limit;
-    const kb = (result.size / 1024).toFixed(2);
-    if (result.size > budget) over.push(`${check.name}: ${kb} kB of ${budget / 1024} kB`);
+    // A subpath counts only what it adds to the entry it is measured with.
+    const base = check.more ? results[checks.findIndex((c) => c.name === check.more)].size : 0;
+    const size = result.size - base;
+    const kb = `${check.more ? "+" : ""}${(size / 1024).toFixed(2)}`;
+    if (size > budget) over.push(`${check.name}: ${kb} kB of ${budget / 1024} kB`);
     else if (process.argv.includes("--verbose")) console.log(`  ${check.name}: ${kb} kB`);
   });
   if (over.length > 0) {

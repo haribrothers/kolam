@@ -10,6 +10,9 @@ const builtIn = [
   "scale-in",
   "pop",
   "blur-in",
+  "fade-out",
+  "scale-out",
+  "slide-out",
   "stagger-list",
   "collapse",
   "flip",
@@ -30,6 +33,9 @@ describe("US-MOT-05", () => {
       "scale-in": "enter",
       pop: "enter",
       "blur-in": "enter",
+      "fade-out": "exit",
+      "scale-out": "exit",
+      "slide-out": "exit",
       "stagger-list": "layout",
       collapse: "layout",
       flip: "layout",
@@ -46,7 +52,7 @@ describe("US-MOT-05", () => {
       "pop",
       "flip",
     ]);
-    expect(engines.filter(([, i]) => i.engine === "css")).toHaveLength(11);
+    expect(engines.filter(([, i]) => i.engine === "css")).toHaveLength(14);
   });
 
   it("gives loops a still final frame and every other preset a fade with reduced motion", () => {

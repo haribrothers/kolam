@@ -18,5 +18,6 @@ export {
   type MotionPreset,
   type MotionPresetGroup,
   type MotionPresetInfo,
+  type MotionSide,
   motionPresets,
 } from "./presets";

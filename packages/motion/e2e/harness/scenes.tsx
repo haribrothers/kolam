@@ -1,5 +1,6 @@
 import { type ComponentType, useState } from "react";
 import { Motion, MotionConfig, MotionList, type MotionPreset, motionPresets } from "../../src";
+import { MotionPresence } from "../../src/presence";
 
 /** A plain card to animate. */
 function Box({ label }: { label: string }) {
@@ -36,6 +37,71 @@ function InputScene() {
           Clicked {clicks}
         </button>
       </Motion>
+    </div>
+  );
+}
+
+const cards = ["fade-out", "scale-out", "slide-out", "slide-out-top", "slow"] as const;
+
+/** Cards that leave with each exit preset, and a list that loses three rows at once. */
+function PresenceScene() {
+  const [shown, setShown] = useState<Record<string, boolean>>({});
+  const [rows, setRows] = useState([1, 2, 3, 4, 5, 6]);
+  const card = (id: (typeof cards)[number], exit: MotionPreset, extra = {}) =>
+    shown[id] !== false && (
+      <Motion key={id} preset="fade" exit={exit} data-testid={id} {...extra}>
+        <Box label={id} />
+      </Motion>
+    );
+  return (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap gap-2">
+        {cards.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className="rounded-control border border-border px-3 py-1 text-sm"
+            onClick={() => setShown((now) => ({ ...now, [id]: now[id] === false }))}
+          >
+            Toggle {id}
+          </button>
+        ))}
+        <button
+          type="button"
+          className="rounded-control border border-border px-3 py-1 text-sm"
+          onClick={() => setRows((now) => now.filter((row) => row < 2 || row > 4))}
+        >
+          Remove rows
+        </button>
+      </div>
+      <div className="flex flex-wrap gap-4">
+        <MotionPresence>
+          {card("fade-out", "fade-out")}
+          {card("scale-out", "scale-out")}
+          {card("slide-out", "slide-out")}
+          {card("slide-out-top", "slide-out", { to: "top" })}
+          {card("slow", "fade-out", { duration: 2000 })}
+        </MotionPresence>
+      </div>
+      <MotionPresence>
+        <MotionList
+          as="ul"
+          preset="fade"
+          exit="fade-out"
+          className="flex w-60 flex-col gap-2"
+          data-testid="rows"
+        >
+          {rows.map((row) => (
+            <li
+              key={row}
+              data-testid={`row-${row}`}
+              className="rounded-control border border-border px-3 py-1 text-sm"
+            >
+              Row {row}
+            </li>
+          ))}
+        </MotionList>
+      </MotionPresence>
     </div>
   );
 }
@@ -107,6 +173,16 @@ export const scenes: Record<string, ComponentType> = {
 
   /** A form that takes input while it is still animating in. */
   input: () => <InputScene />,
+
+  /** Things that leave inside MotionPresence. */
+  presence: () => <PresenceScene />,
+
+  /** The same, with reduced motion set by MotionConfig. */
+  "presence-always": () => (
+    <MotionConfig reducedMotion="always">
+      <PresenceScene />
+    </MotionConfig>
+  ),
 
   /** The reduced-motion settings, around and on an element. */
   /** The layout presets that need more than one box, and trace. */

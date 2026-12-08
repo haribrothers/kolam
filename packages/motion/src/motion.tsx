@@ -5,6 +5,7 @@ import {
   type ReactNode,
   type Ref,
   useCallback,
+  useContext,
   useLayoutEffect,
   useRef,
   useState,
@@ -12,7 +13,8 @@ import {
 import { type ReducedMotionSetting, useReducedMotion } from "./config";
 import { viewStateNow, watchInView } from "./in-view";
 import { type Playback, playFlip, playPop } from "./javascript";
-import { isBuiltInPreset, type MotionPreset, motionPresets } from "./presets";
+import { PresenceContext } from "./presence-context";
+import { isBuiltInPreset, type MotionPreset, type MotionSide, motionPresets } from "./presets";
 import { measureTrace } from "./trace";
 
 /** The easing tokens a preset's easing can be swapped for. */
@@ -61,9 +63,19 @@ interface TriggerProps {
   once?: boolean;
 }
 
+interface ExitProps {
+  /**
+   * The exit preset played when this is removed inside a `MotionPresence` (from
+   * `@kolamui/motion/presence`), such as `"fade-out"`. A `MotionList` plays it on each child it loses.
+   */
+  exit?: MotionPreset;
+  /** The side `slide-out` leaves toward: `"inline-end"` (default), `"inline-start"`, `"top"` or `"bottom"`. */
+  to?: MotionSide;
+}
+
 type ElementProps = Omit<HTMLAttributes<HTMLElement>, "children">;
 
-export interface MotionProps extends TimingProps, TriggerProps, ElementProps {
+export interface MotionProps extends TimingProps, TriggerProps, ExitProps, ElementProps {
   /** The preset to play. */
   preset: MotionPreset;
   /** The element to render; `div` by default. */
@@ -72,7 +84,7 @@ export interface MotionProps extends TimingProps, TriggerProps, ElementProps {
   children?: ReactNode;
 }
 
-export interface MotionListProps extends TimingProps, TriggerProps, ElementProps {
+export interface MotionListProps extends TimingProps, TriggerProps, ExitProps, ElementProps {
   /** The preset every direct child plays, one after another. */
   preset: MotionPreset;
   /**
@@ -113,6 +125,16 @@ function useKnownPreset(preset: string): void {
   if (isBuiltInPreset(preset)) return;
   warned.add(preset);
   console.warn(`Motion preset "${preset}" isn't a built-in preset, so nothing plays.`);
+}
+
+/** Says once, in development, when an exit has no MotionPresence to keep the element while it plays. */
+function useExitWarning(exit: string | undefined, inPresence: boolean): void {
+  const key = `exit ${exit}`;
+  if (process.env.NODE_ENV === "production" || !exit || inPresence || warned.has(key)) return;
+  warned.add(key);
+  console.warn(
+    `Motion exit "${exit}" has nothing to wait for, so the element leaves at once. Wrap it in MotionPresence to play its exit.`,
+  );
 }
 
 function useMergedRef<T>(own: { current: T | null }, outer: Ref<T> | undefined) {
@@ -216,6 +238,8 @@ export function Motion({
   trigger,
   amount,
   once,
+  exit,
+  to,
   style,
   ref,
   children,
@@ -223,6 +247,7 @@ export function Motion({
 }: MotionProps) {
   const Element = as as ElementType;
   useKnownPreset(preset);
+  useExitWarning(exit, useContext(PresenceContext) !== null);
   const own = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion(reducedMotion);
   const plays = useTrigger(own, { trigger, amount, once });
@@ -233,6 +258,7 @@ export function Motion({
       {...rest}
       ref={useMergedRef(own, ref)}
       data-motion={preset}
+      data-motion-to={to}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
       style={{ ...timing({ duration, ease, delay }), ...style } as CSSProperties}
     >
@@ -243,7 +269,8 @@ export function Motion({
 
 /**
  * Plays a preset on each direct child in turn, `stagger` apart, when the list mounts or scrolls
- * into view. Only the first 8 children are staggered; the rest start with the 8th.
+ * into view. Only the first 8 children are staggered; the rest start with the 8th. Inside a
+ * `MotionPresence`, children removed together play `exit` together, and the rows below then move up.
  */
 export function MotionList({
   preset,
@@ -256,6 +283,8 @@ export function MotionList({
   trigger,
   amount,
   once,
+  exit,
+  to,
   style,
   ref,
   children,
@@ -263,6 +292,8 @@ export function MotionList({
 }: MotionListProps) {
   const Element = as as ElementType;
   useKnownPreset(preset);
+  const Keep = useContext(PresenceContext);
+  useExitWarning(exit, Keep !== null);
   const own = useRef<HTMLElement | null>(null);
   useTrigger(own, { trigger, amount, once });
   const vars = timing({ duration, ease, delay });
@@ -272,10 +303,11 @@ export function MotionList({
       {...rest}
       ref={useMergedRef(own, ref)}
       data-motion-list={preset}
+      data-motion-to={to}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
       style={{ ...vars, ...style } as CSSProperties}
     >
-      {children}
+      {exit && Keep ? <Keep exit={exit}>{children}</Keep> : children}
     </Element>
   );
 }

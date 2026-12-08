@@ -50,7 +50,11 @@ test.describe("US-MOT-03", () => {
       await page.goto("/?scene=css-presets");
       expect(fading.length).toBeGreaterThan(0);
       for (const preset of fading) {
-        expect(await animation(page.getByTestId(preset)), preset).toEqual(reducedFade);
+        // An exit preset fades out instead.
+        const fade = motionPresets[preset as keyof typeof motionPresets].group === "exit";
+        expect(await animation(page.getByTestId(preset)), preset).toEqual(
+          fade ? { ...reducedFade, name: "k-fade-out" } : reducedFade,
+        );
       }
       for (const row of await page.getByTestId("list").locator(":scope > *").all()) {
         expect(await animation(row)).toEqual(reducedFade);

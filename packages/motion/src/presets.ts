@@ -9,7 +9,10 @@ export interface MotionPresetInfo {
    * `javascript`: run by Motion (motion.dev), which loads on first use.
    */
   readonly engine: "css" | "javascript";
-  /** With reduced motion: a fade at `--duration-fast`, or the loop's final frame, still. */
+  /**
+   * With reduced motion: a fade at `--duration-fast` (a fade out, for an exit), or the loop's final
+   * frame, still.
+   */
   readonly reduced: "fade" | "final-frame";
 }
 
@@ -24,6 +27,9 @@ export const motionPresets = {
   "scale-in": { group: "enter", engine: "css", reduced: "fade" },
   pop: { group: "enter", engine: "javascript", reduced: "fade" },
   "blur-in": { group: "enter", engine: "css", reduced: "fade" },
+  "fade-out": { group: "exit", engine: "css", reduced: "fade" },
+  "scale-out": { group: "exit", engine: "css", reduced: "fade" },
+  "slide-out": { group: "exit", engine: "css", reduced: "fade" },
   "stagger-list": { group: "layout", engine: "css", reduced: "fade" },
   collapse: { group: "layout", engine: "css", reduced: "fade" },
   flip: { group: "layout", engine: "javascript", reduced: "fade" },
@@ -44,6 +50,12 @@ export interface CustomMotionPresets {}
 
 /** Every name `preset` accepts: the built-in presets and the project's own. */
 export type MotionPreset = BuiltInMotionPreset | Extract<keyof CustomMotionPresets, string>;
+
+/**
+ * A side to enter from or leave toward. `inline-start` and `inline-end` follow the page direction:
+ * `inline-end` is the right edge in left-to-right pages and the left edge in right-to-left pages.
+ */
+export type MotionSide = "inline-start" | "inline-end" | "top" | "bottom";
 
 /** True for a built-in preset name. */
 export function isBuiltInPreset(name: string): name is BuiltInMotionPreset {

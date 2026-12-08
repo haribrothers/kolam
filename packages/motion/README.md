@@ -74,6 +74,44 @@ CSS presets need no JavaScript, so they also work from server components: import
 
 `flip` stacks its first child (the front) and its second (the back); a face turned away is hidden, so text never shows mirrored. `trace` draws every line of the SVG inside it, one after another, a millisecond per pixel of length; with only the CSS, give each line `pathLength="1"`.
 
+## Animate things out
+
+```tsx
+import { MotionPresence } from "@kolamui/motion/presence";
+
+<MotionPresence>
+  {open && (
+    <Motion key="toast" preset="fade-up" exit="fade-out">
+      <Toast title="Theme published" />
+    </Motion>
+  )}
+</MotionPresence>;
+```
+
+Inside `MotionPresence`, a child removed with an `exit` preset stays on the page while its exit plays, then leaves the DOM. From the moment its exit starts it is `aria-hidden` and `inert`. Added back mid-exit (the same `key`), it turns round from where it is.
+
+| Preset      | What it does                                                                           | Reduced motion |
+| ----------- | -------------------------------------------------------------------------------------- | -------------- |
+| `fade-out`  | Fades away (`--duration-base` less 25%: 150 ms)                                        | fade out       |
+| `scale-out` | Shrinks to 94% while it fades (150 ms)                                                 | fade out       |
+| `slide-out` | Leaves toward `to`: `inline-end` (default), `inline-start`, `top` or `bottom` (240 ms) | fade out       |
+
+Exits take 25% less time than the matching enter and use `--ease-exit`; a `duration` given for the enter shortens the exit too. `inline-end` is the right edge in left-to-right pages and the left edge in right-to-left pages. With reduced motion every exit is a fade at `--duration-fast`.
+
+A `MotionList` with `exit` inside a `MotionPresence` does the same for each child it loses. Children removed together leave together, and the ones below then move up on `--spring-gentle`; Motion loads for that move only, and with reduced motion they are in place at once.
+
+```tsx
+<MotionPresence>
+  <MotionList as="ul" preset="fade-up" exit="fade-out">
+    {rows.map((row) => (
+      <li key={row.id}>{row.name}</li>
+    ))}
+  </MotionList>
+</MotionPresence>;
+```
+
+Outside a `MotionPresence` nothing waits for an exit, so the element leaves at once; in development a warning says so. `MotionPresence` comes from its own entry, `@kolamui/motion/presence`, so apps that never animate an exit don't carry it.
+
 ## Play on scroll
 
 ```tsx

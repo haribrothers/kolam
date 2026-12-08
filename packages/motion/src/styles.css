@@ -44,6 +44,26 @@
   }
 }
 
+@keyframes k-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes k-scale-out {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes k-slide-out {
+  to {
+    opacity: 0;
+    translate: var(--k-to-x) var(--k-to-y);
+  }
+}
+
 /* Clipped only while it grows, so focus rings and shadows show once it is open. */
 @keyframes k-collapse {
   from {
@@ -103,6 +123,37 @@
   --k-motion-delay: initial;
   --k-stagger: initial;
   --k-motion-index: 0;
+  --k-to-x: calc(100% * var(--k-dir, 1));
+  --k-to-y: 0%;
+}
+
+/*
+ * The side slide-out leaves toward (data-motion-to, inline-end by default). Inline sides follow the
+ * direction of the nearest dir attribute: --k-dir is -1 inside dir="rtl". A list's children take
+ * the list's side.
+ */
+:where([dir="rtl"]) {
+  --k-dir: -1;
+}
+:where([dir="ltr"]) {
+  --k-dir: 1;
+}
+
+[data-motion-to="inline-start"] {
+  --k-to-x: calc(-100% * var(--k-dir, 1));
+  --k-to-y: 0%;
+}
+[data-motion-to="inline-end"] {
+  --k-to-x: calc(100% * var(--k-dir, 1));
+  --k-to-y: 0%;
+}
+[data-motion-to="top"] {
+  --k-to-x: 0%;
+  --k-to-y: -100%;
+}
+[data-motion-to="bottom"] {
+  --k-to-x: 0%;
+  --k-to-y: 100%;
 }
 
 /*
@@ -175,6 +226,29 @@
   animation-name: k-blur-in;
   animation-duration: var(--k-motion-duration, var(--duration-slow));
   animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/*
+ * Exit: 25% faster than the enter each one matches (fade, scale-in, slide-in), with --ease-exit.
+ * Played on their own they end hidden.
+ */
+
+:is([data-motion="fade-out"], [data-motion-list="fade-out"] > *) {
+  animation-name: k-fade-out;
+  animation-duration: var(--k-motion-duration, calc(var(--duration-base) * 0.75));
+  animation-timing-function: var(--k-motion-ease, var(--ease-exit));
+}
+
+:is([data-motion="scale-out"], [data-motion-list="scale-out"] > *) {
+  animation-name: k-scale-out;
+  animation-duration: var(--k-motion-duration, calc(var(--duration-base) * 0.75));
+  animation-timing-function: var(--k-motion-ease, var(--ease-exit));
+}
+
+:is([data-motion="slide-out"], [data-motion-list="slide-out"] > *) {
+  animation-name: k-slide-out;
+  animation-duration: var(--k-motion-duration, calc(var(--duration-slow) * 0.75));
+  animation-timing-function: var(--k-motion-ease, var(--ease-exit));
 }
 
 /* Layout */
@@ -270,6 +344,32 @@
 }
 
 /*
+ * Leaving inside MotionPresence: data-motion-exit names the exit preset, which replaces the enter
+ * preset. It starts at once, with no stagger, and takes 25% less time than the enter, so a duration
+ * given for the enter shortens it too.
+ */
+[data-motion-exit] {
+  animation-delay: var(--duration-instant);
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease-exit);
+}
+
+[data-motion-exit="fade-out"] {
+  animation-name: k-fade-out;
+  animation-duration: calc(var(--k-motion-duration, var(--duration-base)) * 0.75);
+}
+
+[data-motion-exit="scale-out"] {
+  animation-name: k-scale-out;
+  animation-duration: calc(var(--k-motion-duration, var(--duration-base)) * 0.75);
+}
+
+[data-motion-exit="slide-out"] {
+  animation-name: k-slide-out;
+  animation-duration: calc(var(--k-motion-duration, var(--duration-slow)) * 0.75);
+}
+
+/*
  * Reduced motion: movement becomes a fade at --duration-fast, a loop stops still on its final
  * frame (the sheen and the ring have gone), a flipped card shows its back face flat, and a traced
  * line is drawn already.
@@ -317,6 +417,20 @@
     > :nth-child(2) {
     rotate: none;
   }
+
+  :is(
+    [data-motion-exit],
+    [data-motion="fade-out"],
+    [data-motion-list="fade-out"] > *,
+    [data-motion="scale-out"],
+    [data-motion-list="scale-out"] > *,
+    [data-motion="slide-out"],
+    [data-motion-list="slide-out"] > *
+  ):not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *)) {
+    animation-name: k-fade-out;
+    animation-duration: var(--duration-fast);
+    animation-timing-function: var(--ease-exit);
+  }
 }
 
 :is([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *):where(
@@ -360,6 +474,20 @@
 [data-motion="flip"]:where([data-reduced-motion="always"], [data-reduced-motion="always"] *)
   > :nth-child(2) {
   rotate: none;
+}
+
+:is(
+  [data-motion-exit],
+  [data-motion="fade-out"],
+  [data-motion-list="fade-out"] > *,
+  [data-motion="scale-out"],
+  [data-motion-list="scale-out"] > *,
+  [data-motion="slide-out"],
+  [data-motion-list="slide-out"] > *
+):where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
+  animation-name: k-fade-out;
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-exit);
 }
 
 /*
