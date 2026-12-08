@@ -78,6 +78,7 @@ export function MessageScroller({
   readyAnnouncement = "Reply ready",
   loadingOlder = false,
   onLoadOlder,
+  onAtBottomChange,
   empty,
   "aria-label": ariaLabel = "Conversation",
   className,
@@ -98,10 +99,12 @@ export function MessageScroller({
     askedForOlder: false,
     loadingOlder,
     onLoadOlder,
+    onAtBottomChange,
   });
   state.current.follow = followNewest;
   state.current.loadingOlder = loadingOlder;
   state.current.onLoadOlder = onLoadOlder;
+  state.current.onAtBottomChange = onAtBottomChange;
   const hasMessages = Children.toArray(children).length > 0;
 
   /** Notes whether the view is at the bottom, within 32 px of it. */
@@ -113,6 +116,7 @@ export function MessageScroller({
     if (state.current.atBottom === bottom) return;
     state.current.atBottom = bottom;
     setAtBottom(bottom);
+    state.current.onAtBottomChange?.(bottom);
   };
 
   /** Notes where the reader is: at the bottom or not, and the message at the top of the view. */

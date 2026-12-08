@@ -30,6 +30,8 @@ export interface MessageScrollerProps {
   loadingOlder?: boolean;
   /** Called when the reader reaches the top, to load older messages. */
   onLoadOlder?: () => void;
+  /** called with true when the reader reaches the bottom (within 32 px) and false when they leave it */
+  onAtBottomChange?: (atBottom: boolean) => void;
   /** Shown when there are no messages. */
   empty?: ReactNode;
   /** Names the conversation for assistive tech. Default "Conversation". */

@@ -230,6 +230,8 @@ export interface MessageScrollerProps {
   readyAnnouncement?: string;
   loadingOlder?: boolean;
   onLoadOlder?: () => void;
+  /** called with true when the reader reaches the bottom (within 32 px) and false when they leave it */
+  onAtBottomChange?: (atBottom: boolean) => void;
   empty?: React.ReactNode;
   /** default "Conversation" */
   "aria-label"?: string;

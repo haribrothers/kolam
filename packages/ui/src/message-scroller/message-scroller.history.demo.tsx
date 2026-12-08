@@ -1,6 +1,6 @@
 "use client";
 
-import { type UIEvent, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../button";
 import { Message } from "../message";
 import { Switch } from "../switch";
@@ -28,9 +28,6 @@ const note = (id: number): Note => ({
   text: topics[Math.abs(id) % topics.length] as string,
 });
 
-/** Within 32 px of the bottom counts as at the bottom, as in the scroller. */
-const isAtBottom = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight <= 32;
-
 export function MessageScrollerHistoryDemo() {
   // Ids count down for older notes and up for new ones; three pages of history wait to load.
   const [notes, setNotes] = useState(() => Array.from({ length: 8 }, (_, i) => note(i + 1)));
@@ -52,11 +49,10 @@ export function MessageScrollerHistoryDemo() {
     return () => clearTimeout(timer);
   }, [loadingOlder]);
 
-  const onScroll = (event: UIEvent<HTMLDivElement>) => {
-    const target = event.target as HTMLElement;
-    if (target.getAttribute("role") !== "log") return;
-    atBottom.current = isAtBottom(target);
-    if (atBottom.current) setNewCount(0);
+  // Back at the newest message, the reader has seen everything: clear the count.
+  const onAtBottomChange = (bottom: boolean) => {
+    atBottom.current = bottom;
+    if (bottom) setNewCount(0);
   };
 
   const addNote = () => {
@@ -67,11 +63,12 @@ export function MessageScrollerHistoryDemo() {
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
-      <div className="h-80 rounded-card border border-border bg-surface" onScrollCapture={onScroll}>
+      <div className="h-80 rounded-card border border-border bg-surface">
         <MessageScroller
           aria-label="Team chat"
           followNewest={follow}
           newCount={newCount}
+          onAtBottomChange={onAtBottomChange}
           loadingOlder={loadingOlder}
           onLoadOlder={oldest > -17 ? () => setLoadingOlder(true) : undefined}
         >

@@ -141,6 +141,25 @@ describe.each(eachPrimitive({ "base-ui": MessageScroller, radix: MessageScroller
       expect(log()).toHaveFocus();
     });
 
+    it("tells the app when the reader leaves and reaches the bottom, by scrolling or the jump button", async () => {
+      const user = userEvent.setup();
+      const onAtBottomChange = vi.fn();
+      renderIn(
+        <MessageScroller newCount={2} onAtBottomChange={onAtBottomChange}>
+          {items(1, 20)}
+        </MessageScroller>,
+      );
+      onAtBottomChange.mockClear();
+      scrollTo(300);
+      expect(onAtBottomChange).toHaveBeenLastCalledWith(false);
+      scrollTo(1590);
+      expect(onAtBottomChange).toHaveBeenLastCalledWith(true);
+      scrollTo(300);
+      await user.click(screen.getByRole("button", { name: "2 new messages" }));
+      expect(onAtBottomChange).toHaveBeenLastCalledWith(true);
+      expect(onAtBottomChange).toHaveBeenCalledTimes(4);
+    });
+
     it("jumps to the newest message with End, and scrolls a page with Page Up and Page Down", async () => {
       const user = userEvent.setup();
       renderIn(<MessageScroller>{items(1, 20)}</MessageScroller>);
