@@ -203,6 +203,8 @@ export interface PromptInputProps {
   onStop?: () => void;
   placeholder?: string;
   attachments?: React.ReactNode;
+  /** the files the app shows as attachments; when set, onSubmit sends exactly these */
+  files?: File[];
   /** shows "Attach files"; pasted files arrive here too */
   onAttach?: (files: File[]) => void;
   /** content of the "Tools" menu */

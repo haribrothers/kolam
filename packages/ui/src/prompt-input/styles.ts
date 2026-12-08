@@ -69,6 +69,8 @@ export interface PromptInputProps {
   placeholder?: string;
   /** Attachments shown above the text; any at all enable Send. */
   attachments?: ReactNode;
+  /** the files the app shows as attachments; when set, onSubmit sends exactly these */
+  files?: File[];
   /** Shows "Attach files"; pasted files arrive here too. */
   onAttach?: (files: File[]) => void;
   /** The items of the "Tools" menu. */

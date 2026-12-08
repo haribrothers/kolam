@@ -125,6 +125,27 @@ describe.each(eachPrimitive({ "base-ui": PromptInput, radix: PromptInput }))(
       expect(onSubmit).toHaveBeenLastCalledWith({ text: "Summarise this", files: [] });
     });
 
+    it("sends the app's files when it passes them, so a removed attachment is never sent", async () => {
+      const user = userEvent.setup();
+      const onSubmit = vi.fn();
+      const brief = new File(["brief"], "brief.pdf", { type: "application/pdf" });
+      const { container } = renderIn(
+        <PromptInput
+          onSubmit={onSubmit}
+          onAttach={() => {}}
+          value="Read this"
+          files={[brief]}
+          attachments={<Attachment name="brief.pdf" detail="5 KB" onRemove={() => {}} />}
+        />,
+      );
+      // A file the app dropped from its list stays out of the send.
+      const dropped = new File(["old"], "old-notes.txt", { type: "text/plain" });
+      const input = container.querySelector("[data-slot=prompt-input-file]") as HTMLInputElement;
+      await user.upload(input, dropped);
+      await user.click(send());
+      expect(onSubmit).toHaveBeenCalledWith({ text: "Read this", files: [brief] });
+    });
+
     it("opens the file picker from Attach files and takes pasted files the same way", async () => {
       const user = userEvent.setup();
       const onAttach = vi.fn();

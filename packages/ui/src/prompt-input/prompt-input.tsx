@@ -75,6 +75,7 @@ export function PromptInput({
   onStop,
   placeholder = "Ask anything",
   attachments,
+  files: shownFiles,
   onAttach,
   tools,
   models,
@@ -90,7 +91,7 @@ export function PromptInput({
   const files = useRef<HTMLInputElement>(null);
   const [ownText, setOwnText] = useState("");
   const [ownModel, setOwnModel] = useState(models?.[0]?.value ?? "");
-  // The files added through this input since the last send.
+  // The files added through this input since the last send, used when the app passes no `files`.
   const added = useRef<File[]>([]);
   const text = value ?? ownText;
   const chosen = model ?? (ownModel || models?.[0]?.value);
@@ -111,7 +112,7 @@ export function PromptInput({
   };
   const send = () => {
     if (!canSend) return;
-    onSubmit({ text, files: added.current });
+    onSubmit({ text, files: shownFiles ?? added.current });
     added.current = [];
     setText("");
   };

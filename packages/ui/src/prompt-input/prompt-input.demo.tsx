@@ -41,6 +41,7 @@ export function PromptInputDemo() {
           setStatus("streaming");
         }}
         onAttach={(added) => setFiles((list) => [...list, ...added])}
+        files={files}
         attachments={files.map((file, index) => (
           <Attachment
             key={`${file.name}-${index}`}
