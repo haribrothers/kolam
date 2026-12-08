@@ -108,6 +108,33 @@ export interface BubbleProps {
 export declare function Bubble(
   props: BubbleProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface MessageProps {
+  role: "user" | "assistant" | "system";
+  /** Markdown; raw HTML is escaped and only http, https and mailto links render */
+  content?: string;
+  name?: string;
+  avatar?: React.ReactNode;
+  /** shown after the name, e.g. "10:42" */
+  time?: string;
+  /** caret after the last word; actions stay hidden */
+  streaming?: boolean;
+  error?: React.ReactNode;
+  attachments?: React.ReactNode;
+  trace?: React.ReactNode;
+  /** shows "Try again" */
+  onRetry?: () => void;
+  /** shows "Good reply" */
+  onFeedback?: (value: "good" | "bad" | null) => void;
+  /** user messages: shows "Edit message" */
+  onEdit?: () => void;
+  /** replaces the default actions */
+  actions?: React.ReactNode;
+  /** remote images render as links unless this returns true */
+  allowImage?: (url: string) => boolean;
+}
+export declare function Message(
+  props: MessageProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;

@@ -29,6 +29,8 @@
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-markdown": "catalog:",
+    "remark-gfm": "catalog:",
     "tailwind-variants": "catalog:",
     "shiki": "catalog:",
     "temporal-polyfill": "catalog:"

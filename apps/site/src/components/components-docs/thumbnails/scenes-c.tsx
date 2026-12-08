@@ -19,4 +19,22 @@ export const chat: Record<string, () => ReactNode> = {
       </span>
     </span>
   ),
+  message: () => (
+    <span className="absolute inset-x-5 top-5 flex items-start gap-2 text-xs">
+      <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-subtle font-medium text-[0.5625rem] text-accent-text">
+        AA
+      </span>
+      <span className="flex min-w-0 flex-col gap-1.5">
+        <span className="font-medium">Acme Assistant</span>
+        <span className="text-muted-foreground">Your plan includes 10 seats.</span>
+        <span
+          className={`${anim} flex gap-1.5 opacity-0 thumb-on:opacity-100 motion-reduce:opacity-100`}
+        >
+          <span className="size-3.5 rounded-xs border border-border" />
+          <span className="size-3.5 rounded-xs border border-border" />
+          <span className="size-3.5 rounded-xs border border-border" />
+        </span>
+      </span>
+    </span>
+  ),
 };

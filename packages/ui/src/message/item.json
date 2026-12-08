@@ -1,0 +1,23 @@
+{
+  "name": "message",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Message",
+  "summary": "One turn in a conversation: who said it, what they said in Markdown, and what can be done with it.",
+  "packages": ["react-markdown", "remark-gfm", "tailwind-variants"],
+  "uses": ["avatar", "bubble", "button", "code-block", "copy-button", "tooltip"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "assistant", "ai", "conversation", "markdown", "reply", "streaming"]
+  },
+  "accessibility": [
+    "The message is not a Tab stop. Its actions are, and they show on hover and whenever focus is inside it.",
+    "Each action is an icon button with a name and a tooltip: \"Copy reply\", \"Try again\", \"Good reply\", \"Edit message\" and \"Copy message\".",
+    "\"Good reply\" is a toggle that reports its state with aria-pressed.",
+    "An error shows an alert icon and a sentence in role=\"alert\", with a \"Try again\" button.",
+    "The streaming caret is hidden from screen readers and stops blinking with reduced motion.",
+    "Content is untrusted: raw HTML shows as text, only http, https and mailto links work, and remote images are links named by their alt text unless the app allows them."
+  ],
+  "examples": ["conversation", "streaming", "markdown"]
+}

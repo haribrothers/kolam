@@ -90,6 +90,10 @@ export const componentSystem: Record<string, SystemRow> = {
     corners: [[s("bubble-reaction"), "full"]],
     note: "The surface keeps 16 px corners, 4 px where it groups; reactions are 24 px pills.",
   },
+  message: {
+    corners: [[`${s("message-actions")} ${s("button")}`, "control"]],
+    note: "Text on the thread: a user's words sit in a bubble, and the actions are 28 px icon buttons.",
+  },
   "button-group": {
     corners: [
       [`${s("button-group")} > :first-child, ${s("button-group")} > :last-child`, "control"],

@@ -41,6 +41,7 @@ export const componentNames = [
   "kbd",
   "label",
   "menubar",
+  "message",
   "meter",
   "native-select",
   "navigation-menu",

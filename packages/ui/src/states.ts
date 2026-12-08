@@ -40,6 +40,7 @@ import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
 import { LabelStates } from "./label/label.states";
 import { MenubarStates } from "./menubar/menubar.states";
+import { MessageStates } from "./message/message.states";
 import { MeterStates } from "./meter/meter.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
@@ -121,6 +122,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   kbd: KbdStates,
   label: LabelStates,
   menubar: MenubarStates,
+  message: MessageStates,
   meter: MeterStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,

@@ -45,6 +45,9 @@ import { FieldSignUpFormDemo } from "./field/field.sign-up-form.demo";
 import { InputReadOnlyAndDisabledDemo } from "./input/input.read-only-and-disabled.demo";
 import { InputValidationOnBlurDemo } from "./input/input.validation-on-blur.demo";
 import { InputWithAdornmentsDemo } from "./input/input.with-adornments.demo";
+import { MessageConversationDemo } from "./message/message.conversation.demo";
+import { MessageMarkdownDemo } from "./message/message.markdown.demo";
+import { MessageStreamingDemo } from "./message/message.streaming.demo";
 import { PopoverFieldHelpDemo } from "./popover/popover.field-help.demo";
 import { PopoverWithAFormDemo } from "./popover/popover.with-a-form.demo";
 import { RadioGroupInAFormDemo } from "./radio-group/radio-group.in-a-form.demo";
@@ -143,6 +146,11 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "read-only-and-disabled": InputReadOnlyAndDisabledDemo,
     "validation-on-blur": InputValidationOnBlurDemo,
     "with-adornments": InputWithAdornmentsDemo,
+  },
+  message: {
+    conversation: MessageConversationDemo,
+    markdown: MessageMarkdownDemo,
+    streaming: MessageStreamingDemo,
   },
   popover: {
     "field-help": PopoverFieldHelpDemo,

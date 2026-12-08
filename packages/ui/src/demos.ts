@@ -42,6 +42,7 @@ import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { LabelDemo } from "./label/label.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
+import { MessageDemo } from "./message/message.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
@@ -123,6 +124,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   kbd: KbdDemo,
   label: LabelDemo,
   menubar: MenubarDemo,
+  message: MessageDemo,
   meter: MeterDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
