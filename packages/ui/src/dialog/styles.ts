@@ -22,7 +22,7 @@ export const dialogStyles = tv({
     ],
     // Opens with a fade and a scale from 98 %; with reduced motion only the fade is left.
     popup: [
-      "z-(--z-modal) flex flex-col gap-4 border-border bg-popover p-5 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex flex-col gap-4 [border-color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] [background-color:var(--overlay-bg,var(--popover))] shadow-[var(--overlay-shadow,var(--shadow-overlay))] [backdrop-filter:var(--overlay-filter,none)] p-5 text-foreground text-sm outline-none",
       "transition-[opacity,scale] duration-(--duration-base) ease-enter",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
       "motion-safe:starting:scale-98 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98",
@@ -39,15 +39,15 @@ export const dialogStyles = tv({
     size: {
       sm: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] [border-width:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       md: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-130 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-130 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] [border-width:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       lg: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-180 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-180 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] [border-width:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       full: { popup: "inset-0 size-full" },
     },

@@ -1,0 +1,139 @@
+@import "tailwindcss";
+@import "@kolamui/tokens/kolam.css";
+@import "@kolamui/tokens/theme.css";
+
+@custom-variant inset (&:where([data-layout-style="inset"] *));
+
+@source "../src";
+@source "../system";
+@source ".";
+
+/* A pill follows the project's radius setting: with square corners it is square too. */
+:root {
+  --radius-pill: 9999px;
+}
+[data-radius="none"] {
+  --radius-pill: 0px;
+}
+
+/* The page ground: a look may paint it (Glass needs colour behind it to show the blur). */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--look-backdrop, var(--background));
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+/* Chrome: app headers and toolbars. Glass starts see-through and turns more solid as content
+   scrolls under it; a browser without scroll-linked animation keeps a safer, more solid value. */
+@property --chrome-alpha {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 100%;
+}
+[data-chrome] {
+  background-color: color-mix(
+    in oklab,
+    var(--chrome-tint, var(--background)) var(--chrome-alpha),
+    transparent
+  );
+  backdrop-filter: var(--chrome-filter, none);
+  border-color: var(--chrome-border-color, var(--border));
+}
+@keyframes k-chrome-solid {
+  to {
+    --chrome-alpha: 90%;
+  }
+}
+[data-look="glass"] [data-chrome] {
+  animation: k-chrome-solid linear both;
+  animation-timeline: scroll(root);
+  animation-range: 0 160px;
+}
+@supports not (animation-timeline: scroll()) {
+  [data-look="glass"] [data-chrome] {
+    --chrome-alpha: 85%;
+  }
+}
+:is([data-theme="high-contrast"], [data-transparency="reduce"]) [data-chrome],
+[data-look="glass"]:is([data-theme="high-contrast"], [data-transparency="reduce"]) [data-chrome] {
+  animation: none;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-look="glass"] [data-chrome] {
+    animation: none;
+  }
+}
+
+/* Floating controls: toolbars and buttons that sit over content, such as over a photo. */
+[data-float] {
+  background-color: var(--float-bg, var(--popover));
+  backdrop-filter: var(--float-filter, none);
+  border: var(--border-width-surface, 1px) solid var(--float-border-color, var(--border));
+  box-shadow: var(--overlay-shadow, var(--shadow-overlay));
+  color: var(--foreground);
+}
+
+/* What is behind the glass, as the app marks it: glass over a dark photo takes a dark tint,
+   over a light one a light tint, and over a busy one it turns more solid. */
+[data-look="glass"] [data-backdrop="dark"] [data-float] {
+  --float-bg: rgb(0 0 0 / 0.34);
+  --float-border-color: rgb(255 255 255 / 0.18);
+}
+[data-look="glass"] [data-backdrop="light"] [data-float] {
+  --float-bg: rgb(255 255 255 / 0.52);
+  --float-border-color: rgb(0 0 0 / 0.1);
+}
+[data-look="glass"] [data-backdrop="busy"] [data-float] {
+  --float-bg: color-mix(in oklab, var(--popover) 84%, transparent);
+  --float-filter: blur(32px) saturate(140%);
+}
+:is([data-theme="high-contrast"], [data-transparency="reduce"]) [data-backdrop] [data-float] {
+  --float-bg: initial;
+  --float-filter: initial;
+  --float-border-color: initial;
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  [data-backdrop] [data-float] {
+    --float-bg: initial;
+    --float-filter: initial;
+    --float-border-color: initial;
+  }
+}
+
+/* Moving highlight effect: a soft light at the pointer, or still at the top-left edge. */
+[data-look="glass"] [data-specular] {
+  background-image: radial-gradient(
+    260px circle at var(--specular-x, 12%) var(--specular-y, 0%),
+    rgb(255 255 255 / 0.2),
+    transparent 70%
+  );
+}
+:is([data-theme="high-contrast"], [data-transparency="reduce"]) [data-specular] {
+  background-image: none;
+}
+
+/* Ripple effect: the button clips the ink only while it plays. */
+[data-slot="button"]:has(> [data-effect="ripple"]) {
+  overflow: hidden;
+}
+[data-effect="ripple"] {
+  position: absolute;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.18;
+  pointer-events: none;
+  transform: scale(0);
+  animation: k-ripple 520ms var(--ease-standard) forwards;
+}
+@keyframes k-ripple {
+  60% {
+    opacity: 0.18;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}

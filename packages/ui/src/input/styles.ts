@@ -14,7 +14,7 @@ export const inputStyles = tv({
   slots: {
     root: "relative flex w-full items-center",
     input: [
-      "peer w-full min-w-0 rounded-control border border-input bg-surface px-3 text-foreground text-sm",
+      "peer w-full min-w-0 rounded-[var(--field-radius,var(--radius-control))] [border-width:var(--field-border-width,var(--border-width-control,1px))] [border-color:var(--field-border-color,var(--border-color-control,var(--input)))] [background-color:var(--field-bg,var(--surface))] shadow-[var(--field-shadow,0_0_#0000)] px-3 text-foreground text-sm",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "placeholder:text-placeholder hover:border-input-hover",
       "disabled:cursor-not-allowed disabled:bg-muted",

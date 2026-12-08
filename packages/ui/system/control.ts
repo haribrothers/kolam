@@ -31,14 +31,15 @@ export const focusRing =
  * on an invalid field, which shows its danger border again once focus leaves.
  */
 export const fieldFocus =
-  "outline-none focus:border-ring focus:shadow-focus-halo focus:aria-invalid:border-ring focus:aria-invalid:shadow-focus-halo";
+  "outline-none focus:border-ring focus:shadow-[var(--field-focus-halo,var(--focus-halo))] focus:aria-invalid:border-ring focus:aria-invalid:shadow-[var(--field-focus-halo,var(--focus-halo))]";
 
 /** The same focus on a field drawn by a wrapper around its input. */
 export const fieldFocusWithin =
-  "focus-within:border-ring focus-within:shadow-focus-halo focus-within:has-aria-invalid:border-ring focus-within:has-aria-invalid:shadow-focus-halo";
+  "focus-within:border-ring focus-within:shadow-[var(--field-focus-halo,var(--focus-halo))] focus-within:has-aria-invalid:border-ring focus-within:has-aria-invalid:shadow-[var(--field-focus-halo,var(--focus-halo))]";
 
 /** An invalid field: the danger border and the invalid halo, in both modes. */
-export const invalidField = "aria-invalid:border-danger aria-invalid:shadow-invalid-halo";
+export const invalidField =
+  "aria-invalid:border-danger aria-invalid:shadow-[var(--field-invalid-halo,var(--invalid-halo))]";
 
 /**
  * A disabled control: 50 % opacity and no hover. The control also keeps a cue besides opacity:

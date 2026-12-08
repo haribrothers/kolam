@@ -35,8 +35,8 @@ export const tabsStyles = tv({
     variant: {
       underline: {},
       pill: {
-        list: "gap-1 rounded-control bg-muted p-1",
-        tab: "rounded-badge px-3 aria-selected:bg-surface aria-selected:shadow-segment",
+        list: "gap-1 rounded-[var(--tabs-radius,var(--radius-control))] [background-color:var(--tabs-bg,var(--muted))] [border-width:var(--tabs-border-width,0px)] [border-color:var(--tabs-border-color,transparent)] p-1",
+        tab: "rounded-[var(--tabs-tab-radius,var(--radius-badge))] px-3 aria-selected:[background-color:var(--tabs-selected-bg,var(--surface))] aria-selected:text-[var(--tabs-selected-fg,var(--foreground))] aria-selected:shadow-[var(--tabs-selected-shadow,var(--shadow-segment))]",
       },
     },
     orientation: {
@@ -59,7 +59,7 @@ export const tabsStyles = tv({
       orientation: "horizontal",
       class: {
         list: "gap-6 border-border border-b",
-        tab: "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-foreground",
+        tab: "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-[var(--tabs-indicator-size,2px)] after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:[background-color:var(--tabs-indicator,var(--foreground))]",
       },
     },
     {

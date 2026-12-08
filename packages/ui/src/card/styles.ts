@@ -11,7 +11,8 @@ export const cardStyles = tv({
   slots: {
     root: [
       "relative isolate flex min-w-0 flex-col gap-4 p-(--card-pad) text-foreground text-sm",
-      "rounded-card border border-border bg-surface",
+      "rounded-[var(--card-radius,var(--radius-card))] [border-width:var(--card-border-width,var(--border-width-surface,1px))] [border-color:var(--card-border-color,var(--border-color-surface,var(--border)))]",
+      "[background-color:var(--card-bg,var(--surface))] shadow-[var(--card-shadow,0_0_#0000)] [backdrop-filter:var(--card-filter,none)]",
       "inset:rounded-3xl inset:border-0",
     ],
     link: ["absolute inset-0 rounded-[inherit]", focusRing],

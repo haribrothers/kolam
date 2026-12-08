@@ -20,7 +20,7 @@ export const selectStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     trigger: [
-      "flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-start text-foreground",
+      "flex w-full min-w-0 cursor-pointer select-none items-center justify-between gap-2 whitespace-nowrap rounded-[var(--field-radius,var(--radius-control))] [border-width:var(--field-border-width,var(--border-width-control,1px))] [border-color:var(--field-border-color,var(--border-color-control,var(--input)))] [background-color:var(--field-bg,var(--surface))] shadow-[var(--field-shadow,0_0_#0000)] px-3 text-start text-foreground",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "data-placeholder:text-placeholder data-popup-open:border-ring data-[state=open]:border-ring",
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
@@ -39,7 +39,7 @@ export const selectStyles = tv({
       "max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:transform-none!",
     ],
     popup: [
-      "z-(--z-modal) flex flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex flex-col overflow-hidden rounded-[var(--overlay-radius,var(--radius-overlay))] [border-width:var(--overlay-border-width,var(--border-width-surface,1px))] [border-color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] [background-color:var(--overlay-bg,var(--popover))] shadow-[var(--overlay-shadow,var(--shadow-overlay))] [backdrop-filter:var(--overlay-filter,none)] p-1 text-foreground text-sm outline-none",
       "max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:w-full! max-sm:min-w-0! max-sm:max-w-none! max-sm:max-h-[70vh]! max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-2 max-sm:pt-2 max-sm:pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
       "max-sm:shadow-[0_0_0_100vmax_var(--scrim)]",
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",

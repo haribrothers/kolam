@@ -18,6 +18,7 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
+    "looks": "vite --config looks/vite.config.ts",
     "test:visual": "playwright test",
     "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts"
   },
