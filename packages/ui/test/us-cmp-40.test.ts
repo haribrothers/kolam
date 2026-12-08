@@ -28,7 +28,6 @@ const kebab = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
  */
 const plannedEntries = [
   { name: "attachment", title: "Attachment", category: "ai-chat", phase: 3 },
-  { name: "marker", title: "Marker", category: "ai-chat", phase: 3 },
   { name: "message-scroller", title: "Message scroller", category: "ai-chat", phase: 3 },
   { name: "prompt-input", title: "Prompt input", category: "ai-chat", phase: 3 },
   { name: "trace", title: "Trace", category: "ai-chat", phase: 3 },
@@ -115,7 +114,7 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     const built = [...items.values()]
       .filter((item) => item.meta?.category)
       .map((item) => ({ name: item.name, category: item.meta?.category }));
-    expect(built).toHaveLength(77);
+    expect(built).toHaveLength(78);
     const index = [...built, ...plannedEntries];
     expect(new Set(index.map((entry) => entry.name)).size).toBe(index.length);
     expect(index).toHaveLength(97);

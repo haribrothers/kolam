@@ -1,0 +1,22 @@
+{
+  "name": "marker",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Marker",
+  "summary": "A quiet line in a thread: what is happening now, a short note, or a labelled break such as a day or new messages.",
+  "packages": ["tailwind-variants"],
+  "uses": ["avatar", "button", "spinner"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "status", "divider", "separator", "system message", "thinking", "activity"]
+  },
+  "accessibility": [
+    "A status marker is a polite live region (role=\"status\"): \"Searching the docs…\" and then \"Searched 12 pages in 2.4 s\" are announced as the same row changes.",
+    "With reduced motion the label stops shimmering and the spinner turns three times slower.",
+    "A separator has role=\"separator\" and is named by its label, such as \"Today\".",
+    "Done shows a check as well as its words, so the state never rests on colour.",
+    "Only the action, when there is one, is a Tab stop; a marker without an action has none."
+  ],
+  "examples": ["thread"]
+}

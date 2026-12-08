@@ -40,6 +40,7 @@ export const componentNames = [
   "item",
   "kbd",
   "label",
+  "marker",
   "menubar",
   "message",
   "meter",

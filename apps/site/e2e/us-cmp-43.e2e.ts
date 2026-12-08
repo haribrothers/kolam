@@ -13,7 +13,7 @@ test.describe("US-CMP-43 Build every component page from one template", () => {
       expect(response.status(), name).toBe(200);
     }
     await page.goto("/docs/components");
-    await expect(page.getByTestId("component-card")).toHaveCount(77);
+    await expect(page.getByTestId("component-card")).toHaveCount(78);
   });
 
   test("renders each extra demo file as an example on the preview route", async ({ page }) => {

@@ -36,7 +36,7 @@
   { "shadcn": "Item", "kolam": "item" },
   { "shadcn": "Kbd", "kolam": "kbd" },
   { "shadcn": "Label", "kolam": "label" },
-  { "shadcn": "Marker", "kolam": "marker", "planned": true, "phase": 3 },
+  { "shadcn": "Marker", "kolam": "marker" },
   { "shadcn": "Menubar", "kolam": "menubar" },
   { "shadcn": "Message", "kolam": "message" },
   { "shadcn": "Message Scroller", "kolam": "message-scroller", "planned": true, "phase": 3 },

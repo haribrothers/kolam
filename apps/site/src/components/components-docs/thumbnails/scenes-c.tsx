@@ -19,6 +19,19 @@ export const chat: Record<string, () => ReactNode> = {
       </span>
     </span>
   ),
+  marker: () => (
+    <span className="absolute inset-x-6 top-9 flex flex-col gap-4 text-muted-foreground text-xs">
+      <span className="flex items-center gap-2">
+        <span className="h-px flex-1 bg-accent" />
+        <span className="text-accent-text">3 new messages</span>
+        <span className="h-px flex-1 bg-accent" />
+      </span>
+      <span className="flex items-center justify-center gap-2">
+        <span className="size-3.5 rounded-full border-2 border-track border-t-foreground motion-safe:thumb-on:animate-spin" />
+        Searching the docs…
+      </span>
+    </span>
+  ),
   message: () => (
     <span className="absolute inset-x-5 top-5 flex items-start gap-2 text-xs">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-subtle font-medium text-[0.5625rem] text-accent-text">

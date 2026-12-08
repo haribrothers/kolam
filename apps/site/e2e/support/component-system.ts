@@ -90,6 +90,13 @@ export const componentSystem: Record<string, SystemRow> = {
     corners: [[s("bubble-reaction"), "full"]],
     note: "The surface keeps 16 px corners, 4 px where it groups; reactions are 24 px pills.",
   },
+  marker: {
+    corners: [
+      [`${s("marker")}[data-variant="bordered"]`, "overlay"],
+      [`${s("marker-action")} ${s("button")}`, "control"],
+    ],
+    note: "Lines of text on the thread; only a bordered row has a surface, and its action is a button.",
+  },
   message: {
     corners: [[`${s("message-actions")} ${s("button")}`, "control"]],
     note: "Text on the thread: a user's words sit in a bubble, and the actions are 28 px icon buttons.",

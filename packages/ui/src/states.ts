@@ -39,6 +39,7 @@ import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
 import { LabelStates } from "./label/label.states";
+import { MarkerStates } from "./marker/marker.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MeterStates } from "./meter/meter.states";
@@ -121,6 +122,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   item: ItemStates,
   kbd: KbdStates,
   label: LabelStates,
+  marker: MarkerStates,
   menubar: MenubarStates,
   message: MessageStates,
   meter: MeterStates,

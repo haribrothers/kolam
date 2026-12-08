@@ -135,6 +135,18 @@ export interface MessageProps {
 export declare function Message(
   props: MessageProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface MarkerProps {
+  variant?: "status" | "note" | "separator" | "bordered";
+  label: React.ReactNode;
+  /** status only */
+  state?: "running" | "done";
+  icon?: React.ReactNode;
+  tone?: "default" | "accent";
+  action?: React.ReactNode;
+}
+export declare function Marker(
+  props: MarkerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;

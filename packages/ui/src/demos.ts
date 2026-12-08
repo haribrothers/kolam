@@ -41,6 +41,7 @@ import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { LabelDemo } from "./label/label.demo";
+import { MarkerDemo } from "./marker/marker.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MeterDemo } from "./meter/meter.demo";
@@ -123,6 +124,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   item: ItemDemo,
   kbd: KbdDemo,
   label: LabelDemo,
+  marker: MarkerDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   meter: MeterDemo,
