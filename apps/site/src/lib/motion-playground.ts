@@ -181,7 +181,7 @@ export function cssCode(settings: PlaygroundSettings, tokens: Tokens): string {
   switch (preset.name) {
     case "stagger-list":
       return [
-        "/* Number the rows from 0 with --index; the 9th and later start with the 8th. */",
+        "/* stagger-list: number the rows from 0 with --index; the 9th and later start with the 8th. */",
         ".row {",
         `  animation: k-fade-up ${time} both;`,
         "  animation-delay: calc(var(--stagger) * min(var(--index), 7));",

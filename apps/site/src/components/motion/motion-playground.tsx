@@ -2,6 +2,7 @@
 
 import { Badge } from "@internal/ui/components/badge";
 import { Button } from "@internal/ui/components/button";
+import { CopyButton } from "@internal/ui/components/copy-button";
 import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
 import { Slider } from "@internal/ui/components/slider";
 import { Switch } from "@internal/ui/components/switch";
@@ -28,6 +29,7 @@ import {
 } from "@/lib/motion-gallery";
 import {
   changedProps,
+  copiedCode,
   cssCode,
   defaultSettings,
   durationLabel,
@@ -270,6 +272,7 @@ export function MotionPlayground() {
           <Button variant="outline" size="sm" onClick={replay}>
             Replay
           </Button>
+          <CopyButton value={copiedCode(settings, tokens)} label="Copy code" />
         </div>
       </div>
 
