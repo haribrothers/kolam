@@ -153,6 +153,35 @@ export const scenes: Record<string, ComponentType> = {
     </div>
   ),
 
+  /** Presets that play when they scroll into view, a screen and a half apart. */
+  "in-view": () => {
+    const gap = <div style={{ height: "150vh" }} />;
+    return (
+      <div className="p-6">
+        <Motion preset="fade-up" trigger="in-view" data-testid="top">
+          <Box label="Already in view" />
+        </Motion>
+        {gap}
+        <Motion preset="fade-up" trigger="in-view" data-testid="below" className="h-40">
+          <Box label="Below" />
+        </Motion>
+        {gap}
+        <MotionList as="ul" preset="fade-up" trigger="in-view" data-testid="list">
+          {rows(5)}
+        </MotionList>
+        {gap}
+        <Motion preset="fade-up" trigger="in-view" once={false} data-testid="again">
+          <Box label="Every time" />
+        </Motion>
+        {gap}
+        <Motion preset="pop" trigger="in-view" data-testid="pop">
+          <Box label="pop" />
+        </Motion>
+        {gap}
+      </div>
+    );
+  },
+
   config: () => (
     <div className="flex flex-wrap gap-4 p-6">
       <MotionConfig reducedMotion="always">

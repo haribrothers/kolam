@@ -74,6 +74,18 @@ CSS presets need no JavaScript, so they also work from server components: import
 
 `flip` stacks its first child (the front) and its second (the back); a face turned away is hidden, so text never shows mirrored. `trace` draws every line of the SVG inside it, one after another, a millisecond per pixel of length; with only the CSS, give each line `pathLength="1"`.
 
+## Play on scroll
+
+```tsx
+<Motion preset="fade-up" trigger="in-view">
+  <Card>…</Card>
+</Motion>;
+```
+
+With `trigger="in-view"` the preset plays when `amount` of the element (0 to 1, `0.25` by default) scrolls into view; a `MotionList` staggers its items in then. It plays once, or each time it comes back with `once={false}`. An element already in view plays straight away. Every element on the page shares one IntersectionObserver.
+
+Content waits hidden only once the page has hydrated, so server-rendered pages, printed pages and pages whose JavaScript fails to load show everything.
+
 ## Reduced motion
 
 When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.

@@ -7,8 +7,10 @@ import {
   useCallback,
   useLayoutEffect,
   useRef,
+  useState,
 } from "react";
 import { type ReducedMotionSetting, useReducedMotion } from "./config";
+import { viewStateNow, watchInView } from "./in-view";
 import { type Playback, playFlip, playPop } from "./javascript";
 import { isBuiltInPreset, type MotionPreset, motionPresets } from "./presets";
 import { measureTrace } from "./trace";
@@ -47,10 +49,22 @@ interface TimingProps {
   reducedMotion?: ReducedMotionSetting;
 }
 
+interface TriggerProps {
+  /**
+   * When the preset plays: `"mount"` (default) as soon as the element mounts, `"in-view"` when it
+   * scrolls into view.
+   */
+  trigger?: "mount" | "in-view";
+  /** With `trigger="in-view"`: how much of the element must be in view, 0 to 1 (0.25). */
+  amount?: number;
+  /** With `trigger="in-view"`: play only the first time (default), or each time it comes back. */
+  once?: boolean;
+}
+
 type ElementProps = Omit<HTMLAttributes<HTMLElement>, "children">;
 
-export interface MotionProps extends TimingProps, ElementProps {
-  /** The preset to play when the element mounts. */
+export interface MotionProps extends TimingProps, TriggerProps, ElementProps {
+  /** The preset to play. */
   preset: MotionPreset;
   /** The element to render; `div` by default. */
   as?: MotionElement;
@@ -58,7 +72,7 @@ export interface MotionProps extends TimingProps, ElementProps {
   children?: ReactNode;
 }
 
-export interface MotionListProps extends TimingProps, ElementProps {
+export interface MotionListProps extends TimingProps, TriggerProps, ElementProps {
   /** The preset every direct child plays, one after another. */
   preset: MotionPreset;
   /**
@@ -113,25 +127,69 @@ function useMergedRef<T>(own: { current: T | null }, outer: Ref<T> | undefined) 
 }
 
 /**
- * Plays a JavaScript preset on mount, unless motion is reduced (by the system, a `MotionConfig` or
- * a `data-reduced-motion="always"` ancestor). Reduced, a spring never runs: the element is at its
- * end state and the CSS fade plays instead.
+ * For `trigger="in-view"`: once the page has hydrated, an element out of view waits hidden
+ * (`data-motion-in-view="waiting"`) until `amount` of it is in view, then plays; with `once` false
+ * it waits again each time it leaves the screen. An element already in view plays straight away.
+ * Server-rendered, printed and script-less pages never hide anything. Returns how many times the
+ * preset has started, so a JavaScript preset plays each time.
+ */
+function useTrigger(
+  element: { current: HTMLElement | null },
+  { trigger = "mount", amount = 0.25, once = true }: TriggerProps,
+): number {
+  const [plays, setPlays] = useState(trigger === "mount" ? 1 : 0);
+  useLayoutEffect(() => {
+    const node = element.current;
+    if (!node || trigger !== "in-view") return;
+    const play = () => {
+      node.removeAttribute("data-motion-in-view");
+      setPlays((count) => count + 1);
+    };
+    if (typeof IntersectionObserver !== "function") return play();
+    const share = Math.min(1, Math.max(0, amount));
+    let waiting = viewStateNow(node, share) !== "in";
+    if (waiting) node.setAttribute("data-motion-in-view", "waiting");
+    else play();
+    if (!waiting && once) return;
+    const stop = watchInView(node, share, (state) => {
+      if (waiting && state === "in") {
+        waiting = false;
+        play();
+        if (once) stop();
+      } else if (!waiting && !once && state === "out") {
+        waiting = true;
+        node.setAttribute("data-motion-in-view", "waiting");
+      }
+    });
+    return () => {
+      stop();
+      node.removeAttribute("data-motion-in-view");
+    };
+  }, [element, trigger, amount, once]);
+  return plays;
+}
+
+/**
+ * Plays a JavaScript preset each time its trigger fires, unless motion is reduced (by the system,
+ * a `MotionConfig` or a `data-reduced-motion="always"` ancestor). Reduced, a spring never runs: the
+ * element is at its end state and the CSS fade plays instead.
  */
 function useJavaScriptPreset(
   element: { current: HTMLElement | null },
   preset: string,
   reduced: boolean,
+  plays: number,
 ): void {
   useLayoutEffect(() => {
     const node = element.current;
-    if (!node || reduced || !isBuiltInPreset(preset)) return;
+    if (!node || plays === 0 || reduced || !isBuiltInPreset(preset)) return;
     if (node.closest('[data-reduced-motion="always"]')) return;
     if (motionPresets[preset].engine !== "javascript") return;
     let playback: Playback | undefined;
     if (preset === "pop") playback = playPop(node);
     if (preset === "flip") playback = playFlip(node);
     return () => playback?.stop();
-  }, [element, preset, reduced]);
+  }, [element, preset, reduced, plays]);
 }
 
 /** Measures the lines `trace` draws, so its time follows their length. */
@@ -144,8 +202,9 @@ function useTrace(element: { current: HTMLElement | null }, preset: string, dura
 }
 
 /**
- * Plays a preset on its element when it mounts. CSS presets need no JavaScript; JavaScript presets
- * load Motion on first use. Clicks and typing reach the content at once, even mid-animation.
+ * Plays a preset on its element when it mounts, or when it scrolls into view. CSS presets need no
+ * JavaScript; JavaScript presets load Motion on first use. Clicks and typing reach the content at
+ * once, even mid-animation.
  */
 export function Motion({
   preset,
@@ -154,6 +213,9 @@ export function Motion({
   ease,
   delay,
   reducedMotion = "user",
+  trigger,
+  amount,
+  once,
   style,
   ref,
   children,
@@ -163,7 +225,8 @@ export function Motion({
   useKnownPreset(preset);
   const own = useRef<HTMLElement | null>(null);
   const reduced = useReducedMotion(reducedMotion);
-  useJavaScriptPreset(own, preset, reduced);
+  const plays = useTrigger(own, { trigger, amount, once });
+  useJavaScriptPreset(own, preset, reduced, plays);
   useTrace(own, preset, duration);
   return (
     <Element
@@ -179,8 +242,8 @@ export function Motion({
 }
 
 /**
- * Plays a preset on each direct child in turn, `stagger` apart. Only the first 8 children are
- * staggered; the rest start with the 8th.
+ * Plays a preset on each direct child in turn, `stagger` apart, when the list mounts or scrolls
+ * into view. Only the first 8 children are staggered; the rest start with the 8th.
  */
 export function MotionList({
   preset,
@@ -190,6 +253,9 @@ export function MotionList({
   ease,
   delay,
   reducedMotion = "user",
+  trigger,
+  amount,
+  once,
   style,
   ref,
   children,
@@ -197,12 +263,14 @@ export function MotionList({
 }: MotionListProps) {
   const Element = as as ElementType;
   useKnownPreset(preset);
+  const own = useRef<HTMLElement | null>(null);
+  useTrigger(own, { trigger, amount, once });
   const vars = timing({ duration, ease, delay });
   if (stagger !== "fast") vars["--k-stagger"] = milliseconds(stagger);
   return (
     <Element
       {...rest}
-      ref={ref}
+      ref={useMergedRef(own, ref)}
       data-motion-list={preset}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
       style={{ ...vars, ...style } as CSSProperties}

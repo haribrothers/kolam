@@ -362,6 +362,23 @@
   rotate: none;
 }
 
+/*
+ * trigger="in-view": Motion marks an element data-motion-in-view="waiting" once the page has
+ * hydrated, while it is out of view. It waits hidden, with no animation, and its preset starts
+ * from the beginning when the mark goes. Only on screens, so a printed page shows it.
+ */
+@media screen {
+  :is(
+    [data-motion][data-motion-in-view="waiting"],
+    :is([data-motion-list], [data-motion="stagger-list"])[data-motion-in-view="waiting"] > *,
+    [data-motion="trace"][data-motion-in-view="waiting"]
+      :is(path, line, polyline, polygon, circle, ellipse, rect)
+  ) {
+    opacity: 0;
+    animation-name: none;
+  }
+}
+
 /* Printed pages show everything at rest, with no sheen or ring and every line drawn. */
 @media print {
   :is(
