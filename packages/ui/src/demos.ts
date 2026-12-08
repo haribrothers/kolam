@@ -44,6 +44,7 @@ import { LabelDemo } from "./label/label.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
+import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
@@ -127,6 +128,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   marker: MarkerDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
+  "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,

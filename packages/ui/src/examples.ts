@@ -49,6 +49,8 @@ import { MarkerThreadDemo } from "./marker/marker.thread.demo";
 import { MessageConversationDemo } from "./message/message.conversation.demo";
 import { MessageMarkdownDemo } from "./message/message.markdown.demo";
 import { MessageStreamingDemo } from "./message/message.streaming.demo";
+import { MessageScrollerHistoryDemo } from "./message-scroller/message-scroller.history.demo";
+import { MessageScrollerLongConversationDemo } from "./message-scroller/message-scroller.long-conversation.demo";
 import { PopoverFieldHelpDemo } from "./popover/popover.field-help.demo";
 import { PopoverWithAFormDemo } from "./popover/popover.with-a-form.demo";
 import { RadioGroupInAFormDemo } from "./radio-group/radio-group.in-a-form.demo";
@@ -155,6 +157,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     conversation: MessageConversationDemo,
     markdown: MessageMarkdownDemo,
     streaming: MessageStreamingDemo,
+  },
+  "message-scroller": {
+    history: MessageScrollerHistoryDemo,
+    "long-conversation": MessageScrollerLongConversationDemo,
   },
   popover: {
     "field-help": PopoverFieldHelpDemo,

@@ -42,6 +42,7 @@ import { LabelStates } from "./label/label.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
+import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
@@ -125,6 +126,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   marker: MarkerStates,
   menubar: MenubarStates,
   message: MessageStates,
+  "message-scroller": MessageScrollerStates,
   meter: MeterStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,

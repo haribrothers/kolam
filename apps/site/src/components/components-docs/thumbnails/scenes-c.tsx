@@ -32,6 +32,19 @@ export const chat: Record<string, () => ReactNode> = {
       </span>
     </span>
   ),
+  "message-scroller": () => (
+    <span className="absolute inset-x-5 top-4 bottom-0 flex flex-col gap-2 overflow-hidden text-xs">
+      <span className="ms-auto rounded-2xl rounded-ee-xs bg-muted px-3 py-2">
+        Which ones are still open?
+      </span>
+      <span className="me-auto text-muted-foreground">5 are open. The oldest is from Monday.</span>
+      <span
+        className={`${anim} mx-auto mt-1 flex h-7 translate-y-2 items-center gap-1 rounded-full bg-popover px-3 opacity-0 shadow-overlay thumb-on:translate-y-0 thumb-on:opacity-100`}
+      >
+        ↓ 2 new messages
+      </span>
+    </span>
+  ),
   message: () => (
     <span className="absolute inset-x-5 top-5 flex items-start gap-2 text-xs">
       <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-accent-subtle font-medium text-[0.5625rem] text-accent-text">

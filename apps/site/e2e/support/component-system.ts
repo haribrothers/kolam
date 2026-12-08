@@ -97,6 +97,16 @@ export const componentSystem: Record<string, SystemRow> = {
     ],
     note: "Lines of text on the thread; only a bordered row has a surface, and its action is a button.",
   },
+  "message-scroller": {
+    corners: [["[data-scroller-jump]", "full"]],
+    focusExceptions: [
+      [
+        s("message-scroller-viewport"),
+        "A scroll region clips what sits outside it, so its ring is drawn inside the edge.",
+      ],
+    ],
+    note: "The conversation fills its parent; only the jump button is a control, a 32 px pill.",
+  },
   message: {
     corners: [[`${s("message-actions")} ${s("button")}`, "control"]],
     note: "Text on the thread: a user's words sit in a bubble, and the actions are 28 px icon buttons.",

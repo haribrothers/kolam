@@ -1,0 +1,30 @@
+{
+  "name": "message-scroller",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Message scroller",
+  "summary": "Keeps a conversation in place: follows a streaming reply at the newest message, holds the reader's place when they scroll up, and loads older messages without a jump.",
+  "packages": ["tailwind-variants"],
+  "uses": ["button", "scroll-area", "spinner"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": [
+      "chat",
+      "message list",
+      "conversation",
+      "scroll",
+      "stick to bottom",
+      "log",
+      "history"
+    ]
+  },
+  "accessibility": [
+    "The conversation is a log (role=\"log\") named \"Conversation\" by default, and takes keyboard focus.",
+    "Page Up and Page Down scroll by one page; End jumps to the newest message.",
+    "Streamed words are never read out one by one: a polite live region says \"Reply ready\" once the reply is complete.",
+    "\"Loading earlier messages\" is a status, and the message being read stays where it was when older ones arrive.",
+    "The jump button names what it does, such as \"2 new messages\", and hands focus back to the conversation."
+  ],
+  "examples": ["history", "long-conversation"]
+}

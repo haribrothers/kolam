@@ -39,7 +39,7 @@
   { "shadcn": "Marker", "kolam": "marker" },
   { "shadcn": "Menubar", "kolam": "menubar" },
   { "shadcn": "Message", "kolam": "message" },
-  { "shadcn": "Message Scroller", "kolam": "message-scroller", "planned": true, "phase": 3 },
+  { "shadcn": "Message Scroller", "kolam": "message-scroller" },
   { "shadcn": "Native Select", "kolam": "native-select" },
   { "shadcn": "Navigation Menu", "kolam": "navigation-menu" },
   { "shadcn": "Pagination", "kolam": "pagination" },

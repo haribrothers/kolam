@@ -43,6 +43,7 @@ export const componentNames = [
   "marker",
   "menubar",
   "message",
+  "message-scroller",
   "meter",
   "native-select",
   "navigation-menu",

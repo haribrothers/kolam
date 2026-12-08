@@ -13,8 +13,8 @@ test.describe("US-CMP-39 Browse and filter the component index", () => {
     await expect(page.getByRole("main")).toContainText(
       "Accessible building blocks, from a label to a Gantt chart. Add any of them with npx kolamui add <name>.",
     );
-    await expect(count(page)).toHaveText("78 components");
-    await expect(cards(page)).toHaveCount(78);
+    await expect(count(page)).toHaveText("79 components");
+    await expect(cards(page)).toHaveCount(79);
   });
 
   test("shows only overlays when Overlays is picked, and updates the count", async ({ page }) => {

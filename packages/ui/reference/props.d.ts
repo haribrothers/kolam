@@ -147,6 +147,23 @@ export interface MarkerProps {
 export declare function Marker(
   props: MarkerProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface MessageScrollerProps {
+  /** default true; false keeps the reader's place even at the bottom */
+  followNewest?: boolean;
+  /** messages that arrived while scrolled up; shown on the jump button */
+  newCount?: number;
+  streaming?: boolean;
+  /** announced once when streaming ends; default "Reply ready" */
+  readyAnnouncement?: string;
+  loadingOlder?: boolean;
+  onLoadOlder?: () => void;
+  empty?: React.ReactNode;
+  /** default "Conversation" */
+  "aria-label"?: string;
+}
+export declare function MessageScroller(
+  props: MessageScrollerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;
