@@ -80,7 +80,8 @@ describe("US-MOT-05", () => {
     }
   });
 
-  it("offers the built-in names, and only those, to preset", () => {
+  it("offers the 22 built-in names, and only those, to preset", () => {
+    expect(builtIn).toHaveLength(22);
     expectTypeOf<BuiltInMotionPreset>().toEqualTypeOf<(typeof builtIn)[number]>();
     expectTypeOf<"trace">().toExtend<MotionPreset>();
     expectTypeOf<"wobble">().not.toExtend<MotionPreset>();

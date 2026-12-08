@@ -9,9 +9,42 @@ const looks = [
   { name: "high contrast", query: "theme=high-contrast" },
 ];
 
-const cssPresets = Object.entries(motionPresets)
-  .filter(([, info]) => info.engine === "css")
-  .map(([name]) => name);
+// Every CSS preset: a page using any of these never needs Motion.
+const cssPresets = [
+  "fade",
+  "fade-up",
+  "scale-in",
+  "slide-in-right",
+  "slide-in",
+  "blur-in",
+  "reveal",
+  "flip-in",
+  "tilt-in",
+  "fade-out",
+  "scale-out",
+  "slide-out",
+  "stagger-list",
+  "collapse",
+  "shake",
+  "wiggle",
+  "highlight",
+  "pulse-ring",
+  "shimmer",
+  "trace",
+];
+
+const exitEase = "cubic-bezier(0.4, 0, 1, 1)";
+
+/** An element's computed animation duration, in seconds, and easing. */
+function timing(page: Page, id: string) {
+  return page.getByTestId(id).evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      seconds: Number.parseFloat(style.animationDuration),
+      ease: style.animationTimingFunction,
+    };
+  });
+}
 
 /** Every script the page requests from now on. */
 function scripts(page: Page): string[] {
@@ -42,7 +75,13 @@ test.describe("US-MOT-01", () => {
     const loaded = scripts(page);
     await page.goto("/?scene=css-presets");
     await expect(page.locator("[data-ready]")).toBeAttached();
-    expect(cssPresets.length).toBeGreaterThan(0);
+    // The list is all of them: every preset Motion doesn't run.
+    expect([...cssPresets].sort()).toEqual(
+      Object.entries(motionPresets)
+        .filter(([, info]) => info.engine === "css")
+        .map(([name]) => name)
+        .sort(),
+    );
     for (const preset of cssPresets) {
       await expect(page.getByTestId(preset)).toHaveAttribute("data-motion", preset);
     }
@@ -75,5 +114,25 @@ test.describe("US-MOT-01", () => {
     await expect
       .poll(() => page.getByTestId("pop").evaluate((el) => getComputedStyle(el).opacity))
       .toBe("1");
+  });
+
+  test("an exit takes 25% less time than the matching enter and uses --ease-exit", async ({
+    page,
+  }) => {
+    await page.goto("/?scene=css-presets");
+    for (const [exit, enter] of [
+      ["fade-out", "fade"],
+      ["scale-out", "scale-in"],
+      ["slide-out", "slide-in"],
+    ] as const) {
+      const [out, into] = [await timing(page, exit), await timing(page, enter)];
+      expect(out.seconds, exit).toBeCloseTo(into.seconds * 0.75, 5);
+      expect(out.ease, exit).toBe(exitEase);
+    }
+    // An element leaving inside MotionPresence: 2 s in, so 1.5 s out.
+    await page.goto("/?scene=presence");
+    await expect(page.locator("[data-ready]")).toBeAttached();
+    await page.getByRole("button", { name: "Toggle slow", exact: true }).click();
+    expect(await timing(page, "slow")).toEqual({ seconds: 1.5, ease: exitEase });
   });
 });

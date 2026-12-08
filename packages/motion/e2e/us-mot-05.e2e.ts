@@ -261,6 +261,21 @@ test.describe("US-MOT-05", () => {
           getComputedStyle(path).strokeDasharray,
         ]);
       expect(line).toEqual(["none", "none"]);
+
+      // shake and wiggle only move an element already on screen, so they play nothing.
+      await page.goto("/?scene=css-presets");
+      for (const id of ["shake", "wiggle"]) {
+        const still = await page.getByTestId(id).evaluate((element) => ({
+          name: getComputedStyle(element).animationName,
+          running: element.getAnimations().length,
+          translate: getComputedStyle(element).translate,
+        }));
+        expect(still, id).toEqual({ name: "none", running: 0, translate: "none" });
+      }
+      // The other CSS presets fade in.
+      for (const id of ["fade-up", "slide-in-right", "scale-in", "blur-in"]) {
+        expect(await timing(page.getByTestId(id)), id).toEqual(fade);
+      }
     });
   });
 });
