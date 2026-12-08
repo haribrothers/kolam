@@ -11,6 +11,7 @@ import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
+import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CalendarDemo } from "./calendar/calendar.demo";
@@ -91,6 +92,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   avatar: AvatarDemo,
   badge: BadgeDemo,
   breadcrumb: BreadcrumbDemo,
+  bubble: BubbleDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
   calendar: CalendarDemo,

@@ -88,6 +88,26 @@ export interface CodeBlockProps {
 export declare function CodeBlock(
   props: CodeBlockProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface BubbleProps {
+  variant?: "default" | "primary" | "outline" | "ghost";
+  align?: "start" | "end" /** place in a run from one sender; corners on the grouped side are 4 */;
+  group?: "single" | "first" | "middle" | "last";
+  reactions?: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    count: number;
+    pressed?: boolean;
+  }[];
+  onReactionChange?: (
+    id: string,
+    pressed: boolean,
+  ) => void /** lines shown before "Show more"; no folding when unset */;
+  collapseAfter?: number;
+}
+export declare function Bubble(
+  props: BubbleProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;

@@ -12,6 +12,8 @@ import { AvatarTeamsAndPeopleDemo } from "./avatar/avatar.teams-and-people.demo"
 import { BadgeNotificationCountsDemo } from "./badge/badge.notification-counts.demo";
 import { BadgeRemovableFiltersDemo } from "./badge/badge.removable-filters.demo";
 import { BadgeStatusInAListDemo } from "./badge/badge.status-in-a-list.demo";
+import { BubbleLongTextDemo } from "./bubble/bubble.long-text.demo";
+import { BubbleReactionsDemo } from "./bubble/bubble.reactions.demo";
 import { ButtonAsALinkDemo } from "./button/button.as-a-link.demo";
 import { ButtonIconToolbarDemo } from "./button/button.icon-toolbar.demo";
 import { ButtonLoadingOnSubmitDemo } from "./button/button.loading-on-submit.demo";
@@ -88,6 +90,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "notification-counts": BadgeNotificationCountsDemo,
     "removable-filters": BadgeRemovableFiltersDemo,
     "status-in-a-list": BadgeStatusInAListDemo,
+  },
+  bubble: {
+    "long-text": BubbleLongTextDemo,
+    reactions: BubbleReactionsDemo,
   },
   button: {
     "as-a-link": ButtonAsALinkDemo,

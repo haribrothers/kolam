@@ -86,6 +86,10 @@ export const componentSystem: Record<string, SystemRow> = {
     corners: [[s("button"), "control"]],
     sizes: { sizes: allSizes, part: s("button") },
   },
+  bubble: {
+    corners: [[s("bubble-reaction"), "full"]],
+    note: "The surface keeps 16 px corners, 4 px where it groups; reactions are 24 px pills.",
+  },
   "button-group": {
     corners: [
       [`${s("button-group")} > :first-child, ${s("button-group")} > :last-child`, "control"],

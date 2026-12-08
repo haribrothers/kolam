@@ -46,9 +46,9 @@ const doc = (name: string) => {
 };
 
 describe("US-CMP-39 Browse and filter the component index", () => {
-  it("counts the items with an index category in the registry the build serves: 75 on staging", () => {
-    expect(staging).toHaveLength(75);
-    expect(countLabel(staging.length)).toBe("75 components");
+  it("counts the items with an index category in the registry the build serves: 76 on staging", () => {
+    expect(staging).toHaveLength(76);
+    expect(countLabel(staging.length)).toBe("76 components");
     expect(countLabel(1)).toBe("1 component");
   });
 
@@ -80,6 +80,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       "Layout",
       "Date & time",
       "Media",
+      "AI & chat",
     ]);
     const one = indexEntries([{ ...doc("dialog"), isNew: false }]);
     expect(visibleChips(one).map((chip) => chip.label)).toEqual(["All", "Overlays"]);

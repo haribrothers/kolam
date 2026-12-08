@@ -7,7 +7,7 @@
   { "shadcn": "Avatar", "kolam": "avatar" },
   { "shadcn": "Badge", "kolam": "badge" },
   { "shadcn": "Breadcrumb", "kolam": "breadcrumb" },
-  { "shadcn": "Bubble", "kolam": "bubble", "planned": true, "phase": 3 },
+  { "shadcn": "Bubble", "kolam": "bubble" },
   { "shadcn": "Button", "kolam": "button" },
   { "shadcn": "Button Group", "kolam": "button-group" },
   { "shadcn": "Calendar", "kolam": "calendar" },

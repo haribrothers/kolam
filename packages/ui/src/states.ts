@@ -9,6 +9,7 @@ import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
+import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
 import { CalendarStates } from "./calendar/calendar.states";
@@ -89,6 +90,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   avatar: AvatarStates,
   badge: BadgeStates,
   breadcrumb: BreadcrumbStates,
+  bubble: BubbleStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
   calendar: CalendarStates,

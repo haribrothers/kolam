@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { buttonsAndText, choicesAndPickers } from "./scenes-a";
 import { dataDisplay, fallback, feedback, layout, navigation, overlays } from "./scenes-b";
+import { chat } from "./scenes-c";
 
 /** Every component's drawing, by registry item name. */
 export const thumbnails: Record<string, () => ReactNode> = {
@@ -11,6 +12,7 @@ export const thumbnails: Record<string, () => ReactNode> = {
   ...dataDisplay,
   ...feedback,
   ...layout,
+  ...chat,
 };
 
 /**

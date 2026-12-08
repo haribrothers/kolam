@@ -1,0 +1,22 @@
+{
+  "name": "bubble",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Bubble",
+  "summary": "The surface a message sits on, with sent and received styles, grouping, reactions and long text that folds.",
+  "packages": ["tailwind-variants"],
+  "uses": ["button", "toggle"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "message", "speech bubble", "reaction", "emoji", "thread"]
+  },
+  "accessibility": [
+    "Each reaction is a toggle button with aria-pressed, named with its count, such as \"Like, 3 people\".",
+    "Enter and Space switch a reaction; keyboard focus shows a 2 px ring around it.",
+    "A pressed reaction has an accent edge and tint, and aria-pressed tells assistive technology.",
+    "Long text folds behind a \"Show more\" button that reports its state with aria-expanded.",
+    "The bubble sits at the start or end of the thread with logical properties, so it mirrors in right-to-left text."
+  ],
+  "examples": ["reactions", "long-text"]
+}

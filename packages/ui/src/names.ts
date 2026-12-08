@@ -10,6 +10,7 @@ export const componentNames = [
   "avatar",
   "badge",
   "breadcrumb",
+  "bubble",
   "button",
   "button-group",
   "calendar",
