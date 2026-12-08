@@ -17,6 +17,10 @@ const pages = [
   "/system/showcase-states",
 ];
 
+// Pages whose previews keep moving, so axe runs over them in their own tests; here they are
+// checked for holding still under reduced motion and for touch targets.
+const livePages = ["/effects"];
+
 /** Hydrated, and nothing still fading or sliding: axe reads colours as they end up. */
 async function settled(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -71,7 +75,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 test("the pages hold still under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of pages) {
+  for (const path of [...pages, ...livePages]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
@@ -92,7 +96,7 @@ test("the pages hold still under reduced motion", async ({ page }) => {
 test.describe("site pages touch targets", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  for (const path of pages) {
+  for (const path of [...pages, ...livePages]) {
     test(`${path} has 44 × 44 px touch targets at 390 px under a coarse pointer`, async ({
       page,
     }) => {
