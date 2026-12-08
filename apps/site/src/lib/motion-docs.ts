@@ -1,10 +1,7 @@
 import type { Tokens } from "@kolamui/tokens";
 import { tokenReference } from "./token-reference";
 
-/**
- * Where "See all presets →" goes: the Motion section, home of the preset gallery. Until the
- * gallery is built the link leads there all the same.
- */
+/** Where "See all presets →" goes: the preset gallery. */
 export const presetGalleryHref = "/motion";
 
 export interface MotionTokenRow {

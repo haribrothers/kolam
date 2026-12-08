@@ -34,7 +34,7 @@ export function PresetList() {
 }
 
 /** The kolam loop, drawn by trace. */
-function Loop() {
+export function Loop() {
   return (
     <svg viewBox="0 0 32 32" aria-hidden="true" focusable={false} className="size-14">
       <path

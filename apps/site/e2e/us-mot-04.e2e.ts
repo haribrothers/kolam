@@ -146,14 +146,13 @@ test.describe("US-MOT-04", () => {
     await expect(page.locator('[aria-label="Built-in presets"]')).toContainText("tilt-in (3D)");
   });
 
-  test('"See all presets →" leads to the Motion section, where the preset gallery lives', async ({
-    page,
-  }) => {
+  test('"See all presets →" opens the preset gallery', async ({ page }) => {
     await open(page);
-    await expect(page.getByRole("link", { name: "See all presets →" })).toHaveAttribute(
-      "href",
-      "/motion",
-    );
+    const link = page.getByRole("link", { name: "See all presets →" });
+    await expect(link).toHaveAttribute("href", "/motion");
+    await link.click();
+    await expect(page).toHaveURL(/\/motion$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Motion presets");
   });
 
   test("shows Play on scroll and the MotionConfig example under Reduced motion", async ({
