@@ -128,11 +128,14 @@ async function writeDocs(
 
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "lib";
+  /** The alias folder the module installs into instead of `lib`, such as `components`. */
+  target?: "components" | "hooks";
 }
 
 /**
- * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`) into lib
- * items: plain modules with no primitive, installed into the project's lib folder.
+ * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`, or
+ * `<name>.tsx` for a module with React components) into lib items: plain modules with no
+ * primitive, installed into the project's lib folder, or the folder `target` names.
  */
 async function writeLibItems(libDir: string, outDir: string): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
@@ -152,8 +155,9 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
     if (item.kind !== "lib") {
       throw new Error(`${folder}/item.json has kind ${item.kind}; items in lib/ are kind lib.`);
     }
-    const target = `registry/lib/${name}.ts`;
-    const source = await readFile(path.join(folder, `${name}.ts`), "utf8");
+    const file = (await exists(path.join(folder, `${name}.tsx`))) ? `${name}.tsx` : `${name}.ts`;
+    const target = `registry/lib/${file}`;
+    const source = await readFile(path.join(folder, file), "utf8");
     await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
     await writeFile(path.join(outDir, target), tidyImports(linkItemImports(source, item)));
     items.push({
@@ -165,10 +169,17 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
       ...(item.summary ? { summary: item.summary } : {}),
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
-      files: [target],
+      files: [item.target ? { path: target, target: item.target } : target],
     });
   }
   return items;
+}
+
+async function exists(file: string): Promise<boolean> {
+  return stat(file).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** The shared system modules (`packages/ui/system/*.ts`), by name. */

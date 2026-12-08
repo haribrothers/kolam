@@ -1,0 +1,41 @@
+/** The groups presets are listed in. */
+export type MotionPresetGroup = "enter" | "exit" | "layout" | "attention" | "kolam";
+
+/** What a preset is and how it behaves with reduced motion. */
+export interface MotionPresetInfo {
+  readonly group: MotionPresetGroup;
+  /**
+   * `css`: keyframes and a `[data-motion]` rule in `styles.css`, no JavaScript needed.
+   * `javascript`: run by Motion (motion.dev), which loads on first use.
+   */
+  readonly engine: "css" | "javascript";
+  /** With reduced motion: a fade at `--duration-fast`, or the loop's final frame, still. */
+  readonly reduced: "fade" | "final-frame";
+}
+
+/**
+ * The built-in presets. Each one has a rule in `styles.css` (or, for JavaScript presets, a runner),
+ * so adding a preset is one entry here and its CSS.
+ */
+export const motionPresets = {
+  fade: { group: "enter", engine: "css", reduced: "fade" },
+  "fade-up": { group: "enter", engine: "css", reduced: "fade" },
+  pop: { group: "enter", engine: "javascript", reduced: "fade" },
+} as const satisfies Record<string, MotionPresetInfo>;
+
+export type BuiltInMotionPreset = keyof typeof motionPresets;
+
+/**
+ * Presets a project adds. Declare a name here to make it a valid `preset`:
+ * `declare module "@kolamui/motion" { interface CustomMotionPresets { "drop-in": true } }`.
+ */
+// biome-ignore lint/suspicious/noEmptyInterface: projects add their own names by declaration merging.
+export interface CustomMotionPresets {}
+
+/** Every name `preset` accepts: the built-in presets and the project's own. */
+export type MotionPreset = BuiltInMotionPreset | Extract<keyof CustomMotionPresets, string>;
+
+/** True for a built-in preset name. */
+export function isBuiltInPreset(name: string): name is BuiltInMotionPreset {
+  return Object.hasOwn(motionPresets, name);
+}

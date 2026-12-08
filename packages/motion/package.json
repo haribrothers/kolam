@@ -1,0 +1,79 @@
+{
+  "name": "@kolamui/motion",
+  "version": "0.0.0",
+  "description": "Kolam motion: CSS presets on the motion tokens, the Motion and MotionList wrappers and one reduced-motion rule.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/haribrothers/kolam#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haribrothers/kolam.git",
+    "directory": "packages/motion"
+  },
+  "bugs": {
+    "url": "https://github.com/haribrothers/kolam/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": [
+    "./dist/styles.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "motion": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19",
+    "tailwindcss": "^4"
+  },
+  "peerDependenciesMeta": {
+    "tailwindcss": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@internal/config": "workspace:*",
+    "@kolamui/tokens": "workspace:*",
+    "@playwright/test": "~1.65.2",
+    "@tailwindcss/vite": "catalog:",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "~24.19.4",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "~5.9.3",
+    "vite": "catalog:",
+    "vitest": "~5.1.2",
+    "vitest-axe": "catalog:"
+  }
+}

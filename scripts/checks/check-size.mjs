@@ -4,7 +4,8 @@
 // project (clsx, tailwind-merge, tailwind-variants), other Kolam items it imports and other npm
 // packages it declares are left out. The font packages init installs for the theme are loaded by
 // the project's CSS, never imported by a component, so they never reach a measured bundle.
-// Measures each built item file and each Radix variant from the staging registry with size-limit.
+// Measures each built item file and each Radix variant from the staging registry with size-limit,
+// and the published runtime packages against their own budgets.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,6 +28,18 @@ const external = [
   "tailwind-merge",
   "tailwind-variants",
   "@/*",
+];
+
+// Published runtime packages, measured from their build. @kolamui/motion's entry stays within 4 kB;
+// Motion (motion.dev) loads on demand, so it is left out.
+const packageChecks = [
+  {
+    name: "@kolamui/motion",
+    files: [path.join(root, "packages/motion/dist/index.js")],
+    ignore: ["react", "react-dom", "react/*", "motion"],
+    gzip: true,
+    budget: 4 * 1024,
+  },
 ];
 
 const index = JSON.parse(await readFile(path.join(registryDir, "index.json"), "utf8"));
@@ -56,19 +69,23 @@ try {
       });
     }
   }
+  const componentCount = checks.length;
+  for (const pkg of packageChecks) checks.push(pkg);
   const results = await sizeLimit([esbuildPlugin, filePlugin], { checks, cwd: root });
   const over = [];
   results.forEach((result, i) => {
     const check = checks[i];
+    const budget = check.budget ?? limit;
     const kb = (result.size / 1024).toFixed(2);
-    if (result.size > limit) over.push(`${check.name}: ${kb} kB`);
+    if (result.size > budget) over.push(`${check.name}: ${kb} kB of ${budget / 1024} kB`);
     else if (process.argv.includes("--verbose")) console.log(`  ${check.name}: ${kb} kB`);
   });
   if (over.length > 0) {
-    console.error(`✖ Over the 6 kB budget:\n${over.map((o) => `  ${o}`).join("\n")}`);
+    console.error(`✖ Over budget:\n${over.map((o) => `  ${o}`).join("\n")}`);
     process.exitCode = 1;
   } else {
-    console.log(`✔ ${checks.length} component files are within 6 kB each`);
+    console.log(`✔ ${componentCount} component files are within 6 kB each`);
+    console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
 } finally {
   await rm(work, { recursive: true, force: true });

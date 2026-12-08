@@ -38,6 +38,9 @@ packages/ui/dist-states/
 packages/ui/.size/
 packages/ui/visual-results/
 packages/ui/visual-report/
+packages/motion/dist-e2e/
+packages/motion/e2e-results/
+packages/motion/.size/
 
 # Fixture copies that must live inside the workspace (Next.js production builds in tests)
 packages/testing/.tmp/

@@ -1,0 +1,110 @@
+/*
+ * Kolam motion presets. Every value comes from the motion tokens in @kolamui/tokens (kolam.css).
+ *
+ * Put a preset on any element with data-motion="<preset>", or on every direct child of a list with
+ * data-motion-list="<preset>" (they start --stagger apart; children after the 8th start with the
+ * 8th). The Motion and MotionList wrappers write these attributes and the timing overrides below.
+ *
+ * Reduced motion: under prefers-reduced-motion: reduce, or inside data-reduced-motion="always",
+ * movement becomes a fade at --duration-fast. data-reduced-motion="never" ignores the system
+ * setting inside it; "always" wins over "never".
+ */
+
+@keyframes k-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes k-fade-up {
+  from {
+    opacity: 0;
+    translate: 0 var(--space-3);
+  }
+}
+
+/* Timing a wrapper overrides with its duration, ease and delay props; reset on each preset. */
+:where([data-motion], [data-motion-list]) {
+  --k-motion-duration: initial;
+  --k-motion-ease: initial;
+  --k-motion-delay: initial;
+  --k-stagger: initial;
+  --k-motion-index: 0;
+}
+
+:where([data-motion], [data-motion-list] > *) {
+  animation-delay: calc(
+    var(--k-motion-delay, var(--duration-instant)) +
+    var(--k-motion-index) *
+    var(--k-stagger, var(--stagger))
+  );
+  animation-fill-mode: both;
+}
+
+/* A list's children start one after another; the 9th and later start with the 8th. */
+[data-motion-list] > :nth-child(2) {
+  --k-motion-index: 1;
+}
+[data-motion-list] > :nth-child(3) {
+  --k-motion-index: 2;
+}
+[data-motion-list] > :nth-child(4) {
+  --k-motion-index: 3;
+}
+[data-motion-list] > :nth-child(5) {
+  --k-motion-index: 4;
+}
+[data-motion-list] > :nth-child(6) {
+  --k-motion-index: 5;
+}
+[data-motion-list] > :nth-child(7) {
+  --k-motion-index: 6;
+}
+[data-motion-list] > :nth-child(n + 8) {
+  --k-motion-index: 7;
+}
+
+/* Enter */
+
+:is([data-motion="fade"], [data-motion-list="fade"] > *) {
+  animation-name: k-fade;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+:is([data-motion="fade-up"], [data-motion-list="fade-up"] > *) {
+  animation-name: k-fade-up;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/* pop is a JavaScript preset: Motion runs it with --spring-bouncy, so it has no keyframes here. */
+
+/* Reduced motion: a fade at --duration-fast. */
+
+@media (prefers-reduced-motion: reduce) {
+  :is([data-motion], [data-motion-list] > *):not(
+    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+  ) {
+    animation-name: k-fade;
+    animation-duration: var(--duration-fast);
+    animation-timing-function: var(--ease-enter);
+  }
+}
+
+:is([data-motion], [data-motion-list] > *):where(
+  [data-reduced-motion="always"],
+  [data-reduced-motion="always"] *
+) {
+  animation-name: k-fade;
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-enter);
+}
+
+/* Printed pages show everything at rest. */
+@media print {
+  :is([data-motion], [data-motion-list] > *) {
+    /* biome-ignore lint/complexity/noImportantStyles: a printed page never waits for motion. */
+    animation: none !important;
+  }
+}

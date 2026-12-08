@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // Fails when component source has a raw colour, px radius or ms duration where a token belongs,
-// naming each file and line. Covers every source file of packages/ui except its tests, the site's
-// internal system sheets and the site shell (header, footer, docs and legal pages); paths given as
-// arguments are scanned instead.
+// naming each file and line. Covers every source file of packages/ui except its tests, the motion
+// presets in packages/motion, the site's internal system sheets and the site shell (header,
+// footer, docs and legal pages); paths given as arguments are scanned instead.
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +14,7 @@ const defaults = [
   "packages/ui/lib",
   "packages/ui/system",
   "packages/ui/states",
+  "packages/motion/src",
   "apps/site/src/app/system",
   "apps/site/src/app/(site)",
   "apps/site/src/app/not-found.tsx",

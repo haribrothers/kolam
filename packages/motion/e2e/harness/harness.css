@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@kolamui/tokens/kolam.css";
+@import "@kolamui/tokens/theme.css";
+@import "../../src/styles.css";
+
+@source "./";

@@ -25,6 +25,7 @@
     "@base-ui/react": "catalog:",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
+    "@kolamui/motion": "workspace:*",
     "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",

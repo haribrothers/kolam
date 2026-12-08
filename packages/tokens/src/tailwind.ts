@@ -34,6 +34,10 @@ export function generateTailwindTheme(
     primitive(`font-${family}`, `font-${family}`);
   }
   for (const token of tokens.motion.easing) primitive(token.name, token.name);
+  // Durations become transition-duration keys, so duration-base and duration-fast work.
+  for (const token of tokens.motion.duration) {
+    primitive(`transition-duration-${token.name.replace(/^duration-/, "")}`, token.name);
+  }
 
   // Sizes become spacing keys, so h-control, size-icon-md, w-sidebar-width and p-card-padding work.
   // The density values follow data-density, so they stay canonical.

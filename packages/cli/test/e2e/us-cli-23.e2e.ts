@@ -42,6 +42,10 @@ const acmeItems: TestItem[] = [
 
 async function setUp(registries: Record<string, unknown>) {
   const dir = await project("next-app");
+  // The fixture lists @kolamui/motion so installed files type-check; this project doesn't have it.
+  const manifest = await readJson(path.join(dir, "package.json"));
+  delete manifest.dependencies["@kolamui/motion"];
+  await writeFile(path.join(dir, "package.json"), JSON.stringify(manifest, null, 2));
   await writeFile(
     path.join(dir, "kolam.json"),
     JSON.stringify({ tailwind: { css: "src/app/globals.css" }, rsc: true, registries }),
