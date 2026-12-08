@@ -1,4 +1,4 @@
-import type { ComponentType } from "react";
+import { type ComponentType, useState } from "react";
 import { Motion, MotionList, type MotionPreset, motionPresets } from "../../src";
 
 /** A plain card to animate. */
@@ -6,6 +6,36 @@ function Box({ label }: { label: string }) {
   return (
     <div className="flex h-16 w-40 items-center justify-center rounded-card border border-border bg-surface text-sm">
       {label}
+    </div>
+  );
+}
+
+function rows(count: number) {
+  return Array.from({ length: count }, (_, index) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: fixed rows that never reorder.
+    <li key={index} className="rounded-control border border-border px-3 py-1 text-sm">
+      Row {index + 1}
+    </li>
+  ));
+}
+
+function InputScene() {
+  const [clicks, setClicks] = useState(0);
+  return (
+    <div className="p-6">
+      <Motion preset="fade-up" duration={4000} data-testid="form">
+        <label className="flex flex-col gap-1 text-sm">
+          Name
+          <input className="rounded-control border border-input px-2 py-1" />
+        </label>
+        <button
+          type="button"
+          className="mt-2 rounded-control border border-border px-3 py-1"
+          onClick={() => setClicks((n) => n + 1)}
+        >
+          Clicked {clicks}
+        </button>
+      </Motion>
     </div>
   );
 }
@@ -38,6 +68,45 @@ export const scenes: Record<string, ComponentType> = {
       </Motion>
     </div>
   ),
+
+  /** A card that rises in. */
+  "fade-up": () => (
+    <div className="p-6">
+      <Motion preset="fade-up" data-testid="card">
+        <Box label="Card" />
+      </Motion>
+    </div>
+  ),
+
+  /** Lists of 5 and 20 rows. */
+  lists: () => (
+    <div className="flex gap-6 p-6">
+      <MotionList as="ul" preset="fade-up" stagger="fast" data-testid="five">
+        {rows(5)}
+      </MotionList>
+      <MotionList as="ul" preset="fade-up" stagger="fast" data-testid="twenty">
+        {rows(20)}
+      </MotionList>
+      <MotionList as="ul" preset="fade" stagger={60} data-testid="custom">
+        {rows(3)}
+      </MotionList>
+    </div>
+  ),
+
+  /** Timing props that replace the preset's. */
+  overrides: () => (
+    <div className="flex gap-4 p-6">
+      <Motion preset="fade-up" duration={320} ease="enter" data-testid="enter">
+        <Box label="320 ms, enter" />
+      </Motion>
+      <Motion preset="fade-up" ease="standard" delay={40} data-testid="standard">
+        <Box label="standard" />
+      </Motion>
+    </div>
+  ),
+
+  /** A form that takes input while it is still animating in. */
+  input: () => <InputScene />,
 
   /** Motion tokens used through Tailwind and through var(). */
   tokens: () => (
