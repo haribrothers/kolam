@@ -6,6 +6,7 @@ export const componentNames = [
   "alert",
   "alert-dialog",
   "aspect-ratio",
+  "attachment",
   "autocomplete",
   "avatar",
   "badge",

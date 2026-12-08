@@ -7,6 +7,20 @@ import { anim } from "./parts";
  */
 
 export const chat: Record<string, () => ReactNode> = {
+  attachment: () => (
+    <span className="absolute inset-x-5 top-8 flex flex-col gap-2 text-xs">
+      <span className="relative flex h-12 items-center gap-2.5 overflow-hidden rounded-control border border-border bg-surface ps-2 pe-3">
+        <span className="size-8 shrink-0 rounded-badge bg-accent-subtle" />
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate font-medium">brand-guide.pdf</span>
+          <span className="text-muted-foreground">Uploading · 64%</span>
+        </span>
+        <span className="absolute inset-x-0 bottom-0 h-0.75 bg-track">
+          <span className={`${anim} block h-full w-1/4 bg-accent thumb-on:w-2/3`} />
+        </span>
+      </span>
+    </span>
+  ),
   bubble: () => (
     <span className="absolute inset-x-5 top-6 flex flex-col gap-2 text-xs">
       <span className="me-auto rounded-2xl rounded-es-xs bg-muted px-3 py-2">

@@ -147,6 +147,23 @@ export interface MarkerProps {
 export declare function Marker(
   props: MarkerProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface AttachmentProps {
+  name: string;
+  /** type and size, such as "PDF · 2.4 MB" */
+  detail?: string;
+  kind?: "file" | "image";
+  src?: string;
+  /** the name, or the picture, becomes a link */
+  href?: string;
+  /** 0–100 while uploading */
+  progress?: number;
+  error?: string;
+  /** without it the attachment is read only */
+  onRemove?: () => void;
+}
+export declare function Attachment(
+  props: AttachmentProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface MessageScrollerProps {
   /** default true; false keeps the reader's place even at the bottom */
   followNewest?: boolean;

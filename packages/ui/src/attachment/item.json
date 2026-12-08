@@ -1,0 +1,22 @@
+{
+  "name": "attachment",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Attachment",
+  "summary": "A file or picture added to a prompt or shown in a message, with its upload progress or what went wrong.",
+  "packages": ["tailwind-variants"],
+  "uses": ["button", "progress"],
+  "meta": {
+    "category": "ai-chat",
+    "keywords": ["chat", "file", "upload", "image", "thumbnail", "chip", "attachment"]
+  },
+  "accessibility": [
+    "The remove button is named after the file, such as \"Remove q4-report.pdf\".",
+    "A failed upload says what happened in an alert (role=\"alert\"), such as \"Couldn't upload logo-hires.png. The file is over 10 MB.\"",
+    "An upload is announced once when it starts and once when it ends, not at every percent; the detail shows the percent in words.",
+    "A failed upload shows an alert icon and a danger edge as well as its words, so the state never rests on colour.",
+    "A picture is named by its file name. With an href the name, or the picture, is a link that opens the file."
+  ],
+  "examples": ["in-a-message"]
+}

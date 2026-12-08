@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 import { AlertDialogAsyncActionDemo } from "./alert-dialog/alert-dialog.async-action.demo";
 import { AlertDialogConfirmPublishDemo } from "./alert-dialog/alert-dialog.confirm-publish.demo";
 import { AlertDialogDiscardChangesDemo } from "./alert-dialog/alert-dialog.discard-changes.demo";
+import { AttachmentInAMessageDemo } from "./attachment/attachment.in-a-message.demo";
 import { AvatarGroupWithOverflowDemo } from "./avatar/avatar.group-with-overflow.demo";
 import { AvatarMemberListDemo } from "./avatar/avatar.member-list.demo";
 import { AvatarTeamsAndPeopleDemo } from "./avatar/avatar.teams-and-people.demo";
@@ -86,6 +87,9 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "async-action": AlertDialogAsyncActionDemo,
     "confirm-publish": AlertDialogConfirmPublishDemo,
     "discard-changes": AlertDialogDiscardChangesDemo,
+  },
+  attachment: {
+    "in-a-message": AttachmentInAMessageDemo,
   },
   avatar: {
     "group-with-overflow": AvatarGroupWithOverflowDemo,

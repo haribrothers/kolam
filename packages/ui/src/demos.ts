@@ -7,6 +7,7 @@ import { AccordionDemo } from "./accordion/accordion.demo";
 import { AlertDemo } from "./alert/alert.demo";
 import { AlertDialogDemo } from "./alert-dialog/alert-dialog.demo";
 import { AspectRatioDemo } from "./aspect-ratio/aspect-ratio.demo";
+import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
@@ -91,6 +92,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   alert: AlertDemo,
   "alert-dialog": AlertDialogDemo,
   "aspect-ratio": AspectRatioDemo,
+  attachment: AttachmentDemo,
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,

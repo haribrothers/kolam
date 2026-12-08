@@ -66,6 +66,21 @@ export const componentSystem: Record<string, SystemRow> = {
     ],
   },
   "aspect-ratio": { note: "A frame for media: it takes the corners of what it holds." },
+  attachment: {
+    corners: [
+      [s("attachment-chip"), "control"],
+      [`${s("attachment-thumbnail")} img`, "control"],
+      [`${s("attachment-thumbnail")} ${s("button")}`, "full"],
+      [`${s("attachment")}[data-kind="image"] > img`, "card"],
+    ],
+    focusExceptions: [
+      [
+        `${s("attachment-name")}[href]`,
+        "The name's link covers the whole chip, so its ring is drawn around the chip.",
+      ],
+    ],
+    note: "A 48 px chip in the prompt or a message; only the remove button and the link are controls.",
+  },
   autocomplete: {
     corners: [
       [s("autocomplete-input"), "control"],

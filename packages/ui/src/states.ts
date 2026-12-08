@@ -5,6 +5,7 @@ import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
 import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
+import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
@@ -89,6 +90,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   alert: AlertStates,
   "alert-dialog": AlertDialogStates,
   "aspect-ratio": AspectRatioStates,
+  attachment: AttachmentStates,
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,

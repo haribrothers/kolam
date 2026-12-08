@@ -3,7 +3,7 @@
   { "shadcn": "Alert", "kolam": "alert" },
   { "shadcn": "Alert Dialog", "kolam": "alert-dialog" },
   { "shadcn": "Aspect Ratio", "kolam": "aspect-ratio" },
-  { "shadcn": "Attachment", "kolam": "attachment", "planned": true, "phase": 3 },
+  { "shadcn": "Attachment", "kolam": "attachment" },
   { "shadcn": "Avatar", "kolam": "avatar" },
   { "shadcn": "Badge", "kolam": "badge" },
   { "shadcn": "Breadcrumb", "kolam": "breadcrumb" },
