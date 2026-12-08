@@ -48,13 +48,19 @@ CSS presets need no JavaScript, so they also work from server components: import
 | `fade`           | Enter     | Opacity only (`--duration-base`, `--ease-enter`)                              | fade            |
 | `fade-up`        | Enter     | Rises 12 px while it fades in (`--duration-base`)                             | fade            |
 | `slide-in-right` | Enter     | Moves in from the right edge, in either direction (`--duration-slow`)         | fade            |
+| `slide-in`       | Enter     | Moves in from the side `from` names (`--duration-slow`)                       | fade            |
 | `scale-in`       | Enter     | Grows from 94% while it fades in (`--duration-base`)                          | fade            |
 | `pop`            | Enter     | Scales up on `--spring-bouncy` with a small overshoot                         | fade            |
 | `blur-in`        | Enter     | Sharpens while it fades in (`--duration-slow`)                                | fade            |
+| `reveal`         | Enter     | Uncovered from its start edge by a growing clip (`--duration-slow`)           | fade            |
+| `flip-in`        | Enter     | Turns in from 90° on its horizontal axis (`--duration-slow`, 3D)              | fade            |
+| `tilt-in`        | Enter     | Comes forward from a 12° tilt, 24 px lower (`--duration-slow`, 3D)            | fade            |
 | `stagger-list`   | Layout    | Its children rise in 40 ms apart (`--stagger`), up to the 8th                 | fade            |
 | `collapse`       | Layout    | Grows its height from nothing (`--duration-base`, `--ease-standard`)          | fade            |
-| `flip`           | Layout    | Turns a card to its back face (`--duration-slower`, `--perspective-near`)     | fade, back face |
-| `shake`          | Attention | Moves side to side (`--duration-slow`)                                        | fade            |
+| `flip`           | Layout    | Turns a card to its back face (`--duration-slower`, 3D)                       | fade, back face |
+| `shake`          | Attention | Moves side to side (`--duration-slow`)                                        | nothing         |
+| `wiggle`         | Attention | Turns 2° each way, twice: gentler than shake (`--duration-slow`)              | nothing         |
+| `highlight`      | Attention | Flashes `--accent-subtle` behind it and fades back (`--duration-slower`)      | colour only     |
 | `pulse-ring`     | Attention | Loops a fading ring every 1.6 s (`--duration-loop`)                           | final frame     |
 | `shimmer`        | Attention | Loops a sheen every 1.6 s (`--duration-loop`, linear)                         | final frame     |
 | `trace`          | Kolam     | Draws an SVG's lines as one line, 480 ms to 1.2 s by length (`--ease-in-out`) | fade, drawn     |
@@ -71,6 +77,8 @@ CSS presets need no JavaScript, so they also work from server components: import
   <svg>…</svg>
 </Motion>
 ```
+
+`slide-in` takes `from`: `inline-start` (default), `inline-end`, `top` or `bottom`; `inline-start` is the left edge in left-to-right pages and the right edge in right-to-left pages, and `reveal` likewise uncovers from the start edge. The 3D presets are seen from `--perspective-near` (600 px), hide a face turned away and fade in where the browser has no 3D transforms; `--perspective` (1000 px) is the deeper view for larger 3D effects. `highlight` suits a table row or list item whose value just changed.
 
 `flip` stacks its first child (the front) and its second (the back); a face turned away is hidden, so text never shows mirrored. `trace` draws every line of the SVG inside it, one after another, a millisecond per pixel of length; with only the CSS, give each line `pathLength="1"`.
 
@@ -126,7 +134,7 @@ Content waits hidden only once the page has hydrated, so server-rendered pages, 
 
 ## Reduced motion
 
-When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.
+When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), `shake` and `wiggle` play nothing (the element stays where it is), `highlight` keeps its colour flash, a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.
 
 ```tsx
 <MotionConfig reducedMotion="always">…</MotionConfig>;

@@ -61,6 +61,25 @@ test.describe("US-MOT-03", () => {
       }
     });
 
+    test("shake and wiggle play nothing, so the element stays where it is", async ({ page }) => {
+      await page.goto("/?scene=css-presets");
+      const still = presets.filter(([, info]) => info.reduced === "nothing").map(([name]) => name);
+      expect(still.sort()).toEqual(["shake", "wiggle"]);
+      for (const preset of still) {
+        const element = page.getByTestId(preset);
+        expect((await animation(element)).name, preset).toBe("none");
+        expect(
+          await element.evaluate((el) => [
+            el.getAnimations().length,
+            getComputedStyle(el).opacity,
+            getComputedStyle(el).translate,
+            getComputedStyle(el).rotate,
+          ]),
+          preset,
+        ).toEqual([0, "1", "none", "none"]);
+      }
+    });
+
     test("a loop stops still on its final frame", async ({ page }) => {
       await page.goto("/?scene=css-presets");
       expect(loops).toEqual(expect.arrayContaining(["shimmer", "pulse-ring"]));

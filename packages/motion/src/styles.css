@@ -44,6 +44,41 @@
   }
 }
 
+@keyframes k-slide-in {
+  from {
+    translate: var(--k-from-x) var(--k-from-y);
+  }
+}
+
+/* A wipe from the start edge: the left one in left-to-right pages, the right one in right-to-left. */
+@keyframes k-reveal {
+  from {
+    clip-path: inset(0 calc(50% + 50% * var(--k-dir, 1)) 0 calc(50% - 50% * var(--k-dir, 1)));
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes k-flip-in {
+  from {
+    transform: perspective(var(--perspective-near)) rotateX(90deg);
+  }
+  to {
+    transform: perspective(var(--perspective-near)) rotateX(0deg);
+  }
+}
+
+@keyframes k-tilt-in {
+  from {
+    opacity: 0;
+    transform: perspective(var(--perspective-near)) translateY(var(--space-6)) rotateX(12deg);
+  }
+  to {
+    transform: perspective(var(--perspective-near)) translateY(0) rotateX(0deg);
+  }
+}
+
 @keyframes k-fade-out {
   to {
     opacity: 0;
@@ -87,6 +122,23 @@
   }
 }
 
+@keyframes k-wiggle {
+  20%,
+  60% {
+    rotate: 2deg;
+  }
+  40%,
+  80% {
+    rotate: -2deg;
+  }
+}
+
+@keyframes k-highlight {
+  from {
+    background-color: var(--accent-subtle);
+  }
+}
+
 @keyframes k-shimmer {
   from {
     translate: -100% 0;
@@ -125,12 +177,14 @@
   --k-motion-index: 0;
   --k-to-x: calc(100% * var(--k-dir, 1));
   --k-to-y: 0%;
+  --k-from-x: calc(-100% * var(--k-dir, 1));
+  --k-from-y: 0%;
 }
 
 /*
- * The side slide-out leaves toward (data-motion-to, inline-end by default). Inline sides follow the
- * direction of the nearest dir attribute: --k-dir is -1 inside dir="rtl". A list's children take
- * the list's side.
+ * The side slide-in enters from (data-motion-from, inline-start by default) and slide-out leaves
+ * toward (data-motion-to, inline-end by default). Inline sides follow the direction of the nearest
+ * dir attribute: --k-dir is -1 inside dir="rtl". A list's children take the list's sides.
  */
 :where([dir="rtl"]) {
   --k-dir: -1;
@@ -154,6 +208,23 @@
 [data-motion-to="bottom"] {
   --k-to-x: 0%;
   --k-to-y: 100%;
+}
+
+[data-motion-from="inline-start"] {
+  --k-from-x: calc(-100% * var(--k-dir, 1));
+  --k-from-y: 0%;
+}
+[data-motion-from="inline-end"] {
+  --k-from-x: calc(100% * var(--k-dir, 1));
+  --k-from-y: 0%;
+}
+[data-motion-from="top"] {
+  --k-from-x: 0%;
+  --k-from-y: -100%;
+}
+[data-motion-from="bottom"] {
+  --k-from-x: 0%;
+  --k-from-y: 100%;
 }
 
 /*
@@ -214,6 +285,13 @@
   animation-timing-function: var(--k-motion-ease, var(--ease-enter));
 }
 
+/* From the side data-motion-from names, which follows the page direction. */
+:is([data-motion="slide-in"], [data-motion-list="slide-in"] > *) {
+  animation-name: k-slide-in;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
 :is([data-motion="scale-in"], [data-motion-list="scale-in"] > *) {
   animation-name: k-scale-in;
   animation-duration: var(--k-motion-duration, var(--duration-base));
@@ -226,6 +304,46 @@
   animation-name: k-blur-in;
   animation-duration: var(--k-motion-duration, var(--duration-slow));
   animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/*
+ * reveal, flip-in and tilt-in hold their clip or turn only while they play, so the element ends
+ * exactly as it was (a clip would cut off its shadow and focus ring).
+ */
+:is([data-motion="reveal"], [data-motion-list="reveal"] > *) {
+  animation-name: k-reveal;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+  animation-fill-mode: backwards;
+}
+
+/* 3D: turned on --perspective-near, with the back face hidden so text never shows mirrored. */
+:is([data-motion="flip-in"], [data-motion-list="flip-in"] > *) {
+  backface-visibility: hidden;
+  animation-name: k-flip-in;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+  animation-fill-mode: backwards;
+}
+
+:is([data-motion="tilt-in"], [data-motion-list="tilt-in"] > *) {
+  backface-visibility: hidden;
+  animation-name: k-tilt-in;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+  animation-fill-mode: backwards;
+}
+
+/* Where 3D transforms aren't supported, the 3D presets fade in. */
+@supports not (transform-style: preserve-3d) {
+  :is(
+    [data-motion="flip-in"],
+    [data-motion-list="flip-in"] > *,
+    [data-motion="tilt-in"],
+    [data-motion-list="tilt-in"] > *
+  ) {
+    animation-name: k-fade;
+  }
 }
 
 /*
@@ -290,6 +408,20 @@
 :is([data-motion="shake"], [data-motion-list="shake"] > *) {
   animation-name: k-shake;
   animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-standard));
+}
+
+/* Gentler than shake: a 2° turn each way, twice. */
+:is([data-motion="wiggle"], [data-motion-list="wiggle"] > *) {
+  animation-name: k-wiggle;
+  animation-duration: var(--k-motion-duration, var(--duration-slow));
+  animation-timing-function: var(--k-motion-ease, var(--ease-standard));
+}
+
+/* The background flashes accent-subtle and fades back to its own colour; nothing moves. */
+:is([data-motion="highlight"], [data-motion-list="highlight"] > *) {
+  animation-name: k-highlight;
+  animation-duration: var(--k-motion-duration, var(--duration-slower));
   animation-timing-function: var(--k-motion-ease, var(--ease-standard));
 }
 
@@ -370,14 +502,21 @@
 }
 
 /*
- * Reduced motion: movement becomes a fade at --duration-fast, a loop stops still on its final
- * frame (the sheen and the ring have gone), a flipped card shows its back face flat, and a traced
- * line is drawn already.
+ * Reduced motion: movement becomes a fade at --duration-fast (an exit fades out), 3D presets lie
+ * flat, a loop stops still on its final frame (the sheen and the ring have gone), a flipped card
+ * shows its back face flat, and a traced line is drawn already. shake and wiggle play nothing: they
+ * only move an element already on screen, and a fade would make it appear again. highlight keeps
+ * its colour flash, which doesn't move.
  */
 
 @media (prefers-reduced-motion: reduce) {
   :is([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *):not(
-    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+    :where(
+      [data-reduced-motion="never"],
+      [data-reduced-motion="never"] *,
+      [data-motion="highlight"],
+      [data-motion-list="highlight"] > *
+    )
   ) {
     animation-name: k-fade;
     animation-duration: var(--duration-fast);
@@ -386,6 +525,10 @@
 
   :is(
     [data-motion="stagger-list"],
+    [data-motion="shake"],
+    [data-motion-list="shake"] > *,
+    [data-motion="wiggle"],
+    [data-motion-list="wiggle"] > *,
     [data-motion="shimmer"],
     [data-motion-list="shimmer"] > *,
     [data-motion="pulse-ring"],
@@ -436,7 +579,7 @@
 :is([data-motion], :is([data-motion-list], [data-motion="stagger-list"]) > *):where(
   [data-reduced-motion="always"],
   [data-reduced-motion="always"] *
-) {
+):not(:where([data-motion="highlight"], [data-motion-list="highlight"] > *)) {
   animation-name: k-fade;
   animation-duration: var(--duration-fast);
   animation-timing-function: var(--ease-enter);
@@ -444,6 +587,10 @@
 
 :is(
   [data-motion="stagger-list"],
+  [data-motion="shake"],
+  [data-motion-list="shake"] > *,
+  [data-motion="wiggle"],
+  [data-motion-list="wiggle"] > *,
   [data-motion="shimmer"],
   [data-motion-list="shimmer"] > *,
   [data-motion="pulse-ring"],

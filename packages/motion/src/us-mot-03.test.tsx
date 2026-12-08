@@ -99,11 +99,15 @@ describe("US-MOT-03", () => {
     expect(screen.getByTestId("user")).not.toHaveAttribute("data-reduced-motion");
   });
 
-  it("every preset has a reduced form: a fade, or a loop's final frame", () => {
+  it("every preset has a reduced form: a fade, a loop's final frame, nothing, or a colour change", () => {
     for (const [name, info] of Object.entries(motionPresets)) {
-      expect(["fade", "final-frame"], name).toContain(info.reduced);
+      expect(["fade", "final-frame", "nothing", "colour"], name).toContain(info.reduced);
     }
     expect(motionPresets.shimmer.reduced).toBe("final-frame");
     expect(motionPresets["pulse-ring"].reduced).toBe("final-frame");
+    // shake and wiggle only move an element already on screen, so they play nothing.
+    expect(motionPresets.shake.reduced).toBe("nothing");
+    expect(motionPresets.wiggle.reduced).toBe("nothing");
+    expect(motionPresets.highlight.reduced).toBe("colour");
   });
 });

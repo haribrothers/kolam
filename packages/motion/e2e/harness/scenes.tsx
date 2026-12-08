@@ -110,9 +110,9 @@ const cssPresets = (Object.keys(motionPresets) as MotionPreset[]).filter(
   (name) => motionPresets[name as keyof typeof motionPresets].engine === "css",
 );
 
-export const scenes: Record<string, ComponentType> = {
-  /** Every CSS preset, once on its own and once in a list. */
-  "css-presets": () => (
+/** Every CSS preset, once on its own and once in a list. */
+function CssPresets() {
+  return (
     <div className="flex flex-wrap gap-4 p-6">
       {cssPresets.map((preset) => (
         <Motion key={preset} preset={preset} data-testid={preset}>
@@ -123,6 +123,49 @@ export const scenes: Record<string, ComponentType> = {
         <Box label="One" />
         <Box label="Two" />
       </MotionList>
+    </div>
+  );
+}
+
+export const scenes: Record<string, ComponentType> = {
+  "css-presets": CssPresets,
+
+  /** The same, with reduced motion set by MotionConfig. */
+  "css-presets-always": () => (
+    <MotionConfig reducedMotion="always">
+      <CssPresets />
+    </MotionConfig>
+  ),
+
+  /** slide-in from each side, and highlight on a table row whose value changed. */
+  directional: () => (
+    <div className="flex flex-col gap-4 p-6">
+      <div className="flex flex-wrap gap-4">
+        <Motion preset="slide-in" data-testid="slide-in">
+          <Box label="slide-in" />
+        </Motion>
+        {(["inline-start", "inline-end", "top", "bottom"] as const).map((side) => (
+          <Motion key={side} preset="slide-in" from={side} data-testid={`from-${side}`}>
+            <Box label={side} />
+          </Motion>
+        ))}
+        <MotionList preset="slide-in" from="inline-end" data-testid="list">
+          <Box label="One" />
+          <Box label="Two" />
+        </MotionList>
+      </div>
+      <table className="w-80 text-sm">
+        <tbody>
+          <tr>
+            <td>Orders</td>
+            <td>128</td>
+          </tr>
+          <Motion as="tr" preset="highlight" data-testid="row">
+            <td>Revenue</td>
+            <td>₹4,20,000</td>
+          </Motion>
+        </tbody>
+      </table>
     </div>
   ),
 

@@ -35,7 +35,8 @@ export type MotionElement =
   | "p"
   | "ul"
   | "ol"
-  | "li";
+  | "li"
+  | "tr";
 
 interface TimingProps {
   /** Replaces the preset's duration, in milliseconds. */
@@ -71,6 +72,8 @@ interface ExitProps {
   exit?: MotionPreset;
   /** The side `slide-out` leaves toward: `"inline-end"` (default), `"inline-start"`, `"top"` or `"bottom"`. */
   to?: MotionSide;
+  /** The side `slide-in` enters from: `"inline-start"` (default), `"inline-end"`, `"top"` or `"bottom"`. */
+  from?: MotionSide;
 }
 
 type ElementProps = Omit<HTMLAttributes<HTMLElement>, "children">;
@@ -240,6 +243,7 @@ export function Motion({
   once,
   exit,
   to,
+  from,
   style,
   ref,
   children,
@@ -259,6 +263,7 @@ export function Motion({
       ref={useMergedRef(own, ref)}
       data-motion={preset}
       data-motion-to={to}
+      data-motion-from={from}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
       style={{ ...timing({ duration, ease, delay }), ...style } as CSSProperties}
     >
@@ -285,6 +290,7 @@ export function MotionList({
   once,
   exit,
   to,
+  from,
   style,
   ref,
   children,
@@ -304,6 +310,7 @@ export function MotionList({
       ref={useMergedRef(own, ref)}
       data-motion-list={preset}
       data-motion-to={to}
+      data-motion-from={from}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
       style={{ ...vars, ...style } as CSSProperties}
     >

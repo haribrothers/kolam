@@ -7,9 +7,13 @@ const builtIn = [
   "fade",
   "fade-up",
   "slide-in-right",
+  "slide-in",
   "scale-in",
   "pop",
   "blur-in",
+  "reveal",
+  "flip-in",
+  "tilt-in",
   "fade-out",
   "scale-out",
   "slide-out",
@@ -17,6 +21,8 @@ const builtIn = [
   "collapse",
   "flip",
   "shake",
+  "wiggle",
+  "highlight",
   "pulse-ring",
   "shimmer",
   "trace",
@@ -30,9 +36,13 @@ describe("US-MOT-05", () => {
       fade: "enter",
       "fade-up": "enter",
       "slide-in-right": "enter",
+      "slide-in": "enter",
       "scale-in": "enter",
       pop: "enter",
       "blur-in": "enter",
+      reveal: "enter",
+      "flip-in": "enter",
+      "tilt-in": "enter",
       "fade-out": "exit",
       "scale-out": "exit",
       "slide-out": "exit",
@@ -40,6 +50,8 @@ describe("US-MOT-05", () => {
       collapse: "layout",
       flip: "layout",
       shake: "attention",
+      wiggle: "attention",
+      highlight: "attention",
       "pulse-ring": "attention",
       shimmer: "attention",
       trace: "kolam",
@@ -52,14 +64,19 @@ describe("US-MOT-05", () => {
       "pop",
       "flip",
     ]);
-    expect(engines.filter(([, i]) => i.engine === "css")).toHaveLength(14);
+    expect(engines.filter(([, i]) => i.engine === "css")).toHaveLength(20);
   });
 
-  it("gives loops a still final frame and every other preset a fade with reduced motion", () => {
+  it("gives loops a still final frame, shake and wiggle nothing, highlight its colour and every other preset a fade with reduced motion", () => {
+    const special: Record<string, string> = {
+      shimmer: "final-frame",
+      "pulse-ring": "final-frame",
+      shake: "nothing",
+      wiggle: "nothing",
+      highlight: "colour",
+    };
     for (const [name, info] of Object.entries(motionPresets)) {
-      expect(info.reduced, name).toBe(
-        name === "shimmer" || name === "pulse-ring" ? "final-frame" : "fade",
-      );
+      expect(info.reduced, name).toBe(special[name] ?? "fade");
     }
   });
 

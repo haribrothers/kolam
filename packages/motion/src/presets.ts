@@ -10,10 +10,13 @@ export interface MotionPresetInfo {
    */
   readonly engine: "css" | "javascript";
   /**
-   * With reduced motion: a fade at `--duration-fast` (a fade out, for an exit), or the loop's final
-   * frame, still.
+   * With reduced motion: `fade`, a fade at `--duration-fast` (a fade out, for an exit);
+   * `final-frame`, the loop's final frame, still; `nothing`, the element stays where it is;
+   * `colour`, the colour change plays with no movement.
    */
-  readonly reduced: "fade" | "final-frame";
+  readonly reduced: "fade" | "final-frame" | "nothing" | "colour";
+  /** Turns in depth with a CSS perspective transform (a "3D" preset); flat with reduced motion. */
+  readonly depth?: true;
 }
 
 /**
@@ -24,16 +27,22 @@ export const motionPresets = {
   fade: { group: "enter", engine: "css", reduced: "fade" },
   "fade-up": { group: "enter", engine: "css", reduced: "fade" },
   "slide-in-right": { group: "enter", engine: "css", reduced: "fade" },
+  "slide-in": { group: "enter", engine: "css", reduced: "fade" },
   "scale-in": { group: "enter", engine: "css", reduced: "fade" },
   pop: { group: "enter", engine: "javascript", reduced: "fade" },
   "blur-in": { group: "enter", engine: "css", reduced: "fade" },
+  reveal: { group: "enter", engine: "css", reduced: "fade" },
+  "flip-in": { group: "enter", engine: "css", reduced: "fade", depth: true },
+  "tilt-in": { group: "enter", engine: "css", reduced: "fade", depth: true },
   "fade-out": { group: "exit", engine: "css", reduced: "fade" },
   "scale-out": { group: "exit", engine: "css", reduced: "fade" },
   "slide-out": { group: "exit", engine: "css", reduced: "fade" },
   "stagger-list": { group: "layout", engine: "css", reduced: "fade" },
   collapse: { group: "layout", engine: "css", reduced: "fade" },
-  flip: { group: "layout", engine: "javascript", reduced: "fade" },
-  shake: { group: "attention", engine: "css", reduced: "fade" },
+  flip: { group: "layout", engine: "javascript", reduced: "fade", depth: true },
+  shake: { group: "attention", engine: "css", reduced: "nothing" },
+  wiggle: { group: "attention", engine: "css", reduced: "nothing" },
+  highlight: { group: "attention", engine: "css", reduced: "colour" },
   "pulse-ring": { group: "attention", engine: "css", reduced: "final-frame" },
   shimmer: { group: "attention", engine: "css", reduced: "final-frame" },
   trace: { group: "kolam", engine: "css", reduced: "fade" },
