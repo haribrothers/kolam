@@ -121,12 +121,108 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await expect(page.locator("[data-slot=effect-preview] [tabindex='0']")).toHaveCount(0);
   });
 
-  test("a card opens the effect's component page with its install command", async ({ page }) => {
+  test("a card opens the effect's own page with its install command", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await open(page);
+    for (const effect of galleryEffects) {
+      // The whole card is the link.
+      await expect(card(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
+    }
     await page.getByRole("link", { name: /Marquee/ }).click();
-    await expect(page).toHaveURL(/\/docs\/components\/marquee$/);
+    await expect(page).toHaveURL(/\/effects\/marquee$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marquee");
     await expect(page.locator("main")).toContainText("npx kolamui add marquee");
+  });
+
+  test.describe("an effect's page", () => {
+    test.use({ viewport: { width: 1440, height: 900 } });
+
+    test("sits under Effects: the breadcrumb leads back to the gallery and the header marks Effects", async ({
+      page,
+    }) => {
+      await page.goto("/effects/marquee");
+      const breadcrumb = page.getByRole("navigation", { name: "Breadcrumb" });
+      await expect(breadcrumb.getByRole("listitem")).toHaveText(["Effects", "Carousels"]);
+      await expect(breadcrumb.getByRole("link", { name: "Effects" })).toHaveAttribute(
+        "href",
+        "/effects",
+      );
+      const header = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+      await expect(header.getByRole("link", { name: "Effects" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(header.getByRole("link", { name: "Components" })).not.toHaveAttribute(
+        "aria-current",
+      );
+      // The component page template: preview, install, examples, props, accessibility.
+      await expect(page.getByTestId("component-preview")).toBeVisible();
+      for (const heading of ["Installation", "Examples", "Props", "Accessibility", "Changelog"]) {
+        await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
+      }
+      await breadcrumb.getByRole("link", { name: "Effects" }).click();
+      await expect(page).toHaveURL(/\/effects$/);
+    });
+
+    test("lists the effects in its menu, not the components", async ({ page }) => {
+      await page.goto("/effects/typewriter");
+      const menu = page.getByRole("navigation", { name: "Effects" });
+      await expect(menu.getByRole("link", { name: "All effects" })).toHaveAttribute(
+        "href",
+        "/effects",
+      );
+      const links = menu.getByRole("link").filter({ hasNotText: "All effects" });
+      await expect(links).toHaveCount(galleryEffects.length);
+      for (const effect of galleryEffects) {
+        await expect(menu.getByRole("link", { name: effect.title })).toHaveAttribute(
+          "href",
+          `/effects/${effect.name}`,
+        );
+      }
+      await expect(menu.getByRole("link", { name: "Typewriter" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(page.getByRole("navigation", { name: "Components" })).toHaveCount(0);
+      await expect(menu.getByRole("link", { name: "Button", exact: true })).toHaveCount(0);
+    });
+
+    test("is no longer served under the components", async ({ request }) => {
+      for (const effect of galleryEffects) {
+        expect((await request.get(`/docs/components/${effect.name}`)).status(), effect.name).toBe(
+          404,
+        );
+        expect((await request.get(`/effects/${effect.name}`)).status(), effect.name).toBe(200);
+      }
+      expect((await request.get("/effects/no-such-effect")).status()).toBe(404);
+    });
+
+    test("stays out of the component index and the component menu", async ({ page }) => {
+      await page.goto("/docs/components");
+      for (const effect of galleryEffects) {
+        await expect(
+          page.locator(`[data-testid=component-card][data-name="${effect.name}"]`),
+        ).toHaveCount(0);
+      }
+      await page.goto("/docs/components/button");
+      const menu = page.getByRole("navigation", { name: "Components" });
+      await expect(menu.getByRole("link", { name: "Button", exact: true })).toBeVisible();
+      for (const effect of galleryEffects) {
+        await expect(menu.getByRole("link", { name: effect.title, exact: true })).toHaveCount(0);
+      }
+      await expect(page.locator(`a[href^="/effects/"]`)).toHaveCount(0);
+    });
+
+    test("is found by search at its own page, under Effects", async ({ page }) => {
+      await page.goto("/docs/installation");
+      await page.keyboard.press("ControlOrMeta+k");
+      const dialog = page.getByRole("dialog", { name: "Search docs" });
+      await dialog.getByRole("combobox").fill("marquee");
+      const option = dialog.getByRole("option", { name: /Marquee/ }).first();
+      await expect(option).toContainText("Effects / Carousels");
+      await option.click();
+      await expect(page).toHaveURL(/\/effects\/marquee$/);
+    });
   });
 
   test("plays every preview in view, each holding at most six at once", async ({ page }) => {

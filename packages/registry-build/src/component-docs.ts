@@ -41,6 +41,11 @@ export interface ComponentDoc {
   status: "internal" | "preview" | "stable" | "deprecated";
   /** The component index category; items without one get a page but no index card. */
   category?: string;
+  /**
+   * The effect family (text, backgrounds, cards, carousels). An item with one is an effect: its
+   * page sits with the effects, not the components.
+   */
+  family?: string;
   keywords: string[];
   primitives: Primitive[];
   /** Other items installed with it when missing. */
@@ -64,7 +69,7 @@ interface ItemJson {
   title: string;
   summary?: string;
   uses?: string[];
-  meta?: { category?: string; keywords?: string[]; demo?: string };
+  meta?: { category?: string; family?: string; keywords?: string[]; demo?: string };
   accessibility?: string[];
   /** The order of the extra examples, by slug; examples not listed follow alphabetically. */
   examples?: string[];
@@ -176,6 +181,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       primitiveDocs: await readPrimitiveDocs(name, dir, files),
     };
     if (item.meta?.category) doc.category = item.meta.category;
+    if (item.meta?.family) doc.family = item.meta.family;
     if (item.meta?.demo) doc.demo = item.meta.demo;
     docs.push(doc);
   }

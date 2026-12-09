@@ -48,10 +48,22 @@ test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
     expect(components.length).toBeGreaterThan(10);
     for (const line of components) {
       expect(line).toMatch(
-        /^- \[[^\]]+\]\(https:\/\/[^)]+\/docs\/components\/[a-z0-9-]+\.md\): \S/,
+        /^- \[[^\]]+\]\(https:\/\/[^)]+\/(docs\/components|effects)\/[a-z0-9-]+\.md\): \S/,
       );
     }
     expect(text).toMatch(/- \[Button\]\(https:\/\/[^)]+\/docs\/components\/button\.md\): /);
+    // An effect links the Markdown of its own page.
+    expect(text).toMatch(/- \[Marquee\]\(https:\/\/[^)]+\/effects\/marquee\.md\): /);
+    expect(text).not.toContain("/docs/components/marquee.md");
+  });
+
+  test("serves an effect's Markdown at its own page's .md address only", async ({ request }) => {
+    const response = await request.get("/effects/marquee.md");
+    expect(response.status()).toBe(200);
+    expect(response.headers()["content-type"]).toContain("text/markdown");
+    expect(await response.text()).toContain("npx kolamui add marquee");
+    expect((await request.get("/docs/components/marquee.md")).status()).toBe(404);
+    expect((await request.get("/effects/no-such-effect.md")).status()).toBe(404);
   });
 
   test("puts every docs page's Markdown in llms-full.txt in sidebar order", async ({ request }) => {

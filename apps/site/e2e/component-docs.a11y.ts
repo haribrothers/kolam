@@ -3,13 +3,15 @@ import { expect, test } from "@playwright/test";
 import { componentExamples } from "./support/component-examples";
 import { measureTouchTargets } from "./support/touch-targets";
 
-// Axe over the component index and a component page, in light and dark, at desktop and phone
-// widths, and over every extra example in the preview route.
+// Axe over the component index, component pages and an effect page (the same template at
+// /effects/<name>), in light and dark, at desktop and phone widths, and over every extra example
+// in the preview route.
 const pages = [
   "/docs/components",
   "/docs/components/dialog",
   "/docs/components/theme-provider",
   "/docs/components/shadcn",
+  "/effects/marquee",
 ];
 
 for (const scheme of ["light", "dark"] as const) {
@@ -93,7 +95,7 @@ for (const { name, slugs } of componentExamples) {
 test.describe("component docs touch targets", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  for (const path of ["/docs/components", "/docs/components/dialog"]) {
+  for (const path of ["/docs/components", "/docs/components/dialog", "/effects/marquee"]) {
     test(`${path} has 44 × 44 px touch targets at 390 px under a coarse pointer`, async ({
       page,
     }) => {

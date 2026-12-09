@@ -22,7 +22,22 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components", "Themes"]);
+    // Staging shows Motion and Effects before phase 3 ships.
+    await expect(mainNav(page).getByRole("link")).toHaveText([
+      "Docs",
+      "Components",
+      "Motion",
+      "Effects",
+      "Themes",
+    ]);
+    await expect(mainNav(page).getByRole("link", { name: "Motion" })).toHaveAttribute(
+      "href",
+      "/motion",
+    );
+    await expect(mainNav(page).getByRole("link", { name: "Effects" })).toHaveAttribute(
+      "href",
+      "/effects",
+    );
     const search = header(page).getByRole("button", { name: /^Search docs/ });
     await expect(search).toBeVisible();
     await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();
@@ -52,6 +67,35 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     );
     await page.goto("/");
     await expect(mainNav(page).locator("[aria-current]")).toHaveCount(0);
+  });
+
+  test("marks Motion on the preset gallery, Effects on the effects pages and Docs on the motion docs", async ({
+    page,
+  }) => {
+    for (const [path, name] of [
+      ["/motion", "Motion"],
+      ["/effects", "Effects"],
+      ["/effects/marquee", "Effects"],
+      ["/docs/motion", "Docs"],
+    ] as const) {
+      await page.goto(path);
+      await expect(mainNav(page).getByRole("link", { name, exact: true }), path).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      await expect(mainNav(page).locator("[aria-current]"), path).toHaveCount(1);
+    }
+  });
+
+  test("opens the preset gallery from Motion and the effects gallery from Effects", async ({
+    page,
+  }) => {
+    await page.goto("/docs/installation");
+    await mainNav(page).getByRole("link", { name: "Motion" }).click();
+    await expect(page).toHaveURL(/\/motion$/);
+    await mainNav(page).getByRole("link", { name: "Effects" }).click();
+    await expect(page).toHaveURL(/\/effects$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Effects");
   });
 
   test("switches between light and dark and keeps the choice", async ({ page }) => {
@@ -134,6 +178,23 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(github).toContainText("Star on GitHub");
     await github.focus();
     await expect(github).toBeFocused();
+  });
+
+  test("fits every section on a tablet: the search field keeps its icon, shortcut and name", async ({
+    page,
+  }) => {
+    for (const width of [768, 800, 900, 1023]) {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto("/docs/installation");
+      await expect(mainNav(page).getByRole("link")).toHaveCount(5);
+      const search = header(page).getByRole("button", { name: /^Search docs/ });
+      await expect(search).toBeVisible();
+      await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
+    }
   });
 
   test("shrinks the GitHub link to its icon below 1024 px, with the same name", async ({

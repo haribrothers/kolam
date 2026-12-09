@@ -1,13 +1,17 @@
 import { isPhaseFlagOn, type PhaseContext } from "@internal/config/flags";
 import type { Index } from "fumadocs-core/search/server";
+import { effectFamilyLabel } from "./effects-gallery.ts";
+import { showsMotionPages } from "./motion-pages.ts";
 import {
   blockItems,
   categoryLabel,
   componentItems,
-  componentUrl,
+  isEffect,
   itemAliases,
+  itemPageUrl,
   type RegistryItem,
 } from "./registry-items.ts";
+import type { SiteEnvironment } from "./release.ts";
 import { type SearchDocument, type SearchEntry, searchGroupLabels } from "./search.ts";
 
 /** A docs page as the search index sees it. */
@@ -19,26 +23,31 @@ export interface DocsPageInfo {
   headings: string[];
 }
 
-/** Where an item lives: its group and, when it has one, its category. */
+/** Where an item lives: its group and, when it has one, its category; an effect, its family. */
 function itemPath(group: string, item: RegistryItem): string {
+  if (isEffect(item)) return `Effects / ${effectFamilyLabel(String(item.meta?.family))}`;
   const category = categoryLabel(item);
   return category ? `${group} / ${category}` : group;
 }
 
 /**
- * Everything search can find: components (from the registry this build serves), blocks once
- * phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
+ * Everything search can find: components and effects (from the registry this build serves; effects
+ * only where their pages are built), blocks once phase 4 ships, and the docs pages this build
+ * publishes. Pro tags show once phase 6 ships.
  */
 export function searchDocuments({
   docs,
   items,
   phaseContext,
+  environment = "production",
 }: {
   docs: readonly DocsPageInfo[];
   items: readonly RegistryItem[];
   phaseContext?: PhaseContext;
+  environment?: SiteEnvironment;
 }): SearchDocument[] {
   const showPro = isPhaseFlagOn("pricing", phaseContext);
+  const showEffects = showsMotionPages(environment, phaseContext);
   const fromItem = (
     item: RegistryItem,
     group: "components" | "blocks",
@@ -53,7 +62,9 @@ export function searchDocuments({
     ...(showPro && item.pro ? { pro: true } : {}),
   });
   return [
-    ...componentItems(items).map((item) => fromItem(item, "components", componentUrl(item.name))),
+    ...componentItems(items)
+      .filter((item) => showEffects || !isEffect(item))
+      .map((item) => fromItem(item, "components", itemPageUrl(item))),
     ...(isPhaseFlagOn("blocks", phaseContext)
       ? blockItems(items).map((item) => fromItem(item, "blocks", `/blocks/${item.name}`))
       : []),

@@ -21,7 +21,8 @@ export interface HeaderProps {
 
 /**
  * The sticky site header: logo, sections, docs search, GitHub, the theme toggle and Open Studio.
- * Below 768 px it keeps only the logo, a search button and the menu button.
+ * Below 1024 px the search field and the GitHub link shrink to their icons; below 768 px it keeps
+ * only the logo, a search button and the menu button.
  */
 export function Header({ nav, openStudio, previewChip }: HeaderProps) {
   const pathname = usePathname() ?? "/";
@@ -68,10 +69,11 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
             type="button"
             onClick={() => openSearch()}
             aria-keyshortcuts="Meta+K Control+K"
-            className={`hidden h-control w-56 items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover md:inline-flex ${focusRing}`}
+            className={`hidden h-control items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover md:inline-flex lg:w-56 ${focusRing}`}
           >
             <SearchIcon className="size-icon-md shrink-0" />
-            <span>Search docs</span>
+            {/* Below 1024 px the field keeps its icon and shortcut, so every section fits. */}
+            <span className="max-lg:sr-only">Search docs</span>
             <Kbd keys={["mod", "K"]} className="ms-auto" />
           </button>
           <Button

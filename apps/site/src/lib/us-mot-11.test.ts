@@ -1,15 +1,51 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { indexEntries } from "./components/index-model";
+import { categoryNavGroups, familyNavGroups, isEffectPage } from "./components/page-nav";
 import { effectHref, galleryEffects, maxPlaying, startAt } from "./effects-gallery";
+import { isEffect, itemPageUrl, type RegistryItem } from "./registry-items";
+import { searchDocuments } from "./search-index";
 
-/** The effect's registry item, as the ui package declares it. */
-function item(name: string): { title: string; meta?: { family?: string } } {
+/** An item as the ui package declares it. */
+function item(name: string): {
+  name: string;
+  title: string;
+  meta?: { family?: string; category?: string; keywords?: string[] };
+} {
   const file = fileURLToPath(
     new URL(`../../../../packages/ui/src/${name}/item.json`, import.meta.url),
   );
   return JSON.parse(readFileSync(file, "utf8"));
 }
+
+/** Pages as the build records them: the effects, and a few components for contrast. */
+const pages = [...galleryEffects.map((effect) => effect.name), "button", "dialog", "spinner"].map(
+  (name) => {
+    const declared = item(name);
+    return {
+      name,
+      title: declared.title,
+      category: declared.meta?.category,
+      family: declared.meta?.family,
+      keywords: [],
+      primitives: ["base-ui"],
+    };
+  },
+);
+
+const registryItem = (name: string): RegistryItem => {
+  const declared = item(name);
+  return {
+    name,
+    title: declared.title,
+    kind: "component",
+    version: "0.1.0",
+    status: "internal",
+    pro: false,
+    meta: declared.meta ?? {},
+  };
+};
 
 describe("US-MOT-11 the effects gallery", () => {
   it("has a card for each effect, named and grouped as its registry item", () => {
@@ -29,8 +65,70 @@ describe("US-MOT-11 the effects gallery", () => {
     }
   });
 
-  it("opens an effect's component page, which has its install command", () => {
-    expect(effectHref("marquee")).toBe("/docs/components/marquee");
+  it("opens the effect's own page at /effects/<name>, which has its install command", () => {
+    expect(effectHref("marquee")).toBe("/effects/marquee");
+    for (const effect of galleryEffects) {
+      expect(effectHref(effect.name)).toBe(`/effects/${effect.name}`);
+      expect(itemPageUrl(item(effect.name))).toBe(`/effects/${effect.name}`);
+    }
+    expect(itemPageUrl(item("button"))).toBe("/docs/components/button");
+  });
+
+  it("keeps every effect out of the component index and the component menu", () => {
+    for (const effect of galleryEffects) {
+      expect(isEffect(item(effect.name))).toBe(true);
+      expect(isEffectPage(pages.find((page) => page.name === effect.name) ?? {})).toBe(true);
+    }
+    expect(isEffect(item("button"))).toBe(false);
+    const menu = categoryNavGroups(pages).flatMap((group) => group.items.map((i) => i.name));
+    expect(menu.sort()).toEqual(["button", "dialog", "spinner"]);
+    expect(indexEntries(pages.filter((page) => !isEffectPage(page))).map((e) => e.name)).toEqual(
+      expect.not.arrayContaining(galleryEffects.map((effect) => effect.name)),
+    );
+  });
+
+  it("lists the effects, not the components, in an effect page's menu, by family", () => {
+    const groups = familyNavGroups(pages);
+    expect(groups.map((group) => group.label)).toEqual([
+      "Text",
+      "Backgrounds",
+      "Cards",
+      "Carousels",
+    ]);
+    expect(groups.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
+      galleryEffects.map((effect) => effect.name).sort(),
+    );
+    expect(groups[0]?.items.map((i) => i.title)).toEqual([
+      "Number ticker",
+      "Text shimmer",
+      "Typewriter",
+    ]);
+  });
+
+  it("finds an effect in search at its own page, under Effects and its family", () => {
+    const items = [registryItem("marquee"), registryItem("button")];
+    const staging = searchDocuments({
+      docs: [],
+      items,
+      phaseContext: { shippedPhase: 1 },
+      environment: "staging",
+    });
+    expect(staging.map(({ url, path }) => ({ url, path }))).toEqual([
+      { url: "/docs/components/button", path: "Components / Inputs & forms" },
+      { url: "/effects/marquee", path: "Effects / Carousels" },
+    ]);
+    // Production links no effect page before phase 3 ships.
+    const production = (shippedPhase: 2 | 3) =>
+      searchDocuments({
+        docs: [],
+        items,
+        phaseContext: { shippedPhase },
+        environment: "production",
+      })
+        .map((doc) => doc.url)
+        .sort();
+    expect(production(2)).toEqual(["/docs/components/button"]);
+    expect(production(3)).toEqual(["/docs/components/button", "/effects/marquee"]);
   });
 
   it("plays at most six previews, each once half of it shows", () => {

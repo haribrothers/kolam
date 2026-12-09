@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EffectsGallery } from "@/components/effects/effects-gallery";
-import { siteEnvironment } from "@/lib/build";
+import { phaseContext, siteEnvironment } from "@/lib/build";
+import { showsMotionPages } from "@/lib/motion-pages";
 
 export const metadata: Metadata = {
   title: "Effects",
@@ -9,9 +10,9 @@ export const metadata: Metadata = {
     "Kolam's text, background, card and carousel effects, running in your theme, each with a still form for reduced motion.",
 };
 
-/** The effects gallery. Still in development, so only staging builds it. */
+/** The effects gallery: on staging, and on production once phase 3 ships. */
 export default function EffectsPage() {
-  if (siteEnvironment === "production") notFound();
+  if (!showsMotionPages(siteEnvironment, phaseContext)) notFound();
   return (
     <main className="mx-auto flex w-full max-w-page flex-col px-4 py-10 lg:px-6 lg:py-14">
       <EffectsGallery />

@@ -1,6 +1,6 @@
 import coverage from "@internal/ui/shadcn-coverage.json";
 import { markdownComponents } from "@/components/docs/markdown-components";
-import { siteEnvironment, siteUrl } from "./build.ts";
+import { phaseContext, siteEnvironment, siteUrl } from "./build.ts";
 import {
   type CoverageEntry,
   coverageLead,
@@ -10,7 +10,14 @@ import {
 } from "./components/coverage.ts";
 import { registryItemDocs } from "./generated-data.ts";
 import { llmsFull, llmsIndex, markdownUrl, pageMarkdown } from "./llms.ts";
-import { componentItems, componentUrl, type RegistryItem } from "./registry-items.ts";
+import { showsMotionPages } from "./motion-pages.ts";
+import {
+  componentItems,
+  componentUrl,
+  isEffect,
+  itemPageUrl,
+  type RegistryItem,
+} from "./registry-items.ts";
 import { docsPagesInOrder, registryItems } from "./site-content.ts";
 import type { DocsPage } from "./source.ts";
 
@@ -42,7 +49,7 @@ export async function componentMarkdown(item: RegistryItem): Promise<string> {
       `npx kolamui add ${item.name}`,
       "```",
       "",
-      `Full page: [${item.title}](${componentUrl(item.name)})`,
+      `Full page: [${item.title}](${itemPageUrl(item)})`,
     ].join("\n"),
     siteUrl,
   });
@@ -67,7 +74,7 @@ export function componentsIndexMarkdown(items: readonly RegistryItem[]): string 
 export async function coverageMarkdown(): Promise<string> {
   const entries = coverage as CoverageEntry[];
   const pages = (await registryItems())
-    .filter((item) => item.kind === "component")
+    .filter((item) => item.kind === "component" && !isEffect(item))
     .map((item) => ({
       name: item.name,
       title: item.title,
@@ -107,18 +114,31 @@ export const coveragePage = { title: "shadcn/ui coverage", url: coverageUrl };
 
 /**
  * The components with a generated page: those without a content page of their own at
- * `/docs/components/<name>`.
+ * `/docs/components/<name>`. Effects are left out: their pages are at `/effects/<name>`.
  */
 export async function componentPageItems(): Promise<RegistryItem[]> {
   const contentUrls = new Set(docsPagesInOrder().map((page) => page.url));
   return componentItems(await registryItems()).filter(
-    (item) => !contentUrls.has(componentUrl(item.name)),
+    (item) => !isEffect(item) && !contentUrls.has(componentUrl(item.name)),
+  );
+}
+
+/** The effects with a page at `/effects/<name>`: none where this build leaves those pages out. */
+export async function effectPageItems(): Promise<RegistryItem[]> {
+  if (!showsMotionPages(siteEnvironment, phaseContext)) return [];
+  return componentItems(await registryItems()).filter(isEffect);
+}
+
+/** The component and effect pages, by title, as llms.txt and llms-full.txt list them. */
+async function itemPageItems(): Promise<RegistryItem[]> {
+  return [...(await componentPageItems()), ...(await effectPageItems())].sort((a, b) =>
+    a.title.localeCompare(b.title),
   );
 }
 
 /** `/llms.txt` for this build. */
 export async function llmsIndexText(): Promise<string> {
-  const components = await componentPageItems();
+  const components = await itemPageItems();
   return llmsIndex({
     docs: [
       ...docsPagesInOrder().map((page) => ({
@@ -130,7 +150,7 @@ export async function llmsIndexText(): Promise<string> {
     ],
     components: components.map((item) => ({
       title: item.title,
-      url: componentUrl(item.name),
+      url: itemPageUrl(item),
       summary: item.summary,
     })),
     siteUrl,
@@ -140,7 +160,7 @@ export async function llmsIndexText(): Promise<string> {
 /** Every page's Markdown in sidebar order: the content pages, then the component pages. */
 export async function allPagesMarkdown(): Promise<string[]> {
   const docs = await Promise.all(docsPagesInOrder().map(docsPageMarkdown));
-  const components = await componentPageItems();
+  const components = await itemPageItems();
   return [
     ...docs,
     await coverageMarkdown(),

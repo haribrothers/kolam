@@ -38,10 +38,12 @@ const config: NextConfig = {
     KOLAM_COMPONENT_COUNT: componentCount(),
   },
   async rewrites() {
-    // Every docs page as Markdown: /docs.md and /docs/<slug>.md.
+    // Every docs page as Markdown: /docs.md and /docs/<slug>.md, and every effect page as
+    // /effects/<name>.md.
     return [
       { source: "/docs.md", destination: "/llms.mdx/docs" },
       { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*" },
+      { source: "/effects/:name.md", destination: "/llms.mdx/effects/:name" },
     ];
   },
   async headers() {

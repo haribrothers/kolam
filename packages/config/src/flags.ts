@@ -107,6 +107,11 @@ export interface PhaseFlagDefinition {
 
 /** Site controls held back until their phase ships. */
 export const phaseFlags = {
+  motion: {
+    phase: 3,
+    description:
+      "Motion and Effects in the site header, and the motion and effects pages in production",
+  },
   blocks: { phase: 4, description: "Blocks in the site header, footer, 404 page and search" },
   templates: { phase: 4, description: "Templates in the site header" },
   stableRelease: {

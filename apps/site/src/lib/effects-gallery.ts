@@ -1,6 +1,8 @@
+import { effectUrl } from "./registry-items.ts";
+
 /**
  * The effects gallery's cards: each effect's name, the line under it and its family. A card opens
- * the effect's component page, which has its install command.
+ * the effect's page, which has its install command.
  */
 
 export type EffectFamily = "text" | "backgrounds" | "cards" | "carousels";
@@ -11,6 +13,14 @@ export const effectFamilyTitles: Record<EffectFamily, string> = {
   cards: "Cards",
   carousels: "Carousels",
 };
+
+/** The label of an effect's family (`meta.family`): "Text" for `text`. */
+export function effectFamilyLabel(family: string): string {
+  return (
+    (effectFamilyTitles as Readonly<Record<string, string>>)[family] ??
+    family.replace(/-/g, " ").replace(/^./, (first) => first.toUpperCase())
+  );
+}
 
 export interface GalleryEffect {
   /** The registry item: `npx kolamui add <name>`. */
@@ -59,9 +69,9 @@ export const galleryEffects: GalleryEffect[] = [
   },
 ];
 
-/** Where a card goes: the effect's component page. */
+/** Where a card goes: the effect's page, `/effects/<name>`. */
 export function effectHref(name: string): string {
-  return `/docs/components/${name}`;
+  return effectUrl(name);
 }
 
 /** The most previews that play at once; the rest hold their still frame. */

@@ -18,8 +18,8 @@ import { ComponentNav, type ComponentNavProps } from "./component-nav";
 const wideQuery = "(min-width: 1024px)";
 
 /**
- * Below 1024 px a component page's menu opens from this button as a sheet from the left: the
- * category's components and All components, then the rest of the docs.
+ * Below 1024 px a component or effect page's menu opens from this button as a sheet from the left:
+ * the section's pages and its "All" link, then the rest of the docs.
  */
 export function ComponentMenu({
   nav,

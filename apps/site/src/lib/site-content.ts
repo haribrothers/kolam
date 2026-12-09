@@ -1,5 +1,5 @@
 import { isPhaseFlagOn } from "@internal/config/flags";
-import { phaseContext } from "./build.ts";
+import { phaseContext, siteEnvironment } from "./build.ts";
 import { coverageUrl } from "./components/coverage.ts";
 import { readRegistryItems } from "./generated-data.ts";
 import { nodeText } from "./node-text.ts";
@@ -72,5 +72,6 @@ export async function buildSearchDocuments() {
     docs: [...docsPagesInOrder().map(docsPageInfo), ...routePages],
     items: await registryItems(),
     phaseContext,
+    environment: siteEnvironment,
   });
 }

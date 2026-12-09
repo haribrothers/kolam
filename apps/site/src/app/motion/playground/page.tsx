@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { MotionPlayground } from "@/components/motion/motion-playground";
-import { siteEnvironment } from "@/lib/build";
+import { phaseContext, siteEnvironment } from "@/lib/build";
+import { showsMotionPages } from "@/lib/motion-pages";
 
 export const metadata: Metadata = {
   title: "Motion playground",
@@ -10,11 +11,11 @@ export const metadata: Metadata = {
 };
 
 /**
- * The motion playground, full screen without the site's header and footer. Still in development,
- * so only staging builds it.
+ * The motion playground, full screen without the site's header and footer: on staging, and on
+ * production once phase 3 ships.
  */
 export default function MotionPlaygroundPage() {
-  if (siteEnvironment === "production") notFound();
+  if (!showsMotionPages(siteEnvironment, phaseContext)) notFound();
   return (
     <main className="bg-background">
       <MotionPlayground />

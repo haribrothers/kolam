@@ -4,6 +4,8 @@ import {
   type PhaseFlag,
   phaseFlags,
 } from "@internal/config/flags";
+import { isSectionShown } from "./motion-pages.ts";
+import type { SiteEnvironment } from "./release.ts";
 
 export const repositoryUrl = "https://github.com/haribrothers/kolam";
 export const licenceFileUrl = `${repositoryUrl}/blob/main/LICENSE`;
@@ -25,6 +27,8 @@ const visible = (links: readonly NavLink[], context?: PhaseContext): NavLink[] =
 const headerLinks: readonly NavLink[] = [
   { label: "Docs", href: "/docs" },
   { label: "Components", href: "/docs/components" },
+  { label: "Motion", href: "/motion", flag: "motion" },
+  { label: "Effects", href: "/effects", flag: "motion" },
   { label: "Blocks", href: "/blocks", flag: "blocks" },
   { label: "Templates", href: "/templates", flag: "templates" },
   { label: "Themes", href: "/themes" },
@@ -32,24 +36,39 @@ const headerLinks: readonly NavLink[] = [
   { label: "Pricing", href: "/pricing", flag: "pricing" },
 ];
 
-/** The sections that open only once their phase ships and haven't yet, each with why. */
-export function heldBackSections(context?: PhaseContext): Map<string, string> {
+/**
+ * The sections that open only once their phase ships and that a build for `environment` doesn't
+ * show yet, each with why. Staging shows the motion and effects pages before their phase ships.
+ */
+export function heldBackSections(
+  context?: PhaseContext,
+  environment: SiteEnvironment = "production",
+): Map<string, string> {
   const held = new Map<string, string>();
   const links: readonly NavLink[] = [
     ...headerLinks,
+    { label: "Motion playground", href: "/motion/playground", flag: "motion" },
     { label: "Marketplace", href: "/marketplace", flag: "marketplace" },
   ];
   for (const link of links) {
-    if (link.flag && !isPhaseFlagOn(link.flag, context)) {
+    if (link.flag && !isSectionShown(link.flag, environment, context)) {
       held.set(link.href, `ships in phase ${phaseFlags[link.flag].phase}`);
     }
   }
   return held;
 }
 
-/** The header's sections, in order, without the ones whose phase hasn't shipped. */
-export function headerNav(context?: PhaseContext): NavLink[] {
-  return visible(headerLinks, context);
+/**
+ * The header's sections, in order, without the ones a build for `environment` doesn't show yet:
+ * those whose phase hasn't shipped, except Motion and Effects, which staging shows first.
+ */
+export function headerNav(
+  context?: PhaseContext,
+  environment: SiteEnvironment = "production",
+): NavLink[] {
+  return headerLinks.filter(
+    (link) => !link.flag || isSectionShown(link.flag, environment, context),
+  );
 }
 
 export function showsOpenStudio(context?: PhaseContext): boolean {
@@ -63,7 +82,8 @@ export function showsPreviewChip(context?: PhaseContext): boolean {
 
 /**
  * The header section a path belongs to: the link whose path is the longest prefix of it. So
- * `/docs/components` marks Components and `/docs/installation` marks Docs.
+ * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/playground`
+ * marks Motion and `/effects/marquee` marks Effects.
  */
 export function currentSection(pathname: string, links: readonly NavLink[]): string | undefined {
   let best: NavLink | undefined;
