@@ -19,5 +19,8 @@
     "The arrow keys move focus and selection together, skipping disabled options, and Tab leaves the control.",
     "The selected option is marked with aria-checked as well as the highlight.",
     "With reduced motion on, the highlight jumps to the new option instead of sliding."
-  ]
+  ],
+  "moments": {
+    "indicator": ["--indicator-duration", "--indicator-ease"]
+  }
 }

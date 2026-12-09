@@ -79,11 +79,12 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Sheet (%s)", (primitive
         const horizontal = side === "left" || side === "right";
         // 360, 480 or 640 px: the width from a side edge, the height from the top or bottom.
         expect(classes).toContain(horizontal ? `max-w-${scale}` : `h-${scale}`);
+        const distance = "[var(--sheet-enter-distance,100%)]";
         const from = {
-          right: "translate-x-full",
-          left: "-translate-x-full",
-          top: "-translate-y-full",
-          bottom: "translate-y-full",
+          right: `translate-x-${distance}`,
+          left: `-translate-x-${distance}`,
+          top: `-translate-y-${distance}`,
+          bottom: `translate-y-${distance}`,
         }[side];
         expect(classes).toContain(`motion-safe:starting:${from}`);
         expect(classes).toContain(`motion-safe:data-ending-style:${from}`);
@@ -99,7 +100,7 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Sheet (%s)", (primitive
     expect(classes).toContain("motion-reduce:duration-(--duration-fast)");
     expect(classes).toContain("motion-reduce:starting:opacity-0");
     // The slide only happens when motion is allowed.
-    const slides = classes.filter((c) => /translate-[xy]-full/.test(c));
+    const slides = classes.filter((c) => /translate-[xy]-\[var\(--sheet-enter-distance/.test(c));
     expect(slides.length).toBeGreaterThan(0);
     expect(slides.every((c) => c.startsWith("motion-safe:"))).toBe(true);
     const scrim = document.querySelector("[data-slot=sheet-backdrop]") as HTMLElement;

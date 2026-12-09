@@ -20,5 +20,9 @@
     "Down opens a menu with focus on its first item, and Right moves to the next menu and opens it.",
     "Esc closes the open menu.",
     "Shortcuts show ⌘ on Apple devices and Ctrl elsewhere, and are announced with aria-keyshortcuts."
-  ]
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  }
 }

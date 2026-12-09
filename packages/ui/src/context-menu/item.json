@@ -20,5 +20,9 @@
     "Esc closes it.",
     "Checkbox items set aria-checked and keep the menu open when toggled.",
     "Shortcuts are announced with aria-keyshortcuts, and disabled items set aria-disabled."
-  ]
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  }
 }

@@ -21,6 +21,10 @@
     "The title is the dialog's accessible name and the description is its accessible description; it warns in development when there is no title.",
     "With reduced motion on, it fades in with no scale."
   ],
+  "moments": {
+    "enter": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base"]
+  },
   "examples": [
     "with-a-form",
     "destructive-confirmation",

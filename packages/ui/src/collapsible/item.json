@@ -10,11 +10,17 @@
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
   },
-  "meta": { "category": "layout", "keywords": ["expand", "disclosure", "toggle", "show", "hide"] },
+  "meta": {
+    "category": "layout",
+    "keywords": ["expand", "disclosure", "toggle", "show", "hide"]
+  },
   "accessibility": [
     "The trigger is a button whose aria-expanded follows the open state.",
     "Enter and Space open and close it.",
     "A disabled collapsible can't be opened.",
     "With reduced motion on, the content opens and closes at once with no animation."
-  ]
+  ],
+  "moments": {
+    "expand": ["--expand-duration", "--ease-standard"]
+  }
 }

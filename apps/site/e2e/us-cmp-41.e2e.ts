@@ -98,6 +98,7 @@ test.describe("US-CMP-41 Read a component page", () => {
       "Installation",
       "Examples",
       "Props",
+      "Motion moments",
       "Accessibility",
       "Changelog",
     ]);

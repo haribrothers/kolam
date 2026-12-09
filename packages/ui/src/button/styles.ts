@@ -1,11 +1,15 @@
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 import { tv, type VariantProps } from "tailwind-variants";
 import { controlHeight, disabledControl, focusRing, touchTarget } from "../../system/control";
+import { pressScale, pressTransition } from "../../system/motion";
 
 export const buttonStyles = tv({
   base: [
     "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap font-medium text-sm",
-    "rounded-[var(--button-radius,var(--radius-control))] transition-colors duration-(--duration-fast) ease-standard",
+    "rounded-[var(--button-radius,var(--radius-control))]",
+    // Colours change at --duration-fast; pressed, it scales to --press-scale (1, none, by default).
+    pressTransition,
+    pressScale,
     "[&_svg]:size-icon-sm [&_svg]:shrink-0 [&_svg]:pointer-events-none",
     "aria-busy:cursor-progress",
     focusRing,

@@ -19,5 +19,8 @@
     "Enter and Space switch it.",
     "It is named by its text, or by aria-label when it shows only an icon.",
     "When disabled it can't be switched."
-  ]
+  ],
+  "moments": {
+    "press": ["--press-scale", "--duration-fast", "--ease-standard"]
+  }
 }

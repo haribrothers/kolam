@@ -20,5 +20,9 @@
     "When disabled it is skipped by Tab and its label stays readable.",
     "With reduced motion on, the thumb moves across at once instead of sliding."
   ],
+  "moments": {
+    "indicator": ["--indicator-duration", "--indicator-ease"],
+    "press": ["--switch-thumb-stretch"]
+  },
   "examples": ["notification-preferences", "dependent-settings", "compact-toolbar"]
 }

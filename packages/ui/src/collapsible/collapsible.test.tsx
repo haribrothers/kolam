@@ -87,13 +87,16 @@ describe.each(eachPrimitive(implementations))("US-CMP-28 Collapsible (%s)", (pri
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("animates at --duration-base, and not at all with reduced motion", () => {
+  it("animates over --expand-duration, and only fades with reduced motion", () => {
     renderIn(<Repos defaultOpen />);
     const content = document.querySelector(
       "[data-slot=collapsible-motion], [data-slot=collapsible-content]:not(:has([data-slot=collapsible-motion]))",
     );
-    expect(content?.className).toMatch(/duration-\(--duration-base\)/);
-    expect(content?.className).toMatch(/motion-reduce:transition-none/);
+    expect(content?.className).toMatch(
+      /duration-\[var\(--expand-duration,var\(--duration-base\)\)\]/,
+    );
+    expect(content?.className).toMatch(/motion-reduce:transition-opacity/);
+    expect(content?.className).toMatch(/motion-reduce:duration-\(--duration-fast\)/);
   });
 
   it("has no axe violations", async () => {

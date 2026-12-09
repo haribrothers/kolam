@@ -193,7 +193,9 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Drawer (%s)", (primitiv
     renderIn(<SortBy defaultOpen />);
     const classes = (await screen.findByRole("dialog")).className.split(" ");
     expect(classes).toContain("duration-(--duration-slow)");
-    expect(classes).toContain("motion-safe:starting:translate-y-full");
+    expect(classes).toContain(
+      "motion-safe:starting:translate-y-[var(--sheet-enter-distance,100%)]",
+    );
     expect(classes).toContain("motion-reduce:duration-(--duration-fast)");
     expect(classes).toContain("motion-reduce:starting:opacity-0");
   });

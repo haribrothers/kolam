@@ -1,10 +1,12 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing, touchTarget } from "../../system/control";
+import { expandDuration } from "../../system/motion";
 
 /**
- * One section that shows and hides. Its height and opacity animate at --duration-base, and change
- * at once with reduced motion. Base UI animates the measured panel height; Radix keeps the
+ * One section that shows and hides. Its height and opacity animate over --expand-duration
+ * (--duration-base); with reduced motion the height changes at once and the content fades in at
+ * --duration-fast. Base UI animates the measured panel height; Radix keeps the
  * content mounted and animates a one-row grid from 0fr to 1fr inside it (Radix measures the
  * content element itself, which would cut a transition there short), so both look the same.
  */
@@ -23,18 +25,23 @@ export const collapsibleStyles = tv({
     ],
     chevron: [
       "flex size-icon-md shrink-0 text-muted-foreground [&_svg]:size-full",
-      "transition-transform duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-transform ease-standard motion-reduce:transition-none",
+      expandDuration,
       "group-aria-expanded/trigger:rotate-180",
     ],
     panel: [
       "h-(--collapsible-panel-height) overflow-hidden",
-      "transition-[height,opacity] duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-[height,opacity] ease-standard",
+      expandDuration,
+      "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "data-ending-style:h-0 data-starting-style:h-0 data-ending-style:opacity-0 data-starting-style:opacity-0",
     ],
     content: "group/content",
     motion: [
       "grid grid-rows-[1fr]",
-      "transition-[grid-template-rows,opacity,visibility] duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-[grid-template-rows,opacity,visibility] ease-standard",
+      expandDuration,
+      "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "group-data-[state=closed]/content:invisible group-data-[state=closed]/content:grid-rows-[0fr] group-data-[state=closed]/content:opacity-0",
     ],
     body: "min-h-0 overflow-hidden",

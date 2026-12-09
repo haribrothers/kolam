@@ -20,5 +20,8 @@
     "A partly ticked parent shows the indeterminate mark.",
     "When the form validates an unchecked required box, it shows the error and sets aria-invalid."
   ],
+  "moments": {
+    "enter": ["--check-draw-duration", "--ease-enter"]
+  },
   "examples": ["select-all", "with-descriptions", "card-options"]
 }

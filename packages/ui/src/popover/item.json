@@ -22,5 +22,9 @@
     "The panel is a dialog named by the aria-label you give it.",
     "With reduced motion on, it fades in with no slide."
   ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
   "examples": ["with-a-form", "field-help"]
 }

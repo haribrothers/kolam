@@ -12,6 +12,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { tv } from "tailwind-variants";
+import { dialogEnter } from "../../system/motion";
 
 export const dialogStyles = tv({
   slots: {
@@ -20,12 +21,11 @@ export const dialogStyles = tv({
       "transition-opacity duration-(--duration-base) ease-enter",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
     ],
-    // Opens with a fade and a scale from 98 %; with reduced motion only the fade is left.
+    // Opens with a fade and a scale from --dialog-enter-scale (98 %), --dialog-enter-y below; with
+    // reduced motion only a short fade is left.
     popup: [
       "z-(--z-modal) flex flex-col gap-4 border-border bg-popover p-5 text-foreground text-sm shadow-overlay outline-none",
-      "transition-[opacity,scale] duration-(--duration-base) ease-enter",
-      "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
-      "motion-safe:starting:scale-98 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98",
+      dialogEnter,
     ],
     close: "absolute top-3 end-3 text-muted-foreground",
     header: "flex shrink-0 flex-col gap-1.5 pe-8",

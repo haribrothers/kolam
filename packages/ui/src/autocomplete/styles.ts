@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { disabledControl, fieldFocus, invalidField, touchTarget } from "../../system/control";
+import { overlayEnter } from "../../system/motion";
 
 export const autocompleteStyles = tv({
   slots: {
@@ -17,8 +18,12 @@ export const autocompleteStyles = tv({
     ],
     // On the modal layer, so a list opened from a dialog, sheet or drawer stacks above it.
     positioner: "z-(--z-modal) outline-none",
-    popup:
+    // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
+    // (4 px) away from the trigger; it leaves with a plain fade.
+    popup: [
       "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      overlayEnter,
+    ],
     list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",
     item: [
       "flex w-full cursor-default select-none items-center gap-2 rounded-badge px-2 py-1.5 text-sm outline-none",

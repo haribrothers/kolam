@@ -8,6 +8,7 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing } from "../../system/control";
+import { overlayEnter } from "../../system/motion";
 
 export const hoverCardStyles = tv({
   slots: {
@@ -16,15 +17,11 @@ export const hoverCardStyles = tv({
       focusRing,
     ],
     positioner: "z-(--z-modal) outline-none",
-    // Enters with a fade and a 4 px slide away from the trigger.
+    // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
+    // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
       "w-70 max-w-[calc(100vw-2*--spacing(4))] rounded-overlay border border-border bg-popover p-4 text-foreground text-sm shadow-overlay outline-none",
-      "transition-[opacity,translate] duration-(--duration-base) ease-enter",
-      "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
-      "motion-safe:data-[side=bottom]:starting:-translate-y-1 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1",
-      "motion-safe:data-[side=top]:starting:translate-y-1 motion-safe:data-[side=top]:data-starting-style:translate-y-1",
-      "motion-safe:data-[side=left]:starting:translate-x-1 motion-safe:data-[side=left]:data-starting-style:translate-x-1",
-      "motion-safe:data-[side=right]:starting:-translate-x-1 motion-safe:data-[side=right]:data-starting-style:-translate-x-1",
+      overlayEnter,
     ],
   },
 });

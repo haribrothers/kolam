@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { tv } from "tailwind-variants";
 import { disabledControl, fieldFocus, invalidField } from "../../system/control";
 
@@ -58,3 +58,52 @@ export function separatorAfter(length: number): number | undefined {
 }
 
 export const patternTypes = { digits: "numeric", alphanumeric: "alphanumeric" } as const;
+
+/** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
+function reducedMotion(element: Element): boolean {
+  if (element.closest('[data-reduced-motion="always"]')) return true;
+  if (element.closest('[data-reduced-motion="never"]')) return false;
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+/** A duration token (`120ms`, `0.12s`) in milliseconds. */
+function milliseconds(value: string): number {
+  const number = Number.parseFloat(value);
+  if (!Number.isFinite(number)) return 0;
+  return value.trim().endsWith("ms") ? number : number * 1000;
+}
+
+/**
+ * A typed character grows in from --otp-enter-scale over --duration-fast with --ease-enter; with
+ * reduced motion it fades in instead. At the default scale of 1 it just appears. Put the returned
+ * ref on an element round the boxes.
+ */
+export function useCharacterEnter(value: string) {
+  const ref = useRef<HTMLDivElement>(null);
+  const previous = useRef(value);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = value;
+    const root = ref.current;
+    if (!root || value === before) return;
+    const slots = root.querySelectorAll<HTMLElement>('[data-slot="input-otp-slot"]');
+    for (let index = 0; index < value.length; index++) {
+      const slot = slots[index];
+      if (value[index] === before[index] || !slot || typeof slot.animate !== "function") continue;
+      const style = getComputedStyle(slot);
+      const scale = Number.parseFloat(style.getPropertyValue("--otp-enter-scale"));
+      if (!Number.isFinite(scale) || scale === 1) continue;
+      const duration = milliseconds(style.getPropertyValue("--duration-fast"));
+      if (reducedMotion(slot)) {
+        slot.animate([{ color: "transparent" }, { color: style.color }], { duration });
+      } else {
+        const size = style.fontSize;
+        slot.animate([{ fontSize: `calc(${size} * ${scale})` }, { fontSize: size }], {
+          duration,
+          easing: style.getPropertyValue("--ease-enter").trim() || "ease-out",
+        });
+      }
+    }
+  }, [value]);
+  return ref;
+}

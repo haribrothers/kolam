@@ -1,4 +1,13 @@
+import { momentsNote } from "@internal/registry-build/component-markdown";
 import type { BreadcrumbItem } from "@internal/ui/components/breadcrumb";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@internal/ui/components/table";
 import type { TOCItemType } from "fumadocs-core/toc";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -28,19 +37,18 @@ export function componentPageMetadata(
   };
 }
 
-const sections = [
-  { id: "installation", title: "Installation" },
-  { id: "examples", title: "Examples" },
-  { id: "props", title: "Props" },
-  { id: "accessibility", title: "Accessibility" },
-  { id: "changelog", title: "Changelog" },
-] as const;
-
-const toc: TOCItemType[] = sections.map((section) => ({
-  title: section.title,
-  url: `#${section.id}`,
-  depth: 2,
-}));
+/** The page's sections in order; "Motion moments" only for a component that lists its moments. */
+function tocOf(page: ComponentPageData): TOCItemType[] {
+  const sections = [
+    { id: "installation", title: "Installation" },
+    { id: "examples", title: "Examples" },
+    { id: "props", title: "Props" },
+    ...(page.moments?.length ? [{ id: "motion-moments", title: "Motion moments" }] : []),
+    { id: "accessibility", title: "Accessibility" },
+    { id: "changelog", title: "Changelog" },
+  ];
+  return sections.map((section) => ({ title: section.title, url: `#${section.id}`, depth: 2 }));
+}
 
 const releaseOf = (status: ComponentPageData["status"]): Release =>
   status === "internal" || status === "preview" ? status : "stable";
@@ -84,7 +92,7 @@ export interface ComponentPageProps {
 
 /**
  * The template of every component and effect page, generated from its item: install, examples,
- * props, accessibility.
+ * props, motion moments, accessibility.
  */
 export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
   const tree = source.getPageTree();
@@ -92,6 +100,7 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
     source.getPages().map((docsPage) => [docsPage.url, docsPage.data.release]),
   );
   const command = `npx kolamui add ${page.name}`;
+  const toc = tocOf(page);
 
   return (
     <div className="mx-auto flex w-full max-w-360 flex-1">
@@ -142,6 +151,35 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
               <Section id="props" title="Props">
                 <PropsTable page={page} />
               </Section>
+
+              {page.moments?.length ? (
+                <Section id="motion-moments" title="Motion moments">
+                  <p className="text-muted-foreground text-sm">{momentsNote(page.title)}</p>
+                  <Table data-testid="moments-table">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Moment</TableHead>
+                        <TableHead>Tokens</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {page.moments.map(({ moment, tokens }) => (
+                        <TableRow key={moment}>
+                          <TableCell>{moment}</TableCell>
+                          <TableCell className="whitespace-normal">
+                            {tokens.map((token, index) => (
+                              <span key={token}>
+                                {index > 0 ? ", " : null}
+                                <code className={code}>{token}</code>
+                              </span>
+                            ))}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </Section>
+              ) : null}
 
               <Section id="accessibility" title="Accessibility">
                 <ul className="flex list-disc flex-col gap-2 ps-6 text-foreground">

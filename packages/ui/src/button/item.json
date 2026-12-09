@@ -16,5 +16,8 @@
     "While loading it sets aria-busy and ignores clicks and Enter.",
     "With reduced motion on, the loading spinner stops turning."
   ],
+  "moments": {
+    "press": ["--press-scale", "--duration-fast", "--ease-standard"]
+  },
   "examples": ["with-icons", "loading-on-submit", "icon-toolbar", "as-a-link"]
 }

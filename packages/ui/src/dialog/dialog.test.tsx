@@ -198,16 +198,22 @@ describe.each(eachPrimitive(implementations))("US-CMP-12 Dialog (%s)", (primitiv
     expect(warn).not.toHaveBeenCalledWith(expect.stringMatching(/accessible name/));
   });
 
-  it("fades in with a 98 % scale, and drops the scale with reduced motion", async () => {
+  it("fades in from --dialog-enter-scale (98 %), and drops the scale with reduced motion", async () => {
     renderIn(<Rename defaultOpen adaptive="dialog" />);
     const classes = (await screen.findByRole("dialog")).className.split(" ");
     expect(classes).toContain("starting:opacity-0");
-    expect(classes).toContain("motion-safe:starting:scale-98");
+    expect(classes).toContain("motion-safe:starting:[scale:var(--dialog-enter-scale,0.98)]");
+    expect(classes).toContain(
+      "motion-safe:starting:[transform:translateY(var(--dialog-enter-y,0px))]",
+    );
     expect(classes).toContain("duration-(--duration-base)");
+    expect(classes).toContain("motion-reduce:duration-(--duration-fast)");
     expect(classes).toContain("ease-enter");
-    // The scale only applies when motion is allowed; the fade always does.
+    // The scale and the rise only apply when motion is allowed; the fade always does.
     expect(
-      classes.filter((c) => c.includes("scale-98")).every((c) => c.startsWith("motion-safe:")),
+      classes
+        .filter((c) => /dialog-enter-(scale|y)/.test(c))
+        .every((c) => c.startsWith("motion-safe:")),
     ).toBe(true);
   });
 

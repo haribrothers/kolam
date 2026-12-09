@@ -36,7 +36,12 @@ export const tabsStyles = tv({
       underline: {},
       pill: {
         list: "gap-1 rounded-control bg-muted p-1",
-        tab: "rounded-badge px-3 aria-selected:bg-surface aria-selected:shadow-segment",
+        tab: [
+          "rounded-badge px-3 aria-selected:bg-surface aria-selected:shadow-segment",
+          // While it moves, the pill is drawn behind the label so it can slide from the last tab.
+          "data-[indicator]:isolate data-[indicator]:bg-transparent! data-[indicator]:shadow-none! data-[indicator]:before:absolute data-[indicator]:before:inset-0 data-[indicator]:before:-z-1 data-[indicator]:before:rounded-badge data-[indicator]:before:bg-surface data-[indicator]:before:shadow-segment",
+          "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
+        ],
       },
     },
     orientation: {
@@ -59,7 +64,10 @@ export const tabsStyles = tv({
       orientation: "horizontal",
       class: {
         list: "gap-6 border-border border-b",
-        tab: "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-foreground",
+        tab: [
+          "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-foreground",
+          "data-[indicator]:after:origin-top-left data-[indicator]:after:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:after:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:after:transition-[translate,scale] data-[indicator=moving]:after:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:after:ease-[var(--indicator-ease,var(--ease-standard))]",
+        ],
       },
     },
     {
@@ -67,7 +75,10 @@ export const tabsStyles = tv({
       orientation: "vertical",
       class: {
         list: "min-w-40 gap-1",
-        tab: "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-foreground hover:bg-hover",
+        tab: [
+          "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-foreground hover:bg-hover",
+          "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
+        ],
       },
     },
     { variant: "pill", size: "md", class: { tab: "h-[calc(var(--control-h)-var(--spacing)*2)]" } },
@@ -176,6 +187,94 @@ export function useScrollFade(): [
     };
   }, [measure]);
   return [ref, fade];
+}
+
+/** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
+function reducedMotion(element: Element): boolean {
+  if (element.closest('[data-reduced-motion="always"]')) return true;
+  if (element.closest('[data-reduced-motion="never"]')) return false;
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+/** A duration (`200ms`, `0.2s`) in milliseconds. */
+function milliseconds(value: string): number {
+  const number = Number.parseFloat(value);
+  if (!Number.isFinite(number)) return 0;
+  return value.trim().endsWith("ms") ? number : number * 1000;
+}
+
+const indicatorProperties = [
+  "--tabs-indicator-x",
+  "--tabs-indicator-y",
+  "--tabs-indicator-sx",
+  "--tabs-indicator-sy",
+];
+
+/**
+ * The selected tab's indicator (the underline, the side bar or the pill) moves from the tab that
+ * was selected before, over --indicator-duration with --indicator-ease. The new tab draws its
+ * indicator where the old one was (`data-indicator="from"`), then lets it slide home
+ * (`data-indicator="moving"`). With reduced motion it moves at once. Works on any list whose tabs
+ * set `aria-selected`, so both primitives share it.
+ */
+export function useIndicatorMove(scroller: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const container = scroller.current;
+    if (!container || typeof MutationObserver === "undefined") return;
+    const selected = () =>
+      container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    let last = selected();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let frame = 0;
+    const settle = (tab: HTMLElement) => {
+      tab.removeAttribute("data-indicator");
+      for (const property of indicatorProperties) tab.style.removeProperty(property);
+    };
+    const observer = new MutationObserver(() => {
+      const next = selected();
+      const previous = last;
+      if (!next || next === previous) return;
+      last = next;
+      if (!previous?.isConnected || reducedMotion(next)) return;
+      const from = previous.getBoundingClientRect();
+      const to = next.getBoundingClientRect();
+      if (to.width === 0 || to.height === 0) return;
+      settle(previous);
+      next.style.setProperty("--tabs-indicator-x", `${from.left - to.left}px`);
+      next.style.setProperty("--tabs-indicator-y", `${from.top - to.top}px`);
+      next.style.setProperty("--tabs-indicator-sx", String(from.width / to.width));
+      next.style.setProperty("--tabs-indicator-sy", String(from.height / to.height));
+      next.setAttribute("data-indicator", "from");
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => {
+          next.setAttribute("data-indicator", "moving");
+          next.style.setProperty("--tabs-indicator-x", "0px");
+          next.style.setProperty("--tabs-indicator-y", "0px");
+          next.style.setProperty("--tabs-indicator-sx", "1");
+          next.style.setProperty("--tabs-indicator-sy", "1");
+          const style = getComputedStyle(next);
+          const duration = milliseconds(
+            style.getPropertyValue("--indicator-duration").trim() ||
+              style.getPropertyValue("--duration-base"),
+          );
+          timer = setTimeout(() => settle(next), duration + 50);
+        });
+      });
+    });
+    observer.observe(container, {
+      attributes: true,
+      attributeFilter: ["aria-selected"],
+      subtree: true,
+    });
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      if (last) settle(last);
+    };
+  }, [scroller]);
 }
 
 /**

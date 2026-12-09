@@ -5,11 +5,12 @@ import { disabledControl, focusRing, touchTarget } from "../../system/control";
 export const segmentedControlStyles = tv({
   slots: {
     root: "relative inline-flex w-fit items-center gap-0.5 rounded-control bg-muted p-0.5",
-    // The highlight slides between options; it jumps when reduced motion is on.
+    // The highlight slides between options over --indicator-duration with --indicator-ease; it
+    // jumps when reduced motion is on.
     indicator: [
       "pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-badge bg-segment shadow-segment",
       "opacity-0 data-[ready]:opacity-100",
-      "data-[animate]:motion-safe:transition-[translate,width] data-[animate]:motion-safe:duration-(--duration-fast) data-[animate]:motion-safe:ease-standard",
+      "data-[animate]:motion-safe:transition-[translate,width] data-[animate]:motion-safe:duration-[var(--indicator-duration,var(--duration-base))] data-[animate]:motion-safe:ease-[var(--indicator-ease,var(--ease-standard))]",
     ],
     option: [
       "relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-badge px-3 font-medium text-muted-foreground text-sm",

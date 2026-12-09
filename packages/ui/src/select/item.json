@@ -21,5 +21,9 @@
     "The selected option shows a check as well as aria-selected.",
     "When a required select is submitted empty, focus moves to it and its message shows."
   ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
   "examples": ["grouped-options", "in-a-form", "controlled"]
 }

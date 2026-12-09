@@ -20,8 +20,9 @@ export const toastStyles = tv({
       "data-inline:absolute",
     ],
     list: "relative m-0 list-none p-0",
-    // Toasts stack from one corner. They come in sliding 8 px and fading; behind the newest they
-    // scale to 94% and 88%, and past three they fold away. With reduced motion they only appear.
+    // Toasts stack from one corner. They come in sliding --toast-enter-y (8 px) and fading; behind
+    // the newest they scale to 94% and 88%, and past three they fold away. With reduced motion they
+    // fade in at --duration-fast without moving.
     root: [
       "pointer-events-auto absolute inset-x-0 w-full rounded-overlay border border-border bg-popover text-foreground shadow-overlay",
       "origin-(--toast-origin) [translate:0_var(--toast-y)] [scale:var(--toast-scale)]",
@@ -29,7 +30,7 @@ export const toastStyles = tv({
       "starting:[translate:0_calc(var(--toast-y)+var(--toast-enter))] starting:opacity-0",
       "data-limited:pointer-events-none data-limited:opacity-0",
       "data-closing:animate-[kolam-toast-out_var(--duration-fast)_var(--ease-exit)_forwards]",
-      "motion-reduce:transition-none motion-reduce:data-closing:animate-none",
+      "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast) motion-reduce:data-closing:animate-none",
       focusRing,
     ],
     content: [
@@ -478,7 +479,7 @@ export function stackStyle(
     "--toast-y": `${y}px`,
     "--toast-scale": expanded ? "1" : String(1 - shown * SCALE_STEP),
     "--toast-origin": fromTop ? "top" : "bottom",
-    "--toast-enter": fromTop ? "-8px" : "8px",
+    "--toast-enter": fromTop ? "calc(-1 * var(--toast-enter-y, 8px))" : "var(--toast-enter-y, 8px)",
     zIndex: VISIBLE_TOASTS + 10 - index,
   } as CSSProperties;
 }

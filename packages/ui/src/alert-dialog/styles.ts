@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { dialogEnter } from "../../system/motion";
 
 export const alertDialogStyles = tv({
   slots: {
@@ -17,13 +18,12 @@ export const alertDialogStyles = tv({
       "transition-opacity duration-(--duration-base) ease-enter",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
     ],
-    // Opens with a fade and a scale from 98 %; with reduced motion only the fade is left.
+    // Opens with a fade and a scale from --dialog-enter-scale (98 %), --dialog-enter-y below; with
+    // reduced motion only a short fade is left.
     popup: [
       "top-1/2 left-1/2 z-(--z-modal) flex max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto",
       "rounded-overlay border border-border bg-popover p-5 text-foreground text-sm shadow-overlay outline-none",
-      "transition-[opacity,scale] duration-(--duration-base) ease-enter",
-      "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
-      "motion-safe:starting:scale-98 motion-safe:data-starting-style:scale-98 motion-safe:data-ending-style:scale-98",
+      dialogEnter,
     ],
     header: "flex flex-col gap-1.5",
     title: "font-semibold text-base text-foreground",

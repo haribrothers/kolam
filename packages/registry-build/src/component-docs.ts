@@ -1,5 +1,6 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { tokens } from "@kolamui/tokens";
 import ts from "typescript";
 
 /**
@@ -59,10 +60,54 @@ export interface ComponentDoc {
   props: ComponentProp[];
   examples: ComponentExample[];
   accessibility: string[];
+  /**
+   * How it moves: each motion moment (enter, exit, press, indicator, expand) and the tokens it
+   * reads, so a project can change it without editing the file.
+   */
+  moments?: ComponentMoment[];
   /** The primitive's own API docs, per primitives, for items built on one. */
   primitiveDocs: Partial<Record<Primitive, string>>;
   /** For kit items: the full demo the index card and page link to. */
   demo?: string;
+}
+
+export interface ComponentMoment {
+  /** enter, exit, press, indicator or expand. */
+  moment: string;
+  /** The CSS variables it reads, such as `--dialog-enter-scale`. */
+  tokens: string[];
+}
+
+/** Every motion token a moment may name: the moment tokens, durations, easings and springs. */
+const motionTokenNames = new Set(
+  [
+    ...tokens.motion.moments.tokens,
+    ...tokens.motion.duration,
+    ...tokens.motion.easing,
+    ...tokens.motion.spring,
+  ].map((token) => `--${token.name}`),
+);
+
+const momentNames = ["enter", "exit", "press", "indicator", "expand"];
+
+/** The moments an item.json lists, naming each token or moment that isn't one. */
+function readMoments(
+  name: string,
+  moments: Record<string, string[]> | undefined,
+  problems: string[],
+): ComponentMoment[] | undefined {
+  if (!moments) return undefined;
+  return Object.entries(moments).map(([moment, names]) => {
+    if (!momentNames.includes(moment)) {
+      problems.push(`${name}: "${moment}" is not a motion moment (${momentNames.join(", ")})`);
+    }
+    for (const token of names) {
+      if (!motionTokenNames.has(token)) {
+        problems.push(`${name}: moment "${moment}" reads ${token}, which is not a motion token`);
+      }
+    }
+    return { moment, tokens: names };
+  });
 }
 
 interface ItemJson {
@@ -82,6 +127,8 @@ interface ItemJson {
     demo?: string;
   };
   accessibility?: string[];
+  /** Motion moments and the tokens each reads, such as `{ "press": ["--press-scale"] }`. */
+  moments?: Record<string, string[]>;
   /** The order of the extra examples, by slug; examples not listed follow alphabetically. */
   examples?: string[];
 }
@@ -196,6 +243,8 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     if (item.meta?.tags) doc.tags = item.meta.tags;
     if (item.meta?.reducedMotion) doc.reducedMotion = item.meta.reducedMotion;
     if (item.meta?.demo) doc.demo = item.meta.demo;
+    const moments = readMoments(name, item.moments, problems);
+    if (moments) doc.moments = moments;
     docs.push(doc);
   }
   if (problems.length > 0) {

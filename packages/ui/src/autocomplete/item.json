@@ -19,5 +19,9 @@
     "The \"Searching…\" row sits in a status region, so screen readers hear when async suggestions load.",
     "The invalid state sets aria-invalid, and a disabled input can't be focused or typed in.",
     "With reduced motion on, the loading spinner stops turning."
-  ]
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  }
 }

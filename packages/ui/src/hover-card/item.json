@@ -19,5 +19,9 @@
     "Focus stays on the link when the card opens.",
     "Esc closes it.",
     "With reduced motion on, it fades in without sliding."
-  ]
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  }
 }

@@ -19,5 +19,8 @@
     "Enter and Space open and close the focused section.",
     "Down and Up move focus between triggers and skip disabled items.",
     "With reduced motion on, sections open and close at once with no height or fade animation."
-  ]
+  ],
+  "moments": {
+    "expand": ["--expand-duration", "--ease-standard"]
+  }
 }

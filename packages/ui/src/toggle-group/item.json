@@ -26,5 +26,8 @@
     "Left and Right Arrow move focus between items, skipping disabled ones.",
     "Enter or Space switches the focused item, and in single mode turning one on turns the previous one off.",
     "With required set, the only pressed item stays on."
-  ]
+  ],
+  "moments": {
+    "press": ["--press-scale", "--duration-fast", "--ease-standard"]
+  }
 }

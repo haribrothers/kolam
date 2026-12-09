@@ -2,7 +2,13 @@
 
 import { OTPField } from "@base-ui/react/otp-field";
 import { Fragment, useId, useRef, useState } from "react";
-import { type InputOtpProps, inputOtpStyles, patternTypes, separatorAfter } from "./styles";
+import {
+  type InputOtpProps,
+  inputOtpStyles,
+  patternTypes,
+  separatorAfter,
+  useCharacterEnter,
+} from "./styles";
 
 function ErrorIcon() {
   return (
@@ -53,6 +59,7 @@ export function InputOtp({
   const isInvalid = invalid || Boolean(error);
   const descriptions = [describedBy, error ? errorId : undefined].filter(Boolean).join(" ");
   const split = separatorAfter(length);
+  const enterRef = useCharacterEnter(current);
 
   const change = (next: string) => {
     setUncontrolled(next);
@@ -66,7 +73,7 @@ export function InputOtp({
   };
 
   return (
-    <div className={styles.wrapper({ className })}>
+    <div ref={enterRef} className={styles.wrapper({ className })}>
       <OTPField.Root
         {...props}
         id={id}

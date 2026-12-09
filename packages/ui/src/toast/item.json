@@ -21,5 +21,9 @@
     "Each variant shows its own icon as well as its colour.",
     "With reduced motion on, toasts appear and close with no slide or scale."
   ],
+  "moments": {
+    "enter": ["--toast-enter-y", "--duration-slow", "--ease-standard"],
+    "exit": ["--duration-fast", "--ease-exit"]
+  },
   "examples": ["undo-action", "async-save", "error-with-retry"]
 }

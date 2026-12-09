@@ -22,5 +22,9 @@
     "The corner button is named Close.",
     "With reduced motion on, it fades in quickly instead of sliding."
   ],
+  "moments": {
+    "enter": ["--sheet-enter-distance", "--duration-slow", "--ease-enter"],
+    "exit": ["--sheet-enter-distance", "--duration-slow"]
+  },
   "examples": ["edit-form", "navigation", "filters"]
 }

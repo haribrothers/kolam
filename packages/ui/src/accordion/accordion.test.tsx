@@ -119,16 +119,19 @@ describe.each(eachPrimitive(implementations))("US-CMP-28 Accordion (%s)", (primi
     expect(trigger("Audit log")).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("animates height and opacity at --duration-base, and not at all with reduced motion", async () => {
+  it("animates height and opacity over --expand-duration, and only fades with reduced motion", async () => {
     const user = userEvent.setup();
     const { container } = renderIn(<Faq />);
     await user.click(trigger("Is it free?"));
     const content = container.querySelector(
       "[data-slot=accordion-motion], [data-slot=accordion-content]:not(:has([data-slot=accordion-motion]))",
     );
-    expect(content?.className).toMatch(/duration-\(--duration-base\)/);
+    expect(content?.className).toMatch(
+      /duration-\[var\(--expand-duration,var\(--duration-base\)\)\]/,
+    );
     expect(content?.className).toMatch(/opacity/);
-    expect(content?.className).toMatch(/motion-reduce:transition-none/);
+    expect(content?.className).toMatch(/motion-reduce:transition-opacity/);
+    expect(content?.className).toMatch(/motion-reduce:duration-\(--duration-fast\)/);
   });
 
   it("is 40 px tall, 48 on touch screens", () => {

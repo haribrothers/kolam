@@ -21,5 +21,9 @@
     "Choosing an item or pressing Esc closes the menu and returns focus to the trigger.",
     "Checkbox items set aria-checked and keep the menu open, a group is named by its heading, and shortcuts are announced with aria-keyshortcuts."
   ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
   "examples": ["account-menu", "view-options", "row-actions"]
 }

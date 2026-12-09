@@ -11,6 +11,7 @@ import {
   type TabsProps,
   type TabsTabProps,
   tabsStyles,
+  useIndicatorMove,
   useScrollFade,
 } from "./styles";
 
@@ -55,6 +56,7 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
   const settings = useContext(TabsContext);
   const styles = tabsStyles(settings);
   const [scroller, fade] = useScrollFade();
+  useIndicatorMove(scroller);
   const direction = useDirection();
   return (
     <div

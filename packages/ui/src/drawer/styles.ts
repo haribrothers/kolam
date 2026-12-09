@@ -23,13 +23,14 @@ export const drawerStyles = tv({
       "transition-opacity duration-(--duration-slow) ease-standard motion-reduce:duration-(--duration-fast)",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
     ],
-    // The panel hugs its content up to 90 % of the screen, and keeps clear of the home indicator.
+    // The panel hugs its content up to 90 % of the screen, and keeps clear of the home indicator. It
+    // slides --sheet-enter-distance (its full height) up from the bottom.
     popup: [
       "inset-x-0 bottom-0 z-(--z-modal) flex flex-col rounded-t-overlay border-border border-t bg-popover text-foreground text-sm shadow-overlay outline-none",
       "pb-[env(safe-area-inset-bottom)]",
       "translate-y-(--drawer-offset)",
       "transition-[translate,opacity] duration-(--duration-slow) ease-enter data-dragging:transition-none",
-      "motion-safe:starting:translate-y-full motion-safe:data-starting-style:translate-y-full motion-safe:data-ending-style:translate-y-full",
+      "motion-safe:starting:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:translate-y-[var(--sheet-enter-distance,100%)]",
       // With reduced motion the slide becomes a short fade.
       "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "motion-reduce:starting:opacity-0 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",

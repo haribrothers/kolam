@@ -22,5 +22,9 @@
     "While a returned promise is pending, the action sets aria-busy.",
     "With reduced motion on, it fades in with no scale."
   ],
+  "moments": {
+    "enter": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base"]
+  },
   "examples": ["discard-changes", "async-action", "confirm-publish"]
 }

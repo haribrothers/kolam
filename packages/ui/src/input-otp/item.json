@@ -19,5 +19,8 @@
     "Typing moves to the next box and Backspace moves back, and pasting fills every box.",
     "The first box sets autocomplete=\"one-time-code\", so the browser can offer a code the phone received.",
     "An error sets aria-invalid on every box and is linked to them with aria-describedby."
-  ]
+  ],
+  "moments": {
+    "enter": ["--otp-enter-scale", "--duration-fast", "--ease-enter"]
+  }
 }

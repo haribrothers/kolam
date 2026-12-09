@@ -1,13 +1,17 @@
 import { createContext, type ReactElement, type ReactNode, useSyncExternalStore } from "react";
 import { tv } from "tailwind-variants";
+import { overlayEnter } from "../../system/motion";
 import { isApplePlatform } from "../kbd";
 
 export const dropdownMenuStyles = tv({
   slots: {
     // On the modal layer, so a menu opened from a dialog, sheet or drawer stacks above it.
     positioner: "z-(--z-modal) outline-none",
+    // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
+    // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
       "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      overlayEnter,
     ],
     // Under 640 px a dropdown leaves its trigger and docks to the bottom of the screen as a drawer.
     drawerPositioner:

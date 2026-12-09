@@ -20,5 +20,9 @@
     "Each chip is named by its label, and Backspace in the empty input removes the last chip.",
     "The invalid state sets aria-invalid, and a disabled combobox can't be focused."
   ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
   "examples": ["controlled", "create-new-labels", "custom-filter"]
 }

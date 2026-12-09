@@ -1,7 +1,8 @@
 import type { ComponentDoc } from "./component-docs.ts";
 
 /**
- * The Markdown of a component page: summary, install command, examples, props and accessibility.
+ * The Markdown of a component page: summary, install command, examples, props, motion moments and
+ * accessibility.
  * The registry serves it as `/r/<name>.md` and the page's "Copy as Markdown" copies the same text.
  */
 
@@ -19,6 +20,11 @@ function joinWords(words: string[]): string {
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const tick = (text: string) => `\`${text}\``;
+
+/** The sentence above a component's motion moments, on its page and in its Markdown. */
+export function momentsNote(title: string): string {
+  return `Set these tokens in your CSS to change how every ${title.toLowerCase()} moves, or on one element to change only that one. Durations and easings come from the motion scheme. With reduced motion, nothing moves or scales: an enter, exit or expand is a short fade.`;
+}
 
 /**
  * A component page's Markdown. An effect's page has no examples (its playground takes their place)
@@ -56,6 +62,18 @@ export function componentMarkdown(doc: ComponentDoc): string {
       );
     }
     lines.push("");
+  }
+  if (doc.moments?.length) {
+    lines.push(
+      "## Motion moments",
+      "",
+      momentsNote(doc.title),
+      "",
+      "| Moment | Tokens |",
+      "| --- | --- |",
+      ...doc.moments.map(({ moment, tokens }) => `| ${moment} | ${tokens.map(tick).join(", ")} |`),
+      "",
+    );
   }
   lines.push("## Accessibility", "", ...doc.accessibility.map((note) => `- ${note}`), "");
   return lines.join("\n");
