@@ -17,6 +17,23 @@ async function buttonColour(page: Page): Promise<string> {
     .evaluate((element) => getComputedStyle(element).backgroundColor);
 }
 
+/**
+ * Waits until the button shows a colour other than `from`. The preview reloads when the theme
+ * changes, and a read during the reload fails, so a failed read just means "not yet".
+ */
+async function expectColourChange(page: Page, from: string): Promise<void> {
+  await expect
+    .poll(
+      () =>
+        buttonColour(page).then(
+          (colour) => colour !== from,
+          () => false,
+        ),
+      { timeout: 30_000 },
+    )
+    .toBe(true);
+}
+
 test.describe("US-SITE-30 Switch primitives and theme, add components, reset in the playground", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -86,12 +103,12 @@ test.describe("US-SITE-30 Switch primitives and theme, add components, reset in 
     await theme.selectOption("turmeric");
     await page.getByRole("tab", { name: "globals.css" }).click();
     await expect(editor(page)).toContainText("/* kolam:theme turmeric */");
-    await expect.poll(() => buttonColour(page), { timeout: 30_000 }).not.toBe(before);
+    await expectColourChange(page, before);
     const turmeric = await buttonColour(page);
 
     await theme.selectOption("peacock");
     await expect(editor(page)).toContainText("/* kolam:theme peacock */");
-    await expect.poll(() => buttonColour(page), { timeout: 30_000 }).not.toBe(turmeric);
+    await expectColourChange(page, turmeric);
     await openFile(page, "kolam.json");
     await expect(editor(page)).toContainText('"theme": "peacock"');
   });
@@ -187,7 +204,7 @@ test.describe("US-SITE-30 Playground choices on a phone", () => {
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitemradio", { name: "Turmeric" }).click();
     await page.keyboard.press("Escape");
-    await expect.poll(() => buttonColour(page), { timeout: 30_000 }).not.toBe(before);
+    await expectColourChange(page, before);
 
     await page.getByRole("button", { name: "More" }).click();
     await page.getByRole("menuitemradio", { name: "Radix" }).click();

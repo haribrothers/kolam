@@ -178,15 +178,24 @@ test.describe("US-CMP-45 Message", () => {
     const caret = message.locator("[data-slot=message-caret]");
     await expect(caret).toHaveCount(1);
     await expect(message.locator("[data-slot=message-actions]")).toHaveCount(0);
-    expect(await caret.evaluate((el) => getComputedStyle(el).animationName)).toBe("kolam-caret");
-    // The caret sits at the end of the text that has arrived.
-    expect(
-      await caret.evaluate((el) => {
-        let last: Node = el.closest("[data-slot=message-content]") as Element;
-        while (last.lastChild) last = last.lastChild;
-        return last === el || last.parentElement === el;
-      }),
-    ).toBe(true);
+    // The caret is drawn again as each word arrives, and one read as it is replaced has no styles
+    // or place, so read until the values settle.
+    await expect
+      .poll(() => caret.evaluate((el) => getComputedStyle(el).animationName))
+      .toBe("kolam-caret");
+    // The caret sits at the end of the text that has arrived: nothing but white space follows it.
+    await expect
+      .poll(() =>
+        caret.evaluate((el) => {
+          const content = el.closest("[data-slot=message-content]");
+          if (!content) return false;
+          const after = document.createRange();
+          after.setStartAfter(el);
+          after.setEnd(content, content.childNodes.length);
+          return after.toString().trim() === "";
+        }),
+      )
+      .toBe(true);
 
     // When the reply ends the caret goes and the actions arrive.
     await expect(message).not.toHaveAttribute("data-streaming", "", { timeout: 15_000 });
