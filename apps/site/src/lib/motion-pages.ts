@@ -19,9 +19,9 @@ export function isSectionShown(
 }
 
 /**
- * Whether a build serves the motion and effects pages (`/motion`, `/motion/playground`,
- * `/effects` and every `/effects/<name>`) and links to them: always on staging, and on production
- * once phase 3 ships.
+ * Whether a build serves the motion and effects pages (`/motion`, every `/motion/<preset>`, the
+ * `/motion/playground` redirect, `/effects` and every `/effects/<name>`) and links to them: always
+ * on staging, and on production once phase 3 ships.
  */
 export function showsMotionPages(environment: SiteEnvironment, context?: PhaseContext): boolean {
   return isSectionShown("motion", environment, context);

@@ -4,6 +4,7 @@ import { coverageUrl } from "./components/coverage.ts";
 import { readRegistryItems } from "./generated-data.ts";
 import { nodeText } from "./node-text.ts";
 import { breadcrumbFor, pagesInOrder } from "./page-tree.ts";
+import { builtPresetPages } from "./preset-pages.ts";
 import { type SearchEntry, searchFieldLabel } from "./search.ts";
 import { type DocsPageInfo, searchDocuments } from "./search-index.ts";
 import { type DocsPage, source } from "./source.ts";
@@ -71,6 +72,7 @@ export async function buildSearchDocuments() {
   return searchDocuments({
     docs: [...docsPagesInOrder().map(docsPageInfo), ...routePages],
     items: await registryItems(),
+    presets: builtPresetPages(),
     phaseContext,
     environment: siteEnvironment,
   });

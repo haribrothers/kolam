@@ -2,6 +2,7 @@
 
 import { Button } from "@internal/ui/components/button";
 import { Input } from "@internal/ui/components/input";
+import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Slider } from "@internal/ui/components/slider";
@@ -11,6 +12,7 @@ import { type ReactNode, useId, useState } from "react";
 import {
   type ControlValue,
   type ControlValues,
+  easePath,
   type PlaygroundControl,
   sliderLabel,
 } from "@/lib/live-playground/controls";
@@ -104,6 +106,70 @@ function Swatches({
   );
 }
 
+/** Easing cards: a radio card per easing, with its curve drawn and its name. */
+function EasingCards({
+  control,
+  value,
+  onChange,
+}: {
+  control: ControlOf<"easing">;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const labelId = useId();
+  const size = 32;
+  return (
+    <Row
+      label={
+        <span id={labelId} className="text-foreground">
+          {control.label}
+        </span>
+      }
+      value={control.valueLabel ?? value}
+    >
+      <RadioGroup
+        aria-labelledby={labelId}
+        variant="cards"
+        orientation="horizontal"
+        value={value}
+        disabled={control.disabled}
+        onValueChange={onChange}
+        data-control={control.prop}
+        className={`grid gap-1.5 ${control.options.length > 4 ? "grid-cols-3" : "grid-cols-4"}`}
+      >
+        {control.options.map((option) => (
+          <RadioGroupItem
+            key={option.value}
+            value={option.value}
+            disabled={control.disabled}
+            data-ease-card={option.value}
+            className="min-w-0 flex-col items-center gap-1 p-1.5"
+            label={
+              <span className="flex flex-col items-center gap-1 text-xs">
+                <svg
+                  viewBox={`-2 -2 ${size + 4} ${size + 4}`}
+                  aria-hidden="true"
+                  focusable={false}
+                  className="h-6 w-9 overflow-visible"
+                  data-ease={option.value}
+                >
+                  <path
+                    d={easePath(option.curve, size)}
+                    className="fill-none stroke-accent"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+                {option.label}
+              </span>
+            }
+          />
+        ))}
+      </RadioGroup>
+    </Row>
+  );
+}
+
 function Control({
   control,
   value,
@@ -130,7 +196,7 @@ function Control({
               {control.label}
             </span>
           }
-          value={sliderLabel(control, Number(value))}
+          value={control.valueLabel ?? sliderLabel(control, Number(value))}
         >
           <Slider
             aria-labelledby={`${id}-label`}
@@ -138,13 +204,17 @@ function Control({
             max={control.max}
             step={control.step}
             value={Number(value)}
+            disabled={control.disabled}
             data-control={control.prop}
             onValueChange={(next) => onChange(Array.isArray(next) ? (next[0] ?? 0) : next)}
           />
         </Row>
       );
     case "select":
-      if (control.options.length <= segmentedUpTo) {
+      if (
+        control.appearance === "segmented" ||
+        (control.appearance !== "select" && control.options.length <= segmentedUpTo)
+      ) {
         return (
           <Row
             label={
@@ -159,6 +229,7 @@ function Control({
               aria-labelledby={`${id}-label`}
               data-control={control.prop}
               value={String(value)}
+              disabled={control.disabled}
               onValueChange={(next) => onChange(next)}
               options={control.options.map((option) => ({
                 value: String(option.value),
@@ -176,6 +247,7 @@ function Control({
             aria-labelledby={`${id}-label`}
             data-control={control.prop}
             value={String(value)}
+            disabled={control.disabled}
             onValueChange={(next) => onChange(next)}
           >
             {control.options.map((option) => (
@@ -209,6 +281,8 @@ function Control({
           />
         </Row>
       );
+    case "easing":
+      return <EasingCards control={control} value={String(value)} onChange={onChange} />;
     case "color-token":
       return (
         <Swatches control={control} value={String(value)} onChange={onChange} scope={swatchScope} />
@@ -225,6 +299,8 @@ export interface CustomisePanelProps {
   onReset: () => void;
   /** The line under the controls, such as the item's reduced-motion form. */
   note?: ReactNode;
+  /** Short lines above the note, such as why a control is off. Each is found by its id. */
+  hints?: readonly { id: string; text: ReactNode }[];
   /** The stage's theme and mode attributes, so colour swatches show the stage's colours. */
   swatchScope?: Record<string, string | undefined>;
   className?: string;
@@ -240,6 +316,7 @@ export function CustomisePanel({
   onChange,
   onReset,
   note,
+  hints = [],
   swatchScope = {},
   className,
 }: CustomisePanelProps) {
@@ -295,6 +372,11 @@ export function CustomisePanel({
             onChange={(value) => onChange(control.prop, value)}
             swatchScope={swatchScope}
           />
+        ))}
+        {hints.map((hint) => (
+          <p key={hint.id} className="text-muted-foreground text-xs" data-testid={hint.id}>
+            {hint.text}
+          </p>
         ))}
         {note ? (
           <p className="text-muted-foreground text-xs leading-relaxed" data-testid="customise-note">

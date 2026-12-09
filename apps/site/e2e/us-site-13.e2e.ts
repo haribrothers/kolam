@@ -44,7 +44,9 @@ test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
 
   test("links each component's Markdown with a one-line summary", async ({ request }) => {
     const text = await (await request.get("/llms.txt")).text();
-    const components = text.split("## Components\n\n")[1]?.trim().split("\n") ?? [];
+    // The section runs to the next heading, such as "## Motion presets".
+    const section = text.split("## Components\n\n")[1]?.split("\n\n## ")[0] ?? "";
+    const components = section.trim().split("\n");
     expect(components.length).toBeGreaterThan(10);
     for (const line of components) {
       expect(line).toMatch(
@@ -55,6 +57,8 @@ test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
     // An effect links the Markdown of its own page.
     expect(text).toMatch(/- \[Marquee\]\(https:\/\/[^)]+\/effects\/marquee\.md\): /);
     expect(text).not.toContain("/docs/components/marquee.md");
+    // Each motion preset links the Markdown of its own page.
+    expect(text).toMatch(/## Motion presets\n\n- \[fade\]\(https:\/\/[^)]+\/motion\/fade\.md\): /);
   });
 
   test("serves an effect's Markdown at its own page's .md address only", async ({ request }) => {

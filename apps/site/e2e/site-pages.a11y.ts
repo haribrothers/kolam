@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the changelog, the roadmap, the themes gallery, the showcase, the motion preset gallery
-// and the motion playground, and over their states sheets (sample releases, paid themes with the
+// and a motion preset page, and over their states sheets (sample releases, paid themes with the
 // Studio buttons, sample sites), in light and dark, at desktop and phone widths.
 const pages = [
   "/changelog",
@@ -11,7 +11,7 @@ const pages = [
   "/themes",
   "/showcase",
   "/motion",
-  "/motion/playground",
+  "/motion/fade-up",
   "/system/changelog-states",
   "/system/themes-states",
   "/system/showcase-states",

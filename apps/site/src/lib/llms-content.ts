@@ -12,6 +12,14 @@ import { registryItemDocs } from "./generated-data.ts";
 import { llmsFull, llmsIndex, markdownUrl, pageMarkdown } from "./llms.ts";
 import { showsMotionPages } from "./motion-pages.ts";
 import {
+  exitUsageJsx,
+  type PresetPageData,
+  presetCss,
+  presetHref,
+  presetJsx,
+} from "./preset-page.ts";
+import { builtPresetPages } from "./preset-pages.ts";
+import {
   componentItems,
   componentUrl,
   isEffect,
@@ -129,6 +137,59 @@ export async function effectPageItems(): Promise<RegistryItem[]> {
   return componentItems(await registryItems()).filter(isEffect);
 }
 
+/** A table cell's text, with no pipe to end the cell early. */
+const cell = (text: string) => text.replace(/\|/g, "\\|");
+
+/** The Markdown of a preset's page: usage, reduced motion, timing and related presets. */
+export function presetMarkdown(page: PresetPageData): string {
+  const defaults = page.code.defaults;
+  const usage = page.exit ? exitUsageJsx(page.code) : presetJsx(page.code, defaults, "card");
+  return pageMarkdown({
+    title: page.name,
+    description: page.lead,
+    body: [
+      `Tags: ${page.tags.join(", ")}. Tune it in the playground on [its page](${presetHref(page.name)}).`,
+      "",
+      "## Usage",
+      "",
+      "```bash",
+      "npx kolamui add motion",
+      "```",
+      "",
+      "Adds `components/motion.tsx` and installs `@kolamui/motion`. Every preset comes with it.",
+      "",
+      "```tsx",
+      usage,
+      "```",
+      "",
+      "```css",
+      presetCss(page.code, defaults, "card"),
+      "```",
+      "",
+      "## Reduced motion",
+      "",
+      page.reducedText,
+      "",
+      "## Timing",
+      "",
+      "| Property | Default | Token | Notes |",
+      "| --- | --- | --- | --- |",
+      ...page.timing.map(
+        (row) =>
+          `| ${cell(row.property)} | ${cell(row.value)} | ${cell(row.token)} | ${cell(row.notes)} |`,
+      ),
+      "",
+      "## Related presets",
+      "",
+      ...page.related.map(
+        (other) =>
+          `- [${other.name}](${markdownUrl(presetHref(other.name))}): ${other.description}`,
+      ),
+    ].join("\n"),
+    siteUrl,
+  });
+}
+
 /** The component and effect pages, by title, as llms.txt and llms-full.txt list them. */
 async function itemPageItems(): Promise<RegistryItem[]> {
   return [...(await componentPageItems()), ...(await effectPageItems())].sort((a, b) =>
@@ -153,11 +214,19 @@ export async function llmsIndexText(): Promise<string> {
       url: itemPageUrl(item),
       summary: item.summary,
     })),
+    motion: builtPresetPages().map((page) => ({
+      title: page.name,
+      url: presetHref(page.name),
+      summary: page.lead,
+    })),
     siteUrl,
   });
 }
 
-/** Every page's Markdown in sidebar order: the content pages, then the component pages. */
+/**
+ * Every page's Markdown in sidebar order: the content pages, then the component pages, then the
+ * motion preset pages.
+ */
 export async function allPagesMarkdown(): Promise<string[]> {
   const docs = await Promise.all(docsPagesInOrder().map(docsPageMarkdown));
   const components = await itemPageItems();
@@ -165,6 +234,7 @@ export async function allPagesMarkdown(): Promise<string[]> {
     ...docs,
     await coverageMarkdown(),
     ...(await Promise.all(components.map(componentMarkdown))),
+    ...builtPresetPages().map(presetMarkdown),
   ];
 }
 

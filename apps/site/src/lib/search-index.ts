@@ -30,19 +30,31 @@ function itemPath(group: string, item: RegistryItem): string {
   return category ? `${group} / ${category}` : group;
 }
 
+/** A motion preset's page as the search index sees it. */
+export interface PresetPageInfo {
+  name: string;
+  /** Its group, such as "Enter". */
+  groupTitle: string;
+}
+
+/** The sections of a preset's page, which search reads as its headings. */
+const presetHeadings = ["Playground", "Usage", "Reduced motion", "Timing", "Related presets"];
+
 /**
  * Everything search can find: components and effects (from the registry this build serves; effects
- * only where their pages are built), blocks once phase 4 ships, and the docs pages this build
- * publishes. Pro tags show once phase 6 ships.
+ * only where their pages are built), the motion presets where their pages are built, blocks once
+ * phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
  */
 export function searchDocuments({
   docs,
   items,
+  presets = [],
   phaseContext,
   environment = "production",
 }: {
   docs: readonly DocsPageInfo[];
   items: readonly RegistryItem[];
+  presets?: readonly PresetPageInfo[];
   phaseContext?: PhaseContext;
   environment?: SiteEnvironment;
 }): SearchDocument[] {
@@ -65,6 +77,16 @@ export function searchDocuments({
     ...componentItems(items)
       .filter((item) => showEffects || !isEffect(item))
       .map((item) => fromItem(item, "components", itemPageUrl(item))),
+    ...(showEffects ? presets : []).map(
+      (preset): SearchDocument => ({
+        url: `/motion/${preset.name}`,
+        title: preset.name,
+        group: "components",
+        path: `Motion / ${preset.groupTitle}`,
+        aliases: ["motion preset", "animation"],
+        headings: presetHeadings,
+      }),
+    ),
     ...(isPhaseFlagOn("blocks", phaseContext)
       ? blockItems(items).map((item) => fromItem(item, "blocks", `/blocks/${item.name}`))
       : []),

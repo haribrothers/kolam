@@ -23,14 +23,19 @@ function line(link: LlmsLink, siteUrl: string): string {
   return `- [${link.title}](${siteUrl}${markdownUrl(link.url)})${summary}`;
 }
 
-/** `/llms.txt`: the title, the one-line summary, then the docs pages and the components. */
+/**
+ * `/llms.txt`: the title, the one-line summary, then the docs pages, the components and the
+ * motion presets.
+ */
 export function llmsIndex({
   docs,
   components,
+  motion = [],
   siteUrl,
 }: {
   docs: readonly LlmsLink[];
   components: readonly LlmsLink[];
+  motion?: readonly LlmsLink[];
   siteUrl: string;
 }): string {
   return [
@@ -43,6 +48,9 @@ export function llmsIndex({
     ...docs.map((link) => line(link, siteUrl)),
     ...(components.length > 0
       ? ["", "## Components", "", ...components.map((link) => line(link, siteUrl))]
+      : []),
+    ...(motion.length > 0
+      ? ["", "## Motion presets", "", ...motion.map((link) => line(link, siteUrl))]
       : []),
     "",
   ].join("\n");

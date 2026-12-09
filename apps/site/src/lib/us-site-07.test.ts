@@ -81,10 +81,10 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(currentSection("/docsx", nav)).toBeUndefined();
   });
 
-  it("marks Motion on the preset gallery and playground, and Effects on every effects page", () => {
+  it("marks Motion on the preset gallery and pages, and Effects on every effects page", () => {
     for (const nav of [headerNav({ shippedPhase: 1 }, "staging"), headerNav({ shippedPhase: 3 })]) {
       expect(currentSection("/motion", nav)).toBe("/motion");
-      expect(currentSection("/motion/playground", nav)).toBe("/motion");
+      expect(currentSection("/motion/fade-up", nav)).toBe("/motion");
       expect(currentSection("/effects", nav)).toBe("/effects");
       expect(currentSection("/effects/marquee", nav)).toBe("/effects");
       // The motion docs page stays under Docs.

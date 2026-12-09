@@ -15,10 +15,10 @@ import {
   type GalleryPreset,
   galleryPresets,
   type PresetFilter,
-  playgroundHref,
   presetFilters,
   presetGroupTitles,
 } from "@/lib/motion-gallery";
+import { firstPresetHref, presetHref } from "@/lib/preset-page";
 import { PresetShape } from "./preset-shapes";
 import "@kolamui/motion/styles.css";
 
@@ -45,9 +45,9 @@ function useOnScreen(element: { current: Element | null }): boolean {
 
 /**
  * One preset: its preview plays once when the card is hovered or focused (a loop plays for as long
- * as it is), and the card opens the playground with the preset selected.
+ * as it is), and the card opens the preset's page. Preset pages list related presets with it too.
  */
-function PresetCard({ preset }: { preset: GalleryPreset }) {
+export function PresetCard({ preset }: { preset: GalleryPreset }) {
   const card = useRef<HTMLAnchorElement>(null);
   const onScreen = useOnScreen(card);
   const [hovered, setHovered] = useState(false);
@@ -79,7 +79,7 @@ function PresetCard({ preset }: { preset: GalleryPreset }) {
     <li className="flex">
       <Link
         ref={card}
-        href={playgroundHref(preset.name)}
+        href={presetHref(preset.name)}
         prefetch={false}
         data-testid="preset-card"
         data-preset={preset.name}
@@ -126,7 +126,7 @@ function PresetCard({ preset }: { preset: GalleryPreset }) {
 
 /**
  * The "Motion presets" page: every built-in preset as a card that plays on hover or focus,
- * filtered by group, each opening the playground.
+ * filtered by group, each opening its page.
  */
 export function PresetGallery() {
   const presets = useMemo(() => galleryPresets(motionPresets, tokens), []);
@@ -145,7 +145,7 @@ export function PresetGallery() {
           </>
         }
         actions={
-          <Button render={<Link href={playgroundHref()} prefetch={false} />}>
+          <Button render={<Link href={firstPresetHref} prefetch={false} />}>
             Open the playground
           </Button>
         }

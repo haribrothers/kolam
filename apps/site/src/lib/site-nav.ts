@@ -47,7 +47,7 @@ export function heldBackSections(
   const held = new Map<string, string>();
   const links: readonly NavLink[] = [
     ...headerLinks,
-    { label: "Motion playground", href: "/motion/playground", flag: "motion" },
+    { label: "Old motion playground", href: "/motion/playground", flag: "motion" },
     { label: "Marketplace", href: "/marketplace", flag: "marketplace" },
   ];
   for (const link of links) {
@@ -82,7 +82,7 @@ export function showsPreviewChip(context?: PhaseContext): boolean {
 
 /**
  * The header section a path belongs to: the link whose path is the longest prefix of it. So
- * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/playground`
+ * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/fade-up`
  * marks Motion and `/effects/marquee` marks Effects.
  */
 export function currentSection(pathname: string, links: readonly NavLink[]): string | undefined {

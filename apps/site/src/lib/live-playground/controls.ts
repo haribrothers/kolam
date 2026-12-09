@@ -7,7 +7,31 @@ import type { EffectControl } from "@kolamui/schema";
  * its item, and a motion preset's from controls written the same way.
  */
 
-export type PlaygroundControl = EffectControl;
+/**
+ * Easing cards: one card per easing token, each with its curve drawn. A motion preset's Easing
+ * control; the registry's controls have no such kind.
+ */
+export interface EasingControl {
+  prop: string;
+  label: string;
+  control: "easing";
+  default: string;
+  /** Each easing, with its curve as the four numbers of a `cubic-bezier()`. */
+  options: { value: string; label: string; curve: readonly [number, number, number, number] }[];
+}
+
+/**
+ * One control of a playground: an entry of an item's `meta.controls`, or an easing control. A
+ * playground can also turn a control off, or show a word in place of its value.
+ */
+export type PlaygroundControl = (EffectControl | EasingControl) & {
+  /** Shown but not changeable, such as a spring's Duration. */
+  readonly disabled?: boolean;
+  /** Shown in place of the value, such as "spring". */
+  readonly valueLabel?: string;
+  /** How a choice is shown: a row of options however many there are, or a select. */
+  readonly appearance?: "segmented" | "select";
+};
 
 /** What one control holds: a number, a choice, a boolean or text. */
 export type ControlValue = string | number | boolean;
@@ -20,8 +44,9 @@ export function defaultValues(controls: readonly PlaygroundControl[]): ControlVa
   return Object.fromEntries(controls.map((control) => [control.prop, control.default]));
 }
 
-/** True when a slider value sits on one of its steps. */
+/** True when a slider value sits on one of its steps. Its default counts as one. */
 function onStep(value: number, control: Extract<PlaygroundControl, { control: "slider" }>) {
+  if (value === control.default) return true;
   const steps = (value - control.min) / control.step;
   return Math.abs(steps - Math.round(steps)) < 1e-6;
 }
@@ -32,6 +57,8 @@ function onStep(value: number, control: Extract<PlaygroundControl, { control: "s
  * false, or text that is empty or too long.
  */
 export function parseValue(control: PlaygroundControl, raw: string): ControlValue | undefined {
+  // A control that is off holds only its default.
+  if (control.disabled) return raw === String(control.default) ? control.default : undefined;
   switch (control.control) {
     case "slider": {
       if (!/^-?\d+(?:\.\d+)?$/.test(raw)) return undefined;
@@ -41,6 +68,7 @@ export function parseValue(control: PlaygroundControl, raw: string): ControlValu
     }
     case "select":
     case "color-token":
+    case "easing":
       return control.options.find((option) => String(option.value) === raw)?.value;
     case "toggle":
       return raw === "true" ? true : raw === "false" ? false : undefined;
@@ -117,4 +145,12 @@ export function sliderLabel(
     maximumFractionDigits: Math.min(decimals, 4),
   }).format(value);
   return control.unit ? `${number}${control.unit === "%" ? "" : " "}${control.unit}` : number;
+}
+
+/** An easing's curve drawn in a `size` × `size` box, time left to right, as an SVG path. */
+export function easePath(curve: readonly [number, number, number, number], size: number): string {
+  const [x1, y1, x2, y2] = curve;
+  const x = (value: number) => Math.round(value * size * 100) / 100;
+  const y = (value: number) => Math.round((1 - value) * size * 100) / 100;
+  return `M0 ${size} C${x(x1)} ${y(y1)} ${x(x2)} ${y(y2)} ${size} 0`;
 }

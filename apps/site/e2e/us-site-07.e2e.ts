@@ -69,11 +69,12 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(mainNav(page).locator("[aria-current]")).toHaveCount(0);
   });
 
-  test("marks Motion on the preset gallery, Effects on the effects pages and Docs on the motion docs", async ({
+  test("marks Motion on the preset gallery and pages, Effects on the effects pages and Docs on the motion docs", async ({
     page,
   }) => {
     for (const [path, name] of [
       ["/motion", "Motion"],
+      ["/motion/fade-up", "Motion"],
       ["/effects", "Effects"],
       ["/effects/marquee", "Effects"],
       ["/docs/motion", "Docs"],

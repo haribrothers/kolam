@@ -1,10 +1,12 @@
 import contentJson from "@generated/content.json";
 import initOutputsJson from "@generated/init-output.json";
+import motionJson from "@generated/motion.json";
 import playgroundJson from "@generated/playground.json";
 import registryJson from "@generated/registry.json";
 import { registryIndex } from "@kolamui/schema";
 import type { InitOutputs } from "./init-output.ts";
 import type { PlaygroundManifest } from "./playground/manifest.ts";
+import type { PresetFacts } from "./preset-page.ts";
 import type { RegistryItem } from "./registry-items.ts";
 import type { ShowcaseEntry } from "./showcase.ts";
 import type { ThemeRecord } from "./themes.ts";
@@ -49,4 +51,9 @@ export function readPlaygroundManifest(): PlaygroundManifest {
 /** The approved showcase entries, by name. */
 export function readShowcaseEntries(): ShowcaseEntry[] {
   return (contentJson as unknown as { showcase: ShowcaseEntry[] }).showcase;
+}
+
+/** The built-in motion presets of `@kolamui/motion`, by name, in the package's order. */
+export function readMotionPresets(): Readonly<Record<string, PresetFacts>> {
+  return (motionJson as unknown as { presets: Record<string, PresetFacts> }).presets;
 }

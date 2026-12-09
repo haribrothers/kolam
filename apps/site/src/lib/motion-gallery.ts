@@ -1,7 +1,7 @@
 import type { Tokens } from "@kolamui/tokens";
 
 /**
- * The preset gallery and the playground: what each built-in preset is for and how long it takes,
+ * The preset gallery and the preset pages: what each built-in preset is for and how long it takes,
  * read from the motion tokens so the labels follow them.
  */
 
@@ -16,7 +16,7 @@ export const presetGroupTitles: Record<PresetGroup, string> = {
   kolam: "Kolam",
 };
 
-/** The easing tokens the playground offers. */
+/** The easing tokens a preset page's Easing cards offer. */
 export const playgroundEases = ["standard", "enter", "exit", "linear"] as const;
 export type PlaygroundEase = (typeof playgroundEases)[number];
 
@@ -259,11 +259,4 @@ export function filterPresets<T extends { group: PresetGroup }>(
   filter: PresetFilter,
 ): T[] {
   return filter === "all" ? [...presets] : presets.filter((preset) => preset.group === filter);
-}
-
-/** Where the playground lives, and the link that opens it on one preset. */
-export const playgroundPath = "/motion/playground";
-
-export function playgroundHref(preset?: string): string {
-  return preset ? `${playgroundPath}?preset=${encodeURIComponent(preset)}` : playgroundPath;
 }

@@ -1,7 +1,8 @@
 import { motionPresets } from "@kolamui/motion";
 import { tokens } from "@kolamui/tokens";
 import { describe, expect, it } from "vitest";
-import { filterPresets, galleryPresets, playgroundHref, presetFilters } from "./motion-gallery";
+import { filterPresets, galleryPresets, presetFilters } from "./motion-gallery";
+import { firstPresetHref, presetHref } from "./preset-page";
 
 const presets = galleryPresets(motionPresets, tokens);
 const timingOf = (name: string) => presets.find((preset) => preset.name === name)?.timing;
@@ -65,9 +66,9 @@ describe("US-MOT-06 the preset gallery's cards", () => {
     ]);
   });
 
-  it("opens the playground with the card's preset in the URL", () => {
-    expect(playgroundHref("fade-up")).toBe("/motion/playground?preset=fade-up");
-    expect(playgroundHref()).toBe("/motion/playground");
+  it("opens each preset's page, and the playground on fade-up", () => {
+    expect(presetHref("wiggle")).toBe("/motion/wiggle");
+    expect(firstPresetHref).toBe("/motion/fade-up");
   });
 
   it("fails loudly for a preset it has no words for", () => {

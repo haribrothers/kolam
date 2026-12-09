@@ -125,17 +125,17 @@ test.describe("US-MOT-06", () => {
     await expect.poll(() => preview(card(page, "shimmer"))).toBeNull();
   });
 
-  test("Enter on a focused card opens the playground with that preset", async ({ page }) => {
+  test("Enter on a focused card opens that preset's page", async ({ page }) => {
     await open(page);
     await card(page, "wiggle").focus();
     await page.keyboard.press("Enter");
-    await expect(page).toHaveURL(/\/motion\/playground\?preset=wiggle$/);
+    await expect(page).toHaveURL(/\/motion\/wiggle$/);
   });
 
-  test('"Open the playground" opens the playground', async ({ page }) => {
+  test('"Open the playground" opens the first preset\'s page', async ({ page }) => {
     await open(page);
     const button = page.getByRole("link", { name: "Open the playground" });
-    await expect(button).toHaveAttribute("href", "/motion/playground");
+    await expect(button).toHaveAttribute("href", "/motion/fade-up");
   });
 
   test("a card scrolled off screen stops its preview", async ({ page }) => {
