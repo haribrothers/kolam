@@ -1,10 +1,14 @@
 import { expect, type Page, test } from "@playwright/test";
 
+// Measured once it has finished growing in.
 const box = (page: Page, selector: string) =>
   page
     .locator(selector)
     .first()
-    .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    .evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return el.getBoundingClientRect().toJSON() as DOMRect;
+    });
 
 for (const primitives of ["base-ui", "radix"] as const) {
   test.describe(`US-CMP-08 Select (${primitives})`, () => {

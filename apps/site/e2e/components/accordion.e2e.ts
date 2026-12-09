@@ -97,10 +97,16 @@ for (const primitives of ["base-ui", "radix"] as const) {
       expect(transition.duration).toMatch(/^0\.2s/);
     });
 
-    test("changes at once with reduced motion", async ({ page }) => {
+    test("only fades, at --duration-fast, with reduced motion", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await trigger(page, "Can I use Radix?").click();
-      expect(await animates(motion(page, "Can I use Radix?"))).toBe(false);
+      // The height changes at once; only the opacity fades.
+      expect(
+        await motion(page, "Can I use Radix?").evaluate((el) => {
+          const s = getComputedStyle(el);
+          return `${s.transitionProperty} ${s.transitionDuration}`;
+        }),
+      ).toBe("opacity 0.12s");
       expect(await animates(trigger(page, "Can I use Radix?").locator("span").last())).toBe(false);
       await expect(
         page.getByText("Every core component ships on Base UI", { exact: false }),

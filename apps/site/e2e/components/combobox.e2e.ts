@@ -19,6 +19,10 @@ for (const primitives of ["base-ui", "radix"] as const) {
         "Indonesia",
       ]);
       await expect(page.getByText("3 results")).toBeAttached();
+      // Measured once it has finished growing in.
+      await page
+        .locator("[data-slot=combobox-popup]")
+        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}));
       const group = await page
         .locator("[data-slot=combobox-group]")
         .first()

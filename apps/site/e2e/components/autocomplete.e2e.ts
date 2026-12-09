@@ -32,6 +32,10 @@ for (const primitives of ["base-ui", "radix"] as const) {
       const input = page.getByRole("combobox", { name: "Meeting place" });
       await input.pressSequentially("Mar");
       await expect(page.getByRole("listbox")).toBeVisible();
+      // Measured once it has finished growing in.
+      await page
+        .locator("[data-slot=autocomplete-popup]")
+        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}));
       const field = await input.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
       const popup = await page
         .locator("[data-slot=autocomplete-popup]")

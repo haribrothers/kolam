@@ -1,11 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 import { emulatePlatform } from "../support/platform";
 
+// Measured once it has finished growing in.
 const box = (page: Page, selector: string) =>
   page
     .locator(selector)
     .first()
-    .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    .evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return el.getBoundingClientRect().toJSON() as DOMRect;
+    });
 
 // The keys each key cap shows; the screen reader words beside them are left out.
 const keysOf = (page: Page, name: string) =>

@@ -44,6 +44,10 @@ test("the Code tab and its phone menu have no axe violations", async ({ page }) 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "More options" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
+  // The menu fades in; check its colours once it has.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== "running"),
+  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
