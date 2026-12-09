@@ -6,7 +6,7 @@ import { galleryEffects } from "../src/lib/effects-gallery";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
-  "pulli-field": ["Columns", "Rows", "Wave speed", "Crest colour"],
+  "pulli-field": ["Columns", "Rows", "Dot size", "Dot colour", "Wave speed", "Crest colour"],
   marquee: ["Speed", "Reverse", "Gap", "Fade edges"],
   "spotlight-card": ["Glow size", "Intensity", "Glow colour"],
   "text-shimmer": ["Text", "Speed", "Element"],
@@ -15,7 +15,7 @@ const controlLabels: Record<string, string[]> = {
 };
 
 const reducedLines: Record<string, string> = {
-  "pulli-field": "Reduced motion: every dot rests in the faint colour and no waves run.",
+  "pulli-field": "Reduced motion: every dot rests in the dot colour and no waves run.",
   marquee: "Reduced motion: the items stand still, side by side, and don't scroll.",
   "spotlight-card": "Reduced motion: the glow stays centred and doesn't follow the pointer.",
   "text-shimmer": "Reduced motion: the text is plain foreground, with no sheen.",

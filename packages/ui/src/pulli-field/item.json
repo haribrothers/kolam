@@ -9,12 +9,12 @@
   "meta": {
     "family": "backgrounds",
     "tags": [],
-    "reducedMotion": "Every dot rests in the faint colour and no waves run.",
+    "reducedMotion": "Every dot rests in the dot colour and no waves run.",
     "keywords": ["background", "dot grid", "kolam", "ripple", "wave", "pattern", "effect"]
   },
   "accessibility": [
     "The dots are decorative and hidden from screen readers; the content on top reads as usual.",
     "The waves stop while the field is off screen or the tab is hidden.",
-    "With reduced motion on, every dot rests in the faint colour and nothing moves."
+    "With reduced motion on, every dot rests in the dot colour and nothing moves."
   ]
 }

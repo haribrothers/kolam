@@ -3,16 +3,26 @@
 import { type CSSProperties, useRef } from "react";
 import { tokenColor } from "../../system/color";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
-import { type PulliFieldProps, pulliFieldStyles, pulliKeyframes, pulliWaveSpeeds } from "./styles";
+import {
+  type PulliFieldProps,
+  pulliDotSizes,
+  pulliFieldStyles,
+  pulliKeyframes,
+  pulliWaveSpeeds,
+} from "./styles";
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
  * A kolam dot grid behind its content, with waves rippling out from the centre: each crest lights
- * the dots in the crest colour (the accent by default), then they settle back. It stops off
- * screen and in a hidden tab; with reduced motion every dot rests.
+ * the dots in the crest colour (the accent by default), then they settle back to the dot colour.
+ * It stops off screen and in a hidden tab; with reduced motion every dot rests.
  */
 export function PulliField({
   columns = 15,
   rows = 9,
+  dotSize = 6,
+  dotColor = "faint-foreground",
   waveSpeed = "normal",
   crest = "accent",
   className,
@@ -43,6 +53,8 @@ export function PulliField({
         {
           "--k-columns": columns,
           "--k-rows": rows,
+          "--k-dot-size": `${clamp(dotSize, pulliDotSizes.min, pulliDotSizes.max)}px`,
+          "--k-dot": `var(--${dotColor})`,
           "--k-wave": pulliWaveSpeeds[waveSpeed],
           "--k-crest": tokenColor(crest),
           ...style,

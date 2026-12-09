@@ -11,6 +11,8 @@ export interface CodeSource {
   element: string;
   /** Where it is imported from, such as "@/components/ui/marquee". */
   importFrom: string;
+  /** Declarations written between the import and the element, such as the list it maps over. */
+  declarations?: string;
   /** Props every copy carries, written first and as they are: `label="Customer logos"`. */
   fixed?: readonly string[];
   /** Lines inside the element, such as sample content. A `children` control replaces them. */
@@ -45,7 +47,7 @@ const indent = (lines: string, by = "  ") =>
     .map((line) => (line ? `${by}${line}` : line))
     .join("\n");
 
-/** The import line and the JSX for a setup. */
+/** The import line, any declarations the element uses, and the JSX for a setup. */
 export function playgroundCode(
   source: CodeSource,
   controls: readonly PlaygroundControl[],
@@ -75,7 +77,8 @@ export function playgroundCode(
   const jsx = children
     ? `<${open}>\n${indent(children)}\n</${source.element}>`
     : `<${open}${open.endsWith("\n") ? "" : " "}/>`;
-  return `import { ${source.element} } from "${source.importFrom}"\n\n${jsx}`;
+  const declarations = source.declarations ? `${source.declarations}\n\n` : "";
+  return `import { ${source.element} } from "${source.importFrom}"\n\n${declarations}${jsx}`;
 }
 
 /**

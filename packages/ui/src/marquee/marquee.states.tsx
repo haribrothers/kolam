@@ -10,14 +10,10 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-const logos = ["[LOGO 1]", "[LOGO 2]", "[LOGO 3]", "[LOGO 4]", "[LOGO 5]", "[LOGO 6]"];
+const logos = ["Saffron Cafe", "Monsoon", "Banyan", "Peacock Pay", "Lotus Studio", "Indigo Labs"];
 
 function Logo({ children }: { children: string }) {
-  return (
-    <span className="rounded-control border border-border bg-surface px-4 py-2 font-mono text-muted-foreground text-sm">
-      {children}
-    </span>
-  );
+  return <span className="font-semibold text-lg text-muted-foreground">{children}</span>;
 }
 
 /** The Marquee's still frame, its focus ring and the reverse direction. */

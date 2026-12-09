@@ -169,10 +169,19 @@ export function controlProblems(
     if (!fits) problems.push(`${control.prop}: a ${control.control} can't set a ${type}.`);
     if (control.control === "color-token") {
       const values = control.options.map((option) => String(option.value));
-      if (type !== "ColorToken") {
+      // A ColorToken prop, or one that also takes a few named tokens first, such as a dot's
+      // `"faint-foreground" | "border" | ColorToken`.
+      const parts = type.split("|").map((part) => part.trim());
+      const named = parts.filter((part) => part !== "ColorToken");
+      const { values: extra, onlyLiterals } = literals(named.join(" | "));
+      if (!parts.includes("ColorToken") || (named.length > 0 && !onlyLiterals)) {
         problems.push(`${control.prop}: a colour control sets a ColorToken prop, not ${type}.`);
-      } else if (values.join() !== colorTokens.join()) {
-        problems.push(`${control.prop}: its colours must be the theme colour tokens.`);
+      } else if (values.join() !== [...extra, ...colorTokens].join()) {
+        problems.push(
+          extra.length > 0
+            ? `${control.prop}: its colours must be ${extra.join(", ")}, then the theme colour tokens.`
+            : `${control.prop}: its colours must be the theme colour tokens.`,
+        );
       }
     }
     if (control.control === "select" && type !== "string") {

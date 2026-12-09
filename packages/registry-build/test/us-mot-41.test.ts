@@ -55,7 +55,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       "text-shimmer",
       "typewriter",
     ]);
-    expect(labels("pulli-field")).toEqual(["Columns", "Rows", "Wave speed", "Crest colour"]);
+    expect(labels("pulli-field")).toEqual([
+      "Columns",
+      "Rows",
+      "Dot size",
+      "Dot colour",
+      "Wave speed",
+      "Crest colour",
+    ]);
     expect(labels("marquee")).toEqual(["Speed", "Reverse", "Gap", "Fade edges"]);
     expect(labels("spotlight-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
     expect(labels("text-shimmer")).toEqual(["Text", "Speed", "Element"]);
@@ -75,11 +82,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         if (control.control !== "color-token") continue;
+        // A resting dot also takes the quiet neutrals, before the theme colour tokens.
+        const neutrals =
+          control.prop === "dotColor" ? ["faint-foreground", "muted-foreground", "border"] : [];
         expect(
           control.options.map((option) => option.value),
           name,
-        ).toEqual(colorTokens);
-        expect(control.options.map((option) => option.label)).toEqual([
+        ).toEqual([...neutrals, ...colorTokens]);
+        expect(control.options.map((option) => option.label).slice(neutrals.length)).toEqual([
           "Accent",
           "Foreground",
           "Chart 1",
@@ -107,6 +117,63 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       control: "select",
       default: "normal",
     });
+  });
+
+  it("gives pulli-field a Dot size slider and a Dot colour that starts at the faint colour", () => {
+    const pulli = effects.get("pulli-field")?.controls ?? [];
+    expect(pulli.find((control) => control.prop === "dotSize")).toEqual({
+      prop: "dotSize",
+      label: "Dot size",
+      control: "slider",
+      default: 6,
+      min: 2,
+      max: 12,
+      step: 1,
+      unit: "px",
+    });
+    expect(pulli.find((control) => control.prop === "dotColor")).toMatchObject({
+      prop: "dotColor",
+      label: "Dot colour",
+      control: "color-token",
+      default: "faint-foreground",
+      options: [
+        { value: "faint-foreground", label: "Faint foreground" },
+        { value: "muted-foreground", label: "Muted foreground" },
+        { value: "border", label: "Border" },
+        { value: "accent", label: "Accent" },
+        { value: "foreground", label: "Foreground" },
+        { value: "chart-1", label: "Chart 1" },
+        { value: "chart-2", label: "Chart 2" },
+        { value: "chart-3", label: "Chart 3" },
+        { value: "chart-4", label: "Chart 4" },
+        { value: "chart-5", label: "Chart 5" },
+      ],
+    });
+  });
+
+  it("lets a colour control offer a few named tokens before the theme colour tokens", () => {
+    const options = (values: string[]) => values.map((value) => ({ value, label: value }));
+    const dot = (values: string[]) => ({
+      prop: "dot",
+      label: "Dot",
+      control: "color-token" as const,
+      default: "border",
+      options: options(values),
+    });
+    const props = [
+      { name: "dot", type: '"border" | ColorToken', default: '"border"', required: false },
+    ];
+    expect(controlProblems([dot(["border", ...colorTokens])], props, colorTokens)).toEqual([]);
+    expect(controlProblems([dot(["border", "accent"])], props, colorTokens)).toEqual([
+      "dot: its colours must be border, then the theme colour tokens.",
+    ]);
+    expect(
+      controlProblems(
+        [dot(["border", ...colorTokens])],
+        [{ ...props[0], type: '"border" | string' } as (typeof props)[number]],
+        colorTokens,
+      ),
+    ).toEqual(['dot: a colour control sets a ColorToken prop, not "border" | string.']);
   });
 
   it("turns numbers, sets of values, booleans, strings and colour tokens into controls", () => {

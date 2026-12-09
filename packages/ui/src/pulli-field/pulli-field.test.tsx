@@ -32,7 +32,7 @@ describe("US-MOT-09 PulliField", () => {
     expect(classes).toContain(
       "[animation-delay:calc(var(--duration-fast)*var(--k-ring)*var(--k-wave,1))]",
     );
-    expect(classes).toContain("bg-faint-foreground");
+    expect(classes).toContain("bg-[color:var(--k-dot,var(--faint-foreground))]");
     expect(classes).toContain("motion-reduce:animate-none");
   });
 
@@ -40,8 +40,59 @@ describe("US-MOT-09 PulliField", () => {
     render(<PulliField data-testid="field" />);
     const keyframes = document.querySelector("style")?.textContent ?? "";
     expect(keyframes).toContain("background-color:var(--k-crest,var(--accent))");
-    expect(keyframes).toContain("background-color:var(--faint-foreground)");
-    expect(screen.getByTestId("field").style.getPropertyValue("--k-crest")).toBe("var(--accent)");
+    expect(keyframes).toContain("background-color:var(--k-dot,var(--faint-foreground))");
+    const field = screen.getByTestId("field");
+    expect(field.style.getPropertyValue("--k-crest")).toBe("var(--accent)");
+    expect(field.style.getPropertyValue("--k-dot")).toBe("var(--faint-foreground)");
+  });
+
+  it("draws 6 px dots by default, and dotSize sizes them from 2 to 12 px", () => {
+    const { rerender } = render(<PulliField data-testid="field" />);
+    const size = () => screen.getByTestId("field").style.getPropertyValue("--k-dot-size");
+    expect(size()).toBe("6px");
+    rerender(<PulliField dotSize={10} data-testid="field" />);
+    expect(size()).toBe("10px");
+    rerender(<PulliField dotSize={40} data-testid="field" />);
+    expect(size()).toBe("12px");
+    rerender(<PulliField dotSize={0} data-testid="field" />);
+    expect(size()).toBe("2px");
+  });
+
+  it("never lets a dot grow past its cell, even at the crest", () => {
+    render(<PulliField data-testid="field" />);
+    const dot = screen.getByTestId("field").querySelector("span");
+    // The size is capped at the cell's width and height, shrunk by the crest's 1.6× growth.
+    expect(dot?.className).toContain(
+      "w-[min(var(--k-dot-size,6px),100cqw/var(--k-columns)/1.6,100cqh/var(--k-rows)/1.6)]",
+    );
+    expect(dot?.className).toContain("aspect-square");
+    expect(screen.getByTestId("field").querySelector("[aria-hidden=true]")?.className).toContain(
+      "[container-type:size]",
+    );
+    const keyframes = document.querySelector("style")?.textContent ?? "";
+    expect(keyframes).toContain("transform:scale(1.6)");
+  });
+
+  it("rests in another theme colour with dotColor, which the waves settle back to", () => {
+    render(<PulliField dotSize={10} dotColor="muted-foreground" data-testid="field" />);
+    const field = screen.getByTestId("field");
+    expect(field.style.getPropertyValue("--k-dot")).toBe("var(--muted-foreground)");
+    expect(field.style.getPropertyValue("--k-dot-size")).toBe("10px");
+  });
+
+  it.each([
+    "faint-foreground",
+    "muted-foreground",
+    "border",
+    "accent",
+    "foreground",
+    "chart-1",
+    "chart-5",
+  ] as const)("takes %s as its dot colour", (dotColor) => {
+    render(<PulliField dotColor={dotColor} data-testid="field" />);
+    expect(screen.getByTestId("field").style.getPropertyValue("--k-dot")).toBe(
+      `var(--${dotColor})`,
+    );
   });
 
   it("crests in another theme colour with crest", () => {

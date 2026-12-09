@@ -7,8 +7,9 @@ import { SpotlightCard } from "@internal/ui/components/spotlight-card";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
 import type { ComponentProps, ReactNode } from "react";
-import { sampleLogos, spotlightSample } from "@/lib/effect-samples";
+import { sampleImageSize, sampleImages, sampleLogos, spotlightSample } from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
+import { Wordmark } from "./wordmarks";
 
 /**
  * Each effect as its playground shows it, with the control values applied. The values were
@@ -26,6 +27,8 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
     <PulliField
       columns={cast<number>(values.columns)}
       rows={cast<number>(values.rows)}
+      dotSize={cast<number>(values.dotSize)}
+      dotColor={cast<Props<typeof PulliField>["dotColor"]>(values.dotColor)}
       waveSpeed={cast<Props<typeof PulliField>["waveSpeed"]>(values.waveSpeed)}
       crest={cast<Props<typeof PulliField>["crest"]>(values.crest)}
       className="h-64 w-full"
@@ -33,21 +36,28 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   ),
   marquee: (values) => (
     <Marquee
-      label="Customer logos"
+      label={values.sample === "images" ? "Photos" : "Customer logos"}
       speed={cast<Props<typeof Marquee>["speed"]>(values.speed)}
       reverse={cast<boolean>(values.reverse)}
       gap={cast<Props<typeof Marquee>["gap"]>(values.gap)}
       fadeEdges={cast<boolean>(values.fadeEdges)}
       className="w-full"
     >
-      {sampleLogos.map((logo) => (
-        <span
-          key={logo}
-          className="rounded-control border border-border bg-surface px-3 py-1.5 font-mono text-muted-foreground text-xs"
-        >
-          {logo}
-        </span>
-      ))}
+      {values.sample === "images"
+        ? sampleImages.map((image) => (
+            <img
+              key={image.src}
+              src={image.src}
+              alt={image.alt}
+              width={sampleImageSize}
+              height={sampleImageSize}
+              loading="lazy"
+              className="h-32 w-40 rounded-card object-cover"
+            />
+          ))
+        : sampleLogos.map((logo) => (
+            <Wordmark key={logo.id} logo={logo} className="text-lg text-muted-foreground" />
+          ))}
     </Marquee>
   ),
   "spotlight-card": (values) => (

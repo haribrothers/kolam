@@ -3,9 +3,17 @@
 import { z } from "zod";
 import { colorTokens } from "../../system/color.ts";
 
+/** A resting dot's colours: the quiet neutrals first, then the theme colour tokens. */
+const dotColors = ["faint-foreground", "muted-foreground", "border", ...colorTokens] as const;
+
 export const controls = z.object({
   columns: z.number().int().min(5).max(31).default(15).meta({ label: "Columns" }),
   rows: z.number().int().min(3).max(21).default(9).meta({ label: "Rows" }),
+  dotSize: z.number().int().min(2).max(12).default(6).meta({ label: "Dot size", unit: "px" }),
+  dotColor: z
+    .enum(dotColors)
+    .default("faint-foreground")
+    .meta({ label: "Dot colour", control: "color-token" }),
   waveSpeed: z.enum(["slow", "normal", "fast"]).default("normal").meta({ label: "Wave speed" }),
   crest: z
     .enum(colorTokens)

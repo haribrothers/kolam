@@ -1,21 +1,122 @@
 import { type CodeSource, componentName } from "./live-playground/code.ts";
+import type { ControlValues, PlaygroundControl } from "./live-playground/controls.ts";
 
 /**
  * What an effect's playground writes around its controls: sample content and props every copy
  * needs, such as a marquee's screen-reader label. The preview shows the same content.
  */
 
-/** The marquee's sample logos, in the preview and the copied code. */
-export const sampleLogos = ["[LOGO 1]", "[LOGO 2]", "[LOGO 3]", "[LOGO 4]", "[LOGO 5]", "[LOGO 6]"];
+/** A made-up company the marquee's Logos sample shows. */
+export interface SampleLogo {
+  id: "saffron-cafe" | "monsoon" | "banyan" | "peacock-pay" | "lotus-studio" | "indigo-labs";
+  name: string;
+}
+
+/** The marquee's sample logos: six made-up companies, each a glyph and its name in one colour. */
+export const sampleLogos: readonly SampleLogo[] = [
+  { id: "saffron-cafe", name: "Saffron Cafe" },
+  { id: "monsoon", name: "Monsoon" },
+  { id: "banyan", name: "Banyan" },
+  { id: "peacock-pay", name: "Peacock Pay" },
+  { id: "lotus-studio", name: "Lotus Studio" },
+  { id: "indigo-labs", name: "Indigo Labs" },
+];
+
+/** A photo the marquee's Images sample shows, from the site's own sample images. */
+export interface SampleImage {
+  src: string;
+  alt: string;
+}
+
+/** Every sample image is this many px square. */
+export const sampleImageSize = 480;
+
+/**
+ * The site's sample images, served from /samples/images. Each alt is short, so its line in the
+ * copied code stays within 80 characters.
+ */
+export const sampleImages: readonly SampleImage[] = [
+  ["mountains", "Mountains at dawn"],
+  ["building", "A curved building by a pool"],
+  ["portrait", "A woman at a cafe table"],
+  ["snow-leopard", "A snow leopard on rocks"],
+  ["tram", "A tram on a hill street"],
+  ["cliffs", "A walker on sea cliffs"],
+  ["room", "A living room with a sofa"],
+  ["shore", "Waves on a black sand beach"],
+  ["fern", "A fern unfurling in a forest"],
+  ["aurora", "A cabin under the aurora"],
+].map(([name, alt]) => ({ src: `/samples/images/${name}.webp`, alt: alt as string }));
 
 /** The spotlight card's sample content. */
 export const spotlightSample = { title: "Launch week", body: "Follows your theme." };
 
-const extras: Readonly<Record<string, Pick<CodeSource, "fixed" | "children">>> = {
+/**
+ * A choice of sample content on an effect's stage, such as the marquee's Logos or Images. It is
+ * kept in the query string like a control, but it is no prop: the panel doesn't show it and the
+ * code writes it as the content the element holds.
+ */
+export const stageSamples: Readonly<Record<string, PlaygroundControl>> = {
   marquee: {
-    fixed: ['label="Customer logos"'],
-    children: "{logos.map((logo) => (\n  <Logo key={logo.name} {...logo} />\n))}",
+    prop: "sample",
+    label: "Sample content",
+    control: "select",
+    default: "logos",
+    options: [
+      { value: "logos", label: "Logos" },
+      { value: "images", label: "Images" },
+    ],
   },
+};
+
+const list = (name: string, entries: readonly string[]) =>
+  `const ${name} = [\n${entries.map((entry) => `  ${entry},`).join("\n")}\n]`;
+
+/** The marquee's code for each sample: the list it maps over, its label and its children. */
+const marqueeSamples: Readonly<
+  Record<"logos" | "images", Pick<CodeSource, "declarations" | "fixed" | "children">>
+> = {
+  logos: {
+    declarations: list(
+      "logos",
+      sampleLogos.map((logo) => `{ name: "${logo.name}", src: "/logos/${logo.id}.svg" }`),
+    ),
+    fixed: ['label="Customer logos"'],
+    children: [
+      "{logos.map((logo) => (",
+      "  <img",
+      "    key={logo.name}",
+      "    src={logo.src}",
+      "    alt={logo.name}",
+      '    className="h-7 w-auto"',
+      "  />",
+      "))}",
+    ].join("\n"),
+  },
+  images: {
+    declarations: list(
+      "images",
+      sampleImages.map((image) => `{ src: "${image.src}", alt: "${image.alt}" }`),
+    ),
+    fixed: ['label="Photos"'],
+    children: [
+      "{images.map((image) => (",
+      "  <img",
+      "    key={image.src}",
+      "    src={image.src}",
+      "    alt={image.alt}",
+      `    width={${sampleImageSize}}`,
+      `    height={${sampleImageSize}}`,
+      '    loading="lazy"',
+      '    className="h-32 w-40 rounded-card object-cover"',
+      "  />",
+      "))}",
+    ].join("\n"),
+  },
+};
+
+const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
+  marquee: marqueeSamples.logos,
   "spotlight-card": {
     children: `<h3>${spotlightSample.title}</h3>\n<p>${spotlightSample.body}</p>`,
   },
@@ -36,4 +137,27 @@ export function effectCodeSource(
     alwaysWrite: props.filter((prop) => prop.default === undefined).map((prop) => prop.name),
     ...extras[name],
   };
+}
+
+/** The code source with the stage's sample content in it: the marquee's logos or images. */
+export function withStageSample(name: string, source: CodeSource, sample: unknown): CodeSource {
+  if (name !== "marquee") return source;
+  return { ...source, ...(sample === "images" ? marqueeSamples.images : marqueeSamples.logos) };
+}
+
+/** A line under an effect's controls, such as why its effect can't be seen. */
+export interface ControlHint {
+  id: string;
+  text: string;
+}
+
+/**
+ * Lines an effect's Customise panel shows for its current settings: a pulli field whose dots rest
+ * in the crest colour shows no waves, so the panel says so.
+ */
+export function effectHints(name: string, values: ControlValues): ControlHint[] {
+  if (name === "pulli-field" && values.dotColor !== undefined && values.dotColor === values.crest) {
+    return [{ id: "hint-same-colour", text: "Pick a different crest colour to see the waves." }];
+  }
+  return [];
 }

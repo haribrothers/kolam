@@ -19,7 +19,7 @@ export interface PlaygroundState {
   /** The query string of the current setup: only the changed controls. */
   query: string;
   setValue: (prop: string, value: ControlValue) => void;
-  /** Every control back to its default. */
+  /** Every control back to its default; the stage's own settings stay. */
   reset: () => void;
   /** True once the query string has been read, so the page answers input. */
   ready: boolean;
@@ -34,12 +34,20 @@ function writeQuery(query: string) {
   }
 }
 
+const noStage: readonly PlaygroundControl[] = [];
+
 /**
  * A playground's settings, kept in the query string: `?speed=fast&gap=lg`. On load the values
  * there are read; a value a control can't take falls back to its default and is dropped from the
  * URL. Each change after that rewrites the URL, so a copied address restores the same setup.
+ * `stage` holds settings of the stage itself, such as its sample content: they live in the URL
+ * the same way, and Reset leaves them as they are.
  */
-export function usePlaygroundState(controls: readonly PlaygroundControl[]): PlaygroundState {
+export function usePlaygroundState(
+  props: readonly PlaygroundControl[],
+  stage: readonly PlaygroundControl[] = noStage,
+): PlaygroundState {
+  const controls = useMemo(() => [...props, ...stage], [props, stage]);
   const [values, setValues] = useState<ControlValues>(() => defaultValues(controls));
   const [ready, setReady] = useState(false);
 
@@ -77,7 +85,16 @@ export function usePlaygroundState(controls: readonly PlaygroundControl[]): Play
     (prop: string, value: ControlValue) => setValues((current) => ({ ...current, [prop]: value })),
     [],
   );
-  const reset = useCallback(() => setValues(defaultValues(controls)), [controls]);
+  const reset = useCallback(
+    () =>
+      setValues((current) => ({
+        ...defaultValues(props),
+        ...Object.fromEntries(
+          stage.map((control) => [control.prop, current[control.prop] ?? control.default]),
+        ),
+      })),
+    [props, stage],
+  );
 
   return { values, applied, query, setValue, reset, ready };
 }

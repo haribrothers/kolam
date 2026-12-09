@@ -14,6 +14,8 @@ export interface PlaygroundStageProps {
   replay: number;
   /** The live preview. */
   children: ReactNode;
+  /** A small control in the stage's top corner, such as a choice of sample content. */
+  corner?: ReactNode;
   className?: string;
 }
 
@@ -21,7 +23,13 @@ export interface PlaygroundStageProps {
  * The dotted stage a playground's preview plays on, in the toolbar's theme, mode and direction.
  * "Reduced motion" holds the preview in its still form, as the system setting would.
  */
-export function PlaygroundStage({ view, replay, children, className }: PlaygroundStageProps) {
+export function PlaygroundStage({
+  view,
+  replay,
+  children,
+  corner,
+  className,
+}: PlaygroundStageProps) {
   const theme = stageTheme(view);
   const css = useMemo(
     () => (theme && !builtIntoCss.has(theme) ? generateScopedThemeBlock(tokens, theme) : null),
@@ -35,8 +43,9 @@ export function PlaygroundStage({ view, replay, children, className }: Playgroun
         {...scopes.mode}
         data-testid="playground-stage"
         data-reduced={view.reduced ? "" : undefined}
-        className="flex h-full min-h-64 items-center sm:min-h-80 justify-center overflow-hidden bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-background-sunken bg-size-[16px_16px] p-8 text-foreground"
+        className={`relative flex h-full min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-background-sunken bg-size-[16px_16px] p-8 text-foreground sm:min-h-80 ${corner ? "pt-16" : ""}`}
       >
+        {corner ? <div className="absolute start-3 top-3 z-10">{corner}</div> : null}
         <MotionConfig reducedMotion={view.reduced ? "always" : "user"}>
           <div key={replay} className="flex w-full items-center justify-center">
             {children}
