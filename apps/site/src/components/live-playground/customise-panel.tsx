@@ -1,0 +1,307 @@
+"use client";
+
+import { Button } from "@internal/ui/components/button";
+import { Input } from "@internal/ui/components/input";
+import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { Select, SelectItem } from "@internal/ui/components/select";
+import { Slider } from "@internal/ui/components/slider";
+import { Switch } from "@internal/ui/components/switch";
+import { focusRing } from "@internal/ui/system/control";
+import { type ReactNode, useId, useState } from "react";
+import {
+  type ControlValue,
+  type ControlValues,
+  type PlaygroundControl,
+  sliderLabel,
+} from "@/lib/live-playground/controls";
+
+/** A choice of up to this many options is a segmented control; more is a select. */
+const segmentedUpTo = 3;
+
+type ControlOf<K extends PlaygroundControl["control"]> = Extract<PlaygroundControl, { control: K }>;
+
+function Row({
+  label,
+  value,
+  children,
+}: {
+  label: ReactNode;
+  value?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        {label}
+        {value !== undefined ? (
+          <span className="font-mono text-muted-foreground text-xs" data-slot="control-value">
+            {value}
+          </span>
+        ) : null}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Theme colours as round swatches, one radio each, painted in the stage's theme. Arrow keys move
+ * between them as in any radio group.
+ */
+function Swatches({
+  control,
+  value,
+  onChange,
+  scope,
+}: {
+  control: ControlOf<"color-token">;
+  value: string;
+  onChange: (value: string) => void;
+  scope: Record<string, string | undefined>;
+}) {
+  const labelId = useId();
+  const name = useId();
+  return (
+    <Row
+      label={
+        <span id={labelId} className="text-foreground">
+          {control.label}
+        </span>
+      }
+      value={value}
+    >
+      <div
+        role="radiogroup"
+        aria-labelledby={labelId}
+        className="flex flex-wrap gap-1"
+        data-control={control.prop}
+      >
+        {control.options.map((option) => (
+          <label
+            key={option.value}
+            className="relative inline-flex size-7 items-center justify-center pointer-coarse:size-touch-min"
+          >
+            <input
+              type="radio"
+              name={name}
+              value={option.value}
+              checked={value === option.value}
+              onChange={() => onChange(option.value)}
+              aria-label={option.label}
+              className="peer absolute inset-0 cursor-pointer appearance-none rounded-full"
+            />
+            {/* The swatch takes the colour from the stage's theme and mode. */}
+            <span
+              {...scope}
+              aria-hidden="true"
+              className={`pointer-events-none size-5 rounded-full border border-border ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring peer-focus-visible:outline-offset-2`}
+              style={{ background: `var(--${option.value})` }}
+            />
+          </label>
+        ))}
+      </div>
+    </Row>
+  );
+}
+
+function Control({
+  control,
+  value,
+  onChange,
+  swatchScope,
+}: {
+  control: PlaygroundControl;
+  value: ControlValue;
+  onChange: (value: ControlValue) => void;
+  swatchScope: Record<string, string | undefined>;
+}) {
+  const id = useId();
+  const label = (
+    <label id={`${id}-label`} htmlFor={id} className="text-foreground">
+      {control.label}
+    </label>
+  );
+  switch (control.control) {
+    case "slider":
+      return (
+        <Row
+          label={
+            <span id={`${id}-label`} className="text-foreground">
+              {control.label}
+            </span>
+          }
+          value={sliderLabel(control, Number(value))}
+        >
+          <Slider
+            aria-labelledby={`${id}-label`}
+            min={control.min}
+            max={control.max}
+            step={control.step}
+            value={Number(value)}
+            data-control={control.prop}
+            onValueChange={(next) => onChange(Array.isArray(next) ? (next[0] ?? 0) : next)}
+          />
+        </Row>
+      );
+    case "select":
+      if (control.options.length <= segmentedUpTo) {
+        return (
+          <Row
+            label={
+              <span id={`${id}-label`} className="text-foreground">
+                {control.label}
+              </span>
+            }
+          >
+            <SegmentedControl
+              size="sm"
+              fullWidth
+              aria-labelledby={`${id}-label`}
+              data-control={control.prop}
+              value={String(value)}
+              onValueChange={(next) => onChange(next)}
+              options={control.options.map((option) => ({
+                value: String(option.value),
+                label: option.label,
+              }))}
+            />
+          </Row>
+        );
+      }
+      return (
+        <Row label={label}>
+          <Select
+            id={id}
+            size="sm"
+            aria-labelledby={`${id}-label`}
+            data-control={control.prop}
+            value={String(value)}
+            onValueChange={(next) => onChange(next)}
+          >
+            {control.options.map((option) => (
+              <SelectItem key={String(option.value)} value={String(option.value)}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </Select>
+        </Row>
+      );
+    case "toggle":
+      return (
+        <Switch
+          size="sm"
+          label={control.label}
+          checked={value === true}
+          onCheckedChange={(next) => onChange(next)}
+          data-control={control.prop}
+        />
+      );
+    case "text":
+      return (
+        <Row label={label}>
+          <Input
+            id={id}
+            size="sm"
+            value={String(value)}
+            maxLength={control.max}
+            data-control={control.prop}
+            onChange={(event) => onChange(event.target.value)}
+          />
+        </Row>
+      );
+    case "color-token":
+      return (
+        <Swatches control={control} value={String(value)} onChange={onChange} scope={swatchScope} />
+      );
+  }
+}
+
+export interface CustomisePanelProps {
+  /** What to tune: an item's `meta.controls`, or controls written the same way. */
+  controls: readonly PlaygroundControl[];
+  values: ControlValues;
+  onChange: (prop: string, value: ControlValue) => void;
+  /** Every control back to its default. */
+  onReset: () => void;
+  /** The line under the controls, such as the item's reduced-motion form. */
+  note?: ReactNode;
+  /** The stage's theme and mode attributes, so colour swatches show the stage's colours. */
+  swatchScope?: Record<string, string | undefined>;
+  className?: string;
+}
+
+/**
+ * The "Customise" panel: one control per entry of a controls description, with Reset. Under
+ * 640 px it is collapsed behind its heading until opened.
+ */
+export function CustomisePanel({
+  controls,
+  values,
+  onChange,
+  onReset,
+  note,
+  swatchScope = {},
+  className,
+}: CustomisePanelProps) {
+  const [open, setOpen] = useState(false);
+  const bodyId = useId();
+  const headingId = useId();
+  return (
+    <section
+      aria-labelledby={headingId}
+      data-testid="customise-panel"
+      data-open={open ? "" : undefined}
+      className={`flex flex-col gap-4 p-4 ${className ?? ""}`}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <h3 id={headingId} className="font-semibold text-foreground text-sm">
+          {/* On a phone the heading opens and closes the panel; from 640 px it is always open. */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={bodyId}
+            onClick={() => setOpen((current) => !current)}
+            className={`inline-flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-touch-min sm:hidden ${focusRing}`}
+          >
+            Customise
+            <svg
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+              focusable={false}
+              className={`size-4 fill-none stroke-current transition-transform duration-(--duration-fast) ${open ? "rotate-180" : ""}`}
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <span className="max-sm:hidden">Customise</span>
+        </h3>
+        <Button variant="ghost" size="sm" onClick={onReset} className={open ? "" : "max-sm:hidden"}>
+          Reset
+        </Button>
+      </div>
+      <div
+        id={bodyId}
+        data-testid="customise-controls"
+        className={`flex-col gap-5 ${open ? "flex" : "flex max-sm:hidden"}`}
+      >
+        {controls.map((control) => (
+          <Control
+            key={control.prop}
+            control={control}
+            value={values[control.prop] ?? control.default}
+            onChange={(value) => onChange(control.prop, value)}
+            swatchScope={swatchScope}
+          />
+        ))}
+        {note ? (
+          <p className="text-muted-foreground text-xs leading-relaxed" data-testid="customise-note">
+            {note}
+          </p>
+        ) : null}
+      </div>
+    </section>
+  );
+}

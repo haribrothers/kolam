@@ -216,6 +216,82 @@ test.describe("US-MOT-09", () => {
     });
   });
 
+  test.describe("the props their playgrounds tune", () => {
+    /** Opens an effect's page with some props set through its query string. */
+    async function tuned(page: Page, name: string, query: string) {
+      await page.goto(`/effects/${name}${query}`);
+      await expect(page.locator("[data-testid=effect-playground][data-ready]")).toBeVisible();
+      return page.getByTestId("playground-stage").locator(`[data-slot=${name}]`);
+    }
+    /** How long one run of the first animation under the locator takes, in ms. */
+    const duration = (locator: Locator) =>
+      locator.evaluate((element) =>
+        Number(element.getAnimations({ subtree: true })[0]?.effect?.getComputedTiming().duration),
+      );
+    /** The colour a token resolves to under the locator. */
+    const token = (locator: Locator, name: string) =>
+      locator.evaluate((element, name) => {
+        const i = document.createElement("i");
+        i.style.color = `var(${name})`;
+        element.append(i);
+        const color = getComputedStyle(i).color;
+        i.remove();
+        return color;
+      }, name);
+
+    test("pulli-field: waveSpeed slows the waves and crest colours their crest", async ({
+      page,
+    }) => {
+      const normal = await tuned(page, "pulli-field", "");
+      await expect.poll(() => duration(normal)).toBeGreaterThan(0);
+      const base = await duration(normal);
+      const slow = await tuned(page, "pulli-field", "?waveSpeed=slow&crest=chart-2");
+      await expect.poll(() => duration(slow)).toBeCloseTo(base * 1.5, 0);
+      const crest = await token(slow, "--chart-2");
+      const keyframes = await slow.evaluate((element) => {
+        const effect = element.querySelector("span")?.getAnimations()[0]?.effect as
+          | KeyframeEffect
+          | undefined;
+        return effect?.getKeyframes().map((frame) => frame.backgroundColor) ?? [];
+      });
+      expect(keyframes).toContain(crest);
+    });
+
+    test("marquee: gap spaces the items and fadeEdges masks both edges", async ({ page }) => {
+      const gap = (locator: Locator) =>
+        locator
+          .locator("> div")
+          .first()
+          .evaluate((track) => getComputedStyle(track).columnGap);
+      const medium = await gap(await tuned(page, "marquee", ""));
+      const wide = await tuned(page, "marquee", "?gap=lg&fadeEdges=true");
+      expect(Number.parseFloat(await gap(wide))).toBeGreaterThan(Number.parseFloat(medium));
+      expect(await wide.evaluate((element) => getComputedStyle(element).maskImage)).toContain(
+        "linear-gradient",
+      );
+    });
+
+    test("text-shimmer: speed shortens the sweep", async ({ page }) => {
+      const normal = await tuned(page, "text-shimmer", "");
+      await expect.poll(() => duration(normal)).toBeGreaterThan(0);
+      const base = await duration(normal);
+      const fast = await tuned(page, "text-shimmer", "?speed=fast");
+      await expect.poll(() => duration(fast)).toBeCloseTo(base * 0.5, 0);
+    });
+
+    test('number-ticker: format "compact" shortens the number', async ({ page }) => {
+      const ticker = await tuned(page, "number-ticker", "?value=9500&format=compact");
+      await expect(ticker.locator("[aria-hidden=true]")).toHaveText("9.5K");
+    });
+
+    test("typewriter: caret off leaves the caret out", async ({ page }) => {
+      const typed = await tuned(page, "typewriter", "?caret=false");
+      await expect(typed).toContainText("Build it once. Theme it forever.");
+      await expect.poll(() => animations(typed)).toEqual([]);
+      await expect(typed.locator("[aria-hidden=true] > span")).toHaveCount(0);
+    });
+  });
+
   test("an effect off screen doesn't start", async ({ page }) => {
     await page.addInitScript(() => {
       document.addEventListener("DOMContentLoaded", () => {

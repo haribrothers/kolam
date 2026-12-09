@@ -1,12 +1,4 @@
 import type { BreadcrumbItem } from "@internal/ui/components/breadcrumb";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@internal/ui/components/table";
 import type { TOCItemType } from "fumadocs-core/toc";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -15,6 +7,7 @@ import { ComponentMenu } from "@/components/components-docs/component-menu";
 import { ComponentNav, type ComponentNavProps } from "@/components/components-docs/component-nav";
 import { ComponentPreview } from "@/components/components-docs/component-preview";
 import { ExampleProvider, ExamplesList } from "@/components/components-docs/examples";
+import { PropsTable } from "@/components/components-docs/props-table";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
@@ -59,7 +52,16 @@ const statusNote: Record<ComponentPageData["status"], string> = {
   deprecated: "Deprecated.",
 };
 
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+/** One titled section of a component or effect page, linked from "On this page". */
+export function Section({
+  id,
+  title,
+  children,
+}: {
+  id: string;
+  title: string;
+  children: ReactNode;
+}) {
   return (
     <section aria-labelledby={id} className="mt-12 flex flex-col gap-4">
       <h2 id={id} className="scroll-mt-22 font-semibold text-foreground text-xl tracking-tight">
@@ -138,71 +140,7 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
               </ExampleProvider>
 
               <Section id="props" title="Props">
-                {page.props.length === 0 ? (
-                  <p className="text-muted-foreground">
-                    {page.title} takes no props of its own beyond{" "}
-                    <code className={code}>children</code> and{" "}
-                    <code className={code}>className</code>.
-                  </p>
-                ) : (
-                  <>
-                    <div className="hidden sm:block" data-testid="props-table">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Prop</TableHead>
-                            <TableHead>Type</TableHead>
-                            <TableHead>Default</TableHead>
-                            <TableHead>Description</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {page.props.map((prop) => (
-                            <TableRow key={prop.name}>
-                              <TableCell className={`${code} text-foreground`}>
-                                {prop.name}
-                                {prop.required ? (
-                                  <span className="sr-only"> (required)</span>
-                                ) : null}
-                                {prop.required ? (
-                                  <span aria-hidden="true" className="text-danger-text">
-                                    *
-                                  </span>
-                                ) : null}
-                              </TableCell>
-                              <TableCell className={`${code} text-muted-foreground`}>
-                                {prop.type}
-                              </TableCell>
-                              <TableCell className={`${code} text-muted-foreground`}>
-                                {prop.default ?? "—"}
-                              </TableCell>
-                              <TableCell>{prop.description ?? ""}</TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                    <ul className="flex flex-col gap-3 sm:hidden" data-testid="props-cards">
-                      {page.props.map((prop) => (
-                        <li
-                          key={prop.name}
-                          className="flex flex-col gap-1 rounded-card border border-border p-3"
-                        >
-                          <span className={`${code} text-foreground`}>
-                            {prop.name}
-                            {prop.required ? " (required)" : ""}
-                          </span>
-                          <span className={`${code} break-words text-muted-foreground text-xs`}>
-                            {prop.type} · default {prop.default ?? "—"}
-                          </span>
-                          {prop.description ? (
-                            <span className="text-foreground text-sm">{prop.description}</span>
-                          ) : null}
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                )}
+                <PropsTable page={page} />
               </Section>
 
               <Section id="accessibility" title="Accessibility">

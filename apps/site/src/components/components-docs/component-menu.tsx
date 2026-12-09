@@ -11,6 +11,7 @@ import {
 } from "@internal/ui/components/sheet";
 import { useEffect, useState } from "react";
 import { DocsSidebar, type DocsSidebarProps } from "@/components/docs/docs-sidebar";
+import { EffectNav } from "@/components/effects/effect-nav";
 import { MenuIcon } from "@/components/site/icons";
 import { ComponentNav, type ComponentNavProps } from "./component-nav";
 
@@ -51,7 +52,16 @@ export function ComponentMenu({
           <SheetTitle>Docs</SheetTitle>
         </SheetHeader>
         <SheetBody className="flex flex-col gap-6">
-          <ComponentNav {...nav} onNavigate={() => setOpen(false)} />
+          {/* Effects are listed by family, each family a group that opens and closes. */}
+          {nav.section === "effects" ? (
+            <EffectNav
+              groups={nav.groups}
+              current={nav.current}
+              onNavigate={() => setOpen(false)}
+            />
+          ) : (
+            <ComponentNav {...nav} onNavigate={() => setOpen(false)} />
+          )}
           <DocsSidebar tree={tree} releases={releases} onNavigate={() => setOpen(false)} />
         </SheetBody>
       </SheetContent>

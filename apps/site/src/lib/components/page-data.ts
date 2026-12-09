@@ -1,4 +1,6 @@
 import type { ComponentDoc } from "@internal/registry-build/component-docs";
+import { itemControls } from "@kolamui/registry";
+import type { EffectControl } from "@kolamui/schema";
 import type { RegistryItem } from "../registry-items.ts";
 
 /**
@@ -14,6 +16,8 @@ export interface ComponentPageData extends ComponentDoc {
   prompt: string;
   /** The first published version is under 60 days old. */
   isNew: boolean;
+  /** An effect's playground controls (`meta.controls`), as the registry serves them. */
+  controls?: EffectControl[];
 }
 
 /** How long a component counts as new after its first published version. */
@@ -46,6 +50,14 @@ export function componentPagesFor(
   return docs.flatMap((doc) => {
     const item = served.get(doc.name);
     if (!item) return [];
-    return [{ ...doc, status: item.status, isNew: isNewItem(item.meta?.publishedAt, today) }];
+    const controls = itemControls(item.meta);
+    return [
+      {
+        ...doc,
+        status: item.status,
+        isNew: isNewItem(item.meta?.publishedAt, today),
+        ...(controls ? { controls } : {}),
+      },
+    ];
   });
 }

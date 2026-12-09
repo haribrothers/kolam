@@ -3,9 +3,9 @@ import { expect, test } from "@playwright/test";
 import { componentExamples } from "./support/component-examples";
 import { measureTouchTargets } from "./support/touch-targets";
 
-// Axe over the component index, component pages and an effect page (the same template at
-// /effects/<name>), in light and dark, at desktop and phone widths, and over every extra example
-// in the preview route.
+// Axe over the component index, component pages and an effect page (/effects/<name>, with its
+// playground), in light and dark, at desktop and phone widths, and over every extra example in
+// the preview route.
 const pages = [
   "/docs/components",
   "/docs/components/dialog",
@@ -22,7 +22,10 @@ for (const scheme of ["light", "dark"] as const) {
       for (const path of pages) {
         test(`${path} has no axe violations`, async ({ page }) => {
           await page.goto(path);
-          if (path !== "/docs/components/shadcn" && path !== "/docs/components") {
+          if (path.startsWith("/effects/")) {
+            // An effect page has its playground in the page, not a preview frame.
+            await expect(page.locator("[data-testid=effect-playground][data-ready]")).toBeVisible();
+          } else if (path !== "/docs/components/shadcn" && path !== "/docs/components") {
             const frame = page.frameLocator('[data-testid="component-preview"]');
             await expect(frame.locator("main[data-ready]")).toBeAttached({ timeout: 30_000 });
           }

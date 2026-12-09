@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ComponentPage, componentPageMetadata } from "@/components/components-docs/component-page";
+import { componentPageMetadata } from "@/components/components-docs/component-page";
+import { EffectDocPage } from "@/components/effects/effect-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
-import { effectNavGroups, effectPage, effectPages } from "@/lib/components/catalog";
+import { effectPage, effectPages } from "@/lib/components/catalog";
 import { effectFamilyLabel } from "@/lib/effects-gallery";
 import { showsMotionPages } from "@/lib/motion-pages";
 
@@ -31,17 +32,8 @@ export async function generateMetadata({ params }: EffectPageProps): Promise<Met
   return componentPageMetadata(page, page.family ? effectFamilyLabel(page.family) : undefined);
 }
 
-/** One effect's page, on the component page template, under Effects and its family. */
+/** One effect's page: its playground, then install, reduced motion, props and accessibility. */
 export default async function EffectPage({ params }: EffectPageProps) {
   const page = pageFor((await params).name);
-  return (
-    <ComponentPage
-      page={page}
-      breadcrumb={[
-        { label: "Effects", href: "/effects" },
-        ...(page.family ? [{ label: effectFamilyLabel(page.family) }] : []),
-      ]}
-      nav={{ section: "effects", groups: effectNavGroups(), current: page.name }}
-    />
-  );
+  return <EffectDocPage page={page} />;
 }

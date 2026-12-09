@@ -1,0 +1,93 @@
+import { type ControlValues, changedControls, type PlaygroundControl } from "./controls.ts";
+
+/**
+ * The code a playground shows and copies: an import and one JSX element with the props the reader
+ * changed. Props left at their defaults are never written.
+ */
+
+/** What the element looks like apart from its controls. */
+export interface CodeSource {
+  /** The component, such as "Marquee". */
+  element: string;
+  /** Where it is imported from, such as "@/components/ui/marquee". */
+  importFrom: string;
+  /** Props every copy carries, written first and as they are: `label="Customer logos"`. */
+  fixed?: readonly string[];
+  /** Lines inside the element, such as sample content. A `children` control replaces them. */
+  children?: string;
+  /** Controls written even at their default, because the prop has no default of its own. */
+  alwaysWrite?: readonly string[];
+}
+
+/** The name of a component from its item name: "spotlight-card" is "SpotlightCard". */
+export function componentName(name: string): string {
+  return name
+    .split("-")
+    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+    .join("");
+}
+
+/** One prop as JSX: `speed="fast"`, `columns={21}`, `reverse`, `caret={false}`. */
+export function jsxProp(name: string, value: string | number | boolean): string {
+  if (value === true) return name;
+  if (typeof value === "string" && !/["\\{}\n]/.test(value)) return `${name}="${value}"`;
+  return `${name}={${JSON.stringify(value)}}`;
+}
+
+/** Text as JSX children, wrapped in braces when it has characters JSX would read. */
+export function jsxText(text: string): string {
+  return /[{}<>]/.test(text) || text !== text.trim() ? `{${JSON.stringify(text)}}` : text;
+}
+
+const indent = (lines: string, by = "  ") =>
+  lines
+    .split("\n")
+    .map((line) => (line ? `${by}${line}` : line))
+    .join("\n");
+
+/** The import line and the JSX for a setup. */
+export function playgroundCode(
+  source: CodeSource,
+  controls: readonly PlaygroundControl[],
+  values: ControlValues,
+): string {
+  const always = new Set(source.alwaysWrite ?? []);
+  const changed = new Set(changedControls(controls, values).map((control) => control.prop));
+  const written = controls.filter(
+    (control) =>
+      control.prop !== "children" && (changed.has(control.prop) || always.has(control.prop)),
+  );
+  const childrenControl = controls.find((control) => control.prop === "children");
+  const children =
+    childrenControl !== undefined
+      ? jsxText(String(values.children ?? childrenControl.default))
+      : source.children;
+  const props = [
+    ...(source.fixed ?? []),
+    ...written.map((control) => jsxProp(control.prop, values[control.prop] ?? control.default)),
+  ];
+  const opening = props.length > 0 ? `${source.element} ${props.join(" ")}` : source.element;
+  // Long openings break one prop per line, as a formatter would.
+  const open =
+    opening.length + 2 > 80
+      ? `${source.element}\n${props.map((prop) => `  ${prop}`).join("\n")}\n`
+      : opening;
+  const jsx = children
+    ? `<${open}>\n${indent(children)}\n</${source.element}>`
+    : `<${open}${open.endsWith("\n") ? "" : " "}/>`;
+  return `import { ${source.element} } from "${source.importFrom}"\n\n${jsx}`;
+}
+
+/**
+ * The comment under the code: where to share this setup, the page's address with only the
+ * changed controls in its query string.
+ */
+export function shareComment(address: string): string {
+  return `// Only changed props are written. Share this setup: ${address}`;
+}
+
+/** A page's address without its scheme, as the share comment shows it. */
+export function shareAddress(siteUrl: string, path: string, query: string): string {
+  const host = siteUrl.replace(/^https?:\/\//, "").replace(/\/$/, "");
+  return `${host}${path}${query ? `?${query}` : ""}`;
+}

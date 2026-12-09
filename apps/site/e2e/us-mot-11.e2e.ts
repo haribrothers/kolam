@@ -155,9 +155,15 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       await expect(header.getByRole("link", { name: "Components" })).not.toHaveAttribute(
         "aria-current",
       );
-      // The component page template: preview, install, examples, props, accessibility.
-      await expect(page.getByTestId("component-preview")).toBeVisible();
-      for (const heading of ["Installation", "Examples", "Props", "Accessibility", "Changelog"]) {
+      // The effect page: its playground, then install, reduced motion, props, accessibility.
+      await expect(page.getByTestId("effect-playground")).toBeVisible();
+      for (const heading of [
+        "Installation",
+        "Reduced motion",
+        "Props",
+        "Accessibility",
+        "Related",
+      ]) {
         await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
       }
       await breadcrumb.getByRole("link", { name: "Effects" }).click();
@@ -171,6 +177,11 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "href",
         "/effects",
       );
+      // Each family opens to its effects; the page's own family starts open.
+      for (const family of ["Text", "Backgrounds", "Cards", "Carousels"]) {
+        const group = menu.getByRole("button", { name: family });
+        if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
+      }
       const links = menu.getByRole("link").filter({ hasNotText: "All effects" });
       await expect(links).toHaveCount(galleryEffects.length);
       for (const effect of galleryEffects) {

@@ -5,21 +5,39 @@ import { effectUrl } from "./registry-items.ts";
  * the effect's page, which has its install command.
  */
 
-export type EffectFamily = "text" | "backgrounds" | "cards" | "carousels";
+export type EffectFamily =
+  | "text"
+  | "backgrounds"
+  | "cards"
+  | "carousels"
+  | "scroll"
+  | "pointer"
+  | "feedback"
+  | "component-effects";
 
+/** Every family, in the order the gallery and the effect menu list them. */
 export const effectFamilyTitles: Record<EffectFamily, string> = {
   text: "Text",
   backgrounds: "Backgrounds",
   cards: "Cards",
   carousels: "Carousels",
+  scroll: "Scroll",
+  pointer: "Pointer",
+  feedback: "Feedback",
+  "component-effects": "Component effects",
 };
+
+const sentenceCase = (word: string) =>
+  word.replace(/-/g, " ").replace(/^./, (first) => first.toUpperCase());
 
 /** The label of an effect's family (`meta.family`): "Text" for `text`. */
 export function effectFamilyLabel(family: string): string {
-  return (
-    (effectFamilyTitles as Readonly<Record<string, string>>)[family] ??
-    family.replace(/-/g, " ").replace(/^./, (first) => first.toUpperCase())
-  );
+  return (effectFamilyTitles as Readonly<Record<string, string>>)[family] ?? sentenceCase(family);
+}
+
+/** How a tag (`meta.tags`) reads on an effect's page: "3D" for `3d`, "Pointer" for `pointer`. */
+export function effectTagLabel(tag: string): string {
+  return tag === "3d" ? "3D" : sentenceCase(tag);
 }
 
 export interface GalleryEffect {
