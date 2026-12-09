@@ -39,7 +39,7 @@ const usage = `import { Motion, MotionList } from "@/components/motion"
 export function UsePreset() {
   return (
     <div className="not-prose my-6 flex flex-col gap-6">
-      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         <div className="flex flex-col gap-3">
           <PresetTiles />
           <p className="text-muted-foreground text-sm">

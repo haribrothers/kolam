@@ -185,3 +185,16 @@ test.describe("US-MOT-04", () => {
     });
   }
 });
+
+test.describe("US-MOT-04 on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the page fits the screen with no sideways scroll", async ({ page }) => {
+    await open(page);
+    await expect(tile(page, "fade-up")).toBeVisible();
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+});
