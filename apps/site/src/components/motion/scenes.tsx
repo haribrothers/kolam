@@ -260,7 +260,7 @@ function DrawerScene() {
           ] as const
         ).map(([colour, width]) => (
           <span key={colour} className="flex items-center gap-1.5">
-            <span className={join("size-2 shrink-0 rounded-[2px]", colour)} />
+            <span className={join("size-2 shrink-0 rounded-xs", colour)} />
             <Bar w={width} />
           </span>
         ))}
@@ -356,7 +356,7 @@ function ChartScene() {
           {[35, 50, 42, 60, 55, 72, 66, 92].map((height, index) => (
             <span
               key={height}
-              className={join("w-3 rounded-t-[2px]", index === 7 ? "bg-chart-3" : "bg-chart-3/35")}
+              className={join("w-3 rounded-t-xs", index === 7 ? "bg-chart-3" : "bg-chart-3/35")}
               style={{ height: `${height}%` }}
             />
           ))}
