@@ -7,6 +7,7 @@ import {
   findThemeBlock,
   generateThemeBlock,
   layoutStyles,
+  motionSchemes,
   radii,
   themeFile,
   themeFonts,
@@ -36,6 +37,8 @@ export interface InitOptions {
   layout?: string;
   density?: string;
   radius?: string;
+  /** The motion scheme; standard when left out. */
+  motion?: string;
   /** Comma-separated tool ids; `false` is --no-ai. */
   ai?: string | boolean;
   template?: string;
@@ -299,6 +302,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   const density = options.density ? oneOf("density", options.density, densities) : undefined;
   const radius = options.radius ? oneOf("radius", options.radius, radii) : undefined;
+  const motion = options.motion ? oneOf("motion", options.motion, motionSchemes) : undefined;
   const answers = await answer(ctx, options);
   const alias = aliases(project);
 
@@ -311,6 +315,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     iconLibrary: answers.icons,
     ...(density ? { density } : {}),
     ...(radius ? { radius } : {}),
+    ...(motion ? { motion: { scheme: motion } } : {}),
     rsc: project.rsc,
     tailwind: { css: cssPath },
     aliases: { ...alias.extra, ui: alias.ui, lib: alias.lib },
@@ -337,6 +342,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
         style: answers.layout,
         ...(density ? { density } : {}),
         ...(radius ? { radius } : {}),
+        ...(motion ? { motion } : {}),
       }),
       css,
     );

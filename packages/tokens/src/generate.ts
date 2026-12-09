@@ -198,6 +198,8 @@ function rootEntries(tokens: Tokens, options: CssOptions): RootEntry[] {
     ...motion.spring.map((t) => ({ raw: springDeclaration(t) })),
     ...statics(motion.stagger),
     ...statics(motion.depth),
+    // Moment tokens are written as they are, so a project overrides one by its own name.
+    ...motion.moments.tokens.map((t) => ({ raw: decl(t.name, t.value) })),
     ...statics(tokens.zIndex.tokens),
     ...statics(tokens.opacity.tokens),
     ...Object.entries(tokens.type.families).map(([family, stack]) =>

@@ -19,6 +19,7 @@ function notedGroups(tokens: Tokens): [string, { name: string; usage?: string }[
     ["motion.spring", tokens.motion.spring],
     ["motion.stagger", tokens.motion.stagger],
     ["motion.depth", tokens.motion.depth],
+    ["motion.moments", tokens.motion.moments.tokens],
     ["aliases", tokens.aliases.tokens],
     ["type", tokens.type.groups.flatMap((g) => g.styles)],
   ];

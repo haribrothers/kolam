@@ -117,6 +117,31 @@ export interface StaggerToken {
   usage: string;
 }
 
+/** The values one motion scheme gives the duration, easing and spring tokens it sets. */
+export interface MotionSchemeValues {
+  usage: string;
+  "duration-fast": string;
+  "duration-base": string;
+  "duration-slow": string;
+  "duration-slower": string;
+  "ease-standard": string;
+  "ease-enter": string;
+  "ease-exit": string;
+  "spring-snappy": { stiffness: number; damping: number };
+  "spring-gentle": { stiffness: number; damping: number };
+  "spring-bouncy": { stiffness: number; damping: number };
+}
+
+/** The five motion schemes, by name (`kolam.json` `motion.scheme`). */
+export interface MotionSchemes {
+  note: string;
+  standard: MotionSchemeValues;
+  expressive: MotionSchemeValues;
+  calm: MotionSchemeValues;
+  snappy: MotionSchemeValues;
+  productive: MotionSchemeValues;
+}
+
 /** Radius scale for one radius setting: token name -> length. */
 export type RadiusScale = Record<string, string>;
 
@@ -163,6 +188,10 @@ export interface Tokens {
     stagger: StaggerToken[];
     /** CSS 3D for presets and effects: the same in every scheme. */
     depth: StaticToken[];
+    /** Motion schemes: values for the duration, easing and spring tokens, set together. */
+    schemes: MotionSchemes;
+    /** How animated components enter, exit, respond to a press, move an indicator and expand. */
+    moments: { note: string; tokens: StaticToken[] };
   };
   chart: { tokens: StaticToken[] };
   zIndex: { tokens: StaticToken[] };

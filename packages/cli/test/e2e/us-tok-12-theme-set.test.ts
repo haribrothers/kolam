@@ -77,7 +77,7 @@ describe("US-TOK-12 kolam theme set", () => {
     const unknown = await kolam(["theme", "set", "brand=#2F6FB0"], { cwd: dir });
     expect(unknown.exitCode).toBe(1);
     expect(unknown.stdout).toContain(
-      "There's no theme setting called brand. Use accent, neutral, primary, radius, sans or mono.",
+      "There's no theme setting called brand. Use accent, neutral, primary, radius, sans, mono or motion.",
     );
     const bad = await kolam(["theme", "set", "neutral=sand", "--json"], { cwd: dir });
     expect(bad.exitCode).toBe(1);

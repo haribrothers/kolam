@@ -68,6 +68,25 @@ describe("kolam.json", () => {
   });
 });
 
+describe("US-MOT-15 kolam.json motion.scheme", () => {
+  const base = { tailwind: { css: "a.css" } };
+
+  it("defaults to standard and keeps reducedMotion's default", () => {
+    expect(kolamJson.parse(base).motion).toEqual({ reducedMotion: "user", scheme: "standard" });
+    expect(kolamJson.parse({ ...base, motion: { reducedMotion: "never" } }).motion).toEqual({
+      reducedMotion: "never",
+      scheme: "standard",
+    });
+  });
+
+  it("accepts the five schemes and nothing else", () => {
+    for (const scheme of ["standard", "expressive", "calm", "snappy", "productive"]) {
+      expect(kolamJson.safeParse({ ...base, motion: { scheme } }).success, scheme).toBe(true);
+    }
+    expect(kolamJson.safeParse({ ...base, motion: { scheme: "wild" } }).success).toBe(false);
+  });
+});
+
 describe("kolam.lock", () => {
   it("accepts locked items with hashed files", () => {
     const lock = {

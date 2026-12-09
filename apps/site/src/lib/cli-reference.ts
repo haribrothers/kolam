@@ -1,6 +1,6 @@
 import { hasPhaseShipped, type Phase, type PhaseContext } from "@internal/config/flags";
 import { exitCodes } from "@kolamui/registry";
-import { iconLibrary, itemKind, kolamJson, primitives } from "@kolamui/schema";
+import { iconLibrary, itemKind, kolamJson, motionScheme, primitives } from "@kolamui/schema";
 import type { SiteEnvironment } from "./release.ts";
 
 // The CLI reference page is built from the CLI's own command definitions (`kolamui/reference.json`,
@@ -97,6 +97,7 @@ export const commandSections: readonly { title: string; commands: readonly strin
 /** Commands and flags left out until the phase that ships them. */
 export const heldBack: Readonly<Record<string, Phase>> = {
   "init --template": 4,
+  "init --motion": 3,
   publish: 6,
   "registry create": 6,
   yank: 6,
@@ -125,6 +126,7 @@ export const flagNotes: Readonly<Record<string, { type?: string; default?: strin
   "init --layout": { type: quoted(enumOf(kolamJson.shape.style)), default: '"flat"' },
   "init --density": { type: quoted(enumOf(kolamJson.shape.density)), default: '"default"' },
   "init --radius": { type: quoted(enumOf(kolamJson.shape.radius)), default: '"md"' },
+  "init --motion": { type: quoted(motionScheme.options), default: '"standard"' },
   "init --ai": { type: "comma-separated ids" },
   "init --template": { type: "template name" },
   "add --ai": { type: "comma-separated ids", default: "ai.tools" },

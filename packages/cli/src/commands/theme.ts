@@ -11,7 +11,10 @@ import {
   generateScopedThemeBlock,
   generateThemeBlock,
   generateThemeFromSeed,
+  isMotionScheme,
   type LayoutStyle,
+  type MotionScheme,
+  motionSchemes,
   neutralFamilyNames,
   type Radius,
   type ThemeFile,
@@ -50,12 +53,20 @@ function assertKnown(id: string): void {
   }
 }
 
+/** The motion scheme kolam.json sets, if any. */
+function projectScheme(raw: Record<string, unknown>): MotionScheme | undefined {
+  const scheme = (raw.motion as { scheme?: unknown } | undefined)?.scheme;
+  return isMotionScheme(scheme) ? scheme : undefined;
+}
+
 /** The project settings a theme block carries, as kolam.json sets them (unset keys stay unset). */
 function blockSettings(raw: Record<string, unknown>) {
+  const motion = projectScheme(raw);
   return {
     ...(typeof raw.density === "string" ? { density: raw.density as Density } : {}),
     ...(typeof raw.radius === "string" ? { radius: raw.radius as Radius } : {}),
     style: ((raw.style as LayoutStyle | undefined) ?? "flat") as LayoutStyle,
+    ...(motion ? { motion } : {}),
   };
 }
 
@@ -177,6 +188,7 @@ async function writeThemeBlock(
     file,
     seed,
     radius,
+    motion,
     rerun,
     done,
   }: {
@@ -187,13 +199,18 @@ async function writeThemeBlock(
     file?: ThemeFile;
     seed?: ThemeSeed;
     radius?: Radius;
+    motion?: MotionScheme;
     rerun: string;
     done?: (replaced: string | null) => string;
   },
 ): Promise<Record<string, unknown>> {
   const { cwd, out } = ctx;
   const cssFile = path.join(cwd, cssPath);
-  const settings = { ...blockSettings(raw), ...(radius ? { radius } : {}) };
+  const settings = {
+    ...blockSettings(raw),
+    ...(radius ? { radius } : {}),
+    ...(motion ? { motion } : {}),
+  };
   const current = findThemeBlock(css);
   const block = withEol(
     generateThemeBlock(tokens, file ? { file, ...settings } : { theme: id, ...settings }),
@@ -234,6 +251,14 @@ async function writeThemeBlock(
     theme: id,
     ...(radius ? { radius } : {}),
     ...(seed ? { themeSeed: seed } : {}),
+    ...(motion
+      ? {
+          motion: {
+            ...((raw.motion as Record<string, unknown> | undefined) ?? {}),
+            scheme: motion,
+          },
+        }
+      : {}),
   };
   await writeFile(path.join(cwd, "kolam.json"), `${JSON.stringify(updated, null, 2)}\n`);
   if (!out.json) {
@@ -277,8 +302,10 @@ async function writeThemeBlock(
   return { theme: id, css: cssPath, packages: missing, unusedPackages: unused, backup };
 }
 
-const settingKeys = ["accent", "neutral", "primary", "radius", "sans", "mono"] as const;
+const settingKeys = ["accent", "neutral", "primary", "radius", "sans", "mono", "motion"] as const;
 type SettingKey = (typeof settingKeys)[number];
+/** The settings a theme's colours, radius and fonts are built from; `motion` leaves them alone. */
+const seedKeys = settingKeys.filter((key) => key !== "motion");
 const radii: Radius[] = ["none", "sm", "md", "lg", "full"];
 
 /** Reads `key=value` pairs, naming the first one that isn't a known setting with a valid value. */
@@ -286,7 +313,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
   if (args.length === 0) {
     throw new KolamError(
       "E_VALIDATION",
-      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans and mono.",
+      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans, mono and motion.",
     );
   }
   const settings: Partial<Record<SettingKey, string>> = {};
@@ -297,7 +324,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (!settingKeys.includes(key)) {
       throw new KolamError(
         "E_VALIDATION",
-        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans or mono.`,
+        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans, mono or motion.`,
         { fields: [{ path: key, message: "Not a theme setting." }] },
       );
     }
@@ -313,6 +340,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
       fail(`one of ${neutralFamilyNames.join(", ")}`);
     if (key === "primary" && value !== "neutral" && value !== "accent") fail("neutral or accent");
     if (key === "radius" && !radii.includes(value as Radius)) fail(`one of ${radii.join(", ")}`);
+    if (key === "motion" && !isMotionScheme(value)) fail(`one of ${motionSchemes.join(", ")}`);
     settings[key] = key === "accent" && !value.startsWith("#") ? `#${value}` : value;
   }
   return settings;
@@ -322,7 +350,9 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
  * `kolam theme set accent=#2F6FB0 neutral=slate primary=accent radius=lg sans=Inter mono="JetBrains
  * Mono"`: changes the five things a theme is made from and rebuilds every colour from them, with
  * every contrast check. The seed starts from the project's current theme and is kept in kolam.json,
- * so later calls change only what they name; the theme becomes `local:custom`.
+ * so later calls change only what they name; the theme becomes `local:custom`. `motion=<scheme>`
+ * sets kolam.json's `motion.scheme` and the duration, easing and spring tokens of the theme block;
+ * on its own it leaves the theme, its colours and its seed alone.
  */
 export async function themeSet(ctx: Context, _options: object, args: string[]): Promise<unknown> {
   const changes = parseSettings(args);
@@ -333,6 +363,12 @@ export async function themeSet(ctx: Context, _options: object, args: string[]): 
       "E_VALIDATION",
       `This project uses the Studio theme ${config.theme}. Change it in Studio, or start from a built-in theme with kolam theme add kolam.`,
     );
+  }
+  const motion = changes.motion as MotionScheme | undefined;
+  const cssPath = config.tailwind.css;
+  const rerun = `kolam theme set ${args.join(" ")}`;
+  if (motion && !seedKeys.some((key) => changes[key] !== undefined)) {
+    return setMotionScheme(ctx, { raw, theme: config.theme, cssPath, motion, rerun });
   }
   const base: ThemeSeed =
     config.theme === CUSTOM_THEME && raw.themeSeed
@@ -357,7 +393,6 @@ export async function themeSet(ctx: Context, _options: object, args: string[]): 
       { fields: [{ path: "accent", message: "Try a darker or more saturated accent." }] },
     );
   }
-  const cssPath = config.tailwind.css;
   const css = await readFile(path.join(cwd, cssPath), "utf8");
   const named = settingKeys.filter((key) => changes[key] !== undefined);
   const result = await writeThemeBlock(ctx, {
@@ -368,9 +403,57 @@ export async function themeSet(ctx: Context, _options: object, args: string[]): 
     file,
     seed,
     ...(changes.radius ? { radius: changes.radius as Radius } : {}),
-    rerun: `kolam theme set ${args.join(" ")}`,
+    ...(motion ? { motion } : {}),
+    rerun,
     done: () =>
       `Set ${named.map((key) => `${key} to ${changes[key]}`).join(", ")}. Rebuilt ${Object.keys(file.tokens).length} colours in ${cssPath}; every contrast check passes.`,
   });
-  return { ...result, seed };
+  return { ...result, seed, motionScheme: motion ?? projectScheme(raw) ?? "standard" };
+}
+
+/**
+ * `kolam theme set motion=<scheme>` on its own: rewrites the project's theme block with the
+ * scheme's durations, easings and springs and keeps the theme, its colours and its seed. A built-in
+ * theme is rebuilt from its file and `local:custom` from kolam.json's `themeSeed`; any other theme
+ * has nothing to rebuild it from.
+ */
+async function setMotionScheme(
+  ctx: Context,
+  {
+    raw,
+    theme,
+    cssPath,
+    motion,
+    rerun,
+  }: {
+    raw: Record<string, unknown>;
+    theme: string;
+    cssPath: string;
+    motion: MotionScheme;
+    rerun: string;
+  },
+): Promise<unknown> {
+  const seed = theme === CUSTOM_THEME ? (raw.themeSeed as ThemeSeed | undefined) : undefined;
+  if (!seed && !builtInThemeFiles[theme]) {
+    throw new KolamError(
+      "E_VALIDATION",
+      `Kolam can't rebuild the ${theme} theme block, so it can't set its motion. Start from a built-in theme with kolam theme add kolam, then run ${rerun}.`,
+      { fields: [{ path: "motion", message: "The theme block can't be rebuilt." }] },
+    );
+  }
+  const css = await readFile(path.join(ctx.cwd, cssPath), "utf8");
+  const result = await writeThemeBlock(ctx, {
+    raw,
+    cssPath,
+    css,
+    id: theme,
+    ...(seed
+      ? { file: generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" }), seed }
+      : {}),
+    motion,
+    rerun,
+    done: () =>
+      `Set motion to ${motion}. The durations, easings and springs in ${cssPath} use the ${motion} scheme.`,
+  });
+  return { ...result, motionScheme: motion };
 }

@@ -1,3 +1,4 @@
+import type { MotionScheme } from "./motion-schemes";
 import type { Tokens } from "./types";
 
 export const densities = ["compact", "default", "comfortable"] as const;
@@ -13,6 +14,8 @@ export interface ProjectSettings {
   density?: Density;
   radius?: Radius;
   style?: LayoutStyle;
+  /** The motion scheme; `standard` (the default) writes the token defaults. */
+  motion?: MotionScheme;
 }
 
 /**
@@ -40,6 +43,7 @@ export function generateProjectCss(tokens: Tokens, settings: ProjectSettings): s
     settings.density && `density "${settings.density}"`,
     settings.radius && `radius "${settings.radius}"`,
     `style "${style}"`,
+    settings.motion && settings.motion !== "standard" && `motion "${settings.motion}"`,
   ].filter(Boolean);
 
   const lines = [

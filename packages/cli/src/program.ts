@@ -90,6 +90,7 @@ export function createProgram(version = cliVersion()): Command {
     .option("--layout <style>", "flat or inset.")
     .option("--density <density>", "compact, default or comfortable.")
     .option("--radius <radius>", "none, sm, md, lg or full.")
+    .option("--motion <scheme>", "standard, expressive, calm, snappy or productive.")
     .option("--ai <tools>", "Comma-separated AI tool ids.")
     .option("--no-ai", "Write no AI tool files.")
     .option("-t, --template <name>", "Start from a template.")
@@ -213,7 +214,7 @@ export function createProgram(version = cliVersion()): Command {
   theme
     .command("set")
     .description(
-      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them.",
+      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them. motion=<scheme> sets the motion scheme.",
     )
     .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
     .action(action("theme set", themeSet));

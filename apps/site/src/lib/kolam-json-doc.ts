@@ -146,6 +146,15 @@ export const optionNotes: Readonly<Record<string, OptionNote>> = {
     snippet: '"motion": { "reducedMotion": "always" }',
     link: { label: "Motion", href: "/docs/motion" },
   },
+  "motion.scheme": {
+    description:
+      "How all motion feels: standard, expressive, calm, snappy or productive. Sets the duration, easing and spring tokens in the theme block together; kolam theme set motion=<scheme> changes it.",
+    flag: "--motion",
+    usedBy: "CLI",
+    snippet: '"motion": { "scheme": "expressive" }',
+    link: { label: "Motion schemes", href: "/docs/motion#motion-schemes" },
+    phase: 3,
+  },
   aliases: {
     description:
       "Import aliases for components, ui, lib, hooks and public. Installed files import each other through them, so they match your tsconfig paths.",

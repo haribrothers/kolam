@@ -20,6 +20,14 @@ export {
 } from "./fonts";
 export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
 export {
+  isMotionScheme,
+  type MotionScheme,
+  motionSchemeDeclarations,
+  motionSchemes,
+  motionSchemeValues,
+  withMotionScheme,
+} from "./motion-schemes";
+export {
   type Density,
   densities,
   generateProjectCss,

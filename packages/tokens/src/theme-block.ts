@@ -6,6 +6,7 @@ import peacock from "../themes/peacock.json" with { type: "json" };
 import turmeric from "../themes/turmeric.json" with { type: "json" };
 import { fontImports } from "./fonts";
 import { familyDeclarations, generateCss, lowerHex, semanticDeclarations } from "./generate";
+import { withMotionScheme } from "./motion-schemes";
 import { generateProjectCss, type ProjectSettings, type Radius } from "./project";
 import { generateTailwindTheme } from "./tailwind";
 import { type ThemeFile, themeTokens } from "./themes";
@@ -51,17 +52,20 @@ export interface ThemeBlockOptions extends ProjectSettings {
  * the theme's primitives and semantic tokens inline on :root (values that don't change with the
  * mode are `--k-` primitives the canonical names point at), the Tailwind mapping and variants, and
  * the project's density, radius and layout style. The project's radius wins; without one, the
- * theme's seed radius applies.
+ * theme's seed radius applies. A motion scheme other than `standard` replaces the duration, easing
+ * and spring values; `standard` writes the same block as no scheme.
  */
 export function generateThemeBlock(tokens: Tokens, options: ThemeBlockOptions = {}): string {
   const file = options.file ?? themeFile(options.theme ?? "kolam");
   const id = file.id;
-  const view = id === "kolam" && !options.file ? tokens : themeTokens(tokens, file);
+  const themed = id === "kolam" && !options.file ? tokens : themeTokens(tokens, file);
+  const view = options.motion ? withMotionScheme(themed, options.motion) : themed;
   const radius = options.radius ?? (file.seed.radius as Radius);
   const css = generateCss(view, { prefixed: true, radiusPreviews: false, radius });
   const project = generateProjectCss(view, {
     ...(options.density ? { density: options.density } : {}),
     ...(options.style ? { style: options.style } : {}),
+    ...(options.motion ? { motion: options.motion } : {}),
   });
   return lowerHex(
     [

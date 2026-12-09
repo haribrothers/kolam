@@ -17,6 +17,9 @@ export function isSecureRegistryUrl(value: string): boolean {
   );
 }
 
+/** The motion schemes `kolam theme set motion=<scheme>` and `kolam init --motion` accept. */
+export const motionScheme = z.enum(["standard", "expressive", "calm", "snappy", "productive"]);
+
 const httpsOnly = "Use an https URL (http is allowed only for localhost).";
 
 const registryUrlTemplate = z
@@ -97,8 +100,12 @@ export const kolamJson = z.object({
     .optional(),
   iconStyle: z.string().optional(),
   motion: z
-    .object({ reducedMotion: z.enum(["user", "always", "never"]).default("user") })
-    .default({ reducedMotion: "user" }),
+    .object({
+      reducedMotion: z.enum(["user", "always", "never"]).default("user"),
+      /** Sets the duration, easing and spring tokens of the theme block together. */
+      scheme: motionScheme.default("standard"),
+    })
+    .default({ reducedMotion: "user", scheme: "standard" }),
   aliases: z
     .object({
       components: z.string().default("@/components"),
