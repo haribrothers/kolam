@@ -187,6 +187,12 @@ function Control({
       {control.label}
     </label>
   );
+  // A choice is picked by its text; the value is the option's own, so a size of 64 stays a number.
+  const choose = (next: string | null) => {
+    if (control.control !== "select") return;
+    const option = control.options.find((choice) => String(choice.value) === next);
+    if (option) onChange(option.value);
+  };
   switch (control.control) {
     case "slider":
       return (
@@ -230,7 +236,7 @@ function Control({
               data-control={control.prop}
               value={String(value)}
               disabled={control.disabled}
-              onValueChange={(next) => onChange(next)}
+              onValueChange={choose}
               options={control.options.map((option) => ({
                 value: String(option.value),
                 label: option.label,
@@ -248,7 +254,7 @@ function Control({
             data-control={control.prop}
             value={String(value)}
             disabled={control.disabled}
-            onValueChange={(next) => onChange(next)}
+            onValueChange={choose}
           >
             {control.options.map((option) => (
               <SelectItem key={String(option.value)} value={String(option.value)}>

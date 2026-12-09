@@ -417,4 +417,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "spotlight-card": { corners: [[s("spotlight-card"), "card"]] },
   "text-shimmer": { note: "Text." },
   typewriter: { note: "Text." },
+  "kolam-check": { note: "A line drawing that announces a status." },
+  "kolam-pattern": { note: "A decorative line drawing." },
+  "kolam-spinner": { note: "A line drawing that turns." },
 };

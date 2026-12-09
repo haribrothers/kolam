@@ -1,5 +1,8 @@
 "use client";
 
+import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamPattern } from "@internal/ui/components/kolam-pattern";
+import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberTicker } from "@internal/ui/components/number-ticker";
 import { PulliField } from "@internal/ui/components/pulli-field";
@@ -264,6 +267,91 @@ function TypewriterScene() {
   );
 }
 
+/** The bar along the top of the made-up app: its name, two links and an avatar. */
+function AppBar() {
+  return (
+    <div className="flex h-8 shrink-0 items-center gap-2.5 border-border border-b px-3.5">
+      <Bar w="w-9" tone="strong" />
+      <span className="ms-auto flex items-center gap-2.5">
+        <Bar w="w-6" />
+        <Bar w="w-6" />
+        <span className="size-4 rounded-full bg-border" />
+      </span>
+    </div>
+  );
+}
+
+/** The app's theme settings, with a card where the effect shows what is happening. */
+function SettingsPage({ children }: { children: ReactNode }) {
+  return (
+    <Browser className="start-5 top-5 -end-10 -bottom-10">
+      <AppBar />
+      <div className="flex min-h-0 flex-1 gap-3 p-3.5">
+        <div className="flex w-16 shrink-0 flex-col gap-2.5 pt-1 @max-2xs:hidden">
+          <Bar w="w-12" tone="strong" />
+          <Bar w="w-10" />
+          <Bar w="w-11" />
+          <Bar w="w-9" />
+        </div>
+        <div className="flex max-w-60 flex-1 flex-col items-center gap-2 self-start rounded-card border border-border bg-surface px-3 pt-4 pb-3.5">
+          {children}
+        </div>
+      </div>
+    </Browser>
+  );
+}
+
+/**
+ * The theme being published, the spinner turning beside the words. Its turn is essential motion,
+ * so it goes on turning (slower) when motion is reduced; the poster holds it paused instead.
+ */
+function SpinnerScene({ playing }: SceneProps) {
+  return (
+    <SettingsPage>
+      <span
+        data-poster={playing ? undefined : ""}
+        className="flex data-poster:[&_*]:[animation-play-state:paused]"
+      >
+        <KolamSpinner size={40} delay={0} label="Publishing theme" />
+      </span>
+      <span className="font-semibold text-foreground text-xs">Publishing theme…</span>
+      <Bar w="w-24" />
+      <span className="mt-1.5 h-5 w-28 rounded-control border border-input bg-surface" />
+    </SettingsPage>
+  );
+}
+
+/** The theme published: the loop traces, then the check inside it. */
+function CheckScene() {
+  return (
+    <SettingsPage>
+      <KolamCheck size={40} label="Theme published" />
+      <span className="font-semibold text-foreground text-xs">Theme published</span>
+      <Bar w="w-28" />
+      <span className="mt-1.5 h-5 w-20 rounded-control bg-primary" />
+    </SettingsPage>
+  );
+}
+
+/** An empty projects page, its pattern traced a quarter of the way round. */
+function PatternScene() {
+  return (
+    <Browser className="start-5 top-5 -end-10 -bottom-10">
+      <AppBar />
+      <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-5 pb-10 text-center">
+        <KolamPattern name="lotus" animate unfinished className="size-12" />
+        <span className="mt-2 font-semibold text-foreground text-xs">No projects yet</span>
+        <span className="text-[0.6875rem] text-muted-foreground leading-snug">
+          Start one and it will show here.
+        </span>
+        <span className="mt-2 rounded-control bg-primary px-2.5 py-1 font-medium text-[0.6875rem] text-primary-foreground leading-none">
+          New project
+        </span>
+      </div>
+    </Browser>
+  );
+}
+
 export interface GalleryScene {
   /** The scene, at its poster frame until `playing`. */
   Scene: (props: SceneProps) => ReactNode;
@@ -288,4 +376,10 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "number-ticker": { Scene: TickerScene, plays: 1600 },
   // The command, typed one character per --duration-fast.
   typewriter: { Scene: TypewriterScene, plays: 3600 },
+  // Two turns of the loop (--duration-loop each), ending where the poster holds it.
+  "kolam-spinner": { Scene: SpinnerScene, plays: 3200 },
+  // The loop and then the check (--duration-slower and --duration-base), and a moment drawn.
+  "kolam-check": { Scene: CheckScene, plays: 1600 },
+  // The quarter of the line traced over --duration-trace, and a moment on it.
+  "kolam-pattern": { Scene: PatternScene, plays: 1600 },
 };

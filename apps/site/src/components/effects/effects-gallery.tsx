@@ -118,7 +118,7 @@ export function EffectsGallery() {
     <div className="flex flex-col gap-8">
       <PageHeading
         title="Effects"
-        lead="Text, background, card and carousel effects for landing pages. Each one follows your theme colours and has a still form for reduced motion."
+        lead="Text, background, card, carousel and feedback effects. Each one follows your theme colours and has a still form for reduced motion."
         actions={
           <Button variant="outline" render={<Link href={presetGalleryHref} prefetch={false} />}>
             Looking for presets? See all 22 →

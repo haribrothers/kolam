@@ -35,7 +35,11 @@ const stillScenes = (page: Page) =>
           const effects = names.flatMap((name) => [
             ...scene.querySelectorAll(`[data-slot="${name}"]`),
           ]);
-          return effects.length > 0 && effects.every((effect) => effect.hasAttribute("data-still"));
+          // Essential motion (the spinner) keeps going with reduced motion, so the poster pauses it.
+          const held = (effect: Element) =>
+            effect.hasAttribute("data-still") ||
+            (effect.hasAttribute("data-motion-essential") && effect.closest("[data-poster]"));
+          return effects.length > 0 && effects.every(held);
         })
         .map((scene) => scene.dataset.scene);
     },
@@ -198,7 +202,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "/effects",
       );
       // Each family opens to its effects; the page's own family starts open.
-      for (const family of ["Text", "Backgrounds", "Cards", "Carousels"]) {
+      for (const family of ["Text", "Backgrounds", "Cards", "Carousels", "Feedback"]) {
         const group = menu.getByRole("button", { name: family });
         if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
       }

@@ -85,6 +85,25 @@ export const galleryEffects: GalleryEffect[] = [
     description: "Types a line one character at a time, with a caret.",
     family: "text",
   },
+  {
+    name: "kolam-spinner",
+    title: "Kolam spinner",
+    description: "A kolam loop traces around its dots while something loads.",
+    family: "feedback",
+  },
+  {
+    name: "kolam-check",
+    title: "Kolam check",
+    description: "The kolam loop draws, then a check mark, when a task is done.",
+    family: "feedback",
+  },
+  {
+    name: "kolam-pattern",
+    title: "Kolam pattern",
+    description:
+      "Lotus, sikku and wave patterns that trace once, or stop part way for empty states.",
+    family: "feedback",
+  },
 ];
 
 /** Where a card goes: the effect's page, `/effects/<name>`. */

@@ -56,6 +56,9 @@ describe("US-MOT-11 the effects gallery", () => {
       "text-shimmer",
       "number-ticker",
       "typewriter",
+      "kolam-spinner",
+      "kolam-check",
+      "kolam-pattern",
     ]);
     for (const effect of galleryEffects) {
       const declared = item(effect.name);
@@ -94,6 +97,7 @@ describe("US-MOT-11 the effects gallery", () => {
       "Backgrounds",
       "Cards",
       "Carousels",
+      "Feedback",
     ]);
     expect(groups.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
       galleryEffects.map((effect) => effect.name).sort(),

@@ -12,7 +12,13 @@ const controlLabels: Record<string, string[]> = {
   "text-shimmer": ["Text", "Speed", "Element"],
   "number-ticker": ["Value", "Start from", "Format", "Locale"],
   typewriter: ["Text", "Speed", "Caret", "Element"],
+  "kolam-spinner": ["Size", "Label", "Colour"],
+  "kolam-check": ["Size", "Label"],
+  "kolam-pattern": ["Pattern", "Animate", "Unfinished", "Line colour"],
 };
+
+/** Effects whose label is a control: the status they say aloud. */
+const spokenLabels = new Set(["kolam-spinner", "kolam-check"]);
 
 const reducedLines: Record<string, string> = {
   "pulli-field": "Reduced motion: every dot rests in the dot colour and no waves run.",
@@ -21,6 +27,11 @@ const reducedLines: Record<string, string> = {
   "text-shimmer": "Reduced motion: the text is plain foreground, with no sheen.",
   "number-ticker": "Reduced motion: the new value shows at once, without rolling.",
   typewriter: "Reduced motion: the full text shows at once and the caret holds still.",
+  "kolam-spinner":
+    "Reduced motion: it keeps turning at one third of its speed, so the wait still shows.",
+  "kolam-check": "Reduced motion: it shows the loop and the check drawn at once.",
+  "kolam-pattern":
+    "Reduced motion: the pattern shows already drawn, or stopped a quarter of the way, with no trace.",
 };
 
 async function open(page: Page, path: string) {
@@ -66,8 +77,10 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       );
       await expect(page.getByTestId("code-panel")).toBeVisible();
       await expect(code(page)).toContainText(`@/components/ui/${effect.name}`);
-      // Accessibility props such as a marquee's label are never controls.
-      await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
+      // Accessibility props such as a marquee's label are never controls, except a spoken status.
+      if (!spokenLabels.has(effect.name)) {
+        await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
+      }
     }
   });
 
@@ -247,7 +260,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
   }) => {
     await open(page, "/effects/spotlight-card");
     const menu = page.getByRole("navigation", { name: "Effects" });
-    for (const family of ["Text", "Backgrounds", "Cards", "Carousels"]) {
+    for (const family of ["Text", "Backgrounds", "Cards", "Carousels", "Feedback"]) {
       await expect(menu.getByRole("button", { name: family })).toBeVisible();
     }
     await expect(menu.getByRole("button", { name: "Cards" })).toHaveAttribute(

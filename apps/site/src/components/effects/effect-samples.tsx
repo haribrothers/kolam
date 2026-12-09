@@ -1,5 +1,10 @@
 "use client";
 
+import { Button } from "@internal/ui/components/button";
+import { EmptyState } from "@internal/ui/components/empty-state";
+import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamPattern } from "@internal/ui/components/kolam-pattern";
+import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberTicker } from "@internal/ui/components/number-ticker";
 import { PulliField } from "@internal/ui/components/pulli-field";
@@ -96,6 +101,48 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
       caret={cast<boolean>(values.caret)}
       as={cast<Props<typeof Typewriter>["as"]>(values.as)}
       className="m-0 text-center font-mono text-3xl text-foreground"
+    />
+  ),
+  "kolam-spinner": (values) => (
+    <div className="flex w-72 items-center gap-3 rounded-card border border-border bg-surface p-4">
+      <KolamSpinner
+        size={cast<Props<typeof KolamSpinner>["size"]>(values.size)}
+        label={String(values.label)}
+        color={cast<Props<typeof KolamSpinner>["color"]>(values.color)}
+      />
+      {/* The spinner says its label; the words beside it are for sighted readers. */}
+      <span className="font-medium text-foreground text-sm" aria-hidden="true">
+        Publishing theme…
+      </span>
+    </div>
+  ),
+  "kolam-check": (values) => (
+    <div className="flex w-72 flex-col items-center gap-3 rounded-card border border-border bg-surface p-6">
+      <KolamCheck
+        // Drawn afresh when its size or label changes, so the change shows.
+        key={`${values.size} ${values.label}`}
+        size={cast<Props<typeof KolamCheck>["size"]>(values.size)}
+        label={String(values.label)}
+      />
+      <p className="m-0 font-medium text-foreground text-sm" aria-hidden="true">
+        Theme published
+      </p>
+    </div>
+  ),
+  "kolam-pattern": (values) => (
+    <EmptyState
+      className="w-80 rounded-card border border-border bg-surface"
+      art={
+        <KolamPattern
+          name={cast<Props<typeof KolamPattern>["name"]>(values.name)}
+          animate={cast<boolean>(values.animate)}
+          unfinished={cast<boolean>(values.unfinished)}
+          lineColor={cast<Props<typeof KolamPattern>["lineColor"]>(values.lineColor)}
+        />
+      }
+      title="No projects yet"
+      description="Start one and it will show here."
+      action={<Button>New project</Button>}
     />
   ),
 };

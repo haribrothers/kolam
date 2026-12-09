@@ -125,6 +125,42 @@ body {
   }
 }
 
+/*
+ * The motion docs' page-change demo, timed like the kolam wipe: the panel crosses from the start
+ * edge, rests over the middle and leaves past the end edge; the old page shows until halfway, or,
+ * with reduced motion, fades out.
+ */
+@keyframes docs-wipe-pass {
+  0% {
+    translate: -101% 0;
+  }
+  45%,
+  55% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 101% 0;
+  }
+}
+@keyframes docs-wipe-leave {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes docs-wipe-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
 /* Docs and legal page content written in MDX. Blocks marked .not-prose keep their own styles. */
 @layer components {
   .kolam-prose {

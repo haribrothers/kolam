@@ -62,3 +62,47 @@ Force a setting for a part of the page with `MotionConfig`:
 
 `always` reduces motion whatever the system says and wins over `never`, which ignores the system
 setting (for kiosks and demos only).
+
+## Page changes
+
+Wrap your layout in `KolamWipe`, from `@kolamui/motion/transition`, and following a link to another
+page slides a panel in your foreground colour across the page with the kolam line on it, then
+uncovers the next page, in 640 ms (`--duration-page`). With reduced motion the pages cross-fade in
+120 ms instead. Hover or focus the demo to play it.
+
+<PageChanges />
+
+The wipe uses the View Transitions API, which holds the old page on screen until the new one is
+ready. In a browser without it, the panel covers the new page as it arrives and slides away. Pass
+the current path as `routeKey` so the wipe knows when the new page shows; a page that takes longer
+than 3 seconds skips the wipe, so it never adds to a wait.
+
+In the Next.js App Router, `usePathname()` needs a client component, which the layout in the demo's
+code wraps round its pages:
+
+```tsx
+// app/page-wipe.tsx
+"use client"
+import { KolamWipe } from "@kolamui/motion/transition"
+import { usePathname } from "next/navigation"
+
+export function PageWipe({ children }: { children: React.ReactNode }) {
+  const path = usePathname()
+  return <KolamWipe routeKey={path}>{children}</KolamWipe>
+}
+```
+
+In React Router, wrap the layout route's outlet:
+
+```tsx
+import { KolamWipe } from "@kolamui/motion/transition"
+import { Outlet, useLocation } from "react-router"
+
+export default function Layout() {
+  return (
+    <KolamWipe routeKey={useLocation().pathname}>
+      <Outlet />
+    </KolamWipe>
+  )
+}
+```

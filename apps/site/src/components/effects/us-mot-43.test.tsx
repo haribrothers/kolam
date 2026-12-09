@@ -70,9 +70,25 @@ describe("US-MOT-43 every effect has a gallery scene", () => {
       );
       const effect = container.querySelector(`[data-slot="${name}"]`);
       expect(effect, `${name}'s scene doesn't use its component`).not.toBeNull();
-      expect(effect).toHaveProperty("dataset.still", "");
+      if (effect?.hasAttribute("data-motion-essential")) {
+        // Essential motion keeps going (slower) when motion is reduced, so the poster pauses it.
+        expect(effect.closest("[data-poster]"), `${name} isn't held by the poster`).not.toBeNull();
+      } else {
+        expect(effect).toHaveProperty("dataset.still", "");
+      }
     },
   );
+
+  it("plays an essential effect once its card plays", () => {
+    const Scene = galleryScenes["kolam-spinner"]?.Scene;
+    if (!Scene) throw new Error("kolam-spinner has no gallery scene");
+    const { container } = render(
+      <MotionConfig reducedMotion="user">
+        <Scene playing />
+      </MotionConfig>,
+    );
+    expect(container.querySelector("[data-poster]")).toBeNull();
+  });
 
   it("has no scene for an effect the registry doesn't have", () => {
     expect(Object.keys(galleryScenes).sort()).toEqual(registryEffects);
