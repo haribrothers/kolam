@@ -2,16 +2,10 @@
 
 import { Badge } from "@internal/ui/components/badge";
 import { Button } from "@internal/ui/components/button";
-import { Marquee } from "@internal/ui/components/marquee";
-import { NumberTicker } from "@internal/ui/components/number-ticker";
-import { PulliField } from "@internal/ui/components/pulli-field";
-import { SpotlightCard } from "@internal/ui/components/spotlight-card";
-import { TextShimmer } from "@internal/ui/components/text-shimmer";
-import { Typewriter } from "@internal/ui/components/typewriter";
 import { focusRing } from "@internal/ui/system/control";
-import { MotionConfig } from "@kolamui/motion";
+import { MotionConfig, useReducedMotion } from "@kolamui/motion";
 import Link from "next/link";
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PageHeading } from "@/components/site-pages/page-heading";
 import {
   effectFamilyTitles,
@@ -22,79 +16,79 @@ import {
   startAt,
 } from "@/lib/effects-gallery";
 import { presetGalleryHref } from "@/lib/motion-docs";
+import { galleryScenes } from "./scenes/scenes";
 
-const logos = ["[LOGO 1]", "[LOGO 2]", "[LOGO 3]", "[LOGO 4]", "[LOGO 5]", "[LOGO 6]"];
-
-/** Each effect as its card shows it, in the theme's colours. */
-const previews: Record<string, () => ReactNode> = {
-  "pulli-field": () => <PulliField columns={13} rows={6} className="size-full" />,
-  marquee: () => (
-    // Out of the tab order: the whole card is the link.
-    <Marquee label="Logos" tabIndex={-1} className="w-full">
-      {logos.map((logo) => (
-        <span
-          key={logo}
-          className="rounded-control border border-border bg-surface px-3 py-1.5 font-mono text-muted-foreground text-xs"
-        >
-          {logo}
-        </span>
-      ))}
-    </Marquee>
-  ),
-  "spotlight-card": () => (
-    <SpotlightCard className="flex w-52 flex-col gap-1 p-4">
-      <span className="font-semibold text-foreground text-sm">Launch week</span>
-      <span className="text-muted-foreground text-xs">Follows your theme.</span>
-    </SpotlightCard>
-  ),
-  "text-shimmer": () => <TextShimmer className="font-semibold text-3xl">Ship faster</TextShimmer>,
-  "number-ticker": () => (
-    <span className="flex items-center gap-3">
-      <NumberTicker
-        value={1284}
-        from={1272}
-        locale="en-US"
-        className="font-mono font-semibold text-4xl text-foreground"
-      />
-      <Badge variant="outline" size="sm">
-        ↑ 12
-      </Badge>
-    </span>
-  ),
-  typewriter: () => <Typewriter text="npx" className="font-mono text-3xl text-foreground" />,
-};
+/** True on screens that can't hover, such as phones: their scenes play as they scroll in. */
+function useNoHover(): boolean {
+  const [noHover, setNoHover] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia("(hover: none)");
+    const update = () => setNoHover(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+  return noHover;
+}
 
 /**
- * Reports whether at least half of the element shows, so a preview starts only then: on a phone
- * the cards are one column, and a sliver of one shouldn't set it going.
+ * How much of the scene shows: any of it, and at least half. A scene only plays while it shows,
+ * and on a touch screen it starts once half of it does, so a sliver of one doesn't set it going.
  */
-function useHalfShown(element: { current: Element | null }, onChange: (shown: boolean) => void) {
+function useShown(element: { current: Element | null }) {
+  const [shown, setShown] = useState({ any: false, half: false });
   useEffect(() => {
     const node = element.current;
     if (!node || typeof IntersectionObserver !== "function") return;
     const observer = new IntersectionObserver(
       ([entry]) =>
-        onChange(Boolean(entry?.isIntersecting && entry.intersectionRatio >= startAt - 0.01)),
+        setShown({
+          any: Boolean(entry?.isIntersecting),
+          half: Boolean(entry?.isIntersecting && entry.intersectionRatio >= startAt - 0.01),
+        }),
       { threshold: [0, startAt] },
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [element, onChange]);
+  }, [element]);
+  return shown;
 }
 
 function EffectCard({
   effect,
   playing,
-  onShown,
+  onWants,
 }: {
   effect: GalleryEffect;
   playing: boolean;
-  onShown: (name: string, shown: boolean) => void;
+  /** Asks to play the scene, or says it no longer wants to. */
+  onWants: (name: string, wants: boolean) => void;
 }) {
   const preview = useRef<HTMLDivElement>(null);
-  const report = useCallback((shown: boolean) => onShown(effect.name, shown), [effect, onShown]);
-  useHalfShown(preview, report);
-  const Preview = previews[effect.name];
+  const shown = useShown(preview);
+  const reduced = useReducedMotion();
+  const noHover = useNoHover();
+  const [pointer, setPointer] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // On a touch screen: playing its one pass after half of it scrolled into view.
+  const [passing, setPassing] = useState(false);
+  const scene = galleryScenes[effect.name];
+  const plays = scene?.plays ?? 0;
+
+  useEffect(() => {
+    if (!noHover || !shown.half) return;
+    setPassing(true);
+    const timer = setTimeout(() => setPassing(false), plays);
+    return () => {
+      clearTimeout(timer);
+      setPassing(false);
+    };
+  }, [noHover, shown.half, plays]);
+
+  const wants = !reduced && shown.any && (pointer || focused || passing);
+  useEffect(() => onWants(effect.name, wants), [effect.name, wants, onWants]);
+
+  const Scene = scene?.Scene;
   return (
     <li className="flex">
       <Link
@@ -103,17 +97,26 @@ function EffectCard({
         data-testid="effect-card"
         data-effect={effect.name}
         data-playing={playing ? "" : undefined}
+        onPointerEnter={(event) => setPointer(event.pointerType !== "touch")}
+        onPointerLeave={() => setPointer(false)}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         className={`flex w-full flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors duration-(--duration-fast) ease-standard hover:border-input ${focusRing}`}
       >
         <div
           ref={preview}
           aria-hidden="true"
+          inert
           data-slot="effect-preview"
-          className="flex h-44 items-center justify-center overflow-hidden border-border border-b bg-background-sunken p-4"
+          data-scene={Scene ? effect.name : undefined}
+          className="@container pointer-events-none relative aspect-[4/3] overflow-hidden border-border border-b bg-background-sunken"
         >
-          {/* Until it may play, a preview holds its still frame; it starts afresh each time. */}
+          {/*
+           * At rest a scene holds its poster frame: the effect's still form, its final state.
+           * Hovered or focused it plays from the start, and leaving brings the poster back.
+           */}
           <MotionConfig reducedMotion={playing ? "user" : "always"}>
-            {Preview ? <Preview key={playing ? "playing" : "still"} /> : null}
+            {Scene ? <Scene key={playing ? "playing" : "poster"} playing={playing} /> : null}
           </MotionConfig>
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
@@ -131,19 +134,20 @@ function EffectCard({
 }
 
 /**
- * The Effects page: every effect running in the site's theme. A preview starts once half of it
- * shows and holds still otherwise; at most six play at once.
+ * The Effects page: every effect in a small product scene, in the site's theme. Each scene shows
+ * its poster frame until its card is hovered or focused; on a touch screen it plays once as it
+ * scrolls into view. With reduced motion every scene holds its poster. At most six play at once.
  */
 export function EffectsGallery() {
-  // The effects whose previews show, in the order they came into view.
-  const [shown, setShown] = useState<string[]>([]);
-  const onShown = useCallback((name: string, isShown: boolean) => {
-    setShown((current) => {
+  // The scenes that want to play, in the order they asked.
+  const [wanting, setWanting] = useState<string[]>([]);
+  const onWants = useCallback((name: string, wants: boolean) => {
+    setWanting((current) => {
       const without = current.filter((other) => other !== name);
-      return isShown ? [...without, name] : without;
+      return wants ? [...without, name] : without;
     });
   }, []);
-  const playing = new Set(shown.slice(0, maxPlaying));
+  const playing = new Set(wanting.slice(0, maxPlaying));
 
   return (
     <div className="flex flex-col gap-8">
@@ -165,7 +169,7 @@ export function EffectsGallery() {
             key={effect.name}
             effect={effect}
             playing={playing.has(effect.name)}
-            onShown={onShown}
+            onWants={onWants}
           />
         ))}
       </ul>

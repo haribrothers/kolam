@@ -25,6 +25,23 @@ function moving(locator: Locator) {
   );
 }
 
+/** The scenes whose effects all hold their still frame. */
+const stillScenes = (page: Page) =>
+  page.evaluate(
+    (names) => {
+      const scenes = [...document.querySelectorAll<HTMLElement>("[data-slot=effect-preview]")];
+      return scenes
+        .filter((scene) => {
+          const effects = names.flatMap((name) => [
+            ...scene.querySelectorAll(`[data-slot="${name}"]`),
+          ]);
+          return effects.length > 0 && effects.every((effect) => effect.hasAttribute("data-still"));
+        })
+        .map((scene) => scene.dataset.scene);
+    },
+    galleryEffects.map((effect) => effect.name),
+  );
+
 /** How many columns the card grid has. */
 const columns = (page: Page) =>
   page
@@ -64,20 +81,19 @@ function previewColours(page: Page) {
     return {
       actual: {
         pulliDot: style('[data-effect="pulli-field"] [data-slot=pulli-field] span').backgroundColor,
-        marqueeLogo: style('[data-effect="marquee"] [data-slot=marquee] span').backgroundColor,
+        marqueeLogo: style('[data-effect="marquee"] [data-slot=marquee] [data-slot=wordmark]')
+          .color,
         spotlight: style('[data-effect="spotlight-card"] [data-slot=spotlight-card]')
           .backgroundColor,
-        // The sheen clips a gradient to the text: its first stop is the text colour.
-        shimmer: style(
-          '[data-effect="text-shimmer"] [data-slot=text-shimmer]',
-        ).backgroundImage.match(/rgba?\([^)]*\)/)?.[0],
+        // At its poster the headline is plain text, without the sheen.
+        shimmer: style('[data-effect="text-shimmer"] [data-slot=text-shimmer]').color,
         ticker: style('[data-effect="number-ticker"] [data-slot=number-ticker]').color,
         caret: style('[data-effect="typewriter"] [data-slot=typewriter] [aria-hidden] > span')
           .backgroundColor,
       },
       tokens: {
         pulliDot: probe("--faint-foreground"),
-        marqueeLogo: probe("--surface"),
+        marqueeLogo: probe("--muted-foreground"),
         spotlight: probe("--surface"),
         shimmer: probe("--foreground"),
         ticker: probe("--foreground"),
@@ -105,15 +121,19 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       await expect(item).toContainText(effect.description);
       await expect(item.locator("[data-slot=effect-family]")).not.toBeEmpty();
     }
+    await expect(card(page, "marquee")).toContainText("Trusted by");
     await expect(
-      card(page, "marquee").locator("[data-slot=marquee] > div").first().getByText("[LOGO 1]"),
+      card(page, "marquee").locator("[data-slot=marquee] > div").first().getByText("Saffron Cafe"),
     ).toBeVisible();
-    await expect(card(page, "marquee")).toContainText("[LOGO 6]");
+    await expect(card(page, "marquee")).toContainText("Indigo Labs");
     await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toContainText("npx");
-    await expect(page.locator("main")).not.toContainText(
-      /\b(pro|free|price|pricing|plan)\b|[$€£₹]/i,
-      { useInnerText: true },
-    );
+    // The scenes are made-up pages (one prices a plan); the gallery itself names no plan or price.
+    const pageText = await page.evaluate(() => {
+      const main = document.querySelector("main")?.cloneNode(true) as HTMLElement;
+      for (const scene of main.querySelectorAll("[data-slot=effect-preview]")) scene.remove();
+      return main.textContent ?? "";
+    });
+    expect(pageText).not.toMatch(/\b(pro|free|price|pricing|plan)\b|[$€£₹]/i);
     await expect(
       page.getByRole("link", { name: "Looking for presets? See all 22 →" }),
     ).toHaveAttribute("href", "/motion");
@@ -236,22 +256,81 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     });
   });
 
-  test("plays every preview in view, each holding at most six at once", async ({ page }) => {
+  test("shows each scene's poster frame at rest: the effect's final, still state", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
-    await expect(page.locator("[data-effect][data-playing]")).toHaveCount(6);
-    await expect.poll(() => moving(card(page, "marquee"))).toBeGreaterThan(0);
-    await expect.poll(() => moving(card(page, "pulli-field"))).toBeGreaterThan(0);
-    await expect.poll(() => moving(card(page, "text-shimmer"))).toBeGreaterThan(0);
+    await page.waitForLoadState("networkidle");
+    for (const effect of galleryEffects) {
+      await expect(previews(page).and(page.locator(`[data-scene="${effect.name}"]`))).toHaveCount(
+        1,
+      );
+    }
+    await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
+    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
+    await expect.poll(() => moving(page.locator("main"))).toBe(0);
     await expect(card(page, "number-ticker").locator("[data-slot=number-ticker]")).toContainText(
       "1,284",
     );
+    await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toContainText(
+      "npx kolamui add marquee",
+    );
   });
 
-  test("stops the previews once they leave the screen", async ({ page }) => {
+  test("plays a scene while its card is hovered, and leaving brings the poster back", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
-    await expect.poll(() => moving(card(page, "marquee"))).toBeGreaterThan(0);
+    const marquee = card(page, "marquee");
+    await marquee.hover();
+    await expect(marquee).toHaveAttribute("data-playing", "");
+    await expect(page.locator("[data-effect][data-playing]")).toHaveCount(1);
+    await expect(marquee.locator("[data-slot=marquee]")).not.toHaveAttribute("data-still");
+    await expect.poll(() => moving(marquee)).toBeGreaterThan(0);
+
+    await page.getByRole("heading", { level: 1 }).hover();
+    await expect(marquee).not.toHaveAttribute("data-playing");
+    await expect(marquee.locator("[data-slot=marquee]")).toHaveAttribute("data-still", "");
+    await expect.poll(() => moving(marquee)).toBe(0);
+
+    const pulli = card(page, "pulli-field");
+    await pulli.hover();
+    await expect.poll(() => moving(pulli)).toBeGreaterThan(0);
+    const shimmer = card(page, "text-shimmer");
+    await shimmer.hover();
+    await expect(pulli).not.toHaveAttribute("data-playing");
+    await expect.poll(() => moving(shimmer)).toBeGreaterThan(0);
+  });
+
+  test("plays a scene while its card has keyboard focus", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1600 });
+    await open(page);
+    const first = card(page, galleryEffects[0]?.name as string);
+    // Tab through the page to the first card.
+    for (let press = 0; press < 40; press++) {
+      await page.keyboard.press("Tab");
+      if (await first.evaluate((element) => element === document.activeElement)) break;
+    }
+    await expect(first).toBeFocused();
+    await expect(first).toHaveAttribute("data-playing", "");
+    await expect.poll(() => moving(first)).toBeGreaterThan(0);
+
+    await page.keyboard.press("Tab");
+    const second = card(page, galleryEffects[1]?.name as string);
+    await expect(second).toBeFocused();
+    await expect(second).toHaveAttribute("data-playing", "");
+    await expect(first).not.toHaveAttribute("data-playing");
+    await expect(first.locator("[data-slot=pulli-field]")).toHaveAttribute("data-still", "");
+  });
+
+  test("stops a scene once it leaves the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1600 });
+    await open(page);
+    const marquee = card(page, "marquee");
+    await marquee.focus();
+    await expect.poll(() => moving(marquee)).toBeGreaterThan(0);
     await page.evaluate(() => {
       document.querySelector("main")?.style.setProperty("padding-bottom", "400vh");
       window.scrollTo(0, document.documentElement.scrollHeight);
@@ -276,11 +355,17 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     expect(dark.tokens.ticker).not.toBe(light.tokens.ticker);
   });
 
-  test("shows every preview as a still frame with reduced motion", async ({ page }) => {
+  test("holds every scene at its poster with reduced motion, even hovered or focused", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page);
     await page.waitForLoadState("networkidle");
+    await card(page, "marquee").hover();
+    await card(page, "pulli-field").focus();
+    await page.waitForTimeout(300);
+    await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
     await expect.poll(() => moving(page.locator("main"))).toBe(0);
     await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toHaveAttribute(
       "data-still",
@@ -290,13 +375,15 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await expect(
       card(page, "number-ticker").locator("[data-slot=number-ticker] > [aria-hidden]"),
     ).toHaveText("1,284");
-    await expect(previews(page).locator("[data-still]")).toHaveCount(galleryEffects.length);
+    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
   });
 
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test("shows one column, and a preview starts only once half of it shows", async ({ page }) => {
+    test("shows one column, and a scene plays once only after half of it shows", async ({
+      page,
+    }) => {
       await open(page);
       expect(await columns(page)).toBe(1);
       const preview = card(page, "spotlight-card").locator("[data-slot=effect-preview]");
@@ -309,10 +396,23 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         }, share);
       await reveal(0.3);
       await expect(card(page, "spotlight-card")).not.toHaveAttribute("data-playing");
-      await expect(preview.locator("[data-slot=spotlight-card]")).toHaveAttribute("data-still", "");
+      await expect(preview.locator("[data-slot=spotlight-card]").first()).toHaveAttribute(
+        "data-still",
+        "",
+      );
       await reveal(0.7);
       await expect(card(page, "spotlight-card")).toHaveAttribute("data-playing", "");
-      await expect(preview.locator("[data-slot=spotlight-card]")).not.toHaveAttribute("data-still");
+      await expect(preview.locator("[data-slot=spotlight-card]").first()).not.toHaveAttribute(
+        "data-still",
+      );
+      // One pass, then it holds its poster though it still shows.
+      await expect(card(page, "spotlight-card")).not.toHaveAttribute("data-playing", {
+        timeout: 6000,
+      });
+      await expect(preview.locator("[data-slot=spotlight-card]").first()).toHaveAttribute(
+        "data-still",
+        "",
+      );
     });
   });
 

@@ -94,6 +94,37 @@ body {
   font-family: var(--font-sans);
 }
 
+/*
+ * The effects gallery's pricing scene: where the drawn pointer is over the chosen plan, as a share
+ * of the card. The card's glow follows the same point. Registered, so the point glides between
+ * the stops of one pass, which starts and ends where the pointer rests.
+ */
+@property --scene-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 64%;
+}
+@property --scene-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 34%;
+}
+@keyframes scene-pointer {
+  0%,
+  100% {
+    --scene-x: 64%;
+    --scene-y: 34%;
+  }
+  30% {
+    --scene-x: 26%;
+    --scene-y: 24%;
+  }
+  65% {
+    --scene-x: 38%;
+    --scene-y: 70%;
+  }
+}
+
 /* Docs and legal page content written in MDX. Blocks marked .not-prose keep their own styles. */
 @layer components {
   .kolam-prose {
