@@ -41,6 +41,9 @@ import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
+import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
+import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
+import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { LabelDemo } from "./label/label.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
@@ -134,6 +137,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "input-otp": InputOtpDemo,
   item: ItemDemo,
   kbd: KbdDemo,
+  "kolam-check": KolamCheckDemo,
+  "kolam-pattern": KolamPatternDemo,
+  "kolam-spinner": KolamSpinnerDemo,
   label: LabelDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,

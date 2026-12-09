@@ -48,6 +48,9 @@ const labels = (name: string) => effects.get(name)?.controls.map((control) => co
 describe("US-MOT-41 effect controls from the props schema", () => {
   it("gives each phase-3 effect its own controls", () => {
     expect([...effects.keys()].sort()).toEqual([
+      "kolam-check",
+      "kolam-pattern",
+      "kolam-spinner",
       "marquee",
       "number-ticker",
       "pulli-field",
@@ -70,10 +73,16 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(labels("typewriter")).toEqual(["Text", "Speed", "Caret", "Element"]);
   });
 
-  it("never makes an accessibility prop such as label a control", () => {
+  it("never makes an accessibility prop such as label a control, except a spoken status", () => {
+    // The kolam spinner and check say what is loading or what finished: their label is the
+    // message itself, so their playgrounds set it.
+    const spoken = new Set(["kolam-spinner", "kolam-check"]);
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
-        expect(control.prop, name).not.toMatch(/^(label|aria-.*|role|tabIndex)$/);
+        const pattern = spoken.has(name)
+          ? /^(aria-.*|role|tabIndex)$/
+          : /^(label|aria-.*|role|tabIndex)$/;
+        expect(control.prop, name).not.toMatch(pattern);
       }
     }
   });

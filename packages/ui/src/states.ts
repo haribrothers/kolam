@@ -39,6 +39,9 @@ import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
+import { KolamCheckStates } from "./kolam-check/kolam-check.states";
+import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
+import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { LabelStates } from "./label/label.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
@@ -132,6 +135,9 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "input-otp": InputOtpStates,
   item: ItemStates,
   kbd: KbdStates,
+  "kolam-check": KolamCheckStates,
+  "kolam-pattern": KolamPatternStates,
+  "kolam-spinner": KolamSpinnerStates,
   label: LabelStates,
   marker: MarkerStates,
   marquee: MarqueeStates,

@@ -3,7 +3,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { coreComponents, effects } from "./core-components";
+import { coreComponents, effects, landingEffects } from "./core-components";
 
 const src = fileURLToPath(new URL("../src/", import.meta.url));
 
@@ -29,10 +29,10 @@ async function sources(name: string): Promise<string[]> {
 }
 
 describe("US-MOT-09 the free effects", () => {
-  it("are the six component items with an effect family", () => {
+  it("are six of the component items with an effect family", () => {
     const withFamily = items.filter((item) => item.meta?.family).map((item) => item.name);
     expect(withFamily.sort()).toEqual([...effects].sort());
-    expect(effects).toEqual([
+    expect(landingEffects).toEqual([
       "marquee",
       "number-ticker",
       "pulli-field",
@@ -40,6 +40,7 @@ describe("US-MOT-09 the free effects", () => {
       "text-shimmer",
       "typewriter",
     ]);
+    for (const name of landingEffects) expect(effects).toContain(name);
   });
 
   it.each(effects)(

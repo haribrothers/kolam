@@ -92,8 +92,8 @@ export const coreComponentGroups = {
 
 export const coreComponents: string[] = Object.values(coreComponentGroups).flat();
 
-/** The motion effects: component items that bring a page to life, kept apart from the core set. */
-export const effects = [
+/** The free effects for landing pages. */
+export const landingEffects = [
   "marquee",
   "number-ticker",
   "pulli-field",
@@ -101,6 +101,12 @@ export const effects = [
   "text-shimmer",
   "typewriter",
 ];
+
+/** The kolam line-art effects: loading, success and empty states. */
+export const lineArtEffects = ["kolam-check", "kolam-pattern", "kolam-spinner"];
+
+/** The motion effects: component items that bring a page to life, kept apart from the core set. */
+export const effects = [...lineArtEffects, ...landingEffects].sort();
 
 /**
  * Component items in the UI package that are not core components: the registry build's test item,

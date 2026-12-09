@@ -1,0 +1,20 @@
+{
+  "name": "kolam-check",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kolam check",
+  "summary": "A kolam loop that traces in 480 ms, then a check mark drawn inside it in the success colour, when a task is done. Its label is announced once.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "It shows the loop and the check drawn at once.",
+    "keywords": ["success", "done", "check mark", "tick", "complete", "kolam", "line art", "effect"]
+  },
+  "accessibility": [
+    "When the check is drawn, its label (Done by default) is announced once through a polite live region; the drawing is hidden from screen readers.",
+    "Success never rests on colour alone: the check mark and the label carry it.",
+    "With reduced motion on it shows its final frame at once and announces the label straight away."
+  ]
+}
