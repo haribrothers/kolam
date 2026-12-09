@@ -178,6 +178,15 @@ export const scenes: Record<string, ComponentType> = {
     </div>
   ),
 
+  /** A JavaScript preset that waits before it plays. */
+  "pop-delayed": () => (
+    <div className="p-6">
+      <Motion preset="pop" delay={1000} data-testid="pop">
+        <Box label="pop, later" />
+      </Motion>
+    </div>
+  ),
+
   /** A card that rises in. */
   "fade-up": () => (
     <div className="p-6">

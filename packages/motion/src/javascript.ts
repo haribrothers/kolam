@@ -51,7 +51,8 @@ export interface Playback {
 }
 
 /**
- * `pop`: fades in while it scales up on the `--spring-bouncy` spring, which overshoots a little.
+ * `pop`: fades in while it scales up on the `--spring-bouncy` spring, which overshoots a little,
+ * after the wrapper's `delay`.
  * Hidden until Motion has loaded; shown at once if it can't load or the spring token is missing.
  */
 export function playPop(element: HTMLElement): Playback {
@@ -59,6 +60,8 @@ export function playPop(element: HTMLElement): Playback {
   let stopped = false;
   const spring = readSpring(element, "--spring-bouncy");
   const fade = readSeconds(element, "--duration-fast");
+  // The wrapper's delay, if it was given one.
+  const delay = readSeconds(element, "--k-motion-delay") ?? 0;
   if (!spring || fade === null) return { stop() {} };
   element.style.opacity = "0";
   loadMotion().then(
@@ -68,8 +71,8 @@ export function playPop(element: HTMLElement): Playback {
         element,
         { opacity: [0, 1], scale: [0.6, 1] },
         {
-          opacity: { duration: fade, ease: "linear" },
-          scale: { type: "spring", stiffness: spring.stiffness, damping: spring.damping },
+          opacity: { duration: fade, ease: "linear", delay },
+          scale: { type: "spring", stiffness: spring.stiffness, damping: spring.damping, delay },
         },
       );
     },
@@ -90,7 +93,7 @@ export function playPop(element: HTMLElement): Playback {
 
 /**
  * `flip`: turns the card to its back face over `--duration-slower` with `--ease-standard`, seen
- * from `--perspective-near`, or over the `duration` and `ease` the wrapper was given. The card
+ * from `--perspective-near`, or over the `duration`, `ease` and `delay` the wrapper was given. The card
  * ends on its back face even if Motion can't load.
  */
 export function playFlip(element: HTMLElement): Playback {
@@ -104,6 +107,7 @@ export function playFlip(element: HTMLElement): Playback {
       : (readCubicBezier(element, "--k-motion-ease") ??
         readCubicBezier(element, "--ease-standard"));
   const perspective = token(element, "--perspective-near");
+  const delay = readSeconds(element, "--k-motion-delay") ?? 0;
   if (duration === null || !ease || !perspective) return { stop() {} };
   const turn = (degrees: number) => `perspective(${perspective}) rotateY(${degrees}deg)`;
   const showBack = () => {
@@ -111,7 +115,11 @@ export function playFlip(element: HTMLElement): Playback {
   };
   loadMotion().then(({ animate }) => {
     if (stopped) return;
-    const animation = animate(element, { transform: [turn(0), turn(180)] }, { duration, ease });
+    const animation = animate(
+      element,
+      { transform: [turn(0), turn(180)] },
+      { duration, ease, delay },
+    );
     running = animation;
     animation.finished.then(showBack, () => {});
   }, showBack);

@@ -79,6 +79,27 @@ test.describe("US-MOT-05", () => {
     expect(scales.at(-1)).toBeCloseTo(1, 2);
   });
 
+  test("pop waits for its delay before it springs", async ({ page }) => {
+    await page.goto("/?scene=pop-delayed");
+    const seen = await page.getByTestId("pop").evaluate(async (element) => {
+      const samples: { at: number; opacity: number }[] = [];
+      const start = performance.now();
+      while (performance.now() - start < 1600) {
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        samples.push({
+          at: performance.now() - start,
+          opacity: Number(getComputedStyle(element).opacity),
+        });
+      }
+      return samples;
+    });
+    // Hidden for the first 300 ms, then shown in full.
+    expect(seen.filter((sample) => sample.at < 300).every((sample) => sample.opacity === 0)).toBe(
+      true,
+    );
+    expect(seen.at(-1)?.opacity).toBe(1);
+  });
+
   test("stagger-list offsets its children by 40 ms", async ({ page }) => {
     await page.goto("/?scene=layout");
     const list = page.getByTestId("stagger-list");
