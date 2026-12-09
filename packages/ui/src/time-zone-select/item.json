@@ -19,5 +19,16 @@
     "The open list has a field named Search time zones that filters by city, country or offset.",
     "Down Arrow moves through the matches and Enter picks one.",
     "The chosen zone is marked with aria-selected in the list."
+  ],
+  "tokens": [
+    "--field-focus-halo",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-invalid-halo"
   ]
 }

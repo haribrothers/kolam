@@ -1,16 +1,23 @@
 import { tv } from "tailwind-variants";
-import { fieldFocusWithin, touchHitArea, touchTarget } from "../../system/control";
+import {
+  fieldFocusWithin,
+  fieldSurface,
+  invalidFieldWithin,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 export const tagsInputStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     // The group draws the field, so the focus halo follows focus anywhere inside it.
     group: [
-      "flex w-full min-w-0 cursor-text flex-wrap items-center gap-1 rounded-control border border-input bg-surface text-foreground",
+      "flex w-full min-w-0 cursor-text flex-wrap items-center gap-1 text-foreground",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       fieldFocusWithin,
-      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
-      "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
+      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+      invalidFieldWithin,
       "has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled)",
       touchTarget,
     ],

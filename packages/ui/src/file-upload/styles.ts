@@ -6,7 +6,7 @@ export const fileUploadStyles = tv({
   slots: {
     root: "flex w-full flex-col gap-3",
     dropzone: [
-      "group flex min-h-30 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border border-input border-dashed bg-surface px-4 py-5 text-center text-foreground",
+      "group flex min-h-30 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-card border-[length:var(--field-border-width,var(--border-width-control,1px))] border-[color:var(--field-border-color,var(--border-color-control,var(--input)))] border-dashed bg-surface px-4 py-5 text-center text-foreground",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover",
       "data-dragging:border-accent data-dragging:bg-accent-subtle data-dragging:text-accent-text",
       focusRing,
@@ -18,7 +18,7 @@ export const fileUploadStyles = tv({
     hint: "text-muted-foreground text-xs group-data-dragging:text-accent-text",
     buttonRow: "flex flex-wrap items-center gap-3",
     button: [
-      "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-4 font-medium text-foreground text-sm",
+      "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 whitespace-nowrap rounded-[var(--button-radius,var(--radius-control))] border-[length:var(--button-border-width,var(--border-width-control,1px))] border-[color:var(--button-border-color,var(--border-color-control,var(--input)))] bg-[var(--button-outline-bg,var(--surface))] px-4 font-[number:var(--button-weight,var(--weight-control,500))] text-foreground text-sm",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover active:bg-hover",
       "[&_svg]:size-icon-sm [&_svg]:shrink-0",
       controlHeight.md,

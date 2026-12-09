@@ -22,5 +22,16 @@
   ],
   "moments": {
     "enter": ["--otp-enter-scale", "--duration-fast", "--ease-enter"]
-  }
+  },
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
+  ]
 }

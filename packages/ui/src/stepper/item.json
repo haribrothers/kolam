@@ -15,5 +15,6 @@
     "The current step is marked with aria-current.",
     "Each step's status is said in words, such as completed or has an error, and shown with a check or ! as well as colour.",
     "On a clickable stepper, completed and current steps are buttons in the Tab order and future steps are disabled."
-  ]
+  ],
+  "tokens": ["--stepper-indicator-border-width"]
 }

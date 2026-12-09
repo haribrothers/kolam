@@ -36,11 +36,15 @@ describe("US-CMP-27 Card", () => {
   it("is flat by default: surface, a 1 px border, card corners and no shadow", () => {
     render(<Plan />);
     const card = screen.getByTestId("card");
-    expect(card.className).toMatch(/\bbg-surface\b/);
-    expect(card.className).toMatch(/(^| )border( |$)/);
-    expect(card.className).toMatch(/\bborder-border\b/);
-    expect(card.className).toMatch(/\brounded-card\b/);
-    expect(card.className).not.toMatch(/(^| )(shadow|ring)-/);
+    expect(card.className).toContain("bg-[var(--card-bg,var(--surface))]");
+    expect(card.className).toContain("var(--card-border-width,var(--border-width-surface,1px))");
+    expect(card.className).toContain(
+      "var(--card-border-color,var(--border-color-surface,var(--border)))",
+    );
+    expect(card.className).toContain("var(--card-radius,var(--radius-card))");
+    // The shadow comes from --card-shadow, none until a look sets it.
+    expect(card.className).toContain("shadow-[shadow:var(--card-shadow,0_0_#0000)]");
+    expect(card.className).not.toMatch(/(^| )(shadow-(?!\[shadow:var)|ring-)/);
   });
 
   it("drops the border and takes the larger corners in the inset layout style", () => {
@@ -97,8 +101,8 @@ describe("US-CMP-27 Card", () => {
         </Card>
       </>,
     );
-    expect(screen.getByRole("article", { name: "Rendered" }).className).toMatch(/rounded-card/);
-    expect(screen.getByRole("region", { name: "Child" }).className).toMatch(/rounded-card/);
+    expect(screen.getByRole("article", { name: "Rendered" }).className).toMatch(/--radius-card/);
+    expect(screen.getByRole("region", { name: "Child" }).className).toMatch(/--radius-card/);
   });
 
   it("has no axe violations", async () => {

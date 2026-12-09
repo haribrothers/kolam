@@ -25,5 +25,23 @@
     "enter": ["--toast-enter-y", "--duration-slow", "--ease-standard"],
     "exit": ["--duration-fast", "--ease-exit"]
   },
+  "tokens": [
+    "--button-weight",
+    "--weight-control",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--button-radius",
+    "--button-border-width",
+    "--border-width-control",
+    "--button-border-color",
+    "--border-color-control",
+    "--button-outline-bg",
+    "--overlay-radius"
+  ],
   "examples": ["undo-action", "async-save", "error-with-retry"]
 }

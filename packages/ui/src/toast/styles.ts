@@ -7,7 +7,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import {
+  focusRing,
+  outlineButtonSurface,
+  overlayRadius,
+  overlaySurface,
+} from "../../system/control";
 
 /** A closing toast fades out, and the loading icon turns. Added to the document once. */
 export const toastKeyframes =
@@ -24,7 +29,9 @@ export const toastStyles = tv({
     // the newest they scale to 94% and 88%, and past three they fold away. With reduced motion they
     // fade in at --duration-fast without moving.
     root: [
-      "pointer-events-auto absolute inset-x-0 w-full rounded-overlay border border-border bg-popover text-foreground shadow-overlay",
+      "pointer-events-auto absolute inset-x-0 w-full text-foreground",
+      overlayRadius,
+      overlaySurface,
       "origin-(--toast-origin) [translate:0_var(--toast-y)] [scale:var(--toast-scale)]",
       "transition-[translate,scale,opacity] duration-(--duration-slow) ease-standard",
       "starting:[translate:0_calc(var(--toast-y)+var(--toast-enter))] starting:opacity-0",
@@ -42,7 +49,8 @@ export const toastStyles = tv({
     title: "font-medium text-foreground text-sm",
     description: "text-muted-foreground text-sm",
     action: [
-      "inline-flex h-7 shrink-0 cursor-pointer items-center rounded-control border border-input bg-surface px-2.5 font-medium text-foreground text-sm",
+      "inline-flex h-7 shrink-0 cursor-pointer items-center px-2.5 font-[number:var(--button-weight,var(--weight-control,500))] text-foreground text-sm",
+      outlineButtonSurface,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover",
       "pointer-coarse:min-h-touch-min",
       focusRing,
@@ -58,8 +66,7 @@ export const toastStyles = tv({
       "motion-reduce:animate-[kolam-toast-spin_calc(var(--duration-slower)*6)_linear_infinite]",
     ],
     // A single toast drawn in place, outside the region.
-    static:
-      "relative w-90 max-w-full rounded-overlay border border-border bg-popover text-foreground shadow-overlay",
+    static: ["relative w-90 max-w-full text-foreground", overlayRadius, overlaySurface],
   },
   variants: {
     variant: {

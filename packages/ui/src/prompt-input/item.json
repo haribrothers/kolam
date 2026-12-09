@@ -18,5 +18,14 @@
     "Focus inside shows the ring edge and its soft halo around the whole input.",
     "Disabled, it dims to 50% and says why in the note under it."
   ],
+  "tokens": [
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo"
+  ],
   "examples": ["compact"]
 }

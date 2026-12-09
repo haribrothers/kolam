@@ -1,6 +1,14 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, fieldFocus, invalidField, touchTarget } from "../../system/control";
+import {
+  disabledControl,
+  fieldFocus,
+  fieldSurface,
+  invalidField,
+  overlayRadius,
+  overlaySurface,
+  touchTarget,
+} from "../../system/control";
 import { overlayEnter } from "../../system/motion";
 
 export const autocompleteStyles = tv({
@@ -9,7 +17,8 @@ export const autocompleteStyles = tv({
     group: "relative flex w-full min-w-0 items-center",
     icon: "pointer-events-none absolute start-3 flex size-icon-sm text-muted-foreground [&_svg]:size-full",
     input: [
-      "w-full min-w-0 rounded-control border border-input bg-surface ps-9 pe-3 text-foreground placeholder:text-placeholder",
+      "w-full min-w-0 ps-9 pe-3 text-foreground placeholder:text-placeholder",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       fieldFocus,
       invalidField,
@@ -21,7 +30,9 @@ export const autocompleteStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden p-1 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       overlayEnter,
     ],
     list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",

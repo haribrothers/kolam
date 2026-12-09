@@ -26,6 +26,7 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
       "Space & size",
       "Radius",
       "Shadow",
+      "Look",
       "Layout",
       "Motion",
     ]);
@@ -33,6 +34,7 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
     for (const [label, key] of [
       ["Colour", "colour"],
       ["Radius", "radius"],
+      ["Look", "look"],
       ["Motion", "motion"],
     ] as const) {
       await page.getByRole("tab", { name: label }).click();

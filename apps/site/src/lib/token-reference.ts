@@ -12,6 +12,7 @@ export const tokenTabs = [
   "space",
   "radius",
   "shadow",
+  "look",
   "layout",
   "motion",
 ] as const;
@@ -23,6 +24,7 @@ export const tokenTabLabels: Record<TokenTab, string> = {
   space: "Space & size",
   radius: "Radius",
   shadow: "Shadow",
+  look: "Look",
   layout: "Layout",
   motion: "Motion",
 };
@@ -246,6 +248,15 @@ export function tokenReference(tokens: Tokens): Record<TokenTab, TokenRow[]> {
       })),
       ...aliases("shadow-").map((alias) => aliasRow(alias, alias.name)),
     ],
+    // Look-wide tokens: borders, control weight, state layers and glass. Their values are the
+    // defaults components fall back to; a look sets them, and nothing is written until it does.
+    look: tokens.look.tokens.map((t) => ({
+      token: cssVar(t.name),
+      name: t.name,
+      value: t.value,
+      tailwind: "",
+      usedFor: t.usage,
+    })),
     layout: [
       ...tokens.layout.tokens.map((t) => ({
         token: cssVar(t.name),

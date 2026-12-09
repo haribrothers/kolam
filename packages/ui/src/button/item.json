@@ -19,5 +19,23 @@
   "moments": {
     "press": ["--press-scale", "--duration-fast", "--ease-standard"]
   },
+  "tokens": [
+    "--button-shadow",
+    "--button-press-shadow",
+    "--button-press-x",
+    "--button-press-y",
+    "--button-weight",
+    "--weight-control",
+    "--button-case",
+    "--button-tracking",
+    "--button-radius",
+    "--state-hover-opacity",
+    "--state-press-opacity",
+    "--button-border-width",
+    "--button-border-color",
+    "--border-width-control",
+    "--border-color-control",
+    "--button-outline-bg"
+  ],
   "examples": ["with-icons", "loading-on-submit", "icon-toolbar", "as-a-link"]
 }

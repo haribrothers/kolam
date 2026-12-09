@@ -1,5 +1,6 @@
 import { createContext, type ReactElement, type ReactNode, useSyncExternalStore } from "react";
 import { tv } from "tailwind-variants";
+import { overlayRadius, overlaySurface } from "../../system/control";
 import { overlayEnter } from "../../system/motion";
 import { isApplePlatform } from "../kbd";
 
@@ -10,7 +11,9 @@ export const dropdownMenuStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain p-1 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       overlayEnter,
     ],
     // Under 640 px a dropdown leaves its trigger and docks to the bottom of the screen as a drawer.
@@ -18,7 +21,7 @@ export const dropdownMenuStyles = tv({
       "max-sm:fixed! max-sm:inset-x-0! max-sm:top-auto! max-sm:bottom-0! max-sm:transform-none!",
     drawerPopup: [
       "max-sm:w-full! max-sm:min-w-0! max-sm:max-w-none! max-sm:max-h-[70vh]! max-sm:rounded-b-none max-sm:border-x-0 max-sm:border-b-0 max-sm:px-2 max-sm:pt-2 max-sm:pb-[max(--spacing(4),env(safe-area-inset-bottom))]",
-      "max-sm:shadow-[0_0_0_100vmax_var(--scrim)]",
+      "max-sm:shadow-[shadow:var(--overlay-scrim-shadow,0_0_0_100vmax_var(--scrim))]",
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",
     ],
     item: [

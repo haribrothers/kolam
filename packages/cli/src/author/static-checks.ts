@@ -129,7 +129,7 @@ export async function staticChecks(
   for (const value of result.rawValues) {
     const built = result.items.find((item) => item.name === value.item);
     const line = sourceLine(built, result, value.item, value.file, value.line);
-    const text = `${path.posix.basename(value.file)}:${value.line} uses ${value.text}. ${tokenAdvice(value, line)}`;
+    const text = `${path.posix.basename(value.file)}:${value.line} uses ${value.text}. ${tokenAdvice(value, line, value.item)}`;
     (options.mode === "check" ? errors : warnings).push({
       group: "raw values",
       item: value.item,

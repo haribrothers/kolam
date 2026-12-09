@@ -8,12 +8,12 @@ export const segmentedControlStyles = tv({
     // The highlight slides between options over --indicator-duration with --indicator-ease; it
     // jumps when reduced motion is on.
     indicator: [
-      "pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-badge bg-segment shadow-segment",
+      "pointer-events-none absolute top-0.5 bottom-0.5 left-0 rounded-badge bg-segment shadow-[shadow:var(--segmented-control-shadow,var(--shadow-segment))]",
       "opacity-0 data-[ready]:opacity-100",
       "data-[animate]:motion-safe:transition-[translate,width] data-[animate]:motion-safe:duration-[var(--indicator-duration,var(--duration-base))] data-[animate]:motion-safe:ease-[var(--indicator-ease,var(--ease-standard))]",
     ],
     option: [
-      "relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-badge px-3 font-medium text-muted-foreground text-sm",
+      "relative inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-badge px-3 font-[number:var(--segmented-control-weight,var(--weight-control,500))] text-muted-foreground text-sm",
       "transition-colors duration-(--duration-fast) ease-standard hover:text-foreground aria-checked:text-foreground",
       "[&_svg]:size-icon-sm [&_svg]:shrink-0 [&_svg]:pointer-events-none",
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",

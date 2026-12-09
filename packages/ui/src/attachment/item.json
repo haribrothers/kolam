@@ -18,5 +18,6 @@
     "A failed upload shows an alert icon and a danger edge as well as its words, so the state never rests on colour.",
     "A picture is named by its file name. With an href the name, or the picture, is a link that opens the file."
   ],
+  "tokens": ["--overlay-shadow"],
   "examples": ["in-a-message"]
 }

@@ -24,7 +24,9 @@ export const dialogStyles = tv({
     // Opens with a fade and a scale from --dialog-enter-scale (98 %), --dialog-enter-y below; with
     // reduced motion only a short fade is left.
     popup: [
-      "z-(--z-modal) flex flex-col gap-4 border-border bg-popover p-5 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex flex-col gap-4 p-5 text-foreground text-sm outline-none",
+      // The overlay tokens; a sized dialog adds the border width and --dialog-radius corners.
+      "border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] bg-[var(--overlay-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--overlay-filter,none)]",
       dialogEnter,
     ],
     close: "absolute top-3 end-3 text-muted-foreground",
@@ -39,15 +41,15 @@ export const dialogStyles = tv({
     size: {
       sm: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] border-[length:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       md: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-130 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-130 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] border-[length:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       lg: {
         popup:
-          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-180 -translate-x-1/2 -translate-y-1/2 rounded-overlay border",
+          "top-1/2 left-1/2 max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-180 -translate-x-1/2 -translate-y-1/2 rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] border-[length:var(--overlay-border-width,var(--border-width-surface,1px))]",
       },
       full: { popup: "inset-0 size-full" },
     },

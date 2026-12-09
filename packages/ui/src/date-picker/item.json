@@ -21,5 +21,22 @@
     "Inside the calendar the arrows, Page Up, Page Down, Home and End move between days, and Enter picks.",
     "A date that doesn't exist or isn't allowed sets aria-invalid, and the reason is announced politely and linked to the field.",
     "With reduced motion on, the calendar fades in without sliding."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

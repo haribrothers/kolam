@@ -26,7 +26,9 @@ export const drawerStyles = tv({
     // The panel hugs its content up to 90 % of the screen, and keeps clear of the home indicator. It
     // slides --sheet-enter-distance (its full height) up from the bottom.
     popup: [
-      "inset-x-0 bottom-0 z-(--z-modal) flex flex-col rounded-t-overlay border-border border-t bg-popover text-foreground text-sm shadow-overlay outline-none",
+      "inset-x-0 bottom-0 z-(--z-modal) flex flex-col text-foreground text-sm outline-none",
+      // The overlay tokens, with corners and a border along the top edge only.
+      "rounded-t-[var(--overlay-radius,var(--radius-overlay))] border-t-[length:var(--overlay-border-width,var(--border-width-surface,1px))] border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] bg-[var(--overlay-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--overlay-filter,none)]",
       "pb-[env(safe-area-inset-bottom)]",
       "translate-y-(--drawer-offset)",
       "transition-[translate,opacity] duration-(--duration-slow) ease-enter data-dragging:transition-none",
@@ -39,7 +41,7 @@ export const drawerStyles = tv({
       "flex h-6 w-full shrink-0 cursor-grab touch-none select-none items-center justify-center pt-2 pointer-coarse:h-touch-min",
       "data-dragging:cursor-grabbing",
       // With snap points the handle is also a button that moves between them.
-      "rounded-t-overlay",
+      "rounded-t-[var(--overlay-radius,var(--radius-overlay))]",
       focusRing,
     ],
     handleBar: "h-1 w-10 rounded-full bg-border",

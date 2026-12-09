@@ -7,7 +7,7 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import { focusRing, overlayRadius, overlaySurface } from "../../system/control";
 import { overlayEnter } from "../../system/motion";
 
 export const hoverCardStyles = tv({
@@ -20,7 +20,9 @@ export const hoverCardStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "w-70 max-w-[calc(100vw-2*--spacing(4))] rounded-overlay border border-border bg-popover p-4 text-foreground text-sm shadow-overlay outline-none",
+      "w-70 max-w-[calc(100vw-2*--spacing(4))] p-4 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       overlayEnter,
     ],
   },

@@ -76,7 +76,7 @@ test.describe("US-CMP-30 Sortable", () => {
       .poll(async () => Math.round((await placeholder.boundingBox())?.y ?? 0))
       .toBe(Math.round(build.y));
     // The lifted copy follows the pointer with the overlay shadow.
-    const lifted = page.locator(".shadow-overlay");
+    const lifted = page.locator('[class*="cursor-grabbing"][class*="--overlay-shadow"]');
     await expect(lifted).toBeVisible();
 
     await page.mouse.up();

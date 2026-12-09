@@ -17,5 +17,15 @@
     "Down and Up move the highlight through the commands with aria-activedescendant, skipping disabled ones, and Enter runs the highlighted command.",
     "Esc closes it, and a status region announces the number of results as you type.",
     "With reduced motion on, it fades in with no scale."
+  ],
+  "tokens": [
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

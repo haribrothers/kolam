@@ -16,5 +16,11 @@
     "Each button stays its own Tab stop.",
     "In the split version, Enter or Space on the menu button opens the menu with focus on its first item.",
     "Choosing an item runs it and returns focus to the menu button."
+  ],
+  "tokens": [
+    "--button-radius",
+    "--button-group-divider",
+    "--button-group-divider-rtl",
+    "--button-group-divider-vertical"
   ]
 }

@@ -3,8 +3,11 @@ import { Temporal } from "temporal-polyfill";
 import {
   controlHeight,
   fieldFocus,
+  fieldSurface,
   focusRing,
   invalidField,
+  overlayRadius,
+  overlaySurface,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -17,7 +20,8 @@ export const dateRangePickerStyles = tv({
     input: [
       // A range takes its reading order from its own text, so "9 – 14 Nov 2026" stays in that
       // order right to left.
-      "peer w-full min-w-0 rounded-control border border-input bg-surface ps-9 pe-3 text-foreground text-sm [unicode-bidi:plaintext]",
+      "peer w-full min-w-0 ps-9 pe-3 text-foreground text-sm [unicode-bidi:plaintext]",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "placeholder:text-placeholder hover:border-input-hover",
       fieldFocus,
@@ -35,7 +39,9 @@ export const dateRangePickerStyles = tv({
     positioner: "z-(--z-modal) outline-none",
     // About 560 px and more: the presets and two months side by side.
     popup: [
-      "relative z-(--z-modal) flex max-w-[calc(100vw-1rem)] flex-col gap-3 rounded-overlay border border-border bg-popover p-3 text-foreground text-sm shadow-overlay outline-none",
+      "relative z-(--z-modal) flex max-w-[calc(100vw-1rem)] flex-col gap-3 p-3 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       "transition-[opacity,translate] duration-(--duration-base) ease-enter",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
       "motion-safe:data-[side=bottom]:starting:-translate-y-1 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1",

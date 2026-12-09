@@ -65,6 +65,11 @@ export interface ComponentDoc {
    * reads, so a project can change it without editing the file.
    */
   moments?: ComponentMoment[];
+  /**
+   * The tokens its borders, depth and surface read, such as `--button-shadow`, so a project or a
+   * look can change them without editing the file.
+   */
+  tokens?: string[];
   /** The primitive's own API docs, per primitives, for items built on one. */
   primitiveDocs: Partial<Record<Primitive, string>>;
   /** For kit items: the full demo the index card and page link to. */
@@ -110,6 +115,35 @@ function readMoments(
   });
 }
 
+/** Look-wide tokens and the component token groups (button, field, card, overlay …). */
+const lookTokenNames = new Set([
+  ...tokens.look.tokens.map((token) => `--${token.name}`),
+  ...Object.entries(tokens.look.componentTokens).flatMap(([group, entries]) =>
+    group === "note" ? [] : Object.keys(entries as Record<string, string>).map((key) => `--${key}`),
+  ),
+]);
+const tokenGroups = Object.keys(tokens.look.componentTokens).filter((group) => group !== "note");
+
+/**
+ * The surface tokens an item.json lists. Each must be a look token, a component token, or one of
+ * the component's own (`--<name>-…`) or of a shared group (`--field-…`, `--overlay-…`).
+ */
+function readTokens(name: string, list: string[] | undefined, problems: string[]) {
+  if (!list) return undefined;
+  const seen = new Set<string>();
+  for (const token of list) {
+    if (seen.has(token)) problems.push(`${name}: lists ${token} twice in tokens`);
+    seen.add(token);
+    const own = [name, ...tokenGroups].some((prefix) => token.startsWith(`--${prefix}-`));
+    if (!/^--[a-z][a-z0-9-]*$/.test(token) || !(lookTokenNames.has(token) || own)) {
+      problems.push(
+        `${name}: tokens lists ${token}, which is not a look token or one of ${name}'s own`,
+      );
+    }
+  }
+  return list;
+}
+
 interface ItemJson {
   name: string;
   kind: string;
@@ -129,6 +163,8 @@ interface ItemJson {
   accessibility?: string[];
   /** Motion moments and the tokens each reads, such as `{ "press": ["--press-scale"] }`. */
   moments?: Record<string, string[]>;
+  /** The tokens its borders, depth and surface read, such as `["--button-shadow"]`. */
+  tokens?: string[];
   /** The order of the extra examples, by slug; examples not listed follow alphabetically. */
   examples?: string[];
 }
@@ -245,6 +281,8 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     if (item.meta?.demo) doc.demo = item.meta.demo;
     const moments = readMoments(name, item.moments, problems);
     if (moments) doc.moments = moments;
+    const surfaceTokens = readTokens(name, item.tokens, problems);
+    if (surfaceTokens) doc.tokens = surfaceTokens;
     docs.push(doc);
   }
   if (problems.length > 0) {

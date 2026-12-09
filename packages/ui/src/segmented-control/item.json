@@ -22,5 +22,6 @@
   ],
   "moments": {
     "indicator": ["--indicator-duration", "--indicator-ease"]
-  }
+  },
+  "tokens": ["--segmented-control-shadow", "--segmented-control-weight", "--weight-control"]
 }

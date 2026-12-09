@@ -8,7 +8,7 @@ export const promptInputStyles = tv({
     // The box: 16 px corners on the surface with the field edge; focus inside shows the ring edge
     // and its soft halo, as a field does.
     box: [
-      "flex min-w-0 flex-col gap-1 rounded-2xl border border-input bg-surface p-2",
+      "flex min-w-0 flex-col gap-1 rounded-2xl border-[length:var(--field-border-width,var(--border-width-control,1px))] border-[color:var(--field-border-color,var(--border-color-control,var(--input)))] bg-[var(--field-bg,var(--surface))] shadow-[shadow:var(--field-shadow,0_0_#0000)] p-2",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       fieldFocusWithin,
     ],
@@ -18,7 +18,7 @@ export const promptInputStyles = tv({
     fieldRoot: [
       "min-w-0 flex-1",
       "[&_textarea]:border-0 [&_textarea]:bg-transparent [&_textarea]:px-2 [&_textarea]:py-1.5 [&_textarea]:shadow-none",
-      "[&_textarea]:focus:shadow-none [&_textarea]:disabled:opacity-100",
+      "[&_textarea]:focus:[--tw-ring-shadow:0_0_#0000] [&_textarea]:disabled:opacity-100",
       "[&_[data-slot=textarea-root]]:gap-0 [&_[data-slot=textarea-root]>span]:px-2",
     ],
     toolbar: "flex min-w-0 items-center gap-1",

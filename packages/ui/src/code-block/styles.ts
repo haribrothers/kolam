@@ -26,10 +26,10 @@ export const codeBlockStyles = tv({
     // Far enough from the edges that Copy's 44 px tap area stays inside the block on touch screens.
     floatingCopy: "absolute end-2 top-2 z-1",
     message:
-      "absolute end-2 top-full z-(--z-tooltip) mt-1 w-max max-w-72 rounded-badge border border-border bg-popover px-2 py-1.5 font-sans text-foreground text-xs shadow-overlay",
+      "absolute end-2 top-full z-(--z-tooltip) mt-1 w-max max-w-72 rounded-badge border-[length:var(--overlay-border-width,var(--border-width-surface,1px))] border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] bg-[var(--overlay-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--overlay-filter,none)] px-2 py-1.5 font-sans text-foreground text-xs",
     tabs: "min-w-0 gap-0",
     tabList: "gap-0.5 bg-transparent p-0",
-    tab: "h-7 rounded-badge px-2.5 font-sans text-code-comment text-xs hover:text-code-text aria-selected:bg-code-text/10 aria-selected:text-code-text aria-selected:shadow-none",
+    tab: "h-7 rounded-badge px-2.5 font-sans text-code-comment text-xs hover:text-code-text aria-selected:bg-code-text/10 aria-selected:text-code-text",
     panel: "rounded-none focus-visible:shadow-none",
     body: "relative min-w-0",
     // Scrolls sideways when a line is wider than the block, so it takes keyboard focus.

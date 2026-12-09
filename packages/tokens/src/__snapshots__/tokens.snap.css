@@ -541,6 +541,7 @@
   --radius-xl: 12px;
   --radius-2xl: 16px;
   --radius-3xl: 20px;
+  --radius-pill: 9999px;
   --radius-full: 9999px;
   --control-sm: 32px;
   --control-md: 38px;
@@ -640,6 +641,7 @@
   --radius-xl: 0px;
   --radius-2xl: 0px;
   --radius-3xl: 0px;
+  --radius-pill: 0px;
 }
 /* radius "sm": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
 [data-radius="sm"] {
@@ -650,6 +652,7 @@
   --radius-xl: 8px;
   --radius-2xl: 8px;
   --radius-3xl: 10px;
+  --radius-pill: 9999px;
 }
 /* radius "lg": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
 [data-radius="lg"] {
@@ -660,6 +663,7 @@
   --radius-xl: 16px;
   --radius-2xl: 24px;
   --radius-3xl: 30px;
+  --radius-pill: 9999px;
 }
 /* radius "full": kolam init writes these values into the project theme block; data-radius is only for previews such as the docs demo. */
 [data-radius="full"] {
@@ -670,6 +674,7 @@
   --radius-xl: 20px;
   --radius-2xl: 24px;
   --radius-3xl: 28px;
+  --radius-pill: 9999px;
 }
 /* Scrollbars: thin and themed everywhere, so the browser's default never shows. */
 @supports selector(::-webkit-scrollbar) {

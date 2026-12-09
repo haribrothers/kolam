@@ -15,8 +15,10 @@ export const paginationStyles = tv({
       focusRing,
       disabledControl,
     ],
-    current: "border border-input bg-surface font-medium hover:bg-surface",
-    outlined: "border border-input bg-surface hover:bg-hover",
+    current:
+      "border-[length:var(--button-border-width,var(--border-width-control,1px))] border-[color:var(--button-border-color,var(--border-color-control,var(--input)))] bg-[var(--button-outline-bg,var(--surface))] font-medium hover:bg-[var(--button-outline-bg,var(--surface))]",
+    outlined:
+      "border-[length:var(--button-border-width,var(--border-width-control,1px))] border-[color:var(--button-border-color,var(--border-color-control,var(--input)))] bg-[var(--button-outline-bg,var(--surface))] hover:bg-hover",
     ellipsis:
       "inline-flex h-control-sm min-w-control-sm items-center justify-center text-muted-foreground text-sm",
     status: "px-2 text-foreground text-sm tabular-nums",

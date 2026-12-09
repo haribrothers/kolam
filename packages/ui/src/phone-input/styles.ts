@@ -1,18 +1,27 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import { controlHeight, fieldFocusWithin, focusRing, touchTarget } from "../../system/control";
+import {
+  controlHeight,
+  fieldFocusWithin,
+  fieldSurface,
+  focusRing,
+  overlayRadius,
+  overlaySurface,
+  touchTarget,
+} from "../../system/control";
 
 export const phoneInputStyles = tv({
   slots: {
     root: "flex w-full flex-col gap-1.5",
     field: [
-      "flex w-full items-stretch overflow-hidden rounded-control border border-input bg-surface text-foreground text-sm",
+      "flex w-full items-stretch overflow-hidden text-foreground text-sm",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "hover:border-input-hover",
       fieldFocusWithin,
       touchTarget,
-      "has-[[data-popup-open]]:border-ring has-[[data-popup-open]]:shadow-focus-halo",
-      "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:shadow-invalid-halo",
+      "has-[[data-popup-open]]:border-ring has-[[data-popup-open]]:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+      "has-[[aria-invalid=true]]:border-danger has-[[aria-invalid=true]]:[--tw-ring-shadow:var(--field-invalid-halo,var(--invalid-halo))]",
       "has-[input:disabled]:pointer-events-none has-[input:disabled]:opacity-(--opacity-disabled)",
     ],
     trigger: [
@@ -36,7 +45,9 @@ export const phoneInputStyles = tv({
     error:
       "flex items-center gap-1.5 text-danger-text text-xs [&_svg]:size-icon-sm [&_svg]:shrink-0",
     popup: [
-      "w-64 max-w-(--available-width) origin-(--transform-origin) overflow-hidden rounded-overlay border border-border bg-popover text-foreground shadow-overlay",
+      "w-64 max-w-(--available-width) origin-(--transform-origin) overflow-hidden text-foreground",
+      overlayRadius,
+      overlaySurface,
       // Fades and grows from 95 %; with reduced motion only the fade is left.
       "transition-[opacity,scale] duration-(--duration-fast) ease-standard",
       "data-ending-style:opacity-0 data-starting-style:opacity-0",

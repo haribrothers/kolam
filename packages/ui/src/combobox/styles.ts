@@ -1,6 +1,13 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { fieldFocusWithin, touchTarget } from "../../system/control";
+import {
+  fieldFocusWithin,
+  fieldSurface,
+  invalidFieldWithin,
+  overlayRadius,
+  overlaySurface,
+  touchTarget,
+} from "../../system/control";
 import { overlayEnter } from "../../system/motion";
 
 export const comboboxStyles = tv({
@@ -8,11 +15,12 @@ export const comboboxStyles = tv({
     root: "flex min-w-0 flex-col gap-1.5",
     // The group draws the field, so the focus halo follows focus anywhere inside it.
     group: [
-      "relative flex w-full min-w-0 cursor-text items-center rounded-control border border-input bg-surface text-foreground",
+      "relative flex w-full min-w-0 cursor-text items-center text-foreground",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       fieldFocusWithin,
-      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:shadow-focus-halo",
-      "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
+      "has-[[data-state-focus]]:border-ring has-[[data-state-focus]]:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+      invalidFieldWithin,
       "has-disabled:pointer-events-none has-disabled:opacity-(--opacity-disabled)",
       touchTarget,
     ],
@@ -32,7 +40,9 @@ export const comboboxStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden rounded-overlay border border-border bg-popover p-1 text-foreground text-sm shadow-overlay outline-none",
+      "flex w-(--anchor-width) max-w-(--available-width) flex-col overflow-hidden p-1 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       overlayEnter,
     ],
     list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",

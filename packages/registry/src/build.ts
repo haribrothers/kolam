@@ -132,6 +132,9 @@ const SECRET_CONTENT = [
 ];
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|css)$/;
 
+/** Item kinds whose source must read border widths, shadows and backdrop filters from tokens. */
+const SURFACE_KINDS: readonly string[] = ["component", "block", "template"];
+
 /**
  * Builds a registry from its source manifest: validates the manifest, reads and hashes every
  * file, and refuses anything unsafe to ship. Every problem is collected and reported at once.
@@ -326,10 +329,13 @@ export async function checkRegistry(
     }
     const allFiles = tagged.map((entry) => entry.file);
     checkAssets(allFiles, problems, item.name, at);
+    // Components, blocks and templates read borders, shadows and filters from tokens so a look
+    // restyles them; effects and motion presets draw and animate their own.
+    const surfaces = SURFACE_KINDS.includes(item.kind);
     for (const { file, key } of tagged) {
       if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
       const from = itemSources.get(key) ?? file.path;
-      for (const value of findRawValues(file.content, { sizes: true })) {
+      for (const value of findRawValues(file.content, { sizes: true, surfaces })) {
         // A preset's durations are reported by its own check, with the nearest token.
         if (item.kind === "motion-preset" && value.kind === "duration") continue;
         rawValues.push({ ...value, item: item.name, file: from });

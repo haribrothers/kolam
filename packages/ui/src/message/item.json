@@ -19,5 +19,6 @@
     "The streaming caret is hidden from screen readers and stops blinking with reduced motion.",
     "Content is untrusted: raw HTML shows as text, only http, https and mailto links work, and remote images are links named by their alt text unless the app allows them."
   ],
+  "tokens": ["--message-blockquote-border-width"],
   "examples": ["conversation", "streaming", "markdown"]
 }

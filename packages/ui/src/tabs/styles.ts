@@ -21,7 +21,7 @@ export const tabsStyles = tv({
     ],
     list: "relative flex w-max outline-none",
     tab: [
-      "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap font-medium text-muted-foreground text-sm",
+      "relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap font-[number:var(--tabs-weight,var(--weight-control,500))] text-muted-foreground text-sm",
       "transition-colors duration-(--duration-fast) ease-standard hover:text-foreground aria-selected:text-foreground",
       "data-disabled:pointer-events-none data-disabled:cursor-default data-disabled:text-faint-foreground disabled:pointer-events-none disabled:text-faint-foreground",
       focusRing,
@@ -35,11 +35,11 @@ export const tabsStyles = tv({
     variant: {
       underline: {},
       pill: {
-        list: "gap-1 rounded-control bg-muted p-1",
+        list: "gap-1 rounded-[var(--tabs-radius,var(--radius-control))] border-[length:var(--tabs-border-width,0px)] border-[color:var(--tabs-border-color,transparent)] bg-[var(--tabs-bg,var(--muted))] p-1",
         tab: [
-          "rounded-badge px-3 aria-selected:bg-surface aria-selected:shadow-segment",
+          "rounded-[var(--tabs-tab-radius,var(--radius-badge))] px-3 aria-selected:bg-[var(--tabs-selected-bg,var(--surface))] aria-selected:text-[color:var(--tabs-selected-fg,var(--foreground))] aria-selected:shadow-[shadow:var(--tabs-selected-shadow,var(--shadow-segment))]",
           // While it moves, the pill is drawn behind the label so it can slide from the last tab.
-          "data-[indicator]:isolate data-[indicator]:bg-transparent! data-[indicator]:shadow-none! data-[indicator]:before:absolute data-[indicator]:before:inset-0 data-[indicator]:before:-z-1 data-[indicator]:before:rounded-badge data-[indicator]:before:bg-surface data-[indicator]:before:shadow-segment",
+          "data-[indicator]:isolate data-[indicator]:bg-transparent! data-[indicator]:shadow-none! data-[indicator]:before:absolute data-[indicator]:before:inset-0 data-[indicator]:before:-z-1 data-[indicator]:before:rounded-[inherit] data-[indicator]:before:bg-[var(--tabs-selected-bg,var(--surface))] data-[indicator]:before:shadow-[shadow:var(--tabs-selected-shadow,var(--shadow-segment))]",
           "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
         ],
       },
@@ -65,7 +65,7 @@ export const tabsStyles = tv({
       class: {
         list: "gap-6 border-border border-b",
         tab: [
-          "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-foreground",
+          "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-[var(--tabs-indicator-size,2px)] after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-[var(--tabs-indicator,var(--foreground))]",
           "data-[indicator]:after:origin-top-left data-[indicator]:after:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:after:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:after:transition-[translate,scale] data-[indicator=moving]:after:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:after:ease-[var(--indicator-ease,var(--ease-standard))]",
         ],
       },
@@ -76,7 +76,7 @@ export const tabsStyles = tv({
       class: {
         list: "min-w-40 gap-1",
         tab: [
-          "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-0.5 before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-foreground hover:bg-hover",
+          "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-[var(--tabs-indicator-size,2px)] before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-[var(--tabs-indicator,var(--foreground))] hover:bg-hover",
           "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
         ],
       },

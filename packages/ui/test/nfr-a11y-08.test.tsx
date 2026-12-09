@@ -109,7 +109,9 @@ describe.each(primitiveNames)("NFR-A11Y-08 status is never colour alone (%s)", (
       ) as HTMLElement;
       const classes = dot.className.split(/\s+/);
       return {
-        ring: classes.some((c) => /^border-2$/.test(c)),
+        ring: classes.some((c) =>
+          /^border-\[length:var\(--avatar-status-border-width,2px\)\]$/.test(c),
+        ),
         half: classes.some((c) => /^bg-linear-to-/.test(c)),
       };
     };

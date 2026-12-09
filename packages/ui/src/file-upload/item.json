@@ -15,5 +15,17 @@
     "The file list is a polite live region, so added, rejected, finished and failed files are announced.",
     "Each upload has a progress bar named \"Uploading\" plus the file name, and a remove button named \"Remove\" plus the file name.",
     "Rejected, finished and failed files say so in words, such as \"Over the 10 MB limit\", \"Uploaded\" or \"Upload failed\"."
+  ],
+  "tokens": [
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--button-radius",
+    "--button-border-width",
+    "--button-border-color",
+    "--button-outline-bg",
+    "--button-weight",
+    "--weight-control"
   ]
 }

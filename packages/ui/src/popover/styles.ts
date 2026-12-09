@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { overlayRadius, overlaySurface } from "../../system/control";
 import { overlayEnter } from "../../system/motion";
 
 export const popoverStyles = tv({
@@ -17,7 +18,9 @@ export const popoverStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "relative z-(--z-modal) min-w-50 max-w-90 rounded-overlay border border-border bg-popover p-3 text-foreground text-sm shadow-overlay outline-none",
+      "relative z-(--z-modal) min-w-50 max-w-90 p-3 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       overlayEnter,
     ],
     // Points at the trigger: drawn pointing down, turned for the other sides.

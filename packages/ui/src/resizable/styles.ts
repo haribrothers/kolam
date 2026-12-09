@@ -22,7 +22,7 @@ export const resizableStyles = tv({
       "pointer-events-none relative z-1 shrink-0 rounded-full border border-input bg-surface",
       "transition-colors duration-(--duration-fast) ease-standard motion-reduce:transition-none",
       "group-hover/handle:border-accent group-data-dragging/handle:border-accent",
-      "group-focus-visible/handle:border-2 group-focus-visible/handle:border-accent",
+      "group-focus-visible/handle:border-[length:var(--resizable-focus-border-width,2px)] group-focus-visible/handle:border-accent",
       "group-data-[direction=horizontal]/handle:h-[22px] group-data-[direction=horizontal]/handle:w-[9px]",
       "group-data-[direction=vertical]/handle:h-[9px] group-data-[direction=vertical]/handle:w-[22px]",
     ],

@@ -21,6 +21,7 @@ function notedGroups(tokens: Tokens): [string, { name: string; usage?: string }[
     ["motion.depth", tokens.motion.depth],
     ["motion.moments", tokens.motion.moments.tokens],
     ["aliases", tokens.aliases.tokens],
+    ["look", tokens.look.tokens],
     ["type", tokens.type.groups.flatMap((g) => g.styles)],
   ];
 }

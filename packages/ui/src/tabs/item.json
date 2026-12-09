@@ -24,5 +24,19 @@
   "moments": {
     "indicator": ["--indicator-duration", "--indicator-ease"]
   },
+  "tokens": [
+    "--tabs-weight",
+    "--weight-control",
+    "--tabs-radius",
+    "--tabs-border-width",
+    "--tabs-border-color",
+    "--tabs-bg",
+    "--tabs-tab-radius",
+    "--tabs-selected-bg",
+    "--tabs-selected-fg",
+    "--tabs-selected-shadow",
+    "--tabs-indicator-size",
+    "--tabs-indicator"
+  ],
   "examples": ["settings-sections", "pill-with-counts", "vertical"]
 }

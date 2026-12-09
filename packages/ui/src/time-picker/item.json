@@ -17,5 +17,16 @@
     "Typing digits fills a segment and moves focus on, and Backspace clears it.",
     "An out-of-range entry marks the segment aria-invalid, links the message to it and keeps focus there.",
     "In the list variant, the Show times button opens a list named Times with focus on the selected time, and Enter picks one."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
   ]
 }

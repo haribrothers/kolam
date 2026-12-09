@@ -15,5 +15,19 @@
     "Up and Down Arrow move focus between options without picking, Space picks, and Enter goes to the next question.",
     "When the question changes, focus moves to its first option or field, and going back focuses the earlier answer.",
     "The Next button's description says how many questions are left, and it stays disabled until a required question is answered."
+  ],
+  "tokens": [
+    "--border-width-surface",
+    "--border-color-surface",
+    "--questionnaire-checked-shadow",
+    "--border-width-control",
+    "--border-color-control",
+    "--questionnaire-radio-checked-border-width",
+    "--field-radius",
+    "--field-border-width",
+    "--field-border-color",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo"
   ]
 }

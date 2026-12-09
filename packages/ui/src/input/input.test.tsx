@@ -33,9 +33,13 @@ describe.each(eachPrimitive(implementations))("Input (%s)", (_name, Input) => {
     const input = screen.getByRole("textbox");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.className).toMatch(/focus:border-ring/);
-    expect(input.className).toMatch(/focus:shadow-focus-halo/);
+    expect(input.className).toContain(
+      "focus:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+    );
     expect(input.className).toMatch(/aria-invalid:border-danger/);
-    expect(input.className).toMatch(/aria-invalid:shadow-invalid-halo/);
+    expect(input.className).toContain(
+      "aria-invalid:[--tw-ring-shadow:var(--field-invalid-halo,var(--invalid-halo))]",
+    );
   });
 
   it("clears a search field with Esc", async () => {

@@ -3,7 +3,7 @@ import { tv } from "tailwind-variants";
 import {
   disabledControl,
   focusRing,
-  invalidField,
+  invalidControl,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -17,11 +17,11 @@ export const checkboxStyles = tv({
     ],
     root: [
       "group/checkbox peer relative mt-px inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center",
-      "rounded-xs border border-input bg-surface text-primary-foreground hover:border-input-hover",
+      "rounded-xs border-[length:var(--checkbox-border-width,var(--border-width-control,1px))] border-[color:var(--checkbox-border-color,var(--border-color-control,var(--input)))] bg-surface text-primary-foreground hover:border-input-hover",
       "aria-checked:border-primary aria-checked:bg-primary aria-[checked=mixed]:border-primary aria-[checked=mixed]:bg-primary",
       "transition-colors duration-(--duration-fast) ease-standard",
       focusRing,
-      invalidField,
+      invalidControl,
       disabledControl,
       touchHitArea,
       // Boxes in neighbouring table rows line up, so their touch areas never overlap.
@@ -48,7 +48,7 @@ export const checkboxStyles = tv({
       default: {},
       card: {
         field: [
-          "flex min-h-touch-min w-full rounded-control border border-border bg-surface p-3",
+          "flex min-h-touch-min w-full rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface p-3",
           "hover:bg-hover has-aria-checked:border-primary has-aria-[checked=mixed]:border-primary",
           "transition-colors duration-(--duration-fast) ease-standard",
         ],

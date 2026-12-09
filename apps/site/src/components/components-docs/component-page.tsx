@@ -1,4 +1,4 @@
-import { momentsNote } from "@internal/registry-build/component-markdown";
+import { momentsNote, tokensNote } from "@internal/registry-build/component-markdown";
 import type { BreadcrumbItem } from "@internal/ui/components/breadcrumb";
 import {
   Table,
@@ -37,13 +37,17 @@ export function componentPageMetadata(
   };
 }
 
-/** The page's sections in order; "Motion moments" only for a component that lists its moments. */
+/**
+ * The page's sections in order; "Motion moments" and "Tokens" only for a component that lists
+ * its moments or its tokens.
+ */
 function tocOf(page: ComponentPageData): TOCItemType[] {
   const sections = [
     { id: "installation", title: "Installation" },
     { id: "examples", title: "Examples" },
     { id: "props", title: "Props" },
     ...(page.moments?.length ? [{ id: "motion-moments", title: "Motion moments" }] : []),
+    ...(page.tokens?.length ? [{ id: "tokens", title: "Tokens" }] : []),
     { id: "accessibility", title: "Accessibility" },
     { id: "changelog", title: "Changelog" },
   ];
@@ -178,6 +182,19 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                       ))}
                     </TableBody>
                   </Table>
+                </Section>
+              ) : null}
+
+              {page.tokens?.length ? (
+                <Section id="tokens" title="Tokens">
+                  <p className="text-muted-foreground text-sm">{tokensNote(page.title)}</p>
+                  <ul data-testid="tokens-list" className="flex flex-wrap gap-2">
+                    {page.tokens.map((token) => (
+                      <li key={token}>
+                        <code className={code}>{token}</code>
+                      </li>
+                    ))}
+                  </ul>
                 </Section>
               ) : null}
 

@@ -6,11 +6,28 @@
   "title": "Copy button",
   "summary": "Copies a value and confirms it for two seconds; if copying fails, it selects the text instead.",
   "packages": ["tailwind-variants"],
-  "meta": { "category": "inputs-forms", "keywords": ["clipboard", "snippet", "code", "duplicate"] },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["clipboard", "snippet", "code", "duplicate"]
+  },
   "accessibility": [
     "It is a button named \"Copy\" that changes to \"Copied\" for two seconds, and Enter and Space copy too.",
     "A polite live region announces \"Copied\" once.",
     "Success shows a check and the word Copied, so it never relies on the success colour alone.",
     "If copying fails, it says so in the live region and selects the text so it can be copied by hand; Esc clears the message."
+  ],
+  "tokens": [
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg"
   ]
 }

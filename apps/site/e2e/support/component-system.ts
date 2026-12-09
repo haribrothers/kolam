@@ -381,8 +381,11 @@ export const componentSystem: Record<string, SystemRow> = {
   },
   "toggle-group": {
     corners: [
-      [`${s("toggle-group")}.border`, "control"],
-      [`${s("toggle-group")}.border > ${s("toggle-group-item")}`, "badge"],
+      [`${s("toggle-group")}[class*="--toggle-group-border-width"]`, "control"],
+      [
+        `${s("toggle-group")}[class*="--toggle-group-border-width"] > ${s("toggle-group-item")}`,
+        "badge",
+      ],
     ],
     sizes: { sizes: allSizes, part: s("toggle-group-item") },
   },

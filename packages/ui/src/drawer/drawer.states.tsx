@@ -19,7 +19,7 @@ function Phone({ children }: { children: (container: HTMLElement) => ReactNode }
   return (
     <div
       ref={setContainer}
-      className="relative h-96 w-60 overflow-hidden rounded-3xl border-4 border-foreground bg-background"
+      className="relative h-96 w-60 overflow-hidden rounded-3xl border-[length:var(--drawer-frame-border-width,4px)] border-foreground bg-background"
     >
       {container ? children(container) : null}
     </div>

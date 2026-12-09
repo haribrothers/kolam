@@ -23,5 +23,13 @@
   "moments": {
     "enter": ["--check-draw-duration", "--ease-enter"]
   },
+  "tokens": [
+    "--checkbox-border-width",
+    "--border-width-control",
+    "--checkbox-border-color",
+    "--border-color-control",
+    "--border-width-surface",
+    "--border-color-surface"
+  ],
   "examples": ["select-all", "with-descriptions", "card-options"]
 }

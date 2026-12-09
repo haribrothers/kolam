@@ -20,5 +20,29 @@
     "The trigger is named by the label and the current colour, and the panel opens as a dialog named by the label.",
     "The contrast check states the ratio and verdict in words.",
     "With reduced motion on, the panel fades in with no scale."
+  ],
+  "tokens": [
+    "--field-focus-halo",
+    "--color-picker-thumb-border-width",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-invalid-halo",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--button-radius",
+    "--button-border-width",
+    "--button-border-color",
+    "--button-outline-bg",
+    "--overlay-radius"
   ]
 }

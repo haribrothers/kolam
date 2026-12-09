@@ -1,5 +1,8 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+/** A box-shadow that draws nothing: none, or only transparent zero shadows. */
+const noShadow = /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px( inset)?(, )?)+)$/;
+
 const style = (locator: Locator) =>
   locator.evaluate((el) => {
     const s = getComputedStyle(el);
@@ -38,7 +41,7 @@ test.describe("US-CMP-27 Card", () => {
     expect(card.borderStyle).toBe("solid");
     expect(card.borderColor).toBe(await tokenColor(page, "--border"));
     expect(card.radius).toBe("12px");
-    expect(card.shadow).toBe("none");
+    expect(card.shadow).toMatch(noShadow);
   });
 
   test("with href is one link over the whole card, and its buttons are separate Tab stops", async ({
@@ -56,7 +59,7 @@ test.describe("US-CMP-27 Card", () => {
 
     await link.focus();
     await expect(link).toBeFocused();
-    expect((await style(link)).shadow).not.toBe("none");
+    expect((await style(link)).shadow).not.toMatch(noShadow);
     await page.keyboard.press("Tab");
     await expect(card.getByRole("button", { name: "Choose" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -77,7 +80,7 @@ test.describe("US-CMP-27 Card", () => {
     expect(shadow).toContain("0px 0px 0px 1.5px");
     expect(shadow).toContain(await tokenColor(page, "--primary"));
     await page.getByTestId("plan-solo").getByRole("button", { name: "Choose" }).click();
-    expect((await style(card)).shadow).toBe("none");
+    expect((await style(card)).shadow).toMatch(noShadow);
     expect((await style(page.getByTestId("plan-solo"))).shadow).toContain("1.5px");
   });
 
@@ -91,7 +94,7 @@ test.describe("US-CMP-27 Card", () => {
     const card = await style(page.getByTestId("plan-solo"));
     expect(card.borderWidth).toBe("0px");
     expect(card.radius).toBe("20px");
-    expect(card.shadow).toBe("none");
+    expect(card.shadow).toMatch(noShadow);
     expect(card.background).toBe(await tokenColor(page, "--surface"));
     expect(
       await page.locator("main").evaluate((main) => getComputedStyle(main).backgroundColor),

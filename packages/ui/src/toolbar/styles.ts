@@ -37,8 +37,12 @@ export const toolbarStyles = tv({
   },
   variants: {
     variant: {
-      default: { root: "rounded-control border border-border bg-surface" },
-      floating: { root: "rounded-overlay border border-border bg-popover shadow-overlay" },
+      default: {
+        root: "rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface",
+      },
+      floating: {
+        root: "rounded-[var(--overlay-radius,var(--radius-overlay))] border-[length:var(--border-width-surface,1px)] border-[color:var(--float-border-color,var(--border-color-surface,var(--border)))] bg-[var(--float-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--float-filter,none)]",
+      },
     },
   },
   defaultVariants: { variant: "default" },

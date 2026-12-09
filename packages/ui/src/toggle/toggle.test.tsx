@@ -42,7 +42,9 @@ describe.each(eachPrimitive(implementations))("Toggle (%s)", (_name, Toggle) => 
     );
     const toggle = screen.getByRole("button", { name: "Starred" });
     expect(toggle.className).toMatch(/aria-pressed:bg-muted/);
-    expect(toggle.className).toMatch(/border-input/);
+    expect(toggle.className).toMatch(
+      /var\(--toggle-border-color,var\(--border-color-control,var\(--input\)\)\)/,
+    );
     expect(toggle.className).toMatch(/h-control-lg/);
     expect(toggle).toHaveAttribute("type", "button");
   });

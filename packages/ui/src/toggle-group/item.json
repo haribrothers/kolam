@@ -29,5 +29,11 @@
   ],
   "moments": {
     "press": ["--press-scale", "--duration-fast", "--ease-standard"]
-  }
+  },
+  "tokens": [
+    "--toggle-group-border-width",
+    "--border-width-control",
+    "--toggle-group-border-color",
+    "--border-color-surface"
+  ]
 }

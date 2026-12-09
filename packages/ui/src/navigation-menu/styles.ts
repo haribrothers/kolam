@@ -1,6 +1,6 @@
 import { createContext, type ReactNode } from "react";
 import { tv } from "tailwind-variants";
-import { focusRing } from "../../system/control";
+import { focusRing, overlayRadius, overlaySurface } from "../../system/control";
 
 export const navigationMenuStyles = tv({
   slots: {
@@ -18,7 +18,9 @@ export const navigationMenuStyles = tv({
     ],
     positioner: "z-(--z-dropdown) outline-none",
     popup: [
-      "z-(--z-dropdown) w-max max-w-[min(40rem,calc(100vw-var(--spacing)*4))] rounded-overlay border border-border bg-popover p-1.5 text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-dropdown) w-max max-w-[min(40rem,calc(100vw-var(--spacing)*4))] p-1.5 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
     ],
     // Radix renders a panel inside its item, so it sits just below the trigger.
     inlinePanel: "absolute top-full start-0 mt-1",

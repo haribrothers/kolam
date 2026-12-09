@@ -20,5 +20,16 @@
     "The password button is named \"Show password\" or \"Hide password\" and keeps focus when pressed.",
     "The invalid state sets aria-invalid."
   ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
+  ],
   "examples": ["with-adornments", "validation-on-blur", "read-only-and-disabled"]
 }

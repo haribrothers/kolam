@@ -22,7 +22,9 @@ describe("Button", () => {
     expect(screen.getByRole("button").className).toMatch(/bg-danger\b/);
     expect(screen.getByRole("button").className).toMatch(/text-danger-foreground/);
     rerender(<Button variant="outline">Outline</Button>);
-    expect(screen.getByRole("button").className).toMatch(/border-input/);
+    expect(screen.getByRole("button").className).toMatch(
+      /var\(--button-border-color,var\(--border-color-control,var\(--input\)\)\)/,
+    );
   });
 
   it("shows the spinner, sets aria-busy and ignores clicks and Enter while loading", async () => {
@@ -59,7 +61,9 @@ describe("Button", () => {
     );
     expect(screen.getByRole("link", { name: "Docs" })).toHaveAttribute("href", "/docs");
     expect(screen.getByRole("link", { name: "Docs" }).className).toMatch(/bg-primary/);
-    expect(screen.getByRole("link", { name: "Blog" }).className).toMatch(/border-input/);
+    expect(screen.getByRole("link", { name: "Blog" }).className).toMatch(
+      /--button-border-width,var\(--border-width-control,1px\)/,
+    );
   });
 
   it("passes its element to a ref, as popup triggers need", () => {

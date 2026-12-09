@@ -20,5 +20,24 @@
     "Esc closes it and returns focus to the field, and presets set aria-pressed when chosen.",
     "A wrong range sets aria-invalid and says what is wrong in words, linked to the field.",
     "With reduced motion on, the calendar fades in without sliding."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

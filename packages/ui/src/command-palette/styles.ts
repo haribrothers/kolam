@@ -14,15 +14,19 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { overlayRadius, overlaySurface } from "../../system/control";
 
 export const commandPaletteStyles = tv({
   slots: {
     // The dialog's window, 560 px wide and near the top of the screen so results have room to grow
     // downwards. The panel inside draws the surface, so the window itself stays bare.
     popup:
-      "top-[15vh]! max-w-140! translate-y-0! gap-0! border-0! bg-transparent! p-0! shadow-none!",
-    panel:
-      "flex w-full max-w-140 flex-col overflow-hidden rounded-overlay border border-border bg-popover text-foreground text-sm shadow-overlay",
+      "top-[15vh]! max-w-140! translate-y-0! gap-0! border-0! bg-transparent! p-0! shadow-none! backdrop-filter-none!",
+    panel: [
+      "flex w-full max-w-140 flex-col overflow-hidden text-foreground text-sm",
+      overlayRadius,
+      overlaySurface,
+    ],
     inputRow:
       "flex h-12 shrink-0 items-center gap-2 border-border border-b px-3 text-muted-foreground [&_svg]:size-icon-md [&_svg]:shrink-0",
     input:

@@ -17,5 +17,13 @@
     "When collapsed to icons, each item shows its name in a tooltip on hover and focus.",
     "The link for the current page is marked with aria-current, and on phones the sidebar opens as a sheet that Esc closes.",
     "With reduced motion on, it collapses and expands without animating its width."
+  ],
+  "tokens": [
+    "--overlay-radius",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-shadow"
   ]
 }

@@ -16,5 +16,6 @@
     "Home and End move to the panel's minimum and maximum size.",
     "Enter collapses a collapsible panel and restores it.",
     "With reduced motion on, the handle changes colour with no transition."
-  ]
+  ],
+  "tokens": ["--resizable-focus-border-width"]
 }

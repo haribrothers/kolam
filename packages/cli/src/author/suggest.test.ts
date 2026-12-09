@@ -34,3 +34,25 @@ describe("US-CLI-18", () => {
     expect(durationToken(50)).toBe("duration-fast");
   });
 });
+
+describe("US-TOK-13", () => {
+  const surfaceAdvice = (line: string, item = "pricing-card") =>
+    findRawValues(line, { surfaces: true })
+      .filter((value) => ["border", "shadow", "filter"].includes(value.kind))
+      .map((value) => `${value.text}: ${tokenAdvice(value, line, item)}`);
+
+  it("names the token to read for a raw border width, shadow or backdrop filter", () => {
+    expect(
+      surfaceAdvice('className="border-2 shadow-md shadow-[0_2px_0_#000] backdrop-blur-sm"'),
+    ).toEqual([
+      "border-2: Use border-[length:var(--border-width-control,2px)] on a control or border-[length:var(--border-width-surface,2px)] on a surface.",
+      "shadow-md: Use shadow-[shadow:var(--pricing-card-shadow,var(--shadow-overlay))] so a look can change it.",
+      "shadow-[0_2px_0_#000]: Use shadow-[shadow:var(--pricing-card-shadow,0_2px_0_#000)] so a look can change it.",
+      "backdrop-blur-sm: Use backdrop-filter-[var(--overlay-filter,none)] on an overlay or backdrop-filter-[var(--card-filter,none)] on a card; a look sets the blur.",
+    ]);
+    expect(surfaceAdvice("style={{ boxShadow: '0 1px 2px black', borderWidth: 3 }}")).toEqual([
+      "boxShadow: '0 1px 2px black: Use box-shadow: var(--pricing-card-shadow, 0 1px 2px black) so a look can change it.",
+      "borderWidth: 3: Use var(--border-width-control, 3px) on a control or var(--border-width-surface, 3px) on a surface.",
+    ]);
+  });
+});

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { overlaySurface } from "../../system/control";
 import { dialogEnter } from "../../system/motion";
 
 export const alertDialogStyles = tv({
@@ -22,7 +23,8 @@ export const alertDialogStyles = tv({
     // reduced motion only a short fade is left.
     popup: [
       "top-1/2 left-1/2 z-(--z-modal) flex max-h-[calc(100%-2*--spacing(8))] w-[calc(100%-2*--spacing(4))] max-w-100 -translate-x-1/2 -translate-y-1/2 flex-col gap-4 overflow-y-auto",
-      "rounded-overlay border border-border bg-popover p-5 text-foreground text-sm shadow-overlay outline-none",
+      "rounded-[var(--dialog-radius,var(--overlay-radius,var(--radius-overlay)))] p-5 text-foreground text-sm outline-none",
+      overlaySurface,
       dialogEnter,
     ],
     header: "flex flex-col gap-1.5",

@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+/** A box-shadow that draws nothing: none, or only transparent zero shadows. */
+const noShadow = /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px( inset)?(, )?)+)$/;
+
 test.describe("Button", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/preview/button");
@@ -22,7 +25,7 @@ test.describe("Button", () => {
   test("shows the focus ring on keyboard focus only", async ({ page }) => {
     const button = page.getByRole("button", { name: "Default", exact: true });
     await button.click();
-    expect(await button.evaluate((el) => getComputedStyle(el).boxShadow)).toBe("none");
+    expect(await button.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(noShadow);
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     expect(await button.evaluate((el) => getComputedStyle(el).boxShadow)).toMatch(

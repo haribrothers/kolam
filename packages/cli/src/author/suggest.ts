@@ -79,8 +79,56 @@ export function nearestDurationToken(ms: number): string | undefined {
   return best?.name;
 }
 
-/** What to write instead of a raw value: "Use the success token.", "Use h-control-md." … */
-export function tokenAdvice(value: AnyRawValue, line: string): string {
+/** A Tailwind class (`border-2`, `shadow-md`), not a CSS declaration (`border-width: 2px`). */
+const isClass = (text: string) => !/^[a-zA-Z-]+\s*:/.test(text);
+
+/** The width a raw border value sets: `2px` for `border-2`, `border-[3px]` or `border-width: 3px`. */
+function borderWidth(text: string): string {
+  const [, amount = "1", unit = "px"] =
+    /(?:\[(?:length:)?|:)\s*["'`]?\s*([\d.]+)(px|rem|em)?/.exec(text) ??
+    /-([\d.]+)$/.exec(text) ??
+    [];
+  return `${amount}${unit}`;
+}
+
+/**
+ * What to write instead of a raw border width, shadow or backdrop filter: the look token to read,
+ * with the written value as its fallback, so nothing changes until a look sets the token.
+ */
+function surfaceAdvice(value: AnyRawValue, item: string): string {
+  if (value.kind === "border") {
+    const width = borderWidth(value.text);
+    if (!isClass(value.text)) {
+      return `Use var(--border-width-control, ${width}) on a control or var(--border-width-surface, ${width}) on a surface.`;
+    }
+    const utility = /^(border(?:-[xytrblse])?)-/.exec(value.text)?.[1] ?? "border";
+    return `Use ${utility}-[length:var(--border-width-control,${width})] on a control or ${utility}-[length:var(--border-width-surface,${width})] on a surface.`;
+  }
+  if (value.kind === "shadow") {
+    const token = `--${item}-shadow`;
+    const written = /^(?:inset-|drop-)?shadow-\[(?:shadow:)?(.*)\]$/.exec(value.text)?.[1];
+    if (written !== undefined) {
+      return `Use shadow-[shadow:var(${token},${written})] so a look can change it.`;
+    }
+    if (isClass(value.text)) {
+      return `Use shadow-[shadow:var(${token},var(--shadow-overlay))] so a look can change it.`;
+    }
+    const css = value.text.replace(/^[a-zA-Z-]+\s*:\s*["'`]?/, "").trim();
+    return `Use box-shadow: var(${token}, ${css}) so a look can change it.`;
+  }
+  return isClass(value.text)
+    ? "Use backdrop-filter-[var(--overlay-filter,none)] on an overlay or backdrop-filter-[var(--card-filter,none)] on a card; a look sets the blur."
+    : "Use backdrop-filter: var(--overlay-filter, none) on an overlay or var(--card-filter, none) on a card; a look sets the blur.";
+}
+
+/**
+ * What to write instead of a raw value: "Use the success token.", "Use h-control-md." … A raw
+ * shadow names a token after the item, such as `--pricing-card-shadow`.
+ */
+export function tokenAdvice(value: AnyRawValue, line: string, item = "component"): string {
+  if (value.kind === "border" || value.kind === "shadow" || value.kind === "filter") {
+    return surfaceAdvice(value, item);
+  }
   if (value.kind === "colour") {
     const token = value.text.startsWith("#") ? nearestColourToken(value.text) : undefined;
     if (!token) return "Add a token to your theme.";

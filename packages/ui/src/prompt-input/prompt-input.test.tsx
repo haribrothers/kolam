@@ -170,8 +170,14 @@ describe.each(eachPrimitive({ "base-ui": PromptInput, radix: PromptInput }))(
       const { container } = renderIn(<PromptInput onSubmit={() => {}} />);
       const classes = box(container).className;
       expect(classes).toContain("focus-within:border-ring");
-      expect(classes).toContain("focus-within:shadow-focus-halo");
-      for (const name of ["rounded-2xl", "border-input", "bg-surface"]) {
+      expect(classes).toContain(
+        "focus-within:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+      );
+      for (const name of [
+        "rounded-2xl",
+        "border-[color:var(--field-border-color,var(--border-color-control,var(--input)))]",
+        "bg-[var(--field-bg,var(--surface))]",
+      ]) {
         expect(hasClass(box(container), name)).toBe(true);
       }
       const button = send();

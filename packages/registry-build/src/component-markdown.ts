@@ -26,6 +26,11 @@ export function momentsNote(title: string): string {
   return `Set these tokens in your CSS to change how every ${title.toLowerCase()} moves, or on one element to change only that one. Durations and easings come from the motion scheme. With reduced motion, nothing moves or scales: an enter, exit or expand is a short fade.`;
 }
 
+/** The sentence above a component's tokens, on its page and in its Markdown. */
+export function tokensNote(title: string): string {
+  return `Set these tokens in your CSS to change the borders, depth and surface of every ${title.toLowerCase()}, or on one element to change only that one. Each falls back to a look-wide token and then to the default, so nothing changes until one is set.`;
+}
+
 /**
  * A component page's Markdown. An effect's page has no examples (its playground takes their place)
  * and says what it shows with reduced motion.
@@ -72,6 +77,16 @@ export function componentMarkdown(doc: ComponentDoc): string {
       "| Moment | Tokens |",
       "| --- | --- |",
       ...doc.moments.map(({ moment, tokens }) => `| ${moment} | ${tokens.map(tick).join(", ")} |`),
+      "",
+    );
+  }
+  if (doc.tokens?.length) {
+    lines.push(
+      "## Tokens",
+      "",
+      tokensNote(doc.title),
+      "",
+      ...doc.tokens.map((t) => `- ${tick(t)}`),
       "",
     );
   }

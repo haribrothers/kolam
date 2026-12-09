@@ -31,7 +31,7 @@ export const attachmentStyles = tv({
     thumbnailImage: "size-full rounded-control border border-border bg-muted object-cover",
     // A 24 px button that still takes taps across 44 px on touch screens.
     thumbnailRemove: [
-      "absolute! end-1 top-1 z-1 size-6! rounded-full! border border-border bg-surface! p-0 text-foreground shadow-overlay [&_svg]:size-3.5!",
+      "absolute! end-1 top-1 z-1 size-6! rounded-full! border border-border bg-surface! p-0 text-foreground shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] [&_svg]:size-3.5!",
       "pointer-coarse:min-h-0 pointer-coarse:min-w-0",
       touchHitArea,
     ],

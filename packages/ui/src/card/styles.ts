@@ -3,7 +3,9 @@ import { tv } from "tailwind-variants";
 import { focusRing } from "../../system/control";
 
 /**
- * Flat style: surface, a 1 px border, card corners and no shadow. Inside the inset layout style
+ * Flat style: surface, a 1 px border, card corners and no shadow, each read from the card tokens
+ * (--card-radius, --card-border-width, --card-border-color, --card-bg, --card-shadow, --card-filter)
+ * so a look restyles every card. Inside the inset layout style
  * the card drops its border and takes the larger corners, floating on the tinted ground.
  * Padding follows the density through --card-padding unless a size is set.
  */
@@ -11,7 +13,8 @@ export const cardStyles = tv({
   slots: {
     root: [
       "relative isolate flex min-w-0 flex-col gap-4 p-(--card-pad) text-foreground text-sm",
-      "rounded-card border border-border bg-surface",
+      "rounded-[var(--card-radius,var(--radius-card))] border-[length:var(--card-border-width,var(--border-width-surface,1px))] border-[color:var(--card-border-color,var(--border-color-surface,var(--border)))]",
+      "bg-[var(--card-bg,var(--surface))] shadow-[shadow:var(--card-shadow,0_0_#0000)] backdrop-filter-[var(--card-filter,none)]",
       "inset:rounded-3xl inset:border-0",
     ],
     link: ["absolute inset-0 rounded-[inherit]", focusRing],

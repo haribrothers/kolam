@@ -18,7 +18,9 @@ export const sheetStyles = tv({
     // Slides --sheet-enter-distance (its full size) in from its side; with reduced motion the slide
     // becomes a short fade.
     popup: [
-      "z-(--z-modal) flex flex-col border-border bg-popover text-foreground text-sm shadow-overlay outline-none",
+      "z-(--z-modal) flex flex-col text-foreground text-sm outline-none",
+      // The overlay tokens; each side adds the border along its open edge.
+      "border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] bg-[var(--overlay-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--overlay-filter,none)]",
       "transition-[translate,opacity] duration-(--duration-slow) ease-enter",
       "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "motion-reduce:starting:opacity-0 motion-reduce:data-starting-style:opacity-0 motion-reduce:data-ending-style:opacity-0",
@@ -35,19 +37,19 @@ export const sheetStyles = tv({
     side: {
       right: {
         popup:
-          "inset-y-0 right-0 h-full w-full border-l motion-safe:starting:translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:translate-x-[var(--sheet-enter-distance,100%)]",
+          "inset-y-0 right-0 h-full w-full border-l-[length:var(--overlay-border-width,var(--border-width-surface,1px))] motion-safe:starting:translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:translate-x-[var(--sheet-enter-distance,100%)]",
       },
       left: {
         popup:
-          "inset-y-0 left-0 h-full w-full border-r motion-safe:starting:-translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:-translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:-translate-x-[var(--sheet-enter-distance,100%)]",
+          "inset-y-0 left-0 h-full w-full border-r-[length:var(--overlay-border-width,var(--border-width-surface,1px))] motion-safe:starting:-translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:-translate-x-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:-translate-x-[var(--sheet-enter-distance,100%)]",
       },
       top: {
         popup:
-          "inset-x-0 top-0 max-h-full w-full border-b motion-safe:starting:-translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:-translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:-translate-y-[var(--sheet-enter-distance,100%)]",
+          "inset-x-0 top-0 max-h-full w-full border-b-[length:var(--overlay-border-width,var(--border-width-surface,1px))] motion-safe:starting:-translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:-translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:-translate-y-[var(--sheet-enter-distance,100%)]",
       },
       bottom: {
         popup:
-          "inset-x-0 bottom-0 max-h-full w-full border-t pb-[env(safe-area-inset-bottom)] motion-safe:starting:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:translate-y-[var(--sheet-enter-distance,100%)]",
+          "inset-x-0 bottom-0 max-h-full w-full border-t-[length:var(--overlay-border-width,var(--border-width-surface,1px))] pb-[env(safe-area-inset-bottom)] motion-safe:starting:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-starting-style:translate-y-[var(--sheet-enter-distance,100%)] motion-safe:data-ending-style:translate-y-[var(--sheet-enter-distance,100%)]",
       },
     },
     size: { sm: {}, md: {}, lg: {} },

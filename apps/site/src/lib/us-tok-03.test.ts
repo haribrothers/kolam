@@ -25,6 +25,7 @@ function allTokenNames(source: Tokens): string[] {
     ...source.radius.tokens.map((t) => t.name),
     ...source.shadow.tokens.map((t) => t.name),
     ...source.focus.tokens.map((t) => t.name),
+    ...source.look.tokens.map((t) => t.name),
     ...source.layout.tokens.map((t) => t.name),
     ...source.zIndex.tokens.map((t) => t.name),
     ...source.motion.duration.map((t) => t.name),
@@ -57,13 +58,14 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
     ]);
   });
 
-  it("has the tabs Colour · Type · Space & size · Radius · Shadow · Layout · Motion", () => {
+  it("has the tabs Colour · Type · Space & size · Radius · Shadow · Look · Layout · Motion", () => {
     expect(tokenTabs.map((tab) => tokenTabLabels[tab])).toEqual([
       "Colour",
       "Type",
       "Space & size",
       "Radius",
       "Shadow",
+      "Look",
       "Layout",
       "Motion",
     ]);

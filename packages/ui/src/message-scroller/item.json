@@ -26,5 +26,6 @@
     "\"Loading earlier messages\" is a status, and the message being read stays where it was when older ones arrive.",
     "The jump button names what it does, such as \"2 new messages\", and hands focus back to the conversation."
   ],
+  "tokens": ["--float-bg", "--overlay-shadow", "--float-filter"],
   "examples": ["history", "long-conversation"]
 }

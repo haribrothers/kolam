@@ -15,5 +15,16 @@
     "Its accessible name comes from a linked label or aria-label.",
     "An error message is linked as its description and the field is marked aria-invalid, with an icon beside the text.",
     "When a required select is submitted empty, focus moves to it and its message shows."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
   ]
 }

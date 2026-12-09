@@ -21,5 +21,14 @@
     "Left and Right Arrow move between items, and Home and End go to the first and last.",
     "Toggles report aria-pressed, and Enter or Space switches them.",
     "Items that don't fit move into a menu named More, where toggles are checkbox menu items."
+  ],
+  "tokens": [
+    "--border-width-surface",
+    "--border-color-surface",
+    "--overlay-radius",
+    "--float-border-color",
+    "--float-bg",
+    "--overlay-shadow",
+    "--float-filter"
   ]
 }

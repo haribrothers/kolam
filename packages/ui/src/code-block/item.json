@@ -19,5 +19,14 @@
     "Diff lines keep their + and − signs and terminal lines their ✔ ! ✖ markers, so colour is never the only cue.",
     "Line numbers are hidden from screen readers; \"Show N more lines\" reports its state with aria-expanded."
   ],
+  "tokens": [
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter"
+  ],
   "examples": ["terminal", "diff", "tabs"]
 }

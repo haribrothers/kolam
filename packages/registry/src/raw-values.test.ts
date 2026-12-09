@@ -65,3 +65,45 @@ describe("findRawValues", () => {
     ]);
   });
 });
+
+describe("US-TOK-13 raw border widths, shadows and backdrop filters", () => {
+  const surfaces = (source: string) =>
+    findRawValues(source, { surfaces: true }).map((f) => `${f.line}:${f.kind}:${f.text}`);
+
+  it("finds them only when asked, in classes, CSS and style objects", () => {
+    const source = [
+      'const a = "border-2 border-s-4 border-[3px] shadow-md shadow-[0_2px_0_#000] backdrop-blur-sm";',
+      'const b = "box-shadow: 0 1px 2px black; border-width: 2px; backdrop-filter: blur(8px);";',
+      "const c = { boxShadow: '0 4px 8px black', borderTopWidth: 2, backdropFilter: 'blur(4px)' };",
+    ].join("\n");
+    const surfaceKinds = ["border", "shadow", "filter"];
+    expect(findRawValues(source).filter((f) => surfaceKinds.includes(f.kind))).toEqual([]);
+    expect(surfaces(source)).toEqual([
+      "1:border:border-2",
+      "1:border:border-s-4",
+      "1:border:border-[3px]",
+      "1:shadow:shadow-md",
+      "1:shadow:shadow-[0_2px_0_#000]",
+      "1:filter:backdrop-blur-sm",
+      "2:shadow:box-shadow: 0 1px 2px black",
+      "2:border:border-width: 2",
+      "2:filter:backdrop-filter: blur(8px)",
+      "3:shadow:boxShadow: '0 4px 8px black",
+      "3:border:borderTopWidth: 2",
+      "3:filter:backdropFilter: 'blur(4px)",
+    ]);
+  });
+
+  it("accepts token reads, the 1 px default, zero widths and the theme's shadows", () => {
+    expect(
+      surfaces(
+        [
+          'const a = "border border-0 border-b shadow-none shadow-overlay shadow-focus-ring";',
+          'const b = "border-[length:var(--border-width-control,2px)] shadow-[shadow:var(--button-shadow,0_0_#0000)]";',
+          'const c = "shadow-[var(--card-shadow,0_1px_0_#000)] backdrop-filter-[var(--overlay-filter,none)]";',
+          'const d = "box-shadow: var(--card-shadow); box-shadow: none; border-width: 0;";',
+        ].join("\n"),
+      ),
+    ).toEqual([]);
+  });
+});

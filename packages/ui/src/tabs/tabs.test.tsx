@@ -135,9 +135,9 @@ describe.each(eachPrimitive(implementations))("US-CMP-16 Tabs (%s)", (primitive)
 
   it("uses each variant's and size's look", () => {
     const { rerender } = renderIn(<Project variant="pill" size="sm" />);
-    expect(screen.getByRole("tablist").className).toMatch(/\bbg-muted\b/);
+    expect(screen.getByRole("tablist").className).toContain("bg-[var(--tabs-bg,var(--muted))]");
     expect(screen.getByRole("tab", { name: "Overview" }).className).toMatch(
-      /aria-selected:bg-surface/,
+      /aria-selected:bg-\[var\(--tabs-selected-bg,var\(--surface\)\)\]/,
     );
     rerender(
       <PrimitivesProvider value={primitive}>

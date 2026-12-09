@@ -1,13 +1,14 @@
 import { type HTMLAttributes, type ReactNode, useEffect, useRef } from "react";
 import { tv } from "tailwind-variants";
-import { disabledControl, fieldFocus, invalidField } from "../../system/control";
+import { disabledControl, fieldFocus, fieldSurface, invalidField } from "../../system/control";
 
 export const inputOtpStyles = tv({
   slots: {
     wrapper: "flex flex-col gap-1.5",
     root: "flex items-center gap-2 pointer-coarse:flex-wrap pointer-coarse:gap-1",
     slot: [
-      "rounded-control border border-input bg-surface p-0 text-center font-medium text-foreground tabular-nums",
+      "p-0 text-center font-medium text-foreground tabular-nums",
+      fieldSurface,
       "caret-ring hover:border-input-hover",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       fieldFocus,

@@ -196,7 +196,7 @@ describe.each(eachPrimitive(implementations))("US-CMP-08 Select (%s)", (primitiv
       ),
     );
     const trigger = screen.getByRole("combobox", { name: "Plan" });
-    expect(trigger.className).toMatch(/border-input/);
+    expect(trigger.className).toMatch(/var\(--border-color-control,var\(--input\)\)/);
     expect(trigger.className).not.toMatch(/h-control\b.*rounded-control/);
     expect(trigger).toHaveTextContent("Choose a plan");
   });

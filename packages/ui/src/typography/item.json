@@ -15,5 +15,6 @@
     "Links stay underlined, so they aren't marked by colour alone, and show a focus ring on keyboard focus.",
     "It adds no Tab stops or ARIA of its own.",
     "The prose variant keeps lines short for easier reading."
-  ]
+  ],
+  "tokens": ["--typography-blockquote-border-width"]
 }

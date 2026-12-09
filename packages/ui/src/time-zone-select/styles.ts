@@ -3,6 +3,7 @@ import {
   controlHeight,
   disabledControl,
   fieldFocus,
+  fieldSurface,
   invalidField,
   touchTarget,
 } from "../../system/control";
@@ -11,7 +12,8 @@ export const timeZoneSelectStyles = tv({
   slots: {
     root: "flex min-w-0 flex-col gap-1.5",
     trigger: [
-      "flex w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap rounded-control border border-input bg-surface px-3 text-start text-foreground",
+      "flex w-full min-w-0 cursor-pointer select-none items-center gap-2 whitespace-nowrap px-3 text-start text-foreground",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "data-popup-open:border-ring",
       fieldFocus,
@@ -25,7 +27,7 @@ export const timeZoneSelectStyles = tv({
     chevron: "flex size-icon-sm shrink-0 text-muted-foreground [&_svg]:size-full",
     search: [
       "mb-1 flex h-control items-center gap-2 rounded-control border border-input px-2.5",
-      "focus-within:border-ring focus-within:shadow-focus-halo",
+      "focus-within:border-ring focus-within:shadow-[shadow:var(--field-focus-halo,var(--focus-halo))]",
     ],
     searchIcon: "flex size-icon-sm shrink-0 text-muted-foreground [&_svg]:size-full",
     input:

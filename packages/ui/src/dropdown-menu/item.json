@@ -25,5 +25,16 @@
     "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
     "exit": ["--duration-base"]
   },
+  "tokens": [
+    "--overlay-scrim-shadow",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
+  ],
   "examples": ["account-menu", "view-options", "row-actions"]
 }

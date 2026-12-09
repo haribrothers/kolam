@@ -21,5 +21,15 @@
     "Esc closes the open panel and returns focus to its trigger, even from a link inside it.",
     "The link for the current page is marked with aria-current.",
     "On phones the links move into a sheet named Navigation, opened from a button named Menu."
+  ],
+  "tokens": [
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

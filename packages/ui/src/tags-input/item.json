@@ -16,5 +16,16 @@
     "Left and Right Arrow move between the tags' remove buttons and the field, and Delete removes the focused tag.",
     "A duplicate or invalid tag marks the field aria-invalid and links the message as its description.",
     "At the limit, the field's description gives the count, such as 3 of 3 tags."
+  ],
+  "tokens": [
+    "--field-focus-halo",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-invalid-halo"
   ]
 }

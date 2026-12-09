@@ -20,7 +20,8 @@
     "radius-lg": "10px",
     "radius-xl": "12px",
     "radius-2xl": "16px",
-    "radius-3xl": "20px"
+    "radius-3xl": "20px",
+    "radius-pill": "9999px"
   },
   "fonts": {
     "sans": "\"Geist Variable\", \"Geist\", system-ui, sans-serif",

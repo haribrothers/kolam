@@ -13,7 +13,7 @@ export const messageScrollerStyles = tv({
     loader: "flex items-center justify-center gap-2 text-[0.8125rem] text-muted-foreground",
     empty: "m-auto flex flex-col items-center text-center",
     // A 32 px pill 12 px above the bottom, centred.
-    jump: "absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full! bg-popover shadow-overlay hover:bg-popover [&_svg]:size-icon-sm",
+    jump: "absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full! bg-[var(--float-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--float-filter,none)] hover:bg-[var(--float-bg,var(--popover))] [&_svg]:size-icon-sm",
   },
 });
 

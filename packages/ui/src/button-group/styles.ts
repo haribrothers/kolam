@@ -22,9 +22,9 @@ export const buttonGroupStyles = tv({
         "[&>*:first-child]:rounded-s-[var(--button-radius,var(--radius-control))]",
         "[&>*:last-child]:rounded-e-[var(--button-radius,var(--radius-control))]",
         "[&>*:not(:first-child)]:-ms-px",
-        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider,inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent))]",
         // The divider sits on the start edge of each button after the first.
-        "rtl:[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[inset_-1px_0_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+        "rtl:[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider-rtl,inset_-1px_0_0_color-mix(in_oklab,currentColor_25%,transparent))]",
       ],
     },
     {
@@ -35,7 +35,7 @@ export const buttonGroupStyles = tv({
         "[&>*:first-child]:rounded-t-[var(--button-radius,var(--radius-control))]",
         "[&>*:last-child]:rounded-b-[var(--button-radius,var(--radius-control))]",
         "[&>*:not(:first-child)]:-mt-px",
-        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent)]",
+        "[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider-vertical,inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent))]",
       ],
     },
   ],

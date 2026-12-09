@@ -25,6 +25,17 @@
     "enter": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base", "--ease-enter"],
     "exit": ["--dialog-enter-scale", "--dialog-enter-y", "--duration-base"]
   },
+  "tokens": [
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--dialog-radius",
+    "--overlay-radius",
+    "--overlay-border-width",
+    "--border-width-surface"
+  ],
   "examples": [
     "with-a-form",
     "destructive-confirmation",

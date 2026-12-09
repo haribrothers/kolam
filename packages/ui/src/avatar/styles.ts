@@ -70,9 +70,12 @@ export const avatarStyles = tv({
       online: { status: "bg-success" },
       away: {
         status:
-          "border-2 border-warning bg-linear-to-r from-warning from-50% to-background to-50% rtl:bg-linear-to-l",
+          "border-[length:var(--avatar-status-border-width,2px)] border-warning bg-linear-to-r from-warning from-50% to-background to-50% rtl:bg-linear-to-l",
       },
-      offline: { status: "border-2 border-faint-foreground bg-background" },
+      offline: {
+        status:
+          "border-[length:var(--avatar-status-border-width,2px)] border-faint-foreground bg-background",
+      },
     },
     inGroup: {
       true: { root: "ring-2 ring-background" },

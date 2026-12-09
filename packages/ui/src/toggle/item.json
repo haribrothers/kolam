@@ -22,5 +22,13 @@
   ],
   "moments": {
     "press": ["--press-scale", "--duration-fast", "--ease-standard"]
-  }
+  },
+  "tokens": [
+    "--toggle-weight",
+    "--weight-control",
+    "--toggle-border-width",
+    "--border-width-control",
+    "--toggle-border-color",
+    "--border-color-control"
+  ]
 }
