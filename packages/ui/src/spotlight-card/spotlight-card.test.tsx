@@ -28,10 +28,10 @@ function move(x: number, y: number, pointerType = "mouse") {
 describe("US-MOT-09 SpotlightCard", () => {
   it("is a card whose glow is decorative", async () => {
     const { container } = render(<Card />);
-    expect(card().className).toContain("before:from-accent/20");
     expect(card().className).toContain(
-      "before:bg-radial-[circle_at_var(--k-x,50%)_var(--k-y,50%)]",
+      "before:[background-image:radial-gradient(circle_at_var(--k-x,50%)_var(--k-y,50%),",
     );
+    expect(card().className).toContain("before:pointer-events-none");
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -53,6 +53,29 @@ describe("US-MOT-09 SpotlightCard", () => {
     fireEvent.focus(screen.getByRole("link", { name: "Browse themes" }));
     expect(glow()).toEqual(["", ""]);
     expect(card().className).toContain("focus-within:before:opacity-100");
+  });
+
+  it("glows in the accent at 0.2, reaching 60% of the card, by default", () => {
+    render(<Card />);
+    expect(card().style.getPropertyValue("--k-glow")).toBe(
+      "color-mix(in oklab, var(--accent) 20%, transparent)",
+    );
+    expect(card().style.getPropertyValue("--k-glow-size")).toBe("60%");
+    expect(card().className).toContain("var(--k-glow),transparent_var(--k-glow-size)");
+  });
+
+  it("takes a glow size, an intensity and a theme colour", () => {
+    render(<SpotlightCard data-testid="card" glowSize={80} intensity={0.3} glow="chart-3" />);
+    expect(card().style.getPropertyValue("--k-glow")).toBe(
+      "color-mix(in oklab, var(--chart-3) 30%, transparent)",
+    );
+    expect(card().style.getPropertyValue("--k-glow-size")).toBe("80%");
+  });
+
+  it("keeps the intensity to 0.1 to 0.35 and the size to 30 to 90, so text stays readable", () => {
+    render(<SpotlightCard data-testid="card" glowSize={150} intensity={0.9} />);
+    expect(card().style.getPropertyValue("--k-glow")).toContain("var(--accent) 35%");
+    expect(card().style.getPropertyValue("--k-glow-size")).toBe("90%");
   });
 
   it("stops following the pointer with reduced motion, from the system or MotionConfig", () => {

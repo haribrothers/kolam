@@ -51,6 +51,34 @@ describe("US-MOT-09 Typewriter", () => {
     expect(caret?.className).toContain("bg-accent");
   });
 
+  it("types at twice the time per character when slow, and half when fast", () => {
+    const at = (speed: "slow" | "fast") => (
+      <div style={{ "--duration-fast": "120ms" } as never}>
+        <Typewriter text="npx" speed={speed} data-testid="line" />
+      </div>
+    );
+    const { unmount } = render(at("slow"));
+    act(() => observeScreen.show(line()));
+    wait(120);
+    expect(typed()).toBe("");
+    wait(120);
+    expect(typed()).toBe("n");
+    unmount();
+    render(at("fast"));
+    act(() => observeScreen.show(line()));
+    wait(60);
+    expect(typed()).toBe("n");
+    wait(60);
+    expect(typed()).toBe("np");
+  });
+
+  it("leaves the caret out with caret={false}", () => {
+    render(<Typewriter text="npx" caret={false} data-testid="line" />);
+    expect(line().querySelector("[aria-hidden=true] > span")).toBeNull();
+    render(<Typewriter text="npx" data-testid="other" />);
+    expect(screen.getByTestId("other").querySelector("[aria-hidden=true] > span")).not.toBeNull();
+  });
+
   it("waits while off screen or in a hidden tab", () => {
     render(<Line />);
     wait(500);

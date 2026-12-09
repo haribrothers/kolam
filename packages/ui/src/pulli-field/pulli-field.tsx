@@ -1,17 +1,20 @@
 "use client";
 
 import { type CSSProperties, useRef } from "react";
+import { tokenColor } from "../../system/color";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
-import { type PulliFieldProps, pulliFieldStyles, pulliKeyframes } from "./styles";
+import { type PulliFieldProps, pulliFieldStyles, pulliKeyframes, pulliWaveSpeeds } from "./styles";
 
 /**
  * A kolam dot grid behind its content, with waves rippling out from the centre: each crest lights
- * the dots in the accent colour, then they settle back. It stops off screen and in a hidden tab;
- * with reduced motion every dot rests.
+ * the dots in the crest colour (the accent by default), then they settle back. It stops off
+ * screen and in a hidden tab; with reduced motion every dot rests.
  */
 export function PulliField({
   columns = 15,
   rows = 9,
+  waveSpeed = "normal",
+  crest = "accent",
   className,
   style,
   children,
@@ -36,7 +39,15 @@ export function PulliField({
       data-still={still ? "" : undefined}
       data-paused={onScreen ? undefined : ""}
       className={styles.root({ className })}
-      style={{ "--k-columns": columns, "--k-rows": rows, ...style } as CSSProperties}
+      style={
+        {
+          "--k-columns": columns,
+          "--k-rows": rows,
+          "--k-wave": pulliWaveSpeeds[waveSpeed],
+          "--k-crest": tokenColor(crest),
+          ...style,
+        } as CSSProperties
+      }
     >
       <style href="kolam-pulli" precedence="kolam">
         {pulliKeyframes}

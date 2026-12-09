@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "text",
+    "tags": [],
+    "reducedMotion": "The full text shows at once and the caret holds still.",
     "keywords": ["typing", "type on", "caret", "terminal text", "hero text", "effect"]
   },
   "accessibility": [

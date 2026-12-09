@@ -13,7 +13,7 @@ import { formatNumber, type NumberTickerProps, numberTickerStyles } from "./styl
 export function NumberTicker({
   value,
   from,
-  format,
+  format = "standard",
   locale,
   className,
   ref,

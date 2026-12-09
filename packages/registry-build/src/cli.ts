@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { buildRegistry, isKolamError } from "@kolamui/registry";
 import { readComponentDocs } from "./component-docs.ts";
 import { componentMarkdown } from "./component-markdown.ts";
+import { readEffectMeta } from "./effect-controls.ts";
 import { writeSourceProject } from "./kolam-items.ts";
 import { addSkillItem } from "./skill-item.ts";
 import { writeThemeItems } from "./theme-items.ts";
@@ -36,10 +37,12 @@ try {
   }
   // Every component page's Markdown, published as the item's docs; a component missing part of
   // its page fails the build here, naming the item.
-  const markdown = new Map(
-    (await readComponentDocs(uiSrc)).map((doc) => [doc.name, componentMarkdown(doc)]),
-  );
-  const manifest = await writeSourceProject(uiSrc, sourceDir, markdown);
+  const docs = await readComponentDocs(uiSrc);
+  const markdown = new Map(docs.map((doc) => [doc.name, componentMarkdown(doc)]));
+  // Each effect's playground controls, from its props schema. An effect without them, or whose
+  // controls don't match its props, fails the build here, naming the item.
+  const effects = await readEffectMeta(uiSrc, docs);
+  const manifest = await writeSourceProject(uiSrc, sourceDir, markdown, effects);
   await addSkillItem(
     manifest,
     path.join(repoRoot, "skills/kolam"),

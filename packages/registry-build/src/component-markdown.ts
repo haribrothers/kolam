@@ -20,6 +20,10 @@ function joinWords(words: string[]): string {
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
 const tick = (text: string) => `\`${text}\``;
 
+/**
+ * A component page's Markdown. An effect's page has no examples (its playground takes their place)
+ * and says what it shows with reduced motion.
+ */
 export function componentMarkdown(doc: ComponentDoc): string {
   const lines = [
     `# ${doc.title}`,
@@ -34,10 +38,9 @@ export function componentMarkdown(doc: ComponentDoc): string {
     "",
     installNote(doc, tick),
     "",
-    "## Examples",
-    "",
-    ...doc.examples.map((example) => `- ${example.title}`),
-    "",
+    ...(doc.family
+      ? ["## Reduced motion", "", doc.reducedMotion ?? "", ""]
+      : ["## Examples", "", ...doc.examples.map((example) => `- ${example.title}`), ""]),
     "## Props",
     "",
   ];

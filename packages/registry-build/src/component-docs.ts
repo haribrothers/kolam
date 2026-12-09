@@ -46,6 +46,10 @@ export interface ComponentDoc {
    * page sits with the effects, not the components.
    */
   family?: string;
+  /** For an effect: its tags, such as `3d` or `pointer`. */
+  tags?: string[];
+  /** For an effect: what it shows with reduced motion, as one sentence. */
+  reducedMotion?: string;
   keywords: string[];
   primitives: Primitive[];
   /** Other items installed with it when missing. */
@@ -69,7 +73,14 @@ interface ItemJson {
   title: string;
   summary?: string;
   uses?: string[];
-  meta?: { category?: string; family?: string; keywords?: string[]; demo?: string };
+  meta?: {
+    category?: string;
+    family?: string;
+    tags?: string[];
+    reducedMotion?: string;
+    keywords?: string[];
+    demo?: string;
+  };
   accessibility?: string[];
   /** The order of the extra examples, by slug; examples not listed follow alphabetically. */
   examples?: string[];
@@ -182,6 +193,8 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     };
     if (item.meta?.category) doc.category = item.meta.category;
     if (item.meta?.family) doc.family = item.meta.family;
+    if (item.meta?.tags) doc.tags = item.meta.tags;
+    if (item.meta?.reducedMotion) doc.reducedMotion = item.meta.reducedMotion;
     if (item.meta?.demo) doc.demo = item.meta.demo;
     docs.push(doc);
   }

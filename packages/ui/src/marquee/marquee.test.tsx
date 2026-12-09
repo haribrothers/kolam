@@ -57,6 +57,25 @@ describe("US-MOT-09 Marquee", () => {
     expect(tracks()[0]?.className).toContain("[animation-direction:reverse]");
   });
 
+  it("spaces its items by gap, the same after the last so the loop never jumps", () => {
+    const { rerender } = render(<Logos />);
+    const classes = () => tracks().map((track) => track.className);
+    for (const track of classes()) expect(track).toContain("gap-(--space-8) pe-(--space-8)");
+    rerender(<Logos gap="sm" />);
+    for (const track of classes()) expect(track).toContain("gap-(--space-4) pe-(--space-4)");
+    rerender(<Logos gap="lg" />);
+    for (const track of classes()) expect(track).toContain("gap-(--space-12) pe-(--space-12)");
+  });
+
+  it("fades its items out at both edges with fadeEdges", () => {
+    const { rerender } = render(<Logos />);
+    expect(screen.getByTestId("marquee").className).not.toContain("mask-image");
+    rerender(<Logos fadeEdges />);
+    expect(screen.getByTestId("marquee").className).toContain(
+      "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]",
+    );
+  });
+
   it("stops off screen and in a hidden tab", () => {
     render(<Logos />);
     const marquee = screen.getByTestId("marquee");

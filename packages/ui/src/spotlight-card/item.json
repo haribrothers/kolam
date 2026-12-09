@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "cards",
+    "tags": ["pointer"],
+    "reducedMotion": "The glow stays centred and doesn't follow the pointer.",
     "keywords": ["glow card", "hover glow", "pointer light", "card", "effect"]
   },
   "accessibility": [

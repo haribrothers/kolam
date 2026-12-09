@@ -1,14 +1,27 @@
 "use client";
 
-import { type Ref, useRef } from "react";
+import { type CSSProperties, type Ref, useRef } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
-import { type TextShimmerProps, textShimmerKeyframes, textShimmerStyles } from "./styles";
+import {
+  type TextShimmerProps,
+  textShimmerKeyframes,
+  textShimmerSpeeds,
+  textShimmerStyles,
+} from "./styles";
 
 /**
- * Text with a sheen that sweeps across it, once per --duration-loop, while the text stays readable.
+ * Text with a sheen that sweeps across it, once per --duration-loop at normal speed, while the
+ * text stays readable.
  * It stops off screen and in a hidden tab; with reduced motion the text is plain.
  */
-export function TextShimmer({ as: Element = "span", className, ref, ...props }: TextShimmerProps) {
+export function TextShimmer({
+  as: Element = "span",
+  speed = "normal",
+  className,
+  style,
+  ref,
+  ...props
+}: TextShimmerProps) {
   const own = useRef<HTMLElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
@@ -24,6 +37,7 @@ export function TextShimmer({ as: Element = "span", className, ref, ...props }: 
         data-still={still ? "" : undefined}
         data-paused={onScreen ? undefined : ""}
         className={textShimmerStyles({ className })}
+        style={{ "--k-speed": textShimmerSpeeds[speed], ...style } as CSSProperties}
       />
     </>
   );

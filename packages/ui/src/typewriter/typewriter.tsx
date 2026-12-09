@@ -2,7 +2,7 @@
 
 import { type Ref, useEffect, useRef, useState } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
-import { caretKeyframes, type TypewriterProps, typewriterStyles } from "./styles";
+import { caretKeyframes, type TypewriterProps, typewriterSpeeds, typewriterStyles } from "./styles";
 
 /** One character's time: --duration-fast on the element, in ms. */
 function characterTime(element: HTMLElement): number {
@@ -13,13 +13,15 @@ function characterTime(element: HTMLElement): number {
 }
 
 /**
- * Types its text one character at a time, one per --duration-fast, with a blinking caret. Screen
- * readers get the full text from the start. Typing waits while off screen or in a hidden tab; with
- * reduced motion the full text shows at once.
+ * Types its text one character at a time, one per --duration-fast at normal speed, with a blinking
+ * caret. Screen readers get the full text from the start. Typing waits while off screen or in a
+ * hidden tab; with reduced motion the full text shows at once.
  */
 export function Typewriter({
   text,
   as: Element = "span",
+  speed = "normal",
+  caret = true,
   className,
   ref,
   ...props
@@ -35,12 +37,12 @@ export function Typewriter({
   useEffect(() => {
     const element = own.current;
     if (still || !onScreen || !element || typed >= text.length) return;
-    const time = characterTime(element);
+    const time = characterTime(element) * typewriterSpeeds[speed];
     const next = time ? typed + 1 : text.length;
     if (!time) return setProgress({ text, count: next });
     const timer = setTimeout(() => setProgress({ text, count: next }), time);
     return () => clearTimeout(timer);
-  }, [still, onScreen, typed, text]);
+  }, [still, onScreen, typed, text, speed]);
 
   const shown = still ? text : text.slice(0, typed);
   return (
@@ -52,13 +54,15 @@ export function Typewriter({
       data-paused={onScreen ? undefined : ""}
       className={styles.root({ className })}
     >
-      <style href="kolam-caret" precedence="kolam">
-        {caretKeyframes}
-      </style>
+      {caret ? (
+        <style href="kolam-caret" precedence="kolam">
+          {caretKeyframes}
+        </style>
+      ) : null}
       <span className={styles.full()}>{text}</span>
       <span aria-hidden="true">
         {shown}
-        <span className={styles.caret()} />
+        {caret ? <span className={styles.caret()} /> : null}
       </span>
     </Element>
   );

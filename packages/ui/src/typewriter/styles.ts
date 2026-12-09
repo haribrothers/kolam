@@ -18,9 +18,20 @@ export const typewriterStyles = tv({
   },
 });
 
+/** How long one character takes at each speed, in --duration-fast. */
+export const typewriterSpeeds: Record<NonNullable<TypewriterProps["speed"]>, number> = {
+  slow: 2,
+  normal: 1,
+  fast: 0.5,
+};
+
 export interface TypewriterProps extends Omit<ComponentProps<"span">, "children"> {
   /** The text it types, one character per --duration-fast. Screen readers get all of it at once. */
   text: string;
   /** The element it renders: a span by default, or a heading or paragraph. */
   as?: "span" | "p" | "h1" | "h2" | "h3" | "h4";
+  /** How fast it types: slow takes twice as long per character, fast half as long. */
+  speed?: "slow" | "normal" | "fast";
+  /** Shows the blinking caret after the typed text. */
+  caret?: boolean;
 }

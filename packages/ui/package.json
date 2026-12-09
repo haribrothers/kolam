@@ -55,6 +55,7 @@
     "typescript": "~5.9.3",
     "vite": "catalog:",
     "vitest": "~5.1.2",
-    "vitest-axe": "catalog:"
+    "vitest-axe": "catalog:",
+    "zod": "catalog:"
   }
 }

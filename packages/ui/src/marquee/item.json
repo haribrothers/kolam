@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "carousels",
+    "tags": [],
+    "reducedMotion": "The items stand still, side by side, and don't scroll.",
     "keywords": ["logo loop", "ticker", "scrolling logos", "infinite scroll", "logos", "effect"]
   },
   "accessibility": [

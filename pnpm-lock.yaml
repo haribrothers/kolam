@@ -624,6 +624,9 @@ importers:
       typescript:
         specifier: ~5.9.3
         version: 5.9.3
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@internal/config':
         specifier: workspace:*
@@ -948,6 +951,9 @@ importers:
       vitest-axe:
         specifier: 'catalog:'
         version: 0.1.0(vitest@5.1.2(@opentelemetry/api@1.10.0)(@types/node@24.19.4)(jsdom@31.0.1)(vite@8.4.1(@types/node@24.19.4)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.46.0)(tsx@4.23.15)(yaml@2.9.1)))
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
 
 packages:
 

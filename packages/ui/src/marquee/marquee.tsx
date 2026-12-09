@@ -13,6 +13,8 @@ import { type MarqueeProps, marqueeKeyframes, marqueeSpeeds, marqueeStyles } fro
 export function Marquee({
   speed = "normal",
   reverse = false,
+  gap = "md",
+  fadeEdges = false,
   label = "Scrolling list",
   className,
   style,
@@ -23,7 +25,7 @@ export function Marquee({
   const own = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const styles = marqueeStyles({ reverse });
+  const styles = marqueeStyles({ reverse, gap, fadeEdges });
   const count = Math.max(1, Children.count(children));
   const duration = `calc(var(--duration-loop) * ${count * marqueeSpeeds[speed]})`;
   return (

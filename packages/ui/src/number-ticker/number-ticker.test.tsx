@@ -67,6 +67,29 @@ describe("US-MOT-09 NumberTicker", () => {
     expect(ticker().querySelector("[aria-live]")).toHaveAttribute("aria-atomic", "true");
   });
 
+  it('writes short forms such as 1.3K with format="compact", in the reading and the live region', () => {
+    render(<NumberTicker value={1284} format="compact" locale="en-US" data-testid="ticker" />);
+    expect(rolling()).toBe("1.3K");
+    expect(announced()).toBe("1.3K");
+  });
+
+  it("still takes Intl.NumberFormat options as its format", () => {
+    render(
+      <NumberTicker
+        value={0.25}
+        format={{ style: "percent" }}
+        locale="en-US"
+        data-testid="ticker"
+      />,
+    );
+    expect(rolling()).toBe("25%");
+  });
+
+  it("writes the number in its locale", () => {
+    render(<NumberTicker value={1284} locale="de-DE" data-testid="ticker" />);
+    expect(rolling()).toBe("1.284");
+  });
+
   it("waits while off screen, then rolls on", () => {
     const { rerender } = render(<Ticker value={10} />);
     rerender(<Ticker value={20} />);

@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "text",
+    "tags": [],
+    "reducedMotion": "The text is plain foreground, with no sheen.",
     "keywords": ["shine", "sheen", "gradient text", "headline", "shimmer", "effect"]
   },
   "accessibility": [

@@ -4,6 +4,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readComponentDocs } from "../src/component-docs.ts";
+import { type EffectMeta, readEffectMeta } from "../src/effect-controls.ts";
 import {
   inlineStyles,
   inlineSystem,
@@ -16,9 +18,11 @@ import { addSkillItem } from "../src/skill-item.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
 let out: string;
+let effects: EffectMeta;
 beforeAll(async () => {
   out = await mkdtemp(path.join(tmpdir(), "kolam-registry-build-"));
-});
+  effects = await readEffectMeta(uiSrc, await readComponentDocs(uiSrc));
+}, 60_000);
 afterAll(async () => {
   await rm(out, { recursive: true, force: true });
 });
@@ -173,7 +177,7 @@ describe("linkItemImports", () => {
 
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const placeholder = manifest.items.find((item) => item.name === "placeholder");
     expect(placeholder).toMatchObject({
       kind: "component",
@@ -197,7 +201,7 @@ describe("Kolam registry build", () => {
   });
 
   it("emits a primitive-free component as one file that serves both primitives", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const provider = manifest.items.find((item) => item.name === "theme-provider");
     expect(provider).toMatchObject({
       kind: "component",
@@ -212,7 +216,7 @@ describe("Kolam registry build", () => {
   });
 
   it("points imports of other items at the ui folder and lists them in uses", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["label"]);
     expect(manifest.items.find((item) => item.name === "toggle-group")?.uses).toEqual(["toggle"]);
     for (const file of ["registry/ui/field.tsx", "registry/radix/field.tsx"]) {
@@ -223,7 +227,7 @@ describe("Kolam registry build", () => {
   });
 
   it("turns each lib folder into a lib item that installs into the lib folder", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const recurrence = manifest.items.find((item) => item.name === "recurrence");
     expect(recurrence).toEqual({
       name: "recurrence",
@@ -246,7 +250,7 @@ describe("Kolam registry build", () => {
   });
 
   it("links a component to the lib items it uses", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const editor = manifest.items.find((item) => item.name === "recurrence-editor");
     expect(editor?.uses).toContain("recurrence");
     const source = await readFile(path.join(out, "registry/ui/recurrence-editor.tsx"), "utf8");
@@ -255,7 +259,7 @@ describe("Kolam registry build", () => {
   });
 
   it("keeps internal items out of the public build and in the staging build", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const pub = await buildRegistry(manifest, { root: out });
     const staging = await buildRegistry(manifest, { root: out, staging: true });
     expect(pub.items.map((item) => item.name)).not.toContain("placeholder");
@@ -268,7 +272,7 @@ describe("Kolam registry build", () => {
 
 describe("skill item", () => {
   it("publishes the agent skill at the CLI's version, with its reference files", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const repo = fileURLToPath(new URL("../../../", import.meta.url));
     await addSkillItem(
       manifest,

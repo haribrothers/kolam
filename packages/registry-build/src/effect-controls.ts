@@ -1,0 +1,272 @@
+import { readdir, readFile, stat } from "node:fs/promises";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import { type ControlOption, type EffectControl, effectControl } from "@kolamui/schema";
+import { z } from "zod";
+import type { ComponentDoc, ComponentProp } from "./component-docs.ts";
+
+/**
+ * The playground controls of Kolam's effects. Each effect folder holds `controls.ts`, a Zod schema
+ * of the props its playground tunes, with a label (and a unit or option labels where they help)
+ * in each prop's `meta`. The build turns the schema into the item's `meta.controls` and checks it
+ * against the props in the component's types, so the controls and the props can't drift.
+ */
+
+/** The package every motion-library item installs. Core components never do. */
+export const motionPackage = "@kolamui/motion";
+
+/** One prop as Zod writes it in JSON Schema, with the `meta` fields the build reads. */
+interface PropSchema {
+  type?: string;
+  enum?: (string | number)[];
+  default?: unknown;
+  minimum?: number;
+  maximum?: number;
+  multipleOf?: number;
+  maxLength?: number;
+  label?: string;
+  /** `color-token` for a colour that takes theme tokens only. */
+  control?: string;
+  unit?: string;
+  /** Labels for some or all of a select's options, by value. */
+  optionLabels?: Record<string, string>;
+}
+
+/** `chart-1` → "Chart 1", `normal` → "Normal". */
+export function optionLabel(value: string | number): string {
+  const words = String(value).replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function options(values: readonly (string | number)[], labels: Record<string, string> = {}) {
+  return values.map(
+    (value): ControlOption => ({ value, label: labels[String(value)] ?? optionLabel(value) }),
+  );
+}
+
+/**
+ * The controls a props schema describes, in the schema's order: a slider for a number with a
+ * range, a select for a set of values, a toggle for a boolean, a text field for a string and a
+ * colour for a set of theme tokens. Throws, naming each prop, when one can't be a control.
+ */
+export function controlsFromSchema(schema: z.ZodType): EffectControl[] {
+  const json = z.toJSONSchema(schema, { io: "input" }) as {
+    properties?: Record<string, PropSchema>;
+  };
+  const problems: string[] = [];
+  const controls: EffectControl[] = [];
+  for (const [prop, field] of Object.entries(json.properties ?? {})) {
+    const fail = (message: string) => problems.push(`${prop}: ${message}`);
+    if (!field.label) {
+      fail('needs a label in its meta, such as .meta({ label: "Speed" }).');
+      continue;
+    }
+    if (field.default === undefined) {
+      fail("needs a default.");
+      continue;
+    }
+    const shared = { prop, label: field.label };
+    let control: unknown;
+    if (field.control === "color-token") {
+      control = {
+        ...shared,
+        control: "color-token",
+        default: field.default,
+        options: options(field.enum ?? [], field.optionLabels),
+      };
+    } else if (field.enum) {
+      control = {
+        ...shared,
+        control: "select",
+        default: field.default,
+        options: options(field.enum, field.optionLabels),
+      };
+    } else if (field.type === "number" || field.type === "integer") {
+      if (field.minimum === undefined || field.maximum === undefined) {
+        fail("a number needs a min and a max to be a slider.");
+        continue;
+      }
+      control = {
+        ...shared,
+        control: "slider",
+        default: field.default,
+        min: field.minimum,
+        max: field.maximum,
+        step:
+          field.multipleOf ??
+          (field.type === "integer" ? 1 : (field.maximum - field.minimum) / 100),
+        ...(field.unit ? { unit: field.unit } : {}),
+      };
+    } else if (field.type === "boolean") {
+      control = { ...shared, control: "toggle", default: field.default };
+    } else if (field.type === "string") {
+      control = {
+        ...shared,
+        control: "text",
+        default: field.default,
+        ...(field.maxLength ? { max: field.maxLength } : {}),
+      };
+    } else {
+      fail("isn't a number, a set of values, a boolean, a string or a colour token.");
+      continue;
+    }
+    const parsed = effectControl.safeParse(control);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) fail(issue.message);
+      continue;
+    }
+    controls.push(parsed.data);
+  }
+  if (problems.length > 0) throw new Error(problems.join("\n"));
+  return controls;
+}
+
+/** The string and number literals of a union written in source, such as `"sm" | "md"`. */
+function literals(type: string): { values: string[]; onlyLiterals: boolean } {
+  const parts = type.split("|").map((part) => part.trim());
+  const values = parts
+    .filter((part) => /^"[^"]*"$|^-?\d+(?:\.\d+)?$/.test(part))
+    .map((part) => part.replace(/^"|"$/g, ""));
+  return { values, onlyLiterals: values.length === parts.length };
+}
+
+/**
+ * Where an effect's controls and its props disagree: a control for a prop it doesn't take, a
+ * default that isn't the prop's own, a control kind that doesn't fit the prop's type, or options
+ * the type doesn't allow. `colorTokens` are the names a `ColorToken` prop takes.
+ */
+export function controlProblems(
+  controls: readonly EffectControl[],
+  props: readonly ComponentProp[],
+  colorTokens: readonly string[],
+): string[] {
+  const problems: string[] = [];
+  for (const control of controls) {
+    // The text of an effect such as text-shimmer is its children, which the props table omits.
+    if (control.prop === "children") {
+      if (control.control !== "text") problems.push("children: only a text control can set it.");
+      continue;
+    }
+    const prop = props.find((candidate) => candidate.name === control.prop);
+    if (!prop) {
+      problems.push(`${control.prop}: the component has no such prop.`);
+      continue;
+    }
+    if (prop.default !== undefined && prop.default !== JSON.stringify(control.default)) {
+      problems.push(
+        `${control.prop}: the control's default ${JSON.stringify(control.default)} isn't the prop's default ${prop.default}.`,
+      );
+    }
+    const type = prop.type;
+    const fits =
+      control.control === "slider"
+        ? type === "number"
+        : control.control === "toggle"
+          ? type === "boolean"
+          : control.control === "text"
+            ? type === "string"
+            : true;
+    if (!fits) problems.push(`${control.prop}: a ${control.control} can't set a ${type}.`);
+    if (control.control === "color-token") {
+      const values = control.options.map((option) => String(option.value));
+      if (type !== "ColorToken") {
+        problems.push(`${control.prop}: a colour control sets a ColorToken prop, not ${type}.`);
+      } else if (values.join() !== colorTokens.join()) {
+        problems.push(`${control.prop}: its colours must be the theme colour tokens.`);
+      }
+    }
+    if (control.control === "select" && type !== "string") {
+      const { values, onlyLiterals } = literals(type);
+      const offered = control.options.map((option) => String(option.value));
+      const unknown = offered.filter((value) => !values.includes(value));
+      if (unknown.length > 0) {
+        problems.push(`${control.prop}: the type ${type} doesn't take ${unknown.join(", ")}.`);
+      } else if (onlyLiterals && offered.length !== values.length) {
+        problems.push(`${control.prop}: offer every value of ${type}.`);
+      }
+    }
+  }
+  return problems;
+}
+
+interface EffectItemJson {
+  name: string;
+  kind: string;
+  packages?: string[];
+  meta?: { family?: unknown; tags?: unknown; reducedMotion?: unknown };
+}
+
+/** The motion-library fields the build adds to an effect's `meta`, by item name. */
+export type EffectMeta = ReadonlyMap<string, { controls: EffectControl[] }>;
+
+/**
+ * Reads the controls of every effect under `uiSrc` (packages/ui/src): each component folder that
+ * installs @kolamui/motion. Fails, naming each item, when an effect is missing its family, tags,
+ * reduced-motion form or controls, or when its controls don't match its props.
+ */
+export async function readEffectMeta(
+  uiSrc: string,
+  docs: readonly Pick<ComponentDoc, "name" | "props">[],
+): Promise<EffectMeta> {
+  const colorTokens = await readColorTokens(path.join(uiSrc, "..", "system", "color.ts"));
+  const found = new Map<string, { controls: EffectControl[] }>();
+  const problems: string[] = [];
+  for (const name of (await readdir(uiSrc)).sort()) {
+    const dir = path.join(uiSrc, name);
+    if (!(await stat(dir)).isDirectory()) continue;
+    const item = JSON.parse(await readFile(path.join(dir, "item.json"), "utf8")) as EffectItemJson;
+    if (item.kind !== "component" || !item.packages?.includes(motionPackage)) continue;
+    const missing: string[] = [];
+    if (typeof item.meta?.family !== "string") missing.push("meta.family");
+    if (!Array.isArray(item.meta?.tags)) missing.push("meta.tags");
+    if (typeof item.meta?.reducedMotion !== "string" || !item.meta.reducedMotion.trim()) {
+      missing.push("meta.reducedMotion");
+    }
+    const schemaFile = path.join(dir, "controls.ts");
+    const hasSchema = await stat(schemaFile).then(
+      () => true,
+      () => false,
+    );
+    if (!hasSchema) missing.push("meta.controls (controls.ts, the schema of the props it tunes)");
+    if (missing.length > 0) {
+      problems.push(`${name}: an effect needs ${missing.join(", ")}`);
+      continue;
+    }
+    const module = (await import(pathToFileURL(schemaFile).href)) as { controls?: unknown };
+    // Checked by shape: the UI package may load its own copy of Zod.
+    if (
+      typeof module.controls !== "object" ||
+      module.controls === null ||
+      !("_zod" in module.controls)
+    ) {
+      problems.push(
+        `${name}: controls.ts must export controls, a Zod object of the props it tunes`,
+      );
+      continue;
+    }
+    let controls: EffectControl[];
+    try {
+      controls = controlsFromSchema(module.controls as z.ZodType);
+    } catch (error) {
+      for (const line of (error as Error).message.split("\n")) problems.push(`${name}: ${line}`);
+      continue;
+    }
+    const props = docs.find((doc) => doc.name === name)?.props ?? [];
+    for (const line of controlProblems(controls, props, colorTokens)) {
+      problems.push(`${name}: ${line}`);
+    }
+    found.set(name, { controls });
+  }
+  if (problems.length > 0) {
+    throw new Error(
+      `Effect controls can't be built:\n${problems.map((problem) => `  ${problem}`).join("\n")}`,
+    );
+  }
+  return found;
+}
+
+/** The theme colour tokens effects take, from the shared colour module. */
+async function readColorTokens(file: string): Promise<string[]> {
+  const module = (await import(pathToFileURL(file).href)) as { colorTokens?: readonly string[] };
+  return [...(module.colorTokens ?? [])];
+}

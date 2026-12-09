@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "backgrounds",
+    "tags": [],
+    "reducedMotion": "Every dot rests in the faint colour and no waves run.",
     "keywords": ["background", "dot grid", "kolam", "ripple", "wave", "pattern", "effect"]
   },
   "accessibility": [

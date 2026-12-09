@@ -2,8 +2,10 @@ import { glob, lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type BuiltFile,
+  isMotionLibraryMeta,
   type ManifestFile,
   type ManifestItem,
+  motionLibraryMeta,
   type RegistryIndex,
   type RegistryItem,
   type RegistryManifest,
@@ -285,6 +287,8 @@ export async function checkRegistry(
         );
       }
     }
+    for (const problem of motionLibraryProblems(item))
+      add(problems, "schema", problem.at, problem.message);
     if (options.only && !options.only.includes(item.name)) continue;
 
     const itemSources = new Map<string, string>();
@@ -333,6 +337,36 @@ export async function checkRegistry(
     sources,
     manifest,
   };
+}
+
+/** The fields every motion-library item carries in `meta`. */
+const motionLibraryFields = ["family", "tags", "reducedMotion", "controls"] as const;
+
+/**
+ * Problems with a motion-library item's `meta`: one with a family, a reduced-motion form or
+ * controls must carry all of them, and its controls must be well formed, with colour controls
+ * that take theme token names only.
+ */
+export function motionLibraryProblems(
+  item: Pick<ManifestItem, "name" | "meta">,
+): { at: string; message: string }[] {
+  if (!isMotionLibraryMeta(item.meta)) return [];
+  const meta = item.meta ?? {};
+  const missing = motionLibraryFields.filter((field) => meta[field] === undefined);
+  if (missing.length > 0) {
+    return [
+      {
+        at: "meta",
+        message: `${item.name} is a motion-library item but has no ${missing.map((field) => `meta.${field}`).join(", ")}. Add its family, tags, reduced-motion form and controls.`,
+      },
+    ];
+  }
+  const parsed = motionLibraryMeta.safeParse(meta);
+  if (parsed.success) return [];
+  return parsed.error.issues.map((issue) => {
+    const at = ["meta", ...issue.path].join(".");
+    return { at, message: `${item.name} ${at}: ${issue.message}` };
+  });
 }
 
 function toBuiltItem(

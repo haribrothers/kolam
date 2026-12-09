@@ -8,6 +8,8 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "text",
+    "tags": [],
+    "reducedMotion": "The new value shows at once, without rolling.",
     "keywords": ["counter", "count up", "stat", "animated number", "odometer", "effect"]
   },
   "accessibility": [

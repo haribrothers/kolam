@@ -25,8 +25,28 @@ describe("US-MOT-09 TextShimmer", () => {
     expect(classes).toContain("via-muted-foreground");
     expect(classes).toContain("to-foreground");
     expect(classes).toContain("bg-clip-text");
-    expect(classes).toContain("animate-[kolam-text-shimmer_var(--duration-loop)_linear_infinite]");
+    expect(classes).toContain(
+      "animate-[kolam-text-shimmer_calc(var(--duration-loop)*var(--k-speed,1))_linear_infinite]",
+    );
     expect(classes).toContain("text-transparent");
+  });
+
+  it("sweeps faster or slower with speed", () => {
+    const { rerender } = render(<TextShimmer data-testid="text">Ship faster</TextShimmer>);
+    const speed = () => screen.getByTestId("text").style.getPropertyValue("--k-speed");
+    expect(speed()).toBe("1");
+    rerender(
+      <TextShimmer speed="slow" data-testid="text">
+        Ship faster
+      </TextShimmer>,
+    );
+    expect(speed()).toBe("1.5");
+    rerender(
+      <TextShimmer speed="fast" data-testid="text">
+        Ship faster
+      </TextShimmer>,
+    );
+    expect(speed()).toBe("0.5");
   });
 
   it("stops off screen and in a hidden tab", () => {

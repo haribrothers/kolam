@@ -12,6 +12,7 @@ import {
   withoutForcedStates,
 } from "../src/component-docs.ts";
 import { componentMarkdown, componentPrompt, installNote } from "../src/component-markdown.ts";
+import { readEffectMeta } from "../src/effect-controls.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 import { writeRegistryFolder } from "../src/write-output.ts";
 
@@ -175,7 +176,12 @@ describe("US-CMP-43 Build every component page from one template", () => {
   it("serves the same Markdown as /r/<name>.md and in the built item's docs", async () => {
     const out = path.join(work, "registry");
     const markdown = new Map(docs.map((d) => [d.name, componentMarkdown(d)]));
-    const manifest = await writeSourceProject(uiSrc, path.join(work, "source"), markdown);
+    const manifest = await writeSourceProject(
+      uiSrc,
+      path.join(work, "source"),
+      markdown,
+      await readEffectMeta(uiSrc, docs),
+    );
     const result = await buildRegistry(manifest, {
       root: path.join(work, "source"),
       staging: true,

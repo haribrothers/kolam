@@ -29,16 +29,36 @@ describe("US-MOT-09 PulliField", () => {
     expect(ring(6)).toBe("1");
     expect(ring(0)).toBe("2");
     const classes = dots[0]?.className ?? "";
-    expect(classes).toContain("[animation-delay:calc(var(--duration-fast)*var(--k-ring))]");
+    expect(classes).toContain(
+      "[animation-delay:calc(var(--duration-fast)*var(--k-ring)*var(--k-wave,1))]",
+    );
     expect(classes).toContain("bg-faint-foreground");
     expect(classes).toContain("motion-reduce:animate-none");
   });
 
   it("crests in the accent colour and rests in the faint colour", () => {
-    render(<PulliField />);
+    render(<PulliField data-testid="field" />);
     const keyframes = document.querySelector("style")?.textContent ?? "";
-    expect(keyframes).toContain("background-color:var(--accent)");
+    expect(keyframes).toContain("background-color:var(--k-crest,var(--accent))");
     expect(keyframes).toContain("background-color:var(--faint-foreground)");
+    expect(screen.getByTestId("field").style.getPropertyValue("--k-crest")).toBe("var(--accent)");
+  });
+
+  it("crests in another theme colour with crest", () => {
+    render(<PulliField crest="chart-2" data-testid="field" />);
+    expect(screen.getByTestId("field").style.getPropertyValue("--k-crest")).toBe("var(--chart-2)");
+  });
+
+  it("stretches or shortens each wave with waveSpeed", () => {
+    const { rerender } = render(<PulliField data-testid="field" />);
+    const wave = () => screen.getByTestId("field").style.getPropertyValue("--k-wave");
+    expect(wave()).toBe("1");
+    rerender(<PulliField waveSpeed="slow" data-testid="field" />);
+    expect(wave()).toBe("1.5");
+    rerender(<PulliField waveSpeed="fast" data-testid="field" />);
+    expect(wave()).toBe("0.5");
+    const dot = screen.getByTestId("field").querySelector("span");
+    expect(dot?.className).toContain("calc(var(--duration-loop)*2*var(--k-wave,1))");
   });
 
   it("plays only while on screen in a visible tab", () => {

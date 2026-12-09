@@ -1,15 +1,23 @@
 "use client";
 
-import { type PointerEvent, useRef } from "react";
+import { type CSSProperties, type PointerEvent, useRef } from "react";
+import { tokenColor } from "../../system/color";
 import { shareRef, useStill } from "../../system/effect";
-import { type SpotlightCardProps, spotlightCardStyles } from "./styles";
+import { glowIntensity, type SpotlightCardProps, spotlightCardStyles } from "./styles";
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
 /**
- * A card with a soft accent glow that follows the pointer. The glow also shows, centred, while
- * focus is inside the card. On touch screens and with reduced motion it stays centred and still.
+ * A card with a soft glow, in the accent by default, that follows the pointer. The glow also
+ * shows, centred, while focus is inside the card. On touch screens and with reduced motion it
+ * stays centred and still.
  */
 export function SpotlightCard({
+  glowSize = 60,
+  intensity = 0.2,
+  glow = "accent",
   className,
+  style,
   onPointerMove,
   onFocus,
   ref,
@@ -42,6 +50,13 @@ export function SpotlightCard({
       data-slot="spotlight-card"
       data-still={still ? "" : undefined}
       className={spotlightCardStyles().root({ className })}
+      style={
+        {
+          "--k-glow": `color-mix(in oklab, ${tokenColor(glow)} ${Math.round(clamp(intensity, glowIntensity.min, glowIntensity.max) * 100)}%, transparent)`,
+          "--k-glow-size": `${clamp(glowSize, 30, 90)}%`,
+          ...style,
+        } as CSSProperties
+      }
       onPointerMove={follow}
       onFocus={(event) => {
         onFocus?.(event);

@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
+import type { EffectMeta } from "./effect-controls.ts";
 import { inlineStyles, inlineSystem, linkItemImports, tidyImports } from "./inline-styles.ts";
 
 interface ComponentItemJson {
@@ -23,13 +24,14 @@ interface ComponentItemJson {
  * Turns Kolam's component folders into a standard registry source project: one file per
  * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
  * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
- * registry publishes inside the item and as `<name>.md`.
- * The result builds with the same checks as any other registry.
+ * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
+ * controls to its `meta`. The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(
   uiSrc: string,
   outDir: string,
   docs: ReadonlyMap<string, string> = new Map(),
+  effects: EffectMeta = new Map(),
 ): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
   const system = await readSystem(path.join(uiSrc, "..", "system"));
@@ -46,7 +48,8 @@ export async function writeSourceProject(
     const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
     // A component that uses no primitive is one <name>.tsx file that serves both primitives.
     const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
-    const meta = item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {};
+    const fullMeta = { ...item.meta, ...effects.get(name) };
+    const meta = Object.keys(fullMeta).length > 0 ? { meta: fullMeta } : {};
     const docsFile = await writeDocs(outDir, name, docs.get(name));
     if (
       await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)

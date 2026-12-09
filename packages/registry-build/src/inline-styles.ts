@@ -19,15 +19,16 @@ function importedNames(statement: string): string[] {
 }
 
 /**
- * The top-level `export const` declarations of a system module, each with the comment right above
- * it, keyed by name in source order.
+ * The top-level `export const` and `export type` declarations of a system module, each with the
+ * comment right above it, keyed by name in source order. Constants lose their `export`; types keep
+ * it, so a project can name the type an installed component's props use.
  */
 function declarations(body: string): Map<string, string> {
   const lines = body.split("\n");
-  const starts: { name: string; line: number }[] = [];
+  const starts: { name: string; line: number; type: boolean }[] = [];
   lines.forEach((line, i) => {
-    const match = /^export const (\w+)/.exec(line);
-    if (match) starts.push({ name: match[1] as string, line: i });
+    const match = /^export (const|type) (\w+)/.exec(line);
+    if (match) starts.push({ name: match[2] as string, line: i, type: match[1] === "type" });
   });
   const isComment = (line: string | undefined) =>
     line !== undefined && /^\s*(?:\/\*\*|\*|\*\/|\/\/)/.test(line);
@@ -37,13 +38,8 @@ function declarations(body: string): Map<string, string> {
     while (from > 0 && isComment(lines[from - 1])) from--;
     let to = n + 1 < starts.length ? (starts[n + 1] as { line: number }).line : lines.length;
     while (to > start.line + 1 && (lines[to - 1]?.trim() === "" || isComment(lines[to - 1]))) to--;
-    found.set(
-      start.name,
-      lines
-        .slice(from, to)
-        .join("\n")
-        .replace(/^export\s+/m, ""),
-    );
+    const code = lines.slice(from, to).join("\n");
+    found.set(start.name, start.type ? code : code.replace(/^export\s+/m, ""));
   });
   return found;
 }
