@@ -100,7 +100,7 @@ export function MotionMoments() {
           <TableBody>
             {motionMomentRows(tokens).map((row) => (
               <TableRow key={row.token} data-token={row.name}>
-                <TableCell className="font-mono text-xs">
+                <TableCell className="align-top font-mono text-xs">
                   <span className="flex flex-col gap-0.5">
                     <span className="whitespace-nowrap">{row.token}</span>
                     {/* On a narrow column what it's for sits under the token. */}
@@ -112,7 +112,7 @@ export function MotionMoments() {
                 <TableCell className="whitespace-nowrap align-top font-mono text-muted-foreground text-xs">
                   {row.value}
                 </TableCell>
-                <TableCell className="hidden @xl:table-cell min-w-48 whitespace-normal">
+                <TableCell className="hidden @xl:table-cell min-w-48 whitespace-normal align-top">
                   {row.usedBy}
                 </TableCell>
               </TableRow>
