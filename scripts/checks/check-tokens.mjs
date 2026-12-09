@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Fails when component source has a raw colour, px radius or ms duration where a token belongs,
-// naming each file and line. Covers every source file of packages/ui except its tests, the motion
+// naming each file and line. Covers every source file of packages/ui (its component effects
+// included) except its tests, the motion
 // presets in packages/motion, the site's internal system sheets and the site shell (header,
 // footer, docs and legal pages); paths given as arguments are scanned instead.
 import { readdir, readFile, stat } from "node:fs/promises";
@@ -14,6 +15,7 @@ const defaults = [
   "packages/ui/lib",
   "packages/ui/system",
   "packages/ui/states",
+  "packages/ui/effects",
   "packages/motion/src",
   "apps/site/src/app/system",
   "apps/site/src/app/(site)",

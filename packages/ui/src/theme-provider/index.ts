@@ -1,4 +1,5 @@
 export {
+  type Effect,
   type Mode,
   modeStorageKey,
   ThemeProvider,

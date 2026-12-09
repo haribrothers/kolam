@@ -1,0 +1,51 @@
+/*
+ * ripple: ink that spreads from where a button is pressed. ripple.ts adds the ink on a press and
+ * removes it; this file draws it. The ink takes the button's text colour, so it follows every
+ * variant, theme and mode.
+ */
+@keyframes kolam-ripple {
+  from {
+    transform: scale(0);
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* The button clips its ink only while a ripple plays, and holds the ink behind its label. */
+[data-slot="button"][data-ripple] {
+  contain: paint;
+}
+
+/*
+ * The ink: 18% of the text colour, spreading for 520 ms (--duration-loop × 0.325, the same in
+ * every motion scheme). Set --ripple-duration to change how long it takes.
+ */
+[data-slot="ripple-ink"] {
+  position: absolute;
+  z-index: -1;
+  border-radius: 50%;
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  pointer-events: none;
+  animation: kolam-ripple var(--ripple-duration, calc(var(--duration-loop) * 0.325))
+    var(--ease-standard) both;
+}
+
+/* Reduced motion: no ink. The button's own pressed look still shows. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="ripple-ink"]:not(
+    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+  ) {
+    display: none;
+  }
+}
+
+/* The same inside <MotionConfig reducedMotion="always">. */
+[data-slot="ripple-ink"]:where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
+  display: none;
+}

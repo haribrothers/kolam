@@ -18,7 +18,8 @@ interface NavPage {
 export type PageNavGroups = {
   id: string;
   label: string;
-  items: { name: string; title: string }[];
+  /** An item marked `soon` has no page yet: it is listed, not linked. */
+  items: { name: string; title: string; soon?: boolean }[];
 }[];
 
 export function isEffectPage(page: Pick<NavPage, "family">): boolean {

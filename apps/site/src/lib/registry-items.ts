@@ -78,6 +78,13 @@ export function componentItems(items: readonly RegistryItem[]): RegistryItem[] {
     .sort((a, b) => a.title.localeCompare(b.title));
 }
 
+/** The component effects of an index (kind `effect`, such as ripple), sorted by title. */
+export function effectItems(items: readonly RegistryItem[]): RegistryItem[] {
+  return items
+    .filter((item) => item.kind === "effect" && listed(item))
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
 /** The blocks of an index, sorted by title. */
 export function blockItems(items: readonly RegistryItem[]): RegistryItem[] {
   return items

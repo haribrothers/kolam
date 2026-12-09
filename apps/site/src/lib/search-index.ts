@@ -6,6 +6,7 @@ import {
   blockItems,
   categoryLabel,
   componentItems,
+  effectItems,
   isEffect,
   itemAliases,
   itemPageUrl,
@@ -77,6 +78,9 @@ export function searchDocuments({
     ...componentItems(items)
       .filter((item) => showEffects || !isEffect(item))
       .map((item) => fromItem(item, "components", itemPageUrl(item))),
+    ...(showEffects ? effectItems(items) : []).map((item) =>
+      fromItem(item, "components", itemPageUrl(item)),
+    ),
     ...(showEffects ? presets : []).map(
       (preset): SearchDocument => ({
         url: `/motion/${preset.name}`,

@@ -5,6 +5,12 @@ export {
   useReducedMotion,
 } from "./config";
 export {
+  defineEffect,
+  type Effect,
+  type EffectEngine,
+  type EffectReducedMotion,
+} from "./effects";
+export {
   Motion,
   type MotionEase,
   type MotionElement,

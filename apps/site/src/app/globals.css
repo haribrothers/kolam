@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@kolamui/tokens/kolam.css";
 @import "@kolamui/tokens/theme.css";
+/* The ripple effect's ink, for its page and its gallery card. */
+@import "@internal/ui/effects/ripple.css";
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */
 @custom-variant inset (&:where([data-layout-style="inset"] *));

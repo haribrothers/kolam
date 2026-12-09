@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
-import { KolamError, selectPackages } from "@kolamui/registry";
+import { KolamError, passToThemeProvider, selectPackages } from "@kolamui/registry";
 import type { KolamJson, KolamLock } from "@kolamui/schema";
 import type { Context } from "./context";
 import {
@@ -31,9 +31,13 @@ export interface RunInstallOptions {
   extraModified?: string[];
 }
 
+/** The kinds whose CSS file the project's CSS file imports: it styles nothing until then. */
+const importedCss = new Set(["motion-preset", "effect"]);
+
 /**
- * The CSS files of the run's motion presets that the project's CSS file doesn't import yet, as
- * import specifiers. A preset's CSS only plays once that file imports it.
+ * The CSS files of the run's motion presets and effects that the project's CSS file doesn't
+ * import yet, as import specifiers. A preset's CSS only plays, and an effect's only draws, once
+ * that file imports it.
  */
 async function presetImports(
   cwd: string,
@@ -41,7 +45,7 @@ async function presetImports(
   plans: FilePlan[],
 ): Promise<{ entry: Resolved; specifier: string }[]> {
   const presets = plans.filter(
-    (plan) => plan.entry.item.kind === "motion-preset" && plan.path.endsWith(".css"),
+    (plan) => importedCss.has(plan.entry.item.kind) && plan.path.endsWith(".css"),
   );
   if (presets.length === 0) return [];
   const css = await readFile(path.join(cwd, config.tailwind.css), "utf8").catch(() => null);
@@ -230,12 +234,19 @@ export async function runInstall(
     out.line(`Your file is backed up to ${committed.backup}`);
   }
 
+  // An effect runs once it is passed to ThemeProvider: each one asked for says how.
+  const effects = resolved
+    .filter((entry) => entry.requested && entry.item.kind === "effect" && written.has(entry))
+    .map((entry) => ({ name: entry.source.id, next: passToThemeProvider(entry.item.name) }));
+  for (const effect of effects) out.line(effect.next);
+
   const left = unresolved(plans);
   const summary = {
     ...result(plans, [...packages], committed.backup),
     ...(toImport.length > 0
       ? { css: { path: config.tailwind.css, imports: toImport.map((i) => i.specifier) } }
       : {}),
+    ...(effects.length > 0 ? { effects } : {}),
   };
   if (left > 0) throw unresolvedError(left, summary);
 

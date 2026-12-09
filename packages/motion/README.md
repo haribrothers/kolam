@@ -216,6 +216,43 @@ defineMotionPreset({
 
 `npx kolamui check` reads the presets in `lib/motion`. A preset with no reduced-motion form, or with a built-in preset's name, fails it; a raw duration such as `300ms` warns and names the nearest token. To share a preset, publish it as a registry item of kind `motion-preset`: `kolam add` writes the same two files and imports the CSS.
 
+## Component effects
+
+A component effect adds behaviour to every component of a kind from outside, so the component's own file doesn't change. `npx kolamui add ripple` adds the first one: ink that spreads from where a button is pressed. It writes `lib/effects/ripple.ts` and `lib/effects/ripple.css`, imports the CSS into your stylesheet, and prints the line to add:
+
+```tsx
+import { ThemeProvider } from "@/components/ui/theme-provider";
+import { ripple } from "@/lib/effects/ripple";
+
+<ThemeProvider effects={[ripple]}>{children}</ThemeProvider>;
+```
+
+`ThemeProvider` installs each effect once, keeps it running across re-renders, and cleans it up when it leaves `effects` or the provider unmounts. Nothing runs on the server.
+
+Make your own with `defineEffect()`. `install` starts the effect and returns the function that stops it; find components by their `data-slot`, and listen on the document so components added later are covered too:
+
+```ts
+import { defineEffect } from "@kolamui/motion";
+
+export const pressLog = defineEffect({
+  id: "press-log",
+  name: "Press log",
+  description: "Logs every button press.",
+  reducedMotion: "none",
+  install() {
+    const onPress = (event: PointerEvent) => {
+      if ((event.target as Element).closest('[data-slot="button"]')) console.log("pressed");
+    };
+    document.addEventListener("pointerdown", onPress);
+    return () => document.removeEventListener("pointerdown", onPress);
+  },
+});
+```
+
+`reducedMotion` is required: `"none"` when the effect plays nothing with reduced motion, or `"still"` when it holds a still form. `engines` (`"chromium"`, `"gecko"`, `"webkit"`) names the browser engines an effect needs when it doesn't run in all of them.
+
+`npx kolamui check` reads the effects in `lib/effects` and warns when no component in the project has the `data-slot` an effect looks for, since it then does nothing. To share an effect, publish it as a registry item of kind `effect`, with the `data-slot` names it looks for in `targets` and its reduced-motion form in `reducedMotion`.
+
 ## Reduced motion
 
 When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), `shake` and `wiggle` play nothing (the element stays where it is), `highlight` keeps its colour flash, a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.

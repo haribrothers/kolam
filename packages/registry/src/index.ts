@@ -38,6 +38,19 @@ export {
   themeTokenCount,
 } from "./build";
 export { type DiffLine, diffLines, formatDiff, splitLines } from "./diff";
+export {
+  checkEffect,
+  type EffectFile,
+  type EffectInput,
+  type EffectReport,
+  effectExportName,
+  effectFolder,
+  effectTargets,
+  hasDataSlot,
+  noEffectTargets,
+  noReducedMotionForm,
+  passToThemeProvider,
+} from "./effect";
 export { type ErrorCode, exitCodes, type FieldError, isKolamError, KolamError } from "./errors";
 export {
   type FetchItemOptions,

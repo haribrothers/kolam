@@ -148,7 +148,7 @@ export interface MotionPresetReport {
 }
 
 /** Blanks out comments, keeping every line where it was. */
-function withoutComments(source: string, lineComments: boolean): string {
+export function withoutComments(source: string, lineComments: boolean): string {
   const blocks = source.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " "));
   if (!lineComments) return blocks;
   return blocks.replace(
@@ -157,11 +157,14 @@ function withoutComments(source: string, lineComments: boolean): string {
   );
 }
 
-/** The object literal written in each `defineMotionPreset({…})` call, braces included. */
-function definitions(source: string): string[] {
+/**
+ * The object literal written in each call of a `define…({…})` function, braces included:
+ * `defineMotionPreset` unless another is named.
+ */
+export function definitions(source: string, define = "defineMotionPreset"): string[] {
   const text = withoutComments(source, true);
   const found: string[] = [];
-  for (const call of text.matchAll(/\bdefineMotionPreset\s*(?:<[^>]*>)?\s*\(\s*\{/g)) {
+  for (const call of text.matchAll(new RegExp(`\\b${define}\\s*(?:<[^>]*>)?\\s*\\(\\s*\\{`, "g"))) {
     const open = (call.index ?? 0) + call[0].length - 1;
     let depth = 0;
     for (let at = open; at < text.length; at++) {
@@ -176,7 +179,7 @@ function definitions(source: string): string[] {
 }
 
 /** A top-level key of an object literal: whether it is there, and its value when that is text. */
-function property(literal: string, key: string): { present: boolean; value?: string } {
+export function property(literal: string, key: string): { present: boolean; value?: string } {
   // Nested objects (a spring preset's `from`) are blanked, so only the preset's own keys are read.
   let depth = 0;
   let top = "";

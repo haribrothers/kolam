@@ -10,6 +10,8 @@
     "./primitives": "./src/primitives.tsx",
     "./names": "./src/names.ts",
     "./components/*": "./src/*/index.ts",
+    "./effects/ripple": "./effects/ripple/ripple.ts",
+    "./effects/ripple.css": "./effects/ripple/ripple.css",
     "./states": "./src/states.ts",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"

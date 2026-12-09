@@ -242,6 +242,47 @@ describe("US-CLI-45", () => {
   });
 });
 
+describe("US-MOT-17 items of kind effect", () => {
+  const effect = {
+    name: "ripple",
+    kind: "effect",
+    version: "0.1.0",
+    title: "Ripple",
+    targets: ["button"],
+    reducedMotion: "No ripple plays.",
+  };
+
+  it("accepts an effect with its targets, reduced-motion form and engines in a manifest", () => {
+    const manifest = registryManifest.parse({
+      name: "acme",
+      items: [{ ...effect, engines: ["chromium"], files: ["registry/effects/ripple.ts"] }],
+    });
+    expect(manifest.items[0]).toMatchObject({
+      kind: "effect",
+      targets: ["button"],
+      reducedMotion: "No ripple plays.",
+      engines: ["chromium"],
+    });
+  });
+
+  it("keeps the fields on a built item", () => {
+    const file = { path: "ripple.ts", target: "lib", content: "export {}", sha256: hash };
+    const parsed = registryItem.parse({ ...effect, files: [file] });
+    expect(parsed).toMatchObject({ targets: ["button"], reducedMotion: "No ripple plays." });
+  });
+
+  it("refuses a target that is not a data-slot name, an empty sentence and an unknown engine", () => {
+    const files = ["registry/effects/ripple.ts"];
+    const parse = (extra: Record<string, unknown>) =>
+      registryManifest.safeParse({ name: "acme", items: [{ ...effect, files, ...extra }] }).success;
+    expect(parse({})).toBe(true);
+    expect(parse({ targets: ['[data-slot="button"]'] })).toBe(false);
+    expect(parse({ targets: [] })).toBe(false);
+    expect(parse({ reducedMotion: "  " })).toBe(false);
+    expect(parse({ engines: ["blink"] })).toBe(false);
+  });
+});
+
 describe("JSON Schemas", () => {
   it("generates one schema per file format", () => {
     const schemas = jsonSchemas();

@@ -10,6 +10,7 @@ const descriptions: Readonly<Record<string, string>> = {
   lib: "Helpers, copied to lib",
   skill: "Guidance files for coding agents",
   "motion-preset": "A motion preset: its CSS and its name, copied to lib/motion",
+  effect: "A component effect: behaviour for every component with a slot, copied to lib/effects",
 };
 
 export interface ItemType {

@@ -36,8 +36,30 @@ export const itemKind = z.enum([
   "lib",
   "skill",
   "motion-preset",
+  "effect",
 ]);
 export type ItemKind = z.infer<typeof itemKind>;
+
+/**
+ * A component's `data-slot`, such as `button`: the hook an `effect` item finds components by.
+ */
+export const effectTarget = z
+  .string()
+  .regex(/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/, "Use a data-slot name such as button.");
+
+/** A browser engine an `effect` item can need: Chrome and Edge, Firefox, Safari. */
+export const effectEngine = z.enum(["chromium", "gecko", "webkit"]);
+export type EffectEngine = z.infer<typeof effectEngine>;
+
+/** The fields of an `effect` item, shared by the manifest and the built item. */
+export const effectFields = {
+  /** The `data-slot` hooks the effect finds components by, such as `["button"]`. */
+  targets: z.array(effectTarget).min(1).optional(),
+  /** What the effect does with reduced motion, as a sentence. Every effect declares one. */
+  reducedMotion: z.string().trim().min(1).optional(),
+  /** The engines the effect needs, such as `["chromium"]`. Left out, it runs in every engine. */
+  engines: z.array(effectEngine).min(1).optional(),
+};
 
 /**
  * What a `motion-preset` item plays with reduced motion: `fade`, a fade at `--duration-fast`, or

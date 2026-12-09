@@ -6,7 +6,8 @@ import { useEffect, useId, useRef } from "react";
 export interface GroupedNavGroup {
   id: string;
   label: string;
-  items: { name: string; title: string; badge?: string | undefined }[];
+  /** An item marked `soon` has no page yet: it is listed, not linked. */
+  items: { name: string; title: string; badge?: string | undefined; soon?: boolean }[];
 }
 
 export interface GroupedNavProps {
@@ -62,18 +63,30 @@ export function GroupedNav({
           defaultOpen={group.items.some((item) => item.name === current)}
           label={group.label}
         >
-          {group.items.map((item) => (
-            <SidebarItem
-              key={item.name}
-              href={`${base}/${item.name}`}
-              active={item.name === current}
-              badge={item.badge}
-              className={mono ? "font-mono" : undefined}
-              onClick={onNavigate}
-            >
-              {item.title}
-            </SidebarItem>
-          ))}
+          {group.items.map((item) =>
+            item.soon ? (
+              <li
+                key={item.name}
+                data-slot="sidebar-item"
+                data-soon=""
+                className="flex min-h-8 items-center justify-between gap-2 px-2 text-muted-foreground text-sm"
+              >
+                <span className="truncate">{item.title}</span>
+                <span className="text-xs">Soon</span>
+              </li>
+            ) : (
+              <SidebarItem
+                key={item.name}
+                href={`${base}/${item.name}`}
+                active={item.name === current}
+                badge={item.badge}
+                className={mono ? "font-mono" : undefined}
+                onClick={onNavigate}
+              >
+                {item.title}
+              </SidebarItem>
+            ),
+          )}
         </SidebarGroup>
       ))}
       <ul className="mt-2">

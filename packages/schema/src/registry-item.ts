@@ -1,5 +1,6 @@
 import { z } from "zod";
 import {
+  effectFields,
   itemKind,
   itemReference,
   itemStatus,
@@ -57,6 +58,8 @@ export const registryItem = z.object({
   seed: themeSeed.optional(),
   /** For `motion-preset` items: the form the preset plays with reduced motion. */
   reduced: motionPresetReduced.optional(),
+  /** For `effect` items: its `data-slot` hooks, reduced-motion form and engines. */
+  ...effectFields,
   docs: z.string().optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
   builder: z.record(z.string(), z.unknown()).optional(),

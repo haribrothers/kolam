@@ -9,7 +9,8 @@
   },
   "exports": {
     "./component-docs": "./src/component-docs.ts",
-    "./component-markdown": "./src/component-markdown.ts"
+    "./component-markdown": "./src/component-markdown.ts",
+    "./effect-items": "./src/effect-items.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

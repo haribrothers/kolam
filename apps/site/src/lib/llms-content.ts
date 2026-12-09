@@ -22,6 +22,7 @@ import { builtPresetPages } from "./preset-pages.ts";
 import {
   componentItems,
   componentUrl,
+  effectItems,
   isEffect,
   itemPageUrl,
   type RegistryItem,
@@ -131,10 +132,16 @@ export async function componentPageItems(): Promise<RegistryItem[]> {
   );
 }
 
-/** The effects with a page at `/effects/<name>`: none where this build leaves those pages out. */
+/**
+ * The effects and component effects with a page at `/effects/<name>`: none where this build
+ * leaves those pages out.
+ */
 export async function effectPageItems(): Promise<RegistryItem[]> {
   if (!showsMotionPages(siteEnvironment, phaseContext)) return [];
-  return componentItems(await registryItems()).filter(isEffect);
+  const items = await registryItems();
+  return [...componentItems(items).filter(isEffect), ...effectItems(items)].sort((a, b) =>
+    a.title.localeCompare(b.title),
+  );
 }
 
 /** A table cell's text, with no pipe to end the cell early. */

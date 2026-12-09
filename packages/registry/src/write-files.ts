@@ -1,6 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { aliasKey, type BuiltFile, type KolamJson, type RegistryItem } from "@kolamui/schema";
+import { effectFolder } from "./effect";
 import { KolamError } from "./errors";
 import { fileBytes } from "./integrity";
 import { motionPresetFolder } from "./motion-preset";
@@ -142,6 +143,10 @@ function targetDirectory(
   // A motion preset's files sit together in lib/motion, where `kolam motion new` writes them.
   if (item.kind === "motion-preset" && key.data === "lib") {
     return path.posix.join(directory, motionPresetFolder);
+  }
+  // An effect's files sit together in lib/effects.
+  if (item.kind === "effect" && key.data === "lib") {
+    return path.posix.join(directory, effectFolder);
   }
   return directory;
 }

@@ -1,4 +1,9 @@
-import { checkMotionPreset, motionPresetFiles, noReducedForm } from "@kolamui/registry";
+import {
+  checkMotionPreset,
+  motionPresetFiles,
+  noReducedForm,
+  passToThemeProvider,
+} from "@kolamui/registry";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Argument, Command, Option } from "commander";
@@ -15,6 +20,7 @@ import {
 import { initPromptSteps } from "./commands/init";
 import { createKolamServer } from "./mcp/server";
 import { mergeViewSample } from "./merge-view/sample";
+import { missingSlotWarning } from "./motion/effects";
 import { durationWarning } from "./motion/presets";
 import { createProgram } from "./program";
 import type { Step } from "./prompts";
@@ -100,6 +106,31 @@ export interface CliReference {
     files: { name: string; content: string }[];
     /** The lines `kolam check` prints for a preset with no reduced form and a raw duration. */
     check: { command: string; preset: string; errors: string[]; warnings: string[] };
+  };
+  /**
+   * `kolam add ripple`: the line it prints, and what `kolam check` says when no component in the
+   * project has the `data-slot` the effect looks for.
+   */
+  effect: {
+    command: string;
+    name: string;
+    /** The files it writes, under the project's lib folder. */
+    files: string[];
+    /** "Pass ripple to ThemeProvider: <ThemeProvider effects={[ripple]}>." */
+    next: string;
+    check: { command: string; warnings: string[] };
+  };
+}
+
+/** What `kolam add ripple` prints, and the warning for a project with no button. */
+function effectReference(): CliReference["effect"] {
+  const name = "ripple";
+  return {
+    command: `npx kolamui add ${name}`,
+    name,
+    files: [`lib/effects/${name}.ts`, `lib/effects/${name}.css`],
+    next: passToThemeProvider(name),
+    check: { command: "npx kolamui check", warnings: [missingSlotWarning(name, "button")] },
   };
 }
 
@@ -239,5 +270,6 @@ export async function cliReference(): Promise<CliReference> {
     skill: { ...skillInstall },
     starter: await starterReference(version),
     motionPreset: motionPresetReference(),
+    effect: effectReference(),
   };
 }

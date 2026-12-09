@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   aliasKey,
+  effectFields,
   itemKind,
   itemReference,
   itemStatus,
@@ -60,6 +61,12 @@ export const manifestItem = z
      * needs one; the build and `kolam check` refuse a preset without it.
      */
     reduced: motionPresetReduced.optional(),
+    /**
+     * For `effect` items: the `data-slot` hooks it uses, its reduced-motion form and the engines
+     * it needs. Every effect needs `targets` and `reducedMotion`; the build and `kolam check`
+     * refuse an effect without them.
+     */
+    ...effectFields,
     docs: z.string().optional(),
     meta: z.record(z.string(), z.unknown()).optional(),
     builder: z.record(z.string(), z.unknown()).optional(),

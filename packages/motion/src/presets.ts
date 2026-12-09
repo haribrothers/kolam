@@ -126,15 +126,12 @@ const customPresets = new Map<string, MotionPresetDefinition>();
 export function defineMotionPreset<const Name extends string>(
   preset: MotionPresetDefinition<Name> & { name: Name extends BuiltInMotionPreset ? never : Name },
 ): MotionPresetDefinition<Name> {
-  if (isBuiltInPreset(preset.name)) {
-    if (process.env.NODE_ENV !== "production") {
-      console.warn(
-        `Motion preset "${preset.name}" is a built-in preset, so this one is ignored. Give it another name.`,
-      );
-    }
-    return preset;
+  if (!isBuiltInPreset(preset.name)) customPresets.set(preset.name, preset);
+  else if (process.env.NODE_ENV !== "production") {
+    console.warn(
+      `Motion preset "${preset.name}" is a built-in preset, so this one is ignored. Give it another name.`,
+    );
   }
-  customPresets.set(preset.name, preset);
   return preset;
 }
 

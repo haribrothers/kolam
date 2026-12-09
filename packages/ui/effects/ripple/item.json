@@ -1,0 +1,24 @@
+{
+  "name": "ripple",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Ripple",
+  "summary": "Ink spreads from where you press a button, in the button's own text colour. Install it once and every Button in your app ripples. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["button"],
+  "reducedMotion": "No ripple plays. The button's normal pressed look still shows, so a press is never silent.",
+  "browsers": "Every modern browser. It needs no WebGL and no extra packages; ink is a plain element with a CSS animation.",
+  "howItWorks": [
+    "The effect finds buttons by `[data-slot=\"button\"]`, so it adds nothing to `button.tsx` and `kolam add button` still merges with no conflict. On a press, ink in the button's text colour at 18% spreads from the press point over 520 ms, clipped to the button while it plays, then is removed. A key press (Enter or Space) spreads from the centre. Disabled buttons and buttons with `aria-busy` are skipped.",
+    "Take it out of `effects`, or unmount `ThemeProvider`, and its listeners and any ink are removed."
+  ],
+  "meta": {
+    "keywords": ["press", "ink", "material", "button", "feedback", "component effect"]
+  },
+  "accessibility": [
+    "The ink is decoration: it is hidden from screen readers and never takes a click.",
+    "It doesn't change the button's size, focus ring or name.",
+    "In high contrast it still uses the text colour, so it stays visible."
+  ]
+}

@@ -4,6 +4,7 @@ import { loadRegistryProject, manifestFile } from "../author/project";
 import { type RenderResult, renderChecks } from "../author/render-checks";
 import { staticChecks } from "../author/static-checks";
 import type { Context } from "../context";
+import { checkEffects, effectsFolder, readProjectEffects } from "../motion/effects";
 import { checkPresets, presetFolder, readProjectPresets } from "../motion/presets";
 import { readConfig } from "../project/config";
 
@@ -21,8 +22,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
  */
 export async function check(ctx: Context, options: CheckOptions): Promise<unknown> {
   const { out } = ctx;
-  const presets = await projectPresets(ctx);
-  if (presets) return presets;
+  const own = await projectMotion(ctx);
+  if (own) return own;
   const project = await loadRegistryProject(ctx.cwd);
   const checks = await staticChecks(ctx, project, {
     mode: "check",
@@ -85,29 +86,56 @@ export async function check(ctx: Context, options: CheckOptions): Promise<unknow
 }
 
 /**
- * In an app (a project with kolam.json and no kolam-registry.json) that has motion presets of its
- * own, `kolam check` checks those: each declares a reduced-motion form, none takes a built-in
- * preset's name, and a raw duration gets a ! line that names the nearest token. Undefined when
- * there is nothing of the kind to check, so the registry checks run (or say what is missing).
+ * In an app (a project with kolam.json and no kolam-registry.json) that has motion presets or
+ * component effects of its own, `kolam check` checks those. A preset declares a reduced-motion
+ * form and doesn't take a built-in preset's name, and a raw duration gets a ! line that names the
+ * nearest token. An effect declares a reduced-motion form, and one whose `data-slot` no component
+ * of the project has gets a ! line: it does nothing. Undefined when there is nothing of the kind
+ * to check, so the registry checks run (or say what is missing).
  */
-async function projectPresets(ctx: Context): Promise<unknown> {
+async function projectMotion(ctx: Context): Promise<unknown> {
   const { cwd, out } = ctx;
   if (await stat(path.join(cwd, manifestFile)).catch(() => null)) return undefined;
   const loaded = await readConfig(cwd);
   if (!loaded) return undefined;
-  const folder = await presetFolder(cwd, loaded.config);
-  const inputs = await readProjectPresets(cwd, folder);
-  if (inputs.length === 0) return undefined;
+  const presetsIn = await presetFolder(cwd, loaded.config);
+  const effectsIn = await effectsFolder(cwd, loaded.config);
+  const presetInputs = await readProjectPresets(cwd, presetsIn);
+  const effectInputs = await readProjectEffects(cwd, effectsIn);
+  if (presetInputs.length === 0 && effectInputs.length === 0) return undefined;
 
-  const { presets, errors, warnings } = checkPresets(inputs);
+  const presets = checkPresets(presetInputs);
+  const effects = await checkEffects(cwd, effectsIn, effectInputs);
+  const errors = [...presets.errors, ...effects.errors];
+  const warnings = [...presets.warnings, ...effects.warnings];
   for (const text of errors) out.fail(text);
   for (const text of warnings) out.warn(text);
   if (!out.json) {
-    if (errors.length > 0) out.line(out.danger(`${errors.length} to fix in ${folder}`));
-    else if (warnings.length > 0)
+    const failing = [
+      ...(presets.errors.length > 0 ? [presetsIn] : []),
+      ...(effects.errors.length > 0 ? [effectsIn] : []),
+    ];
+    const checked = [
+      ...(presets.presets.length > 0
+        ? [`${plural(presets.presets.length, "motion preset")} in ${presetsIn}`]
+        : []),
+      ...(effects.effects.length > 0
+        ? [`${plural(effects.effects.length, "effect")} in ${effectsIn}`]
+        : []),
+    ];
+    if (errors.length > 0) {
+      out.line(out.danger(`${errors.length} to fix in ${failing.join(" and ")}`));
+    } else if (warnings.length > 0)
       out.line(out.caution(`Nothing to fix. ${plural(warnings.length, "warning")} to look at.`));
-    else out.ok(`${plural(presets.length, "motion preset")} in ${folder}: nothing to fix`);
+    else out.ok(`${checked.join(" and ")}: nothing to fix`);
   }
   if (errors.length > 0) process.exitCode = 1;
-  return { ok: errors.length === 0, errors, warnings, presets, renderChecks: "skipped" };
+  return {
+    ok: errors.length === 0,
+    errors,
+    warnings,
+    presets: presets.presets,
+    effects: effects.effects,
+    renderChecks: "skipped",
+  };
 }

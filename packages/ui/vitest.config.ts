@@ -6,6 +6,12 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
-    include: ["src/**/*.test.tsx", "lib/**/*.test.ts", "test/**/*.test.ts", "test/**/*.test.tsx"],
+    include: [
+      "src/**/*.test.tsx",
+      "lib/**/*.test.ts",
+      "effects/**/*.test.tsx",
+      "test/**/*.test.ts",
+      "test/**/*.test.tsx",
+    ],
   },
 });

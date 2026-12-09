@@ -249,7 +249,7 @@ export function createProgram(version = cliVersion()): Command {
   program
     .command("check")
     .description(
-      "Check registry items for accessibility, tokens, primitives and secrets, or an app's own motion presets.",
+      "Check registry items for accessibility, tokens, primitives and secrets, or an app's own motion presets and effects.",
     )
     .option("--strict-status", "Every item needs an explicit status.")
     .action(action("check", check));

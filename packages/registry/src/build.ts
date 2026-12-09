@@ -12,6 +12,7 @@ import {
   registryManifest,
 } from "@kolamui/schema";
 import semver from "semver";
+import { checkEffect } from "./effect";
 import { type FieldError, KolamError } from "./errors";
 import { integrity } from "./integrity";
 import {
@@ -363,6 +364,37 @@ export async function checkRegistry(
         presetDurations.push(...report.durations);
       }
     }
+    if (item.kind === "effect") {
+      const found = tagged.find(({ file }) => file.path === `${item.name}.ts`);
+      if (!found) {
+        add(
+          problems,
+          "files",
+          "files",
+          `${item.name} is an effect, so its files are ${item.name}.ts and, when it draws something, ${item.name}.css.`,
+        );
+      } else {
+        const report = checkEffect({
+          name: item.name,
+          module: {
+            file: itemSources.get(found.key) ?? found.file.path,
+            content: found.file.content,
+          },
+          declared: {
+            reducedMotion: item.reducedMotion ?? null,
+            targets: item.targets ?? null,
+          },
+        });
+        for (const message of report.errors) {
+          add(
+            problems,
+            "schema",
+            message.includes("targets") ? "targets" : "reducedMotion",
+            message,
+          );
+        }
+      }
+    }
     if (options.imports) checkImports(item, tagged, names, problems, at, itemSources);
     let docs: string | undefined;
     if (item.docs) {
@@ -446,6 +478,9 @@ function toBuiltItem(
   if (item.modes) built.modes = item.modes;
   if (item.seed) built.seed = item.seed;
   if (item.reduced) built.reduced = item.reduced;
+  if (item.targets) built.targets = item.targets;
+  if (item.reducedMotion) built.reducedMotion = item.reducedMotion;
+  if (item.engines) built.engines = item.engines;
   if (docs !== undefined) built.docs = docs;
   if (item.meta) built.meta = item.meta;
   if (item.builder) built.builder = item.builder;
@@ -493,8 +528,9 @@ export function defaultTarget(kind: ManifestItem["kind"], sourcePath: string): s
     case "hook":
       return "hooks";
     case "lib":
-    // A preset's two files go to the motion folder inside lib.
+    // A preset's two files go to the motion folder inside lib, and an effect's to the effects one.
     case "motion-preset":
+    case "effect":
       return "lib";
     default:
       return "components";
