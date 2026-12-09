@@ -21,7 +21,7 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
-import { MotionMoments, MotionSchemes, MotionTokens, UsePreset } from "./motion-docs";
+import { MotionMoments, MotionSchemes, MotionTokens, OwnPreset, UsePreset } from "./motion-docs";
 import { PageChanges } from "./page-changes";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
@@ -153,6 +153,7 @@ export const mdxComponents: MDXComponents = {
   MotionSchemes,
   MotionMoments,
   UsePreset,
+  OwnPreset,
   PageChanges,
   ThemeSettings,
   ThemeBlockCode,

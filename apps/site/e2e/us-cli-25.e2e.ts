@@ -30,8 +30,9 @@ test.describe("US-CLI-25 Read the Publish a registry docs page", () => {
       "template",
       "lib",
       "skill",
+      "motion-preset",
     ]);
-    await expect(types.locator("dd").last()).toHaveText("Guidance files for coding agents");
+    await expect(types.locator("dd").nth(6)).toHaveText("Guidance files for coding agents");
   });
 
   test("the build output shows each item's built JSON", async ({ page }) => {

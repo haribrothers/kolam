@@ -1,0 +1,33 @@
+/*
+ * nudge: a motion preset of your own. <Motion preset="nudge"> plays it.
+ * Shape the movement in the keyframes. Keep the tokens, so it follows the motion scheme.
+ */
+@keyframes nudge {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--space-4) * -1);
+  }
+}
+
+:is([data-motion="nudge"], [data-motion-list="nudge"] > *) {
+  animation-name: nudge;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/* Reduced motion: nothing plays. */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-motion="nudge"], [data-motion-list="nudge"] > *):not(
+    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+  ) {
+    animation-name: none;
+  }
+}
+
+/* The same inside <MotionConfig reducedMotion="always">. */
+:is([data-motion="nudge"], [data-motion-list="nudge"] > *):where(
+  [data-reduced-motion="always"],
+  [data-reduced-motion="always"] *
+) {
+  animation-name: none;
+}

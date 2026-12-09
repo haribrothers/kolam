@@ -50,45 +50,90 @@ export interface Playback {
   stop(): void;
 }
 
+/** Where a spring starts from: `x` and `y` in px, `rotate` in degrees. */
+export interface SpringFrom {
+  readonly opacity?: number;
+  readonly scale?: number;
+  readonly x?: number;
+  readonly y?: number;
+  readonly rotate?: number;
+}
+
+/** The transform an element holds at `from`, until Motion has loaded and takes over. */
+function startTransform(from: SpringFrom): string {
+  const parts: string[] = [];
+  if (from.x !== undefined || from.y !== undefined) {
+    parts.push(`translate(${from.x ?? 0}px, ${from.y ?? 0}px)`);
+  }
+  if (from.scale !== undefined) parts.push(`scale(${from.scale})`);
+  if (from.rotate !== undefined) parts.push(`rotate(${from.rotate}deg)`);
+  return parts.join(" ");
+}
+
+/**
+ * Springs an element from `from` to its own place, size and angle on a spring token, after the
+ * wrapper's `delay`; an `opacity` fades in over `--duration-fast`. The spring is read from the
+ * element when it plays, so it follows the motion scheme. The element holds `from` until Motion has
+ * loaded, and is shown as it is if Motion can't load or the tokens are missing.
+ */
+export function playSpring(element: HTMLElement, springToken: string, from: SpringFrom): Playback {
+  let running: Playback | undefined;
+  let stopped = false;
+  const spring = readSpring(element, springToken);
+  const fade = readSeconds(element, "--duration-fast");
+  // The wrapper's delay, if it was given one.
+  const delay = readSeconds(element, "--k-motion-delay") ?? 0;
+  if (!spring || fade === null) return { stop() {} };
+  const rest = () => {
+    element.style.opacity = "";
+    element.style.transform = "";
+  };
+  const transform = startTransform(from);
+  if (from.opacity !== undefined) element.style.opacity = String(from.opacity);
+  if (transform) element.style.transform = transform;
+  const springing = {
+    type: "spring",
+    stiffness: spring.stiffness,
+    damping: spring.damping,
+    delay,
+  } as const;
+  loadMotion().then(({ animate }) => {
+    if (stopped) return;
+    running = animate(
+      element,
+      {
+        ...(from.opacity !== undefined ? { opacity: [from.opacity, 1] } : {}),
+        ...(from.scale !== undefined ? { scale: [from.scale, 1] } : {}),
+        ...(from.x !== undefined ? { x: [from.x, 0] } : {}),
+        ...(from.y !== undefined ? { y: [from.y, 0] } : {}),
+        ...(from.rotate !== undefined ? { rotate: [from.rotate, 0] } : {}),
+      },
+      {
+        opacity: { duration: fade, ease: "linear", delay },
+        scale: springing,
+        x: springing,
+        y: springing,
+        rotate: springing,
+      },
+    );
+  }, rest);
+  return {
+    stop() {
+      stopped = true;
+      running?.stop();
+      // Stopped early (unmounted, or motion became reduced): show the end state.
+      rest();
+    },
+  };
+}
+
 /**
  * `pop`: fades in while it scales up on the `--spring-bouncy` spring, which overshoots a little,
  * after the wrapper's `delay`.
  * Hidden until Motion has loaded; shown at once if it can't load or the spring token is missing.
  */
 export function playPop(element: HTMLElement): Playback {
-  let running: Playback | undefined;
-  let stopped = false;
-  const spring = readSpring(element, "--spring-bouncy");
-  const fade = readSeconds(element, "--duration-fast");
-  // The wrapper's delay, if it was given one.
-  const delay = readSeconds(element, "--k-motion-delay") ?? 0;
-  if (!spring || fade === null) return { stop() {} };
-  element.style.opacity = "0";
-  loadMotion().then(
-    ({ animate }) => {
-      if (stopped) return;
-      running = animate(
-        element,
-        { opacity: [0, 1], scale: [0.6, 1] },
-        {
-          opacity: { duration: fade, ease: "linear", delay },
-          scale: { type: "spring", stiffness: spring.stiffness, damping: spring.damping, delay },
-        },
-      );
-    },
-    () => {
-      element.style.opacity = "";
-    },
-  );
-  return {
-    stop() {
-      stopped = true;
-      running?.stop();
-      // Stopped early (unmounted, or motion became reduced): show the end state.
-      element.style.opacity = "";
-      element.style.transform = "";
-    },
-  };
+  return playSpring(element, "--spring-bouncy", { opacity: 0, scale: 0.6 });
 }
 
 /**

@@ -93,7 +93,9 @@ export async function kolam(
 
 export interface TestItem {
   name: string;
-  kind?: "component" | "block" | "template" | "hook" | "lib" | "skill" | "theme";
+  kind?: "component" | "block" | "template" | "hook" | "lib" | "skill" | "theme" | "motion-preset";
+  /** For a motion preset: the form it plays with reduced motion. */
+  reduced?: "fade" | "none";
   title?: string;
   summary?: string;
   /** Served as `<name>.md` next to the item JSON. */
@@ -148,6 +150,7 @@ export async function registry(
       ...(item.primitives ? { primitives: item.primitives } : {}),
       ...(item.primitivePackages ? { primitivePackages: item.primitivePackages } : {}),
       ...(item.meta ? { meta: item.meta } : {}),
+      ...(item.reduced ? { reduced: item.reduced } : {}),
       files: Object.keys(item.files).map((file) =>
         item.target ? { path: file, target: item.target } : file,
       ),

@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
 import { KolamError, selectPackages } from "@kolamui/registry";
@@ -14,6 +14,7 @@ import {
   unresolvedError,
 } from "./install";
 import { askConflicts, runMergeView } from "./merge-view/run";
+import { addImport, hasImport, importSpecifier } from "./motion/css-import";
 import { detectProject } from "./project/detect";
 import { addCommand, installPackages } from "./project/package-manager";
 
@@ -28,6 +29,34 @@ export interface RunInstallOptions {
   configFor?: (entry: Resolved) => KolamJson;
   /** Other files the run changes afterwards, backed up with it (migrate's kolam.json). */
   extraModified?: string[];
+}
+
+/**
+ * The CSS files of the run's motion presets that the project's CSS file doesn't import yet, as
+ * import specifiers. A preset's CSS only plays once that file imports it.
+ */
+async function presetImports(
+  cwd: string,
+  config: KolamJson,
+  plans: FilePlan[],
+): Promise<{ entry: Resolved; specifier: string }[]> {
+  const presets = plans.filter(
+    (plan) => plan.entry.item.kind === "motion-preset" && plan.path.endsWith(".css"),
+  );
+  if (presets.length === 0) return [];
+  const css = await readFile(path.join(cwd, config.tailwind.css), "utf8").catch(() => null);
+  if (css === null) {
+    throw new KolamError(
+      "E_VALIDATION",
+      `Couldn't read ${config.tailwind.css}. Set tailwind.css in kolam.json to the CSS file that imports Tailwind.`,
+    );
+  }
+  return presets
+    .map((plan) => ({
+      entry: plan.entry,
+      specifier: importSpecifier(config.tailwind.css, plan.path),
+    }))
+    .filter(({ specifier }) => !hasImport(css, specifier));
 }
 
 function result(plans: FilePlan[], packages: string[], backup?: string) {
@@ -134,6 +163,8 @@ export async function runInstall(
     for (const name of wanted) packages.add(name);
   }
 
+  const imports = await presetImports(cwd, config, plans);
+
   if (options.dryRun) {
     out.line("Dry run. Nothing was written.");
     for (const plan of plans) {
@@ -145,8 +176,17 @@ export async function runInstall(
             : plan.status;
       out.line(`  ${plan.path}  ${label}`);
     }
+    for (const { specifier } of imports) {
+      out.line(`  ${config.tailwind.css}  would import ${specifier}`);
+    }
     if (packages.size > 0) out.line(`  npm packages: ${[...packages].join(", ")}`);
-    return { dryRun: true, ...result(plans, [...packages]) };
+    return {
+      dryRun: true,
+      ...result(plans, [...packages]),
+      ...(imports.length > 0
+        ? { css: { path: config.tailwind.css, imports: imports.map((i) => i.specifier) } }
+        : {}),
+    };
   }
 
   const conflicts = unresolved(plans);
@@ -169,15 +209,34 @@ export async function runInstall(
     }
   }
 
-  const committed = await commitInstall(ctx, lock, plans, configFor, options.extraModified);
+  const committed = await commitInstall(ctx, lock, plans, configFor, [
+    ...(options.extraModified ?? []),
+    ...(imports.length > 0 ? [config.tailwind.css] : []),
+  ]);
   const written = new Set(committed.complete);
+  // A preset whose files were written is imported by the project's CSS file, once.
+  const toImport = imports.filter(({ entry }) => written.has(entry));
+  if (toImport.length > 0) {
+    const cssFile = path.join(cwd, config.tailwind.css);
+    let css = await readFile(cssFile, "utf8");
+    for (const { specifier } of toImport) css = addImport(css, specifier);
+    await writeFile(cssFile, css);
+  }
   options.report(plans, written);
+  for (const { specifier } of toImport) {
+    out.ok(`${config.tailwind.css} imports ${specifier}`);
+  }
   if (committed.backup && plans.some((p) => p.yours && committed.written.includes(p))) {
     out.line(`Your file is backed up to ${committed.backup}`);
   }
 
   const left = unresolved(plans);
-  const summary = result(plans, [...packages], committed.backup);
+  const summary = {
+    ...result(plans, [...packages], committed.backup),
+    ...(toImport.length > 0
+      ? { css: { path: config.tailwind.css, imports: toImport.map((i) => i.specifier) } }
+      : {}),
+  };
   if (left > 0) throw unresolvedError(left, summary);
 
   if (!(await installPackages(cwd, project.packageManager, [...packages]))) {

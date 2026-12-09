@@ -14,11 +14,18 @@ export {
 } from "./motion";
 export {
   type BuiltInMotionPreset,
+  type CssMotionPresetDefinition,
   type CustomMotionPresets,
+  defineMotionPreset,
   type MotionPreset,
+  type MotionPresetDefinition,
+  type MotionPresetFrom,
   type MotionPresetGroup,
   type MotionPresetInfo,
+  type MotionPresetReduced,
   type MotionSide,
+  type MotionSpring,
   motionPresets,
+  type SpringMotionPresetDefinition,
 } from "./presets";
 export { type NumberTickerOptions, useNumberTicker } from "./ticker";

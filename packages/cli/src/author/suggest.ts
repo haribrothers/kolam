@@ -68,6 +68,17 @@ export function durationToken(ms: number): string | undefined {
   return (candidates[candidates.length - 1] ?? durationTokens.find((t) => t.ms > 0))?.name;
 }
 
+/** The duration token nearest to a written duration, shorter or longer; the shorter one on a tie. */
+export function nearestDurationToken(ms: number): string | undefined {
+  let best: { name: string; distance: number } | undefined;
+  for (const token of durationTokens) {
+    if (token.ms <= 0) continue;
+    const distance = Math.abs(token.ms - ms);
+    if (!best || distance < best.distance) best = { name: token.name, distance };
+  }
+  return best?.name;
+}
+
 /** What to write instead of a raw value: "Use the success token.", "Use h-control-md." … */
 export function tokenAdvice(value: AnyRawValue, line: string): string {
   if (value.kind === "colour") {

@@ -11,6 +11,7 @@ import {
 } from "@kolamui/registry";
 import type { RegistryItem } from "@kolamui/schema";
 import type { Context } from "../context";
+import { durationWarning } from "../motion/presets";
 import { fetchIndex } from "../registry-index";
 import { runHeaders } from "../resolve";
 import type { RegistryProject } from "./project";
@@ -134,6 +135,11 @@ export async function staticChecks(
       item: value.item,
       text,
     });
+  }
+
+  // A motion preset's raw durations are warnings in both modes, with the nearest token named.
+  for (const found of result.presetDurations) {
+    warnings.push({ group: "raw values", item: found.preset, text: durationWarning(found) });
   }
 
   if (options.mode === "check") {

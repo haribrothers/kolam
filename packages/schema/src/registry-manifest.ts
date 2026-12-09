@@ -5,6 +5,7 @@ import {
   itemReference,
   itemStatus,
   kebabCase,
+  motionPresetReduced,
   primitivePackages,
   primitives,
   semverRange,
@@ -54,6 +55,11 @@ export const manifestItem = z
     tokens: themeTokens.optional(),
     modes: themeModes.optional(),
     seed: themeSeed.optional(),
+    /**
+     * For `motion-preset` items: the form the preset plays with reduced motion. Every preset
+     * needs one; the build and `kolam check` refuse a preset without it.
+     */
+    reduced: motionPresetReduced.optional(),
     docs: z.string().optional(),
     meta: z.record(z.string(), z.unknown()).optional(),
     builder: z.record(z.string(), z.unknown()).optional(),

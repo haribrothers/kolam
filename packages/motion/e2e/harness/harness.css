@@ -2,5 +2,8 @@
 @import "@kolamui/tokens/kolam.css";
 @import "@kolamui/tokens/theme.css";
 @import "../../src/styles.css";
+/* A project's own presets, as kolam motion new writes them (reduced: fade, and reduced: none). */
+@import "../../../testing/fixtures/motion-preset/drop-in.css";
+@import "./presets/nudge.css";
 
 @source "./";

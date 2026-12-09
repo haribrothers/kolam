@@ -120,3 +120,71 @@ export function motionPresetGroups(
       .map(([name, info]) => ({ name, depth: Boolean(info.depth) })),
   }));
 }
+
+/** The part of `kolamui/reference.json` the "Make your own preset" section reads. */
+export interface MotionPresetReference {
+  /** The command that scaffolds the example preset. */
+  command: string;
+  name: string;
+  /** The two files the command writes, exactly as it writes them. */
+  files: { name: string; content: string }[];
+  /** What `kolam check` says about a preset with no reduced form and a raw duration. */
+  check: { command: string; preset: string; errors: string[]; warnings: string[] };
+}
+
+export interface OwnPresetSample {
+  /** The file's path in the app, shown as the block's title. */
+  title?: string;
+  code: string;
+  language: string;
+}
+
+export interface OwnPresetModel {
+  name: string;
+  create: OwnPresetSample;
+  css: OwnPresetSample;
+  module: OwnPresetSample;
+  use: OwnPresetSample;
+  spring: OwnPresetSample;
+  check: OwnPresetSample;
+}
+
+/** A spring preset: the options alone, with no CSS file. */
+export const springPresetExample = `defineMotionPreset({
+  name: "wobble",
+  spring: "bouncy",
+  from: { scale: 0.9 },
+  reduced: "fade",
+});`;
+
+/**
+ * The code samples of "Make your own preset". The files are the ones `kolam motion new` writes
+ * and the check lines are the CLI's own, so the page can't drift from the command.
+ */
+export function ownPresetModel(reference: MotionPresetReference): OwnPresetModel {
+  const file = (extension: string) => {
+    const found = reference.files.find((entry) => entry.name.endsWith(extension));
+    if (!found) throw new Error(`kolam motion new writes no ${extension} file.`);
+    return { title: `lib/motion/${found.name}`, code: found.content.trimEnd() };
+  };
+  const { name, check } = reference;
+  return {
+    name,
+    create: { code: reference.command, language: "bash" },
+    css: { ...file(".css"), language: "css" },
+    module: { ...file(".ts"), language: "ts" },
+    use: {
+      code: `import "@/lib/motion/${name}"\n\n<Motion preset="${name}">\n  <Toast />\n</Motion>`,
+      language: "tsx",
+    },
+    spring: { code: springPresetExample, language: "ts" },
+    check: {
+      code: [
+        `$ ${check.command}`,
+        ...check.errors.map((line) => `✖ ${line}`),
+        ...check.warnings.map((line) => `! ${line}`),
+      ].join("\n"),
+      language: "bash",
+    },
+  };
+}

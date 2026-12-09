@@ -88,6 +88,13 @@ Force a setting for a part of the page with `MotionConfig`:
 `always` reduces motion whatever the system says and wins over `never`, which ignores the system
 setting (for kiosks and demos only).
 
+## Make your own preset
+
+Add a named preset that works like the built-in ones: it uses the motion tokens, follows the motion
+scheme, has a reduced-motion form and is offered when you type `preset="`.
+
+<OwnPreset />
+
 ## Page changes
 
 Wrap your layout in `KolamWipe`, from `@kolamui/motion/transition`, and following a link to another

@@ -14,6 +14,11 @@ import {
 import semver from "semver";
 import { type FieldError, KolamError } from "./errors";
 import { integrity } from "./integrity";
+import {
+  checkMotionPreset,
+  type MotionPresetDuration,
+  type MotionPresetFile,
+} from "./motion-preset";
 import { type AnyRawValue, findRawValues } from "./raw-values";
 
 export interface BuildOptions {
@@ -96,6 +101,11 @@ export interface CheckResult {
   readonly problems: BuildProblem[];
   readonly warnings: BuildProblem[];
   readonly rawValues: ItemRawValue[];
+  /**
+   * Hard-coded durations in `motion-preset` items, by source file. They are warnings, and are
+   * left out of `rawValues`, so a caller can name the nearest duration token for each.
+   */
+  readonly presetDurations: MotionPresetDuration[];
   /** Bare `uses` names that aren't items of this registry. */
   readonly externalUses: { item: string; name: string }[];
   /** Source path of each built file, by item name and built path, for line references. */
@@ -149,7 +159,13 @@ export async function buildRegistry(
     items: result.items,
     index: result.index,
     skipped: result.skipped,
-    warnings: result.warnings.map((warning) => warning.message),
+    warnings: [
+      ...result.warnings.map((warning) => warning.message),
+      ...result.presetDurations.map(
+        (found) =>
+          `${path.posix.basename(found.file)}:${found.line} uses ${found.text}. Use a duration token, such as --duration-base.`,
+      ),
+    ],
   };
 }
 
@@ -170,6 +186,7 @@ export async function checkRegistry(
   const problems: BuildProblem[] = [];
   const warnings: BuildProblem[] = [];
   const rawValues: ItemRawValue[] = [];
+  const presetDurations: MotionPresetDuration[] = [];
   const externalUses: { item: string; name: string }[] = [];
   const sources = new Map<string, Map<string, string>>();
   const empty = (): CheckResult => ({
@@ -179,6 +196,7 @@ export async function checkRegistry(
     problems,
     warnings,
     rawValues,
+    presetDurations,
     externalUses,
     sources,
   });
@@ -311,7 +329,38 @@ export async function checkRegistry(
       if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
       const from = itemSources.get(key) ?? file.path;
       for (const value of findRawValues(file.content, { sizes: true })) {
+        // A preset's durations are reported by its own check, with the nearest token.
+        if (item.kind === "motion-preset" && value.kind === "duration") continue;
         rawValues.push({ ...value, item: item.name, file: from });
+      }
+    }
+    if (item.kind === "motion-preset") {
+      const source = (extension: string): MotionPresetFile | undefined => {
+        const found = tagged.find(({ file }) => file.path === `${item.name}${extension}`);
+        return found
+          ? { file: itemSources.get(found.key) ?? found.file.path, content: found.file.content }
+          : undefined;
+      };
+      const css = source(".css");
+      const module = source(".ts");
+      if (!css && !module) {
+        add(
+          problems,
+          "files",
+          "files",
+          `${item.name} is a motion preset, so its files are ${item.name}.css and ${item.name}.ts.`,
+        );
+      } else {
+        const report = checkMotionPreset({
+          name: item.name,
+          ...(css ? { css } : {}),
+          ...(module ? { module } : {}),
+          declared: item.reduced ?? null,
+        });
+        for (const message of report.errors) {
+          add(problems, message.includes("built-in") ? "names" : "schema", "reduced", message);
+        }
+        presetDurations.push(...report.durations);
       }
     }
     if (options.imports) checkImports(item, tagged, names, problems, at, itemSources);
@@ -333,6 +382,7 @@ export async function checkRegistry(
     problems,
     warnings,
     rawValues,
+    presetDurations,
     externalUses,
     sources,
     manifest,
@@ -395,6 +445,7 @@ function toBuiltItem(
   if (item.tokens) built.tokens = item.tokens;
   if (item.modes) built.modes = item.modes;
   if (item.seed) built.seed = item.seed;
+  if (item.reduced) built.reduced = item.reduced;
   if (docs !== undefined) built.docs = docs;
   if (item.meta) built.meta = item.meta;
   if (item.builder) built.builder = item.builder;
@@ -442,6 +493,8 @@ export function defaultTarget(kind: ManifestItem["kind"], sourcePath: string): s
     case "hook":
       return "hooks";
     case "lib":
+    // A preset's two files go to the motion folder inside lib.
+    case "motion-preset":
       return "lib";
     default:
       return "components";

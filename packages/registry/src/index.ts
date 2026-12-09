@@ -69,6 +69,20 @@ export {
   threeWayMerge,
   twoWayConflicts,
 } from "./merge";
+export {
+  checkMotionPreset,
+  isBuiltInMotionPreset,
+  type MotionPresetDuration,
+  type MotionPresetFile,
+  type MotionPresetInput,
+  type MotionPresetReport,
+  motionPresetCss,
+  motionPresetFiles,
+  motionPresetFolder,
+  motionPresetModule,
+  motionPresetNameProblem,
+  noReducedForm,
+} from "./motion-preset";
 export { aliasToDirectory, readTsconfigPaths, stripJsonComments } from "./project-paths";
 export {
   type AnyRawValue,

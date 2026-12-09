@@ -12,9 +12,15 @@ import {
 } from "react";
 import { type ReducedMotionSetting, useReducedMotion } from "./config";
 import { viewStateNow, watchInView } from "./in-view";
-import { type Playback, playFlip, playPop } from "./javascript";
+import { type Playback, playFlip, playPop, playSpring } from "./javascript";
 import { PresenceContext } from "./presence-context";
-import { isBuiltInPreset, type MotionPreset, type MotionSide, motionPresets } from "./presets";
+import {
+  customPreset,
+  isBuiltInPreset,
+  type MotionPreset,
+  type MotionSide,
+  motionPresets,
+} from "./presets";
 import { measureTrace } from "./trace";
 
 /** The easing tokens a preset's easing can be swapped for. */
@@ -125,9 +131,11 @@ const warned = new Set<string>();
 /** Says once, in development, when a preset name is neither built in nor added by the project. */
 function useKnownPreset(preset: string): void {
   if (process.env.NODE_ENV === "production" || warned.has(preset)) return;
-  if (isBuiltInPreset(preset)) return;
+  if (isBuiltInPreset(preset) || customPreset(preset)) return;
   warned.add(preset);
-  console.warn(`Motion preset "${preset}" isn't a built-in preset, so nothing plays.`);
+  console.warn(
+    `Motion preset "${preset}" isn't a built-in preset or one added with defineMotionPreset. Import the file that defines it where your app starts.`,
+  );
 }
 
 /** Says once, in development, when an exit has no MotionPresence to keep the element while it plays. */
@@ -138,6 +146,14 @@ function useExitWarning(exit: string | undefined, inPresence: boolean): void {
   console.warn(
     `Motion exit "${exit}" has nothing to wait for, so the element leaves at once. Wrap it in MotionPresence to play its exit.`,
   );
+}
+
+/**
+ * `"none"` for a preset of the project's that plays nothing with reduced motion; `styles.css` then
+ * keeps the element still instead of fading it.
+ */
+function reducedNone(preset: string): "none" | undefined {
+  return customPreset(preset)?.reduced === "none" ? "none" : undefined;
 }
 
 function useMergedRef<T>(own: { current: T | null }, outer: Ref<T> | undefined) {
@@ -195,9 +211,10 @@ function useTrigger(
 }
 
 /**
- * Plays a JavaScript preset each time its trigger fires, unless motion is reduced (by the system,
- * a `MotionConfig` or a `data-reduced-motion="always"` ancestor). Reduced, a spring never runs: the
- * element is at its end state and the CSS fade plays instead.
+ * Plays a JavaScript preset (`pop`, `flip` or a spring preset of the project's) each time its
+ * trigger fires, unless motion is reduced (by the system, a `MotionConfig` or a
+ * `data-reduced-motion="always"` ancestor). Reduced, a spring never runs: the element is at its end
+ * state and the CSS plays the preset's reduced form instead.
  */
 function useJavaScriptPreset(
   element: { current: HTMLElement | null },
@@ -207,12 +224,18 @@ function useJavaScriptPreset(
 ): void {
   useLayoutEffect(() => {
     const node = element.current;
-    if (!node || plays === 0 || reduced || !isBuiltInPreset(preset)) return;
+    if (!node || plays === 0 || reduced) return;
     if (node.closest('[data-reduced-motion="always"]')) return;
-    if (motionPresets[preset].engine !== "javascript") return;
     let playback: Playback | undefined;
-    if (preset === "pop") playback = playPop(node);
-    if (preset === "flip") playback = playFlip(node);
+    if (isBuiltInPreset(preset)) {
+      if (motionPresets[preset].engine !== "javascript") return;
+      if (preset === "pop") playback = playPop(node);
+      if (preset === "flip") playback = playFlip(node);
+    } else {
+      const custom = customPreset(preset);
+      if (!custom?.spring) return;
+      playback = playSpring(node, `--spring-${custom.spring}`, custom.from);
+    }
     return () => playback?.stop();
   }, [element, preset, reduced, plays]);
 }
@@ -262,6 +285,7 @@ export function Motion({
       {...rest}
       ref={useMergedRef(own, ref)}
       data-motion={preset}
+      data-motion-reduced={reducedNone(preset)}
       data-motion-to={to}
       data-motion-from={from}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}
@@ -309,6 +333,7 @@ export function MotionList({
       {...rest}
       ref={useMergedRef(own, ref)}
       data-motion-list={preset}
+      data-motion-reduced={reducedNone(preset)}
       data-motion-to={to}
       data-motion-from={from}
       data-reduced-motion={reducedMotion === "user" ? undefined : reducedMotion}

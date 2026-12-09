@@ -3,6 +3,7 @@ import path from "node:path";
 import { aliasKey, type BuiltFile, type KolamJson, type RegistryItem } from "@kolamui/schema";
 import { KolamError } from "./errors";
 import { fileBytes } from "./integrity";
+import { motionPresetFolder } from "./motion-preset";
 import { aliasToDirectory, readTsconfigPaths } from "./project-paths";
 
 export interface PlannedFile {
@@ -135,9 +136,14 @@ function targetDirectory(
   }
   const alias = config.aliases[key.data];
   const directory = key.data === "public" ? alias : aliasToDirectory(alias, paths);
-  return item.kind === "block" && key.data === "components"
-    ? path.posix.join(directory, "blocks", item.name)
-    : directory;
+  if (item.kind === "block" && key.data === "components") {
+    return path.posix.join(directory, "blocks", item.name);
+  }
+  // A motion preset's files sit together in lib/motion, where `kolam motion new` writes them.
+  if (item.kind === "motion-preset" && key.data === "lib") {
+    return path.posix.join(directory, motionPresetFolder);
+  }
+  return directory;
 }
 
 const DEFAULT_ALIASES = {

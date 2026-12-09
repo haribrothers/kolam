@@ -10,6 +10,7 @@ import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
 import type { MigrateShadcnOptions } from "./commands/migrate-shadcn";
+import { motionNew } from "./commands/motion";
 import { registryInit } from "./commands/registry-init";
 import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
@@ -219,6 +220,16 @@ export function createProgram(version = cliVersion()): Command {
     .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
     .action(action("theme set", themeSet));
 
+  const motion = program.command("motion").description("Add motion presets of your own.");
+  motion
+    .command("new")
+    .description(
+      "Scaffold a motion preset: its CSS on the motion tokens with a reduced-motion form, and the file that names it.",
+    )
+    .argument("<name>", "The preset's name, such as drop-in.")
+    .option("--dry-run", "Show what would be written without writing.")
+    .action(action("motion new", motionNew));
+
   // Registry authoring: start a registry, preview, document, check and build it.
   const registry = program.command("registry").description("Start and manage your own registry.");
   registry
@@ -237,7 +248,9 @@ export function createProgram(version = cliVersion()): Command {
     .action(action("docs", docs));
   program
     .command("check")
-    .description("Check registry items for accessibility, tokens, primitives and secrets.")
+    .description(
+      "Check registry items for accessibility, tokens, primitives and secrets, or an app's own motion presets.",
+    )
     .option("--strict-status", "Every item needs an explicit status.")
     .action(action("check", check));
   program

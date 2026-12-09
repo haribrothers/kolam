@@ -184,6 +184,38 @@ export default function Layout() {
 
 The wipe uses the View Transitions API, which holds the old page on screen until the new one is ready. In a browser without it, the panel covers the new page as it arrives and slides away. Only a plain click on a link to another page of the same site plays it: a click with a modifier key, a link that opens a new tab or downloads, and a jump within the page are left alone. A page that takes longer than 3 seconds to show skips the wipe, so it never adds to a wait. Without `routeKey`, the wipe watches the address after a link is followed instead.
 
+## Make your own preset
+
+`npx kolamui motion new drop-in` adds a preset of your own that works like the built-in ones. It writes two files into your `lib` folder and imports the CSS into your stylesheet:
+
+- `lib/motion/drop-in.css`: the keyframes, played on the motion tokens (so the preset follows the motion scheme), and its reduced-motion form, a fade at `--duration-fast`.
+- `lib/motion/drop-in.ts`: `defineMotionPreset({ name: "drop-in", reduced: "fade" })`, and the name's type, so your editor offers `drop-in` next to the built-in names.
+
+Shape the movement in the keyframes, import the `.ts` file once where your app starts, then use it:
+
+```tsx
+import "@/lib/motion/drop-in";
+
+<Motion preset="drop-in">
+  <Toast />
+</Motion>;
+```
+
+`duration`, `ease`, `delay`, `trigger` and `MotionList` work as they do for a built-in preset. `reduced` is required: `"fade"` for a short fade, or `"none"` to play nothing and leave the element where it is.
+
+A spring preset needs no CSS file. It starts from `from` (`opacity`, `scale`, `x`, `y` and `rotate`) and settles on `--spring-snappy`, `--spring-gentle` or `--spring-bouncy`, like `pop`; Motion loads only when it plays:
+
+```ts
+defineMotionPreset({
+  name: "wobble",
+  spring: "bouncy",
+  from: { scale: 0.9 },
+  reduced: "fade",
+});
+```
+
+`npx kolamui check` reads the presets in `lib/motion`. A preset with no reduced-motion form, or with a built-in preset's name, fails it; a raw duration such as `300ms` warns and names the nearest token. To share a preset, publish it as a registry item of kind `motion-preset`: `kolam add` writes the same two files and imports the CSS.
+
 ## Reduced motion
 
 When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), `shake` and `wiggle` play nothing (the element stays where it is), `highlight` keeps its colour flash, a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.

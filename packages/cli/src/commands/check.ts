@@ -1,7 +1,11 @@
-import { loadRegistryProject } from "../author/project";
+import { stat } from "node:fs/promises";
+import path from "node:path";
+import { loadRegistryProject, manifestFile } from "../author/project";
 import { type RenderResult, renderChecks } from "../author/render-checks";
 import { staticChecks } from "../author/static-checks";
 import type { Context } from "../context";
+import { checkPresets, presetFolder, readProjectPresets } from "../motion/presets";
+import { readConfig } from "../project/config";
 
 export interface CheckOptions {
   strictStatus?: boolean;
@@ -17,6 +21,8 @@ const plural = (count: number, one: string, many = `${one}s`) =>
  */
 export async function check(ctx: Context, options: CheckOptions): Promise<unknown> {
   const { out } = ctx;
+  const presets = await projectPresets(ctx);
+  if (presets) return presets;
   const project = await loadRegistryProject(ctx.cwd);
   const checks = await staticChecks(ctx, project, {
     mode: "check",
@@ -76,4 +82,32 @@ export async function check(ctx: Context, options: CheckOptions): Promise<unknow
     ],
     renderChecks: render.skipped ? "skipped" : "ran",
   };
+}
+
+/**
+ * In an app (a project with kolam.json and no kolam-registry.json) that has motion presets of its
+ * own, `kolam check` checks those: each declares a reduced-motion form, none takes a built-in
+ * preset's name, and a raw duration gets a ! line that names the nearest token. Undefined when
+ * there is nothing of the kind to check, so the registry checks run (or say what is missing).
+ */
+async function projectPresets(ctx: Context): Promise<unknown> {
+  const { cwd, out } = ctx;
+  if (await stat(path.join(cwd, manifestFile)).catch(() => null)) return undefined;
+  const loaded = await readConfig(cwd);
+  if (!loaded) return undefined;
+  const folder = await presetFolder(cwd, loaded.config);
+  const inputs = await readProjectPresets(cwd, folder);
+  if (inputs.length === 0) return undefined;
+
+  const { presets, errors, warnings } = checkPresets(inputs);
+  for (const text of errors) out.fail(text);
+  for (const text of warnings) out.warn(text);
+  if (!out.json) {
+    if (errors.length > 0) out.line(out.danger(`${errors.length} to fix in ${folder}`));
+    else if (warnings.length > 0)
+      out.line(out.caution(`Nothing to fix. ${plural(warnings.length, "warning")} to look at.`));
+    else out.ok(`${plural(presets.length, "motion preset")} in ${folder}: nothing to fix`);
+  }
+  if (errors.length > 0) process.exitCode = 1;
+  return { ok: errors.length === 0, errors, warnings, presets, renderChecks: "skipped" };
 }

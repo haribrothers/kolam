@@ -299,15 +299,16 @@ export async function commitInstall(
   return { ...(backup ? { backup } : {}), complete, written: toWrite };
 }
 
-/** Deletes files, backing them up first (remove). */
+/** Deletes files, backing them up first (remove), with any file the run then edits. */
 export async function deleteWithBackup(
   ctx: Context,
   lock: KolamLock,
   files: string[],
+  modified: string[] = [],
 ): Promise<string> {
   const backup = await createBackup(ctx.cwd, {
     created: [],
-    modified: [],
+    modified,
     deleted: files,
     lockBefore: structuredClone(lock),
   });

@@ -9,6 +9,9 @@
  * movement becomes a fade at --duration-fast and a loop stops on its final frame (each preset's
  * reduced form is listed in presets.ts). data-reduced-motion="never" ignores the system
  * setting inside it; "always" wins over "never".
+ *
+ * A project adds its own presets beside these: keyframes and a [data-motion="<name>"] rule in its
+ * own CSS, imported after this file (kolam motion new <name> writes one).
  */
 
 @keyframes k-fade {
@@ -506,7 +509,8 @@
  * flat, a loop stops still on its final frame (the sheen and the ring have gone), a flipped card
  * shows its back face flat, and a traced line is drawn already. shake and wiggle play nothing: they
  * only move an element already on screen, and a fade would make it appear again. highlight keeps
- * its colour flash, which doesn't move.
+ * its colour flash, which doesn't move. A preset of the project's fades too, unless it was defined
+ * with reduced: "none" (the wrappers mark it data-motion-reduced="none"), which plays nothing.
  */
 
 @media (prefers-reduced-motion: reduce) {
@@ -533,6 +537,8 @@
     [data-motion-list="shimmer"] > *,
     [data-motion="pulse-ring"],
     [data-motion-list="pulse-ring"] > *,
+    [data-motion-reduced="none"][data-motion],
+    [data-motion-reduced="none"][data-motion-list] > *,
     [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect)
   ):not(:where([data-reduced-motion="never"], [data-reduced-motion="never"] *)) {
     animation-name: none;
@@ -595,6 +601,8 @@
   [data-motion-list="shimmer"] > *,
   [data-motion="pulse-ring"],
   [data-motion-list="pulse-ring"] > *,
+  [data-motion-reduced="none"][data-motion],
+  [data-motion-reduced="none"][data-motion-list] > *,
   [data-motion="trace"] :is(path, line, polyline, polygon, circle, ellipse, rect)
 ):where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
   animation-name: none;

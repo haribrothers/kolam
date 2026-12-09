@@ -1,6 +1,7 @@
 import { type ComponentType, useState } from "react";
 import { Motion, MotionConfig, MotionList, type MotionPreset, motionPresets } from "../../src";
 import { MotionPresence } from "../../src/presence";
+import { presetScenes } from "./presets";
 
 /** A plain card to animate. */
 function Box({ label }: { label: string }) {
@@ -128,6 +129,8 @@ function CssPresets() {
 }
 
 export const scenes: Record<string, ComponentType> = {
+  ...presetScenes,
+
   "css-presets": CssPresets,
 
   /** The same, with reduced motion set by MotionConfig. */

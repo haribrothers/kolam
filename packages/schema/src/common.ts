@@ -27,8 +27,50 @@ export const primitivePackages = z
   .strict();
 export type Primitives = z.infer<typeof primitives>;
 
-export const itemKind = z.enum(["component", "block", "template", "theme", "hook", "lib", "skill"]);
+export const itemKind = z.enum([
+  "component",
+  "block",
+  "template",
+  "theme",
+  "hook",
+  "lib",
+  "skill",
+  "motion-preset",
+]);
 export type ItemKind = z.infer<typeof itemKind>;
+
+/**
+ * What a `motion-preset` item plays with reduced motion: `fade`, a fade at `--duration-fast`, or
+ * `none`, for a preset that only moves an element already on screen.
+ */
+export const motionPresetReduced = z.enum(["fade", "none"]);
+export type MotionPresetReduced = z.infer<typeof motionPresetReduced>;
+
+/** The presets `@kolamui/motion` has built in. A custom preset can't take one of these names. */
+export const builtInMotionPresets = [
+  "fade",
+  "fade-up",
+  "slide-in-right",
+  "slide-in",
+  "scale-in",
+  "pop",
+  "blur-in",
+  "reveal",
+  "flip-in",
+  "tilt-in",
+  "fade-out",
+  "scale-out",
+  "slide-out",
+  "stagger-list",
+  "collapse",
+  "flip",
+  "shake",
+  "wiggle",
+  "highlight",
+  "pulse-ring",
+  "shimmer",
+  "trace",
+] as const;
 
 /** Release status: `internal` items exist only in staging builds. */
 export const itemStatus = z.enum(["internal", "preview", "stable", "deprecated"]);

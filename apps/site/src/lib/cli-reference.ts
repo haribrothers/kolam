@@ -84,7 +84,7 @@ export const commandSections: readonly { title: string; commands: readonly strin
   { title: "Set up", commands: ["init", "doctor"] },
   {
     title: "Items",
-    commands: ["add", "update", "diff", "remove", "restore", "list", "search"],
+    commands: ["add", "update", "diff", "remove", "restore", "list", "search", "motion new"],
   },
   {
     title: "Themes and migration",

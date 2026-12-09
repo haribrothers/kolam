@@ -4,6 +4,7 @@ import {
   itemReference,
   itemStatus,
   kebabCase,
+  motionPresetReduced,
   primitivePackages,
   primitives,
   semverRange,
@@ -54,6 +55,8 @@ export const registryItem = z.object({
   tokens: themeTokens.optional(),
   modes: themeModes.optional(),
   seed: themeSeed.optional(),
+  /** For `motion-preset` items: the form the preset plays with reduced motion. */
+  reduced: motionPresetReduced.optional(),
   docs: z.string().optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
   builder: z.record(z.string(), z.unknown()).optional(),

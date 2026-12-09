@@ -167,7 +167,8 @@ test.describe("US-MOT-04", () => {
     await expect(
       page
         .locator("[data-slot=docs-code-block]")
-        .filter({ hasText: '<MotionConfig reducedMotion="always">' }),
+        .filter({ hasText: '<MotionConfig reducedMotion="always">' })
+        .first(),
     ).toBeVisible();
   });
 
