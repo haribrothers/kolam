@@ -145,6 +145,45 @@ const shown = useNumberTicker(installs, ref);
 
 `useNumberTicker` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-ticker` effect (`npx kolamui add number-ticker`) uses it and has screen readers hear only the final number.
 
+## Page changes
+
+`KolamWipe`, from `@kolamui/motion/transition`, plays a page change with the kolam line: when a link to another page of the site is followed, a panel in the foreground colour, the kolam line on it, crosses the page and uncovers the next one in `--duration-page` (640 ms). With reduced motion the pages cross-fade in `--duration-fast` (120 ms) instead. Wrap the layout that holds your pages in it and pass the current path as `routeKey`, so it knows when the new page shows.
+
+In the Next.js App Router, read the path in a client component and use it in the root layout:
+
+```tsx
+// app/page-wipe.tsx
+"use client";
+import { KolamWipe } from "@kolamui/motion/transition";
+import { usePathname } from "next/navigation";
+
+export function PageWipe({ children }: { children: React.ReactNode }) {
+  return <KolamWipe routeKey={usePathname()}>{children}</KolamWipe>;
+}
+
+// app/layout.tsx
+<body>
+  <PageWipe>{children}</PageWipe>
+</body>;
+```
+
+In React Router, wrap the layout route's outlet:
+
+```tsx
+import { KolamWipe } from "@kolamui/motion/transition";
+import { Outlet, useLocation } from "react-router";
+
+export default function Layout() {
+  return (
+    <KolamWipe routeKey={useLocation().pathname}>
+      <Outlet />
+    </KolamWipe>
+  );
+}
+```
+
+The wipe uses the View Transitions API, which holds the old page on screen until the new one is ready. In a browser without it, the panel covers the new page as it arrives and slides away. Only a plain click on a link to another page of the same site plays it: a click with a modifier key, a link that opens a new tab or downloads, and a jump within the page are left alone. A page that takes longer than 3 seconds to show skips the wipe, so it never adds to a wait. Without `routeKey`, the wipe watches the address after a link is followed instead.
+
 ## Reduced motion
 
 When the system asks for reduced motion, every preset plays its reduced form: movement becomes a fade at `--duration-fast` (120 ms), `shake` and `wiggle` play nothing (the element stays where it is), `highlight` keeps its colour flash, a loop stops still on its final frame, and a spring doesn't run, so the element is at its end state at once. Kolam spinners keep turning, three times slower.

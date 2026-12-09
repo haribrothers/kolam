@@ -32,6 +32,10 @@
       "types": "./dist/presence.d.ts",
       "default": "./dist/presence.js"
     },
+    "./transition": {
+      "types": "./dist/transition.d.ts",
+      "default": "./dist/transition.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
