@@ -246,6 +246,24 @@ export function galleryPresets(
   });
 }
 
+/** How long a hovered card holds the end of its preset before it plays it again, in ms. */
+export const replayPause = 1000;
+
+/**
+ * How long one play of a preset takes on its gallery scene, in ms: its duration, the time its
+ * spring takes to settle, the stagger across the scene's five rows, or the longest a trace takes.
+ * A loop's is one turn of it.
+ */
+export function playLength(preset: GalleryPreset, tokens: Tokens): number {
+  // --spring-bouncy settles well within --duration-tick.
+  if (preset.spring) return durationMs(tokens, "duration-tick");
+  if (preset.name === "stagger-list") {
+    return (preset.duration ?? 0) + 4 * durationMs(tokens, "stagger");
+  }
+  if (preset.name === "trace") return durationMs(tokens, "duration-trace");
+  return preset.duration ?? 0;
+}
+
 /** The gallery's filter: every preset, or one group. */
 export type PresetFilter = "all" | PresetGroup;
 

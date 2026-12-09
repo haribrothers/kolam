@@ -1,7 +1,7 @@
 import { motionPresets } from "@kolamui/motion";
 import { tokens } from "@kolamui/tokens";
 import { describe, expect, it } from "vitest";
-import { filterPresets, galleryPresets, presetFilters } from "./motion-gallery";
+import { filterPresets, galleryPresets, playLength, presetFilters } from "./motion-gallery";
 import { firstPresetHref, presetHref } from "./preset-page";
 
 const presets = galleryPresets(motionPresets, tokens);
@@ -64,6 +64,22 @@ describe("US-MOT-06 the preset gallery's cards", () => {
       "pulse-ring",
       "shimmer",
     ]);
+  });
+
+  it("times one play of each preset on its scene from the motion tokens", () => {
+    const length = (name: string) => {
+      const preset = presets.find((entry) => entry.name === name);
+      if (!preset) throw new Error(name);
+      return playLength(preset, tokens);
+    };
+    expect(length("fade")).toBe(200);
+    expect(length("fade-out")).toBe(150);
+    expect(length("pop")).toBe(600);
+    expect(length("stagger-list")).toBe(360);
+    expect(length("trace")).toBe(1200);
+    expect(length("pulse-ring")).toBe(1600);
+    for (const preset of presets)
+      expect(playLength(preset, tokens), preset.name).toBeGreaterThan(0);
   });
 
   it("opens each preset's page, and the playground on fade-up", () => {

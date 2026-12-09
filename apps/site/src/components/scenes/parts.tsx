@@ -1,32 +1,44 @@
 import type { ReactNode } from "react";
 
 /**
- * Small parts for the effects gallery's scenes: a window, a terminal, placeholder bars and the
- * pointer. Each scene is a made-up product, simplified: real words only on what its effect acts
- * on, quiet bars for the rest, all in the theme's tokens so dark mode and other themes restyle
- * it. They are drawn for the gallery only and never ship in a registry item.
+ * Small parts for the gallery scenes of the effects and the motion presets: a window, a terminal,
+ * placeholder bars, list rows and the pointer. Each scene is a made-up product, simplified: real
+ * words only on what moves, quiet bars for the rest, all in the theme's tokens so dark mode and
+ * other themes restyle it. They are drawn for the galleries only and never ship in a registry item.
  */
 
 export const join = (...parts: (string | false | undefined)[]) => parts.filter(Boolean).join(" ");
 
-/** A placeholder line in place of text: quiet by default, `strong` for a heading. */
+const barTones = {
+  quiet: { h: "h-1.5", colour: "bg-border" },
+  strong: { h: "h-2", colour: "bg-muted-foreground" },
+  title: { h: "h-2", colour: "bg-faint-foreground" },
+  faint: { h: "h-1.5", colour: "bg-muted" },
+};
+
+/**
+ * A placeholder line in place of text: quiet by default, `strong` for a heading, `title` for a
+ * quieter one, such as a page's title in an app's header.
+ */
 export function Bar({
   w,
+  h,
   tone = "quiet",
   className,
 }: {
   /** The width, as a class: `w-16`. */
   w: string;
-  tone?: "quiet" | "strong" | "faint";
+  /** The height, as a class, in place of the tone's own. */
+  h?: string;
+  tone?: keyof typeof barTones;
   className?: string;
 }) {
   return (
     <span
       className={join(
         "block shrink-0 rounded-full",
-        tone === "strong" && "h-2 bg-muted-foreground",
-        tone === "quiet" && "h-1.5 bg-border",
-        tone === "faint" && "h-1.5 bg-muted",
+        h ?? barTones[tone].h,
+        barTones[tone].colour,
         w,
         className,
       )}
@@ -47,13 +59,24 @@ function Lights({ className }: { className?: string }) {
 
 /**
  * A browser window, cropped by the scene: place it with `className` so it runs off an edge. Its
- * bar holds the window buttons and an address pill; the page goes in `children`.
+ * bar holds the window buttons and an address pill; the page goes in `children`. A `bleed` window
+ * runs off the scene's end and bottom edges, so only its top-start corner is rounded, and it sits
+ * flat, with no shadow.
  */
-export function Browser({ className, children }: { className?: string; children?: ReactNode }) {
+export function Browser({
+  className,
+  bleed = false,
+  children,
+}: {
+  className?: string;
+  bleed?: boolean;
+  children?: ReactNode;
+}) {
   return (
     <div
       className={join(
-        "absolute flex flex-col overflow-hidden rounded-overlay border border-border bg-surface shadow-overlay",
+        "absolute flex flex-col overflow-hidden border border-border bg-surface",
+        bleed ? "rounded-ss-overlay" : "rounded-overlay shadow-overlay",
         className,
       )}
     >
@@ -102,6 +125,33 @@ export function Pointer({ className }: { className?: string }) {
         strokeLinejoin="round"
       />
     </svg>
+  );
+}
+
+/**
+ * A row of a list: an avatar, a line in place of its text and a short value at the end.
+ * `children` replaces the avatar and the line, for a row with more to it.
+ */
+export function Row({
+  w = "w-20",
+  className,
+  children,
+}: {
+  /** The width of the line, as a class. */
+  w?: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  return (
+    <span className={join("flex items-center gap-2 border-muted border-b px-3 py-1.75", className)}>
+      {children ?? (
+        <>
+          <span className="size-3.5 shrink-0 rounded-full bg-muted" />
+          <Bar w={w} />
+        </>
+      )}
+      <Bar w="w-5.5" className="ms-auto" />
+    </span>
   );
 }
 

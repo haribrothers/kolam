@@ -8,8 +8,8 @@ import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
 import type { CSSProperties, ReactNode } from "react";
 import { sampleLogos } from "../../../lib/effect-samples";
+import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark } from "../wordmarks";
-import { Bar, Browser, join, Pointer, Terminal, Tick } from "./parts";
 
 /**
  * Each effect in a small made-up product scene, about 4:3, using the effect's own component. A

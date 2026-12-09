@@ -6,6 +6,7 @@ import { focusRing } from "@internal/ui/system/control";
 import { MotionConfig, useReducedMotion } from "@kolamui/motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useNoHover, useShown } from "@/components/scenes/visibility";
 import { PageHeading } from "@/components/site-pages/page-heading";
 import {
   effectFamilyTitles,
@@ -18,42 +19,6 @@ import {
 import { presetGalleryHref } from "@/lib/motion-docs";
 import { galleryScenes } from "./scenes/scenes";
 
-/** True on screens that can't hover, such as phones: their scenes play as they scroll in. */
-function useNoHover(): boolean {
-  const [noHover, setNoHover] = useState(false);
-  useEffect(() => {
-    const query = window.matchMedia("(hover: none)");
-    const update = () => setNoHover(query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-  return noHover;
-}
-
-/**
- * How much of the scene shows: any of it, and at least half. A scene only plays while it shows,
- * and on a touch screen it starts once half of it does, so a sliver of one doesn't set it going.
- */
-function useShown(element: { current: Element | null }) {
-  const [shown, setShown] = useState({ any: false, half: false });
-  useEffect(() => {
-    const node = element.current;
-    if (!node || typeof IntersectionObserver !== "function") return;
-    const observer = new IntersectionObserver(
-      ([entry]) =>
-        setShown({
-          any: Boolean(entry?.isIntersecting),
-          half: Boolean(entry?.isIntersecting && entry.intersectionRatio >= startAt - 0.01),
-        }),
-      { threshold: [0, startAt] },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [element]);
-  return shown;
-}
-
 function EffectCard({
   effect,
   playing,
@@ -65,7 +30,7 @@ function EffectCard({
   onWants: (name: string, wants: boolean) => void;
 }) {
   const preview = useRef<HTMLDivElement>(null);
-  const shown = useShown(preview);
+  const shown = useShown(preview, startAt);
   const reduced = useReducedMotion();
   const noHover = useNoHover();
   const [pointer, setPointer] = useState(false);
