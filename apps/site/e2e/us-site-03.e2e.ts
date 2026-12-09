@@ -8,15 +8,15 @@ const board = (page: Page) => page.locator("[data-slot=pieces-board]");
 const pieces = (page: Page) => board(page).locator("[data-slot=board-piece]:visible");
 const selected = (page: Page) => board(page).locator("[role=gridcell][aria-selected=true]");
 
-/** Components in the registry the local build serves (staging). */
+/** Components in the registry the local build serves (staging); effects don't count. */
 async function registryComponents(): Promise<number> {
   const index = JSON.parse(
     await readFile(
       fileURLToPath(new URL("../public/r-staging/index.json", import.meta.url)),
       "utf8",
     ),
-  ) as { items: { kind: string }[] };
-  return index.items.filter((item) => item.kind === "component").length;
+  ) as { items: { kind: string; meta?: { family?: string } }[] };
+  return index.items.filter((item) => item.kind === "component" && !item.meta?.family).length;
 }
 
 test.describe("US-SITE-03 live components in Pieces, not pages", () => {

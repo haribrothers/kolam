@@ -20,8 +20,11 @@ function componentCount(): string {
   try {
     const index = JSON.parse(
       readFileSync(new URL(`./public/${registry}/index.json`, import.meta.url), "utf8"),
-    ) as { items?: { kind?: string }[] };
-    return String((index.items ?? []).filter((item) => item.kind === "component").length);
+    ) as { items?: { kind?: string; meta?: { family?: string } }[] };
+    // Effects are component items too, but they have their own gallery and don't count here.
+    return String(
+      (index.items ?? []).filter((item) => item.kind === "component" && !item.meta?.family).length,
+    );
   } catch {
     return "";
   }
