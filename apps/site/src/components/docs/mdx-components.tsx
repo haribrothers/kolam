@@ -21,7 +21,7 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
-import { MotionTokens, UsePreset } from "./motion-docs";
+import { MotionMoments, MotionSchemes, MotionTokens, UsePreset } from "./motion-docs";
 import { PageChanges } from "./page-changes";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
@@ -150,6 +150,8 @@ export const mdxComponents: MDXComponents = {
   Callout,
   TokenReference,
   MotionTokens,
+  MotionSchemes,
+  MotionMoments,
   UsePreset,
   PageChanges,
   ThemeSettings,

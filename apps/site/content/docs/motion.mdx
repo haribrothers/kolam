@@ -36,6 +36,31 @@ use `--ease-exit`.
 
 <MotionTokens />
 
+## Motion schemes
+
+A scheme sets the duration, easing and spring tokens together, so the whole app can move in a
+quicker or calmer way with one setting. Page, trace, loop and stagger timings and reduced motion
+stay the same in every scheme. Press Play to open the same dialog in each one.
+
+<MotionSchemes />
+
+```bash
+npx kolamui theme set motion=expressive
+```
+
+The scheme is saved as `motion.scheme` in `kolam.json`, and `kolamui init --motion <scheme>` picks
+one for a new project. Springs in `@kolamui/motion` read the same tokens, so they follow the scheme
+too.
+
+## Motion moments
+
+Each animated component reads how it enters, exits, responds to a press, moves an indicator and
+expands from these tokens. Set one in your CSS to change every Dialog or Button without editing its
+file, or set it on one element to change only that one; durations and easings still come from the
+scheme. With reduced motion, any moment that moves or scales becomes a fade.
+
+<MotionMoments />
+
 ## Play on scroll
 
 ```tsx

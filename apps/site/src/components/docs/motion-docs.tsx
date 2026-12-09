@@ -9,8 +9,15 @@ import {
 import { tokens } from "@kolamui/tokens";
 import Link from "next/link";
 import { proseLink } from "@/components/site/styles";
-import { motionTokenRows, presetGalleryHref } from "@/lib/motion-docs";
+import {
+  momentsExample,
+  motionMomentRows,
+  motionSchemeRows,
+  motionTokenRows,
+  presetGalleryHref,
+} from "@/lib/motion-docs";
 import { CodeBlock } from "./code-block";
+import { MotionSchemesPlayer } from "./motion-schemes";
 import { PresetList, PresetTiles } from "./motion-tiles";
 
 const usage = `import { Motion, MotionList } from "@/components/motion"
@@ -68,6 +75,52 @@ export function MotionTokens() {
           ))}
         </TableBody>
       </Table>
+    </div>
+  );
+}
+
+/** The motion schemes, generated from `@kolamui/tokens`, each with a Play button for the stage. */
+export function MotionSchemes() {
+  return <MotionSchemesPlayer rows={motionSchemeRows(tokens)} />;
+}
+
+/** Every motion moment token, generated from `@kolamui/tokens`, beside an example override. */
+export function MotionMoments() {
+  return (
+    <div className="not-prose @container my-6">
+      <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,2.4fr)_minmax(0,1fr)]">
+        <Table aria-label="Motion moments">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Token</TableHead>
+              <TableHead>Default</TableHead>
+              <TableHead className="hidden @xl:table-cell">Used by</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {motionMomentRows(tokens).map((row) => (
+              <TableRow key={row.token} data-token={row.name}>
+                <TableCell className="font-mono text-xs">
+                  <span className="flex flex-col gap-0.5">
+                    <span className="whitespace-nowrap">{row.token}</span>
+                    {/* On a narrow column what it's for sits under the token. */}
+                    <span className="whitespace-normal font-sans text-muted-foreground @xl:hidden">
+                      {row.usedBy}
+                    </span>
+                  </span>
+                </TableCell>
+                <TableCell className="whitespace-nowrap align-top font-mono text-muted-foreground text-xs">
+                  {row.value}
+                </TableCell>
+                <TableCell className="hidden @xl:table-cell min-w-48 whitespace-normal">
+                  {row.usedBy}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <CodeBlock code={momentsExample} language="css" collapseAfter={false} />
+      </div>
     </div>
   );
 }
