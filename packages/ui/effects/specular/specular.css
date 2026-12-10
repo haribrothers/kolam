@@ -1,0 +1,22 @@
+/*
+ * specular: a soft white light on glass that follows the pointer. specular.ts marks the glass
+ * layers and cards with data-specular and moves the light by --specular-x and --specular-y; this
+ * file draws it. Until the pointer moves, and with reduced motion, it rests at the top-left edge.
+ */
+[data-specular] {
+  background-image: radial-gradient(
+    var(--specular-size, 180px) circle at var(--specular-x, 0px) var(--specular-y, 0px),
+    color-mix(in srgb, white 20%, transparent),
+    transparent 70%
+  );
+}
+
+/* High contrast and reduced transparency: glass is solid, so no light. */
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  [data-specular] {
+    background-image: none;
+  }
+}
+:is([data-theme="high-contrast"], [data-transparency="reduce"]) [data-specular] {
+  background-image: none;
+}

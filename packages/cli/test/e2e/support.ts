@@ -109,6 +109,8 @@ export interface TestItem {
   targets?: string[];
   /** For an effect: what it does with reduced motion. */
   reducedMotion?: string;
+  /** For an effect: the engines it needs. */
+  engines?: ("chromium" | "gecko" | "webkit")[];
   title?: string;
   summary?: string;
   /** Served as `<name>.md` next to the item JSON. */
@@ -166,6 +168,7 @@ export async function registry(
       ...(item.reduced ? { reduced: item.reduced } : {}),
       ...(item.targets ? { targets: item.targets } : {}),
       ...(item.reducedMotion ? { reducedMotion: item.reducedMotion } : {}),
+      ...(item.engines ? { engines: item.engines } : {}),
       files: Object.keys(item.files).map((file) =>
         item.target ? { path: file, target: item.target } : file,
       ),

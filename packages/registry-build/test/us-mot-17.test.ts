@@ -19,7 +19,7 @@ afterAll(async () => {
 
 describe("US-MOT-17 Kolam's component effects as registry items", () => {
   it("reads ripple from its folder: what it targets, its reduced form and its files", async () => {
-    const docs = await readEffectDocs(effectsDir);
+    const docs = (await readEffectDocs(effectsDir)).filter((doc) => doc.name === "ripple");
     expect(docs.map((doc) => doc.name)).toEqual(["ripple"]);
     expect(docs[0]).toMatchObject({
       name: "ripple",
@@ -33,14 +33,16 @@ describe("US-MOT-17 Kolam's component effects as registry items", () => {
   });
 
   it("ripple's targets are the slots its code looks for", async () => {
-    const [ripple] = await readEffectDocs(effectsDir);
+    const ripple = (await readEffectDocs(effectsDir)).find((doc) => doc.name === "ripple");
     const source = await readFile(path.join(effectsDir, "ripple/ripple.ts"), "utf8");
     expect(effectTargets(source)).toEqual(ripple?.targets);
   });
 
   it("writes ripple as an item of kind effect, which builds with every check", async () => {
     const out = path.join(work, "source");
-    const items = await writeEffectItems(effectsDir, out);
+    const items = (await writeEffectItems(effectsDir, out)).filter(
+      (item) => item.name === "ripple",
+    );
     expect(items).toEqual([
       expect.objectContaining({
         name: "ripple",
@@ -67,7 +69,7 @@ describe("US-MOT-17 Kolam's component effects as registry items", () => {
   });
 
   it("writes ripple's page as Markdown: install, how it works, reduced motion and browsers", async () => {
-    const [ripple] = await readEffectDocs(effectsDir);
+    const ripple = (await readEffectDocs(effectsDir)).find((doc) => doc.name === "ripple");
     if (!ripple) throw new Error("no ripple");
     const markdown = effectMarkdown(ripple);
     expect(markdown).toContain("# Ripple\n");

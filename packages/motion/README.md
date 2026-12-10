@@ -229,6 +229,8 @@ import { ripple } from "@/lib/effects/ripple";
 
 `ThemeProvider` installs each effect once, keeps it running across re-renders, and cleans it up when it leaves `effects` or the provider unmounts. Nothing runs on the server.
 
+Two more are made for the Glass look and draw nothing in any other look, in high contrast or with reduced transparency. `npx kolamui add liquid-glass` bends the backdrop at the edge of glass dialogs, Select popups, `data-chrome` headers and `data-float` toolbars, like the rim of a lens; it runs in Chromium browsers, and Safari and Firefox keep frosted glass. `npx kolamui add specular` puts a soft white light on glass layers and cards that follows the pointer, and rests at the top-left edge with reduced motion.
+
 Make your own with `defineEffect()`. `install` starts the effect and returns the function that stops it; find components by their `data-slot`, and listen on the document so components added later are covered too:
 
 ```ts
@@ -251,7 +253,7 @@ export const pressLog = defineEffect({
 
 `reducedMotion` is required: `"none"` when the effect plays nothing with reduced motion, or `"still"` when it holds a still form. `engines` (`"chromium"`, `"gecko"`, `"webkit"`) names the browser engines an effect needs when it doesn't run in all of them.
 
-`npx kolamui check` reads the effects in `lib/effects` and warns when no component in the project has the `data-slot` an effect looks for, since it then does nothing. To share an effect, publish it as a registry item of kind `effect`, with the `data-slot` names it looks for in `targets` and its reduced-motion form in `reducedMotion`.
+`npx kolamui check` reads the effects in `lib/effects` and warns when no component in the project has any of the `data-slot` names an effect looks for, since it then does nothing. To share an effect, publish it as a registry item of kind `effect`, with the `data-slot` names it looks for in `targets` and its reduced-motion form in `reducedMotion`.
 
 ## Reduced motion
 

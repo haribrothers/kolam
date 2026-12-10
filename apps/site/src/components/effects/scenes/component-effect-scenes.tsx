@@ -1,9 +1,14 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { liquidGlass } from "@internal/ui/effects/liquid-glass";
 import { ripple } from "@internal/ui/effects/ripple";
+import { specular } from "@internal/ui/effects/specular";
 import { useEffect, useRef } from "react";
+import { glassBackdrops } from "@/components/docs/glass-backdrops";
 import type { GalleryScene, SceneProps } from "./scenes";
+
+const nightBus = glassBackdrops.find((backdrop) => backdrop.id === "night-bus");
 
 /** How long one press of the ripple scene takes, in ms: the ink's 520 ms and a pause. */
 const pressEvery = 1400;
@@ -57,10 +62,19 @@ function RippleScene({ playing }: SceneProps) {
 
 const stripes = Array.from({ length: 18 }, (_, index) => index);
 
-/** A frosted pill over bright stripes: what liquid glass will bend. Still: it isn't out yet. */
-function LiquidGlassScene() {
+/** Runs a component effect while the scene plays, as ThemeProvider would. */
+function useEffectWhilePlaying(install: () => () => void, playing: boolean) {
+  useEffect(() => (playing ? install() : undefined), [install, playing]);
+}
+
+/**
+ * A frosted pill over bright stripes, in the Glass look. Playing, the real liquid glass effect
+ * runs, so in Chromium the stripes bend at the pill's rim.
+ */
+function LiquidGlassScene({ playing }: SceneProps) {
+  useEffectWhilePlaying(liquidGlass.install, playing);
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
+    <div data-look="glass" className="absolute inset-0 flex items-center justify-center">
       <div className="absolute inset-0 flex gap-2 px-1">
         {stripes.map((stripe) => (
           <span
@@ -69,23 +83,39 @@ function LiquidGlassScene() {
           />
         ))}
       </div>
-      <span className="relative h-10 w-24 rounded-full border border-surface/60 bg-surface/40 shadow-overlay backdrop-blur-sm" />
+      <span
+        data-float=""
+        className="relative h-12 w-32 rounded-full border border-[color:var(--float-border-color,var(--border))] bg-[var(--float-bg,var(--popover))] shadow-overlay backdrop-filter-[var(--float-filter,none)]"
+      />
     </div>
   );
 }
 
-/** A glass card with a soft light at its top corner: where specular's light will rest. */
-function SpecularScene() {
+/**
+ * A glass card in the Glass look with its light resting at the top-left edge. Playing, the real
+ * specular effect runs, so the light follows the pointer over the card.
+ */
+function SpecularScene({ playing }: SceneProps) {
+  useEffectWhilePlaying(specular.install, playing);
   return (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <span className="h-18 w-32 rounded-card border border-border bg-[radial-gradient(circle_at_25%_15%,var(--color-surface),transparent_70%)] bg-accent-subtle" />
+    <div
+      data-look="glass"
+      className="absolute inset-0 flex items-center justify-center"
+      style={{ background: nightBus?.background }}
+    >
+      <span
+        data-slot="card"
+        className="h-20 w-36 rounded-[var(--card-radius,var(--radius-card))] border border-[color:var(--card-border-color,var(--border))] bg-[var(--card-bg,var(--surface))] backdrop-filter-[var(--card-filter,none)]"
+      />
     </div>
   );
 }
 
-/** The gallery scene of each component effect, by name; the ones to come only have a still. */
+/** The gallery scene of each component effect, by name. */
 export const componentEffectScenes: Readonly<Record<string, GalleryScene>> = {
   ripple: { Scene: RippleScene, plays: pressEvery },
-  "liquid-glass": { Scene: LiquidGlassScene, plays: 0 },
+  // On a touch screen the pill bends for a moment; refraction itself never moves.
+  "liquid-glass": { Scene: LiquidGlassScene, plays: 1600 },
+  // The light follows a mouse or pen; a touch doesn't move it, so a touch screen shows the poster.
   specular: { Scene: SpecularScene, plays: 0 },
 };

@@ -42,13 +42,14 @@ describe("US-MOT-17 component effects on the site", () => {
     );
   });
 
-  it("lists ripple first, then liquid glass and specular marked soon", () => {
+  it("lists ripple, then liquid glass and specular, none of them marked soon", () => {
     const cards = componentEffectCards(docs);
     expect(cards.map((card) => [card.name, card.soon])).toEqual([
       ["ripple", false],
-      ["liquid-glass", true],
-      ["specular", true],
+      ["liquid-glass", false],
+      ["specular", false],
     ]);
+    expect(soonComponentEffects).toEqual([]);
     expect(cards[0]).toMatchObject({
       title: "Ripple",
       description: "Ink spreads from where you press a button.",
@@ -61,25 +62,21 @@ describe("US-MOT-17 component effects on the site", () => {
     }
   });
 
-  it("drops an effect from the ones to come once it is out", () => {
-    const out = { ...docs[0], name: "specular", title: "Specular" } as (typeof docs)[number];
-    const cards = componentEffectCards([...docs, out]);
-    expect(cards.map((card) => [card.name, card.soon])).toEqual([
-      ["ripple", false],
-      ["specular", false],
-      ["liquid-glass", true],
-    ]);
-    // An effect without short lines of its own takes the first sentence of its page's text.
-    expect(cards[1]?.description).toBe(
+  it("puts an effect with no short lines of its own after the named ones, from its page's text", () => {
+    const ripple = docs.find((doc) => doc.name === "ripple") as (typeof docs)[number];
+    const glow = { ...ripple, name: "glow", title: "Glow" };
+    const cards = componentEffectCards([glow, ...docs]);
+    expect(cards.map((card) => card.name)).toEqual(["ripple", "liquid-glass", "specular", "glow"]);
+    expect(cards[3]?.description).toBe(
       "Ink spreads from where you press a button, in the button's own text colour.",
     );
-    expect(cards[1]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
+    expect(cards[3]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
   });
 
   it("counts only the effects that are out as effects", () => {
-    expect(componentEffectCount(componentEffectCards(docs))).toBe("1 effect · 2 soon");
-    expect(componentEffectCount(soonComponentEffects)).toBe("0 effects · 2 soon");
-    expect(componentEffectCount([{ soon: false }, { soon: false }])).toBe("2 effects");
+    expect(componentEffectCount(componentEffectCards(docs))).toBe("3 effects");
+    expect(componentEffectCount([{ soon: false }, { soon: true }])).toBe("1 effect · 1 soon");
+    expect(componentEffectCount([{ soon: true }])).toBe("0 effects · 1 soon");
   });
 
   it("puts a Component effects group in the effect menu, the ones to come not linked", () => {
@@ -89,20 +86,36 @@ describe("US-MOT-17 component effects on the site", () => {
         label: "Component effects",
         items: [
           { name: "ripple", title: "Ripple" },
-          { name: "liquid-glass", title: "Liquid glass", soon: true },
-          { name: "specular", title: "Specular", soon: true },
+          { name: "liquid-glass", title: "Liquid glass" },
+          { name: "specular", title: "Specular" },
         ],
       },
     ]);
-    expect(componentEffectNavGroup(soonComponentEffects)).toEqual([]);
+    expect(
+      componentEffectNavGroup([
+        { name: "ripple", title: "Ripple", soon: false },
+        { name: "glow", title: "Glow", soon: true },
+      ])[0]?.items,
+    ).toEqual([
+      { name: "ripple", title: "Ripple" },
+      { name: "glow", title: "Glow", soon: true },
+    ]);
+    expect(componentEffectNavGroup([{ name: "glow", title: "Glow", soon: true }])).toEqual([]);
   });
 
   it("tags an effect's page with what it is and its browsers, and Free once pricing ships", () => {
-    expect(componentEffectTags({}, false)).toEqual(["Component effect", "All browsers"]);
-    expect(componentEffectTags({}, true)).toEqual(["Component effect", "Free", "All browsers"]);
-    expect(componentEffectTags({ engines: ["chromium"] }, false)).toEqual([
+    expect(componentEffectTags({ name: "ripple" }, false)).toEqual([
       "Component effect",
-      "Chromium only",
+      "All browsers",
+    ]);
+    expect(componentEffectTags({ name: "ripple" }, true)).toEqual([
+      "Component effect",
+      "Free",
+      "All browsers",
+    ]);
+    expect(componentEffectTags({ name: "glow", engines: ["chromium"] }, false)).toEqual([
+      "Component effect",
+      "Chromium",
     ]);
   });
 

@@ -1,0 +1,23 @@
+{
+  "name": "specular",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Specular",
+  "summary": "A soft light follows the pointer over glass, the way light catches a pane. Install it once and every glass dialog, popup, header, floating toolbar and card in the Glass look catches it. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["dialog-content", "select-popup", "card"],
+  "reducedMotion": "The light stays still at the top-left edge of each glass layer and card. It doesn't follow the pointer.",
+  "browsers": "Every modern browser. It needs no WebGL and no extra packages; the light is a CSS gradient.",
+  "howItWorks": [
+    "The effect finds glass layers and cards: dialogs, Select popups, `data-chrome` headers, `data-float` toolbars and `[data-slot=\"card\"]`. It marks each with `data-specular`, and `specular.css` draws a 180 px circle of white at 20% that fades out towards its edge. As the pointer moves it sets `--specular-x` and `--specular-y`, once a frame, on the layers the light reaches, so only those repaint.",
+    "It only draws in the Glass look. In high contrast, with reduced transparency, or in any other look, it draws nothing. A touch doesn't move the light."
+  ],
+  "meta": {
+    "keywords": ["glass", "highlight", "light", "pointer", "shine", "component effect"]
+  },
+  "accessibility": [
+    "The light is decoration: it changes nothing a screen reader announces and never takes a click.",
+    "It is white at 20% and fades out at its edge, so text on glass keeps its contrast, and it is off in high contrast and with reduced transparency."
+  ]
+}

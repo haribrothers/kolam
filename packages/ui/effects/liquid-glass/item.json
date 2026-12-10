@@ -1,0 +1,24 @@
+{
+  "name": "liquid-glass",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Liquid glass",
+  "summary": "Glass edges bend what is behind them, like the rim of a lens. Install it once and every glass dialog, popup, header and floating toolbar in the Glass look bends. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["dialog-content", "select-popup"],
+  "engines": ["chromium"],
+  "reducedMotion": "Refraction doesn't move, so it stays on. Only the moving highlight changes: it stops following the pointer.",
+  "browsers": "Chromium browsers: Chrome, Edge, Arc, Opera. Safari and Firefox can't use an SVG filter inside `backdrop-filter`, so they keep frosted glass; the effect attaches nothing there and logs nothing.",
+  "howItWorks": [
+    "The effect finds glass layers: dialogs, Select popups, `data-chrome` headers and `data-float` toolbars. For each layer it draws a map of its rounded box in which every pixel near the edge points towards the middle, and uses it as an SVG displacement filter inside `backdrop-filter`, so the backdrop bends at the rim. Layers of the same size share one map; a layer that changes size gets a new map when it settles. Layers larger than the window are skipped.",
+    "It only draws in the Glass look. In high contrast, with reduced transparency, or in any other look, it draws nothing. `--glass-refraction` (48) sets how far the rim bends and `--glass-liquid-blur` (3 px) the blur that goes with it."
+  ],
+  "meta": {
+    "keywords": ["glass", "refraction", "lens", "liquid", "backdrop-filter", "component effect"]
+  },
+  "accessibility": [
+    "Refraction is decoration: it changes nothing a screen reader announces and never takes a click.",
+    "Text on glass is checked at 4.5:1 without refraction, and the bend only moves the backdrop near the edge, away from text."
+  ]
+}

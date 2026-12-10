@@ -12,6 +12,9 @@
     "./components/*": "./src/*/index.ts",
     "./effects/ripple": "./effects/ripple/ripple.ts",
     "./effects/ripple.css": "./effects/ripple/ripple.css",
+    "./effects/liquid-glass": "./effects/liquid-glass/liquid-glass.ts",
+    "./effects/specular": "./effects/specular/specular.ts",
+    "./effects/specular.css": "./effects/specular/specular.css",
     "./states": "./src/states.ts",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"

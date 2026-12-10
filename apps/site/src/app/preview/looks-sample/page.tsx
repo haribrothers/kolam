@@ -19,12 +19,20 @@ function pick<T extends string>(
     : fallback;
 }
 
+const glassEffects = ["liquid-glass", "specular"] as const;
+
 /**
  * One small screen of components drawn in a look, for the looks' checks:
- * `?look=<look id>`, `?mode=light|dark`, `?theme=high-contrast`, `?transparency=reduce` and `?radius=none`.
+ * `?look=<look id>`, `?mode=light|dark`, `?theme=high-contrast`, `?transparency=reduce`,
+ * `?radius=none` and `?effects=liquid-glass,specular`, which runs those component effects and adds
+ * a button that opens a dialog.
  */
 export default async function LooksSamplePage({ searchParams }: { searchParams: Promise<Search> }) {
   const search = await searchParams;
+  const effects =
+    typeof search.effects === "string"
+      ? glassEffects.filter((name) => search.effects?.includes(name))
+      : [];
   return (
     <LooksSample
       look={pick(search.look, builtInLookIds, "flat")}
@@ -32,6 +40,7 @@ export default async function LooksSamplePage({ searchParams }: { searchParams: 
       theme={search.theme === "high-contrast" ? "high-contrast" : undefined}
       transparency={search.transparency === "reduce" ? "reduce" : undefined}
       radius={search.radius === "none" ? "none" : undefined}
+      effects={effects}
     />
   );
 }

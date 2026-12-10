@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { componentEffectNavGroup, soonComponentEffects } from "../../lib/component-effects";
+import { componentEffectNavGroup } from "../../lib/component-effects";
 import { GroupedNav } from "../components-docs/grouped-nav";
 import { componentEffectPlaygrounds } from "./component-effect-playgrounds";
 import { EffectsGallery } from "./effects-gallery";
@@ -15,8 +15,17 @@ const cards = [
     browsers: "Every modern browser.",
     soon: false,
   },
-  ...soonComponentEffects,
+  // An effect still to come: every one specified so far is out, so the tests make one up.
+  {
+    name: "glow",
+    title: "Glow",
+    description: "A glow spreads around a focused field.",
+    reducedMotion: "Reduced motion: the glow shows without growing.",
+    browsers: "Every modern browser.",
+    soon: true,
+  },
 ];
+const [, ...soonCards] = cards;
 
 beforeAll(() => {
   // jsdom has neither; the gallery only needs them to exist.
@@ -42,19 +51,15 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 describe("US-MOT-17 the gallery's Component effects section", () => {
-  it("has three cards: ripple as a link, liquid glass and specular marked Soon and not links", () => {
+  it("has ripple as a link, and an effect still to come marked Soon and not a link", () => {
     render(<EffectsGallery componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
     expect(within(section).getByRole("heading", { level: 2 }).textContent).toBe(
       "Component effects",
     );
-    expect(screen.getByTestId("component-effect-count").textContent).toBe("1 effect · 2 soon");
+    expect(screen.getByTestId("component-effect-count").textContent).toBe("1 effect · 1 soon");
     const shown = within(section).getAllByTestId("component-effect-card");
-    expect(shown.map((card) => card.getAttribute("data-effect"))).toEqual([
-      "ripple",
-      "liquid-glass",
-      "specular",
-    ]);
+    expect(shown.map((card) => card.getAttribute("data-effect"))).toEqual(["ripple", "glow"]);
     const [ripple, ...soon] = shown;
     expect(ripple?.tagName).toBe("A");
     expect(ripple?.getAttribute("href")).toBe("/effects/ripple");
@@ -88,7 +93,7 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
   });
 
   it("keeps the effects count for the effects, and leaves the section out while none is out", () => {
-    render(<EffectsGallery componentEffects={soonComponentEffects} />);
+    render(<EffectsGallery componentEffects={soonCards} />);
     expect(screen.queryByTestId("component-effects")).toBeNull();
     expect(screen.getByTestId("effect-count").textContent).toMatch(/^\d+ effects$/);
   });
@@ -109,10 +114,9 @@ describe("US-MOT-17 the effect menu's Component effects group", () => {
     const ripple = within(nav).getByRole("link", { name: "Ripple" });
     expect(ripple.getAttribute("href")).toBe("/effects/ripple");
     expect(ripple.getAttribute("aria-current")).toBe("page");
-    expect(within(nav).queryByRole("link", { name: /Liquid glass/ })).toBeNull();
-    expect(within(nav).queryByRole("link", { name: /Specular/ })).toBeNull();
+    expect(within(nav).queryByRole("link", { name: /Glow/ })).toBeNull();
     const soon = [...nav.querySelectorAll("[data-soon]")].map((item) => item.textContent);
-    expect(soon).toEqual(["Liquid glassSoon", "SpecularSoon"]);
+    expect(soon).toEqual(["GlowSoon"]);
   });
 });
 

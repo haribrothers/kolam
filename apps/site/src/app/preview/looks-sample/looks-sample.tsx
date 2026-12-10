@@ -11,16 +11,20 @@ import {
 import {
   Dialog,
   DialogBody,
+  DialogClose,
   DialogContent,
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
+  DialogTrigger,
 } from "@internal/ui/components/dialog";
 import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown-menu";
 import { Input } from "@internal/ui/components/input";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
+import { liquidGlass } from "@internal/ui/effects/liquid-glass";
+import { specular } from "@internal/ui/effects/specular";
 import { useEffect, useState } from "react";
 import { type GlassBackdrop, glassBackdrops } from "@/components/docs/glass-backdrops";
 import { PlaybackToolbar } from "@/components/docs/glass-surfaces-live";
@@ -41,6 +45,9 @@ const pictures: (
 
 const noop = () => {};
 
+/** The component effects the sample can run, by name. */
+const effectsByName = { "liquid-glass": liquidGlass, specular } as const;
+
 /**
  * An app header marked as chrome, a button, an outline button, a focused and an invalid input, a
  * select, a card, both tab styles, an open dialog and an open menu, and the floating toolbar over
@@ -54,12 +61,15 @@ export function LooksSample({
   theme,
   transparency,
   radius,
+  effects = [],
 }: {
   look: string;
   mode: "light" | "dark";
   theme: "high-contrast" | undefined;
   transparency: "reduce" | undefined;
   radius: "none" | undefined;
+  /** Component effects to run, as ThemeProvider `effects` would. */
+  effects?: readonly (keyof typeof effectsByName)[];
 }) {
   const [ready, setReady] = useState(false);
   const [dialogBox, setDialogBox] = useState<HTMLElement | null>(null);
@@ -79,6 +89,17 @@ export function LooksSample({
     setReady(true);
   }, [look, mode, theme, transparency, radius]);
 
+  const running = effects.join(",");
+  useEffect(() => {
+    if (!running) return;
+    const stops = running
+      .split(",")
+      .map((name) => effectsByName[name as keyof typeof effectsByName].install());
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, [running]);
+
   return (
     <main
       data-ready={ready && dialogBox && menuBox ? "" : undefined}
@@ -86,6 +107,11 @@ export function LooksSample({
       // The open dialog is drawn without its dimmed backdrop, so its glass shows over the page.
       className="min-h-dvh p-8 text-foreground [&_[data-slot=dialog-backdrop]]:hidden"
     >
+      {running ? (
+        // With effects on, the page stays usable behind the menu that is held open (which would
+        // lock scrolling and take clicks), so a test can scroll it, open the Select and a dialog.
+        <style>{`main [data-base-ui-inert] { pointer-events: auto; } main [data-base-ui-inert][role="presentation"] { display: none; } body { overflow: auto !important; }`}</style>
+      ) : null}
       <h1 id="looks-sample-title" className="sr-only">
         {look} look sample
       </h1>
@@ -112,6 +138,26 @@ export function LooksSample({
               Pressed
             </Button>
           </div>
+          {running ? (
+            // Only with effects on, so the looks' own screenshots stay as they were.
+            <Dialog size="sm">
+              <DialogTrigger variant="destructive" data-sample="open-dialog">
+                Delete invoice
+              </DialogTrigger>
+              <DialogContent>
+                <DialogHeader>
+                  <DialogTitle>Delete invoice?</DialogTitle>
+                  <DialogDescription>
+                    INV-1042 will be deleted for everyone. You can't undo this.
+                  </DialogDescription>
+                </DialogHeader>
+                <DialogFooter>
+                  <DialogClose>Cancel</DialogClose>
+                  <DialogClose variant="destructive">Delete</DialogClose>
+                </DialogFooter>
+              </DialogContent>
+            </Dialog>
+          ) : null}
           <div className="flex flex-col gap-2">
             <label htmlFor="looks-name" className="font-medium text-sm">
               Project name

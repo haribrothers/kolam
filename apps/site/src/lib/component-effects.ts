@@ -58,36 +58,42 @@ const cardLines: Readonly<Record<string, Omit<ComponentEffectCard, "name" | "tit
     reducedMotion: "Reduced motion: no ink; the pressed look stays.",
     browsers: "Every modern browser.",
   },
+  "liquid-glass": {
+    description: "Glass edges bend what is behind them.",
+    reducedMotion: "Reduced motion: unchanged; refraction doesn't move.",
+    browsers: "Chromium; other browsers keep frosted glass.",
+  },
+  specular: {
+    description: "A soft light follows the pointer on glass.",
+    reducedMotion: "Reduced motion: the light rests at the top-left edge.",
+    browsers: "Every modern browser.",
+  },
 };
 
-/** The component effects still to come, in the order the gallery and the menu list them. */
-export const soonComponentEffects: readonly ComponentEffectCard[] = [
-  {
-    name: "liquid-glass",
-    title: "Liquid glass",
-    description: "Glass edges bend what is behind them.",
-    reducedMotion: "Reduced motion: still frosted glass.",
-    browsers: "Chromium; other browsers keep frosted glass.",
-    soon: true,
-  },
-  {
-    name: "specular",
-    title: "Specular",
-    description: "A soft light follows the pointer on glass.",
-    reducedMotion: "Reduced motion: no moving light.",
-    browsers: "Every modern browser.",
-    soon: true,
-  },
-];
+/**
+ * The order the gallery and the menu list component effects in: ripple, then the glass ones. An
+ * effect not named here follows them, by title.
+ */
+const order = ["ripple", "liquid-glass", "specular"];
+
+/**
+ * The component effects still to come, in the order the gallery and the menu list them, marked
+ * "Soon". None at the moment: every one specified so far is out.
+ */
+export const soonComponentEffects: readonly ComponentEffectCard[] = [];
+
+/** The component effects that draw only in the Glass look; their pages are tagged "Glass look". */
+export const glassLookEffects: readonly string[] = ["liquid-glass", "specular"];
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 
-/** The section's cards: the effects that are out, by title, then the ones to come. */
+/** The section's cards: the effects that are out, in their order, then the ones to come. */
 export function componentEffectCards(
   pages: readonly Pick<EffectDoc, "name" | "title" | "summary" | "reducedMotion" | "browsers">[],
 ): ComponentEffectCard[] {
+  const rank = (name: string) => (order.includes(name) ? order.indexOf(name) : order.length);
   const live = [...pages]
-    .sort((a, b) => a.title.localeCompare(b.title))
+    .sort((a, b) => rank(a.name) - rank(b.name) || a.title.localeCompare(b.title))
     .map((page): ComponentEffectCard => {
       const lines = cardLines[page.name] ?? {
         description: firstSentence(page.summary),
@@ -133,19 +139,21 @@ export function componentEffectNavGroup(
 const engineNames = { chromium: "Chromium", gecko: "Firefox", webkit: "Safari" } as const;
 
 /**
- * The tags under a component effect's lead: what it is, "Free" once pricing ships, and the
- * browsers it runs in ("All browsers" unless it names engines).
+ * The tags under a component effect's lead: what it is, "Free" once pricing ships, the browsers
+ * it runs in ("All browsers" unless it names engines, such as "Chromium") and "Glass look" for an
+ * effect that draws only there.
  */
 export function componentEffectTags(
-  page: Pick<EffectDoc, "engines">,
+  page: Pick<EffectDoc, "name" | "engines">,
   pricingShipped: boolean,
 ): string[] {
   return [
     "Component effect",
     ...(pricingShipped ? ["Free"] : []),
     page.engines?.length
-      ? `${page.engines.map((engine) => engineNames[engine]).join(", ")} only`
+      ? page.engines.map((engine) => engineNames[engine]).join(", ")
       : "All browsers",
+    ...(glassLookEffects.includes(page.name) ? ["Glass look"] : []),
   ];
 }
 
