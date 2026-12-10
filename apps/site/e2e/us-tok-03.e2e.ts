@@ -89,9 +89,7 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
     await expect(page.getByRole("table", { name: "Code colour tokens" })).toBeVisible();
   });
 
-  test("leads with the five theme settings, each with its options and command", async ({
-    page,
-  }) => {
+  test("leads with the six theme settings, each with its options and command", async ({ page }) => {
     await page.goto("/docs/theming");
     const settings = page.getByRole("list", { name: "Theme settings" }).locator("> li");
     await expect(settings.locator("h3")).toHaveText([
@@ -100,6 +98,7 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
       "3Primary",
       "4Radius",
       "5Fonts",
+      "6Look",
     ]);
     await expect(page.locator("[data-setting=neutral] [data-option]")).toHaveText([
       "stone",
@@ -110,6 +109,21 @@ test.describe("US-TOK-03 Look up any token on the reference page", () => {
     await expect(page.locator("[data-setting=accent] pre")).toHaveText(
       "$ npx kolamui theme set accent=#2F6FB0",
     );
+  });
+
+  test("US-TOK-14: the sixth setting is the look, with its five looks and command", async ({
+    page,
+  }) => {
+    await page.goto("/docs/theming");
+    const look = page.locator("[data-setting=look]");
+    await expect(look.locator("[data-option]")).toHaveText([
+      /Flat/,
+      /Glass/,
+      /Brutal/,
+      /Material-style/,
+      /Enterprise-sharp/,
+    ]);
+    await expect(look.locator("pre")).toHaveText("$ npx kolamui theme set look=glass");
   });
 
   test("ends a checked token's use with its contrast ratio", async ({ page }) => {

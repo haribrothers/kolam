@@ -54,7 +54,12 @@ export interface ThemeContextValue {
   resolvedMode: "light" | "dark";
   setTheme: (theme: string | undefined) => void;
   setMode: (mode: Mode) => void;
+  /** The transparency the provider was given: `reduce` makes see-through surfaces solid. */
+  transparency: Transparency;
 }
+
+/** `system` follows the OS setting; `reduce` makes see-through surfaces solid on this page. */
+export type Transparency = "system" | "reduce";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -133,14 +138,25 @@ export interface ThemeProviderProps {
    * is installed once, and cleaned up when it leaves the list or the provider unmounts.
    */
   effects?: readonly Effect[];
+  /**
+   * `reduce` writes `data-transparency="reduce"` on `<html>`, so a see-through look (Glass) uses
+   * solid surfaces, as it does when the OS asks for reduced transparency. `system` (the default)
+   * removes it, and the look turns see-through again without a reload.
+   */
+  transparency?: Transparency;
 }
 
 /**
  * Keeps `data-mode` and `data-theme` on `<html>` in step with the user's choice, follows the OS
  * colour scheme while the mode is "system", and stores the choice for the next visit. It also
- * runs the component effects it is given.
+ * runs the component effects it is given and writes the transparency setting.
  */
-export function ThemeProvider({ children, defaultMode = "system", effects }: ThemeProviderProps) {
+export function ThemeProvider({
+  children,
+  defaultMode = "system",
+  effects,
+  transparency = "system",
+}: ThemeProviderProps) {
   const [mode, setModeState] = useState<Mode>(defaultMode);
   const [theme, setThemeState] = useState<string | undefined>(undefined);
   const [system, setSystem] = useState<"light" | "dark">("light");
@@ -163,6 +179,13 @@ export function ThemeProvider({ children, defaultMode = "system", effects }: The
     document.documentElement.setAttribute("data-mode", resolvedMode);
   }, [resolvedMode]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (transparency === "reduce") root.setAttribute("data-transparency", "reduce");
+    else root.removeAttribute("data-transparency");
+    return () => root.removeAttribute("data-transparency");
+  }, [transparency]);
+
   const setMode = useCallback((next: Mode) => {
     store(modeStorageKey, next);
     setModeState(next);
@@ -176,8 +199,8 @@ export function ThemeProvider({ children, defaultMode = "system", effects }: The
   }, []);
 
   const value = useMemo(
-    () => ({ theme, mode, resolvedMode, setTheme, setMode }),
-    [theme, mode, resolvedMode, setTheme, setMode],
+    () => ({ theme, mode, resolvedMode, setTheme, setMode, transparency }),
+    [theme, mode, resolvedMode, setTheme, setMode, transparency],
   );
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

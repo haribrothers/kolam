@@ -4,7 +4,7 @@ import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import path from "node:path";
 import { KolamError, readTsconfigPaths } from "@kolamui/registry";
-import type { KolamJson, RegistryManifest } from "@kolamui/schema";
+import { isThemeTokens, type KolamJson, type RegistryManifest } from "@kolamui/schema";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { templatesDir } from "../templates";
 
@@ -124,7 +124,9 @@ export async function writePreviewApp(options: PreviewOptions): Promise<string> 
     .filter((theme) => theme.tier === "free")
     .map((theme) => generateScopedThemeBlock(tokens, theme.id));
   const itemCss = manifest.items.flatMap((item) =>
-    item.kind === "theme" && item.tokens ? [themeItemCss(item.name, item.tokens)] : [],
+    item.kind === "theme" && item.tokens && isThemeTokens(item.tokens)
+      ? [themeItemCss(item.name, item.tokens)]
+      : [],
   );
   await writeFile(path.join(folder, "themes.css"), [...builtInCss, ...itemCss].join("\n"));
   const relativeFolder = path.relative(root, folder).split(path.sep).join("/");

@@ -130,7 +130,7 @@ function ColourGroups({ rows }: { rows: TokenRow[] }) {
   return (
     <div className="flex flex-col gap-6">
       <p className="text-muted-foreground text-sm">
-        All {rows.length} colours are built from the five settings above. You'll use the first
+        All {rows.length} colours are built from the colour settings above. You'll use the first
         groups in your own code; the collapsed ones follow your theme on their own.
       </p>
       {groupColourRows(rows).map((group) => {

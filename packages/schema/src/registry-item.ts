@@ -4,7 +4,9 @@ import {
   itemKind,
   itemReference,
   itemStatus,
+  itemTokens,
   kebabCase,
+  lookFields,
   motionPresetReduced,
   primitivePackages,
   primitives,
@@ -13,7 +15,6 @@ import {
   sha256Integrity,
   themeModes,
   themeSeed,
-  themeTokens,
 } from "./common";
 
 /** One file of a built item. `path` is relative to the folder `target` names. */
@@ -53,13 +54,15 @@ export const registryItem = z.object({
       vite: variantFiles.optional(),
     })
     .optional(),
-  tokens: themeTokens.optional(),
+  tokens: itemTokens.optional(),
   modes: themeModes.optional(),
   seed: themeSeed.optional(),
   /** For `motion-preset` items: the form the preset plays with reduced motion. */
   reduced: motionPresetReduced.optional(),
   /** For `effect` items: its `data-slot` hooks, reduced-motion form and engines. */
   ...effectFields,
+  /** For `look` items: dark values, the solid list and what the look suggests. */
+  ...lookFields,
   docs: z.string().optional(),
   meta: z.record(z.string(), z.unknown()).optional(),
   builder: z.record(z.string(), z.unknown()).optional(),

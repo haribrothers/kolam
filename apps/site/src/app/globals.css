@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@kolamui/tokens/kolam.css";
 @import "@kolamui/tokens/theme.css";
+/* Every look, scoped to elements marked data-look: the site itself stays Flat. */
+@import "@kolamui/tokens/looks.css";
 /* The ripple effect's ink, for its page and its gallery card. */
 @import "@internal/ui/effects/ripple.css";
 

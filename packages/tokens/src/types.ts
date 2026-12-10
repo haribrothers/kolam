@@ -182,6 +182,44 @@ export interface LookTokens {
   componentTokens: { note: string } & { [group: string]: string | Record<string, string> };
 }
 
+/** What a look suggests when it is picked; the project's own settings win afterwards. */
+export interface LookSuggestions {
+  radius?: string;
+  motionScheme?: string;
+  effects?: string[];
+}
+
+/**
+ * One look: token values for borders, depth, surface material, field style, feedback and control
+ * type. Values may point at theme and mode tokens (`var(--foreground)`), so one look works with
+ * every theme and mode. A token the look leaves out keeps the Flat value.
+ */
+export interface Look {
+  id: string;
+  name: string;
+  summary: string;
+  suggests: LookSuggestions;
+  /** Look-wide and component tokens, with their leading `--`. */
+  tokens: Record<string, string>;
+  /** Values that differ in dark mode. */
+  darkTokens?: Record<string, string>;
+  /**
+   * Colour and material tokens reset to `initial` in high contrast, with prefers-contrast: more
+   * and with reduced transparency, so components fall back to the theme's solid values. Shape
+   * tokens are never listed, so nothing moves when the setting changes.
+   */
+  solid: string[];
+  /** How chrome turns more solid as the page scrolls (Glass). */
+  scroll?: Record<string, string>;
+  /** Floating-control values for what an app says is behind them (Glass). */
+  hints?: Record<string, string | Record<string, string>>;
+}
+
+export interface Looks {
+  note: string;
+  items: Look[];
+}
+
 export interface Tokens {
   name: string;
   version: number;
@@ -218,4 +256,5 @@ export interface Tokens {
   opacity: { tokens: ModedToken[] };
   aliases: { note: string; tokens: AliasToken[] };
   look: LookTokens;
+  looks: Looks;
 }

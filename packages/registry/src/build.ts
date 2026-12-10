@@ -3,6 +3,7 @@ import path from "node:path";
 import {
   type BuiltFile,
   isMotionLibraryMeta,
+  isThemeTokens,
   type ManifestFile,
   type ManifestItem,
   motionLibraryMeta,
@@ -370,6 +371,27 @@ export async function checkRegistry(
         presetDurations.push(...report.durations);
       }
     }
+    if (item.kind === "look" && item.tokens) {
+      // Only tokens the look sets can be reset; shapes never are, so nothing moves.
+      const set = { ...item.tokens, ...(item.darkTokens ?? {}) };
+      for (const name of item.solid ?? []) {
+        if (!(name in set)) {
+          add(
+            problems,
+            "schema",
+            "solid",
+            `${item.name} lists ${name} as solid but doesn't set it.`,
+          );
+        } else if (/-(width|radius|press-x|press-y|size)$/.test(name)) {
+          add(
+            problems,
+            "schema",
+            "solid",
+            `${item.name} lists the shape token ${name} as solid; shapes never reset.`,
+          );
+        }
+      }
+    }
     if (item.kind === "effect") {
       const found = tagged.find(({ file }) => file.path === `${item.name}.ts`);
       if (!found) {
@@ -487,6 +509,9 @@ function toBuiltItem(
   if (item.targets) built.targets = item.targets;
   if (item.reducedMotion) built.reducedMotion = item.reducedMotion;
   if (item.engines) built.engines = item.engines;
+  if (item.darkTokens) built.darkTokens = item.darkTokens;
+  if (item.solid) built.solid = item.solid;
+  if (item.suggests) built.suggests = item.suggests;
   if (docs !== undefined) built.docs = docs;
   if (item.meta) built.meta = item.meta;
   if (item.builder) built.builder = item.builder;
@@ -516,6 +541,7 @@ function toIndex(manifest: RegistryManifest, items: RegistryItem[]): RegistryInd
 export function themeTokenCount(item: Pick<RegistryItem, "tokens">): number {
   const tokens = item.tokens;
   if (!tokens) return 0;
+  if (!isThemeTokens(tokens)) return Object.keys(tokens).length;
   return new Set([
     ...Object.keys(tokens.light),
     ...Object.keys(tokens.dark ?? {}),

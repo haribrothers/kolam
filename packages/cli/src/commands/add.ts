@@ -4,6 +4,7 @@ import type { FilePlan, Resolved } from "../install";
 import { readLock, requireConfig } from "../project/config";
 import { checkStatus, resolveAll } from "../resolve";
 import { runInstall } from "../run-install";
+import { installLookItem } from "./look";
 import { addSkill, skillItemName } from "./skill";
 
 export interface AddOptions {
@@ -27,8 +28,21 @@ export async function add(ctx: Context, options: AddOptions, refs: string[]): Pr
       `Using the registry at ${resolveRegistry({ url: ctx.options.registry, env: ctx.env }).baseUrl}`,
     );
   }
-  const resolved = await resolveAll(ctx, config, lock, refs);
-  for (const entry of resolved) checkStatus(ctx, config, entry);
+  const all = await resolveAll(ctx, config, lock, refs);
+  for (const entry of all) checkStatus(ctx, config, entry);
+  // A look writes the look block, not files.
+  const looks = all.filter((entry) => entry.item.kind === "look");
+  const resolved = all.filter((entry) => entry.item.kind !== "look");
+  const lookResults = [];
+  for (const entry of looks) {
+    if (options.dryRun) {
+      out.line(`  ${config.tailwind.css}  would write the ${entry.source.id} look block`);
+      continue;
+    }
+    const { raw } = await requireConfig(cwd);
+    lookResults.push(await installLookItem(ctx, raw, config, entry));
+  }
+  if (resolved.length === 0) return { items: [], looks: lookResults };
   // A run that spans registries says which items came from where.
   const registries = new Set(resolved.map((entry) => entry.source.registry));
   const grouped = registries.size > 1;
@@ -64,7 +78,7 @@ export async function add(ctx: Context, options: AddOptions, refs: string[]): Pr
       `Done. ${added} ${added === 1 ? "file" : "files"} added${changed ? `, ${changed} updated` : ""}.`,
     );
   }
-  return result;
+  return lookResults.length > 0 ? { ...result, looks: lookResults } : result;
 }
 
 /** One ✔ line per registry: its items, the ones asked for first. */

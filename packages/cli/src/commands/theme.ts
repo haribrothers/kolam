@@ -28,6 +28,7 @@ import { readLock, requireConfig } from "../project/config";
 import { detectPackageManager } from "../project/detect";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
+import { refreshLookBlock, setLook } from "./look";
 
 /** The theme id of a project whose theme was set with `kolam theme set`. */
 const CUSTOM_THEME = "local:custom";
@@ -241,6 +242,8 @@ async function writeThemeBlock(
   } else {
     next = insertAfterImport(css, block);
   }
+  // The look block stays; its tints point at theme tokens, so they follow the new theme.
+  next = refreshLookBlock(next, id);
   const backup = await backUp(cwd, [cssPath, "kolam.json"]);
   await writeFile(cssFile, next);
 
@@ -302,18 +305,29 @@ async function writeThemeBlock(
   return { theme: id, css: cssPath, packages: missing, unusedPackages: unused, backup };
 }
 
-const settingKeys = ["accent", "neutral", "primary", "radius", "sans", "mono", "motion"] as const;
+const settingKeys = [
+  "accent",
+  "neutral",
+  "primary",
+  "radius",
+  "sans",
+  "mono",
+  "motion",
+  "look",
+] as const;
 type SettingKey = (typeof settingKeys)[number];
 /** The settings a theme's colours, radius and fonts are built from; `motion` leaves them alone. */
-const seedKeys = settingKeys.filter((key) => key !== "motion");
+const seedKeys = settingKeys.filter((key) => key !== "motion" && key !== "look");
 const radii: Radius[] = ["none", "sm", "md", "lg", "full"];
+/** A built-in look or an installed look item: `name` or `@scope/name`. */
+const lookIdPattern = /^(?:@[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /** Reads `key=value` pairs, naming the first one that isn't a known setting with a valid value. */
 function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
   if (args.length === 0) {
     throw new KolamError(
       "E_VALIDATION",
-      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans, mono and motion.",
+      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans, mono, motion and look.",
     );
   }
   const settings: Partial<Record<SettingKey, string>> = {};
@@ -324,7 +338,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (!settingKeys.includes(key)) {
       throw new KolamError(
         "E_VALIDATION",
-        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans, mono or motion.`,
+        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans, mono, motion or look.`,
         { fields: [{ path: key, message: "Not a theme setting." }] },
       );
     }
@@ -341,6 +355,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (key === "primary" && value !== "neutral" && value !== "accent") fail("neutral or accent");
     if (key === "radius" && !radii.includes(value as Radius)) fail(`one of ${radii.join(", ")}`);
     if (key === "motion" && !isMotionScheme(value)) fail(`one of ${motionSchemes.join(", ")}`);
+    if (key === "look" && !lookIdPattern.test(value)) fail("a look id, such as glass");
     settings[key] = key === "accent" && !value.startsWith("#") ? `#${value}` : value;
   }
   return settings;
@@ -354,16 +369,67 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
  * sets kolam.json's `motion.scheme` and the duration, easing and spring tokens of the theme block;
  * on its own it leaves the theme, its colours and its seed alone.
  */
-export async function themeSet(ctx: Context, _options: object, args: string[]): Promise<unknown> {
-  const changes = parseSettings(args);
+export async function themeSet(
+  ctx: Context,
+  options: ThemeSetOptions,
+  args: string[],
+): Promise<unknown> {
+  const { look, ...changes } = parseSettings(args);
   const { cwd } = ctx;
   const { raw, config } = await requireConfig(cwd);
   if (config.theme.startsWith("studio:")) {
     throw new KolamError(
       "E_VALIDATION",
       `This project uses the Studio theme ${config.theme}. Change it in Studio, or start from a built-in theme with kolam theme add kolam.`,
+      look ? { fields: [{ path: "look", message: "A Studio theme carries its own look." }] } : {},
     );
   }
+  if (options.scoped && !look) {
+    throw new KolamError(
+      "E_VALIDATION",
+      "--scoped works with look=<id>, such as kolam theme set look=brutal --scoped. For a theme, use kolam theme add <id> --scoped.",
+    );
+  }
+  const others = Object.keys(changes).length > 0;
+  const settings = others
+    ? ((await applySettings(
+        ctx,
+        changes,
+        args.filter((arg) => !arg.startsWith("look=")),
+      )) as Record<string, unknown>)
+    : {};
+  if (!look) {
+    const after = await requireConfig(cwd);
+    return { ...settings, look: after.config.look, suggestions: [] };
+  }
+  const current = others ? await requireConfig(cwd) : { raw, config };
+  const result = await setLook(ctx, {
+    raw: current.raw,
+    config: current.config,
+    id: look,
+    ...(options.scoped ? { scoped: true } : {}),
+    applySetting: (setting) => applySettings(ctx, parseSettings([setting]), [setting]),
+    addEffect: async (effect) => {
+      const { add } = await import("./add");
+      return add(ctx, {}, [effect]);
+    },
+  });
+  return { ...settings, ...result };
+}
+
+export interface ThemeSetOptions {
+  /** With look=<id>: a `[data-look="<id>"]` block instead of the project's look. */
+  scoped?: boolean;
+}
+
+/** The theme settings other than the look: the seed and the motion scheme. */
+async function applySettings(
+  ctx: Context,
+  changes: Partial<Record<SettingKey, string>>,
+  args: string[],
+): Promise<unknown> {
+  const { cwd } = ctx;
+  const { raw, config } = await requireConfig(cwd);
   const motion = changes.motion as MotionScheme | undefined;
   const cssPath = config.tailwind.css;
   const rerun = `kolam theme set ${args.join(" ")}`;

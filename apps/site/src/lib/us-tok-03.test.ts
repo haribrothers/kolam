@@ -176,7 +176,7 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
     );
   });
 
-  it("describes the five theme settings from the token package", () => {
+  it("describes the six theme settings from the token package", () => {
     const settings = themeSettings(tokens);
     expect(settings.map((setting) => setting.key)).toEqual([
       "accent",
@@ -184,6 +184,7 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
       "primary",
       "radius",
       "fonts",
+      "look",
     ]);
     expect(settings[0]?.current).toBe("#E0502A");
     expect(settings[1]?.options.map((option) => option.label)).toEqual([

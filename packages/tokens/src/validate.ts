@@ -1,4 +1,5 @@
 import { colorModes } from "./contrast";
+import { lookProblems } from "./looks";
 import type { Tokens } from "./types";
 
 /** Every token group whose entries need a usage note, as [group, entries]. */
@@ -60,6 +61,8 @@ export function validateTokens(tokens: Tokens): string[] {
         problems.push(`Token "${token.name}" (${group}) has no usage note.`);
     }
   }
+
+  for (const look of tokens.looks.items) problems.push(...lookProblems(tokens, look));
   return problems;
 }
 

@@ -6,6 +6,7 @@ export {
   type ThemeProviderProps,
   ThemeScript,
   type ThemeScriptProps,
+  type Transparency,
   themeStorageKey,
   useTheme,
 } from "./theme-provider";

@@ -102,6 +102,15 @@ export const optionNotes: Readonly<Record<string, OptionNote>> = {
     snippet: '"themeSeed": { "accent": "#2F6FB0", "neutral": "slate" }',
     link: { label: "Theming", href: "/docs/theming" },
   },
+  look: {
+    description:
+      "How surfaces are drawn: borders, depth, blur, field style and press feedback. flat, glass, brutal, material (Material-style) or enterprise (Enterprise-sharp), or an installed look item. kolam theme set look=<id> writes the look block after the theme block; a look never changes your colours or your radius.",
+    flag: "--look",
+    usedBy: "CLI, Studio",
+    snippet: '"look": "glass"',
+    link: { label: "Looks", href: "/docs/theming#set-six-things" },
+    phase: 3,
+  },
   radius: {
     description: "The corner radius scale every component reads from the radius tokens.",
     flag: "--radius",

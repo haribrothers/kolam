@@ -2,10 +2,13 @@ import { z } from "zod";
 import {
   aliasKey,
   effectFields,
+  isThemeTokens,
   itemKind,
   itemReference,
   itemStatus,
+  itemTokens,
   kebabCase,
+  lookFields,
   motionPresetReduced,
   primitivePackages,
   primitives,
@@ -13,7 +16,6 @@ import {
   semverVersion,
   themeModes,
   themeSeed,
-  themeTokens,
 } from "./common";
 
 /** A source file of an item: a glob, or a path with an explicit target. */
@@ -53,7 +55,7 @@ export const manifestItem = z
       })
       .optional(),
     from: z.url().optional(),
-    tokens: themeTokens.optional(),
+    tokens: itemTokens.optional(),
     modes: themeModes.optional(),
     seed: themeSeed.optional(),
     /**
@@ -67,13 +69,22 @@ export const manifestItem = z
      * refuse an effect without them.
      */
     ...effectFields,
+    /** For `look` items: dark values, the solid list and what the look suggests. */
+    ...lookFields,
     docs: z.string().optional(),
     meta: z.record(z.string(), z.unknown()).optional(),
     builder: z.record(z.string(), z.unknown()).optional(),
   })
   .superRefine((item, ctx) => {
-    if (item.kind !== "theme" && !item.files) {
+    if (item.kind !== "theme" && item.kind !== "look" && !item.files) {
       ctx.addIssue({ code: "custom", path: ["files"], message: "List the item's files." });
+    }
+    if (item.kind === "look" && (!item.tokens || isThemeTokens(item.tokens))) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["tokens"],
+        message: 'A look needs tokens, such as { "--button-radius": "var(--radius-pill)" }.',
+      });
     }
     if (item.kind === "theme" && !item.from && !item.tokens) {
       ctx.addIssue({

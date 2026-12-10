@@ -5,7 +5,7 @@
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { registryItem } from "@kolamui/schema";
+import { isThemeTokens, registryItem } from "@kolamui/schema";
 import { freeThemeIds } from "@kolamui/tokens";
 import { registryFolder } from "../src/lib/registry-items.ts";
 import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
@@ -31,7 +31,7 @@ export async function readThemeRecords(folder: string): Promise<ThemeRecord[]> {
     const item = registryItem.parse(
       JSON.parse(await readFile(path.join(folder, "themes", file), "utf8")),
     );
-    if (item.kind !== "theme" || !item.tokens) continue;
+    if (item.kind !== "theme" || !item.tokens || !isThemeTokens(item.tokens)) continue;
     records.push({
       name: item.name,
       title: item.title,

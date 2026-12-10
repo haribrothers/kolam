@@ -2,6 +2,21 @@ import { tokens } from "@kolamui/tokens";
 import { type ThemeSetting, themeSettings } from "@/lib/theme-settings";
 import { CodeBlock } from "./code-block";
 
+/**
+ * A small sample of each look, drawn with the site's own tokens: Flat's 1 px outline, Glass's
+ * clear tint and pill, Brutal's thick border and hard shadow, Material-style's tinted pill and
+ * Enterprise-sharp's filled field with a bottom rule.
+ */
+const lookChip: Record<string, string> = {
+  flat: "rounded-sm border border-input bg-surface",
+  glass:
+    "rounded-full border border-foreground/12 bg-linear-135 from-accent/18 to-chart-2/18 inset-shadow-[0_1px_0] inset-shadow-surface",
+  brutal:
+    "rounded-xs border-2 border-foreground bg-surface font-bold shadow-[2px_2px_0_var(--foreground)]",
+  material: "rounded-full bg-accent/10",
+  enterprise: "border-muted-foreground border-b bg-muted font-normal",
+};
+
 function Options({ setting }: { setting: ThemeSetting }) {
   if (setting.key === "fonts") {
     return (
@@ -18,7 +33,15 @@ function Options({ setting }: { setting: ThemeSetting }) {
           data-option={option.label}
           className="flex items-center gap-2 text-muted-foreground text-sm"
         >
-          {option.radius !== undefined ? (
+          {option.look !== undefined ? (
+            <span
+              aria-hidden="true"
+              data-look-sample={option.look}
+              className={`inline-flex h-5.5 items-center px-2 text-[0.6875rem] text-foreground ${lookChip[option.look] ?? lookChip.flat}`}
+            >
+              Aa
+            </span>
+          ) : option.radius !== undefined ? (
             <span
               aria-hidden="true"
               className="size-5 border-2 border-foreground border-e-0 border-b-0"
@@ -43,7 +66,7 @@ function Options({ setting }: { setting: ThemeSetting }) {
 }
 
 /**
- * The five things a theme is made from, each with the kolam theme's value, what it takes and the
+ * The six things a theme is made from, each with the kolam theme's value, what it takes and the
  * command that changes it. Every colour on this page is built from them.
  */
 export function ThemeSettings() {
@@ -51,13 +74,13 @@ export function ThemeSettings() {
   return (
     <ol
       aria-label="Theme settings"
-      className="not-prose my-6 grid list-none gap-3 ps-0 md:grid-cols-2"
+      className="not-prose my-6 grid list-none grid-cols-1 gap-3 ps-0 md:grid-cols-2"
     >
       {settings.map((setting, index) => (
         <li
           key={setting.key}
           data-setting={setting.key}
-          className="flex flex-col gap-3 rounded-card border border-border bg-surface p-4 md:last:col-span-2"
+          className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4"
         >
           <div className="flex items-baseline justify-between gap-3">
             <h3 className="font-semibold text-base text-foreground">

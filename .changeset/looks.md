@@ -1,0 +1,8 @@
+---
+"kolamui": minor
+"@kolamui/registry": minor
+"@kolamui/schema": minor
+"@kolamui/tokens": minor
+---
+
+Looks: Glass, Brutal, Material-style and Enterprise-sharp change how surfaces are drawn (borders, depth, blur and press feedback) without changing your colours or your radius. `kolam theme set look=glass` writes the look's tokens between `/* kolam:look glass */` and `/* kolam:look end */` after the theme block in your global CSS file, sets `look` in `kolam.json` and prints `✔ Set look to Glass.`; `look=flat` removes the block, and `--scoped` writes it for elements marked `data-look="glass"` instead. A look can suggest a radius, a motion scheme or an effect: in a terminal you're asked whether to apply them, and with `--yes` or no terminal each one is printed with the command that applies it. `kolam init --look glass` starts a project in a look, and `--json` output gains `look`, `suggestions` and `motionScheme`. An unknown look exits with `E_VALIDATION` and lists the looks you can use, including any installed from a registry; a registry item of kind `look` carries its tokens, dark values and the tokens to empty for a solid fallback. Glass, Brutal, Material-style and Enterprise-sharp draw solid surfaces under the high-contrast theme, `prefers-contrast: more`, `prefers-reduced-transparency: reduce` and `data-transparency="reduce"`, and Glass falls back to solid surfaces where `backdrop-filter` isn't supported. `@kolamui/tokens` lists the looks under `looks`, exports `generateLookBlock` and a see-through contrast check, and ships every look scoped to `data-look` in `@kolamui/tokens/looks.css`. ThemeProvider gains `transparency="reduce"`, which sets `data-transparency` on the page, and `useTheme()` returns it.

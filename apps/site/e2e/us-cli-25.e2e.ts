@@ -32,6 +32,7 @@ test.describe("US-CLI-25 Read the Publish a registry docs page", () => {
       "skill",
       "motion-preset",
       "effect",
+      "look",
     ]);
     await expect(types.locator("dd").nth(6)).toHaveText("Guidance files for coding agents");
   });

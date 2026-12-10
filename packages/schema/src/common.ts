@@ -37,6 +37,7 @@ export const itemKind = z.enum([
   "skill",
   "motion-preset",
   "effect",
+  "look",
 ]);
 export type ItemKind = z.infer<typeof itemKind>;
 
@@ -126,3 +127,39 @@ export const themeTokens = z.object({
   dark: z.record(z.string(), z.string()).optional(),
   contrast: z.record(z.string(), z.string()).optional(),
 });
+export type ThemeTokens = z.infer<typeof themeTokens>;
+
+/** A CSS custom property name, such as `--button-radius`. */
+export const tokenName = z
+  .string()
+  .regex(/^--[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a token name such as --button-radius.");
+
+/** A look's token values: look-wide and component tokens, by name with their leading `--`. */
+export const lookTokenValues = z.record(tokenName, z.string().min(1));
+export type LookTokenValues = z.infer<typeof lookTokenValues>;
+
+/** An item's `tokens`: a theme's values per mode, or a look's values. */
+export const itemTokens = z.union([themeTokens, lookTokenValues]);
+
+/** True for a theme's tokens (values per mode), false for a look's. */
+export function isThemeTokens(value: z.infer<typeof itemTokens>): value is ThemeTokens {
+  return typeof (value as { light?: unknown }).light === "object";
+}
+
+/** What a look suggests when it is picked; the project's own settings win afterwards. */
+export const lookSuggestions = z.object({
+  radius: z.enum(["none", "sm", "md", "lg", "full"]).optional(),
+  motionScheme: z.enum(["standard", "expressive", "calm", "snappy", "productive"]).optional(),
+  effects: z.array(kebabCase).optional(),
+});
+export type LookSuggestions = z.infer<typeof lookSuggestions>;
+
+/**
+ * The fields of a `look` item besides `tokens`: values that differ in dark mode, the tokens reset
+ * in high contrast and with reduced transparency, and what the look suggests.
+ */
+export const lookFields = {
+  darkTokens: lookTokenValues.optional(),
+  solid: z.array(tokenName).optional(),
+  suggests: lookSuggestions.optional(),
+};

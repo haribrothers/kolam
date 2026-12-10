@@ -301,11 +301,11 @@ describe("theme items", () => {
     const { builtInThemeFiles } = await import("@kolamui/tokens");
     const turmeric = themeItem(builtInThemeFiles.turmeric as never);
     expect(turmeric).toMatchObject({ name: "turmeric", kind: "theme", modes: "light+dark" });
-    expect(turmeric.tokens?.light.accent).toBe("#E8A317");
-    expect(turmeric.tokens?.dark).toBeDefined();
+    expect(turmeric.tokens).toMatchObject({ light: { accent: "#E8A317" } });
+    expect(turmeric.tokens).toHaveProperty("dark");
     const highContrast = themeItem(builtInThemeFiles["high-contrast"] as never);
     expect(highContrast.modes).toBe("light");
-    expect(highContrast.tokens?.dark).toBeUndefined();
+    expect(highContrast.tokens).not.toHaveProperty("dark");
   });
 });
 

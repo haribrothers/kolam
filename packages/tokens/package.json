@@ -30,6 +30,7 @@
     },
     "./kolam.css": "./dist/kolam.css",
     "./theme.css": "./dist/theme.css",
+    "./looks.css": "./dist/looks.css",
     "./tokens.json": "./dist/tokens.json",
     "./design-tokens.json": "./dist/design-tokens.json",
     "./figma-variables.json": "./dist/figma-variables.json",

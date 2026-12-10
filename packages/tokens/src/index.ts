@@ -20,6 +20,29 @@ export {
 } from "./fonts";
 export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
 export {
+  type BuiltInLookId,
+  builtInLook,
+  builtInLookIds,
+  checkSeeThrough,
+  findLookBlock,
+  findScopedLookBlock,
+  generateLookBlock,
+  generateLooksCss,
+  isBuiltInLook,
+  type LookBlockOptions,
+  lookBlockEnd,
+  lookBlockStart,
+  lookProblems,
+  lookTokenNames,
+  type SeeThroughLayer,
+  type SeeThroughProblem,
+  scopedLookBlockEnd,
+  scopedLookBlockStart,
+  seeThroughLayers,
+  seeThroughTextMinimum,
+  withSeeThroughContrast,
+} from "./looks";
+export {
   isMotionScheme,
   type MotionScheme,
   motionSchemeDeclarations,
@@ -66,7 +89,9 @@ export { assertValidTokens, validateTokens } from "./validate";
 export { generateDesignTokens } from "./w3c";
 
 /** Kolam's design tokens (the kolam theme), as published in `@kolamui/tokens/tokens.json`. */
-export const tokens: Tokens = tokensJson;
+// A JSON import types every look with the keys of all of them; each look is a plain token map.
+const looks = tokensJson.looks as unknown as Tokens["looks"];
+export const tokens: Tokens = { ...tokensJson, looks };
 
 /** The free built-in theme ids, in their listed order. Pro themes come later. */
 export function freeThemeIds(source: Tokens = tokens): string[] {

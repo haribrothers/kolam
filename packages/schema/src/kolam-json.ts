@@ -20,6 +20,17 @@ export function isSecureRegistryUrl(value: string): boolean {
 /** The motion schemes `kolam theme set motion=<scheme>` and `kolam init --motion` accept. */
 export const motionScheme = z.enum(["standard", "expressive", "calm", "snappy", "productive"]);
 
+/** The built-in looks `kolam theme set look=<id>` and `kolam init --look` accept. */
+export const builtInLookId = z.enum(["flat", "glass", "brutal", "material", "enterprise"]);
+
+/** A look: a built-in one, an installed look item (`name` or `@scope/name`), or `custom`. */
+export const lookId = z
+  .string()
+  .regex(
+    /^(?:@[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use a built-in look (flat, glass, brutal, material, enterprise) or an installed look item.",
+  );
+
 const httpsOnly = "Use an https URL (http is allowed only for localhost).";
 
 const registryUrlTemplate = z
@@ -91,6 +102,11 @@ export const kolamJson = z.object({
       font: z.object({ sans: z.string(), mono: z.string() }),
     })
     .optional(),
+  /**
+   * The look: how surfaces are drawn (borders, depth, blur, field style, press feedback). A
+   * built-in look, an installed look item, or `custom` for a Studio theme's edited look.
+   */
+  look: lookId.default("flat"),
   radius: z.enum(["none", "sm", "md", "lg", "full"]).default("md"),
   density: z.enum(["compact", "default", "comfortable"]).default("default"),
   iconLibrary: iconLibrary.default("lucide"),

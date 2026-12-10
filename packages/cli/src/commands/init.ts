@@ -3,6 +3,8 @@ import path from "node:path";
 import { aliasToDirectory, integrity, KolamError } from "@kolamui/registry";
 import { type AiTool, aiTool, iconLibrary } from "@kolamui/schema";
 import {
+  builtInLook,
+  builtInLookIds,
   densities,
   findThemeBlock,
   generateThemeBlock,
@@ -28,6 +30,7 @@ import { assertSupported, detectProject, type ProjectInfo } from "../project/det
 import { unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
+import { withLookBlock } from "./look";
 import { skillItemName } from "./skill";
 
 export interface InitOptions {
@@ -39,6 +42,8 @@ export interface InitOptions {
   radius?: string;
   /** The motion scheme; standard when left out. */
   motion?: string;
+  /** The look; flat when left out. */
+  look?: string;
   /** Comma-separated tool ids; `false` is --no-ai. */
   ai?: string | boolean;
   template?: string;
@@ -303,6 +308,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   const density = options.density ? oneOf("density", options.density, densities) : undefined;
   const radius = options.radius ? oneOf("radius", options.radius, radii) : undefined;
   const motion = options.motion ? oneOf("motion", options.motion, motionSchemes) : undefined;
+  const look = options.look ? oneOf("look", options.look, builtInLookIds) : undefined;
   const answers = await answer(ctx, options);
   const alias = aliases(project);
 
@@ -315,6 +321,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     iconLibrary: answers.icons,
     ...(density ? { density } : {}),
     ...(radius ? { radius } : {}),
+    ...(look ? { look } : {}),
     ...(motion ? { motion: { scheme: motion } } : {}),
     rsc: project.rsc,
     tailwind: { css: cssPath },
@@ -333,7 +340,17 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   // The theme block goes right after Tailwind's import.
   const css = await readFile(path.join(cwd, cssPath), "utf8");
-  if (findThemeBlock(css)) {
+  // The look block, if any, goes right after the theme block.
+  const lookData = look && look !== "flat" ? builtInLook(tokens, look) : undefined;
+  if (findThemeBlock(css) && lookData) {
+    const next = withLookBlock(css, lookData, answers.theme);
+    files.push({
+      path: cssPath,
+      label: `${lookData.name} look`,
+      status: next === css ? "kept" : "edited",
+      ...(next === css ? {} : { content: next }),
+    });
+  } else if (findThemeBlock(css)) {
     files.push({ path: cssPath, label: "Theme tokens", status: "kept" });
   } else {
     const block = withEol(
@@ -350,11 +367,12 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     const at = importLine ? importLine.index + importLine[0].length : 0;
     const before = css.slice(0, at);
     const eol = css.includes("\r\n") ? "\r\n" : "\n";
-    const next = `${before}${before.endsWith("\n") || before === "" ? "" : eol}${block}${css.slice(at)}`;
+    const themed = `${before}${before.endsWith("\n") || before === "" ? "" : eol}${block}${css.slice(at)}`;
+    const next = lookData ? withLookBlock(themed, lookData, answers.theme) : themed;
     const added = next.split("\n").length - css.split("\n").length;
     files.push({
       path: cssPath,
-      label: `Theme tokens, +${added} lines`,
+      label: `${lookData ? `Theme tokens and the ${lookData.name} look` : "Theme tokens"}, +${added} lines`,
       status: "edited",
       content: next,
     });

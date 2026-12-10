@@ -1,21 +1,28 @@
 ---
 title: Theming and tokens
-description: You choose five things — accent, neutral, primary, radius and fonts — and Kolam builds every colour, size and shadow from them, with every contrast check. All of it lives in your own CSS file as tokens.
+description: You choose six things — accent, neutral, primary, radius, fonts and look — and Kolam builds every colour, size, shadow and surface from them, with every contrast check. All of it lives in your own CSS file as tokens.
 release: internal
 full: true
 ---
 
-## Set five things
+## Set six things
 
-A theme is made from five settings. Change one with `kolam theme set` and Kolam rebuilds every
-colour from it, checks every text and border colour for contrast, and rewrites the theme block in
-your CSS file. Later calls change only what they name.
+A theme is made from six settings. Change one with `kolam theme set` and Kolam rebuilds what depends
+on it, checks every text and border colour for contrast, and rewrites the theme block in your CSS
+file. Later calls change only what they name.
 
 <ThemeSettings />
 
 Or start from a built-in theme, such as `npx kolamui theme add peacock`, and set from there. After
-`kolam theme set`, the project's theme is `local:custom` and its five settings are kept in
-`kolam.json` as `themeSeed`.
+`kolam theme set`, the project's theme is `local:custom` and its colour, radius and font settings
+are kept in `kolam.json` as `themeSeed`.
+
+The look is written as its own block, between `/* kolam:look <id> */` and `/* kolam:look end */`
+after the theme block, and kept in `kolam.json` as `look`. Its values point at theme tokens, so a
+new theme re-tints it, and its corners follow your radius setting. `look=flat` removes the block, and
+`--scoped` adds a `[data-look="<id>"]` block for part of a page instead. In high contrast, with
+`prefers-contrast: more` and with reduced transparency, every look uses the theme's solid surfaces
+and strong borders; set `transparency="reduce"` on `ThemeProvider` to ask for that in your app.
 
 ## Every token
 
@@ -31,6 +38,6 @@ imports `@kolamui/tokens`: the values live in your project, so you can change an
 
 It is long because it holds everything a component can ask for: the colour ramps the theme is built
 from, every colour in light, dark and high contrast, the Tailwind mapping, and the density and radius
-rules. You don't need to edit it by hand: set the five things above and Kolam rewrites it.
+rules. You don't need to edit it by hand: set the six things above and Kolam rewrites it.
 
 <ThemeBlockCode />

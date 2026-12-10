@@ -91,6 +91,7 @@ export function createProgram(version = cliVersion()): Command {
     .option("--layout <style>", "flat or inset.")
     .option("--density <density>", "compact, default or comfortable.")
     .option("--radius <radius>", "none, sm, md, lg or full.")
+    .option("--look <look>", "flat, glass, brutal, material or enterprise.")
     .option("--motion <scheme>", "standard, expressive, calm, snappy or productive.")
     .option("--ai <tools>", "Comma-separated AI tool ids.")
     .option("--no-ai", "Write no AI tool files.")
@@ -215,9 +216,13 @@ export function createProgram(version = cliVersion()): Command {
   theme
     .command("set")
     .description(
-      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them. motion=<scheme> sets the motion scheme.",
+      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them. motion=<scheme> sets the motion scheme and look=<id> the look.",
     )
     .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
+    .option(
+      "--scoped",
+      'With look=<id>, add a [data-look="<id>"] block instead of changing the look.',
+    )
     .action(action("theme set", themeSet));
 
   const motion = program.command("motion").description("Add motion presets of your own.");
