@@ -105,6 +105,9 @@ describe("US-TOK-22 looks showcase data", () => {
     });
     const photo = groups.at(-1);
     expect(photo?.title).toBe('Photo · data-backdrop="dark"');
+    // It starts collapsed, like the colour groups that are rarely changed.
+    expect(photo).toMatchObject({ collapsed: true, note: "set by the photo's hint" });
+    expect(groups.slice(0, -1).every((group) => !group.collapsed)).toBe(true);
     expect(photo?.rows.find((row) => row.token === "--float-bg")?.value).toBe("rgb(0 0 0 / 0.34)");
     // Other looks keep just their own groups.
     const brutal = data.looks.find((look) => look.id === "brutal");

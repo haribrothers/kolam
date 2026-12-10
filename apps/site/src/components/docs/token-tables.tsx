@@ -160,6 +160,51 @@ function TokenTable({
 }
 
 /**
+ * Token groups stacked one under another, each a heading with its count and its table. A
+ * collapsed group starts closed behind a trigger that says why, such as "rarely changed".
+ * `dataName` names the data attribute each section carries, such as `colour-group`.
+ */
+export function TokenGroupSections({
+  groups,
+  tab = "group",
+  dataName = "token-group",
+  label = (group) => `${group.title} tokens`,
+}: {
+  groups: TokenGroup[];
+  tab?: TokenTab | "group";
+  dataName?: string;
+  label?: (group: TokenGroup) => string;
+}) {
+  return groups.map((group) => {
+    const table = <TokenTable tab={tab} rows={group.rows} label={label(group)} />;
+    const data = { [`data-${dataName}`]: group.id };
+    if (!group.collapsed) {
+      return (
+        <section key={group.id} {...data} className="flex flex-col gap-2">
+          <h3 className="font-semibold text-foreground text-sm">
+            {group.title}{" "}
+            <span className="font-normal text-muted-foreground">{group.rows.length}</span>
+          </h3>
+          {table}
+        </section>
+      );
+    }
+    return (
+      <Collapsible key={group.id} className="flex flex-col gap-2">
+        <section {...data} className="flex flex-col gap-2">
+          <h3 className="font-semibold text-foreground text-sm">
+            <CollapsibleTrigger {...{ [`data-${dataName}-trigger`]: group.id }}>
+              {group.title} · {group.rows.length} · {group.note ?? "rarely changed"}
+            </CollapsibleTrigger>
+          </h3>
+          <CollapsibleContent>{table}</CollapsibleContent>
+        </section>
+      </Collapsible>
+    );
+  });
+}
+
+/**
  * The colour tab: the colours people use in their own code first, each group in its own table;
  * code, chart and component-specific colours follow the theme by themselves and start collapsed.
  */
@@ -170,34 +215,12 @@ function ColourGroups({ rows }: { rows: TokenRow[] }) {
         All {rows.length} colours are built from the colour settings above. You'll use the first
         groups in your own code; the collapsed ones follow your theme on their own.
       </p>
-      {groupColourRows(rows).map((group) => {
-        const table = (
-          <TokenTable tab="colour" rows={group.rows} label={`${group.title} colour tokens`} />
-        );
-        if (!group.collapsed) {
-          return (
-            <section key={group.id} data-colour-group={group.id} className="flex flex-col gap-2">
-              <h3 className="font-semibold text-foreground text-sm">
-                {group.title}{" "}
-                <span className="font-normal text-muted-foreground">{group.rows.length}</span>
-              </h3>
-              {table}
-            </section>
-          );
-        }
-        return (
-          <Collapsible key={group.id} className="flex flex-col gap-2">
-            <section data-colour-group={group.id} className="flex flex-col gap-2">
-              <h3 className="font-semibold text-foreground text-sm">
-                <CollapsibleTrigger data-colour-group-trigger={group.id}>
-                  {group.title} · {group.rows.length} · rarely changed
-                </CollapsibleTrigger>
-              </h3>
-              <CollapsibleContent>{table}</CollapsibleContent>
-            </section>
-          </Collapsible>
-        );
-      })}
+      <TokenGroupSections
+        groups={groupColourRows(rows)}
+        tab="colour"
+        dataName="colour-group"
+        label={(group) => `${group.title} colour tokens`}
+      />
     </div>
   );
 }
@@ -227,34 +250,20 @@ export function TokenTables({ groups }: { groups: Record<TokenTab, TokenRow[]> }
 }
 
 /**
- * Token groups with a tab each and the same tables as the token reference, such as the tokens a
- * look sets. `label` names the tab list.
+ * Token groups stacked like the colour groups, each with its heading, count and table, such as
+ * the tokens a look sets.
  */
-export function TokenGroupTables({
+export function TokenGroupList({
   groups,
-  label = "Token groups",
   className = "",
 }: {
   groups: TokenGroup[];
-  label?: string;
   className?: string;
 }) {
-  const first = groups[0];
-  if (!first) return null;
+  if (groups.length === 0) return null;
   return (
-    <Tabs variant="pill" defaultValue={first.id} className={`not-prose ${className}`}>
-      <TabsList aria-label={label}>
-        {groups.map((group) => (
-          <TabsTab key={group.id} value={group.id}>
-            {group.title}
-          </TabsTab>
-        ))}
-      </TabsList>
-      {groups.map((group) => (
-        <TabsPanel key={group.id} value={group.id} className="mt-4" data-group={group.title}>
-          <TokenTable tab="group" rows={group.rows} label={`${group.title} tokens`} />
-        </TabsPanel>
-      ))}
-    </Tabs>
+    <div className={`not-prose flex flex-col gap-6 ${className}`}>
+      <TokenGroupSections groups={groups} />
+    </div>
   );
 }

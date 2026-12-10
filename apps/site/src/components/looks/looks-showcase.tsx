@@ -24,7 +24,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { TokenGroupTables } from "@/components/docs/token-tables";
+import { TokenGroupList } from "@/components/docs/token-tables";
 import {
   blockWithChanges,
   changedSliderTokens,
@@ -204,9 +204,9 @@ function RailSection({ title, children }: { title: string; children: ReactNode }
 }
 
 /**
- * The look's tokens under the stage, in the same tables as the token reference: a tab per group,
- * dark values under the light ones, an HC marker on tokens that turn solid, and slider changes
- * marked changed.
+ * The look's tokens under the stage, in the same tables as the token reference: the groups
+ * stacked, dark values under the light ones, an HC marker on tokens that turn solid, and slider
+ * changes marked changed.
  */
 function TokenPanel({
   look,
@@ -247,7 +247,7 @@ function TokenPanel({
         <p className="flex-1 text-muted-foreground text-sm">{summary}</p>
         {block ? <CopyButton value={block} label="Copy CSS" size="md" /> : null}
       </div>
-      <TokenGroupTables key={look.id} groups={groups} label={`${look.name} token groups`} />
+      <TokenGroupList key={look.id} groups={groups} />
       <p className="border-border border-t pt-2.5 text-muted-foreground text-xs leading-normal">
         {solid
           ? "Reduced transparency or high contrast is on: the tokens marked HC are reset to initial, so every surface is solid."

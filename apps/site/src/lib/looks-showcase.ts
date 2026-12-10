@@ -309,6 +309,8 @@ export function panelGroups(
   groups.push({
     id: "photo",
     title: `Photo · data-backdrop="${hint}"`,
+    collapsed: true,
+    note: "set by the photo's hint",
     rows: Object.entries(values).map(([token, value]) => ({
       token,
       name: token.replace(/^--/, ""),

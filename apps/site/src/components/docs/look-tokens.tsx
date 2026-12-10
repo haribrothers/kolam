@@ -3,7 +3,7 @@
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { useState } from "react";
 import type { TokenGroup } from "@/lib/token-reference";
-import { TokenGroupTables } from "./token-tables";
+import { TokenGroupList } from "./token-tables";
 
 export interface LookTokensLook {
   id: string;
@@ -17,7 +17,7 @@ export interface LookTokensLook {
 
 /**
  * "Tokens each look sets": a look switch, then the look's tokens in the token reference's tables,
- * a tab per group. Glass shows first.
+ * the groups stacked like the colour groups. Glass shows first.
  */
 export function LookTokensSwitch({ looks }: { looks: LookTokensLook[] }) {
   const [id, setId] = useState(looks.find((look) => look.id === "glass")?.id ?? looks[0]?.id);
@@ -38,7 +38,7 @@ export function LookTokensSwitch({ looks }: { looks: LookTokensLook[] }) {
         options={looks.map((item) => ({ value: item.id, label: item.name }))}
       />
       <p className="text-foreground text-sm leading-relaxed">{look.note}</p>
-      <TokenGroupTables key={look.id} groups={look.groups} label={`${look.name} token groups`} />
+      <TokenGroupList key={look.id} groups={look.groups} />
       {look.solidNote ? <p className="text-muted-foreground text-sm">{look.solidNote}</p> : null}
     </div>
   );

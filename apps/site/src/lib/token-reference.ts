@@ -55,11 +55,14 @@ export interface TokenRow {
   changed?: boolean;
 }
 
-/** A group of token rows with its own tab, such as a look's Cards tokens. */
+/** A group of token rows with its own heading and table, such as a look's Cards tokens. */
 export interface TokenGroup {
   id: string;
   title: string;
   rows: TokenRow[];
+  /** Starts closed behind a trigger; `note` says why, such as "rarely changed". */
+  collapsed?: boolean;
+  note?: string;
 }
 
 /** One token a look sets, with its dark value and whether it turns solid. */
@@ -112,7 +115,7 @@ export function lookTokenRow(token: LookTokenValue, usage: ReadonlyMap<string, s
   };
 }
 
-/** A look's token groups as the token tables show them, one tab each. */
+/** A look's token groups as the token tables show them, one section each. */
 export function lookTokenGroups(
   groups: readonly { name: string; tokens: readonly LookTokenValue[] }[],
   tokens: Tokens,

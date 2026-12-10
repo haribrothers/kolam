@@ -201,8 +201,9 @@ test.describe("US-TOK-22 looks showcase", () => {
           ),
         )
         .toBe(value);
-      await showcase.tokens.getByRole("tab", { name: group, exact: true }).click();
-      const row = showcase.tokens.locator(`[data-token="${token.slice(2)}"]`);
+      const row = showcase.tokens
+        .getByRole("table", { name: `${group} tokens` })
+        .locator(`[data-token="${token.slice(2)}"]`);
       await expect(row).toHaveAttribute("data-changed", "");
       await expect(row).toContainText(value);
       await expect(row).toContainText("changed");
@@ -282,7 +283,7 @@ test.describe("US-TOK-22 looks showcase", () => {
     );
   });
 
-  test("the token panel shows the look's tokens in the token reference's tables, a tab per group, and copies the CSS", async ({
+  test("the token panel stacks the look's groups like the colour groups, and copies the CSS", async ({
     page,
     context,
   }) => {
@@ -290,21 +291,20 @@ test.describe("US-TOK-22 looks showcase", () => {
     const showcase = await openLooksShowcase(page);
     const { tokens } = showcase;
     await expect(tokens).toContainText('Glass sets 29 tokens in [data-look="glass"].');
-    const groups = tokens.getByRole("tablist", { name: "Glass token groups" });
-    await expect(groups.getByRole("tab")).toHaveText([
-      "Page",
-      "Chrome",
-      "Floating controls",
-      "Overlays",
-      "Cards",
-      "Fields",
-      "Buttons",
-      "Tabs",
-      "Effects",
-      'Photo · data-backdrop="dark"',
+    // Every group is a heading with its count over its own table, all open.
+    await expect(tokens.getByRole("heading", { level: 3 })).toHaveText([
+      "Page 1",
+      "Chrome 3",
+      "Floating controls 3",
+      "Overlays 5",
+      "Cards 5",
+      "Fields 2",
+      "Buttons 3",
+      "Tabs 4",
+      "Effects 4",
+      'Photo · data-backdrop="dark" · 10 · set by the photo\'s hint',
     ]);
-    // Switching a tab shows that group's table.
-    await groups.getByRole("tab", { name: "Chrome" }).click();
+    await expect(tokens.getByRole("table")).toHaveCount(9);
     const chrome = tokens.getByRole("table", { name: "Chrome tokens" });
     await expect(chrome).toBeVisible();
     // The light value with the dark one under it, and the HC marker for a token that turns solid.
@@ -313,12 +313,14 @@ test.describe("US-TOK-22 looks showcase", () => {
     await expect(alpha).toContainText("Dark 58%");
     await expect(alpha).toHaveAttribute("data-solid", "");
     await expect(alpha.getByRole("button", { name: /^HC/ })).toBeVisible();
-    await groups.getByRole("tab", { name: "Effects" }).click();
-    await expect(tokens.locator('[data-token="specular-intensity"]')).toContainText("20%");
-    await expect(tokens.locator('[data-token="specular-size"]')).toContainText("180px");
-    // The photo's backdrop hint is a group of its own.
-    await groups.getByRole("tab", { name: /^Photo/ }).click();
-    await expect(tokens.locator('[data-token="float-bg"]')).toContainText("rgb(0 0 0 / 0.34)");
+    const effects = tokens.getByRole("table", { name: "Effects tokens" });
+    await expect(effects.locator('[data-token="specular-intensity"]')).toContainText("20%");
+    await expect(effects.locator('[data-token="specular-size"]')).toContainText("180px");
+    // The photo's backdrop hint is its own group, collapsed until opened.
+    const photo = tokens.locator('[data-token-group="photo"]');
+    await expect(photo.getByRole("table")).toHaveCount(0);
+    await photo.getByRole("button", { name: /^Photo/ }).click();
+    await expect(photo.locator('[data-token="float-bg"]')).toContainText("rgb(0 0 0 / 0.34)");
     // In high contrast the note says the HC tokens are reset.
     await showcase.pickMode("High contrast");
     await expect(tokens).toContainText("the tokens marked HC are reset to initial");
@@ -502,26 +504,27 @@ test.describe("US-TOK-22 Looks docs page", () => {
     await expect(page.getByTestId("looks-stage")).toHaveAttribute("data-look", "brutal");
   });
 
-  test("lists the tokens each look sets in the token reference's tables, switching looks and groups", async ({
+  test("lists the tokens each look sets in stacked groups like the colour groups, switching looks", async ({
     page,
   }) => {
     await page.goto("/docs/looks");
     const section = page.getByTestId("look-tokens");
     await expect(section).toContainText("Glass sets 29 tokens.");
     await expect(section).toContainText("21 of these reset to initial");
-    const groups = section.getByRole("tablist", { name: "Glass token groups" });
-    await expect(groups.getByRole("tab")).toHaveText([
-      "Page",
-      "Chrome",
-      "Floating controls",
-      "Overlays",
-      "Cards",
-      "Fields",
-      "Buttons",
-      "Tabs",
-      "Effects",
+    // Every group is a heading with its count over its own table, all open.
+    await expect(section.getByRole("heading", { level: 3 })).toHaveText([
+      "Page 1",
+      "Chrome 3",
+      "Floating controls 3",
+      "Overlays 5",
+      "Cards 5",
+      "Fields 2",
+      "Buttons 3",
+      "Tabs 4",
+      "Effects 3",
     ]);
-    await groups.getByRole("tab", { name: "Floating controls" }).click();
+    await expect(section.getByRole("table")).toHaveCount(9);
+    await expect(section.getByRole("tablist")).toHaveCount(0);
     const floatBg = section
       .getByRole("table", { name: "Floating controls tokens" })
       .locator('[data-token="float-bg"]');
@@ -534,17 +537,17 @@ test.describe("US-TOK-22 Looks docs page", () => {
       .getByRole("radiogroup", { name: "Look" })
       .getByRole("radio", { name: "Brutal" })
       .click();
-    const brutal = section.getByRole("tablist", { name: "Brutal token groups" });
-    await expect(brutal.getByRole("tab", { name: "Shadows" })).toBeVisible();
-    await brutal.getByRole("tab", { name: "Shadows" }).click();
-    await expect(section.locator('[data-token="hard-shadow-color"]')).toContainText(
-      "Dark var(--accent)",
-    );
+    await expect(section.getByRole("heading", { level: 3, name: "Shadows 1" })).toBeVisible();
+    await expect(
+      section
+        .getByRole("table", { name: "Shadows tokens" })
+        .locator('[data-token="hard-shadow-color"]'),
+    ).toContainText("Dark var(--accent)");
     await section
       .getByRole("radiogroup", { name: "Look" })
       .getByRole("radio", { name: "Flat" })
       .click();
     await expect(section).toContainText("Flat sets no tokens");
-    await expect(section.getByRole("tablist")).toHaveCount(0);
+    await expect(section.getByRole("table")).toHaveCount(0);
   });
 });
