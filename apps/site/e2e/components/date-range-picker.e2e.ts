@@ -116,13 +116,22 @@ for (const primitives of ["base-ui", "radix"] as const) {
 
     test("the popover is about 560 px wide with two months side by side", async ({ page }) => {
       await open(page, "Report period");
+      // Measure once the popover has finished opening, both months in the same frame.
+      await popup(page).evaluate((el) =>
+        Promise.all(el.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+      );
       const width = (await rect(popup(page))).width;
       expect(width).toBeGreaterThanOrEqual(560);
       expect(width).toBeLessThanOrEqual(660);
-      const [november, december] = await Promise.all([
-        rect(popup(page).getByRole("grid", { name: "November 2026" })),
-        rect(popup(page).getByRole("grid", { name: "December 2026" })),
-      ]);
+      await expect(popup(page).getByRole("grid", { name: "November 2026" })).toBeVisible();
+      await expect(popup(page).getByRole("grid", { name: "December 2026" })).toBeVisible();
+      const [november, december] = await popup(page).evaluate((el) =>
+        Array.from(el.querySelectorAll("[role=grid]"), (grid) => {
+          const { top, left, right } = grid.getBoundingClientRect();
+          return { top, left, right };
+        }),
+      );
+      if (!november || !december) throw new Error("no months");
       expect(Math.round(november.top)).toBe(Math.round(december.top));
       expect(december.left).toBeGreaterThan(november.right);
     });
