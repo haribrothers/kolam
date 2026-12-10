@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { lookCards, lookTokensData } from "@/lib/looks-docs";
 import { looksPageUrl } from "@/lib/looks-page";
 import { CodeBlock } from "./code-block";
+import { GlassEffectPreview } from "./glass-effect-preview";
 import { LookPreview } from "./look-preview";
 import { LookTokensSwitch } from "./look-tokens";
 
@@ -105,10 +106,9 @@ const effects = [
       </>
     ),
     code: "npx kolamui add liquid-glass\n--glass-refraction: 48;  --glass-liquid-blur: 3px;",
+    name: "liquid-glass" as const,
     href: "/effects/liquid-glass",
     link: "Liquid glass effect →",
-    picture:
-      "radial-gradient(at 20% 30%, var(--chart-1) 0, transparent 55%), radial-gradient(at 80% 70%, var(--chart-3) 0, transparent 55%), repeating-linear-gradient(90deg, var(--background) 0 10px, var(--muted) 10px 20px)",
   },
   {
     title: "Moving highlight",
@@ -119,10 +119,9 @@ const effects = [
       </>
     ),
     code: "npx kolamui add specular\n--specular-intensity: 20%;  --specular-size: 180px;",
+    name: "specular" as const,
     href: "/effects/specular",
     link: "Specular effect →",
-    picture:
-      "radial-gradient(at 15% 20%, color-mix(in oklab, var(--chart-1) 45%, transparent) 0, transparent 50%), radial-gradient(at 85% 80%, color-mix(in oklab, var(--chart-2) 40%, transparent) 0, transparent 55%), var(--background)",
   },
 ];
 
@@ -136,13 +135,7 @@ export function GlassEffects() {
           data-glass-effect={effect.href}
           className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4.5"
         >
-          <div
-            aria-hidden="true"
-            className="relative h-30 overflow-hidden rounded-md"
-            style={{ background: effect.picture }}
-          >
-            <div className="absolute inset-x-10 inset-y-4.5 rounded-xl border border-foreground/10 bg-surface/50 shadow-md backdrop-blur-md" />
-          </div>
+          <GlassEffectPreview name={effect.name} />
           <h3 className="font-semibold text-base text-foreground">{effect.title}</h3>
           <p className="text-muted-foreground text-sm leading-normal [&_code]:font-mono [&_code]:text-foreground [&_code]:text-xs">
             {effect.text}

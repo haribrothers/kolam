@@ -8,14 +8,27 @@ export const showcaseLooks = [
   ["enterprise", "Enterprise-sharp"],
 ] as const;
 
-/** Opens the looks showcase, with an optional query such as `?look=brutal`, and returns its parts. */
-export async function openLooksShowcase(page: Page, query = "") {
+/**
+ * Opens the looks showcase, with an optional query such as `?look=brutal`, and returns its parts.
+ * It opens the folded rail sections too, unless `open` is false.
+ */
+export async function openLooksShowcase(page: Page, query = "", { open = true } = {}) {
   await page.goto(`/looks${query}`);
   const rail = page.getByRole("complementary", { name: "Controls" });
   const stage = page.getByTestId("looks-stage");
   if (!query) {
     await expect(stage).toBeVisible();
     await expect(stage.locator("[data-slot=dropdown-menu-popup]")).toBeVisible();
+  }
+  // Scene and Effects start folded so the rail fits a short window; the tests use every control.
+  const openSection = async (name: "Look" | "Scene" | "Effects") => {
+    const trigger = rail.getByRole("button", { name, exact: true });
+    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  };
+  if (open) {
+    await openSection("Scene");
+    await openSection("Effects");
   }
   const radio = (group: string, name: string) =>
     rail.getByRole("radiogroup", { name: group }).getByRole("radio", { name, exact: true });
@@ -24,6 +37,7 @@ export async function openLooksShowcase(page: Page, query = "") {
   return {
     rail,
     stage,
+    openSection,
     tokens: page.getByTestId("looks-tokens"),
     compare: page.getByTestId("looks-compare"),
     radio,

@@ -1,12 +1,14 @@
-import { tokens } from "@kolamui/tokens";
+import { checkSeeThrough, tokens, withSeeThroughContrast } from "@kolamui/tokens";
 import { describe, expect, it } from "vitest";
 import { lookCards, lookTokensData } from "./looks-docs";
 import {
   blockWithChanges,
   changedSliderTokens,
   looksShowcaseData,
+  lowestPassingTint,
   panelGroups,
   showcaseLookIds,
+  sliderTokens,
 } from "./looks-showcase";
 import { queryDefaults, readQuery, writeQuery } from "./looks-url";
 import { cssValueLines } from "./token-reference";
@@ -197,5 +199,23 @@ describe("US-TOK-22 long token values", () => {
     expect(lines.length).toBeGreaterThan(1);
     expect(lines.join(" ").replace(/\s+/g, " ")).toBe(backdrop.replace(/\s+/g, " "));
     for (const line of lines) expect(line.trim().length).toBeLessThanOrEqual(64);
+  });
+});
+
+describe("US-TOK-22 Tint minimum", () => {
+  it("is the lowest Tint whose overlay text keeps 4.5:1, at or below the default", () => {
+    const look = tokens.looks.items.find((item) => item.id === "glass");
+    if (!look) throw new Error("no Glass look");
+    const resolved = withSeeThroughContrast(look);
+    const minimum = lowestPassingTint(resolved);
+    expect(data.tintMinimum).toBe(minimum);
+    expect(minimum).toBeLessThanOrEqual(data.sliders.tint);
+    const at = (tint: number) =>
+      checkSeeThrough({
+        ...resolved,
+        tokens: { ...resolved.tokens, "--overlay-bg": sliderTokens.tint.css(tint) },
+      }).filter((problem) => problem.token === "--overlay-bg" && !problem.hint);
+    expect(at(minimum)).toEqual([]);
+    expect(at(minimum - 1).length).toBeGreaterThan(0);
   });
 });

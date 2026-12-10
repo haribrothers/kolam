@@ -62,8 +62,11 @@ async function measure(browser: Browser): Promise<Run> {
   const rail = page.getByRole("complementary", { name: "Controls" });
   const stage = page.getByTestId("looks-stage");
   await expect(stage).toBeVisible();
-  // Glass is the showcase's first look; Liquid, the moving highlight and Molten go on.
+  // Glass is the showcase's first look; Liquid, the moving highlight and Molten go on. Scene and
+  // Effects start folded.
   await expect(stage).toHaveAttribute("data-look", "glass");
+  await rail.getByRole("button", { name: "Scene", exact: true }).click();
+  await rail.getByRole("button", { name: "Effects", exact: true }).click();
   await rail
     .getByRole("radiogroup", { name: "Glass material" })
     .getByRole("radio", { name: "Liquid" })

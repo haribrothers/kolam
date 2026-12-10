@@ -1,5 +1,7 @@
 import {
+  checkSeeThrough,
   generateLookBlock,
+  type Look,
   lookHints,
   type MotionScheme,
   motionSchemeDeclarations,
@@ -70,6 +72,8 @@ export interface LooksShowcaseData {
   /** Each motion scheme's tokens, to set on the stage. */
   schemes: Record<MotionScheme, Record<string, string>>;
   sliders: SliderDefaults;
+  /** The lowest Tint at which text on Glass overlays keeps 4.5:1 contrast in every theme and mode. */
+  tintMinimum: number;
 }
 
 /** The token groups, by name prefix. */
@@ -193,6 +197,7 @@ export function looksShowcaseData(tokens: Tokens): LooksShowcaseData {
   });
   const glass = tokens.looks.items.find((item) => item.id === "glass");
   const glassTokens = glass ? withSeeThroughContrast(glass).tokens : {};
+  const tintMinimum = glass ? lowestPassingTint(withSeeThroughContrast(glass)) : 0;
   return {
     looks,
     schemes: Object.fromEntries(
@@ -206,7 +211,26 @@ export function looksShowcaseData(tokens: Tokens): LooksShowcaseData {
       highlightSize: defaultHighlightSize,
       highlightIntensity: firstNumber(glassTokens["--specular-intensity"], 20),
     },
+    tintMinimum,
   };
+}
+
+/**
+ * The lowest Tint, the overlay layer's opacity, at which text on dialogs and menus still keeps
+ * 4.5:1 contrast over the grounds the see-through check uses, in every built-in theme and mode.
+ */
+export function lowestPassingTint(glass: Look): number {
+  for (let tint = 0; tint < 100; tint++) {
+    const look = {
+      ...glass,
+      tokens: { ...glass.tokens, [sliderTokens.tint.token]: sliderTokens.tint.css(tint) },
+    };
+    const problems = checkSeeThrough(look);
+    if (!problems.some((problem) => problem.token === sliderTokens.tint.token && !problem.hint)) {
+      return tint;
+    }
+  }
+  return 100;
 }
 
 /** The values the effect sliders hold. */

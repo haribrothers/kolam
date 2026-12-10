@@ -54,6 +54,32 @@ test.describe("US-TOK-22 looks showcase", () => {
     expect(railBox?.x).toBeGreaterThan((stageBox?.x ?? 0) + (stageBox?.width ?? 0) - 1);
   });
 
+  test("folds Scene and Effects so the rail fits a 1280 × 800 window, and opens them on click", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const { rail, openSection } = await openLooksShowcase(page, "", { open: false });
+    const trigger = (name: string) => rail.getByRole("button", { name, exact: true });
+    await expect(trigger("Look")).toHaveAttribute("aria-expanded", "true");
+    await expect(trigger("Scene")).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger("Effects")).toHaveAttribute("aria-expanded", "false");
+    await expect(rail.getByRole("group", { name: "Background" })).toHaveCount(0);
+    // It fits under the 64 px header with room to spare, so it sticks without scrolling the page.
+    const box = await rail.boundingBox();
+    expect(box?.height).toBeLessThanOrEqual(800 - 80 - 16);
+    await openSection("Effects");
+    await expect(rail.getByRole("slider", { name: "Refraction", exact: true })).toBeVisible();
+  });
+
+  test("opens Scene when the link sets a background, popup or photo", async ({ page }) => {
+    const { rail } = await openLooksShowcase(page, "?bg=dots", { open: false });
+    await expect(rail.getByRole("button", { name: "Scene", exact: true })).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await expect(rail.getByRole("group", { name: "Background" })).toBeVisible();
+  });
+
   test("puts the stage and every Compare tile on the picked background", async ({ page }) => {
     const showcase = await openLooksShowcase(page);
     for (const [name, id] of backgrounds) {
@@ -84,6 +110,8 @@ test.describe("US-TOK-22 looks showcase", () => {
   test("animated backgrounds run, follow the pointer, and stop off screen", async ({ page }) => {
     const showcase = await openLooksShowcase(page);
     await showcase.pickBackground("Molten");
+    // Reaching Molten low in the open rail can scroll the stage away; it runs once it is back.
+    await page.evaluate(() => window.scrollTo(0, 0));
     const canvas = showcase.stage.locator("[data-background-canvas=molten]");
     await expect(canvas).toHaveAttribute("data-running", "");
     // Off screen, it stops. Room under the page lets the stage scroll right out of view.
@@ -216,6 +244,21 @@ test.describe("US-TOK-22 looks showcase", () => {
         (node as HTMLElement).style.getPropertyValue("--overlay-bg"),
       ),
     ).toBe("");
+  });
+
+  test("warns next to Copy CSS when Tint drops below the readable minimum", async ({ page }) => {
+    const showcase = await openLooksShowcase(page);
+    const warning = showcase.tokens.getByTestId("looks-tint-warning");
+    await expect(warning).toHaveCount(0);
+    // 66% by default; 62% is the lowest that keeps 4.5:1 on overlays.
+    await showcase.slider("Tint").focus();
+    for (let step = 0; step < 4; step++) await page.keyboard.press("ArrowLeft");
+    await expect(warning).toHaveCount(0);
+    await page.keyboard.press("ArrowLeft");
+    await expect(warning).toContainText("At 61%, text on dialogs and menus drops below 4.5:1");
+    await expect(warning).toContainText("62% or more keeps it readable");
+    await page.keyboard.press("ArrowRight");
+    await expect(warning).toHaveCount(0);
   });
 
   test("Compare shows the five looks side by side with the same DOM", async ({ page }) => {
@@ -450,6 +493,28 @@ test.describe("US-TOK-22 looks showcase", () => {
 
 test.describe("US-TOK-22 Looks docs page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("shows liquid glass and the moving highlight live, the light following the pointer", async ({
+    page,
+  }) => {
+    await page.goto("/docs/looks");
+    const liquid = page.locator("[data-glass-effect-preview=liquid-glass]");
+    const highlight = page.locator("[data-glass-effect-preview=specular]");
+    await highlight.scrollIntoViewIfNeeded();
+    await expect(liquid).toHaveAttribute("data-playing", "");
+    await expect(highlight).toHaveAttribute("data-playing", "");
+    await expect(liquid.locator("[data-float]")).toBeVisible();
+    const card = highlight.locator("[data-slot=card]");
+    await expect(card).toHaveAttribute("data-specular", "");
+    const box = await card.boundingBox();
+    if (!box) throw new Error("no card box");
+    const x = () =>
+      card.evaluate((node) => (node as HTMLElement).style.getPropertyValue("--specular-x"));
+    await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2);
+    await expect.poll(async () => Number.parseFloat(await x())).toBeLessThan(box.width * 0.35);
+    await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+    await expect.poll(async () => Number.parseFloat(await x())).toBeGreaterThan(box.width * 0.65);
+  });
 
   test("sits after Theming and tokens in the sidebar and has every section", async ({ page }) => {
     await page.goto("/docs/looks");

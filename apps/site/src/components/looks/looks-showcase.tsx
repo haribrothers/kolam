@@ -1,6 +1,12 @@
 "use client";
 
+import { Alert } from "@internal/ui/components/alert";
 import { Button } from "@internal/ui/components/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@internal/ui/components/collapsible";
 import { CopyButton } from "@internal/ui/components/copy-button";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Slider } from "@internal/ui/components/slider";
@@ -189,18 +195,43 @@ function Row({ label, id, children }: { label: string; id: string; children: Rea
   );
 }
 
-function RailSection({ title, children }: { title: string; children: ReactNode }) {
+/**
+ * A section of the control rail that folds to its heading, so the rail fits a short window with
+ * one or two sections open.
+ */
+function RailSection({
+  title,
+  open,
+  onOpenChange,
+  children,
+}: {
+  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  children: ReactNode;
+}) {
   const id = `looks-rail-${title.toLowerCase()}`;
   return (
-    <section
-      aria-labelledby={id}
-      className="flex flex-col gap-3 border-border border-t p-4 first:border-t-0"
+    <Collapsible
+      open={open}
+      onOpenChange={onOpenChange}
+      className="border-border border-t first:border-t-0"
     >
-      <h2 id={id} className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
-        {title}
-      </h2>
-      {children}
-    </section>
+      <section
+        aria-labelledby={id}
+        data-rail-section={title.toLowerCase()}
+        className="flex flex-col"
+      >
+        <h2 id={id} className="flex">
+          <CollapsibleTrigger className="min-h-11 flex-1 rounded-none px-4 font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+            {title}
+          </CollapsibleTrigger>
+        </h2>
+        <CollapsibleContent className="flex flex-col gap-3 px-4 pt-0 pb-4">
+          {children}
+        </CollapsibleContent>
+      </section>
+    </Collapsible>
   );
 }
 
@@ -215,12 +246,14 @@ function TokenPanel({
   photo,
   sliderValues,
   sliderDefaults,
+  tintMinimum,
 }: {
   look: ShowcaseLook;
   scene: Scene;
   photo: PhotoId;
   sliderValues: SliderValues;
   sliderDefaults: SliderValues;
+  tintMinimum: number;
 }) {
   const solid = isSolid(scene);
   const changed = look.id === "glass" ? scene.changed : {};
@@ -248,6 +281,12 @@ function TokenPanel({
         <p className="flex-1 text-muted-foreground text-sm">{summary}</p>
         {block ? <CopyButton value={block} label="Copy CSS" size="md" /> : null}
       </div>
+      {look.id === "glass" && sliderValues.tint < tintMinimum ? (
+        <Alert data-testid="looks-tint-warning" variant="warning" title="Tint is low for reading">
+          At {sliderValues.tint}%, text on dialogs and menus drops below 4.5:1 contrast in some
+          themes. Copy CSS copies it as set; {tintMinimum}% or more keeps it readable.
+        </Alert>
+      ) : null}
       <TokenGroupList key={look.id} groups={groups} />
       <p className="border-border border-t pt-2.5 text-muted-foreground text-xs leading-normal">
         {solid
@@ -325,9 +364,25 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
   // The setup comes from the URL once the page runs, and each change goes back into it without
   // adding a history entry or moving the page.
   const [fromUrl, setFromUrl] = useState(false);
+  // Look starts open; Scene and Effects fold so the rail fits a short window. Scene opens by
+  // itself when the link sets a background, popup or photo.
+  const [sections, setSections] = useState({ look: true, scene: false, effects: false });
+  const section = (key: keyof typeof sections) => ({
+    open: sections[key],
+    onOpenChange: (open: boolean) => setSections((current) => ({ ...current, [key]: open })),
+  });
   useLayoutEffect(() => {
-    setSettings(readQuery(window.location.search, queryFields));
+    const read = readQuery(window.location.search, queryFields);
+    setSettings(read);
     setFromUrl(true);
+    const initial = queryDefaults(queryFields);
+    if (
+      read.background !== initial.background ||
+      read.popup !== initial.popup ||
+      read.photo !== initial.photo
+    ) {
+      setSections((current) => ({ ...current, scene: true }));
+    }
   }, []);
   useEffect(() => {
     if (!fromUrl) return;
@@ -435,6 +490,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
             photo={photo}
             sliderValues={values}
             sliderDefaults={defaults}
+            tintMinimum={data.tintMinimum}
           />
         </div>
         <aside
@@ -447,7 +503,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
           }
           className="flex flex-col self-start rounded-card border border-border bg-surface lg:sticky lg:top-(--rail-top,5rem)"
         >
-          <RailSection title="Look">
+          <RailSection title="Look" {...section("look")}>
             <Row label="View" id="looks-view">
               <SegmentedControl
                 aria-label="View"
@@ -564,7 +620,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
               </ToggleGroup>
             </Row>
           </RailSection>
-          <RailSection title="Scene">
+          <RailSection title="Scene" {...section("scene")}>
             <span id="looks-background" className="font-semibold text-muted-foreground text-xs">
               Background
             </span>
@@ -634,7 +690,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
               on the photo card.
             </p>
           </RailSection>
-          <RailSection title="Effects">
+          <RailSection title="Effects" {...section("effects")}>
             <div className="flex flex-wrap gap-1.5">
               <Toggle
                 size="sm"
