@@ -24,9 +24,6 @@
     "--border-width-surface",
     "--overlay-border-color",
     "--border-color-surface",
-    "--overlay-shadow",
-    "--chrome-alpha",
-    "--chrome-filter",
-    "--chrome-border-color"
+    "--overlay-shadow"
   ]
 }
