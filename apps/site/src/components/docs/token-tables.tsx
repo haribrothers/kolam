@@ -18,6 +18,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs
 import { Tooltip } from "@internal/ui/components/tooltip";
 import { focusRing } from "@internal/ui/system/control";
 import {
+  cssValueLines,
   groupColourRows,
   type TokenGroup,
   type TokenRow,
@@ -38,10 +39,26 @@ function Swatch({ color }: { color: string }) {
 
 function ModeValue({ value, swatch }: { value: string | undefined; swatch?: boolean }) {
   if (value === undefined) return null;
+  const lines = cssValueLines(value);
+  if (lines.length === 1) {
+    return (
+      <span className="inline-flex items-center gap-2 font-mono text-xs">
+        {swatch ? <Swatch color={value} /> : null}
+        {value}
+      </span>
+    );
+  }
+  // A long value, such as a stack of gradients: one layer per line, its arguments indented.
   return (
-    <span className="inline-flex items-center gap-2 font-mono text-xs">
+    <span className="inline-flex items-start gap-2 font-mono text-xs">
       {swatch ? <Swatch color={value} /> : null}
-      {value}
+      <span className="flex flex-col">
+        {lines.map((line, index) => (
+          <span key={`${index}-${line}`} className="whitespace-pre">
+            {line}
+          </span>
+        ))}
+      </span>
     </span>
   );
 }
@@ -85,7 +102,10 @@ function Value({ row }: { row: TokenRow }) {
   return (
     <span className="flex flex-col gap-1">
       <ModeValue value={row.light} swatch={row.swatch} />
-      <span className="font-mono text-muted-foreground text-xs">Dark {row.dark}</span>
+      <span className="flex gap-1 text-muted-foreground">
+        <span className="font-mono text-xs">Dark </span>
+        <ModeValue value={row.dark} />
+      </span>
     </span>
   );
 }
@@ -139,7 +159,7 @@ function TokenTable({
                 </TableCell>
               </>
             ) : (
-              <TableCell className="max-w-64 break-words">
+              <TableCell className="max-w-md break-words">
                 <Value row={row} />
                 {row.contrast ? (
                   <ContrastValue token={row.token} value={row.contrast} solid={row.solid} />

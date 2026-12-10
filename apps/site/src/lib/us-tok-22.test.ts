@@ -9,6 +9,7 @@ import {
   showcaseLookIds,
 } from "./looks-showcase";
 import { queryDefaults, readQuery, writeQuery } from "./looks-url";
+import { cssValueLines } from "./token-reference";
 
 const data = looksShowcaseData(tokens);
 const glass = data.looks.find((look) => look.id === "glass");
@@ -169,5 +170,32 @@ describe("US-TOK-22 Looks docs page", () => {
     const flat = looks.find((look) => look.id === "flat");
     expect(flat?.note).toBe("Flat sets no tokens: every component keeps its own defaults.");
     expect(flat?.groups).toEqual([]);
+  });
+});
+
+describe("US-TOK-22 long token values", () => {
+  it("keeps a short value on one line", () => {
+    expect(cssValueLines("blur(28px) saturate(1.6)")).toEqual(["blur(28px) saturate(1.6)"]);
+  });
+
+  it("shows a gradient stack one layer per line, a long layer's arguments indented", () => {
+    const value =
+      "radial-gradient(at 12% 18%, color-mix(in oklab, var(--chart-1) 50%, transparent) 0, transparent 45%), var(--background)";
+    expect(cssValueLines(value)).toEqual([
+      "radial-gradient(at 12% 18%,",
+      "  color-mix(in oklab, var(--chart-1) 50%, transparent) 0,",
+      "  transparent 45%),",
+      "var(--background)",
+    ]);
+  });
+
+  it("breaks the Glass backdrop without splitting a word", () => {
+    const glass = tokens.looks.items.find((item) => item.id === "glass");
+    const backdrop = glass?.tokens["--look-backdrop"];
+    if (typeof backdrop !== "string") throw new Error("no Glass backdrop");
+    const lines = cssValueLines(backdrop);
+    expect(lines.length).toBeGreaterThan(1);
+    expect(lines.join(" ").replace(/\s+/g, " ")).toBe(backdrop.replace(/\s+/g, " "));
+    for (const line of lines) expect(line.trim().length).toBeLessThanOrEqual(64);
   });
 });

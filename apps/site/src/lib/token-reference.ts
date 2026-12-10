@@ -149,6 +149,51 @@ export function shortUsage(usage: string): string {
   return text;
 }
 
+/** Splits a CSS value at the commas outside `depth` levels of brackets. */
+function splitAtDepth(value: string, depth: number): string[] {
+  const parts: string[] = [];
+  let level = 0;
+  let start = 0;
+  for (let i = 0; i < value.length; i++) {
+    const char = value[i];
+    if (char === "(") level++;
+    else if (char === ")") level--;
+    else if (char === "," && level === depth) {
+      parts.push(value.slice(start, i).trim());
+      start = i + 1;
+    }
+  }
+  parts.push(value.slice(start).trim());
+  return parts;
+}
+
+/**
+ * A long CSS value as lines to show in a table: one line per comma-separated layer, and a layer
+ * still longer than `max` broken at its own function's commas with the arguments indented, so a
+ * gradient stack reads layer by layer instead of breaking mid-word. A value up to `max` is one
+ * line.
+ */
+export function cssValueLines(value: string, max = 64): string[] {
+  if (value.length <= max) return [value];
+  const layers = splitAtDepth(value, 0);
+  const lines: string[] = [];
+  layers.forEach((layer, index) => {
+    const comma = index < layers.length - 1 ? "," : "";
+    const call = /^([\w-]+)\((.*)\)$/s.exec(layer);
+    if (layer.length + comma.length <= max || !call) {
+      lines.push(layer + comma);
+      return;
+    }
+    const args = splitAtDepth(call[2] ?? "", 0);
+    args.forEach((arg, at) => {
+      const first = at === 0;
+      const last = at === args.length - 1;
+      lines.push(`${first ? `${call[1]}(` : "  "}${arg}${last ? `)${comma}` : ","}`);
+    });
+  });
+  return lines;
+}
+
 function colourClass(name: string, role: string): string {
   if (/foreground$|-text$/.test(name) || role === "text" || role === "icon") return `text-${name}`;
   if (role === "border") return `border-${name}`;

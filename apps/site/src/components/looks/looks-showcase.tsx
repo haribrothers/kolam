@@ -22,6 +22,7 @@ import {
   useEffect,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { TokenGroupList } from "@/components/docs/token-tables";
@@ -274,9 +275,37 @@ function useEffectsRunning(names: string[]) {
  * The looks showcase: the sample screen in a look, mode, background and popup, the control rail
  * beside it, Compare with every look side by side, and the look's tokens under the stage.
  */
+/**
+ * Where the control rail sticks. A rail that fits under the header sticks just below it; a taller
+ * rail scrolls with the page until its foot reaches the bottom of the window and sticks there, so
+ * every control can be reached without a scroll box inside the rail.
+ */
+function useRailTop() {
+  const ref = useRef<HTMLElement>(null);
+  const [top, setTop] = useState<number>();
+  useLayoutEffect(() => {
+    const rail = ref.current;
+    if (!rail) return;
+    const update = () => {
+      const below = 80; // the header and a gap
+      setTop(Math.min(below, window.innerHeight - rail.offsetHeight - 16));
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(rail);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+  return { ref, top };
+}
+
 export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
   const defaults = data.sliders;
   const [settings, setSettings] = useState<Settings>(() => queryDefaults(queryFields));
+  const rail = useRailTop();
   const { view, material, radius, mode, transparency, scheme, background, popup, photo } = settings;
   const lookId = settings.look;
   const set =
@@ -409,8 +438,14 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
           />
         </div>
         <aside
+          ref={rail.ref}
           aria-label="Controls"
-          className="flex flex-col rounded-card border border-border bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain"
+          style={
+            rail.top === undefined
+              ? undefined
+              : ({ "--rail-top": `${rail.top}px` } as CSSProperties)
+          }
+          className="flex flex-col self-start rounded-card border border-border bg-surface lg:sticky lg:top-(--rail-top,5rem)"
         >
           <RailSection title="Look">
             <Row label="View" id="looks-view">
