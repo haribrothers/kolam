@@ -1,5 +1,6 @@
 "use client";
 
+import { Badge } from "@internal/ui/components/badge";
 import {
   Collapsible,
   CollapsibleContent,
@@ -18,6 +19,7 @@ import { Tooltip } from "@internal/ui/components/tooltip";
 import { focusRing } from "@internal/ui/system/control";
 import {
   groupColourRows,
+  type TokenGroup,
   type TokenRow,
   type TokenTab,
   tokenTabLabels,
@@ -44,10 +46,14 @@ function ModeValue({ value, swatch }: { value: string | undefined; swatch?: bool
   );
 }
 
-/** A marker for a token whose high-contrast value differs, with that value in a tooltip. */
-function ContrastValue({ token, value }: { token: string; value: string }) {
+/**
+ * A marker for a token whose high-contrast value differs, with that value in a tooltip. A look
+ * token that turns solid resets in high contrast and with reduced transparency alike.
+ */
+function ContrastValue({ token, value, solid }: { token: string; value: string; solid?: boolean }) {
+  const when = solid ? "High contrast and reduced transparency" : "High contrast";
   return (
-    <Tooltip content={`High contrast: ${value}`}>
+    <Tooltip content={`${when}: ${value}`}>
       <button
         type="button"
         className={`ms-2 inline-flex h-5 items-center justify-center rounded-xs pointer-coarse:min-h-touch-min pointer-coarse:min-w-touch-min border border-border px-1 font-mono text-[0.6875rem] text-muted-foreground ${focusRing}`}
@@ -55,7 +61,7 @@ function ContrastValue({ token, value }: { token: string; value: string }) {
         HC
         <span className="sr-only">
           {" "}
-          (high contrast value of {token}: {value})
+          ({when.toLowerCase()} value of {token}: {value})
         </span>
       </button>
     </Tooltip>
@@ -63,19 +69,41 @@ function ContrastValue({ token, value }: { token: string; value: string }) {
 }
 
 function Value({ row }: { row: TokenRow }) {
-  if (row.value !== undefined) return <ModeValue value={row.value} />;
+  const changed = row.changed ? (
+    <Badge variant="accent" size="sm" className="ms-2">
+      changed
+    </Badge>
+  ) : null;
+  if (row.value !== undefined) {
+    return (
+      <span className="inline-flex flex-wrap items-center gap-y-1">
+        <ModeValue value={row.value} swatch={row.swatch} />
+        {changed}
+      </span>
+    );
+  }
   return (
     <span className="flex flex-col gap-1">
-      <ModeValue value={row.light} />
+      <ModeValue value={row.light} swatch={row.swatch} />
       <span className="font-mono text-muted-foreground text-xs">Dark {row.dark}</span>
     </span>
   );
 }
 
-function TokenTable({ tab, rows, label }: { tab: TokenTab; rows: TokenRow[]; label?: string }) {
+function TokenTable({
+  tab,
+  rows,
+  label,
+}: {
+  tab: TokenTab | "group";
+  rows: TokenRow[];
+  label?: string;
+}) {
   const colour = tab === "colour";
+  // A look's groups have no Tailwind classes, so they leave that column out.
+  const tailwind = tab !== "group";
   return (
-    <Table aria-label={label ?? `${tokenTabLabels[tab]} tokens`}>
+    <Table aria-label={label ?? `${tab === "group" ? "Look" : tokenTabLabels[tab]} tokens`}>
       <TableHeader>
         <TableRow>
           <TableHead>Token</TableHead>
@@ -87,13 +115,18 @@ function TokenTable({ tab, rows, label }: { tab: TokenTab; rows: TokenRow[]; lab
           ) : (
             <TableHead>Value</TableHead>
           )}
-          <TableHead>Tailwind</TableHead>
+          {tailwind ? <TableHead>Tailwind</TableHead> : null}
           <TableHead>Used for</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
         {rows.map((row) => (
-          <TableRow key={row.token} data-token={row.name}>
+          <TableRow
+            key={row.token}
+            data-token={row.name}
+            data-solid={row.solid ? "" : undefined}
+            data-changed={row.changed ? "" : undefined}
+          >
             <TableCell className="whitespace-nowrap font-mono text-xs">{row.token}</TableCell>
             {colour ? (
               <>
@@ -108,12 +141,16 @@ function TokenTable({ tab, rows, label }: { tab: TokenTab; rows: TokenRow[]; lab
             ) : (
               <TableCell className="max-w-64 break-words">
                 <Value row={row} />
-                {row.contrast ? <ContrastValue token={row.token} value={row.contrast} /> : null}
+                {row.contrast ? (
+                  <ContrastValue token={row.token} value={row.contrast} solid={row.solid} />
+                ) : null}
               </TableCell>
             )}
-            <TableCell className="whitespace-nowrap font-mono text-muted-foreground text-xs">
-              {row.tailwind || "—"}
-            </TableCell>
+            {tailwind ? (
+              <TableCell className="whitespace-nowrap font-mono text-muted-foreground text-xs">
+                {row.tailwind || "—"}
+              </TableCell>
+            ) : null}
             <TableCell className="min-w-56">{row.usedFor}</TableCell>
           </TableRow>
         ))}
@@ -183,6 +220,39 @@ export function TokenTables({ groups }: { groups: Record<TokenTab, TokenRow[]> }
           ) : (
             <TokenTable tab={tab} rows={groups[tab]} />
           )}
+        </TabsPanel>
+      ))}
+    </Tabs>
+  );
+}
+
+/**
+ * Token groups with a tab each and the same tables as the token reference, such as the tokens a
+ * look sets. `label` names the tab list.
+ */
+export function TokenGroupTables({
+  groups,
+  label = "Token groups",
+  className = "",
+}: {
+  groups: TokenGroup[];
+  label?: string;
+  className?: string;
+}) {
+  const first = groups[0];
+  if (!first) return null;
+  return (
+    <Tabs variant="pill" defaultValue={first.id} className={`not-prose ${className}`}>
+      <TabsList aria-label={label}>
+        {groups.map((group) => (
+          <TabsTab key={group.id} value={group.id}>
+            {group.title}
+          </TabsTab>
+        ))}
+      </TabsList>
+      {groups.map((group) => (
+        <TabsPanel key={group.id} value={group.id} className="mt-4" data-group={group.title}>
+          <TokenTable tab="group" rows={group.rows} label={`${group.title} tokens`} />
         </TabsPanel>
       ))}
     </Tabs>

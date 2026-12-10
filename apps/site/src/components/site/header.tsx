@@ -49,7 +49,7 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
         </div>
 
         <nav aria-label="Main" className="hidden md:block">
-          <ul className="flex items-center gap-5 text-sm">
+          <ul className="flex items-center gap-3 text-sm lg:gap-5">
             {nav.map((link) => (
               <li key={link.href}>
                 <Link

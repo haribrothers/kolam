@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { themeScript, themeStorageKey } from "../components/site/theme-script";
+import { showsLooksPage } from "./looks-page";
 import { showsMotionPages } from "./motion-pages";
 import {
   currentSection,
@@ -22,15 +23,16 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Blocks",
       "Templates",
       "Themes",
+      "Looks",
       "Studio",
       "Pricing",
     ]);
   });
 
-  it("hides Motion and Effects until phase 3, Blocks and Templates until 4, Studio until 5 and Pricing until 6", () => {
+  it("hides Motion, Effects and Looks until phase 3, Blocks and Templates until 4, Studio until 5 and Pricing until 6", () => {
     expect(labels(1)).toEqual(["Docs", "Components", "Themes"]);
     expect(labels(2)).toEqual(["Docs", "Components", "Themes"]);
-    expect(labels(3)).toEqual(["Docs", "Components", "Motion", "Effects", "Themes"]);
+    expect(labels(3)).toEqual(["Docs", "Components", "Motion", "Effects", "Themes", "Looks"]);
     expect(labels(4)).toEqual([
       "Docs",
       "Components",
@@ -39,15 +41,17 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Blocks",
       "Templates",
       "Themes",
+      "Looks",
     ]);
     expect(labels(5)).toContain("Studio");
     expect(labels(5)).not.toContain("Pricing");
     expect(labels(6)).toContain("Pricing");
   });
 
-  it("shows Motion and Effects on staging before phase 3 ships, and nothing else early", () => {
-    expect(labels(1, "staging")).toEqual(["Docs", "Components", "Motion", "Effects", "Themes"]);
-    expect(labels(2, "staging")).toEqual(["Docs", "Components", "Motion", "Effects", "Themes"]);
+  it("shows Motion, Effects and Looks on staging before phase 3 ships, and nothing else early", () => {
+    const early = ["Docs", "Components", "Motion", "Effects", "Themes", "Looks"];
+    expect(labels(1, "staging")).toEqual(early);
+    expect(labels(2, "staging")).toEqual(early);
     expect(labels(6, "staging")).toEqual(labels(6, "production"));
   });
 
@@ -91,6 +95,17 @@ describe("US-SITE-07 site header and theme toggle", () => {
       expect(currentSection("/docs/motion", nav)).toBe("/docs");
       expect(currentSection("/docs/components/button", nav)).toBe("/docs/components");
     }
+  });
+
+  it("links Looks to the looks showcase and marks it there, like Motion and Effects", () => {
+    expect(showsLooksPage("staging", { shippedPhase: 1 })).toBe(true);
+    expect(showsLooksPage("production", { shippedPhase: 2 })).toBe(false);
+    expect(showsLooksPage("production", { shippedPhase: 3 })).toBe(true);
+    const nav = headerNav({ shippedPhase: 3 });
+    expect(nav.find((link) => link.label === "Looks")?.href).toBe("/looks");
+    expect(currentSection("/looks", nav)).toBe("/looks");
+    // The Looks docs page stays under Docs.
+    expect(currentSection("/docs/looks", nav)).toBe("/docs");
   });
 
   it("shows the Preview chip until Kolam UI 1.0 ships with phase 4", () => {

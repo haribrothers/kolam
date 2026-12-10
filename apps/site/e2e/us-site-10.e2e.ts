@@ -14,7 +14,7 @@ test.describe("US-SITE-10 phone menu", () => {
     await expect(sheet(page)).toBeVisible();
     await expect(
       sheet(page).getByRole("navigation", { name: "Main" }).getByRole("link"),
-    ).toHaveText(["Docs", "Components", "Motion", "Effects", "Themes"]);
+    ).toHaveText(["Docs", "Components", "Motion", "Effects", "Themes", "Looks"]);
     await expect(sheet(page).getByRole("link", { name: "Docs" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -27,6 +27,10 @@ test.describe("US-SITE-10 phone menu", () => {
       "href",
       "/effects",
     );
+    await expect(sheet(page).getByRole("link", { name: "Looks" })).toHaveAttribute(
+      "href",
+      "/looks",
+    );
     await expect(sheet(page).getByRole("button", { name: "Dark mode" })).toBeVisible();
     // Open Studio waits for phase 5, like the header's Studio link.
     await expect(sheet(page).getByRole("link", { name: "Open Studio" })).toHaveCount(0);
@@ -36,10 +40,13 @@ test.describe("US-SITE-10 phone menu", () => {
     expect(Math.round((box?.x ?? 0) + (box?.width ?? 0))).toBe(390);
   });
 
-  test("marks Motion on the preset gallery and Effects on an effect's page", async ({ page }) => {
+  test("marks Motion on the preset gallery, Effects on an effect's page and Looks on the Looks page", async ({
+    page,
+  }) => {
     for (const [path, name] of [
       ["/motion", "Motion"],
       ["/effects/marquee", "Effects"],
+      ["/looks", "Looks"],
     ] as const) {
       await page.goto(path);
       await menuButton(page).click();

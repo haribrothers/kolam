@@ -22,6 +22,7 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
+import { Column, GlassEffects, LookCards, LooksBand, LooksIntro, LookTokens } from "./looks-docs";
 import { MotionMoments, MotionSchemes, MotionTokens, OwnPreset, UsePreset } from "./motion-docs";
 import { PageChanges } from "./page-changes";
 import { ThemeSettings } from "./theme-settings";
@@ -158,6 +159,12 @@ export const mdxComponents: MDXComponents = {
   PageChanges,
   ThemeSettings,
   GlassSurfaces,
+  LooksIntro,
+  LookCards,
+  LookTokens,
+  Column,
+  GlassEffects,
+  LooksBand,
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,

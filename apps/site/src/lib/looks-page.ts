@@ -1,22 +1,20 @@
-import type { Root } from "fumadocs-core/page-tree";
-import { source } from "./source.ts";
+import type { PhaseContext } from "@internal/config/flags";
+import { isSectionShown } from "./motion-pages.ts";
+import type { SiteEnvironment } from "./release.ts";
 
 /** Where the looks showcase lives. */
-export const looksPageUrl = "/docs/looks";
+export const looksPageUrl = "/looks";
+
+/** The Looks docs page. */
+export const looksDocsUrl = "/docs/looks";
+
+/** The showcase opened on one look: `/looks?look=brutal`. */
+export const looksPageFor = (look: string): string => `${looksPageUrl}?look=${look}`;
 
 /**
- * The looks showcase ships with the "Theming and tokens" page that links to it: a build that
- * leaves that page out leaves the showcase out too.
+ * Whether a build serves the looks showcase and links to it from the header: with Motion and
+ * Effects, always on staging and on production once phase 3 ships.
  */
-export function showsLooksPage(): boolean {
-  return source.getPage(["theming"]) !== undefined;
-}
-
-/** The docs sidebar's tree without the showcase's link, in a build that leaves it out. */
-export function withLooksLink(tree: Root, shown = showsLooksPage()): Root {
-  if (shown) return tree;
-  return {
-    ...tree,
-    children: tree.children.filter((node) => !(node.type === "page" && node.url === looksPageUrl)),
-  };
+export function showsLooksPage(environment: SiteEnvironment, context?: PhaseContext): boolean {
+  return isSectionShown("motion", environment, context);
 }

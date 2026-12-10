@@ -16,16 +16,26 @@ import { liquidGlass, refractsHere } from "@internal/ui/effects/liquid-glass";
 import { ripple } from "@internal/ui/effects/ripple";
 import { specular } from "@internal/ui/effects/specular";
 import type { MotionScheme } from "@kolamui/tokens";
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
+import { TokenGroupTables } from "@/components/docs/token-tables";
 import {
   blockWithChanges,
   changedSliderTokens,
   type LooksShowcaseData,
+  panelGroups,
   type ShowcaseLook,
   type ShowcaseLookId,
   type SliderValues,
   showcaseLookIds,
 } from "@/lib/looks-showcase";
+import { type QuerySettings, queryDefaults, readQuery, writeQuery } from "@/lib/looks-url";
 import {
   type BackgroundId,
   BackgroundThumbnail,
@@ -79,6 +89,30 @@ const sliders: {
   { key: "highlightSize", label: "Highlight size", min: 80, max: 360, unit: " px" },
   { key: "highlightIntensity", label: "Highlight intensity", min: 0, max: 60, unit: "%" },
 ];
+
+/** A list of options with one moved to the front, so it is the query field's default. */
+const first = <T extends string>(value: T, all: readonly T[]): T[] => [
+  value,
+  ...all.filter((item) => item !== value),
+];
+
+/**
+ * The settings the URL query records, each with its values, the default first. Defaults are left
+ * out of the URL; a missing or unknown value falls back to the default.
+ */
+const queryFields = {
+  view: { key: "view", values: ["screen", "compare"] as const },
+  look: { key: "look", values: first<ShowcaseLookId>("glass", showcaseLookIds) },
+  material: { key: "material", values: ["frosted", "liquid"] as const },
+  radius: { key: "radius", values: ["md", "none", "sm", "lg", "full"] as const },
+  mode: { key: "mode", values: ["light", "dark", "contrast"] as const },
+  transparency: { key: "transparency", values: ["system", "reduce"] as const },
+  scheme: { key: "motion", values: schemes },
+  background: { key: "bg", values: backgrounds.map((item) => item.id) as BackgroundId[] },
+  popup: { key: "popup", values: first<LooksPopup>("menu", looksPopups) },
+  photo: { key: "photo", values: Object.keys(showcasePhotos) as PhotoId[] },
+};
+type Settings = QuerySettings<typeof queryFields>;
 
 /** Chip groups in the rail: separate rounded chips, the picked one filled. */
 const chipGroup = "flex-wrap gap-1.5 border-0 bg-transparent p-0";
@@ -169,27 +203,11 @@ function RailSection({ title, children }: { title: string; children: ReactNode }
   );
 }
 
-/** One row of the token panel. */
-function TokenRow({ name, value, tag }: { name: string; value: string; tag?: string }) {
-  return (
-    <div
-      data-token={name}
-      data-tag={tag}
-      className="flex flex-col gap-0.5 border-border border-t py-2 text-xs"
-    >
-      <code className="font-mono text-foreground">
-        {name}
-        {tag ? (
-          <span className="ms-1.5 font-sans text-[0.625rem] text-accent-text">{tag}</span>
-        ) : null}
-      </code>
-      <code className="line-clamp-2 break-words font-mono text-[0.6875rem] text-muted-foreground leading-snug">
-        {value}
-      </code>
-    </div>
-  );
-}
-
+/**
+ * The look's tokens under the stage, in the same tables as the token reference: a tab per group,
+ * dark values under the light ones, an HC marker on tokens that turn solid, and slider changes
+ * marked changed.
+ */
 function TokenPanel({
   look,
   scene,
@@ -204,46 +222,18 @@ function TokenPanel({
   sliderDefaults: SliderValues;
 }) {
   const solid = isSolid(scene);
-  const dark = scene.mode === "dark";
   const changed = look.id === "glass" ? scene.changed : {};
-  const hint = showcasePhotos[photo].hint;
-  const groups = look.groups.map((group) => ({
-    name: group.name,
-    rows: group.tokens.map((token) => {
-      if (solid && token.solid) return { name: token.name, value: "initial", tag: "solid" };
-      const moved = changed[token.name];
-      if (moved !== undefined) return { name: token.name, value: moved, tag: "changed" };
-      if (dark && token.dark !== undefined) {
-        return { name: token.name, value: token.dark, tag: "dark" };
-      }
-      return { name: token.name, value: token.value };
-    }),
-  }));
-  if (look.id === "glass") {
-    const size = `${sliderValues.highlightSize}px`;
-    const moved = sliderValues.highlightSize !== sliderDefaults.highlightSize;
-    groups
-      .find((group) => group.name === "Effects")
-      ?.rows.push({
-        name: "--specular-size",
-        value: size,
-        tag: moved ? "changed · effect" : "effect",
-      });
-    const values = look.hints[hint] ?? {};
-    groups.push({
-      name: `Photo · data-backdrop="${hint}"`,
-      rows: Object.entries(values).map(([name, value]) => ({
-        name,
-        value: solid ? "initial" : value,
-        tag: solid ? "solid" : "hint",
-      })),
-    });
-  }
+  const groups = panelGroups(look, {
+    changed,
+    highlightSize: sliderValues.highlightSize,
+    highlightMoved: sliderValues.highlightSize !== sliderDefaults.highlightSize,
+    hint: showcasePhotos[photo].hint,
+  });
   const block = blockWithChanges(look.block, changed);
   const summary =
     look.id === "flat"
       ? "Flat sets no tokens: every component uses its own defaults."
-      : `${look.name} sets ${look.count} tokens in [data-look="${look.id}"]${dark ? "; dark values are marked." : "."}`;
+      : `${look.name} sets ${look.count} tokens in [data-look="${look.id}"].`;
   return (
     <section
       aria-labelledby="looks-tokens"
@@ -257,23 +247,10 @@ function TokenPanel({
         <p className="flex-1 text-muted-foreground text-sm">{summary}</p>
         {block ? <CopyButton value={block} label="Copy CSS" size="md" /> : null}
       </div>
-      {groups.length > 0 ? (
-        <div className="gap-7 sm:columns-2 xl:columns-3">
-          {groups.map((group) => (
-            <div key={group.name} data-group={group.name} className="break-inside-avoid pb-1.5">
-              <h3 className="mt-2.5 mb-1 font-semibold text-[0.6875rem] text-muted-foreground uppercase tracking-wide">
-                {group.name}
-              </h3>
-              {group.rows.map((row) => (
-                <TokenRow key={row.name} {...row} />
-              ))}
-            </div>
-          ))}
-        </div>
-      ) : null}
+      <TokenGroupTables key={look.id} groups={groups} label={`${look.name} token groups`} />
       <p className="border-border border-t pt-2.5 text-muted-foreground text-xs leading-normal">
         {solid
-          ? "Reduced transparency or high contrast is on: the tokens marked solid are reset to initial, so every surface is solid."
+          ? "Reduced transparency or high contrast is on: the tokens marked HC are reset to initial, so every surface is solid."
           : "Only these tokens change between looks. Colours, radius, density and type come from your theme. Copy CSS includes any slider changes."}
       </p>
     </section>
@@ -299,16 +276,37 @@ function useEffectsRunning(names: string[]) {
  */
 export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
   const defaults = data.sliders;
-  const [view, setView] = useState<"screen" | "compare">("screen");
-  const [lookId, setLookId] = useState<ShowcaseLookId>("glass");
-  const [material, setMaterial] = useState<Material>("frosted");
-  const [radius, setRadius] = useState<Radius>("md");
-  const [mode, setMode] = useState<Mode>("light");
-  const [transparency, setTransparency] = useState<"system" | "reduce">("system");
-  const [scheme, setScheme] = useState<MotionScheme>("standard");
-  const [background, setBackground] = useState<BackgroundId>("look");
-  const [popup, setPopup] = useState<LooksPopup>("menu");
-  const [photo, setPhoto] = useState<PhotoId>("aurora");
+  const [settings, setSettings] = useState<Settings>(() => queryDefaults(queryFields));
+  const { view, material, radius, mode, transparency, scheme, background, popup, photo } = settings;
+  const lookId = settings.look;
+  const set =
+    <K extends keyof Settings>(key: K) =>
+    (value: Settings[K]) =>
+      setSettings((current) => ({ ...current, [key]: value }));
+  const setView = set("view");
+  const setLookId = set("look");
+  const setMaterial = set("material");
+  const setRadius = set("radius");
+  const setMode = set("mode");
+  const setTransparency = set("transparency");
+  const setScheme = set("scheme");
+  const setBackground = set("background");
+  const setPopup = set("popup");
+  const setPhoto = set("photo");
+  // The setup comes from the URL once the page runs, and each change goes back into it without
+  // adding a history entry or moving the page.
+  const [fromUrl, setFromUrl] = useState(false);
+  useLayoutEffect(() => {
+    setSettings(readQuery(window.location.search, queryFields));
+    setFromUrl(true);
+  }, []);
+  useEffect(() => {
+    if (!fromUrl) return;
+    const query = writeQuery(settings, queryFields, window.location.search);
+    if (query === window.location.search) return;
+    const { pathname, hash } = window.location;
+    window.history.replaceState(window.history.state, "", `${pathname}${query}${hash}`);
+  }, [settings, fromUrl]);
   const [effects, setEffects] = useState({ ripple: false, specular: false });
   const [values, setValues] = useState<SliderValues>(defaults);
   // Liquid refraction runs in Chromium only; known after the page loads.

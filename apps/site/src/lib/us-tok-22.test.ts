@@ -1,11 +1,14 @@
 import { tokens } from "@kolamui/tokens";
 import { describe, expect, it } from "vitest";
+import { lookCards, lookTokensData } from "./looks-docs";
 import {
   blockWithChanges,
   changedSliderTokens,
   looksShowcaseData,
+  panelGroups,
   showcaseLookIds,
 } from "./looks-showcase";
+import { queryDefaults, readQuery, writeQuery } from "./looks-url";
 
 const data = looksShowcaseData(tokens);
 const glass = data.looks.find((look) => look.id === "glass");
@@ -52,5 +55,116 @@ describe("US-TOK-22 looks showcase data", () => {
     expect(copied.startsWith("/* kolam:look glass */")).toBe(true);
     expect(copied.trimEnd().endsWith("/* kolam:look end */")).toBe(true);
     expect(blockWithChanges(glass.block, {})).toBe(glass.block);
+  });
+
+  it("gives each look's groups the token reference's rows: dark values, HC resets and what each is for", () => {
+    expect(glass.tables.map((group) => group.title)).toEqual([
+      "Page",
+      "Chrome",
+      "Floating controls",
+      "Overlays",
+      "Cards",
+      "Fields",
+      "Buttons",
+      "Tabs",
+      "Effects",
+    ]);
+    const rows = glass.tables.flatMap((group) => group.rows);
+    expect(rows).toHaveLength(glass.count);
+    const chromeAlpha = rows.find((row) => row.token === "--chrome-alpha");
+    expect(chromeAlpha).toMatchObject({
+      light: "55%",
+      dark: "58%",
+      solid: true,
+      contrast: "initial",
+    });
+    expect(chromeAlpha?.usedFor).not.toBe("");
+    const cardBg = rows.find((row) => row.token === "--card-bg");
+    expect(cardBg).toMatchObject({ swatch: true, solid: true });
+    expect(cardBg?.usedFor).toMatch(/^Card\. Falls back to /);
+    // Shape tokens never turn solid.
+    expect(rows.find((row) => row.token === "--card-radius")?.solid).toBeUndefined();
+    for (const row of rows) expect(row.usedFor, row.token).not.toBe("");
+  });
+
+  it("marks slider changes and adds the highlight size and the photo hint to Glass's panel", () => {
+    const groups = panelGroups(glass, {
+      changed: { "--overlay-bg": "color-mix(in oklab, var(--popover) 70%, transparent)" },
+      highlightSize: 200,
+      highlightMoved: true,
+      hint: "dark",
+    });
+    const rows = groups.flatMap((group) => group.rows);
+    expect(rows.find((row) => row.token === "--overlay-bg")).toMatchObject({
+      value: "color-mix(in oklab, var(--popover) 70%, transparent)",
+      changed: true,
+    });
+    expect(rows.find((row) => row.token === "--specular-size")).toMatchObject({
+      value: "200px",
+      changed: true,
+    });
+    const photo = groups.at(-1);
+    expect(photo?.title).toBe('Photo · data-backdrop="dark"');
+    expect(photo?.rows.find((row) => row.token === "--float-bg")?.value).toBe("rgb(0 0 0 / 0.34)");
+    // Other looks keep just their own groups.
+    const brutal = data.looks.find((look) => look.id === "brutal");
+    if (!brutal) throw new Error("no brutal look");
+    const plain = { changed: {}, highlightSize: 180, highlightMoved: false, hint: "dark" };
+    expect(panelGroups(brutal, plain)).toEqual(brutal.tables);
+  });
+});
+
+describe("US-TOK-22 looks showcase URL", () => {
+  const fields = {
+    look: { key: "look", values: ["glass", "flat", "brutal"] },
+    mode: { key: "mode", values: ["light", "dark"] },
+  } as const;
+
+  it("restores the settings a query names and falls back to defaults", () => {
+    expect(readQuery("?look=brutal&mode=dark", fields)).toEqual({ look: "brutal", mode: "dark" });
+    expect(readQuery("", fields)).toEqual(queryDefaults(fields));
+    expect(readQuery("?look=neon&mode=", fields)).toEqual({ look: "glass", mode: "light" });
+  });
+
+  it("writes only the settings that differ from their defaults, keeping other keys", () => {
+    expect(writeQuery({ look: "glass", mode: "light" }, fields)).toBe("");
+    expect(writeQuery({ look: "flat", mode: "dark" }, fields)).toBe("?look=flat&mode=dark");
+    expect(writeQuery({ look: "glass", mode: "dark" }, fields, "?ref=x&look=flat")).toBe(
+      "?ref=x&mode=dark",
+    );
+  });
+});
+
+describe("US-TOK-22 Looks docs page", () => {
+  it("lists the five looks from the look data, each linking to the Looks page on it", () => {
+    const cards = lookCards(tokens);
+    expect(cards.map((card) => card.href)).toEqual(
+      showcaseLookIds.map((id) => `/looks?look=${id}`),
+    );
+    for (const card of cards) {
+      const look = tokens.looks.items.find((item) => item.id === card.id);
+      expect(card.summary).toBe(look?.summary);
+      expect(card.suits).not.toBe("");
+    }
+    expect(cards.find((card) => card.id === "enterprise")?.chips).toEqual([
+      "radius none",
+      "productive motion",
+    ]);
+    expect(cards.find((card) => card.id === "glass")?.chips).toEqual([
+      "expressive motion",
+      "moving highlight",
+    ]);
+  });
+
+  it("notes how many tokens each look sets and how many turn solid", () => {
+    const looks = lookTokensData(tokens);
+    const glassTokens = looks.find((look) => look.id === "glass");
+    expect(glassTokens?.note).toMatch(/^Glass sets 29 tokens\./);
+    expect(glassTokens?.solidNote).toBe(
+      "With reduced transparency or high contrast, 21 of these reset to initial, so surfaces turn solid.",
+    );
+    const flat = looks.find((look) => look.id === "flat");
+    expect(flat?.note).toBe("Flat sets no tokens: every component keeps its own defaults.");
+    expect(flat?.groups).toEqual([]);
   });
 });

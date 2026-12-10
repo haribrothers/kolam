@@ -22,13 +22,14 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Motion and Effects before phase 3 ships.
+    // Staging shows Motion, Effects and Looks before phase 3 ships.
     await expect(mainNav(page).getByRole("link")).toHaveText([
       "Docs",
       "Components",
       "Motion",
       "Effects",
       "Themes",
+      "Looks",
     ]);
     await expect(mainNav(page).getByRole("link", { name: "Motion" })).toHaveAttribute(
       "href",
@@ -37,6 +38,10 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(mainNav(page).getByRole("link", { name: "Effects" })).toHaveAttribute(
       "href",
       "/effects",
+    );
+    await expect(mainNav(page).getByRole("link", { name: "Looks" })).toHaveAttribute(
+      "href",
+      "/looks",
     );
     const search = header(page).getByRole("button", { name: /^Search docs/ });
     await expect(search).toBeVisible();
@@ -78,6 +83,8 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       ["/effects", "Effects"],
       ["/effects/marquee", "Effects"],
       ["/docs/motion", "Docs"],
+      ["/looks", "Looks"],
+      ["/docs/looks", "Docs"],
     ] as const) {
       await page.goto(path);
       await expect(mainNav(page).getByRole("link", { name, exact: true }), path).toHaveAttribute(
@@ -187,7 +194,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     for (const width of [768, 800, 900, 1023]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/docs/installation");
-      await expect(mainNav(page).getByRole("link")).toHaveCount(5);
+      await expect(mainNav(page).getByRole("link")).toHaveCount(6);
       const search = header(page).getByRole("button", { name: /^Search docs/ });
       await expect(search).toBeVisible();
       await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();

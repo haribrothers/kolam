@@ -127,7 +127,9 @@ Defined in `src/components/docs/mdx-components.tsx`:
   `<UntilShipped phase={n}>` is the opposite, for wording a later phase replaces.
 - `<Callout tone="accent|info|warning" title="…">`: a note; see below.
 - `<Columns>` puts two blocks side by side from 768 px; `<Labelled label="…">` gives a block in it
-  a small heading.
+  a small heading, and `<Column>` stacks several blocks in one column.
+- The Looks page's sections, generated from the look data in `@kolamui/tokens`: `<LooksIntro />`,
+  `<LookCards />`, `<LookTokens />`, `<GlassEffects />` and `<LooksBand />`.
 - Markdown tables render as the library's `Table`.
 
 The CLI and registry pages have their own components in `src/components/docs/cli/` (`mdx.tsx`

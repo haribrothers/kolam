@@ -5,6 +5,8 @@ import type { ReactNode } from "react";
 import { phaseContext } from "@/lib/build";
 import { readInitOutputs } from "@/lib/generated-data";
 import { componentsFolder, guideTabLabels, manualKolamJson } from "@/lib/init-output";
+import { lookCards, lookTokensData } from "@/lib/looks-docs";
+import { looksPageUrl } from "@/lib/looks-page";
 import { licenceFileUrl } from "@/lib/site-nav";
 import {
   type TokenRow,
@@ -181,7 +183,66 @@ function CopyPromptSample() {
   return `${actions}\n\nThe prompt "Copy prompt" copies for \`${sample.name}\`:\n\n${fence(sample.prompt, "text")}`;
 }
 
+function LooksIntro() {
+  asMarkdown();
+  return `${fence("npx kolamui theme set look=glass", "bash")}[Open the Looks page](${looksPageUrl})\n\n`;
+}
+
+function LookCards() {
+  asMarkdown();
+  const cards = lookCards(tokens).map(
+    (card) =>
+      `- [${card.name}](${card.href}) (\`look=${card.id}\`): ${card.summary} Suits ${card.suits}${
+        card.chips.length > 0 ? ` Suggests: ${card.chips.join(", ")}.` : ""
+      }`,
+  );
+  return `${cards.join("\n")}\n- [Compare them on one screen](${looksPageUrl}): the Looks page shows the same app in every look, mode and background, with popups, effects and their tokens.\n\n`;
+}
+
+function LookTokens() {
+  asMarkdown();
+  return lookTokensData(tokens)
+    .map((look) => {
+      const tables = look.groups.map((group) => {
+        const rows = group.rows.map((row) => {
+          const dark = row.dark !== undefined ? cell(row.dark) : "—";
+          const value = cell(row.value ?? row.light ?? "");
+          return `| \`${row.token}\` | ${value} | ${dark} | ${row.solid ? "initial" : "—"} |`;
+        });
+        return `#### ${group.title}\n\n| Token | Value | Dark | High contrast |\n| --- | --- | --- | --- |\n${rows.join("\n")}\n\n`;
+      });
+      return `### ${look.name}\n\n${look.note}\n\n${tables.join("")}${look.solidNote ? `${look.solidNote}\n\n` : ""}`;
+    })
+    .join("");
+}
+
+function Column({ children }: { children: ReactNode }) {
+  asMarkdown();
+  return children;
+}
+
+function GlassEffects() {
+  asMarkdown();
+  return [
+    "- [Liquid refraction](/effects/liquid-glass): the backdrop bends near the edges of dialogs, popups, `data-chrome` and `data-float` layers, like the rim of a lens. Needs a Chromium browser; Safari and Firefox keep frosted glass. `npx kolamui add liquid-glass`; `--glass-refraction: 48; --glass-liquid-blur: 3px;`",
+    "- [Moving highlight](/effects/specular): a soft white light follows the pointer over glass layers and cards. With reduced motion it stays still at the top-left edge. `npx kolamui add specular`; `--specular-intensity: 20%; --specular-size: 180px;`",
+    "",
+    "",
+  ].join("\n");
+}
+
+function LooksBand() {
+  asMarkdown();
+  return `**See every look on one screen.** Switch looks, modes and backgrounds, open popups, and tune Glass with sliders. Copy the CSS when it looks right. [Open the Looks page](${looksPageUrl})\n\n`;
+}
+
 export const markdownComponents = {
+  LooksIntro,
+  LookCards,
+  LookTokens,
+  Column,
+  GlassEffects,
+  LooksBand,
   Cards,
   Card,
   WhenShipped,

@@ -32,13 +32,15 @@ const headerLinks: readonly NavLink[] = [
   { label: "Blocks", href: "/blocks", flag: "blocks" },
   { label: "Templates", href: "/templates", flag: "templates" },
   { label: "Themes", href: "/themes" },
+  { label: "Looks", href: "/looks", flag: "motion" },
   { label: "Studio", href: studioPath, flag: "studio" },
   { label: "Pricing", href: "/pricing", flag: "pricing" },
 ];
 
 /**
  * The sections that open only once their phase ships and that a build for `environment` doesn't
- * show yet, each with why. Staging shows the motion and effects pages before their phase ships.
+ * show yet, each with why. Staging shows the motion, effects and looks pages before their phase
+ * ships.
  */
 export function heldBackSections(
   context?: PhaseContext,
@@ -60,7 +62,7 @@ export function heldBackSections(
 
 /**
  * The header's sections, in order, without the ones a build for `environment` doesn't show yet:
- * those whose phase hasn't shipped, except Motion and Effects, which staging shows first.
+ * those whose phase hasn't shipped, except Motion, Effects and Looks, which staging shows first.
  */
 export function headerNav(
   context?: PhaseContext,

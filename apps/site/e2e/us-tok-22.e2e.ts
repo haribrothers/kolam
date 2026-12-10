@@ -86,8 +86,11 @@ test.describe("US-TOK-22 looks showcase", () => {
     await showcase.pickBackground("Molten");
     const canvas = showcase.stage.locator("[data-background-canvas=molten]");
     await expect(canvas).toHaveAttribute("data-running", "");
-    // Off screen, it stops.
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    // Off screen, it stops. Room under the page lets the stage scroll right out of view.
+    await page.evaluate(() => {
+      document.body.style.paddingBottom = "200vh";
+      window.scrollTo(0, document.body.scrollHeight);
+    });
     await expect(canvas).not.toHaveAttribute("data-running", "");
     await page.evaluate(() => window.scrollTo(0, 0));
     await expect(canvas).toHaveAttribute("data-running", "");
@@ -180,14 +183,14 @@ test.describe("US-TOK-22 looks showcase", () => {
   }) => {
     const showcase = await openLooksShowcase(page);
     const sliders = [
-      ["Refraction", "--glass-refraction", "49"],
-      ["Liquid blur", "--glass-liquid-blur", "4px"],
-      ["Frost blur", "--overlay-filter", "blur(29px) saturate(180%)"],
-      ["Tint", "--overlay-bg", "color-mix(in oklab, var(--popover) 67%, transparent)"],
-      ["Highlight size", "--specular-size", "181px"],
-      ["Highlight intensity", "--specular-intensity", "21%"],
+      ["Refraction", "--glass-refraction", "49", "Effects"],
+      ["Liquid blur", "--glass-liquid-blur", "4px", "Effects"],
+      ["Frost blur", "--overlay-filter", "blur(29px) saturate(180%)", "Overlays"],
+      ["Tint", "--overlay-bg", "color-mix(in oklab, var(--popover) 67%, transparent)", "Overlays"],
+      ["Highlight size", "--specular-size", "181px", "Effects"],
+      ["Highlight intensity", "--specular-intensity", "21%", "Effects"],
     ] as const;
-    for (const [name, token, value] of sliders) {
+    for (const [name, token, value, group] of sliders) {
       await showcase.slider(name).focus();
       await page.keyboard.press("ArrowRight");
       await expect
@@ -198,13 +201,15 @@ test.describe("US-TOK-22 looks showcase", () => {
           ),
         )
         .toBe(value);
-      const row = showcase.tokens.locator(`[data-token="${token}"]`);
-      await expect(row).toHaveAttribute("data-tag", /changed/);
+      await showcase.tokens.getByRole("tab", { name: group, exact: true }).click();
+      const row = showcase.tokens.locator(`[data-token="${token.slice(2)}"]`);
+      await expect(row).toHaveAttribute("data-changed", "");
       await expect(row).toContainText(value);
+      await expect(row).toContainText("changed");
     }
     // Reset puts every slider back.
     await showcase.rail.getByRole("button", { name: "Reset" }).click();
-    await expect(showcase.tokens.locator('[data-tag="changed"]')).toHaveCount(0);
+    await expect(showcase.tokens.locator("[data-changed]")).toHaveCount(0);
     expect(
       await showcase.stage.evaluate((node) =>
         (node as HTMLElement).style.getPropertyValue("--overlay-bg"),
@@ -277,7 +282,7 @@ test.describe("US-TOK-22 looks showcase", () => {
     );
   });
 
-  test("the token panel lists the look's tokens by group, marks dark and solid values, and copies the CSS", async ({
+  test("the token panel shows the look's tokens in the token reference's tables, a tab per group, and copies the CSS", async ({
     page,
     context,
   }) => {
@@ -285,22 +290,38 @@ test.describe("US-TOK-22 looks showcase", () => {
     const showcase = await openLooksShowcase(page);
     const { tokens } = showcase;
     await expect(tokens).toContainText('Glass sets 29 tokens in [data-look="glass"].');
-    for (const group of ["Page", "Chrome", "Floating controls", "Overlays", "Cards", "Effects"]) {
-      await expect(tokens.locator(`[data-group="${group}"]`)).toBeVisible();
-    }
-    await expect(tokens.locator('[data-token="--specular-intensity"]')).toContainText("20%");
-    // Dark values are marked.
-    await showcase.pickMode("Dark");
-    await expect(tokens.locator('[data-token="--chrome-alpha"]')).toHaveAttribute(
-      "data-tag",
-      "dark",
-    );
-    await expect(tokens).toContainText("dark values are marked");
-    // Solid values in high contrast.
+    const groups = tokens.getByRole("tablist", { name: "Glass token groups" });
+    await expect(groups.getByRole("tab")).toHaveText([
+      "Page",
+      "Chrome",
+      "Floating controls",
+      "Overlays",
+      "Cards",
+      "Fields",
+      "Buttons",
+      "Tabs",
+      "Effects",
+      'Photo · data-backdrop="dark"',
+    ]);
+    // Switching a tab shows that group's table.
+    await groups.getByRole("tab", { name: "Chrome" }).click();
+    const chrome = tokens.getByRole("table", { name: "Chrome tokens" });
+    await expect(chrome).toBeVisible();
+    // The light value with the dark one under it, and the HC marker for a token that turns solid.
+    const alpha = chrome.locator('[data-token="chrome-alpha"]');
+    await expect(alpha).toContainText("55%");
+    await expect(alpha).toContainText("Dark 58%");
+    await expect(alpha).toHaveAttribute("data-solid", "");
+    await expect(alpha.getByRole("button", { name: /^HC/ })).toBeVisible();
+    await groups.getByRole("tab", { name: "Effects" }).click();
+    await expect(tokens.locator('[data-token="specular-intensity"]')).toContainText("20%");
+    await expect(tokens.locator('[data-token="specular-size"]')).toContainText("180px");
+    // The photo's backdrop hint is a group of its own.
+    await groups.getByRole("tab", { name: /^Photo/ }).click();
+    await expect(tokens.locator('[data-token="float-bg"]')).toContainText("rgb(0 0 0 / 0.34)");
+    // In high contrast the note says the HC tokens are reset.
     await showcase.pickMode("High contrast");
-    const solid = tokens.locator('[data-token="--card-bg"]');
-    await expect(solid).toHaveAttribute("data-tag", "solid");
-    await expect(solid).toContainText("initial");
+    await expect(tokens).toContainText("the tokens marked HC are reset to initial");
     await showcase.pickMode("Light");
 
     // Copy CSS copies the look block with the slider changes.
@@ -320,12 +341,210 @@ test.describe("US-TOK-22 looks showcase", () => {
     await expect(tokens).toContainText("Flat sets no tokens");
   });
 
-  test("the theming page links to the showcase", async ({ page }) => {
-    await page.goto("/docs/theming");
-    const links = page.locator('main a[href="/docs/looks"]');
-    await expect(links).toHaveCount(2);
-    await page.getByRole("link", { name: "Compare the looks" }).click();
+  test("is a site page with a link to the Looks docs, and Looks in the header is current", async ({
+    page,
+  }) => {
+    await openLooksShowcase(page);
+    // A full-width site page: no docs sidebar and no breadcrumb.
+    await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
+    const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link", { name: "Looks" })).toHaveAttribute("aria-current", "page");
+    await page
+      .getByRole("link", { name: "Read the docs: setting a look, its tokens and Glass →" })
+      .click();
     await expect(page).toHaveURL(/\/docs\/looks$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Looks" })).toBeVisible();
+  });
+
+  test("records every control in the URL without adding history entries", async ({ page }) => {
+    await page.goto("/");
+    const showcase = await openLooksShowcase(page);
+    // Nothing changed: the URL stays plain.
+    await expect(page).toHaveURL(/\/looks$/);
+    const length = await page.evaluate(() => history.length);
+    await page.evaluate(() => window.scrollTo(0, 300));
+    await showcase.pickLook("Brutal");
+    await showcase.radio("Radius", "L").click();
+    await showcase.pickMode("Dark");
+    await showcase.radio("Transparency", "Reduce").click();
+    await showcase.toggle("Motion scheme", "Calm").click();
+    await showcase.pickBackground("Dot grid");
+    await showcase.pickPopup("Dialog");
+    // The dialog is open on the stage; the rest of the rail is reached through the page.
+    await showcase.radio("Photo", "Tram").click({ force: true });
+    await expect
+      .poll(() => new URL(page.url()).search)
+      .toBe(
+        "?look=brutal&radius=lg&mode=dark&transparency=reduce&motion=calm&bg=dots&popup=dialog&photo=tram",
+      );
+    expect(await page.evaluate(() => history.length)).toBe(length);
+    expect(await page.evaluate(() => window.scrollY)).toBe(300);
+    // Back to a default: that setting leaves the URL.
+    await showcase.radio("Radius", "M").click({ force: true });
+    await expect.poll(() => new URL(page.url()).search).not.toContain("radius=");
+    // Glass material and Compare.
+    await showcase.pickLook("Glass");
+    await showcase.radio("Glass material", "Liquid").click({ force: true });
+    await showcase.view("Compare");
+    await expect.poll(() => new URL(page.url()).search).toContain("view=compare");
+    await expect.poll(() => new URL(page.url()).search).toContain("material=liquid");
+  });
+
+  test("opening a URL restores the setup it records", async ({ page }) => {
+    const showcase = await openLooksShowcase(
+      page,
+      "?look=brutal&radius=none&mode=dark&transparency=reduce&motion=snappy&bg=dots&popup=toast&photo=room",
+    );
+    await expect(showcase.stage).toHaveAttribute("data-look", "brutal");
+    await expect(showcase.stage).toHaveAttribute("data-radius", "none");
+    await expect(showcase.stage).toHaveAttribute("data-mode", "dark");
+    await expect(showcase.stage).toHaveAttribute("data-transparency", "reduce");
+    await expect(showcase.stage).toHaveAttribute("data-scheme", "snappy");
+    await expect(showcase.stage.locator(":scope > [data-background]")).toHaveAttribute(
+      "data-background",
+      "dots",
+    );
+    await expect(showcase.stage.locator("[data-slot=toast]")).toBeVisible();
+    await expect(showcase.stage.locator("[data-slot=looks-photo]")).toHaveAttribute(
+      "data-backdrop",
+      "light",
+    );
+    await expect(showcase.toggle("Look", "Brutal")).toHaveAttribute("aria-pressed", "true");
+
+    await openLooksShowcase(page, "?view=compare&material=liquid");
+    await expect(page.getByTestId("looks-compare")).toBeVisible();
+    await expect(showcase.radio("Glass material", "Liquid")).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+  });
+
+  test("a missing or unknown value falls back to its default", async ({ page }) => {
+    const showcase = await openLooksShowcase(page, "?look=neon&mode=sepia&bg=&popup=menu");
+    await expect(showcase.stage).toHaveAttribute("data-look", "glass");
+    await expect(showcase.stage).toHaveAttribute("data-mode", "light");
+    await expect(showcase.stage.locator(":scope > [data-background]")).toHaveAttribute(
+      "data-background",
+      "look",
+    );
+    await expect(showcase.stage.locator("[data-slot=dropdown-menu-popup]")).toBeVisible();
+    // Defaults and unknown values leave the URL.
+    await expect.poll(() => new URL(page.url()).search).toBe("");
+  });
+
+  test("the theming page opens the Looks page and links to the Looks docs", async ({ page }) => {
+    await page.goto("/docs/theming");
+    const main = page.getByRole("main");
+    await expect(main.getByRole("link", { name: "See it on the Looks page" })).toHaveAttribute(
+      "href",
+      "/looks",
+    );
+    await expect(main.locator('article a[href="/docs/looks"]')).toHaveCount(1);
+    await main.getByRole("link", { name: "Compare the looks" }).click();
+    await expect(page).toHaveURL(/\/looks$/);
     await expect(page.getByTestId("looks-stage")).toBeVisible();
+  });
+});
+
+test.describe("US-TOK-22 Looks docs page", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+
+  test("sits after Theming and tokens in the sidebar and has every section", async ({ page }) => {
+    await page.goto("/docs/looks");
+    await expect(page.getByRole("heading", { level: 1, name: "Looks" })).toBeVisible();
+    const sidebar = page.getByRole("navigation", { name: "Docs" }).first();
+    const items = await sidebar.getByRole("link").allTextContents();
+    const theming = items.findIndex((text) => text.includes("Theming and tokens"));
+    expect(items[theming + 1]).toContain("Looks");
+    for (const name of [
+      "The five looks",
+      "Set a look",
+      "Tokens each look sets",
+      "Glass in detail",
+      "Liquid and the moving highlight",
+      "Accessibility",
+    ]) {
+      await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+    }
+    const main = page.getByRole("main");
+    await expect(main).toContainText("npx kolamui theme set look=glass");
+    await expect(main).toContainText("npx kolamui init --look glass");
+    await expect(main).toContainText('<section data-look="brutal">');
+    for (const attribute of ["data-chrome", "data-float", "data-backdrop"]) {
+      await expect(main.getByText(attribute, { exact: true }).first()).toBeVisible();
+    }
+    await expect(main.locator('a[href="/effects/liquid-glass"]')).toBeVisible();
+    await expect(main.locator('a[href="/effects/specular"]')).toBeVisible();
+    // The Looks page at the top and at the end.
+    const looks = main.locator('a[href="/looks"]');
+    expect(await looks.count()).toBeGreaterThanOrEqual(3);
+    await expect(looks.first()).toContainText("Open the Looks page");
+    await expect(looks.last()).toContainText("Open the Looks page");
+  });
+
+  test("shows the five looks as cards that open the Looks page on that look", async ({ page }) => {
+    await page.goto("/docs/looks");
+    for (const [id, name] of showcaseLooks) {
+      const card = page.locator(`[data-look-card="${id}"]`);
+      await expect(card.getByTestId(`look-preview-${id}`)).toHaveAttribute("data-look", id);
+      await expect(card.locator("[data-slot=card]")).toBeVisible();
+      await expect(card).toContainText(`look=${id}`);
+      await expect(card).toContainText("Suits");
+      await expect(card.getByRole("link", { name: `Try ${name} →` })).toHaveAttribute(
+        "href",
+        `/looks?look=${id}`,
+      );
+    }
+    await expect(page.locator('[data-look-card="enterprise"]')).toContainText("radius none");
+    await expect(page.locator('[data-look-card="glass"]')).toContainText("moving highlight");
+    await page.getByRole("link", { name: "Try Brutal →" }).click();
+    await expect(page).toHaveURL(/\/looks\?look=brutal$/);
+    await expect(page.getByTestId("looks-stage")).toHaveAttribute("data-look", "brutal");
+  });
+
+  test("lists the tokens each look sets in the token reference's tables, switching looks and groups", async ({
+    page,
+  }) => {
+    await page.goto("/docs/looks");
+    const section = page.getByTestId("look-tokens");
+    await expect(section).toContainText("Glass sets 29 tokens.");
+    await expect(section).toContainText("21 of these reset to initial");
+    const groups = section.getByRole("tablist", { name: "Glass token groups" });
+    await expect(groups.getByRole("tab")).toHaveText([
+      "Page",
+      "Chrome",
+      "Floating controls",
+      "Overlays",
+      "Cards",
+      "Fields",
+      "Buttons",
+      "Tabs",
+      "Effects",
+    ]);
+    await groups.getByRole("tab", { name: "Floating controls" }).click();
+    const floatBg = section
+      .getByRole("table", { name: "Floating controls tokens" })
+      .locator('[data-token="float-bg"]');
+    await expect(floatBg).toContainText(
+      "Dark color-mix(in oklab, var(--popover) 63%, transparent)",
+    );
+    await expect(floatBg.getByRole("button", { name: /^HC/ })).toBeVisible();
+    // Another look: its own groups.
+    await section
+      .getByRole("radiogroup", { name: "Look" })
+      .getByRole("radio", { name: "Brutal" })
+      .click();
+    const brutal = section.getByRole("tablist", { name: "Brutal token groups" });
+    await expect(brutal.getByRole("tab", { name: "Shadows" })).toBeVisible();
+    await brutal.getByRole("tab", { name: "Shadows" }).click();
+    await expect(section.locator('[data-token="hard-shadow-color"]')).toContainText(
+      "Dark var(--accent)",
+    );
+    await section
+      .getByRole("radiogroup", { name: "Look" })
+      .getByRole("radio", { name: "Flat" })
+      .click();
+    await expect(section).toContainText("Flat sets no tokens");
+    await expect(section.getByRole("tablist")).toHaveCount(0);
   });
 });

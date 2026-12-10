@@ -8,13 +8,15 @@ export const showcaseLooks = [
   ["enterprise", "Enterprise-sharp"],
 ] as const;
 
-/** Opens the looks showcase and returns its parts. */
-export async function openLooksShowcase(page: Page) {
-  await page.goto("/docs/looks");
+/** Opens the looks showcase, with an optional query such as `?look=brutal`, and returns its parts. */
+export async function openLooksShowcase(page: Page, query = "") {
+  await page.goto(`/looks${query}`);
   const rail = page.getByRole("complementary", { name: "Controls" });
   const stage = page.getByTestId("looks-stage");
-  await expect(stage).toBeVisible();
-  await expect(stage.locator("[data-slot=dropdown-menu-popup]")).toBeVisible();
+  if (!query) {
+    await expect(stage).toBeVisible();
+    await expect(stage.locator("[data-slot=dropdown-menu-popup]")).toBeVisible();
+  }
   const radio = (group: string, name: string) =>
     rail.getByRole("radiogroup", { name: group }).getByRole("radio", { name, exact: true });
   const toggle = (group: string, name: string) =>

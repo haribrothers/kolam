@@ -46,6 +46,83 @@ export interface TokenRow {
   /** The Tailwind class, or an empty string when Tailwind has none. */
   tailwind: string;
   usedFor: string;
+  /**
+   * A look token reset to `initial` in high contrast and with reduced transparency, so the
+   * theme's solid value shows (`contrast` is then `initial`).
+   */
+  solid?: boolean;
+  /** A value someone changed on the page, such as with a looks showcase slider. */
+  changed?: boolean;
+}
+
+/** A group of token rows with its own tab, such as a look's Cards tokens. */
+export interface TokenGroup {
+  id: string;
+  title: string;
+  rows: TokenRow[];
+}
+
+/** One token a look sets, with its dark value and whether it turns solid. */
+export interface LookTokenValue {
+  /** The CSS variable, with its leading `--`. */
+  name: string;
+  value: string;
+  dark?: string;
+  solid: boolean;
+}
+
+/** Look tokens that hold a colour or a fill, which get a swatch. */
+const lookFill = /(?:-bg|-color|-fg|-backdrop|-indicator)$/;
+
+const title = (key: string) => {
+  const words = key.replace(/-/g, " ");
+  return words.charAt(0).toUpperCase() + words.slice(1);
+};
+
+/**
+ * What each look token is for, from tokens.json: a look-wide token's usage, or the component a
+ * component token belongs to and what it falls back to.
+ */
+export function lookTokenUsage(tokens: Tokens): Map<string, string> {
+  const usage = new Map<string, string>();
+  for (const token of tokens.look.tokens) usage.set(cssVar(token.name), token.usage);
+  for (const [component, group] of Object.entries(tokens.look.componentTokens)) {
+    if (typeof group === "string") continue;
+    for (const [name, fallback] of Object.entries(group)) {
+      usage.set(cssVar(name), `${title(component)}. Falls back to ${fallback}.`);
+    }
+  }
+  return usage;
+}
+
+/** A look token as a row of the token tables: its value, its dark value and its HC reset. */
+export function lookTokenRow(token: LookTokenValue, usage: ReadonlyMap<string, string>): TokenRow {
+  const values =
+    token.dark !== undefined && token.dark !== token.value
+      ? { light: token.value, dark: token.dark }
+      : { value: token.value };
+  return {
+    token: token.name,
+    name: token.name.replace(/^--/, ""),
+    ...values,
+    ...(token.solid ? { contrast: "initial", solid: true } : {}),
+    ...(lookFill.test(token.name) ? { swatch: true } : {}),
+    tailwind: "",
+    usedFor: usage.get(token.name) ?? "",
+  };
+}
+
+/** A look's token groups as the token tables show them, one tab each. */
+export function lookTokenGroups(
+  groups: readonly { name: string; tokens: readonly LookTokenValue[] }[],
+  tokens: Tokens,
+): TokenGroup[] {
+  const usage = lookTokenUsage(tokens);
+  return groups.map((group) => ({
+    id: group.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    title: group.name,
+    rows: group.tokens.map((token) => lookTokenRow(token, usage)),
+  }));
 }
 
 /** Tokens the Layout tab lists, wherever tokens.json keeps them. */

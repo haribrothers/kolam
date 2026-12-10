@@ -7,6 +7,7 @@ import {
   type Tokens,
   withSeeThroughContrast,
 } from "@kolamui/tokens";
+import { lookTokenGroups, type TokenGroup } from "./token-reference.ts";
 
 /** The looks the showcase offers, in order. */
 export const showcaseLookIds = ["flat", "glass", "brutal", "material", "enterprise"] as const;
@@ -43,6 +44,8 @@ export interface ShowcaseLook {
   name: string;
   summary: string;
   groups: ShowcaseTokenGroup[];
+  /** The same groups as rows of the token tables, each token with what it is for. */
+  tables: TokenGroup[];
   /** How many tokens it sets. */
   count: number;
   /** The tokens of each backdrop hint (Glass), by hint. */
@@ -69,7 +72,7 @@ export interface LooksShowcaseData {
   sliders: SliderDefaults;
 }
 
-/** The token groups, in the order the panel lists them, by name prefix. */
+/** The token groups, by name prefix. */
 const groupOrder: [string, (name: string) => boolean][] = [
   ["Page", (name) => name.startsWith("--look-")],
   ["Chrome", (name) => name.startsWith("--chrome-")],
@@ -85,7 +88,10 @@ const groupOrder: [string, (name: string) => boolean][] = [
   ["Effects", (name) => name.startsWith("--glass-") || name.startsWith("--specular-")],
 ];
 
-/** The token panel's groups for a look's tokens, each token with its dark and solid marks. */
+/**
+ * The token panel's groups for a look's tokens, each token with its dark and solid marks, in the
+ * order the look data sets them.
+ */
 export function tokenGroups(
   tokens: Record<string, string>,
   dark: Record<string, string>,
@@ -103,13 +109,12 @@ export function tokenGroups(
     });
     groups.set(group, list);
   }
-  const order = [...groupOrder.map(([name]) => name), "Other"];
-  return order
-    .filter((name) => groups.has(name))
-    .map((name) => ({ name, tokens: groups.get(name) ?? [] }));
+  // Groups follow the look data: in the order the look first sets a token of each.
+  return [...groups].map(([name, tokens]) => ({ name, tokens }));
 }
 
-const effectNames: Record<string, string> = {
+/** What the showcase and the docs call each effect a look suggests. */
+export const effectNames: Record<string, string> = {
   specular: "moving highlight",
   ripple: "ripple",
   "liquid-glass": "liquid refraction",
@@ -171,12 +176,14 @@ export function looksShowcaseData(tokens: Tokens): LooksShowcaseData {
     if (!look) return [];
     const resolved = withSeeThroughContrast(look);
     const suggestion = suggestionFor(look);
+    const groups = tokenGroups(resolved.tokens, resolved.darkTokens ?? {}, resolved.solid);
     return [
       {
         id,
         name: look.name,
         summary: look.summary,
-        groups: tokenGroups(resolved.tokens, resolved.darkTokens ?? {}, resolved.solid),
+        groups,
+        tables: lookTokenGroups(groups, tokens),
         count: Object.keys(resolved.tokens).length,
         hints: Object.fromEntries(lookHints(resolved)),
         ...(suggestion ? { suggestion } : {}),
@@ -255,4 +262,63 @@ export function blockWithChanges(block: string, changed: Record<string, string>)
   }
   lines.splice(close, 0, ...added);
   return lines.join("\n");
+}
+
+const colourValue = /^(?:rgb|color-mix|oklch|oklab|hsl|#)/;
+
+/**
+ * The token panel's groups for a look: the look's own groups with each slider change shown as a
+ * changed value, and for Glass the moving highlight's size and the photo's backdrop hint as a
+ * group of its own.
+ */
+export function panelGroups(
+  look: ShowcaseLook,
+  {
+    changed,
+    highlightSize,
+    highlightMoved,
+    hint,
+  }: {
+    changed: Record<string, string>;
+    highlightSize: number;
+    highlightMoved: boolean;
+    hint: string;
+  },
+): TokenGroup[] {
+  const groups = look.tables.map((group) => ({
+    ...group,
+    rows: group.rows.map((row) => {
+      const moved = changed[row.token];
+      if (moved === undefined) return row;
+      const { light: _light, dark: _dark, ...rest } = row;
+      return { ...rest, value: moved, changed: true };
+    }),
+  }));
+  if (look.id !== "glass") return groups;
+  groups
+    .find((group) => group.title === "Effects")
+    ?.rows.push({
+      token: "--specular-size",
+      name: "specular-size",
+      value: `${highlightSize}px`,
+      tailwind: "",
+      usedFor: "Size of the moving highlight. Set by the specular effect, not the look.",
+      ...(highlightMoved ? { changed: true } : {}),
+    });
+  const values = look.hints[hint] ?? {};
+  groups.push({
+    id: "photo",
+    title: `Photo · data-backdrop="${hint}"`,
+    rows: Object.entries(values).map(([token, value]) => ({
+      token,
+      name: token.replace(/^--/, ""),
+      value,
+      contrast: "initial",
+      solid: true,
+      ...(colourValue.test(value) ? { swatch: true } : {}),
+      tailwind: "",
+      usedFor: `Floating controls over a photo marked data-backdrop="${hint}".`,
+    })),
+  });
+  return groups;
 }

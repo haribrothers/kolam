@@ -1,6 +1,8 @@
 import { tokens } from "@kolamui/tokens";
 import Link from "next/link";
 import { proseLink } from "@/components/site/styles";
+import { phaseContext, siteEnvironment } from "@/lib/build";
+import { looksPageUrl, showsLooksPage } from "@/lib/looks-page";
 import { type ThemeSetting, themeSettings } from "@/lib/theme-settings";
 import { CodeBlock } from "./code-block";
 
@@ -73,6 +75,7 @@ function Options({ setting }: { setting: ThemeSetting }) {
  */
 export function ThemeSettings() {
   const settings = themeSettings(tokens);
+  const looks = showsLooksPage(siteEnvironment, phaseContext);
   return (
     <ol
       aria-label="Theme settings"
@@ -95,8 +98,8 @@ export function ThemeSettings() {
           </div>
           <p className="text-muted-foreground text-sm">{setting.text}</p>
           <Options setting={setting} />
-          {setting.key === "look" ? (
-            <Link href="/docs/looks" className={`self-start text-sm ${proseLink}`}>
+          {looks && setting.key === "look" ? (
+            <Link href={looksPageUrl} className={`self-start text-sm ${proseLink}`}>
               Compare the looks
             </Link>
           ) : null}

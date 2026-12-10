@@ -58,7 +58,7 @@ async function measure(browser: Browser): Promise<Run> {
       durationThreshold: 16,
     });
   });
-  await page.goto("/docs/looks");
+  await page.goto("/looks");
   const rail = page.getByRole("complementary", { name: "Controls" });
   const stage = page.getByTestId("looks-stage");
   await expect(stage).toBeVisible();
