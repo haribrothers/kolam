@@ -3,6 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
+import { useRef } from "react";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import { type MenubarProps, menubarStyles } from "./styles";
 
@@ -38,7 +39,7 @@ export function Menubar({
               collisionPadding={8}
               className={menu.positioner()}
             >
-              <Menu.Popup
+              <MenubarPopup
                 dir={direction}
                 data-slot="menubar-popup"
                 className={menu.popup({ class: "max-h-(--available-height)" })}
@@ -46,11 +47,35 @@ export function Menubar({
                 <MenuKindContext value="menubar">
                   <MenuContainerContext value={container}>{item.items}</MenuContainerContext>
                 </MenuKindContext>
-              </Menu.Popup>
+              </MenubarPopup>
             </Menu.Positioner>
           </Menu.Portal>
         </Menu.Root>
       ))}
     </BaseMenubar>
+  );
+}
+
+/**
+ * A menu's popup. It hands focus back to its trigger when it closes, unless focus already left it
+ * for another menu: after Left or Right, the menu that closes can finish its exit after Esc has
+ * closed its neighbour, and must not pull focus off the neighbour's trigger.
+ */
+function MenubarPopup({ onFocus, onBlur, ...props }: React.ComponentProps<typeof Menu.Popup>) {
+  const left = useRef(false);
+  return (
+    <Menu.Popup
+      {...props}
+      onFocus={(event) => {
+        left.current = false;
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && !event.currentTarget.contains(next)) left.current = true;
+        onBlur?.(event);
+      }}
+      finalFocus={() => !left.current}
+    />
   );
 }
