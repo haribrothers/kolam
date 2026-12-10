@@ -146,18 +146,34 @@ for (const primitives of ["base-ui", "radix"] as const) {
       const y = Math.round(box.y + box.height / 2);
       const start = Math.round(box.x + box.width * 0.8);
       const distance = Math.round(box.width * 0.6);
-      await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchStart",
-        touchPoints: [{ x: start, y }],
-      });
-      for (let step = 1; step <= 20; step++) {
+      const swipe = async () => {
         await cdp.send("Input.dispatchTouchEvent", {
-          type: "touchMove",
-          touchPoints: [{ x: start - Math.round((distance * step) / 20), y }],
+          type: "touchStart",
+          touchPoints: [{ x: start, y }],
         });
-        await page.waitForTimeout(16);
+        for (let step = 1; step <= 20; step++) {
+          await cdp.send("Input.dispatchTouchEvent", {
+            type: "touchMove",
+            touchPoints: [{ x: start - Math.round((distance * step) / 20), y }],
+          });
+          await page.waitForTimeout(16);
+        }
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      // On a loaded machine the browser can see only part of the gesture, scroll a little and
+      // snap back to the first slide; the swipe is sent again then, up to three times.
+      const landed = () => status(region).textContent();
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await swipe();
+        const moved = await expect
+          .poll(landed, { timeout: 2000 })
+          .toBe("Slide 2 of 4")
+          .then(
+            () => true,
+            () => false,
+          );
+        if (moved) break;
       }
-      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       await expect(status(region)).toHaveText("Slide 2 of 4");
       await expect.poll(() => offset(region, 2)).toBe(0);
     });

@@ -145,6 +145,21 @@ export function Carousel({
     [vertical],
   );
 
+  // The slide a button, key or autoplay asked for, until the scroll comes to rest on it. A smooth
+  // scroll that stalls or is cut short can snap back to where it started; the slide that was asked
+  // for wins then, not the snap. A swipe, wheel or drag by the person clears it.
+  const asked = useRef<number | null>(null);
+  const moveTo = useCallback(
+    (next: number) => {
+      asked.current = next;
+      scrollToSlide(next);
+    },
+    [scrollToSlide],
+  );
+  const personScrolls = () => {
+    asked.current = null;
+  };
+
   const goTo = (target: number) => {
     let next = target;
     if (next > last) next = loop ? 0 : last;
@@ -153,7 +168,7 @@ export function Carousel({
       setIndex(next);
       onIndexChange?.(next);
     }
-    scrollToSlide(next);
+    moveTo(next);
   };
 
   // The first slide in view at the start.
@@ -185,6 +200,15 @@ export function Carousel({
         }
       });
       const landed = Math.min(nearest, last);
+      const wanted = asked.current;
+      if (wanted !== null) {
+        asked.current = null;
+        // Cut short on the way: go on to the asked slide once more, and keep its index.
+        if (landed !== wanted) {
+          scrollToSlide(wanted);
+          return;
+        }
+      }
       setIndex((current) => {
         if (current !== landed) onIndexChange?.(landed);
         return landed;
@@ -203,10 +227,10 @@ export function Carousel({
       indexRef.current = next;
       setIndex(next);
       onIndexChange?.(next);
-      scrollToSlide(next);
+      moveTo(next);
     }, autoplay);
     return () => clearInterval(timer);
-  }, [running, autoplay, last, scrollToSlide, onIndexChange]);
+  }, [running, autoplay, last, moveTo, onIndexChange]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event);
@@ -274,6 +298,9 @@ export function Carousel({
           tabIndex={0}
           className={styles.viewport()}
           onScroll={onScroll}
+          onPointerDown={personScrolls}
+          onTouchStart={personScrolls}
+          onWheel={personScrolls}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >
