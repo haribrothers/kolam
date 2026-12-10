@@ -38,7 +38,11 @@ for (const { fixture, css, rsc } of cases) {
         for (const name of components) {
           await writeItemFiles(await fetchItem(registry, name), app.dir, config);
         }
-        const result = await execa("pnpm", ["exec", "tsc", "--noEmit", "-p", "."], {
+        // The fixture's own TypeScript, run by Node: through pnpm, a copy outside the workspace
+        // can set off pnpm's install-before-run check, which fails on the fixture's catalog
+        // versions and prints a warning.
+        const tsc = path.join(app.dir, "node_modules", "typescript", "bin", "tsc");
+        const result = await execa(process.execPath, [tsc, "--noEmit", "-p", "."], {
           cwd: app.dir,
           reject: false,
         });
