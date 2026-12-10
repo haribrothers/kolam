@@ -16,6 +16,7 @@
     "./effects/specular": "./effects/specular/specular.ts",
     "./effects/specular.css": "./effects/specular/specular.css",
     "./states": "./src/states.ts",
+    "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

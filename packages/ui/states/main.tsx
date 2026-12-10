@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { LooksScreen } from "../demo/looks-screen";
 import { Direction as BaseUiDirection } from "../src/direction/base-ui";
 import { Direction as RadixDirection } from "../src/direction/radix";
 import { type Primitives, PrimitivesProvider } from "../src/primitives";
@@ -62,7 +63,54 @@ function Pane({
   );
 }
 
+/** The built-in looks the showcase screen is captured in. */
+const showcaseLooks = ["flat", "glass", "brutal", "material", "enterprise"];
+
+/**
+ * /looks/<look>?look=light|dark|high-contrast: the looks showcase's sample screen in one look,
+ * on the look's own ground, with the Export menu open and the Aurora photo, as the showcase
+ * shows it by default.
+ */
+function LooksShowcasePane({ id, look }: { id: string; look: Look }) {
+  const { mode, theme } = looks[look];
+  return (
+    <main>
+      <h1 className="sr-only">{`${id} look · ${look}`}</h1>
+      <section
+        data-testid="looks-screen"
+        data-look={id}
+        data-mode={mode}
+        data-theme={theme}
+        data-density="default"
+        aria-label={`${id} look · ${look}`}
+        className="relative isolate h-190.5 w-250 overflow-hidden bg-background font-sans text-foreground"
+      >
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{ background: "var(--look-backdrop, var(--background))" }}
+        />
+        <LooksScreen
+          popup="menu"
+          photo={{
+            src: "/samples/images/aurora.webp",
+            alt: "A cabin under the aurora",
+            label: "Aurora · dark",
+            hint: "dark",
+          }}
+        />
+      </section>
+    </main>
+  );
+}
+
 function App() {
+  const showcase = /^\/looks\/([\w-]+)\/?$/.exec(location.pathname)?.[1];
+  if (showcase && showcaseLooks.includes(showcase)) {
+    const param = new URLSearchParams(location.search).get("look");
+    const look: Look = param && param in looks ? (param as Look) : "light";
+    return <LooksShowcasePane id={showcase} look={look} />;
+  }
   const name = decodeURIComponent(location.pathname.replace(/^\/states\/?/, "").replace(/\/$/, ""));
   const params = new URLSearchParams(location.search);
   const primitives = (params.get("primitives") === "radix" ? "radix" : "base-ui") as Primitives;

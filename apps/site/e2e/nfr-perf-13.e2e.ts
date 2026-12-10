@@ -3,11 +3,12 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
-// NFR-PERF-13: the looks test page in the Glass look with liquid glass and specular on (a chrome
-// header, two overlays, four floating toolbars) keeps scrolling and opening a dialog at 50 fps or
-// more, with INP at 200 ms or under. Chromium only, as refraction is. A warm-up run fills caches
-// and compiles the page's code, then the median of five runs is checked, so one slow moment on a
-// loaded machine fails nothing. Tagged @perf: `pnpm exec playwright test --grep @perf` runs it alone.
+// NFR-PERF-13: the looks showcase in the Glass look with Liquid glass, the moving highlight and an
+// animated WebGL background on (a chrome header, an open overlay, a floating player, glass cards)
+// keeps scrolling and opening a dialog at 50 fps or more, with INP at 200 ms or under. Chromium
+// only, as refraction is. A warm-up run fills caches and compiles the page's code, then the median
+// of five runs is checked, so one slow moment on a loaded machine fails nothing. Tagged @perf:
+// `pnpm exec playwright test --grep @perf` runs it alone.
 const require = createRequire(import.meta.url);
 // The library as a classic script; init scripts run in their own scope, so it is made global.
 const webVitals = `${readFileSync(path.join(path.dirname(require.resolve("web-vitals")), "web-vitals.iife.js"), "utf8")}\nwindow.webVitals = webVitals;`;
@@ -57,15 +58,33 @@ async function measure(browser: Browser): Promise<Run> {
       durationThreshold: 16,
     });
   });
-  await page.goto("/preview/looks-sample?look=glass&effects=liquid-glass,specular");
-  await expect(page.locator("main[data-ready]")).toBeVisible();
+  await page.goto("/docs/looks");
+  const rail = page.getByRole("complementary", { name: "Controls" });
+  const stage = page.getByTestId("looks-stage");
+  await expect(stage).toBeVisible();
+  // Glass is the showcase's first look; Liquid, the moving highlight and Molten go on.
+  await expect(stage).toHaveAttribute("data-look", "glass");
+  await rail
+    .getByRole("radiogroup", { name: "Glass material" })
+    .getByRole("radio", { name: "Liquid" })
+    .click();
+  await rail.getByRole("button", { name: "Moving highlight" }).click();
+  await rail
+    .getByRole("group", { name: "Background" })
+    .getByRole("button", { name: "Molten" })
+    .click();
+  await expect(stage.locator("[data-background-canvas=molten]")).toHaveAttribute(
+    "data-running",
+    "",
+  );
   // Both effects are on: the header is refracted and lit.
-  const chrome = page.locator("[data-sample=chrome]");
+  const chrome = stage.locator("header[data-chrome]");
   await expect
     .poll(() => chrome.evaluate((node) => (node as HTMLElement).style.backdropFilter))
     .toContain("url(");
   await expect(chrome).toHaveAttribute("data-specular", "");
-  await expect(page.locator("[data-float][data-specular]")).toHaveCount(4);
+  await expect(stage.locator("[data-float][data-specular]")).toHaveCount(1);
+  await page.evaluate(() => window.scrollTo(0, 0));
   await page.waitForTimeout(300);
 
   // Every frame's time while the page scrolls and the dialog opens.
@@ -91,15 +110,16 @@ async function measure(browser: Browser): Promise<Run> {
   }
   await page.waitForTimeout(200);
 
-  // Open the dialog, let it settle, close it.
-  await page.locator("[data-sample=open-dialog]").click();
-  const opened = page.getByRole("dialog", { name: "Delete invoice?" });
+  // Open the dialog on the stage from the rail, let it settle, then show the menu again.
+  const popup = rail.getByRole("group", { name: "Popup" });
+  await popup.getByRole("button", { name: "Dialog" }).click();
+  const opened = stage.locator("[data-slot=dialog-content]");
   await expect(opened).toBeVisible();
   await expect
     .poll(() => opened.evaluate((node) => (node as HTMLElement).style.backdropFilter))
     .toContain("url(");
   await page.waitForTimeout(400);
-  await page.keyboard.press("Escape");
+  await popup.getByRole("button", { name: "Menu" }).click();
   await expect(opened).toHaveCount(0);
   await page.waitForTimeout(300);
 
@@ -125,7 +145,7 @@ async function measure(browser: Browser): Promise<Run> {
   return result;
 }
 
-test.describe("NFR-PERF-13 glass with liquid glass and specular @perf", () => {
+test.describe("NFR-PERF-13 the looks showcase with liquid glass, specular and an animated background @perf", () => {
   test("scrolling and opening a dialog stay at 50 fps or more, with INP at 200 ms or under", async ({
     browser,
     browserName,

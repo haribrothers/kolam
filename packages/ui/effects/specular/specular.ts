@@ -50,7 +50,7 @@ function onGlass(element: Element): boolean {
 }
 
 /**
- * Specular: a soft white light (20%) on glass layers and cards follows the pointer. With reduced
+ * Specular: a soft white light (`--specular-intensity`, 20% in the Glass look) on glass layers and cards follows the pointer. With reduced
  * motion it stays still at the top-left edge. It draws in the Glass look only, and never in high
  * contrast or with reduced transparency.
  *

@@ -100,9 +100,9 @@ describe("US-MOT-18 specular", () => {
     expect(item.engines).toBeUndefined();
   });
 
-  it("draws a soft white light at 20%, resting at the top-left edge until the pointer moves", () => {
+  it("draws a soft white light at --specular-intensity (20%), resting at the top-left edge until the pointer moves", () => {
     expect(css).toMatch(
-      /\[data-specular\] \{\s+background-image: radial-gradient\(\s+var\(--specular-size, 180px\) circle at var\(--specular-x, 0px\) var\(--specular-y, 0px\),\s+color-mix\(in srgb, white 20%, transparent\),\s+transparent 70%\s+\);/,
+      /\[data-specular\] \{\s+background-image: radial-gradient\(\s+var\(--specular-size, 180px\) circle at var\(--specular-x, 0px\) var\(--specular-y, 0px\),\s+color-mix\(in srgb, white var\(--specular-intensity, 20%\), transparent\),\s+transparent 70%\s+\);/,
     );
   });
 

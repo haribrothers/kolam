@@ -1,4 +1,6 @@
 import { tokens } from "@kolamui/tokens";
+import Link from "next/link";
+import { proseLink } from "@/components/site/styles";
 import { type ThemeSetting, themeSettings } from "@/lib/theme-settings";
 import { CodeBlock } from "./code-block";
 
@@ -93,6 +95,11 @@ export function ThemeSettings() {
           </div>
           <p className="text-muted-foreground text-sm">{setting.text}</p>
           <Options setting={setting} />
+          {setting.key === "look" ? (
+            <Link href="/docs/looks" className={`self-start text-sm ${proseLink}`}>
+              Compare the looks
+            </Link>
+          ) : null}
           <CodeBlock
             code={`$ npx kolamui ${setting.command.replace(/^kolam /, "")}`}
             variant="terminal"

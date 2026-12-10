@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { DocsMenu } from "@/components/docs/docs-menu";
 import { DocsSidebar } from "@/components/docs/docs-sidebar";
+import { withLooksLink } from "@/lib/looks-page";
 import type { Release } from "@/lib/release";
 import { source } from "@/lib/source";
 
 /** The docs shell: the sidebar beside the page from 1024 px, in the "Docs menu" sheet below. */
 export default function DocsLayout({ children }: { children: ReactNode }) {
-  const tree = source.getPageTree();
+  const tree = withLooksLink(source.getPageTree());
   const releases: Record<string, Release> = Object.fromEntries(
     source.getPages().map((page) => [page.url, page.data.release]),
   );

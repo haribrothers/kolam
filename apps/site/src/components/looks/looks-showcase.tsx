@@ -1,0 +1,667 @@
+"use client";
+
+import { Button } from "@internal/ui/components/button";
+import { CopyButton } from "@internal/ui/components/copy-button";
+import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { Slider } from "@internal/ui/components/slider";
+import { Toggle } from "@internal/ui/components/toggle";
+import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
+import {
+  type LooksPopup,
+  LooksScreen,
+  LooksTile,
+  looksPopups,
+} from "@internal/ui/demo/looks-screen";
+import { liquidGlass, refractsHere } from "@internal/ui/effects/liquid-glass";
+import { ripple } from "@internal/ui/effects/ripple";
+import { specular } from "@internal/ui/effects/specular";
+import type { MotionScheme } from "@kolamui/tokens";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from "react";
+import {
+  blockWithChanges,
+  changedSliderTokens,
+  type LooksShowcaseData,
+  type ShowcaseLook,
+  type ShowcaseLookId,
+  type SliderValues,
+  showcaseLookIds,
+} from "@/lib/looks-showcase";
+import {
+  type BackgroundId,
+  BackgroundThumbnail,
+  backgrounds,
+  LooksBackground,
+  type PhotoId,
+  showcasePhotos,
+} from "./backgrounds";
+
+type Mode = "light" | "dark" | "contrast";
+type Radius = "none" | "sm" | "md" | "lg" | "full";
+type Material = "frosted" | "liquid";
+
+const lookNames: Record<ShowcaseLookId, string> = {
+  flat: "Flat",
+  glass: "Glass",
+  brutal: "Brutal",
+  material: "Material-style",
+  enterprise: "Enterprise-sharp",
+};
+
+const popupNames: Record<LooksPopup, string> = {
+  dialog: "Dialog",
+  menu: "Menu",
+  toast: "Toast",
+  tooltip: "Tooltip",
+  sheet: "Sheet",
+};
+
+const schemes: MotionScheme[] = ["standard", "expressive", "calm", "snappy", "productive"];
+const schemeNames: Record<MotionScheme, string> = {
+  standard: "Standard",
+  expressive: "Expressive",
+  calm: "Calm",
+  snappy: "Snappy",
+  productive: "Productive",
+};
+
+/** The effect sliders, with the token each one writes. */
+const sliders: {
+  key: keyof SliderValues;
+  label: string;
+  min: number;
+  max: number;
+  unit: string;
+}[] = [
+  { key: "refraction", label: "Refraction", min: 0, max: 120, unit: "" },
+  { key: "liquidBlur", label: "Liquid blur", min: 0, max: 12, unit: " px" },
+  { key: "frostBlur", label: "Frost blur", min: 0, max: 48, unit: " px" },
+  { key: "tint", label: "Tint", min: 30, max: 95, unit: "%" },
+  { key: "highlightSize", label: "Highlight size", min: 80, max: 360, unit: " px" },
+  { key: "highlightIntensity", label: "Highlight intensity", min: 0, max: 60, unit: "%" },
+];
+
+/** Chip groups in the rail: separate rounded chips, the picked one filled. */
+const chipGroup = "flex-wrap gap-1.5 border-0 bg-transparent p-0";
+const chip =
+  "rounded-full border border-border px-3 aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background aria-pressed:hover:bg-foreground";
+/** Segmented controls in the narrow rail: smaller text, so three options fit. */
+const railSegments =
+  "[&_[data-slot=segmented-control-option]]:px-1 [&_[data-slot=segmented-control-option]]:text-xs";
+
+/** The look settings every stage and Compare tile shares. */
+interface Scene {
+  mode: Mode;
+  transparency: "system" | "reduce";
+  radius: Radius;
+  scheme: MotionScheme;
+  background: BackgroundId;
+  popup: LooksPopup;
+  /** Slider tokens that moved, set on Glass only. */
+  changed: Record<string, string>;
+}
+
+/** Glass is solid in high contrast and with reduced transparency. */
+const isSolid = (scene: Pick<Scene, "mode" | "transparency">) =>
+  scene.mode === "contrast" || scene.transparency === "reduce";
+
+/**
+ * The element a look applies inside: the look, mode, theme, transparency, radius and motion
+ * scheme as data attributes and tokens, with the background behind the screen.
+ */
+function LookScope({
+  look,
+  scene,
+  schemeTokens,
+  className,
+  testId,
+  children,
+}: {
+  look: ShowcaseLookId;
+  scene: Scene;
+  schemeTokens: Record<string, string>;
+  className: string;
+  testId: string;
+  children: ReactNode;
+}) {
+  const sliderTokens = look === "glass" && !isSolid(scene) ? scene.changed : {};
+  return (
+    <div
+      data-testid={testId}
+      data-look={look}
+      data-mode={scene.mode === "dark" ? "dark" : "light"}
+      data-theme={scene.mode === "contrast" ? "high-contrast" : undefined}
+      data-transparency={scene.transparency === "reduce" ? "reduce" : undefined}
+      data-radius={scene.radius}
+      data-scheme={scene.scheme}
+      className={`relative isolate overflow-hidden bg-background font-sans text-foreground ${className}`}
+      style={{ ...schemeTokens, ...sliderTokens } as CSSProperties}
+    >
+      <LooksBackground id={scene.background} dark={scene.mode === "dark"} />
+      {children}
+    </div>
+  );
+}
+
+/** A row of the control rail: a label above its control, which takes the rail's full width. */
+function Row({ label, id, children }: { label: string; id: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <span id={id} className="font-semibold text-muted-foreground text-xs">
+        {label}
+      </span>
+      {children}
+    </div>
+  );
+}
+
+function RailSection({ title, children }: { title: string; children: ReactNode }) {
+  const id = `looks-rail-${title.toLowerCase()}`;
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-col gap-3 border-border border-t p-4 first:border-t-0"
+    >
+      <h2 id={id} className="font-semibold text-muted-foreground text-xs uppercase tracking-wide">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/** One row of the token panel. */
+function TokenRow({ name, value, tag }: { name: string; value: string; tag?: string }) {
+  return (
+    <div
+      data-token={name}
+      data-tag={tag}
+      className="flex flex-col gap-0.5 border-border border-t py-2 text-xs"
+    >
+      <code className="font-mono text-foreground">
+        {name}
+        {tag ? (
+          <span className="ms-1.5 font-sans text-[0.625rem] text-accent-text">{tag}</span>
+        ) : null}
+      </code>
+      <code className="line-clamp-2 break-words font-mono text-[0.6875rem] text-muted-foreground leading-snug">
+        {value}
+      </code>
+    </div>
+  );
+}
+
+function TokenPanel({
+  look,
+  scene,
+  photo,
+  sliderValues,
+  sliderDefaults,
+}: {
+  look: ShowcaseLook;
+  scene: Scene;
+  photo: PhotoId;
+  sliderValues: SliderValues;
+  sliderDefaults: SliderValues;
+}) {
+  const solid = isSolid(scene);
+  const dark = scene.mode === "dark";
+  const changed = look.id === "glass" ? scene.changed : {};
+  const hint = showcasePhotos[photo].hint;
+  const groups = look.groups.map((group) => ({
+    name: group.name,
+    rows: group.tokens.map((token) => {
+      if (solid && token.solid) return { name: token.name, value: "initial", tag: "solid" };
+      const moved = changed[token.name];
+      if (moved !== undefined) return { name: token.name, value: moved, tag: "changed" };
+      if (dark && token.dark !== undefined) {
+        return { name: token.name, value: token.dark, tag: "dark" };
+      }
+      return { name: token.name, value: token.value };
+    }),
+  }));
+  if (look.id === "glass") {
+    const size = `${sliderValues.highlightSize}px`;
+    const moved = sliderValues.highlightSize !== sliderDefaults.highlightSize;
+    groups
+      .find((group) => group.name === "Effects")
+      ?.rows.push({
+        name: "--specular-size",
+        value: size,
+        tag: moved ? "changed · effect" : "effect",
+      });
+    const values = look.hints[hint] ?? {};
+    groups.push({
+      name: `Photo · data-backdrop="${hint}"`,
+      rows: Object.entries(values).map(([name, value]) => ({
+        name,
+        value: solid ? "initial" : value,
+        tag: solid ? "solid" : "hint",
+      })),
+    });
+  }
+  const block = blockWithChanges(look.block, changed);
+  const summary =
+    look.id === "flat"
+      ? "Flat sets no tokens: every component uses its own defaults."
+      : `${look.name} sets ${look.count} tokens in [data-look="${look.id}"]${dark ? "; dark values are marked." : "."}`;
+  return (
+    <section
+      aria-labelledby="looks-tokens"
+      data-testid="looks-tokens"
+      className="flex flex-col gap-3 rounded-card border border-border bg-surface p-5"
+    >
+      <div className="flex flex-wrap items-center gap-3">
+        <h2 id="looks-tokens" className="font-semibold text-base text-foreground">
+          Tokens
+        </h2>
+        <p className="flex-1 text-muted-foreground text-sm">{summary}</p>
+        {block ? <CopyButton value={block} label="Copy CSS" size="md" /> : null}
+      </div>
+      {groups.length > 0 ? (
+        <div className="gap-7 sm:columns-2 xl:columns-3">
+          {groups.map((group) => (
+            <div key={group.name} data-group={group.name} className="break-inside-avoid pb-1.5">
+              <h3 className="mt-2.5 mb-1 font-semibold text-[0.6875rem] text-muted-foreground uppercase tracking-wide">
+                {group.name}
+              </h3>
+              {group.rows.map((row) => (
+                <TokenRow key={row.name} {...row} />
+              ))}
+            </div>
+          ))}
+        </div>
+      ) : null}
+      <p className="border-border border-t pt-2.5 text-muted-foreground text-xs leading-normal">
+        {solid
+          ? "Reduced transparency or high contrast is on: the tokens marked solid are reset to initial, so every surface is solid."
+          : "Only these tokens change between looks. Colours, radius, density and type come from your theme. Copy CSS includes any slider changes."}
+      </p>
+    </section>
+  );
+}
+
+/** Runs component effects while they are on, as ThemeProvider `effects` would. */
+function useEffectsRunning(names: string[]) {
+  const key = names.join(",");
+  useEffect(() => {
+    if (!key) return;
+    const all = { ripple, specular, "liquid-glass": liquidGlass } as const;
+    const stops = key.split(",").map((name) => all[name as keyof typeof all].install());
+    return () => {
+      for (const stop of stops) stop();
+    };
+  }, [key]);
+}
+
+/**
+ * The looks showcase: the sample screen in a look, mode, background and popup, the control rail
+ * beside it, Compare with every look side by side, and the look's tokens under the stage.
+ */
+export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
+  const defaults = data.sliders;
+  const [view, setView] = useState<"screen" | "compare">("screen");
+  const [lookId, setLookId] = useState<ShowcaseLookId>("glass");
+  const [material, setMaterial] = useState<Material>("frosted");
+  const [radius, setRadius] = useState<Radius>("md");
+  const [mode, setMode] = useState<Mode>("light");
+  const [transparency, setTransparency] = useState<"system" | "reduce">("system");
+  const [scheme, setScheme] = useState<MotionScheme>("standard");
+  const [background, setBackground] = useState<BackgroundId>("look");
+  const [popup, setPopup] = useState<LooksPopup>("menu");
+  const [photo, setPhoto] = useState<PhotoId>("aurora");
+  const [effects, setEffects] = useState({ ripple: false, specular: false });
+  const [values, setValues] = useState<SliderValues>(defaults);
+  // Liquid refraction runs in Chromium only; known after the page loads.
+  const [refracts, setRefracts] = useState(true);
+  useEffect(() => setRefracts(refractsHere()), []);
+
+  const look = data.looks.find((item) => item.id === lookId) ?? data.looks[0];
+  const glass = lookId === "glass";
+  const liquid = glass && material === "liquid";
+  const changed = useMemo(() => changedSliderTokens(values, defaults), [values, defaults]);
+  const scene: Scene = { mode, transparency, radius, scheme, background, popup, changed };
+
+  useEffectsRunning([
+    ...(effects.ripple ? ["ripple"] : []),
+    ...(effects.specular || liquid ? ["specular"] : []),
+    ...(liquid ? ["liquid-glass"] : []),
+  ]);
+
+  if (!look) return null;
+  const suggestion = look.suggestion;
+  const applySuggestion = () => {
+    if (!suggestion) return;
+    if (suggestion.radius) setRadius(suggestion.radius as Radius);
+    if (suggestion.motionScheme) setScheme(suggestion.motionScheme);
+    setEffects((current) => ({
+      ripple: current.ripple || suggestion.effects.includes("ripple"),
+      specular: current.specular || suggestion.effects.includes("specular"),
+    }));
+  };
+  const reset = () => {
+    setValues(defaults);
+    setEffects({ ripple: false, specular: false });
+    setMaterial("frosted");
+  };
+  const schemeTokens = data.schemes[scheme];
+  const label = (value: string) => value[0]?.toUpperCase() + value.slice(1);
+
+  return (
+    <div className="flex flex-col gap-5.5">
+      {suggestion ? (
+        <section
+          aria-label="Suggestions"
+          data-testid="looks-suggestion"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2.5 rounded-card border border-accent/35 bg-accent-subtle px-4 py-3 text-sm"
+        >
+          <p className="min-w-65 flex-1 text-foreground">{suggestion.text}</p>
+          {suggestion.commands.map((command) => (
+            <code
+              key={command}
+              className="rounded-sm border border-accent/35 bg-surface px-2 py-1 font-mono text-foreground text-xs"
+            >
+              {command}
+            </code>
+          ))}
+          <Button size="sm" onClick={applySuggestion}>
+            Apply
+          </Button>
+        </section>
+      ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19.5rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+          {view === "screen" ? (
+            <LookScope
+              look={lookId}
+              scene={scene}
+              schemeTokens={schemeTokens}
+              testId="looks-stage"
+              className="min-h-190.5 rounded-2xl border border-border"
+            >
+              <LooksScreen popup={popup} photo={showcasePhotos[photo]} />
+            </LookScope>
+          ) : (
+            <div data-testid="looks-compare" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {showcaseLookIds.map((id) => (
+                <figure key={id} className="flex min-w-0 flex-col gap-2">
+                  <figcaption className="font-semibold text-sm">{lookNames[id]}</figcaption>
+                  <LookScope
+                    look={id}
+                    scene={scene}
+                    schemeTokens={schemeTokens}
+                    testId={`looks-tile-${id}`}
+                    className="h-75 rounded-card border border-border"
+                  >
+                    <LooksTile popup={popup} />
+                  </LookScope>
+                </figure>
+              ))}
+              <p className="flex h-75 flex-col justify-center rounded-card border border-border bg-surface p-4.5 text-muted-foreground text-sm leading-normal sm:mt-7">
+                Same markup in every tile: only the look's tokens differ. Background, popup, mode,
+                radius and transparency from the controls apply to all five.
+              </p>
+            </div>
+          )}
+          <TokenPanel
+            look={look}
+            scene={scene}
+            photo={photo}
+            sliderValues={values}
+            sliderDefaults={defaults}
+          />
+        </div>
+        <aside
+          aria-label="Controls"
+          className="flex flex-col rounded-card border border-border bg-surface lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:overscroll-contain"
+        >
+          <RailSection title="Look">
+            <Row label="View" id="looks-view">
+              <SegmentedControl
+                aria-label="View"
+                size="sm"
+                fullWidth
+                className={railSegments}
+                value={view}
+                onValueChange={(next) => setView(next as "screen" | "compare")}
+                options={[
+                  { value: "screen", label: "Screen" },
+                  { value: "compare", label: "Compare" },
+                ]}
+              />
+            </Row>
+            <Row label="Look" id="looks-look">
+              <ToggleGroup
+                type="single"
+                required
+                size="sm"
+                aria-label="Look"
+                value={lookId}
+                onValueChange={(next) => setLookId(next as ShowcaseLookId)}
+                className={chipGroup}
+              >
+                {showcaseLookIds.map((id) => (
+                  <ToggleGroupItem key={id} value={id} className={chip}>
+                    {lookNames[id]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Row>
+            {glass ? (
+              <Row label="Material" id="looks-material">
+                <SegmentedControl
+                  aria-label="Glass material"
+                  size="sm"
+                  fullWidth
+                  className={railSegments}
+                  value={material}
+                  onValueChange={(next) => setMaterial(next as Material)}
+                  options={[
+                    { value: "frosted", label: "Frosted" },
+                    { value: "liquid", label: "Liquid" },
+                  ]}
+                />
+              </Row>
+            ) : null}
+            {liquid && !refracts ? (
+              <p data-testid="liquid-note" className="text-muted-foreground text-xs leading-normal">
+                Liquid refraction needs a Chromium browser. This shows frosted glass.
+              </p>
+            ) : null}
+            <Row label="Radius" id="looks-radius">
+              <SegmentedControl
+                aria-label="Radius"
+                size="sm"
+                fullWidth
+                className={railSegments}
+                value={radius}
+                onValueChange={(next) => setRadius(next as Radius)}
+                options={[
+                  { value: "none", label: "None" },
+                  { value: "sm", label: "S" },
+                  { value: "md", label: "M" },
+                  { value: "lg", label: "L" },
+                  { value: "full", label: "Full" },
+                ]}
+              />
+            </Row>
+            <Row label="Mode" id="looks-mode">
+              <SegmentedControl
+                aria-label="Mode"
+                size="sm"
+                fullWidth
+                className={railSegments}
+                value={mode}
+                onValueChange={(next) => setMode(next as Mode)}
+                options={[
+                  { value: "light", label: "Light" },
+                  { value: "dark", label: "Dark" },
+                  { value: "contrast", label: "High contrast" },
+                ]}
+              />
+            </Row>
+            <Row label="Transparency" id="looks-transparency">
+              <SegmentedControl
+                aria-label="Transparency"
+                size="sm"
+                fullWidth
+                className={railSegments}
+                value={transparency}
+                onValueChange={(next) => setTransparency(next as "system" | "reduce")}
+                options={[
+                  { value: "system", label: "System" },
+                  { value: "reduce", label: "Reduce" },
+                ]}
+              />
+            </Row>
+            <Row label="Motion" id="looks-motion">
+              <ToggleGroup
+                type="single"
+                required
+                size="sm"
+                aria-label="Motion scheme"
+                value={scheme}
+                onValueChange={(next) => setScheme(next as MotionScheme)}
+                className={chipGroup}
+              >
+                {schemes.map((name) => (
+                  <ToggleGroupItem key={name} value={name} className={chip}>
+                    {schemeNames[name]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Row>
+          </RailSection>
+          <RailSection title="Scene">
+            <span id="looks-background" className="font-semibold text-muted-foreground text-xs">
+              Background
+            </span>
+            <ToggleGroup
+              type="single"
+              required
+              aria-labelledby="looks-background"
+              value={background}
+              onValueChange={(next) => setBackground(next as BackgroundId)}
+              className="grid grid-cols-5 gap-x-1.5 gap-y-2.5"
+            >
+              {backgrounds.map((item) => (
+                <ToggleGroupItem
+                  key={item.id}
+                  value={item.id}
+                  aria-label={item.name}
+                  className="group/bg h-auto! min-w-0 flex-col gap-1 px-0 py-1 text-[0.6875rem] text-muted-foreground aria-pressed:bg-transparent aria-pressed:font-semibold aria-pressed:text-foreground"
+                >
+                  <span
+                    data-look={lookId}
+                    data-mode={mode === "dark" ? "dark" : "light"}
+                    className="block h-8.5 w-11.5 shrink-0 overflow-hidden rounded-sm border border-border group-aria-pressed/bg:outline-2 group-aria-pressed/bg:outline-foreground group-aria-pressed/bg:outline-offset-2"
+                  >
+                    <BackgroundThumbnail id={item.id} />
+                  </span>
+                  {item.label}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+            <p className="text-muted-foreground text-xs leading-normal">
+              Molten, Waves, Blinds and Blobs move and follow the pointer; they stand still with
+              reduced motion.
+            </p>
+            <Row label="Popup" id="looks-popup">
+              <ToggleGroup
+                type="single"
+                required
+                size="sm"
+                aria-label="Popup"
+                value={popup}
+                onValueChange={(next) => setPopup(next as LooksPopup)}
+                className={chipGroup}
+              >
+                {looksPopups.map((name) => (
+                  <ToggleGroupItem key={name} value={name} className={chip}>
+                    {popupNames[name]}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </Row>
+            <Row label="Photo" id="looks-photo">
+              <SegmentedControl
+                aria-label="Photo"
+                size="sm"
+                fullWidth
+                className={railSegments}
+                value={photo}
+                onValueChange={(next) => setPhoto(next as PhotoId)}
+                options={(Object.keys(showcasePhotos) as PhotoId[]).map((id) => ({
+                  value: id,
+                  label: label(id),
+                }))}
+              />
+            </Row>
+            <p className="text-muted-foreground text-xs">
+              Sets <code className="font-mono">data-backdrop="{showcasePhotos[photo].hint}"</code>{" "}
+              on the photo card.
+            </p>
+          </RailSection>
+          <RailSection title="Effects">
+            <div className="flex flex-wrap gap-1.5">
+              <Toggle
+                size="sm"
+                className={chip}
+                pressed={effects.ripple}
+                onPressedChange={(pressed) =>
+                  setEffects((current) => ({ ...current, ripple: pressed }))
+                }
+              >
+                Ripple
+              </Toggle>
+              <Toggle
+                size="sm"
+                className={chip}
+                pressed={effects.specular}
+                onPressedChange={(pressed) =>
+                  setEffects((current) => ({ ...current, specular: pressed }))
+                }
+              >
+                Moving highlight
+              </Toggle>
+            </div>
+            {glass ? (
+              <div className="flex flex-col gap-2.5">
+                {sliders.map((slider) => (
+                  <div
+                    key={slider.key}
+                    className="grid grid-cols-[5.75rem_minmax(0,1fr)_3rem] items-center gap-2 text-xs"
+                  >
+                    <span>{slider.label}</span>
+                    <Slider
+                      aria-label={slider.label}
+                      min={slider.min}
+                      max={slider.max}
+                      value={values[slider.key]}
+                      onValueChange={(next) =>
+                        setValues((current) => ({
+                          ...current,
+                          [slider.key]: Array.isArray(next) ? (next[0] ?? 0) : next,
+                        }))
+                      }
+                    />
+                    <output className="text-end font-mono text-muted-foreground">
+                      {values[slider.key]}
+                      {slider.unit}
+                    </output>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-muted-foreground text-xs leading-normal">
+                The sliders change Glass tokens. Pick Glass to use them.
+              </p>
+            )}
+            <Button variant="outline" size="sm" className="self-start" onClick={reset}>
+              Reset
+            </Button>
+          </RailSection>
+        </aside>
+      </div>
+    </div>
+  );
+}

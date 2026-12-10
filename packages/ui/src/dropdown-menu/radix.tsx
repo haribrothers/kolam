@@ -46,11 +46,17 @@ export function DropdownMenu({
   align = "start",
   side = "bottom",
   container,
+  modal = true,
   className,
   children,
 }: DropdownMenuProps) {
   return (
-    <RadixDropdownMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
+    <RadixDropdownMenu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={onOpenChange}
+      modal={modal}
+    >
       <RadixDropdownMenu.Trigger asChild data-slot="dropdown-menu-trigger">
         {trigger}
       </RadixDropdownMenu.Trigger>

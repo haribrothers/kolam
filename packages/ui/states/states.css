@@ -1,6 +1,8 @@
 @import "tailwindcss";
 @import "@kolamui/tokens/kolam.css";
 @import "@kolamui/tokens/theme.css";
+/* Every look, scoped to elements marked data-look, for the looks showcase screen. */
+@import "@kolamui/tokens/looks.css";
 
 @custom-variant inset (&:where([data-layout-style="inset"] *));
 

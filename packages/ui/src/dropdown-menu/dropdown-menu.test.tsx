@@ -243,6 +243,24 @@ describe.each(eachPrimitive(implementations))("US-CMP-15 DropdownMenu (%s)", (pr
     expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
+  it("with modal off, leaves the rest of the page usable while it is open", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    renderIn(
+      <>
+        <ProjectMenu open modal={false} onOpenChange={() => {}} />
+        <button type="button" onClick={onClick}>
+          Elsewhere
+        </button>
+      </>,
+    );
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Elsewhere" }));
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(document.body.style.pointerEvents).not.toBe("none");
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
   it("has no axe violations, closed and open", async () => {
     const user = userEvent.setup();
     const { container } = renderIn(<ProjectMenu />);

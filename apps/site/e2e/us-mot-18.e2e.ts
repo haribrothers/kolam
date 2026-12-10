@@ -299,7 +299,7 @@ test.describe("US-MOT-18 the specular page", () => {
     await expect.poll(async () => (await light(toolbar)).x).toBe("30px");
     expect(await light(toolbar)).toMatchObject({ on: true, y: "12px" });
     expect((await light(toolbar)).image).toBe(
-      "radial-gradient(180px at 30px 12px, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0) 70%)",
+      "radial-gradient(180px at 30px 12px, color(srgb 1 1 1 / 0.2), rgba(0, 0, 0, 0) 70%)",
     );
     await page.mouse.move(box.x + 70, box.y + 20);
     await expect.poll(async () => (await light(toolbar)).x).toBe("70px");
@@ -322,7 +322,7 @@ test.describe("US-MOT-18 the specular page", () => {
       on: true,
       x: "",
       y: "",
-      image: "radial-gradient(180px at 0px 0px, rgba(255, 255, 255, 0.2), rgba(0, 0, 0, 0) 70%)",
+      image: "radial-gradient(180px at 0px 0px, color(srgb 1 1 1 / 0.2), rgba(0, 0, 0, 0) 70%)",
     });
   });
 

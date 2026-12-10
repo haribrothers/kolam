@@ -35,13 +35,19 @@ export function DropdownMenu({
   align = "start",
   side = "bottom",
   container,
+  modal = true,
   className,
   children,
 }: DropdownMenuProps) {
   // Popups render at the end of the page, so they take the reading direction along.
   const direction = useDirection();
   return (
-    <Menu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
+    <Menu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      modal={modal}
+    >
       <Menu.Trigger render={trigger} data-slot="dropdown-menu-trigger" />
       <Menu.Portal container={container ?? undefined}>
         <Menu.Positioner

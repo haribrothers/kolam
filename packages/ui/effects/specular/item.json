@@ -10,7 +10,7 @@
   "reducedMotion": "The light stays still at the top-left edge of each glass layer and card. It doesn't follow the pointer.",
   "browsers": "Every modern browser. It needs no WebGL and no extra packages; the light is a CSS gradient.",
   "howItWorks": [
-    "The effect finds glass layers and cards: dialogs, Select popups, `data-chrome` headers, `data-float` toolbars and `[data-slot=\"card\"]`. It marks each with `data-specular`, and `specular.css` draws a 180 px circle of white at 20% that fades out towards its edge. As the pointer moves it sets `--specular-x` and `--specular-y`, once a frame, on the layers the light reaches, so only those repaint.",
+    "The effect finds glass layers and cards: dialogs, Select popups, `data-chrome` headers, `data-float` toolbars and `[data-slot=\"card\"]`. It marks each with `data-specular`, and `specular.css` draws a circle of white that fades out towards its edge: `--specular-size` (180 px) sets its size and `--specular-intensity` (20% in the Glass look) its strength. As the pointer moves it sets `--specular-x` and `--specular-y`, once a frame, on the layers the light reaches, so only those repaint.",
     "It only draws in the Glass look. In high contrast, with reduced transparency, or in any other look, it draws nothing. A touch doesn't move the light."
   ],
   "meta": {

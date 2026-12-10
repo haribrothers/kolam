@@ -68,6 +68,11 @@ export interface DropdownMenuProps {
   side?: "top" | "right" | "bottom" | "left";
   /** Where the menu renders. Defaults to the end of the document body. */
   container?: HTMLElement | null;
+  /**
+   * While open, the page doesn't scroll and a click outside only closes the menu (default true).
+   * False leaves the page usable, for a menu shown open as a sample.
+   */
+  modal?: boolean;
   /** Classes for the menu popup. */
   className?: string;
   /** Items, groups, separators and submenus. */
