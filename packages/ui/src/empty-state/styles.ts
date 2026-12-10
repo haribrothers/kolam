@@ -5,7 +5,7 @@ export const emptyStateStyles = tv({
   slots: {
     root: "mx-auto flex w-full max-w-90 flex-col items-center px-4 py-8 text-center",
     icon: "mb-3 flex size-10 items-center justify-center rounded-control bg-muted text-muted-foreground [&_svg]:size-icon-lg",
-    art: "mb-4 flex max-w-full items-center justify-center",
+    art: "mb-4 flex max-w-full items-center justify-center [&>[data-slot=illustration]]:size-30",
     title: "font-semibold text-base text-foreground",
     description: "mt-1 text-muted-foreground text-sm",
     actions: "mt-4 flex flex-wrap items-center justify-center gap-2",

@@ -51,6 +51,14 @@ const packageChecks = [
     budget: 2 * 1024,
     more: "@kolamui/motion",
   },
+  {
+    // The avatar art generator ships with the Avatar component, so it stays within 3 kB.
+    name: "@kolamui/icons/avatar",
+    files: [path.join(root, "packages/icons/dist/avatar.js")],
+    ignore: [],
+    gzip: true,
+    budget: 3 * 1024,
+  },
 ];
 
 const index = JSON.parse(await readFile(path.join(registryDir, "index.json"), "utf8"));

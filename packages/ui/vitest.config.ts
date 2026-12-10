@@ -9,6 +9,7 @@ export default defineConfig({
     include: [
       "src/**/*.test.tsx",
       "lib/**/*.test.ts",
+      "lib/**/*.test.tsx",
       "effects/**/*.test.tsx",
       "test/**/*.test.ts",
       "test/**/*.test.tsx",

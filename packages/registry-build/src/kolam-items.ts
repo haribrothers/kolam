@@ -136,7 +136,7 @@ async function writeDocs(
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "lib";
   /** The alias folder the module installs into instead of `lib`, such as `components`. */
-  target?: "components" | "hooks";
+  target?: "components" | "hooks" | "ui";
 }
 
 /**

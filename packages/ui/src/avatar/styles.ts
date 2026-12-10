@@ -1,8 +1,17 @@
 import {
+  type AvatarArtStyle,
+  artLineColor,
+  artStrokeWidth,
+  avatarArt,
+  chartColors,
+} from "@kolamui/icons/avatar";
+import {
   Children,
   type ComponentProps,
   createContext,
+  createElement,
   isValidElement,
+  type ReactElement,
   type ReactNode,
   useContext,
 } from "react";
@@ -63,6 +72,7 @@ export const avatarStyles = tv({
       1: { fallback: "bg-avatar-2" },
       2: { fallback: "bg-avatar-3" },
       none: { fallback: "bg-muted text-muted-foreground [&_svg]:size-3/5" },
+      art: { fallback: "bg-muted" },
     },
     // Each presence has its own shape as well as its colour: a filled dot, a half-filled dot and
     // an empty ring, so it never relies on colour alone.
@@ -103,9 +113,15 @@ export interface AvatarProps extends Omit<ComponentProps<"span">, "children"> {
   shape?: "circle" | "square";
   /** A dot in the corner; screen readers hear it with the name. */
   status?: "online" | "away" | "offline";
-  /** Picks the tint instead of the name, so two people with one name can differ. */
+  /**
+   * What generated art and the tint come from instead of the name, so two people with one name
+   * can differ. Defaults to `name`.
+   */
   seed?: string;
-  /** What shows without a photo. Initials are drawn for every style. */
+  /**
+   * What shows without a photo, or when it fails to load: the initials (default), or art made
+   * from the seed, a kolam pattern or geometric shapes in white on one of the theme's chart colours.
+   */
   fallback?: "initials" | "kolam" | "geometric";
   children?: ReactNode;
 }
@@ -134,6 +150,42 @@ export function tintOf(text: string): 0 | 1 | 2 {
     hash = (hash * 31 + (char.codePointAt(0) ?? 0)) >>> 0;
   }
   return (hash % 3) as 0 | 1 | 2;
+}
+
+/**
+ * The generated art for a seed: white lines on the chart colour the seed picks. The same seed
+ * always draws the same art. It is decoration; the avatar's name comes from `alt` or `name`.
+ */
+export function avatarArtImage(seed: string, style: AvatarArtStyle): ReactElement {
+  const art = avatarArt(seed, style);
+  return createElement(
+    "svg",
+    {
+      "data-slot": "avatar-art",
+      "data-style": style,
+      viewBox: "0 0 64 64",
+      "aria-hidden": true,
+      className: "size-full",
+      fill: "none",
+      stroke: artLineColor,
+      strokeWidth: artStrokeWidth,
+      strokeLinecap: "round",
+      strokeLinejoin: "round",
+    },
+    createElement("rect", { width: 64, height: 64, style: { fill: chartColors[art.fillIndex] } }),
+    ...art.nodes.map((node, index) =>
+      createElement(node.tag, {
+        key: index,
+        ...node.attrs,
+        ...(node.dot ? { fill: artLineColor, stroke: "none" } : {}),
+      }),
+    ),
+  );
+}
+
+/** The art style a fallback asks for, if it asks for art. */
+export function artStyleOf(fallback: AvatarProps["fallback"]): AvatarArtStyle | undefined {
+  return fallback === "kolam" || fallback === "geometric" ? fallback : undefined;
 }
 
 /** What screen readers hear: the name, and the status in words. */

@@ -5,6 +5,8 @@ import {
   AvatarGroupContext,
   type AvatarGroupProps,
   type AvatarProps,
+  artStyleOf,
+  avatarArtImage,
   avatarLabel,
   avatarStyles,
   initialsOf,
@@ -14,8 +16,9 @@ import {
 } from "./styles";
 
 /**
- * A person or team as a photo, initials or an icon. Initials take one of three tints from the
- * name, so the same person always gets the same colour. Not focusable unless it links somewhere.
+ * A person or team as a photo, initials, generated art or an icon. Initials take one of three
+ * tints from the name, and art comes from the seed, so the same person always looks the same.
+ * Not focusable unless it links somewhere.
  */
 export function Avatar({
   src,
@@ -25,7 +28,7 @@ export function Avatar({
   shape,
   status,
   seed,
-  fallback: _fallback = "initials",
+  fallback = "initials",
   className,
   children,
   ...props
@@ -33,11 +36,13 @@ export function Avatar({
   const groupSize = useGroupSize();
   const initials = initialsOf(name ?? seed);
   const tintSource = seed ?? name;
+  const artStyle = artStyleOf(fallback);
+  const art = artStyle && tintSource && !children ? avatarArtImage(tintSource, artStyle) : null;
   const styles = avatarStyles({
     size: size ?? groupSize ?? "md",
     shape,
     status,
-    tint: initials && tintSource ? tintOf(tintSource) : "none",
+    tint: art ? "art" : initials && tintSource ? tintOf(tintSource) : "none",
     inGroup: groupSize !== null,
   });
   const label = avatarLabel(alt ?? name, status);
@@ -54,7 +59,7 @@ export function Avatar({
           <RadixAvatar.Image data-slot="avatar-image" src={src} alt="" className={styles.image()} />
         ) : null}
         <RadixAvatar.Fallback data-slot="avatar-fallback" className={styles.fallback()}>
-          {children ?? (initials || <PersonIcon />)}
+          {children ?? art ?? (initials || <PersonIcon />)}
         </RadixAvatar.Fallback>
       </RadixAvatar.Root>
       {status ? (

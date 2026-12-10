@@ -3,7 +3,10 @@ import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
 import { KolamError, passToThemeProvider, selectPackages } from "@kolamui/registry";
 import type { KolamJson, KolamLock } from "@kolamui/schema";
+import { missingIconsFor, warnMissingIcon } from "./commands/icons";
 import type { Context } from "./context";
+import { iconNamesIn } from "./icons/scan";
+import { iconPackPackages, isIconFile } from "./icons/settings";
 import {
   commitInstall,
   type FilePlan,
@@ -141,7 +144,13 @@ export async function runInstall(
     Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
   const packages = new Set<string>();
   for (const entry of resolved) {
-    const wanted = selectPackages(entry.item, configFor(entry)).filter((name) => !present(name));
+    // The icon file draws with the project's pack, so that pack's package comes with it.
+    const iconPack = entry.item.files.some((file) => isIconFile(file.content))
+      ? iconPackPackages(configFor(entry))
+      : [];
+    const wanted = [...new Set([...selectPackages(entry.item, configFor(entry)), ...iconPack])]
+      .sort()
+      .filter((name) => !present(name));
     if (wanted.length === 0) continue;
     if (entry.source.registry !== "kolam" && !options.allowPackages) {
       const message = `${entry.source.id} wants to install npm packages: ${wanted.join(", ")}.`;
@@ -227,6 +236,17 @@ export async function runInstall(
     await writeFile(cssFile, css);
   }
   options.report(plans, written);
+  // An item that asks for an icon the project's pack lacks gets one warning per name.
+  const iconsUsed = new Set<string>();
+  for (const plan of plans) {
+    if (!written.has(plan.entry) || !/\.[cm]?[jt]sx?$/.test(plan.path)) continue;
+    for (const name of iconNamesIn(plan.theirs.toString("utf8"))) iconsUsed.add(name);
+  }
+  if (iconsUsed.size > 0) {
+    for (const missing of await missingIconsFor(cwd, config, iconsUsed)) {
+      warnMissingIcon(ctx, missing);
+    }
+  }
   for (const { specifier } of toImport) {
     out.ok(`${config.tailwind.css} imports ${specifier}`);
   }

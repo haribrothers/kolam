@@ -6,6 +6,7 @@ import { dev } from "./commands/dev";
 import { diff } from "./commands/diff";
 import { docs } from "./commands/docs";
 import { doctor } from "./commands/doctor";
+import { iconsAddPack, iconsCheck, iconsUse } from "./commands/icons";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
@@ -224,6 +225,32 @@ export function createProgram(version = cliVersion()): Command {
       'With look=<id>, add a [data-look="<id>"] block instead of changing the look.',
     )
     .action(action("theme set", themeSet));
+
+  const icons = program
+    .command("icons")
+    .description("Choose the project's icon pack, check the icons it uses, or add your own SVGs.");
+  icons
+    .command("use")
+    .description(
+      "Draw every icon with another pack: sets iconLibrary in kolam.json and installs the pack.",
+    )
+    .argument("<pack>", "lucide, phosphor, tabler, heroicons, remix or hugeicons.")
+    .action(action("icons use", iconsUse));
+  icons
+    .command("check")
+    .description(
+      "Count the icon names your source uses and warn about each one the pack doesn't have.",
+    )
+    .action(action("icons check", iconsCheck));
+  icons
+    .command("add-pack")
+    .description(
+      "Turn a folder of 24 × 24 SVGs into an icon pack: one icon per file, named after it, in currentColor.",
+    )
+    .argument("<dir>", "The folder of SVG files.")
+    .requiredOption("--name <name>", "The pack's name, such as brand.")
+    .option("--fallback <pack>", "The pack for names yours doesn't have (default lucide).")
+    .action(action("icons add-pack", iconsAddPack));
 
   const motion = program.command("motion").description("Add motion presets of your own.");
   motion

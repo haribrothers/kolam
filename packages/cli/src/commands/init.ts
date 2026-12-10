@@ -1,7 +1,7 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { aliasToDirectory, integrity, KolamError } from "@kolamui/registry";
-import { type AiTool, aiTool, iconLibrary } from "@kolamui/schema";
+import { type AiTool, aiTool, iconLibrary, type KolamJson } from "@kolamui/schema";
 import {
   builtInLook,
   builtInLookIds,
@@ -25,6 +25,7 @@ import {
 } from "../ai-tools/skill";
 import { aiTools, defaultAiTools } from "../ai-tools/tools";
 import type { Context } from "../context";
+import { iconPackPackages } from "../icons/settings";
 import { readLock, writeLock } from "../project/config";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
 import { unknownFontNote } from "../project/fonts";
@@ -406,9 +407,16 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   };
   // The theme's fonts are self-hosted from npm packages the theme block imports.
   const fonts = themeFonts(themeFile(answers.theme).seed);
-  const missing = [...runtimePackages, ...fonts.packages.map((font) => font.package)].filter(
-    (name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name],
-  );
+  // --icons <pack> sets the project up as `kolam icons use <pack>` does: the pack comes installed.
+  const iconPack =
+    options.icons && answers.icons !== "custom"
+      ? iconPackPackages({ iconLibrary: answers.icons as KolamJson["iconLibrary"] })
+      : [];
+  const missing = [
+    ...runtimePackages,
+    ...fonts.packages.map((font) => font.package),
+    ...iconPack,
+  ].filter((name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name]);
   files.push({
     path: "package.json",
     label: `${missing.length} ${missing.length === 1 ? "dependency" : "dependencies"}`,

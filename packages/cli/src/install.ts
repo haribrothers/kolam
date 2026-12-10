@@ -17,6 +17,7 @@ import {
 } from "@kolamui/registry";
 import type { KolamJson, KolamLock, RegistryItem } from "@kolamui/schema";
 import type { Context } from "./context";
+import { applyIconSettings } from "./icons/settings";
 import { createBackup } from "./project/backup";
 import { writeLock } from "./project/config";
 import { applyReducedMotion, applyUseClient } from "./project/transforms";
@@ -80,7 +81,12 @@ export async function transformedFiles(
     return {
       path: file.path,
       content: /\.[cm]?[jt]sx?$/.test(file.path)
-        ? Buffer.from(applyReducedMotion(applyUseClient(raw.toString("utf8"), config), config))
+        ? Buffer.from(
+            applyIconSettings(
+              applyReducedMotion(applyUseClient(raw.toString("utf8"), config), config),
+              config,
+            ),
+          )
         : raw,
     };
   });

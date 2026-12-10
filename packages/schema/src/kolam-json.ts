@@ -112,7 +112,13 @@ export const kolamJson = z.object({
   iconLibrary: iconLibrary.default("lucide"),
   iconMap: z.record(z.string(), z.string()).optional(),
   customIconPack: z
-    .object({ name: z.string(), dir: z.string(), fallback: z.string().optional() })
+    .object({
+      name: z
+        .string()
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case pack name, such as brand."),
+      dir: z.string().min(1),
+      fallback: iconLibrary.exclude(["custom"]).optional(),
+    })
     .optional(),
   iconStyle: z.string().optional(),
   motion: z

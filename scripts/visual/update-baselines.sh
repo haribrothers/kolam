@@ -27,7 +27,7 @@ docker run --rm -v "$work":/repo -w /repo -e CI=1 -e PNPM_VERSION="$pnpm_version
   set -e
   npm install --global --silent "pnpm@$PNPM_VERSION"
   pnpm install --frozen-lockfile --reporter=silent
-  pnpm turbo run build --filter=@kolamui/tokens --filter=@kolamui/motion --output-logs=errors-only
+  pnpm turbo run build --filter=@kolamui/tokens --filter=@kolamui/motion --filter=@kolamui/icons --output-logs=errors-only
   pnpm --filter @internal/ui exec playwright test --update-snapshots="$MODE" --reporter=line
 '
 

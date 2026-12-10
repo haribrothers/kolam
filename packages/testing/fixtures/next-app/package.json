@@ -13,6 +13,7 @@
     "@fontsource-variable/geist-mono": "catalog:",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
+    "@kolamui/icons": "workspace:*",
     "@kolamui/motion": "workspace:*",
     "libphonenumber-js": "catalog:",
     "next": "catalog:",
