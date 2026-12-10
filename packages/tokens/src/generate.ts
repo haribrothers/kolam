@@ -57,6 +57,15 @@ export function selectorLines(selector: string, pad: string): string[] {
   return parts.map((part, i) => `${pad}${part}${i === parts.length - 1 ? " {" : ","}`);
 }
 
+/**
+ * Floating controls in a region marked with a dark or light backdrop hint: they take that mode's
+ * tokens, except under the high-contrast theme (when the token set has one), which is light only.
+ */
+export function hintedFloat(mode: "light" | "dark", highContrast = false): string {
+  const float = `[data-backdrop="${mode}"] [data-float]`;
+  return highContrast ? `${float}:not([data-theme="${HIGH_CONTRAST_THEME}"] *)` : float;
+}
+
 function block(selector: string, declarations: string[], depth = 0): string[] {
   const pad = INDENT.repeat(depth);
   return [
@@ -361,6 +370,11 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     "@media (prefers-color-scheme: dark) {",
     ...block(':where(:root:not([data-mode="light"]))', dark, 1),
     "}",
+    comment(
+      'Floating controls (data-float) in a region marked data-backdrop="dark" take the dark-mode tokens, and under "light" the light-mode ones, so their text reads on the image behind.',
+    ),
+    ...block(`:where(${hintedFloat("light", contrast.length > 0)})`, light),
+    ...block(`:where(${hintedFloat("dark", contrast.length > 0)})`, dark),
     // Only a theme with a contrast set gets the high-contrast block and prefers-contrast rules.
     ...(contrast.length === 0
       ? []
@@ -378,6 +392,7 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
           "}",
           "@media (prefers-contrast: more) {",
           ...block(':where([data-mode="light"])', contrastOverrides, 1),
+          ...block(`:where(${hintedFloat("light", true)})`, contrastOverrides, 1),
           "}",
         ]),
     ...block(":root", rootDeclarations(tokens, options)),

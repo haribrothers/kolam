@@ -48,6 +48,7 @@ export function Toolbar({
       <ToolbarPrimitive.Root
         ref={rootRef}
         data-slot="toolbar"
+        data-float={variant === "floating" ? "" : undefined}
         aria-label={ariaLabel}
         orientation={orientation}
         className={toolbarStyles({ variant }).root({ className })}

@@ -22,12 +22,30 @@ import { Input } from "@internal/ui/components/input";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import { useEffect, useState } from "react";
+import { type GlassBackdrop, glassBackdrops } from "@/components/docs/glass-backdrops";
+import { PlaybackToolbar } from "@/components/docs/glass-surfaces-live";
+
+/** The pictures under the floating toolbars: one with no hint, then one for each hint. */
+const pictures: (
+  | GlassBackdrop
+  | { id: "no-hint"; label: string; hint: undefined; background: string; bordered?: boolean }
+)[] = [
+  {
+    id: "no-hint",
+    label: "No hint",
+    hint: undefined,
+    background: glassBackdrops[0]?.background ?? "",
+  },
+  ...glassBackdrops,
+];
 
 const noop = () => {};
 
 /**
- * A button, an outline button, a focused and an invalid input, a select, a card, both tab styles,
- * an open dialog and an open menu, drawn in one look. Popups render at the end of <body>, so the
+ * An app header marked as chrome, a button, an outline button, a focused and an invalid input, a
+ * select, a card, both tab styles, an open dialog and an open menu, and the floating toolbar over
+ * a picture with each backdrop hint, drawn in one look. The page scrolls, so the header can follow
+ * it. Popups render at the end of <body>, so the
  * mode, theme, transparency and radius go on <html>.
  */
 export function LooksSample({
@@ -71,6 +89,18 @@ export function LooksSample({
       <h1 id="looks-sample-title" className="sr-only">
         {look} look sample
       </h1>
+      <header
+        data-chrome=""
+        data-sample="chrome"
+        className="sticky top-0 z-10 -mx-8 -mt-8 mb-8 flex h-12 items-center gap-4 border-border border-b bg-background px-8 font-semibold text-sm"
+      >
+        Acme
+        <nav aria-label="Sections" className="flex gap-3 font-normal text-muted-foreground">
+          <span className="font-medium text-foreground">Overview</span>
+          <span>Invoices</span>
+          <span>Customers</span>
+        </nav>
+      </header>
       <div className="grid max-w-5xl gap-8 md:grid-cols-2">
         <div className="flex flex-col gap-6">
           <div className="flex flex-wrap gap-3">
@@ -171,6 +201,31 @@ export function LooksSample({
           </div>
         </div>
       </div>
+      <section
+        aria-label="Floating controls over pictures"
+        className="mt-8 grid max-w-5xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+      >
+        {pictures.map((picture) => (
+          <figure key={picture.id} className="flex flex-col gap-2">
+            <div
+              data-backdrop={picture.hint}
+              data-sample={`backdrop-${picture.id}`}
+              className={`relative h-40 overflow-hidden rounded-card ${picture.bordered ? "border border-border" : ""}`}
+              style={{ background: picture.background }}
+            >
+              <div className="absolute inset-x-0 bottom-3 flex justify-center">
+                <PlaybackToolbar label={`Playback over ${picture.label}`} />
+              </div>
+            </div>
+            <figcaption className="text-muted-foreground text-xs">
+              {picture.label}
+              {picture.hint ? ` · data-backdrop="${picture.hint}"` : ""}
+            </figcaption>
+          </figure>
+        ))}
+      </section>
+      {/* Room to scroll, so the header has content under it. */}
+      <div aria-hidden="true" className="h-[120vh]" />
     </main>
   );
 }

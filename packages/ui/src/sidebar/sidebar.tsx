@@ -89,7 +89,7 @@ export function Sidebar({
       className={root({ className })}
     >
       <SidebarPanelContext value={panelState}>
-        <nav aria-label={ariaLabel} data-slot="sidebar-panel" className={panel()}>
+        <nav aria-label={ariaLabel} data-slot="sidebar-panel" data-chrome="" className={panel()}>
           {children}
         </nav>
       </SidebarPanelContext>

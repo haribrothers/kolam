@@ -13,6 +13,7 @@ import { AiDocsFiles, CopyPromptSample } from "./ai-docs";
 import { cliMdxComponents } from "./cli/mdx";
 import { CodeBlock } from "./code-block";
 import { Framework } from "./framework-tabs";
+import { GlassSurfaces } from "./glass-surfaces";
 import {
   Callout,
   ComponentsFolder,
@@ -156,6 +157,7 @@ export const mdxComponents: MDXComponents = {
   OwnPreset,
   PageChanges,
   ThemeSettings,
+  GlassSurfaces,
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,

@@ -85,6 +85,36 @@ export function lookProblems(tokens: Tokens, look: Look): string[] {
   if (material && look.solid.length === 0) {
     problems.push(`${look.id} changes colour or material, so it needs a solid list.`);
   }
+  if (look.scroll) {
+    const scroll = chromeScroll(look);
+    const percent = (value: string | undefined) =>
+      Number(/^(\d+(?:\.\d+)?)%$/.exec(value ?? "")?.[1]);
+    if (!scroll) {
+      problems.push(
+        `${look.id}'s scroll needs from, to, range and fallback, and the look must set --chrome-alpha.`,
+      );
+    } else {
+      if (scroll.from !== look.tokens["--chrome-alpha"]) {
+        problems.push(`${look.id}'s scroll starts at ${scroll.from}, not at its --chrome-alpha.`);
+      }
+      // Chrome only ever turns more solid as the page scrolls, and the fallback is the safer one.
+      for (const key of ["to", "fallback"] as const) {
+        if (!(percent(scroll[key]) >= percent(scroll.from))) {
+          problems.push(`${look.id}'s scroll ${key} (${scroll[key]}) is clearer than its start.`);
+        }
+      }
+    }
+  }
+  for (const [hint, values] of lookHints(look)) {
+    if (!(backdropHints as readonly string[]).includes(hint)) {
+      problems.push(`${look.id} has the hint ${hint}; hints are ${backdropHints.join(", ")}.`);
+    }
+    for (const name of Object.keys(values)) {
+      if (!name.startsWith("--float-") || !allowed.has(name)) {
+        problems.push(`${look.id}'s ${hint} hint sets ${name}; hints set --float- tokens only.`);
+      }
+    }
+  }
   return problems;
 }
 
@@ -102,13 +132,19 @@ export const seeThroughTextMinimum = 4.5;
 /** A see-through layer: the token that sets it, the colour it tints and its opacity in percent. */
 export interface SeeThroughLayer {
   token: string;
+  /** The theme colour the layer tints with, or `rgb` for a fixed tint. */
   source: string;
+  /** A fixed tint, such as the black of a dark backdrop hint. */
+  rgb?: [number, number, number];
   percent: number;
   /** How to write the token back with another opacity. */
   write: (percent: number) => string;
 }
 
 const clearMix = /^color-mix\(in oklab, var\(--([\w-]+)\) (\d+(?:\.\d+)?)%, transparent\)$/;
+const clearRgb = /^rgb\((\d+) (\d+) (\d+) \/ (\d*\.?\d+)\)$/;
+/** An opacity in percent as a 0–1 alpha, without float noise: 34 → 0.34. */
+const alphaOf = (percent: number) => Number((percent / 100).toFixed(4));
 /** The layers people read text on: fills tinted from a surface colour. */
 const layerSources = new Set(["background", "surface", "popover"]);
 
@@ -123,6 +159,18 @@ export function seeThroughLayers(values: Record<string, string>): SeeThroughLaye
         source: "background",
         percent: Number(alpha[1]),
         write: (percent) => `${percent}%`,
+      });
+      continue;
+    }
+    const tint = token.endsWith("-bg") ? clearRgb.exec(value.trim()) : null;
+    if (tint) {
+      const rgb = [1, 2, 3].map((i) => Number(tint[i])) as [number, number, number];
+      layers.push({
+        token,
+        source: "rgb",
+        rgb,
+        percent: Number((Number(tint[4]) * 100).toFixed(2)),
+        write: (percent) => `rgb(${rgb.join(" ")} / ${alphaOf(percent)})`,
       });
       continue;
     }
@@ -213,21 +261,42 @@ const groundNames = [
   "chart-5",
 ];
 
-function groundsFor(layer: SeeThroughLayer, palette: Palette): Ground[] {
+const black: Ground = { name: "black", rgb: [0, 0, 0] };
+const white: Ground = { name: "white", rgb: [255, 255, 255] };
+
+/** The backdrop hints a look may set: `dark`, `light`, `busy`. */
+export const backdropHints = ["dark", "light", "busy"] as const;
+export type BackdropHint = (typeof backdropHints)[number];
+
+/**
+ * The modes a hint's text is read in. `dark` applies the dark-mode tokens to the controls and
+ * `light` the light-mode ones, whatever the page's mode; any other hint follows the page.
+ */
+function hintModes(hint: string | undefined): ColorMode[] {
+  if (hint === "dark") return ["dark"];
+  if (hint === "light") return ["light"];
+  return ["light", "dark"];
+}
+
+function groundsFor(layer: SeeThroughLayer, palette: Palette, hint?: string): Ground[] {
+  // A dark hint says the image behind is dark, a light one that it is light: black and white
+  // stand in for them.
+  if (hint === "dark") return [black];
+  if (hint === "light") return [white];
   const grounds = groundNames.flatMap((name) => {
     const rgb = palette.color(name);
     return rgb ? [{ name, rgb }] : [];
   });
   // Floating controls sit over photos and video: black and white stand in for them.
-  if (layer.token.startsWith("--float-")) {
-    grounds.push({ name: "black", rgb: [0, 0, 0] }, { name: "white", rgb: [255, 255, 255] });
-  }
+  if (layer.token.startsWith("--float-")) grounds.push(black, white);
   return grounds;
 }
 
 /** One failed see-through check. */
 export interface SeeThroughProblem {
   token: string;
+  /** The backdrop hint the layer was checked under, if any. */
+  hint?: string;
   theme: string;
   mode: ColorMode;
   ground: string;
@@ -236,21 +305,23 @@ export interface SeeThroughProblem {
 }
 
 /** Text (`foreground`) on each layer, over each ground, at the given opacity. */
-function layerProblems(layer: SeeThroughLayer, palette: Palette, percent: number) {
+function layerProblems(layer: SeeThroughLayer, palette: Palette, percent: number, hint?: string) {
   const problems: SeeThroughProblem[] = [];
-  const source = palette.color(layer.source);
+  const source = layer.rgb ?? palette.color(layer.source);
   const text = palette.color("foreground");
   if (!source || !text) return problems;
-  for (const ground of groundsFor(layer, palette)) {
+  const where = hint ? `${layer.token} (data-backdrop="${hint}")` : layer.token;
+  for (const ground of groundsFor(layer, palette, hint)) {
     const ratio = ratioOf(text, over(source, percent, ground.rgb));
     if (ratio < seeThroughTextMinimum) {
       problems.push({
         token: layer.token,
+        ...(hint ? { hint } : {}),
         theme: palette.theme,
         mode: palette.mode,
         ground: ground.name,
         ratio,
-        message: `Text on ${layer.token} at ${percent}% over ${ground.name} is ${Math.floor(ratio * 10) / 10}:1 in ${palette.theme} ${palette.mode}, below ${seeThroughTextMinimum}:1.`,
+        message: `Text on ${where} at ${percent}% over ${ground.name} is ${Math.floor(ratio * 10) / 10}:1 in ${palette.theme} ${palette.mode}, below ${seeThroughTextMinimum}:1.`,
       });
     }
   }
@@ -262,9 +333,18 @@ function valuesIn(look: Look, mode: ColorMode): Record<string, string> {
   return mode === "dark" ? { ...look.tokens, ...(look.darkTokens ?? {}) } : look.tokens;
 }
 
+/** A look's backdrop hints with their values, leaving out its notes. */
+export function lookHints(look: Look): [string, Record<string, string>][] {
+  return Object.entries(look.hints ?? {}).flatMap(([name, values]) =>
+    typeof values === "object" ? [[name, values] as [string, Record<string, string>]] : [],
+  );
+}
+
 /**
  * Every see-through check a look fails as written: text on each layer below 4.5:1 over a ground,
- * in any built-in theme and mode. A look without see-through layers passes.
+ * in any built-in theme and mode, and on each backdrop hint's layers over what the hint says is
+ * behind them (black for `dark`, white for `light`, the usual grounds for any other). A look
+ * without see-through layers passes.
  */
 export function checkSeeThrough(look: Look): SeeThroughProblem[] {
   const problems: SeeThroughProblem[] = [];
@@ -273,14 +353,22 @@ export function checkSeeThrough(look: Look): SeeThroughProblem[] {
       problems.push(...layerProblems(layer, palette, layer.percent));
     }
   }
+  for (const [hint, values] of lookHints(look)) {
+    const modes = hintModes(hint);
+    for (const palette of palettes().filter((p) => modes.includes(p.mode))) {
+      for (const layer of seeThroughLayers(values)) {
+        problems.push(...layerProblems(layer, palette, layer.percent, hint));
+      }
+    }
+  }
   return problems;
 }
 
 /** The lowest opacity, at or above the layer's own, at which every check passes in one mode. */
-function passingPercent(layer: SeeThroughLayer, mode: ColorMode): number {
+function passingPercent(layer: SeeThroughLayer, mode: ColorMode, hint?: string): number {
   const inMode = palettes().filter((palette) => palette.mode === mode);
   for (let percent = Math.ceil(layer.percent); percent < 100; percent++) {
-    if (inMode.every((palette) => layerProblems(layer, palette, percent).length === 0)) {
+    if (inMode.every((palette) => layerProblems(layer, palette, percent, hint).length === 0)) {
       return Math.max(percent, layer.percent);
     }
   }
@@ -290,7 +378,8 @@ function passingPercent(layer: SeeThroughLayer, mode: ColorMode): number {
 /**
  * The look with each see-through layer made just opaque enough for every check to pass: a layer
  * that fails in light mode is raised for both modes, and one that fails only in dark mode gets a
- * dark value. A look that passes comes back unchanged.
+ * dark value. Backdrop hints are raised the same way, except that a `dark` or `light` hint is read
+ * in one mode only, so its own value goes up. A look that passes comes back unchanged.
  */
 export function withSeeThroughContrast(look: Look): Look {
   const tokens = { ...look.tokens };
@@ -303,10 +392,21 @@ export function withSeeThroughContrast(look: Look): Look {
     const dark = passingPercent(layer, "dark");
     if (dark !== layer.percent) darkTokens[layer.token] = layer.write(dark);
   }
+  // A hint has one value for both modes: the one that passes in each mode it is read in.
+  const hints: Record<string, string | Record<string, string>> = { ...(look.hints ?? {}) };
+  for (const [hint, own] of lookHints(look)) {
+    const values = { ...own };
+    for (const layer of seeThroughLayers(own)) {
+      const percent = Math.max(...hintModes(hint).map((mode) => passingPercent(layer, mode, hint)));
+      if (percent !== layer.percent) values[layer.token] = layer.write(percent);
+    }
+    hints[hint] = values;
+  }
   return {
     ...look,
     tokens,
     ...(Object.keys(darkTokens).length > 0 ? { darkTokens } : {}),
+    ...(look.hints ? { hints } : {}),
   };
 }
 
@@ -342,6 +442,114 @@ function rule(selectors: string[], declarations: string[], indent = ""): string[
 const declare = (values: Record<string, string>) =>
   Object.entries(values).map(([name, value]) => `${name}: ${value};`);
 
+/** The keyframes that turn chrome more solid as the page scrolls. */
+export const chromeKeyframes = "kolam-chrome-solid";
+
+/** How a look's chrome follows the scroll: its start, end, scroll range and fixed fallback. */
+export interface ChromeScroll {
+  from: string;
+  to: string;
+  range: string;
+  fallback: string;
+}
+
+/** A look's scroll data, when it has all of it and sets `--chrome-alpha`. */
+export function chromeScroll(look: Look): ChromeScroll | undefined {
+  const scroll = look.scroll;
+  if (!scroll || !("--chrome-alpha" in look.tokens)) return undefined;
+  const { from, to, range, fallback } = scroll;
+  if (!from || !to || !range || !fallback) return undefined;
+  return { from, to, range, fallback };
+}
+
+/**
+ * `--chrome-alpha` registered as a percentage that inherits, starting at 100%: chrome is solid
+ * unless a look makes it see-through, and the scroll animation can move it smoothly.
+ */
+function chromeProperty(look: Look): string[] {
+  if (!chromeScroll(look)) return [];
+  return [
+    "@property --chrome-alpha {",
+    '  syntax: "<percentage>";',
+    "  inherits: true;",
+    "  initial-value: 100%;",
+    "}",
+  ];
+}
+
+/**
+ * Chrome (`data-chrome`: app headers, sidebars, toolbars over scrolling content) is the page
+ * background at `--chrome-alpha`, blurred, with the look's hairline. A scroll-driven animation
+ * takes `--chrome-alpha` from the look's value to `to` over the scroll range, following the page
+ * (`scroll(root)`), or the nearest scroll area with `data-chrome="nearest"`. No script runs. A
+ * browser without scroll-driven animations keeps the fixed fallback.
+ */
+function chromeRules(look: Look, inLook: (selector: string) => string[]): string[] {
+  const scroll = chromeScroll(look);
+  if (!scroll) return [];
+  return [
+    "/* Chrome turns more solid as content scrolls under it, with no script. */",
+    ...rule(inLook("[data-chrome]"), [
+      "background-color: color-mix(in oklab, var(--background) var(--chrome-alpha, 100%), transparent);",
+      "-webkit-backdrop-filter: var(--chrome-filter, none);",
+      "backdrop-filter: var(--chrome-filter, none);",
+      "border-color: var(--chrome-border-color, var(--border));",
+    ]),
+    `@keyframes ${chromeKeyframes} {`,
+    ...rule(["to"], [`--chrome-alpha: ${scroll.to};`], "  "),
+    "}",
+    "@supports (animation-timeline: scroll()) {",
+    ...rule(
+      inLook("[data-chrome]"),
+      [
+        `animation: ${chromeKeyframes} linear both;`,
+        "animation-timeline: scroll(root);",
+        `animation-range: ${scroll.range};`,
+      ],
+      "  ",
+    ),
+    ...rule(inLook('[data-chrome="nearest"]'), ["animation-timeline: scroll(nearest);"], "  "),
+    "}",
+    "@supports not (animation-timeline: scroll()) {",
+    ...rule(inLook("[data-chrome]"), [`--chrome-alpha: ${scroll.fallback};`], "  "),
+    "}",
+  ];
+}
+
+/**
+ * Backdrop hints: an app marks a region with `data-backdrop="dark" | "light" | "busy"`, and the
+ * floating controls (`data-float`) inside it take the hint's values. The theme's mode blocks
+ * apply the dark-mode tokens under `dark` and the light-mode ones under `light`.
+ */
+function hintRules(look: Look, inLook: (selector: string) => string[]): string[] {
+  const hints = lookHints(look);
+  if (hints.length === 0) return [];
+  const lines = [
+    "/* Floating controls take a tint that suits what the app says is behind them. */",
+  ];
+  for (const [hint, values] of hints) {
+    lines.push(...rule(inLook(`[data-backdrop="${hint}"] [data-float]`), declare(values)));
+  }
+  return lines;
+}
+
+/**
+ * The resets chrome and hinted controls need on themselves, since they set their own values:
+ * chrome stops following the scroll and goes back to solid, and a hint's tokens empty.
+ */
+function ownResets(look: Look, solid: string[]): [string, string[]][] {
+  const out: [string, string[]][] = [];
+  if (chromeScroll(look) && solid.includes("--chrome-alpha")) {
+    out.push(["[data-chrome]", ["animation: none;", "--chrome-alpha: initial;"]]);
+  }
+  const hinted = new Set(lookHints(look).flatMap(([, values]) => Object.keys(values)));
+  const reset = solid.filter((name) => hinted.has(name));
+  if (reset.length > 0) {
+    out.push(["[data-backdrop] [data-float]", reset.map((name) => `${name}: initial;`)]);
+  }
+  return out;
+}
+
 /**
  * The CSS block that applies a look: its tokens on the look's root and again on every
  * `[data-mode]` element (a value such as `var(--popover)` resolves where it is declared, so a dark
@@ -362,6 +570,7 @@ export function generateLookBlock(look: Look, options: LookBlockOptions = {}): s
   const lines: string[] = [
     options.scoped ? scopedLookBlockStart(look.id) : lookBlockStart(look.id),
     `/* ${look.name}: ${look.summary} A look never changes the theme's colours or the radius scale. */`,
+    ...chromeProperty(resolved),
   ];
 
   const base = options.scoped ? [scope, `${scope} [data-mode]`] : [":root", "[data-mode]"];
@@ -392,6 +601,12 @@ export function generateLookBlock(look: Look, options: LookBlockOptions = {}): s
     lines.push("}");
   }
 
+  // A selector inside the look: under or on the scoped element, or anywhere on the page.
+  const inLook = (selector: string) =>
+    options.scoped ? [`${scope} ${selector}`, `${scope}${selector}`] : [selector];
+  lines.push(...chromeRules(resolved, inLook));
+  lines.push(...hintRules(resolved, inLook));
+
   const solid = resolved.solid.filter((name) => name in resolved.tokens || name in dark);
   if (solid.length > 0) {
     const reset = solid.map((name) => `${name}: initial;`);
@@ -402,6 +617,9 @@ export function generateLookBlock(look: Look, options: LookBlockOptions = {}): s
     if (options.solid) {
       lines.push("/* The project's theme is high contrast: every surface is solid. */");
       lines.push(...rule(always, reset));
+      for (const [selector, declarations] of ownResets(resolved, solid)) {
+        lines.push(...rule(inLook(selector), declarations));
+      }
     }
     lines.push(
       "/* High contrast and reduced transparency: initial empties a token, so the theme's solid value applies. */",
@@ -418,7 +636,26 @@ export function generateLookBlock(look: Look, options: LookBlockOptions = {}): s
         ]
       : [`:root${set}`, set, `${set} [data-mode]`, `[data-mode]${set}`];
     lines.push(...rule(settings, reset));
-    lines.push(`@media ${lessTransparency} {`, ...rule(always, reset, "  "), "}");
+    // Chrome and hinted controls set their own values, so they are reset where they are too.
+    const settingsOn = (selector: string) =>
+      options.scoped
+        ? [
+            `${set} ${scope} ${selector}`,
+            `${set} ${scope}${selector}`,
+            `${scope}${set} ${selector}`,
+            `${scope} ${set} ${selector}`,
+          ]
+        : [`${set} ${selector}`];
+    const own = ownResets(resolved, solid);
+    for (const [selector, declarations] of own) {
+      lines.push(...rule(settingsOn(selector), declarations));
+    }
+    lines.push(
+      `@media ${lessTransparency} {`,
+      ...rule(always, reset, "  "),
+      ...own.flatMap(([selector, declarations]) => rule(inLook(selector), declarations, "  ")),
+      "}",
+    );
     const blurs = Object.keys(resolved.tokens).some((name) => name.endsWith("-filter"));
     if (blurs) {
       // The page ground stays: only the surfaces that would show it unblurred turn solid.
@@ -426,7 +663,12 @@ export function generateLookBlock(look: Look, options: LookBlockOptions = {}): s
       lines.push(
         "/* Without backdrop-filter, see-through surfaces use the solid theme surfaces. */",
       );
-      lines.push(`@supports ${noBackdropFilter} {`, ...rule(always, surfaces, "  "), "}");
+      lines.push(
+        `@supports ${noBackdropFilter} {`,
+        ...rule(always, surfaces, "  "),
+        ...own.flatMap(([selector, declarations]) => rule(inLook(selector), declarations, "  ")),
+        "}",
+      );
     }
   }
 

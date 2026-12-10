@@ -123,6 +123,13 @@ export function generateScopedThemeBlock(tokens: Tokens, id: string): string {
       ...indent(indent(dark)),
       "  }",
       "}",
+      // Floating controls under a dark or light backdrop hint take that mode's tokens.
+      `${scope} [data-backdrop="light"] [data-float] {`,
+      ...indent(light),
+      "}",
+      `${scope} [data-backdrop="dark"] [data-float] {`,
+      ...indent(dark),
+      "}",
       scopedBlockEnd,
       "",
     ].join("\n"),

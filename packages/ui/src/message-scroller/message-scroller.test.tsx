@@ -126,6 +126,7 @@ describe.each(eachPrimitive({ "base-ui": MessageScroller, radix: MessageScroller
       expect(button).toBe(jump());
       expect(button.querySelector("svg")).not.toBeNull();
       expect(button.className).toMatch(/\bbottom-3\b/);
+      expect(button).toHaveAttribute("data-float", "");
       expect(button.className).toContain("bg-[var(--float-bg,var(--popover))]");
       expect(button.className).toContain(
         "shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))]",

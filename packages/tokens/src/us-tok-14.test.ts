@@ -61,6 +61,7 @@ describe("US-TOK-14 the built-in looks", () => {
       "glass sets --made-up, which is not a look or component token.",
       "glass lists --card-radius as solid but doesn't set it.",
       "glass lists the shape token --card-radius as solid; shapes never reset.",
+      "glass's scroll needs from, to, range and fallback, and the look must set --chrome-alpha.",
     ]);
   });
 

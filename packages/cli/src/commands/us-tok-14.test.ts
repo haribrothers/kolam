@@ -99,6 +99,30 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 
+describe("US-TOK-20 and US-TOK-21 glass chrome and backdrop hints in the project", () => {
+  it("writes the scroll-linked chrome and the hint rules into the look block, and Flat removes them", async () => {
+    answers.push(false);
+    await themeSet(context(true), {}, ["look=glass"]);
+    const text = await readCss();
+    const block = text.slice(text.indexOf("/* kolam:look glass */"), text.indexOf(".app"));
+    expect(block).toContain('@property --chrome-alpha {\n  syntax: "<percentage>";');
+    expect(block).toContain("animation-timeline: scroll(root);");
+    expect(block).toContain('[data-chrome="nearest"] {\n    animation-timeline: scroll(nearest);');
+    expect(block).toContain(
+      '[data-backdrop="dark"] [data-float] {\n  --float-bg: rgb(0 0 0 / 0.34);',
+    );
+    // The theme block gives hinted controls the dark-mode tokens.
+    expect(text).toContain(
+      '[data-backdrop="dark"] [data-float]:not([data-theme="high-contrast"] *)',
+    );
+    answers.push(false);
+    await themeSet(context(true), {}, ["look=flat"]);
+    const flat = await readCss();
+    expect(flat).not.toContain("--chrome-alpha");
+    expect(flat).not.toContain("animation-timeline");
+  });
+});
+
 describe("US-TOK-14 kolam theme set look=<id>", () => {
   it("writes the look block after the theme block, sets kolam.json and says so", async () => {
     answers.push(false);

@@ -18,12 +18,17 @@ export {
   type ThemeFonts,
   themeFonts,
 } from "./fonts";
-export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
+export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME, hintedFloat } from "./generate";
 export {
+  type BackdropHint,
   type BuiltInLookId,
+  backdropHints,
   builtInLook,
   builtInLookIds,
+  type ChromeScroll,
   checkSeeThrough,
+  chromeKeyframes,
+  chromeScroll,
   findLookBlock,
   findScopedLookBlock,
   generateLookBlock,
@@ -32,6 +37,7 @@ export {
   type LookBlockOptions,
   lookBlockEnd,
   lookBlockStart,
+  lookHints,
   lookProblems,
   lookTokenNames,
   type SeeThroughLayer,

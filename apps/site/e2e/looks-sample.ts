@@ -17,6 +17,14 @@ export async function openLooksSample(page: Page, query: Record<string, string>)
     underlineTab: page.locator("[data-sample=underline-tabs] [aria-selected=true]"),
     dialog: page.locator("[data-slot=dialog-content]"),
     menu: page.locator("[data-slot=dropdown-menu-popup]"),
+    chrome: page.locator("[data-sample=chrome]"),
+    /** The floating toolbar over a picture with no hint, and over one with each hint. */
+    float: {
+      none: page.locator("[data-sample=backdrop-no-hint] [data-float]"),
+      dark: page.locator("[data-sample=backdrop-night-bus] [data-float]"),
+      light: page.locator("[data-sample=backdrop-plain] [data-float]"),
+      busy: page.locator("[data-sample=backdrop-block-print] [data-float]"),
+    },
   };
 }
 

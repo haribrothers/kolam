@@ -24,6 +24,14 @@ new theme re-tints it, and its corners follow your radius setting. `look=flat` r
 `prefers-contrast: more` and with reduced transparency, every look uses the theme's solid surfaces
 and strong borders; set `transparency="reduce"` on `ThemeProvider` to ask for that in your app.
 
+## Glass headers and floating controls
+
+In the glass look, two kinds of surface change with the page. Headers marked `data-chrome` turn
+more solid as content scrolls under them. Controls marked `data-float` take a tint that suits the
+image behind them. `Sidebar` and the floating `Toolbar` set these for you.
+
+<GlassSurfaces />
+
 ## Every token
 
 You rarely need the full list: components already use the right tokens. Reach for it when your own

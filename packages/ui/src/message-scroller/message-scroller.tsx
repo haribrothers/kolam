@@ -262,6 +262,7 @@ export function MessageScroller({
           variant="outline"
           size="sm"
           data-scroller-jump=""
+          data-float=""
           className={styles.jump()}
           onClick={() => {
             jumpToLatest();

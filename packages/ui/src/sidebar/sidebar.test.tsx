@@ -109,6 +109,11 @@ describe.each(eachPrimitive({ "base-ui": Sidebar, radix: Sidebar }))(
       expect(screen.getByRole("link", { name: "Inbox 4" })).toBeInTheDocument();
     });
 
+    it("marks its panel as chrome, so a see-through look turns it solid as the page scrolls", () => {
+      renderIn(<App />);
+      expect(screen.getByRole("navigation", { name: "Main" })).toHaveAttribute("data-chrome", "");
+    });
+
     it("collapses to 56 px icons with Cmd + B and expands back with Ctrl + B", async () => {
       const user = userEvent.setup();
       renderIn(<App />);

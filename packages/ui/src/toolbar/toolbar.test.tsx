@@ -93,6 +93,20 @@ describe.each(eachPrimitive(implementations))("US-CMP-20 Toolbar (%s)", (primiti
     expect(screen.getAllByRole("separator")).toHaveLength(2);
   });
 
+  it("marks the floating variant as a floating control, and only that one", () => {
+    const { unmount } = renderIn(
+      <Toolbar aria-label="Playback" variant="floating">
+        <ToolbarButton aria-label="Play">P</ToolbarButton>
+      </Toolbar>,
+    );
+    expect(screen.getByRole("toolbar", { name: "Playback" })).toHaveAttribute("data-float", "");
+    unmount();
+    renderIn(<Formatting />);
+    expect(screen.getByRole("toolbar", { name: "Text formatting" })).not.toHaveAttribute(
+      "data-float",
+    );
+  });
+
   it("uses 30 px buttons", () => {
     renderIn(<Formatting />);
     for (const button of screen.getAllByRole("button")) {
