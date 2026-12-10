@@ -14,7 +14,7 @@ test.describe("US-SITE-10 phone menu", () => {
     await expect(sheet(page)).toBeVisible();
     await expect(
       sheet(page).getByRole("navigation", { name: "Main" }).getByRole("link"),
-    ).toHaveText(["Docs", "Components", "Motion", "Effects", "Themes", "Looks"]);
+    ).toHaveText(["Docs", "Components", "Icons", "Motion", "Effects", "Themes", "Looks"]);
     await expect(sheet(page).getByRole("link", { name: "Docs" })).toHaveAttribute(
       "aria-current",
       "page",

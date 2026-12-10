@@ -22,10 +22,11 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Motion, Effects and Looks before phase 3 ships.
+    // Staging shows Icons, Motion, Effects and Looks before phase 3 ships.
     await expect(mainNav(page).getByRole("link")).toHaveText([
       "Docs",
       "Components",
+      "Icons",
       "Motion",
       "Effects",
       "Themes",
@@ -194,7 +195,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     for (const width of [768, 800, 900, 1023]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/docs/installation");
-      await expect(mainNav(page).getByRole("link")).toHaveCount(6);
+      await expect(mainNav(page).getByRole("link")).toHaveCount(7);
       const search = header(page).getByRole("button", { name: /^Search docs/ });
       await expect(search).toBeVisible();
       await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();

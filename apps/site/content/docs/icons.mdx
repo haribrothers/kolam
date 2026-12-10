@@ -1,0 +1,74 @@
+---
+title: Icon packs
+description: Pick one pack for your project. Components ask for icons by Kolam name, and the adapter returns that pack’s drawing. Only the icons you use are bundled.
+release: internal
+phase: 3
+---
+
+<IconPackChooser />
+
+## Use an icon
+
+```bash
+npx kolamui add icon
+```
+
+This writes `components/ui/icon.tsx`, bound to the pack in `kolam.json`, and installs
+`@kolamui/icons`. Ask for icons by name; the [icon browser](/icons) lists every name.
+
+```tsx
+import { Icon } from "@/components/ui/icon";
+
+<Icon name="calendar" />
+<Icon name="trash" size="sm" label="Delete" />
+
+// or tree-shaken, one import per icon
+import { Calendar } from "@kolamui/icons";
+```
+
+`size` is `sm` (14 px), `md` (16 px, the default), `lg` (20 px) or a number. Without `label` the
+icon is decoration and screen readers skip it. Arrows and other icons that point a way flip in
+right-to-left pages.
+
+## Styles and weights
+
+Phosphor's weight and the outline or solid style of Heroicons and Remix Icon are set with
+`iconStyle`. The outline style is the default.
+
+```json
+{
+  "iconLibrary": "phosphor",
+  "iconStyle": "bold"
+}
+```
+
+## When a pack is missing an icon
+
+The adapter falls back to Lucide for that one icon and warns once per name, so nothing renders
+blank. Here a project on the brand pack from below runs the check:
+
+```text
+$ npx kolamui icons check
+✔ 41 icons used in your project
+! "sparkles" isn’t in brand. Using Lucide for it.
+  Map it to another icon in kolam.json → "iconMap": { "sparkles": "star" }
+```
+
+With `"iconMap": { "sparkles": "star" }`, `sparkles` draws the pack's `star` and the check no
+longer warns. Run `npx kolamui icons use <pack>` again after editing `iconMap` so the icon file
+picks it up. `--json` prints the result for scripts; `--strict` exits with 1 when an icon is
+missing.
+
+## Use your own icons
+
+Point the CLI at a folder of 24 × 24 SVGs. File names become icon names, colours become
+`currentColor`, and any missing names fall back to your chosen pack.
+
+```bash
+npx kolamui icons add-pack ./brand-icons --name brand
+```
+
+The components go to `lib/icons/brand/`. Files whose viewBox isn't 24 × 24 are skipped with the
+reason, and scripts, event handlers and links to other files are taken out. `--fallback tabler`
+draws the names your pack lacks with Tabler instead of Lucide. Run it again after you change the
+folder; only the icons that changed are rewritten.

@@ -19,6 +19,8 @@ export interface NavLink {
   readonly flag?: PhaseFlag;
   /** Opens another site. */
   readonly external?: boolean;
+  /** Other paths that belong to the link's section and mark it as current. */
+  readonly sections?: readonly string[];
 }
 
 const visible = (links: readonly NavLink[], context?: PhaseContext): NavLink[] =>
@@ -27,6 +29,7 @@ const visible = (links: readonly NavLink[], context?: PhaseContext): NavLink[] =
 const headerLinks: readonly NavLink[] = [
   { label: "Docs", href: "/docs" },
   { label: "Components", href: "/docs/components" },
+  { label: "Icons", href: "/icons", flag: "icons", sections: ["/illustrations", "/avatars"] },
   { label: "Motion", href: "/motion", flag: "motion" },
   { label: "Effects", href: "/effects", flag: "motion" },
   { label: "Blocks", href: "/blocks", flag: "blocks" },
@@ -50,6 +53,8 @@ export function heldBackSections(
   const links: readonly NavLink[] = [
     ...headerLinks,
     { label: "Old motion playground", href: "/motion/playground", flag: "motion" },
+    { label: "Illustrations", href: "/illustrations", flag: "icons" },
+    { label: "Avatars", href: "/avatars", flag: "icons" },
     { label: "Marketplace", href: "/marketplace", flag: "marketplace" },
   ];
   for (const link of links) {
@@ -62,7 +67,8 @@ export function heldBackSections(
 
 /**
  * The header's sections, in order, without the ones a build for `environment` doesn't show yet:
- * those whose phase hasn't shipped, except Motion, Effects and Looks, which staging shows first.
+ * those whose phase hasn't shipped, except Motion, Effects, Looks and Icons, which staging shows
+ * first.
  */
 export function headerNav(
   context?: PhaseContext,
@@ -85,14 +91,19 @@ export function showsPreviewChip(context?: PhaseContext): boolean {
 /**
  * The header section a path belongs to: the link whose path is the longest prefix of it. So
  * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/fade-up`
- * marks Motion and `/effects/marquee` marks Effects.
+ * marks Motion and `/effects/marquee` marks Effects. A link's other sections count as its own, so
+ * `/illustrations` marks Icons.
  */
 export function currentSection(pathname: string, links: readonly NavLink[]): string | undefined {
-  let best: NavLink | undefined;
+  let best: { href: string; length: number } | undefined;
   for (const link of links) {
     if (link.external) continue;
-    const matches = pathname === link.href || pathname.startsWith(`${link.href}/`);
-    if (matches && (!best || link.href.length > best.href.length)) best = link;
+    for (const path of [link.href, ...(link.sections ?? [])]) {
+      const matches = pathname === path || pathname.startsWith(`${path}/`);
+      if (matches && (!best || path.length > best.length)) {
+        best = { href: link.href, length: path.length };
+      }
+    }
   }
   return best?.href;
 }

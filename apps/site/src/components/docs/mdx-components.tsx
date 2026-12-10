@@ -14,6 +14,7 @@ import { cliMdxComponents } from "./cli/mdx";
 import { CodeBlock } from "./code-block";
 import { Framework } from "./framework-tabs";
 import { GlassSurfaces } from "./glass-surfaces";
+import { IconPackChooser } from "./icon-packs";
 import {
   Callout,
   ComponentsFolder,
@@ -159,6 +160,7 @@ export const mdxComponents: MDXComponents = {
   PageChanges,
   ThemeSettings,
   GlassSurfaces,
+  IconPackChooser,
   LooksIntro,
   LookCards,
   LookTokens,

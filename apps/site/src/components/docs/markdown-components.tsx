@@ -4,6 +4,7 @@ import { asMarkdown, md } from "fumadocs-core/server";
 import type { ReactNode } from "react";
 import { phaseContext } from "@/lib/build";
 import { readInitOutputs } from "@/lib/generated-data";
+import { iconPacksMarkdown } from "@/lib/icon-packs-docs";
 import { componentsFolder, guideTabLabels, manualKolamJson } from "@/lib/init-output";
 import { lookCards, lookTokensData } from "@/lib/looks-docs";
 import { looksPageUrl } from "@/lib/looks-page";
@@ -236,7 +237,13 @@ function LooksBand() {
   return `**See every look on one screen.** Switch looks, modes and backgrounds, open popups, and tune Glass with sliders. Copy the CSS when it looks right. [Open the Looks page](${looksPageUrl})\n\n`;
 }
 
+function IconPackChooser() {
+  asMarkdown();
+  return `### Choose a pack\n\n${iconPacksMarkdown()}\n\n`;
+}
+
 export const markdownComponents = {
+  IconPackChooser,
   LooksIntro,
   LookCards,
   LookTokens,

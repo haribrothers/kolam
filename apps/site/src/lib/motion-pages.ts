@@ -3,9 +3,10 @@ import type { SiteEnvironment } from "./release.ts";
 
 /**
  * Sections that staging shows before their phase ships, so they can be reviewed there: the motion
- * presets and the effects. Production shows them only once their phase ships.
+ * presets, the effects, the looks and the icon pages. Production shows them only once their phase
+ * ships.
  */
-const shownOnStagingFirst: ReadonlySet<PhaseFlag> = new Set(["motion"]);
+const shownOnStagingFirst: ReadonlySet<PhaseFlag> = new Set(["motion", "icons"]);
 
 /** Whether a section held back by a phase flag shows in a build for `environment`. */
 export function isSectionShown(

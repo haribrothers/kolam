@@ -18,6 +18,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(labels(6)).toEqual([
       "Docs",
       "Components",
+      "Icons",
       "Motion",
       "Effects",
       "Blocks",
@@ -29,13 +30,22 @@ describe("US-SITE-07 site header and theme toggle", () => {
     ]);
   });
 
-  it("hides Motion, Effects and Looks until phase 3, Blocks and Templates until 4, Studio until 5 and Pricing until 6", () => {
+  it("hides Icons, Motion, Effects and Looks until phase 3, Blocks and Templates until 4, Studio until 5 and Pricing until 6", () => {
     expect(labels(1)).toEqual(["Docs", "Components", "Themes"]);
     expect(labels(2)).toEqual(["Docs", "Components", "Themes"]);
-    expect(labels(3)).toEqual(["Docs", "Components", "Motion", "Effects", "Themes", "Looks"]);
+    expect(labels(3)).toEqual([
+      "Docs",
+      "Components",
+      "Icons",
+      "Motion",
+      "Effects",
+      "Themes",
+      "Looks",
+    ]);
     expect(labels(4)).toEqual([
       "Docs",
       "Components",
+      "Icons",
       "Motion",
       "Effects",
       "Blocks",
@@ -48,8 +58,8 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(labels(6)).toContain("Pricing");
   });
 
-  it("shows Motion, Effects and Looks on staging before phase 3 ships, and nothing else early", () => {
-    const early = ["Docs", "Components", "Motion", "Effects", "Themes", "Looks"];
+  it("shows Icons, Motion, Effects and Looks on staging before phase 3 ships, and nothing else early", () => {
+    const early = ["Docs", "Components", "Icons", "Motion", "Effects", "Themes", "Looks"];
     expect(labels(1, "staging")).toEqual(early);
     expect(labels(2, "staging")).toEqual(early);
     expect(labels(6, "staging")).toEqual(labels(6, "production"));
@@ -106,6 +116,16 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(currentSection("/looks", nav)).toBe("/looks");
     // The Looks docs page stays under Docs.
     expect(currentSection("/docs/looks", nav)).toBe("/docs");
+  });
+
+  it("links Icons to the icon browser and marks it on the illustrations and avatar pages too", () => {
+    const nav = headerNav({ shippedPhase: 3 });
+    expect(nav.find((link) => link.label === "Icons")?.href).toBe("/icons");
+    expect(currentSection("/icons", nav)).toBe("/icons");
+    expect(currentSection("/illustrations", nav)).toBe("/icons");
+    expect(currentSection("/avatars", nav)).toBe("/icons");
+    // The Icon packs docs page stays under Docs.
+    expect(currentSection("/docs/icons", nav)).toBe("/docs");
   });
 
   it("shows the Preview chip until Kolam UI 1.0 ships with phase 4", () => {

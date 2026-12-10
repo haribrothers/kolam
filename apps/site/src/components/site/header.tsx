@@ -21,8 +21,9 @@ export interface HeaderProps {
 
 /**
  * The sticky site header: logo, sections, docs search, GitHub, the theme toggle and Open Studio.
- * Below 1024 px the search field and the GitHub link shrink to their icons; below 768 px it keeps
- * only the logo, a search button and the menu button.
+ * Below 1024 px the search field and the GitHub link shrink to their icons and the Preview chip
+ * goes, so every section fits; below 768 px it keeps only the logo, a search button and the menu
+ * button.
  */
 export function Header({ nav, openStudio, previewChip }: HeaderProps) {
   const pathname = usePathname() ?? "/";
@@ -41,7 +42,7 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
             kolam
           </Link>
           {previewChip ? (
-            <Link href="/changelog" className={`hidden rounded-badge md:inline-flex ${focusRing}`}>
+            <Link href="/changelog" className={`hidden rounded-badge lg:inline-flex ${focusRing}`}>
               <Badge variant="outline">Preview</Badge>
               <span className="sr-only"> (read the changelog)</span>
             </Link>

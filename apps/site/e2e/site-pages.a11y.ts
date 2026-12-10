@@ -2,9 +2,10 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
-// Axe over the changelog, the roadmap, the themes gallery, the showcase, the motion preset gallery
-// and a motion preset page, and over their states sheets (sample releases, paid themes with the
-// Studio buttons, sample sites), in light and dark, at desktop and phone widths.
+// Axe over the changelog, the roadmap, the themes gallery, the showcase, the motion preset gallery,
+// a motion preset page, the icon browser, the illustrations gallery and the avatar generator, and
+// over their states sheets (sample releases, paid themes with the Studio buttons, sample sites), in
+// light and dark, at desktop and phone widths.
 const pages = [
   "/changelog",
   "/roadmap",
@@ -12,6 +13,9 @@ const pages = [
   "/showcase",
   "/motion",
   "/motion/fade-up",
+  "/icons",
+  "/illustrations",
+  "/avatars",
   "/system/changelog-states",
   "/system/themes-states",
   "/system/showcase-states",
