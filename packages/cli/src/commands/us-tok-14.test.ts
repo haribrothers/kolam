@@ -111,15 +111,16 @@ describe("US-TOK-20 and US-TOK-21 glass chrome and backdrop hints in the project
     expect(block).toContain(
       '[data-backdrop="dark"] [data-float] {\n  --float-bg: rgb(0 0 0 / 0.34);',
     );
-    // The theme block gives hinted controls the dark-mode tokens.
-    expect(text).toContain(
-      '[data-backdrop="dark"] [data-float]:not([data-theme="high-contrast"] *)',
-    );
+    // Light text for a dark backdrop comes from the look block; the theme block never reads hints.
+    expect(block).toContain("--foreground: rgb(250 250 249);");
+    const theme = text.slice(text.indexOf("/* kolam:theme"), text.indexOf("/* kolam:theme end */"));
+    expect(theme).not.toContain("data-backdrop");
     answers.push(false);
     await themeSet(context(true), {}, ["look=flat"]);
     const flat = await readCss();
     expect(flat).not.toContain("--chrome-alpha");
     expect(flat).not.toContain("animation-timeline");
+    expect(flat).not.toContain("data-backdrop");
   });
 });
 

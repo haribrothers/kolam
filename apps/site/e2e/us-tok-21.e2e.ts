@@ -26,7 +26,7 @@ test.describe("US-TOK-21 glass floating controls take a tint that suits what is 
     await expect(float.dark).toHaveCSS("background-color", "rgba(0, 0, 0, 0.34)");
     await expect(float.dark).toHaveCSS("border-top-color", "rgba(255, 255, 255, 0.18)");
     await expect(float.dark).toHaveCSS("backdrop-filter", "blur(24px) saturate(1.8)");
-    expect(await textLuminance(buttonOf(float.dark))).toBeGreaterThan(0.6);
+    await expect.poll(() => textLuminance(buttonOf(float.dark))).toBeGreaterThan(0.6);
   });
 
   test("a light backdrop gives a white 52% tint with dark text, in dark mode too", async ({
@@ -35,7 +35,7 @@ test.describe("US-TOK-21 glass floating controls take a tint that suits what is 
     for (const mode of ["light", "dark"]) {
       const { float } = await openLooksSample(page, { look: "glass", mode });
       await expect(float.light).toHaveCSS("background-color", "rgba(255, 255, 255, 0.52)");
-      expect(await textLuminance(buttonOf(float.light)), mode).toBeLessThan(0.1);
+      await expect.poll(() => textLuminance(buttonOf(float.light)), mode).toBeLessThan(0.1);
     }
   });
 
@@ -66,15 +66,43 @@ test.describe("US-TOK-21 glass floating controls take a tint that suits what is 
     });
   }
 
-  test("high contrast keeps its own colours under a dark hint", async ({ page }) => {
-    const { float } = await openLooksSample(page, { look: "glass", theme: "high-contrast" });
-    const colours = await Promise.all(
-      [float.none, float.dark].map((toolbar) =>
-        toolbar.evaluate((element) => getComputedStyle(element).backgroundColor),
-      ),
-    );
-    expect(colours[1]).toBe(colours[0]);
-  });
+  for (const [name, query] of [
+    ["high contrast", { look: "glass", theme: "high-contrast" }],
+    ["reduced transparency", { look: "glass", transparency: "reduce" }],
+    ["Flat", { look: "flat" }],
+    ["Brutal", { look: "brutal" }],
+  ] as const) {
+    test(`${name} ignores the dark and light hints: the page's own colours and text`, async ({
+      page,
+    }) => {
+      const { float } = await openLooksSample(page, query);
+      const drawn = (toolbar: Locator) =>
+        Promise.all([
+          toolbar.evaluate((element) => getComputedStyle(element).backgroundColor),
+          buttonOf(toolbar).evaluate((element) => getComputedStyle(element).color),
+          buttonOf(toolbar).evaluate((element) =>
+            getComputedStyle(element).getPropertyValue("--foreground").trim(),
+          ),
+        ]);
+      // Colours ease in when the page sets its theme, so compare once they have settled.
+      const settled = async () => [
+        await drawn(float.none),
+        await drawn(float.dark),
+        await drawn(float.light),
+      ];
+      await expect
+        .poll(async () => {
+          const [plain, dark, light] = await settled();
+          return (
+            JSON.stringify(dark) === JSON.stringify(plain) &&
+            JSON.stringify(light) === JSON.stringify(plain)
+          );
+        })
+        .toBe(true);
+      // A light page keeps its dark text under a dark hint.
+      await expect.poll(() => textLuminance(buttonOf(float.dark))).toBeLessThan(0.1);
+    });
+  }
 
   test("Flat draws every floating toolbar as solid popover with a border and shadow", async ({
     page,
@@ -99,7 +127,7 @@ test.describe("US-TOK-21 glass floating controls take a tint that suits what is 
     await expect(night).toHaveCSS("background-color", "rgba(0, 0, 0, 0.34)");
     await expect(plain).toHaveCSS("background-color", "rgba(255, 255, 255, 0.52)");
     await expect.poll(() => backgroundAlpha(print)).toBeCloseTo(0.84, 2);
-    expect(await textLuminance(buttonOf(night))).toBeGreaterThan(0.6);
+    await expect.poll(() => textLuminance(buttonOf(night))).toBeGreaterThan(0.6);
     await expect(tile.getByText("popover colour at 58%")).toBeVisible();
   });
 

@@ -110,8 +110,11 @@ export function lookProblems(tokens: Tokens, look: Look): string[] {
       problems.push(`${look.id} has the hint ${hint}; hints are ${backdropHints.join(", ")}.`);
     }
     for (const name of Object.keys(values)) {
-      if (!name.startsWith("--float-") || !allowed.has(name)) {
-        problems.push(`${look.id}'s ${hint} hint sets ${name}; hints set --float- tokens only.`);
+      const text = (hintTextTokens as readonly string[]).includes(name);
+      if (!text && (!name.startsWith("--float-") || !allowed.has(name))) {
+        problems.push(
+          `${look.id}'s ${hint} hint sets ${name}; hints set --float- tokens and fixed text colours only.`,
+        );
       }
     }
   }
@@ -268,14 +271,46 @@ const white: Ground = { name: "white", rgb: [255, 255, 255] };
 export const backdropHints = ["dark", "light", "busy"] as const;
 export type BackdropHint = (typeof backdropHints)[number];
 
-/**
- * The modes a hint's text is read in. `dark` applies the dark-mode tokens to the controls and
- * `light` the light-mode ones, whatever the page's mode; any other hint follows the page.
- */
-function hintModes(hint: string | undefined): ColorMode[] {
-  if (hint === "dark") return ["dark"];
-  if (hint === "light") return ["light"];
-  return ["light", "dark"];
+/** The text tokens a hint may fix, so its controls read on the tint whatever the page's mode. */
+export const hintTextTokens = [
+  "--foreground",
+  "--muted-foreground",
+  "--hover",
+  "--muted",
+  "--muted-hover",
+  "--border",
+  "--ring",
+  "--focus-ring",
+] as const;
+
+/** The text colours read on a layer: the ones a hint fixes, or the theme's `foreground`. */
+const readTokens = ["--foreground", "--muted-foreground"];
+
+const rgbColour = /^rgb\((\d+) (\d+) (\d+)(?: \/ (\d*\.?\d+))?\)$/;
+
+/** A fixed `rgb()` colour and its alpha, 0 to 1. */
+function rgbaOf(value: string): { rgb: Rgb; alpha: number } | null {
+  const match = rgbColour.exec(value.trim());
+  if (!match) return null;
+  return {
+    rgb: [1, 2, 3].map((i) => Number(match[i])) as Rgb,
+    alpha: match[4] === undefined ? 1 : Number(match[4]),
+  };
+}
+
+/** One text colour to check: a name for messages, and the colour with its alpha. */
+interface Text {
+  name: string;
+  rgb: Rgb;
+  alpha: number;
+}
+
+/** The fixed text colours a hint sets, if any. */
+function hintTexts(values: Record<string, string>): Text[] {
+  return readTokens.flatMap((name) => {
+    const colour = values[name] ? rgbaOf(values[name] as string) : null;
+    return colour ? [{ name, ...colour }] : [];
+  });
 }
 
 function groundsFor(layer: SeeThroughLayer, palette: Palette, hint?: string): Ground[] {
@@ -304,16 +339,34 @@ export interface SeeThroughProblem {
   message: string;
 }
 
-/** Text (`foreground`) on each layer, over each ground, at the given opacity. */
-function layerProblems(layer: SeeThroughLayer, palette: Palette, percent: number, hint?: string) {
+/**
+ * Text on each layer, over each ground, at the given opacity: the theme's `foreground`, or the
+ * text colours a hint fixes (each composited over the layer when it is see-through itself).
+ */
+function layerProblems(
+  layer: SeeThroughLayer,
+  palette: Palette,
+  percent: number,
+  hint?: string,
+  fixed: Text[] = [],
+) {
   const problems: SeeThroughProblem[] = [];
   const source = layer.rgb ?? palette.color(layer.source);
-  const text = palette.color("foreground");
-  if (!source || !text) return problems;
+  const foreground = palette.color("foreground");
+  const texts: Text[] =
+    fixed.length > 0
+      ? fixed
+      : foreground
+        ? [{ name: "foreground", rgb: foreground, alpha: 1 }]
+        : [];
+  if (!source) return problems;
   const where = hint ? `${layer.token} (data-backdrop="${hint}")` : layer.token;
   for (const ground of groundsFor(layer, palette, hint)) {
-    const ratio = ratioOf(text, over(source, percent, ground.rgb));
-    if (ratio < seeThroughTextMinimum) {
+    const surface = over(source, percent, ground.rgb);
+    for (const text of texts) {
+      const ratio = ratioOf(over(text.rgb, text.alpha * 100, surface), surface);
+      if (ratio >= seeThroughTextMinimum) continue;
+      const what = fixed.length > 0 ? `${text.name} text` : "Text";
       problems.push({
         token: layer.token,
         ...(hint ? { hint } : {}),
@@ -321,7 +374,7 @@ function layerProblems(layer: SeeThroughLayer, palette: Palette, percent: number
         mode: palette.mode,
         ground: ground.name,
         ratio,
-        message: `Text on ${where} at ${percent}% over ${ground.name} is ${Math.floor(ratio * 10) / 10}:1 in ${palette.theme} ${palette.mode}, below ${seeThroughTextMinimum}:1.`,
+        message: `${what} on ${where} at ${percent}% over ${ground.name} is ${Math.floor(ratio * 10) / 10}:1 in ${palette.theme} ${palette.mode}, below ${seeThroughTextMinimum}:1.`,
       });
     }
   }
@@ -354,10 +407,9 @@ export function checkSeeThrough(look: Look): SeeThroughProblem[] {
     }
   }
   for (const [hint, values] of lookHints(look)) {
-    const modes = hintModes(hint);
-    for (const palette of palettes().filter((p) => modes.includes(p.mode))) {
+    for (const palette of palettes()) {
       for (const layer of seeThroughLayers(values)) {
-        problems.push(...layerProblems(layer, palette, layer.percent, hint));
+        problems.push(...layerProblems(layer, palette, layer.percent, hint, hintTexts(values)));
       }
     }
   }
@@ -365,10 +417,17 @@ export function checkSeeThrough(look: Look): SeeThroughProblem[] {
 }
 
 /** The lowest opacity, at or above the layer's own, at which every check passes in one mode. */
-function passingPercent(layer: SeeThroughLayer, mode: ColorMode, hint?: string): number {
+function passingPercent(
+  layer: SeeThroughLayer,
+  mode: ColorMode,
+  hint?: string,
+  fixed: Text[] = [],
+): number {
   const inMode = palettes().filter((palette) => palette.mode === mode);
   for (let percent = Math.ceil(layer.percent); percent < 100; percent++) {
-    if (inMode.every((palette) => layerProblems(layer, palette, percent, hint).length === 0)) {
+    if (
+      inMode.every((palette) => layerProblems(layer, palette, percent, hint, fixed).length === 0)
+    ) {
       return Math.max(percent, layer.percent);
     }
   }
@@ -378,8 +437,8 @@ function passingPercent(layer: SeeThroughLayer, mode: ColorMode, hint?: string):
 /**
  * The look with each see-through layer made just opaque enough for every check to pass: a layer
  * that fails in light mode is raised for both modes, and one that fails only in dark mode gets a
- * dark value. Backdrop hints are raised the same way, except that a `dark` or `light` hint is read
- * in one mode only, so its own value goes up. A look that passes comes back unchanged.
+ * dark value. Backdrop hints are raised the same way, with the text colours they fix, to one value
+ * that passes in both modes. A look that passes comes back unchanged.
  */
 export function withSeeThroughContrast(look: Look): Look {
   const tokens = { ...look.tokens };
@@ -397,7 +456,10 @@ export function withSeeThroughContrast(look: Look): Look {
   for (const [hint, own] of lookHints(look)) {
     const values = { ...own };
     for (const layer of seeThroughLayers(own)) {
-      const percent = Math.max(...hintModes(hint).map((mode) => passingPercent(layer, mode, hint)));
+      const modes: ColorMode[] = ["light", "dark"];
+      const percent = Math.max(
+        ...modes.map((mode) => passingPercent(layer, mode, hint, hintTexts(own))),
+      );
       if (percent !== layer.percent) values[layer.token] = layer.write(percent);
     }
     hints[hint] = values;
@@ -518,8 +580,9 @@ function chromeRules(look: Look, inLook: (selector: string) => string[]): string
 
 /**
  * Backdrop hints: an app marks a region with `data-backdrop="dark" | "light" | "busy"`, and the
- * floating controls (`data-float`) inside it take the hint's values. The theme's mode blocks
- * apply the dark-mode tokens under `dark` and the light-mode ones under `light`.
+ * floating controls (`data-float`) inside it take the hint's values: a tint, and for `dark` and
+ * `light` fixed text, hover, border and focus colours that read on that tint in either mode. Only
+ * the look's block writes these, so every other look ignores the hints.
  */
 function hintRules(look: Look, inLook: (selector: string) => string[]): string[] {
   const hints = lookHints(look);
@@ -535,7 +598,8 @@ function hintRules(look: Look, inLook: (selector: string) => string[]): string[]
 
 /**
  * The resets chrome and hinted controls need on themselves, since they set their own values:
- * chrome stops following the scroll and goes back to solid, and a hint's tokens empty.
+ * chrome stops following the scroll and goes back to solid, a hint's surface tokens empty and its
+ * text colours take the page's again.
  */
 function ownResets(look: Look, solid: string[]): [string, string[]][] {
   const out: [string, string[]][] = [];
@@ -543,9 +607,13 @@ function ownResets(look: Look, solid: string[]): [string, string[]][] {
     out.push(["[data-chrome]", ["animation: none;", "--chrome-alpha: initial;"]]);
   }
   const hinted = new Set(lookHints(look).flatMap(([, values]) => Object.keys(values)));
-  const reset = solid.filter((name) => hinted.has(name));
-  if (reset.length > 0) {
-    out.push(["[data-backdrop] [data-float]", reset.map((name) => `${name}: initial;`)]);
+  const reset = solid.filter((name) => hinted.has(name)).map((name) => `${name}: initial;`);
+  // Fixed text colours go back to the page's own, so the solid popover reads as it always does.
+  const texts = hintTextTokens
+    .filter((name) => hinted.has(name))
+    .map((name) => `${name}: inherit;`);
+  if (reset.length + texts.length > 0) {
+    out.push(["[data-backdrop] [data-float]", [...reset, ...texts]]);
   }
   return out;
 }

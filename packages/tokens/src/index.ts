@@ -18,7 +18,7 @@ export {
   type ThemeFonts,
   themeFonts,
 } from "./fonts";
-export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME, hintedFloat } from "./generate";
+export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
 export {
   type BackdropHint,
   type BuiltInLookId,
@@ -33,6 +33,7 @@ export {
   findScopedLookBlock,
   generateLookBlock,
   generateLooksCss,
+  hintTextTokens,
   isBuiltInLook,
   type LookBlockOptions,
   lookBlockEnd,

@@ -4,7 +4,8 @@ import {
   checkSeeThrough,
   generateCss,
   generateLookBlock,
-  hintedFloat,
+  generateThemeBlock,
+  hintTextTokens,
   type Look,
   lookHints,
   lookProblems,
@@ -13,6 +14,17 @@ import {
   withSeeThroughContrast,
 } from "./index";
 import { generateScopedThemeBlock } from "./theme-block";
+
+/** sRGB relative luminance of an `rgb(r g b)` value. */
+function luminance(value: string): number {
+  const [r, g, b] = (/\d+ \d+ \d+/.exec(value)?.[0] ?? "0 0 0").split(" ").map((n) => {
+    const c = Number(n) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  }) as [number, number, number];
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 
 const look = (id: string): Look => {
   const found = builtInLook(tokens, id);
@@ -42,15 +54,40 @@ describe("US-TOK-21 glass floating controls take a tint that suits what is behin
     expect(ruleBody(css, ['[data-backdrop="dark"] [data-float]'])).toEqual([
       "--float-bg: rgb(0 0 0 / 0.34);",
       "--float-border-color: rgb(255 255 255 / 0.18);",
+      "--foreground: rgb(250 250 249);",
+      "--muted-foreground: rgb(250 250 249 / 0.76);",
+      "--hover: rgb(255 255 255 / 0.12);",
+      "--muted: rgb(255 255 255 / 0.18);",
+      "--muted-hover: rgb(255 255 255 / 0.24);",
+      "--border: rgb(255 255 255 / 0.18);",
+      "--ring: rgb(250 250 249);",
+      "--focus-ring: 0 0 0 2px rgb(0 0 0), 0 0 0 4px rgb(250 250 249);",
     ]);
     expect(ruleBody(css, ['[data-backdrop="light"] [data-float]'])).toEqual([
       "--float-bg: rgb(255 255 255 / 0.52);",
       "--float-border-color: rgb(0 0 0 / 0.1);",
+      "--foreground: rgb(24 24 27);",
+      "--muted-foreground: rgb(24 24 27 / 0.72);",
+      "--hover: rgb(0 0 0 / 0.06);",
+      "--muted: rgb(0 0 0 / 0.1);",
+      "--muted-hover: rgb(0 0 0 / 0.14);",
+      "--border: rgb(0 0 0 / 0.12);",
+      "--ring: rgb(24 24 27);",
+      "--focus-ring: 0 0 0 2px rgb(255 255 255), 0 0 0 4px rgb(24 24 27);",
     ]);
+    // Busy keeps the page's own text colours: it only turns the surface more solid.
     expect(ruleBody(css, ['[data-backdrop="busy"] [data-float]'])).toEqual([
       "--float-bg: color-mix(in oklab, var(--popover) 84%, transparent);",
       "--float-filter: blur(32px) saturate(140%);",
     ]);
+  });
+
+  it("takes the fixed text colours from the look's data, and only the allowed tokens", () => {
+    const hints = look("glass").hints as Record<string, Record<string, string>>;
+    for (const name of ["dark", "light"]) {
+      const fixed = Object.keys(hints[name] ?? {}).filter((token) => !token.startsWith("--float-"));
+      expect(fixed, name).toEqual([...hintTextTokens]);
+    }
   });
 
   it("keeps the default floating values without a hint: popover at 58%, 63% in dark", () => {
@@ -62,27 +99,31 @@ describe("US-TOK-21 glass floating controls take a tint that suits what is behin
     );
   });
 
-  it("gives controls under a dark hint the dark-mode tokens, and under a light hint the light ones", () => {
-    const css = generateCss(tokens);
-    const dark = ruleBody(css, [`:where(${hintedFloat("dark", true)})`]);
-    const light = ruleBody(css, [`:where(${hintedFloat("light", true)})`]);
-    expect(dark).toEqual(ruleBody(css, [':where([data-mode="dark"])']));
-    expect(light).toEqual(ruleBody(css, [':where(:root, [data-mode="light"])']));
-    expect(dark.length).toBeGreaterThan(20);
-    // High contrast is light only, so hinted controls keep its values.
-    expect(hintedFloat("dark", true)).toContain(':not([data-theme="high-contrast"] *)');
-    // A scoped theme does the same inside its element.
-    const scoped = generateScopedThemeBlock(tokens, "peacock");
-    expect(scoped).toContain('[data-theme="peacock"] [data-backdrop="dark"] [data-float] {');
-    expect(scoped).toContain('[data-theme="peacock"] [data-backdrop="light"] [data-float] {');
+  it("leaves the theme alone: only the Glass look block reads the hints", () => {
+    expect(generateCss(tokens)).not.toContain("data-backdrop");
+    expect(generateThemeBlock(tokens)).not.toContain("data-backdrop");
+    expect(generateScopedThemeBlock(tokens, "peacock")).not.toContain("data-backdrop");
+  });
+
+  it("gives dark-hinted controls light text that passes 4.5:1 on the tint, and light-hinted dark", () => {
+    const hints = withSeeThroughContrast(look("glass")).hints as Record<
+      string,
+      Record<string, string>
+    >;
+    // Black 34% over black is black; white 52% over white is white.
+    expect(ratio(luminance(hints.dark?.["--foreground"] ?? ""), 0)).toBeGreaterThan(18);
+    expect(ratio(luminance(hints.light?.["--foreground"] ?? ""), 1)).toBeGreaterThan(17);
+    expect(checkSeeThrough(look("glass")).filter((p) => p.hint)).toEqual([]);
   });
 
   it("turns hinted controls solid in high contrast and with reduced transparency", () => {
     const css = generateLookBlock(look("glass"));
+    // The surface empties to the solid popover, and the text takes the page's colours again.
     const reset = [
       "--float-bg: initial;",
       "--float-filter: initial;",
       "--float-border-color: initial;",
+      ...hintTextTokens.map((name) => `${name}: inherit;`),
     ];
     expect(ruleBody(css, [`${set} [data-backdrop] [data-float]`])).toEqual(reset);
     const media = css.slice(
@@ -102,26 +143,35 @@ describe("US-TOK-21 glass floating controls take a tint that suits what is behin
     expect(generateLookBlock(look("flat"))).toBe("");
   });
 
-  it("checks each hint over what it says is behind: black for dark, white for light", () => {
+  it("checks each hint's own text over what it says is behind: black for dark, white for light", () => {
     const glass = look("glass");
-    expect(checkSeeThrough(glass).filter((p) => p.hint)).toEqual([]);
-    // A light tint under a dark hint fails: the dark-mode text is light too.
+    const hints = glass.hints as Record<string, Record<string, string>>;
+    // A light tint under a dark hint fails: its fixed text is light too.
     const wrong: Look = {
       ...glass,
-      hints: { ...glass.hints, dark: { "--float-bg": "rgb(255 255 255 / 0.6)" } },
+      hints: { ...hints, dark: { ...hints.dark, "--float-bg": "rgb(255 255 255 / 0.6)" } },
     };
     const problems = checkSeeThrough(wrong).filter((p) => p.hint === "dark");
     expect(problems.length).toBeGreaterThan(0);
     expect(new Set(problems.map((p) => p.ground))).toEqual(new Set(["black"]));
-    expect(new Set(problems.map((p) => p.mode))).toEqual(new Set(["dark"]));
-    expect(problems[0]?.message).toMatch(/^Text on --float-bg \(data-backdrop="dark"\) at 60% /);
-    // A dark tint under a light hint fails over white in light mode.
+    expect(problems[0]?.message).toMatch(
+      /^--foreground text on --float-bg \(data-backdrop="dark"\) at 60% over black /,
+    );
+    // Dark text under a light hint over a dark tint fails over white.
     const dim: Look = {
       ...glass,
-      hints: { ...glass.hints, light: { "--float-bg": "rgb(0 0 0 / 0.6)" } },
+      hints: { ...hints, light: { ...hints.light, "--float-bg": "rgb(0 0 0 / 0.6)" } },
     };
     const light = checkSeeThrough(dim).filter((p) => p.hint === "light");
-    expect(new Set(light.map((p) => `${p.mode} ${p.ground}`))).toEqual(new Set(["light white"]));
+    expect(new Set(light.map((p) => p.ground))).toEqual(new Set(["white"]));
+    // Muted text is checked too: too faint fails.
+    const faint: Look = {
+      ...glass,
+      hints: { ...hints, dark: { ...hints.dark, "--muted-foreground": "rgb(250 250 249 / 0.2)" } },
+    };
+    expect(
+      checkSeeThrough(faint).some((p) => p.hint === "dark" && p.message.startsWith("--muted")),
+    ).toBe(true);
   });
 
   it("checks the busy hint over the usual grounds, and raises it until text passes", () => {
@@ -172,7 +222,7 @@ describe("US-TOK-21 glass floating controls take a tint that suits what is behin
       }),
     ).toEqual([
       "glass has the hint sunny; hints are dark, light, busy.",
-      "glass's sunny hint sets --card-bg; hints set --float- tokens only.",
+      "glass's sunny hint sets --card-bg; hints set --float- tokens and fixed text colours only.",
     ]);
   });
 });
