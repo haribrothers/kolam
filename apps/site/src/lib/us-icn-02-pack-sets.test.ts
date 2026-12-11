@@ -36,7 +36,8 @@ function adapterExports(pack: BuiltInIconPackId): string[] {
   return [...used].sort();
 }
 
-describe("US-ICN-02 every icon of the chosen pack (D-196)", () => {
+// A pack's whole set is a large module; loading one on a busy machine takes a few seconds.
+describe("US-ICN-02 every icon of the chosen pack (D-196)", { timeout: 60_000 }, () => {
   it.each(packs)("keeps the %s exports the Kolam names use in step with the adapter", (pack) => {
     expect([...kolamPackExports[pack]].sort()).toEqual(adapterExports(pack));
   });
