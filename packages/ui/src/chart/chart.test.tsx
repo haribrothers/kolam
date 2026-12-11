@@ -1,0 +1,193 @@
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import {
+  Chart,
+  ChartTable,
+  chartColor,
+  DonutChart,
+  describeChart,
+  foldOther,
+  nextIndex,
+  Sparkline,
+} from ".";
+
+afterEach(() => vi.restoreAllMocks());
+
+const months = ["Jan", "Feb", "Mar", "Apr"].map((month, i) => ({
+  month,
+  revenue: [18200, 21400, 52480, 30100][i] as number,
+  costs: [9000, 9100, 9800, 9900][i] as number,
+}));
+const money = (value: number) => `$${value.toLocaleString("en-US")}`;
+
+describe("US-DATA-10 Chart keyboard and headline", () => {
+  it("moves the marked point by one with Left and Right, and jumps with Home and End", () => {
+    expect(nextIndex("ArrowLeft", 5, 12)).toBe(4);
+    expect(nextIndex("ArrowRight", 5, 12)).toBe(6);
+    expect(nextIndex("ArrowRight", 11, 12)).toBe(11);
+    expect(nextIndex("ArrowLeft", 0, 12)).toBe(0);
+    expect(nextIndex("Home", 5, 12)).toBe(0);
+    expect(nextIndex("End", 5, 12)).toBe(11);
+    // From no mark, Left starts next to the last point.
+    expect(nextIndex("ArrowLeft", null, 12)).toBe(10);
+    expect(nextIndex("Tab", 3, 12)).toBe(3);
+    expect(nextIndex("Home", null, 0)).toBeNull();
+  });
+
+  it("is a focusable image that reports the marked point and announces it politely", () => {
+    const onActive = vi.fn();
+    render(
+      <Chart
+        title="Revenue"
+        description="Revenue by month"
+        data={months}
+        index="month"
+        series={[{ key: "revenue", label: "Revenue" }]}
+        formatValue={money}
+        onActiveIndexChange={onActive}
+        announce={(i) => `${months[i]?.month} 2026, ${money(months[i]?.revenue ?? 0)}`}
+      />,
+    );
+    const chart = screen.getByRole("img", { name: "Revenue by month" });
+    expect(chart).toHaveAttribute("tabindex", "0");
+    fireEvent.keyDown(chart, { key: "Home" });
+    expect(onActive).toHaveBeenLastCalledWith(0);
+    fireEvent.keyDown(chart, { key: "ArrowRight" });
+    expect(onActive).toHaveBeenLastCalledWith(1);
+    fireEvent.keyDown(chart, { key: "End" });
+    expect(onActive).toHaveBeenLastCalledWith(3);
+    const live = chart.parentElement?.querySelector("[aria-live=polite]");
+    expect(live).toHaveTextContent("Apr 2026, $30,100");
+  });
+});
+
+describe("US-DATA-13 chart tokens", () => {
+  it("gives series slots 1 to 5 the chart tokens, and anything later Other", () => {
+    expect([1, 2, 3, 4, 5, 6].map(chartColor)).toEqual([
+      "var(--chart-1)",
+      "var(--chart-2)",
+      "var(--chart-3)",
+      "var(--chart-4)",
+      "var(--chart-5)",
+      "var(--chart-other)",
+    ]);
+  });
+});
+
+describe("US-DATA-11 donut and fold", () => {
+  const plans = [
+    { name: "Free", value: 668 },
+    { name: "Pro", value: 398 },
+    { name: "Team", value: 154 },
+    { name: "Business", value: 64 },
+  ];
+
+  it("folds categories from the sixth on into Other", () => {
+    const six = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ name: `C${n}`, value: n }));
+    expect(foldOther(six)).toEqual([...six.slice(0, 5), { name: "Other", value: 13 }]);
+    expect(foldOther(plans)).toBe(plans);
+  });
+
+  it("lists the shares in order in the legend and names the donut after them", () => {
+    render(<DonutChart title="Customers by plan" data={plans} totalLabel="customers" />);
+    expect(
+      screen.getByRole("img", {
+        name: "Customers by plan: Free 52%, Pro 31%, Team 12%, Business 5%",
+      }),
+    ).toBeInTheDocument();
+    const legend = document.querySelectorAll("[data-slot=donut-chart] li");
+    expect([...legend].map((row) => row.textContent)).toEqual([
+      "Free52%",
+      "Pro31%",
+      "Team12%",
+      "Business5%",
+    ]);
+  });
+
+  it("dims the other legend rows when one is focused", () => {
+    render(<DonutChart title="Customers by plan" data={plans} totalLabel="customers" />);
+    const rows = [...document.querySelectorAll<HTMLElement>("[data-slot=donut-chart] li")];
+    fireEvent.focus(rows[1] as HTMLElement);
+    expect(rows.map((row) => row.hasAttribute("data-dimmed"))).toEqual([true, false, true, true]);
+  });
+});
+
+describe("US-DATA-14 text alternatives and the table view", () => {
+  it("describes a chart with no description by its highest and lowest values", () => {
+    expect(
+      describeChart(
+        "Revenue",
+        [
+          { label: "January", value: 18200 },
+          { label: "August", value: 38200 },
+          { label: "December", value: 52480 },
+        ],
+        money,
+      ),
+    ).toBe("Revenue, highest $52,480 in December, lowest $18,200 in January");
+  });
+
+  it("warns in development when a chart has no description", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    render(
+      <Chart
+        title="Revenue"
+        data={months}
+        index="month"
+        series={[{ key: "revenue", label: "Revenue" }]}
+        formatValue={money}
+      />,
+    );
+    expect(warn).toHaveBeenCalledWith("Chart needs a description for screen readers.");
+    expect(
+      screen.getByRole("img", { name: "Revenue, highest $52,480 in Mar, lowest $18,200 in Jan" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the same data as a table with a caption naming the chart", () => {
+    render(
+      <Chart
+        title="Revenue"
+        description="Revenue by month"
+        data={months}
+        index="month"
+        series={[
+          { key: "revenue", label: "Revenue" },
+          { key: "costs", label: "Costs" },
+        ]}
+        formatValue={money}
+        view="table"
+      />,
+    );
+    const table = screen.getByRole("table", { name: "Revenue" });
+    const rows = within(table).getAllByRole("row");
+    expect(rows).toHaveLength(5);
+    expect(
+      within(rows[1] as HTMLElement)
+        .getAllByRole("cell")
+        .map((c) => c.textContent),
+    ).toEqual(["Jan", "$18,200", "$9,000"]);
+  });
+
+  it("names a sparkline after its trend sentence", () => {
+    render(<Sparkline data={[3, 4, 6]} color={2} label="Sign-ups trending up" />);
+    expect(screen.getByRole("img", { name: "Sign-ups trending up" })).toBeInTheDocument();
+  });
+
+  it("has no axe violations in chart or table view", async () => {
+    const { container } = render(
+      <>
+        <Chart
+          title="Revenue"
+          description="Revenue by month"
+          data={months}
+          index="month"
+          series={[{ key: "revenue", label: "Revenue" }]}
+        />
+        <ChartTable title="Revenue" columns={["Month", "Revenue"]} rows={[["Jan", "$18,200"]]} />
+      </>,
+    );
+    expect((await axe(container)).violations).toEqual([]);
+  });
+});

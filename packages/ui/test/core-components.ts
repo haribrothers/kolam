@@ -108,8 +108,8 @@ export const lineArtEffects = ["kolam-check", "kolam-pattern", "kolam-spinner"];
 /** The motion effects: component items that bring a page to life, kept apart from the core set. */
 export const effects = [...lineArtEffects, ...landingEffects].sort();
 
-/** The data components: the data table, an Advanced entry outside the core set. */
-export const dataComponents = ["data-table"];
+/** The data components: the data table and the chart cards, Advanced entries outside the core set. */
+export const dataComponents = ["bar-list", "chart", "data-table", "stat-card"];
 
 /**
  * Component items in the UI package that are not core components: the registry build's test item,

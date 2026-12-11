@@ -203,6 +203,11 @@ interface EffectItemJson {
   kind: string;
   packages?: string[];
   meta?: { family?: unknown; tags?: unknown; reducedMotion?: unknown };
+  /**
+   * `false` for a component that uses the motion package for its own behaviour, such as the stat
+   * card's number tick, rather than being an effect.
+   */
+  effect?: boolean;
 }
 
 /** The motion-library fields the build adds to an effect's `meta`, by item name. */
@@ -225,6 +230,7 @@ export async function readEffectMeta(
     if (!(await stat(dir)).isDirectory()) continue;
     const item = JSON.parse(await readFile(path.join(dir, "item.json"), "utf8")) as EffectItemJson;
     if (item.kind !== "component" || !item.packages?.includes(motionPackage)) continue;
+    if (item.effect === false) continue;
     const missing: string[] = [];
     if (typeof item.meta?.family !== "string") missing.push("meta.family");
     if (!Array.isArray(item.meta?.tags)) missing.push("meta.tags");

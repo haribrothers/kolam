@@ -208,12 +208,12 @@ describe("linkBlockImports", () => {
 
   it("refuses a component import missing from uses", () => {
     expect(() =>
-      linkBlockImports('import { Button } from "../../src/button";', { name: "data-table-01" }, {}),
-    ).toThrow(/data-table-01/);
+      linkBlockImports('import { Button } from "../../src/button";', { name: "charts-01" }, {}),
+    ).toThrow(/charts-01/);
   });
 });
 
-describe("US-DATA-01 block items", () => {
+describe("US-DATA-01 and US-DATA-09 block items", () => {
   it("turns each block folder into a block item with its files, packages and uses", async () => {
     const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const table = manifest.items.find((item) => item.name === "data-table-01");
@@ -223,6 +223,8 @@ describe("US-DATA-01 block items", () => {
       packages: ["@tanstack/react-table"],
     });
     expect(table?.uses).toEqual(expect.arrayContaining(["data-table", "csv", "drawer"]));
+    const charts = manifest.items.find((item) => item.name === "charts-01");
+    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts"] });
     const source = await readFile(
       path.join(out, "registry/blocks/data-table-01/data-table-01.tsx"),
       "utf8",

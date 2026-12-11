@@ -11,6 +11,7 @@ import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
+import { BarListDemo } from "./bar-list/bar-list.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
@@ -18,6 +19,7 @@ import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
+import { ChartDemo } from "./chart/chart.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
@@ -78,6 +80,7 @@ import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
 import { SpotlightCardDemo } from "./spotlight-card/spotlight-card.demo";
+import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
@@ -108,6 +111,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
+  "bar-list": BarListDemo,
   breadcrumb: BreadcrumbDemo,
   bubble: BubbleDemo,
   button: ButtonDemo,
@@ -115,6 +119,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   calendar: CalendarDemo,
   card: CardDemo,
   carousel: CarouselDemo,
+  chart: ChartDemo,
   checkbox: CheckboxDemo,
   "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
@@ -175,6 +180,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   sortable: SortableDemo,
   spinner: SpinnerDemo,
   "spotlight-card": SpotlightCardDemo,
+  "stat-card": StatCardDemo,
   stepper: StepperDemo,
   switch: SwitchDemo,
   table: TableDemo,

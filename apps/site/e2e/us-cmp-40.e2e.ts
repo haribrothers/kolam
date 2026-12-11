@@ -30,8 +30,10 @@ test.describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
       "href",
       "/docs/components/toast",
     );
-    // Staging also names the items still to come, with the phase that builds them.
-    await expect(rows.filter({ hasText: /^Chart/ })).toContainText("phase 3");
+    // Chart and Data table shipped in phase 3, so every row now links to its Kolam item.
+    await expect(
+      rows.filter({ hasText: /^Chart/ }).getByRole("link", { name: "Chart" }),
+    ).toHaveAttribute("href", "/docs/components/chart");
     const extras = page.getByRole("region", { name: "Only in Kolam" });
     await expect(extras.getByRole("link", { name: "Color picker" })).toBeVisible();
   });

@@ -20,6 +20,7 @@
     "./states": "./src/states.ts",
     "./blocks/data-table-01": "./blocks/data-table-01/data-table-01.tsx",
     "./blocks/data-table-01/sample-data-large": "./blocks/data-table-01/sample-data-large.ts",
+    "./blocks/charts-01": "./blocks/charts-01/charts-01.tsx",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"

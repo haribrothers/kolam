@@ -46,9 +46,9 @@ const doc = (name: string) => {
 };
 
 describe("US-CMP-39 Browse and filter the component index", () => {
-  it("counts the items with an index category in the registry the build serves: 83 on staging", () => {
-    expect(staging).toHaveLength(83);
-    expect(countLabel(staging.length)).toBe("83 components");
+  it("counts the items with an index category in the registry the build serves: 84 on staging", () => {
+    expect(staging).toHaveLength(84);
+    expect(countLabel(staging.length)).toBe("84 components");
     expect(countLabel(1)).toBe("1 component");
   });
 
@@ -228,8 +228,8 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     expect(rows.find((row) => row.shadcn === "Chart")).toEqual({
       shadcn: "Chart",
       kolam: "chart",
+      title: "Chart",
       renamed: false,
-      plannedPhase: 3,
     });
     const planned = coverageRows(
       [{ shadcn: "Map", kolam: "map", planned: true, phase: 11 }],

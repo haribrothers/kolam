@@ -10,6 +10,12 @@ export const dataBlocks = [
     description:
       "A customers table with search, filters, sorting, row selection, CSV export and a phone layout. Install it with kolam add data-table-01.",
   },
+  {
+    name: "charts-01",
+    title: "Charts",
+    description:
+      "Number-first chart cards: revenue, active users, KPIs, plan mix and traffic sources. Install it with kolam add charts-01.",
+  },
 ] as const;
 
 export type DataBlockName = (typeof dataBlocks)[number]["name"];

@@ -1,0 +1,21 @@
+{
+  "name": "chart",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Chart",
+  "summary": "Number-first charts on Recharts: area, line and bar charts, a donut with a legend and a sparkline, coloured from the chart tokens, with keyboard exploration, a text alternative naming the highest and lowest values, and a table view of the same data.",
+  "packages": ["recharts", "tailwind-variants"],
+  "uses": ["table"],
+  "meta": {
+    "category": "advanced",
+    "keywords": ["graph", "area chart", "bar chart", "donut", "pie chart", "sparkline", "recharts"]
+  },
+  "accessibility": [
+    "Each chart is an image named by its description; without one its name is the title with the highest and lowest values, and development builds warn about the missing description.",
+    "An area, line or bar chart takes focus: Left and Right move the mark point by point, Home and End jump to the ends, and a polite live region reads the marked point.",
+    "Hovering or focusing a donut segment's legend row dims the others and shows its name, share and count; the legend lists every share as text, so colour is never the only signal.",
+    "`view=\"table\"` replaces any chart with a table of the same data, named by the chart's title, numbers right-aligned.",
+    "With reduced motion the marks appear drawn instead of drawing in, and swap at once when the data changes."
+  ]
+}

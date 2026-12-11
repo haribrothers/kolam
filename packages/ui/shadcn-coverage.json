@@ -13,7 +13,7 @@
   { "shadcn": "Calendar", "kolam": "calendar" },
   { "shadcn": "Card", "kolam": "card" },
   { "shadcn": "Carousel", "kolam": "carousel" },
-  { "shadcn": "Chart", "kolam": "chart", "planned": true, "phase": 3 },
+  { "shadcn": "Chart", "kolam": "chart" },
   { "shadcn": "Checkbox", "kolam": "checkbox" },
   { "shadcn": "Code Block", "kolam": "code-block" },
   { "shadcn": "Collapsible", "kolam": "collapsible" },

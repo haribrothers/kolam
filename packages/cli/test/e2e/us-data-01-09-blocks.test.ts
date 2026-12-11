@@ -148,3 +148,23 @@ describe("US-DATA-01 kolam add data-table-01", () => {
     expect(run.installs.join(" ")).toContain("@tanstack/react-table");
   }, 120_000);
 });
+
+describe("US-DATA-09 kolam add charts-01", () => {
+  it("installs the block and its uses, and adds recharts and @kolamui/motion", async () => {
+    const server = await registry(await withUses("charts-01"));
+    const dir = await setUp(["recharts", "@kolamui/motion"]);
+    const run = await kolam(["add", "charts-01"], {
+      cwd: dir,
+      env: { KOLAM_REGISTRY_URL: server.url },
+    });
+    expect(run.exitCode, run.stdout + run.stderr).toBe(0);
+    const block = path.join(dir, "src/components/blocks/charts-01");
+    expect((await readdir(block)).sort()).toEqual(["charts-01.tsx", "sample-data.ts"]);
+    for (const used of ["chart", "stat-card", "bar-list", "card", "segmented-control", "table"]) {
+      expect(await exists(path.join(dir, "src/components/ui", `${used}.tsx`)), used).toBe(true);
+    }
+    const installs = run.installs.join(" ");
+    expect(installs).toContain("recharts");
+    expect(installs).toContain("@kolamui/motion");
+  }, 120_000);
+});

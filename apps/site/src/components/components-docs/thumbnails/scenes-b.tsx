@@ -461,6 +461,21 @@ export const dataDisplay: Record<string, () => ReactNode> = {
       ))}
     </span>
   ),
+  chart: () => (
+    <Panel className="start-5 top-5 -end-6 -bottom-6 flex flex-col gap-2 p-3">
+      <span className="text-[0.6875rem] text-muted-foreground">Revenue</span>
+      <span className="font-semibold text-lg tabular-nums">$52,480</span>
+      <span className="flex h-14 items-end gap-1">
+        {[30, 42, 38, 55, 48, 62, 70, 66, 82].map((height, i) => (
+          <span
+            key={height}
+            style={{ height: `${height}%` }}
+            className={`${anim} w-3 rounded-t-xs ${i === 8 ? "bg-(--chart-1)" : "bg-(--chart-1)/30 thumb-on:bg-(--chart-1)/50"}`}
+          />
+        ))}
+      </span>
+    </Panel>
+  ),
   "data-table": () => (
     <Panel className="start-4 top-4 -end-12 -bottom-6 overflow-hidden text-xs">
       <span className="flex h-8 items-center gap-2 border-border border-b px-3">

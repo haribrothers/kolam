@@ -1,5 +1,6 @@
 "use client";
 
+import { Charts01 } from "@internal/ui/blocks/charts-01";
 import { DataTable01 } from "@internal/ui/blocks/data-table-01";
 import { largeCustomers } from "@internal/ui/blocks/data-table-01/sample-data-large";
 import { useSearchParams } from "next/navigation";
@@ -25,6 +26,7 @@ function DataTableView() {
 
 /** The live block, with `?state=loading|error|empty|virtualize` for reviews and checks. */
 export function DataBlockView({ name }: { name: DataBlockName }) {
+  if (name === "charts-01") return <Charts01 />;
   return (
     <Suspense fallback={<DataTable01 status="loading" />}>
       <DataTableView />

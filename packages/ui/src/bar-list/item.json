@@ -1,0 +1,16 @@
+{
+  "name": "bar-list",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Bar list",
+  "summary": "A ranked list of bars, such as traffic sources: each row's name and value over a bar drawn to scale, the longest filling the full width, in the chart colours from a tint to the full colour.",
+  "packages": ["tailwind-variants"],
+  "meta": {
+    "keywords": ["ranked list", "horizontal bars", "top list", "leaderboard", "share"]
+  },
+  "accessibility": [
+    "It is a list: each row reads its name and value as text, and the bars are decoration hidden from screen readers.",
+    "With reduced motion the bars change length at once instead of growing."
+  ]
+}

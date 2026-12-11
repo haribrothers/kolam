@@ -9,6 +9,7 @@ import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
+import { BarListStates } from "./bar-list/bar-list.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
@@ -16,6 +17,7 @@ import { ButtonGroupStates } from "./button-group/button-group.states";
 import { CalendarStates } from "./calendar/calendar.states";
 import { CardStates } from "./card/card.states";
 import { CarouselStates } from "./carousel/carousel.states";
+import { ChartStates } from "./chart/chart.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
 import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
@@ -76,6 +78,7 @@ import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpinnerStates } from "./spinner/spinner.states";
 import { SpotlightCardStates } from "./spotlight-card/spotlight-card.states";
+import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
@@ -106,6 +109,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
+  "bar-list": BarListStates,
   breadcrumb: BreadcrumbStates,
   bubble: BubbleStates,
   button: ButtonStates,
@@ -113,6 +117,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   calendar: CalendarStates,
   card: CardStates,
   carousel: CarouselStates,
+  chart: ChartStates,
   checkbox: CheckboxStates,
   "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
@@ -173,6 +178,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   sortable: SortableStates,
   spinner: SpinnerStates,
   "spotlight-card": SpotlightCardStates,
+  "stat-card": StatCardStates,
   stepper: StepperStates,
   switch: SwitchStates,
   table: TableStates,
