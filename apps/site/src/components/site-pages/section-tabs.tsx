@@ -15,7 +15,7 @@ export interface SectionTabsProps {
 export function SectionTabs({ label, pages, current }: SectionTabsProps) {
   return (
     <Tabs value={current} activationMode="manual" data-slot="section-tabs">
-      <TabsList aria-label={`${label} pages`}>
+      <TabsList aria-label={`${label} pages`} className="min-w-full">
         {pages.map((page) => (
           <TabsTab
             key={page.href}

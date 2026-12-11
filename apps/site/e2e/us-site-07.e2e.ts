@@ -14,7 +14,7 @@ async function withoutAppScripts(page: Page) {
 test.describe("US-SITE-07 site header and theme toggle", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("shows the logo, the shipped sections, search, GitHub and the theme toggle", async ({
+  test("shows the logo, the shipped items and menus, search, GitHub and the theme toggle", async ({
     page,
   }) => {
     await page.goto("/docs/installation");
@@ -22,33 +22,59 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Icons, Motion, Effects and Looks before phase 3 ships.
-    await expect(mainNav(page).getByRole("link")).toHaveText([
-      "Docs",
-      "Components",
-      "Icons",
-      "Motion",
-      "Effects",
-      "Themes",
-      "Looks",
+    // Staging shows Animation, Styling and Graphics before phase 3 ships; Patterns, Studio and
+    // Pricing wait for their phases.
+    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
+    await expect(mainNav(page).getByRole("button")).toHaveText([
+      "Animation",
+      "Styling",
+      "Graphics",
     ]);
-    await expect(mainNav(page).getByRole("link", { name: "Motion" })).toHaveAttribute(
-      "href",
-      "/motion",
-    );
-    await expect(mainNav(page).getByRole("link", { name: "Effects" })).toHaveAttribute(
-      "href",
-      "/effects",
-    );
-    await expect(mainNav(page).getByRole("link", { name: "Looks" })).toHaveAttribute(
-      "href",
-      "/looks",
-    );
     const search = header(page).getByRole("button", { name: /^Search docs/ });
     await expect(search).toBeVisible();
     await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();
     await expect(header(page).getByRole("link", { name: "Star Kolam on GitHub" })).toBeVisible();
     await expect(header(page).getByRole("button", { name: "Dark mode" })).toBeVisible();
+  });
+
+  test("opens a menu of the group's pages, each with its icon and a one-line description", async ({
+    page,
+  }) => {
+    await page.goto("/docs/installation");
+    await mainNav(page).getByRole("button", { name: "Graphics" }).click();
+    const panel = page.getByRole("link", { name: /^Icons/ });
+    await expect(panel).toBeVisible();
+    for (const [name, description, href] of [
+      ["Icons", "One set of names in any icon pack.", "/icons"],
+      ["Illustrations", "Spot pictures for empty, error and success states.", "/illustrations"],
+      ["Avatars", "Generated avatars for people without photos.", "/avatars"],
+    ] as const) {
+      const link = page.getByRole("link", { name: new RegExp(`^${name}`) });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toContainText(description);
+      await expect(link.locator("svg")).toBeVisible();
+    }
+  });
+
+  test("opens a menu with Enter, moves through it with the arrow keys and closes it with Esc", async ({
+    page,
+  }) => {
+    await page.goto("/docs/installation");
+    const trigger = mainNav(page).getByRole("button", { name: "Graphics" });
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("link", { name: /^Icons/ })).toBeFocused();
+    await page.keyboard.press("ArrowDown");
+    await expect(page.getByRole("link", { name: /^Illustrations/ })).toBeFocused();
+    await page.keyboard.press("ArrowUp");
+    await expect(page.getByRole("link", { name: /^Icons/ })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press(" ");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
   test("hides Blocks, Templates, Studio, Pricing and Open Studio until their phases ship", async ({
@@ -75,34 +101,52 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(mainNav(page).locator("[aria-current]")).toHaveCount(0);
   });
 
-  test("marks Motion on the preset gallery and pages, Effects on the effects pages and Docs on the motion docs", async ({
+  test("marks the group on any of its pages, and the page itself inside the menu", async ({
     page,
   }) => {
-    for (const [path, name] of [
-      ["/motion", "Motion"],
-      ["/motion/fade-up", "Motion"],
-      ["/effects", "Effects"],
-      ["/effects/marquee", "Effects"],
-      ["/docs/motion", "Docs"],
-      ["/looks", "Looks"],
-      ["/docs/looks", "Docs"],
+    for (const [path, group] of [
+      ["/motion", "Animation"],
+      ["/motion/fade-up", "Animation"],
+      ["/effects", "Animation"],
+      ["/effects/marquee", "Animation"],
+      ["/themes", "Styling"],
+      ["/looks", "Styling"],
+      ["/icons", "Graphics"],
+      ["/avatars", "Graphics"],
     ] as const) {
       await page.goto(path);
-      await expect(mainNav(page).getByRole("link", { name, exact: true }), path).toHaveAttribute(
+      await expect(mainNav(page).getByRole("button", { name: group }), path).toHaveAttribute(
+        "data-current",
+      );
+      await expect(mainNav(page).locator("[data-current]"), path).toHaveCount(1);
+      await expect(mainNav(page).locator("[aria-current]"), path).toHaveCount(0);
+    }
+    await page.goto("/illustrations");
+    await mainNav(page).getByRole("button", { name: "Graphics" }).click();
+    await expect(page.getByRole("link", { name: /^Illustrations/ })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(page.getByRole("link", { name: /^Icons/ })).not.toHaveAttribute("aria-current");
+    for (const path of ["/docs/motion", "/docs/looks"]) {
+      await page.goto(path);
+      await expect(mainNav(page).getByRole("link", { name: "Docs" }), path).toHaveAttribute(
         "aria-current",
         "page",
       );
-      await expect(mainNav(page).locator("[aria-current]"), path).toHaveCount(1);
     }
   });
 
-  test("opens the preset gallery from Motion and the effects gallery from Effects", async ({
+  test("opens the preset gallery from Animation, then the effects gallery from its section tab", async ({
     page,
   }) => {
     await page.goto("/docs/installation");
-    await mainNav(page).getByRole("link", { name: "Motion" }).click();
+    await mainNav(page).getByRole("button", { name: "Animation" }).click();
+    await page.getByRole("link", { name: /^Motion Presets for/ }).click();
     await expect(page).toHaveURL(/\/motion$/);
-    await mainNav(page).getByRole("link", { name: "Effects" }).click();
+    // The menu closes on the new page; the section tabs move to the group's other page.
+    await expect(page.getByRole("link", { name: /^Effects Text, background/ })).toHaveCount(0);
+    await page.getByRole("tab", { name: "Effects" }).click();
     await expect(page).toHaveURL(/\/effects$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Effects");
   });
@@ -180,41 +224,42 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     }
   });
 
-  test("names the GitHub link and opens the repository", async ({ page }) => {
+  test("names the GitHub icon link and opens the repository", async ({ page }) => {
     await page.goto("/");
     const github = header(page).getByRole("link", { name: "Star Kolam on GitHub" });
     await expect(github).toHaveAttribute("href", repository);
-    await expect(github).toContainText("Star on GitHub");
+    await expect(github).toHaveText("");
+    await expect(github.locator("svg")).toBeVisible();
     await github.focus();
     await expect(github).toBeFocused();
   });
 
-  test("fits every section on a tablet: the search field keeps its icon, shortcut and name", async ({
+  test("on a tablet keeps the first items and the Preview chip, and moves the rest into the menu button", async ({
     page,
   }) => {
     for (const width of [768, 800, 900, 1023]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/docs/installation");
-      await expect(mainNav(page).getByRole("link")).toHaveCount(7);
-      const search = header(page).getByRole("button", { name: /^Search docs/ });
-      await expect(search).toBeVisible();
-      await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();
+      await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
+      await expect(mainNav(page).getByRole("button")).toHaveText([
+        "Animation",
+        "Styling",
+        "Graphics",
+      ]);
+      await expect(header(page).getByRole("link", { name: /^Preview/ })).toBeVisible();
+      // Search shrinks to an icon; GitHub and the theme toggle move into the menu button.
+      await expect(header(page).getByRole("button", { name: "Search docs" })).toBeVisible();
+      await expect(header(page).getByRole("link", { name: "Star Kolam on GitHub" })).toBeHidden();
+      await expect(header(page).getByRole("button", { name: "Open menu" })).toBeVisible();
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
       );
       expect(overflow, `${width} px`).toBeLessThanOrEqual(0);
     }
-  });
-
-  test("shrinks the GitHub link to its icon below 1024 px, with the same name", async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 900, height: 800 });
-    await page.goto("/");
-    const github = header(page).getByRole("link", { name: "Star Kolam on GitHub" });
-    await expect(github).toBeVisible();
-    await expect(github.getByText("Star on GitHub")).toBeHidden();
-    await expect(github.locator("svg")).toBeVisible();
+    await header(page).getByRole("button", { name: "Open menu" }).click();
+    const sheet = page.getByRole("dialog", { name: "Menu" });
+    await expect(sheet.getByRole("link", { name: "Star Kolam on GitHub" })).toBeVisible();
+    await expect(sheet.getByRole("button", { name: "Dark mode" })).toBeVisible();
   });
 
   test("loads no analytics, tracking or third-party script and sets no cookie", async ({

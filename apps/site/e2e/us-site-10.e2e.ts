@@ -6,47 +6,67 @@ const sheet = (page: Page) => page.getByRole("dialog", { name: "Menu" });
 test.describe("US-SITE-10 phone menu", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
-  test("slides in from the right with the header's links and the theme toggle", async ({
+  test("slides in from the right with each group as a heading over its pages, and the theme toggle", async ({
     page,
   }) => {
     await page.goto("/docs/installation");
     await menuButton(page).click();
     await expect(sheet(page)).toBeVisible();
-    await expect(
-      sheet(page).getByRole("navigation", { name: "Main" }).getByRole("link"),
-    ).toHaveText(["Docs", "Components", "Icons", "Motion", "Effects", "Themes", "Looks"]);
+    const nav = sheet(page).getByRole("navigation", { name: "Main" });
+    await expect(nav.getByRole("link")).toHaveText([
+      "Docs",
+      "Components",
+      "Motion",
+      "Effects",
+      "Themes",
+      "Looks",
+      "Icons",
+      "Illustrations",
+      "Avatars",
+    ]);
+    // Staging shows Animation, Styling and Graphics; Patterns waits for its phase.
+    await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
+      "Animation",
+      "Styling",
+      "Graphics",
+    ]);
+    await expect(nav.getByRole("list", { name: "Graphics" }).getByRole("link")).toHaveText([
+      "Icons",
+      "Illustrations",
+      "Avatars",
+    ]);
     await expect(sheet(page).getByRole("link", { name: "Docs" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await expect(sheet(page).getByRole("link", { name: "Motion" })).toHaveAttribute(
-      "href",
-      "/motion",
-    );
-    await expect(sheet(page).getByRole("link", { name: "Effects" })).toHaveAttribute(
-      "href",
-      "/effects",
-    );
-    await expect(sheet(page).getByRole("link", { name: "Looks" })).toHaveAttribute(
-      "href",
-      "/looks",
-    );
+    for (const [name, href] of [
+      ["Motion", "/motion"],
+      ["Effects", "/effects"],
+      ["Looks", "/looks"],
+      ["Avatars", "/avatars"],
+    ] as const) {
+      await expect(sheet(page).getByRole("link", { name, exact: true })).toHaveAttribute(
+        "href",
+        href,
+      );
+    }
     await expect(sheet(page).getByRole("button", { name: "Dark mode" })).toBeVisible();
-    // Open Studio waits for phase 5, like the header's Studio link.
+    await expect(sheet(page).getByRole("link", { name: "Star Kolam on GitHub" })).toBeVisible();
+    // Pricing and Open Studio sit at the foot once their phases ship, like the header's.
     await expect(sheet(page).getByRole("link", { name: "Open Studio" })).toHaveCount(0);
+    await expect(sheet(page).getByRole("link", { name: "Pricing" })).toHaveCount(0);
     await expect(sheet(page).getByRole("link", { name: "Studio" })).toHaveCount(0);
     await page.waitForTimeout(400);
     const box = await sheet(page).boundingBox();
     expect(Math.round((box?.x ?? 0) + (box?.width ?? 0))).toBe(390);
   });
 
-  test("marks Motion on the preset gallery, Effects on an effect's page and Looks on the Looks page", async ({
-    page,
-  }) => {
+  test("marks the current page under its group", async ({ page }) => {
     for (const [path, name] of [
       ["/motion", "Motion"],
       ["/effects/marquee", "Effects"],
       ["/looks", "Looks"],
+      ["/illustrations", "Illustrations"],
     ] as const) {
       await page.goto(path);
       await menuButton(page).click();
@@ -132,7 +152,7 @@ test.describe("US-SITE-10 phone menu", () => {
     await page.goto("/");
     await menuButton(page).click();
     await expect(sheet(page)).toBeVisible();
-    await page.setViewportSize({ width: 844, height: 390 });
+    await page.setViewportSize({ width: 1100, height: 700 });
     await expect(sheet(page)).toBeHidden();
   });
 });

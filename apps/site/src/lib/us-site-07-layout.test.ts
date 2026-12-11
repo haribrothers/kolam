@@ -5,19 +5,21 @@ import { headerNav, sectionTabs } from "./site-nav";
 
 const pages = path.resolve(import.meta.dirname, "../app/(site)");
 
+/** The home page, which has its own layout. */
+const homePage = "page.tsx";
+
 /**
- * Pages that aren't top-level pages: the docs, the home page, the legal pages and the pages of
- * one preset or effect, which use the docs layout with its sidebars, and the old playground's
- * redirect.
+ * Folders whose pages aren't top-level pages: the documentation, the legal pages and the pages of
+ * one preset or effect, which use the documentation layout with its sidebars, and the old
+ * playground's redirect.
  */
 const notTopLevel = [
-  "page.tsx",
-  "(components)/",
-  "docs/",
-  "legal/",
-  "effects/[name]/",
-  "motion/[preset]/",
-  "motion/playground/",
+  "(components)",
+  "docs",
+  "legal",
+  "effects/[name]",
+  "motion/[preset]",
+  "motion/playground",
 ];
 
 function pageFiles(folder: string, prefix = ""): string[] {
@@ -29,8 +31,7 @@ function pageFiles(folder: string, prefix = ""): string[] {
 }
 
 const topLevel = pageFiles(pages).filter(
-  (file) =>
-    !notTopLevel.some((skip) => (skip.endsWith("/") ? file.startsWith(skip) : file === skip)),
+  (file) => file !== homePage && !notTopLevel.some((folder) => file.startsWith(`${folder}/`)),
 );
 
 describe("US-SITE-07: every top-level page uses the shared page layout (D-196)", () => {

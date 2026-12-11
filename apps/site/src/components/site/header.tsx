@@ -57,11 +57,32 @@ function moveBetweenEntries(event: KeyboardEvent<HTMLElement>) {
   links[next]?.focus();
 }
 
+/** The open panel's first entry, once the panel is in the page. */
+function focusFirstEntry(attempts = 10) {
+  const entry = document.querySelector<HTMLElement>(
+    "[data-slot=navigation-menu-panel] a[data-slot=navigation-menu-link]",
+  );
+  if (entry) entry.focus();
+  else if (attempts > 0) requestAnimationFrame(() => focusFirstEntry(attempts - 1));
+}
+
+/** Down arrow on a menu's trigger opens the menu if it is closed and moves to its first entry. */
+function enterMenu(event: KeyboardEvent<HTMLElement>) {
+  const trigger = (event.target as HTMLElement).closest<HTMLElement>(
+    "[data-slot=navigation-menu-trigger]",
+  );
+  if (!trigger || event.key !== "ArrowDown") return;
+  event.preventDefault();
+  event.stopPropagation();
+  if (trigger.getAttribute("aria-expanded") !== "true") trigger.click();
+  focusFirstEntry();
+}
+
 /** A header menu's panel: each page with its icon, name and one-line description. */
 function MenuPanel({ pages, current }: { pages: readonly NavPage[]; current?: string }) {
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys move focus between the links inside.
-    <div className="flex w-80 flex-col gap-0.5" onKeyDown={moveBetweenEntries}>
+    <div className="flex w-80 flex-col gap-0.5 sm:col-span-2" onKeyDown={moveBetweenEntries}>
       {pages.map((page) => (
         <NavigationMenuLink
           key={page.href}
@@ -125,7 +146,16 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
           ) : null}
         </div>
 
-        <NavigationMenu items={items} aria-label="Main" chevrons className="max-md:hidden" />
+        <div className="contents" onKeyDownCapture={enterMenu}>
+          {/* A new page closes the open menu. */}
+          <NavigationMenu
+            key={pathname}
+            items={items}
+            aria-label="Main"
+            chevrons
+            className="max-md:hidden"
+          />
+        </div>
 
         <div className="ms-auto flex items-center gap-2">
           <button
