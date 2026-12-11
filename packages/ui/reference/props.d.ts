@@ -540,7 +540,14 @@ export declare function Pagination(
   props: PaginationProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
 export interface NavigationMenuProps {
-  items: { label: string; href?: string; content?: React.ReactNode }[];
+  items: {
+    label: string;
+    href?: string;
+    content?: React.ReactNode;
+    active?: boolean;
+    className?: string;
+  }[];
+  chevrons?: boolean;
 }
 export declare function NavigationMenu(
   props: NavigationMenuProps & { children?: React.ReactNode; className?: string },

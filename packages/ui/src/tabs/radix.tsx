@@ -72,8 +72,34 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
 }
 
 /** One tab. */
-export function TabsTab({ value, children, count, disabled, className, ...data }: TabsTabProps) {
+export function TabsTab({
+  value,
+  children,
+  count,
+  disabled,
+  className,
+  render: _,
+  asChild,
+  ...data
+}: TabsTabProps) {
   const styles = tabsStyles(useContext(TabsContext));
+  if (asChild) {
+    // The child is the tab, so it holds the label and there is no count beside it.
+    return (
+      <RadixTabs.Trigger
+        value={value}
+        disabled={disabled}
+        asChild
+        // A tab that is a link moves to another page, so it has no panel here to point at.
+        aria-controls={undefined}
+        data-slot="tabs-tab"
+        className={styles.tab({ className })}
+        {...data}
+      >
+        {children}
+      </RadixTabs.Trigger>
+    );
+  }
   return (
     <RadixTabs.Trigger
       value={value}

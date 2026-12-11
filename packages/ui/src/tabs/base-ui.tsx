@@ -83,12 +83,22 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
 }
 
 /** One tab. */
-export function TabsTab({ value, children, count, disabled, className, ...data }: TabsTabProps) {
+export function TabsTab({
+  value,
+  children,
+  count,
+  disabled,
+  className,
+  render,
+  asChild: _,
+  ...data
+}: TabsTabProps) {
   const styles = tabsStyles(useContext(TabsContext));
   return (
     <BaseTabs.Tab
       value={value}
       disabled={disabled}
+      {...(render ? { render, nativeButton: false } : {})}
       data-slot="tabs-tab"
       className={styles.tab({ className })}
       {...data}

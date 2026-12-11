@@ -1,6 +1,7 @@
 import {
   createContext,
   type KeyboardEvent,
+  type ReactElement,
   type ReactNode,
   type RefObject,
   useCallback,
@@ -124,6 +125,10 @@ export interface TabsTabProps {
   /** Arrow keys skip a disabled tab. */
   disabled?: boolean;
   className?: string;
+  /** Base UI: render the tab as another element, such as a link for tabs that move between pages. */
+  render?: ReactElement;
+  /** Radix variant only: the tab is its only child, such as a link for tabs that move between pages. */
+  asChild?: boolean;
   /** Data attributes go to the tab. */
   [dataAttribute: `data-${string}`]: string | undefined;
 }

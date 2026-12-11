@@ -24,6 +24,7 @@ export function NavigationMenu({
   "aria-label": ariaLabel = "Main",
   sheetTitle = "Navigation",
   container,
+  chevrons = false,
   className,
 }: NavigationMenuProps) {
   return (
@@ -35,14 +36,20 @@ export function NavigationMenu({
     >
       <BaseNavigationMenu.List className={styles.list()}>
         {items.map((item) => (
-          <BaseNavigationMenu.Item key={item.label} value={item.label} className={styles.item()}>
+          <BaseNavigationMenu.Item
+            key={item.label}
+            value={item.label}
+            className={styles.item({ className: item.className })}
+          >
             {item.content != null ? (
               <>
                 <BaseNavigationMenu.Trigger
                   data-slot="navigation-menu-trigger"
+                  data-current={item.active ? "" : undefined}
                   className={styles.trigger()}
                 >
                   {item.label}
+                  {chevrons ? <Chevron /> : null}
                 </BaseNavigationMenu.Trigger>
                 <BaseNavigationMenu.Content
                   data-slot="navigation-menu-panel"
@@ -52,7 +59,11 @@ export function NavigationMenu({
                 </BaseNavigationMenu.Content>
               </>
             ) : (
-              <BaseNavigationMenu.Link href={item.href} className={styles.trigger()}>
+              <BaseNavigationMenu.Link
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={styles.trigger()}
+              >
                 {item.label}
               </BaseNavigationMenu.Link>
             )}
@@ -163,13 +174,25 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
               <div className={styles.sheetGroup()}>{item.content}</div>
             </>
           ) : (
-            <a href={item.href} className={styles.sheetLink()}>
+            <a
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={styles.sheetLink()}
+            >
               {item.label}
             </a>
           )}
         </li>
       ))}
     </ul>
+  );
+}
+
+function Chevron() {
+  return (
+    <span aria-hidden="true" className={styles.chevron()}>
+      <Icon name="chevron-down" size={12} />
+    </span>
   );
 }
 

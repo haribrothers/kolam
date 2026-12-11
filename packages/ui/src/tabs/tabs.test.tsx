@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { PrimitivesProvider } from "../primitives";
+
 import { implementations, Tabs, TabsList, TabsPanel, type TabsProps, TabsTab } from ".";
 
 function Project(props: Partial<TabsProps> & { withAudit?: boolean }) {
@@ -193,4 +194,46 @@ describe.each(eachPrimitive(implementations))("US-CMP-16 Tabs (%s)", (primitive)
     await act(async () => {});
     expect((await axe(container)).violations).toEqual([]);
   });
+});
+
+describe("Tabs as links", () => {
+  const pages = [
+    { href: "/icons", label: "Icons" },
+    { href: "/illustrations", label: "Illustrations" },
+  ];
+
+  it.each(["base-ui", "radix"] as const)(
+    "render each tab as a link to its page, the current one selected (%s)",
+    async (primitives) => {
+      const { container } = render(
+        <PrimitivesProvider value={primitives}>
+          <Tabs value="/icons" activationMode="manual">
+            <TabsList aria-label="Graphics pages">
+              {pages.map((page) =>
+                primitives === "radix" ? (
+                  <TabsTab key={page.href} value={page.href} asChild>
+                    <a href={page.href}>{page.label}</a>
+                  </TabsTab>
+                ) : (
+                  <TabsTab key={page.href} value={page.href} render={<a href={page.href} />}>
+                    {page.label}
+                  </TabsTab>
+                ),
+              )}
+            </TabsList>
+          </Tabs>
+        </PrimitivesProvider>,
+      );
+      await act(async () => {});
+      const icons = screen.getByRole("tab", { name: "Icons" });
+      expect(icons.tagName).toBe("A");
+      expect(icons).toHaveAttribute("href", "/icons");
+      expect(icons).toHaveAttribute("aria-selected", "true");
+      expect(screen.getByRole("tab", { name: "Illustrations" })).toHaveAttribute(
+        "aria-selected",
+        "false",
+      );
+      expect((await axe(container)).violations).toEqual([]);
+    },
+  );
 });

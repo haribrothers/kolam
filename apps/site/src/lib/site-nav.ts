@@ -4,6 +4,7 @@ import {
   type PhaseFlag,
   phaseFlags,
 } from "@internal/config/flags";
+import type { KolamIconName } from "@kolamui/icons";
 import { isSectionShown } from "./motion-pages.ts";
 import type { SiteEnvironment } from "./release.ts";
 
@@ -26,19 +27,116 @@ export interface NavLink {
 const visible = (links: readonly NavLink[], context?: PhaseContext): NavLink[] =>
   links.filter((link) => !link.flag || isPhaseFlagOn(link.flag, context));
 
-const headerLinks: readonly NavLink[] = [
+/** A page in a header menu: its link, a one-line description and the icon drawn beside it. */
+export interface NavPage extends NavLink {
+  readonly description: string;
+  /** A Kolam icon name. */
+  readonly icon: KolamIconName;
+}
+
+/** A header menu: pages that share something, named for what they share (never after one of them). */
+export interface NavGroup {
+  readonly label: string;
+  readonly pages: readonly NavPage[];
+}
+
+type HeaderEntry = NavLink | NavGroup;
+
+const isGroup = (entry: HeaderEntry): entry is NavGroup => "pages" in entry;
+
+/** The header, in order: two links, four menus, then Studio and Pricing (D-196). */
+const headerEntries: readonly HeaderEntry[] = [
   { label: "Docs", href: "/docs" },
   { label: "Components", href: "/docs/components" },
-  { label: "Icons", href: "/icons", flag: "icons", sections: ["/illustrations", "/avatars"] },
-  { label: "Motion", href: "/motion", flag: "motion" },
-  { label: "Effects", href: "/effects", flag: "motion" },
-  { label: "Blocks", href: "/blocks", flag: "blocks" },
-  { label: "Templates", href: "/templates", flag: "templates" },
-  { label: "Themes", href: "/themes" },
-  { label: "Looks", href: "/looks", flag: "motion" },
+  {
+    label: "Animation",
+    pages: [
+      {
+        label: "Motion",
+        href: "/motion",
+        flag: "motion",
+        icon: "play",
+        description: "Presets for enter, exit and attention on the motion tokens.",
+      },
+      {
+        label: "Effects",
+        href: "/effects",
+        flag: "motion",
+        icon: "sparkles",
+        description: "Text, background and card effects with a still form.",
+      },
+    ],
+  },
+  {
+    label: "Styling",
+    pages: [
+      {
+        label: "Themes",
+        href: "/themes",
+        icon: "palette",
+        description: "Ready-made colour themes for light and dark.",
+      },
+      {
+        label: "Looks",
+        href: "/looks",
+        flag: "motion",
+        icon: "sliders",
+        description: "Borders, depth and surfaces in five looks.",
+      },
+    ],
+  },
+  {
+    label: "Graphics",
+    pages: [
+      {
+        label: "Icons",
+        href: "/icons",
+        flag: "icons",
+        icon: "star",
+        description: "One set of names in any icon pack.",
+      },
+      {
+        label: "Illustrations",
+        href: "/illustrations",
+        flag: "icons",
+        icon: "image",
+        description: "Spot pictures for empty, error and success states.",
+      },
+      {
+        label: "Avatars",
+        href: "/avatars",
+        flag: "icons",
+        icon: "user",
+        description: "Generated avatars for people without photos.",
+      },
+    ],
+  },
+  {
+    label: "Patterns",
+    pages: [
+      {
+        label: "Blocks",
+        href: "/blocks",
+        flag: "blocks",
+        icon: "grid",
+        description: "Ready-made sections to drop into a page.",
+      },
+      {
+        label: "Templates",
+        href: "/templates",
+        flag: "templates",
+        icon: "folder",
+        description: "Full apps to start from.",
+      },
+    ],
+  },
   { label: "Studio", href: studioPath, flag: "studio" },
   { label: "Pricing", href: "/pricing", flag: "pricing" },
 ];
+
+/** Every page the header reaches, menus opened up, in header order. */
+const headerPages = (): NavLink[] =>
+  headerEntries.flatMap<NavLink>((entry) => (isGroup(entry) ? entry.pages : [entry]));
 
 /**
  * The sections that open only once their phase ships and that a build for `environment` doesn't
@@ -51,10 +149,8 @@ export function heldBackSections(
 ): Map<string, string> {
   const held = new Map<string, string>();
   const links: readonly NavLink[] = [
-    ...headerLinks,
+    ...headerPages(),
     { label: "Old motion playground", href: "/motion/playground", flag: "motion" },
-    { label: "Illustrations", href: "/illustrations", flag: "icons" },
-    { label: "Avatars", href: "/avatars", flag: "icons" },
     { label: "Marketplace", href: "/marketplace", flag: "marketplace" },
   ];
   for (const link of links) {
@@ -65,18 +161,43 @@ export function heldBackSections(
   return held;
 }
 
+/** A header item: a plain link, or a menu of two or more pages. */
+export type HeaderItem =
+  | ({ readonly kind: "link" } & NavLink)
+  | { readonly kind: "menu"; readonly label: string; readonly pages: readonly NavPage[] };
+
+const shown = (link: NavLink, context?: PhaseContext, environment?: SiteEnvironment) =>
+  !link.flag || isSectionShown(link.flag, environment ?? "production", context);
+
 /**
- * The header's sections, in order, without the ones a build for `environment` doesn't show yet:
- * those whose phase hasn't shipped, except Motion, Effects, Looks and Icons, which staging shows
- * first.
+ * The header's items, in order, without the pages a build for `environment` doesn't show yet:
+ * those whose phase hasn't shipped, except Motion, Effects, Looks and the icon pages, which
+ * staging shows first. A menu with no page shown is left out, and a menu with one page shown is a
+ * plain link named after that page.
  */
 export function headerNav(
   context?: PhaseContext,
   environment: SiteEnvironment = "production",
-): NavLink[] {
-  return headerLinks.filter(
-    (link) => !link.flag || isSectionShown(link.flag, environment, context),
-  );
+): HeaderItem[] {
+  const items: HeaderItem[] = [];
+  for (const entry of headerEntries) {
+    if (!isGroup(entry)) {
+      if (shown(entry, context, environment)) items.push({ kind: "link", ...entry });
+      continue;
+    }
+    const pages = entry.pages.filter((page) => shown(page, context, environment));
+    const [only] = pages;
+    if (pages.length === 1 && only) {
+      const { description: _, icon: __, ...link } = only;
+      items.push({ kind: "link", ...link });
+    } else if (pages.length > 1) items.push({ kind: "menu", label: entry.label, pages });
+  }
+  return items;
+}
+
+/** The links of the header items, menus opened up, in header order. */
+export function headerLinks(items: readonly HeaderItem[]): NavLink[] {
+  return items.flatMap<NavLink>((item) => (item.kind === "menu" ? item.pages : [item]));
 }
 
 export function showsOpenStudio(context?: PhaseContext): boolean {
@@ -89,12 +210,17 @@ export function showsPreviewChip(context?: PhaseContext): boolean {
 }
 
 /**
- * The header section a path belongs to: the link whose path is the longest prefix of it. So
+ * The header page a path belongs to: the link whose path is the longest prefix of it. So
  * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/fade-up`
- * marks Motion and `/effects/marquee` marks Effects. A link's other sections count as its own, so
- * `/illustrations` marks Icons.
+ * marks Motion and `/effects/marquee` marks Effects. A link's other sections count as its own.
  */
-export function currentSection(pathname: string, links: readonly NavLink[]): string | undefined {
+export function currentSection(
+  pathname: string,
+  items: readonly (NavLink | HeaderItem)[],
+): string | undefined {
+  const links = items.flatMap<NavLink>((item) =>
+    "kind" in item && item.kind === "menu" ? item.pages : [item as NavLink],
+  );
   let best: { href: string; length: number } | undefined;
   for (const link of links) {
     if (link.external) continue;
@@ -106,6 +232,31 @@ export function currentSection(pathname: string, links: readonly NavLink[]): str
     }
   }
   return best?.href;
+}
+
+/** The header menu that holds the current page, by its label, such as Graphics on `/icons`. */
+export function currentGroup(pathname: string, items: readonly HeaderItem[]): string | undefined {
+  const href = currentSection(pathname, items);
+  if (!href) return undefined;
+  return items.find((item) => item.kind === "menu" && item.pages.some((page) => page.href === href))
+    ?.label;
+}
+
+/**
+ * The section tabs of a page in a header menu: the menu's label and the pages it shows, or
+ * undefined for a page in no menu, or in a menu that shows only it.
+ */
+export function sectionTabs(
+  href: string,
+  context?: PhaseContext,
+  environment: SiteEnvironment = "production",
+): { label: string; pages: NavPage[] } | undefined {
+  const group = headerEntries.find(
+    (entry): entry is NavGroup => isGroup(entry) && entry.pages.some((page) => page.href === href),
+  );
+  if (!group) return undefined;
+  const pages = group.pages.filter((page) => shown(page, context, environment));
+  return pages.length > 1 ? { label: group.label, pages } : undefined;
 }
 
 export interface FooterColumn {

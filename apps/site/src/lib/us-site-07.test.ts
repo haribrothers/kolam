@@ -3,72 +3,99 @@ import { themeScript, themeStorageKey } from "../components/site/theme-script";
 import { showsLooksPage } from "./looks-page";
 import { showsMotionPages } from "./motion-pages";
 import {
+  currentGroup,
   currentSection,
+  type HeaderItem,
+  headerLinks,
   headerNav,
+  sectionTabs,
   showsOpenStudio,
   showsPreviewChip,
   studioPath,
 } from "./site-nav";
 
-const labels = (shippedPhase: number, environment: "staging" | "production" = "production") =>
-  headerNav({ shippedPhase: shippedPhase as never }, environment).map((link) => link.label);
+type Phase = 1 | 2 | 3 | 4 | 5 | 6;
+
+/** The header as it reads: a link by its name, a menu as "Name (its pages)". */
+const outline = (items: HeaderItem[]) =>
+  items.map((item) =>
+    item.kind === "menu"
+      ? `${item.label} (${item.pages.map((page) => page.label).join(", ")})`
+      : item.label,
+  );
+const header = (shippedPhase: Phase, environment: "staging" | "production" = "production") =>
+  outline(headerNav({ shippedPhase }, environment));
+const link = (items: HeaderItem[], label: string) =>
+  headerLinks(items).find((entry) => entry.label === label);
 
 describe("US-SITE-07 site header and theme toggle", () => {
-  it("lists every section once all their phases have shipped", () => {
-    expect(labels(6)).toEqual([
+  it("has seven items once every phase has shipped: Docs, Components, four menus, Studio and Pricing", () => {
+    expect(header(6)).toEqual([
       "Docs",
       "Components",
-      "Icons",
-      "Motion",
-      "Effects",
-      "Blocks",
-      "Templates",
-      "Themes",
-      "Looks",
+      "Animation (Motion, Effects)",
+      "Styling (Themes, Looks)",
+      "Graphics (Icons, Illustrations, Avatars)",
+      "Patterns (Blocks, Templates)",
       "Studio",
       "Pricing",
     ]);
   });
 
-  it("hides Icons, Motion, Effects and Looks until phase 3, Blocks and Templates until 4, Studio until 5 and Pricing until 6", () => {
-    expect(labels(1)).toEqual(["Docs", "Components", "Themes"]);
-    expect(labels(2)).toEqual(["Docs", "Components", "Themes"]);
-    expect(labels(3)).toEqual([
-      "Docs",
-      "Components",
-      "Icons",
-      "Motion",
-      "Effects",
-      "Themes",
-      "Looks",
+  it("gives every menu entry a one-line description and an icon", () => {
+    for (const item of headerNav({ shippedPhase: 6 })) {
+      if (item.kind !== "menu") continue;
+      for (const page of item.pages) {
+        expect(page.description, page.label).toMatch(/^[A-Z].*\.$/);
+        expect(page.icon, page.label).toBeTruthy();
+      }
+    }
+    const graphics = headerNav({ shippedPhase: 6 }).find((item) => item.label === "Graphics");
+    expect(graphics?.kind === "menu" && graphics.pages.map((page) => page.description)).toEqual([
+      "One set of names in any icon pack.",
+      "Spot pictures for empty, error and success states.",
+      "Generated avatars for people without photos.",
     ]);
-    expect(labels(4)).toEqual([
-      "Docs",
-      "Components",
-      "Icons",
-      "Motion",
-      "Effects",
-      "Blocks",
-      "Templates",
-      "Themes",
-      "Looks",
-    ]);
-    expect(labels(5)).toContain("Studio");
-    expect(labels(5)).not.toContain("Pricing");
-    expect(labels(6)).toContain("Pricing");
   });
 
-  it("shows Icons, Motion, Effects and Looks on staging before phase 3 ships, and nothing else early", () => {
-    const early = ["Docs", "Components", "Icons", "Motion", "Effects", "Themes", "Looks"];
-    expect(labels(1, "staging")).toEqual(early);
-    expect(labels(2, "staging")).toEqual(early);
-    expect(labels(6, "staging")).toEqual(labels(6, "production"));
+  it("hides a menu with no page shown, and shows a menu with one page as a plain link named after it", () => {
+    // Before phase 3 only Themes is shown of the four menus' pages.
+    expect(header(1)).toEqual(["Docs", "Components", "Themes"]);
+    expect(header(2)).toEqual(["Docs", "Components", "Themes"]);
+    expect(headerNav({ shippedPhase: 2 }).find((item) => item.label === "Themes")?.kind).toBe(
+      "link",
+    );
+    expect(header(3)).toEqual([
+      "Docs",
+      "Components",
+      "Animation (Motion, Effects)",
+      "Styling (Themes, Looks)",
+      "Graphics (Icons, Illustrations, Avatars)",
+    ]);
+    expect(header(4)).toContain("Patterns (Blocks, Templates)");
+    expect(header(4)).not.toContain("Studio");
+    expect(header(5)).toContain("Studio");
+    expect(header(5)).not.toContain("Pricing");
+    expect(header(6)).toContain("Pricing");
+  });
+
+  it("shows the motion, effects, looks and icon pages on staging before phase 3 ships, and nothing else early", () => {
+    const early = [
+      "Docs",
+      "Components",
+      "Animation (Motion, Effects)",
+      "Styling (Themes, Looks)",
+      "Graphics (Icons, Illustrations, Avatars)",
+    ];
+    expect(header(1, "staging")).toEqual(early);
+    expect(header(2, "staging")).toEqual(early);
+    expect(header(6, "staging")).toEqual(header(6, "production"));
   });
 
   it("links Motion to the preset gallery and Effects to the effects gallery", () => {
     const nav = headerNav({ shippedPhase: 1 }, "staging");
-    expect(nav.find((link) => link.label === "Motion")?.href).toBe("/motion");
-    expect(nav.find((link) => link.label === "Effects")?.href).toBe("/effects");
+    expect(link(nav, "Motion")?.href).toBe("/motion");
+    expect(link(nav, "Effects")?.href).toBe("/effects");
   });
 
   it("serves the motion and effects pages on staging, and on production once phase 3 ships", () => {
@@ -81,11 +108,10 @@ describe("US-SITE-07 site header and theme toggle", () => {
   it("hides Open Studio until phase 5, then links it to the Studio page", () => {
     expect(showsOpenStudio({ shippedPhase: 4 })).toBe(false);
     expect(showsOpenStudio({ shippedPhase: 5 })).toBe(true);
-    const studio = headerNav({ shippedPhase: 5 }).find((link) => link.label === "Studio");
-    expect(studio?.href).toBe(studioPath);
+    expect(link(headerNav({ shippedPhase: 5 }), "Studio")?.href).toBe(studioPath);
   });
 
-  it("marks the section a path belongs to", () => {
+  it("marks the page a path belongs to", () => {
     const nav = headerNav({ shippedPhase: 6 });
     expect(currentSection("/docs", nav)).toBe("/docs");
     expect(currentSection("/docs/installation", nav)).toBe("/docs");
@@ -95,39 +121,56 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(currentSection("/docsx", nav)).toBeUndefined();
   });
 
-  it("marks Motion on the preset gallery and pages, and Effects on every effects page", () => {
-    for (const nav of [headerNav({ shippedPhase: 1 }, "staging"), headerNav({ shippedPhase: 3 })]) {
-      expect(currentSection("/motion", nav)).toBe("/motion");
+  it("marks the group holding the current page: Animation, Styling, Graphics and Patterns", () => {
+    for (const nav of [headerNav({ shippedPhase: 1 }, "staging"), headerNav({ shippedPhase: 6 })]) {
+      for (const path of ["/motion", "/motion/fade-up", "/effects", "/effects/marquee"]) {
+        expect(currentGroup(path, nav), path).toBe("Animation");
+      }
+      for (const path of ["/themes", "/looks"])
+        expect(currentGroup(path, nav), path).toBe("Styling");
+      for (const path of ["/icons", "/illustrations", "/avatars"]) {
+        expect(currentGroup(path, nav), path).toBe("Graphics");
+      }
       expect(currentSection("/motion/fade-up", nav)).toBe("/motion");
-      expect(currentSection("/effects", nav)).toBe("/effects");
       expect(currentSection("/effects/marquee", nav)).toBe("/effects");
-      // The motion docs page stays under Docs.
-      expect(currentSection("/docs/motion", nav)).toBe("/docs");
-      expect(currentSection("/docs/components/button", nav)).toBe("/docs/components");
+      expect(currentSection("/illustrations", nav)).toBe("/illustrations");
+      // The docs pages stay under Docs.
+      for (const path of ["/docs/motion", "/docs/looks", "/docs/icons"]) {
+        expect(currentSection(path, nav), path).toBe("/docs");
+        expect(currentGroup(path, nav), path).toBeUndefined();
+      }
     }
+    const later = headerNav({ shippedPhase: 6 });
+    expect(currentGroup("/blocks", later)).toBe("Patterns");
+    expect(currentGroup("/templates/saas", later)).toBe("Patterns");
+    expect(currentGroup("/docs/components/button", later)).toBeUndefined();
   });
 
-  it("links Looks to the looks showcase and marks it there, like Motion and Effects", () => {
+  it("gives a page in a menu section tabs for the menu's shown pages", () => {
+    expect(sectionTabs("/icons", { shippedPhase: 3 })?.pages.map((page) => page.label)).toEqual([
+      "Icons",
+      "Illustrations",
+      "Avatars",
+    ]);
+    expect(sectionTabs("/looks", { shippedPhase: 3 })?.label).toBe("Styling");
+    // A menu that shows only one page has no tabs, and neither does a page in no menu.
+    expect(sectionTabs("/themes", { shippedPhase: 2 })).toBeUndefined();
+    expect(sectionTabs("/changelog", { shippedPhase: 6 })).toBeUndefined();
+  });
+
+  it("links Looks to the looks showcase and serves it on staging first", () => {
     expect(showsLooksPage("staging", { shippedPhase: 1 })).toBe(true);
     expect(showsLooksPage("production", { shippedPhase: 2 })).toBe(false);
     expect(showsLooksPage("production", { shippedPhase: 3 })).toBe(true);
-    const nav = headerNav({ shippedPhase: 3 });
-    expect(nav.find((link) => link.label === "Looks")?.href).toBe("/looks");
-    expect(currentSection("/looks", nav)).toBe("/looks");
-    // The Looks docs page stays under Docs.
-    expect(currentSection("/docs/looks", nav)).toBe("/docs");
+    expect(link(headerNav({ shippedPhase: 3 }), "Looks")?.href).toBe("/looks");
   });
 
-  it("links Icons to the icon browser and marks it on the illustrations and avatar pages too", () => {
+  it("links Icons, Illustrations and Avatars to their pages", () => {
     const nav = headerNav({ shippedPhase: 3 });
-    expect(nav.find((link) => link.label === "Icons")?.href).toBe("/icons");
-    expect(currentSection("/icons", nav)).toBe("/icons");
-    expect(currentSection("/illustrations", nav)).toBe("/icons");
-    expect(currentSection("/avatars", nav)).toBe("/icons");
-    // The Icon packs docs page stays under Docs.
-    expect(currentSection("/docs/icons", nav)).toBe("/docs");
+    expect(link(nav, "Icons")?.href).toBe("/icons");
+    expect(link(nav, "Illustrations")?.href).toBe("/illustrations");
+    expect(link(nav, "Avatars")?.href).toBe("/avatars");
   });
-
   it("shows the Preview chip until Kolam UI 1.0 ships with phase 4", () => {
     expect(showsPreviewChip({ shippedPhase: 1 })).toBe(true);
     expect(showsPreviewChip({ shippedPhase: 4 })).toBe(false);

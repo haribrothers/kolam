@@ -12,7 +12,7 @@ export const navigationMenuStyles = tv({
       "inline-flex h-8 cursor-pointer select-none items-center gap-1 whitespace-nowrap rounded-control px-2.5 font-medium text-muted-foreground text-sm no-underline",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
       "data-popup-open:bg-hover data-popup-open:text-foreground data-[state=open]:bg-hover data-[state=open]:text-foreground",
-      "aria-[current=page]:text-foreground data-active:text-foreground",
+      "aria-[current=page]:text-foreground data-active:text-foreground data-current:text-foreground",
       "pointer-coarse:min-h-touch-min",
       focusRing,
     ],
@@ -31,6 +31,8 @@ export const navigationMenuStyles = tv({
       "aria-[current=page]:bg-hover",
       focusRing,
     ],
+    chevron:
+      "size-3 shrink-0 transition-transform duration-(--duration-fast) ease-standard in-data-popup-open:rotate-180 in-data-[state=open]:rotate-180",
     linkIcon:
       "mt-0.5 flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-full",
     linkBody: "flex min-w-0 flex-col",
@@ -60,6 +62,13 @@ export interface NavigationMenuItem {
   href?: string;
   /** A panel the item opens, such as `NavigationMenuLink` elements. */
   content?: ReactNode;
+  /**
+   * Marks the item as holding the current page: a link gets `aria-current="page"`, a trigger is
+   * drawn as current while one of its panel's links is the page.
+   */
+  active?: boolean;
+  /** Classes for the item in the row, such as one that hides it at some widths. */
+  className?: string;
 }
 
 export interface NavigationMenuProps {
@@ -73,6 +82,8 @@ export interface NavigationMenuProps {
   sheetTitle?: string;
   /** Where panels render. Defaults to the end of the document body. */
   container?: HTMLElement | null;
+  /** Shows a chevron after each trigger, turning while its panel is open. */
+  chevrons?: boolean;
   className?: string;
 }
 
