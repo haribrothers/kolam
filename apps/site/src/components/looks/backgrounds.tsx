@@ -2,6 +2,7 @@
 
 import type { LooksPhoto } from "@internal/ui/demo/looks-screen";
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
+import { shaderThumbnails } from "@/lib/looks-thumbnails";
 import { fragmentShaders, type ShaderKind, vertexShader } from "./shaders";
 
 /** The photos the showcase uses, from the site's own sample images. */
@@ -83,12 +84,7 @@ function stillBackground(id: BackgroundId, small: boolean): string {
 
 /** Still pictures of the animated backgrounds, for the picker's thumbnails. */
 const thumbnails: Partial<Record<BackgroundId, string>> = {
-  molten:
-    "radial-gradient(closest-side at 30% 40%, #ffdca0, #ff7828 40%, transparent 75%), radial-gradient(closest-side at 72% 66%, #fff4d2, #e65014 40%, transparent 80%), #0b0604",
-  waves:
-    "repeating-radial-gradient(ellipse 60% 120% at 50% 110%, transparent 0 5px, rgb(224 80 42 / 0.3) 7px, rgb(255 255 255 / 0.7) 8px, transparent 10px 13px), linear-gradient(180deg, #f6efe9, #f0d9cf 45%, #d9c7e8)",
-  blinds:
-    "repeating-linear-gradient(90deg, rgb(255 255 255 / 0.3) 0, rgb(255 255 255 / 0.04) 4px, rgb(0 0 0 / 0.25) 8px), linear-gradient(115deg, #ff7a45, #d6409f 45%, #5b4bdb)",
+  ...shaderThumbnails,
   blobs:
     "radial-gradient(closest-side at 20% 15%, var(--chart-1), transparent), radial-gradient(closest-side at 85% 85%, var(--chart-2), transparent), radial-gradient(closest-side at 55% 50%, color-mix(in oklab, var(--chart-3) 60%, transparent), transparent), var(--background)",
 };
@@ -305,7 +301,7 @@ const blobsCss = `
 [data-looks-blobs] > span {
   position: absolute;
   aspect-ratio: 1;
-  border-radius: 9999px;
+  border-radius: var(--radius-full);
   filter: blur(60px);
   animation: looks-blob-drift 18s ease-in-out infinite alternate;
 }
