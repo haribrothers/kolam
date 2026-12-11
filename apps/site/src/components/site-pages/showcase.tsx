@@ -16,10 +16,10 @@ import {
   showcaseSubmitUrl,
 } from "@/lib/showcase";
 import { FilterChips } from "./filter-chips";
-import { NewTabNote, PageHeading } from "./page-heading";
+import { NewTabNote } from "./page-heading";
 
 /** The button that opens the submission form on GitHub. */
-function SubmitButton() {
+export function SubmitButton() {
   return (
     <Button render={<a href={showcaseSubmitUrl} target="_blank" rel="noopener" />}>
       Submit your site
@@ -87,12 +87,6 @@ export function Showcase({ entries }: { entries: ShowcaseEntry[] }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title="Built with Kolam"
-        lead="Products and sites people have made with Kolam UI. Each one is reviewed before it appears here."
-        actions={<SubmitButton />}
-      />
-
       <FilterChips
         label="Category"
         chips={showcaseChips}

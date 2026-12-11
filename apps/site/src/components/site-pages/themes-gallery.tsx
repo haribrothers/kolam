@@ -22,7 +22,6 @@ import {
   themeCommand,
 } from "@/lib/themes";
 import { FilterChips } from "./filter-chips";
-import { PageHeading } from "./page-heading";
 
 /** The four colours under a sample: ground, text, primary and accent. */
 const swatchTokens = ["bg-background", "bg-foreground", "bg-primary", "bg-accent"] as const;
@@ -197,18 +196,6 @@ export function ThemesGallery({ themes, chips, studio, samplesCss }: ThemesGalle
   return (
     <div className="flex flex-col gap-8">
       <style>{samplesCss}</style>
-      <PageHeading
-        title="Themes"
-        lead="Ready-made themes with light and dark modes. Add one with the CLI, or open it in Studio and make it yours."
-        actions={
-          studio ? (
-            <Button render={<Link href={studioThemeUrl()} prefetch={false} />}>
-              Create a theme in Studio
-            </Button>
-          ) : null
-        }
-      />
-
       <FilterChips label="Filter themes" chips={chips} value={chip} onChange={pickChip} />
 
       {themes.length === 0 ? (
@@ -230,4 +217,13 @@ export function ThemesGallery({ themes, chips, studio, samplesCss }: ThemesGalle
       )}
     </div>
   );
+}
+
+/** The buttons beside the page heading. */
+export function ThemesActions({ studio }: { studio: boolean }) {
+  return studio ? (
+    <Button render={<Link href={studioThemeUrl()} prefetch={false} />}>
+      Create a theme in Studio
+    </Button>
+  ) : null;
 }

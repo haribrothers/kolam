@@ -1,0 +1,83 @@
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { headerNav, sectionTabs } from "./site-nav";
+
+const pages = path.resolve(import.meta.dirname, "../app/(site)");
+
+/**
+ * Pages that aren't top-level pages: the docs, the home page, the legal pages and the pages of
+ * one preset or effect, which use the docs layout with its sidebars, and the old playground's
+ * redirect.
+ */
+const notTopLevel = [
+  "page.tsx",
+  "(components)/",
+  "docs/",
+  "legal/",
+  "effects/[name]/",
+  "motion/[preset]/",
+  "motion/playground/",
+];
+
+function pageFiles(folder: string, prefix = ""): string[] {
+  return readdirSync(folder, { withFileTypes: true }).flatMap((entry) => {
+    const relative = `${prefix}${entry.name}`;
+    if (entry.isDirectory()) return pageFiles(path.join(folder, entry.name), `${relative}/`);
+    return entry.name === "page.tsx" ? [relative] : [];
+  });
+}
+
+const topLevel = pageFiles(pages).filter(
+  (file) =>
+    !notTopLevel.some((skip) => (skip.endsWith("/") ? file.startsWith(skip) : file === skip)),
+);
+
+describe("US-SITE-07: every top-level page uses the shared page layout (D-196)", () => {
+  it("finds the top-level pages", () => {
+    expect(topLevel).toEqual(
+      expect.arrayContaining([
+        "avatars/page.tsx",
+        "blocks/[name]/page.tsx",
+        "changelog/page.tsx",
+        "effects/page.tsx",
+        "icons/page.tsx",
+        "illustrations/page.tsx",
+        "looks/page.tsx",
+        "motion/page.tsx",
+        "roadmap/page.tsx",
+        "showcase/page.tsx",
+        "themes/page.tsx",
+      ]),
+    );
+  });
+
+  it.each(topLevel)("%s renders SitePage and no page frame of its own", (file) => {
+    const source = readFileSync(path.join(pages, file), "utf8");
+    expect(source).toContain('from "@/components/site-pages/site-page"');
+    expect(source).toContain("<SitePage");
+    expect(source).not.toMatch(/<main\b|<PageHeading\b|<h1\b/);
+  });
+
+  it("gives every page of a group its address, so the section tabs mark it", () => {
+    const grouped = headerNav(undefined, "staging").flatMap((item) =>
+      item.kind === "menu" ? item.pages : [],
+    );
+    for (const page of grouped) {
+      const file = topLevel.find((entry) => entry === `${page.href.slice(1)}/page.tsx`);
+      if (!file) continue;
+      const source = readFileSync(path.join(pages, file), "utf8");
+      expect(source, file).toMatch(new RegExp(`current=(\\{[a-zA-Z]+PageUrl\\}|"${page.href}")`));
+      expect(sectionTabs(page.href, undefined, "staging")?.pages.map((tab) => tab.href)).toContain(
+        page.href,
+      );
+    }
+  });
+
+  it("uses the wide width only on Looks", () => {
+    for (const file of topLevel) {
+      const source = readFileSync(path.join(pages, file), "utf8");
+      expect(/<SitePage[^>]*\swide\b/s.test(source), file).toBe(file === "looks/page.tsx");
+    }
+  });
+});

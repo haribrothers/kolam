@@ -15,7 +15,7 @@ import {
   roadmapByColumn,
   suggestFeatureUrl,
 } from "@/lib/roadmap";
-import { NewTabNote, PageHeading } from "./page-heading";
+import { NewTabNote } from "./page-heading";
 
 /** Each column's dot: the accent for what is being built, then warning, then a quiet grey. */
 const dots: Record<RoadmapColumnId, string> = {
@@ -41,20 +41,6 @@ function RoadmapCard({ item }: { item: RoadmapItem }) {
 export function Roadmap({ items }: { items: readonly RoadmapItem[] }) {
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title="Roadmap"
-        lead="What we’re building now and what comes after. Plans change — the changelog is the record of what shipped."
-        actions={
-          <Button
-            variant="outline"
-            render={<a href={suggestFeatureUrl} target="_blank" rel="noopener" />}
-            endIcon={<ExternalLinkIcon />}
-          >
-            Suggest a feature
-            <NewTabNote />
-          </Button>
-        }
-      />
       <div className="grid items-start gap-4 lg:grid-cols-3">
         {roadmapByColumn(items).map((column) => {
           const titleId = `roadmap-${column.id}`;
@@ -92,5 +78,19 @@ export function Roadmap({ items }: { items: readonly RoadmapItem[] }) {
         })}
       </div>
     </div>
+  );
+}
+
+/** The buttons beside the page heading. */
+export function RoadmapActions() {
+  return (
+    <Button
+      variant="outline"
+      render={<a href={suggestFeatureUrl} target="_blank" rel="noopener" />}
+      endIcon={<ExternalLinkIcon />}
+    >
+      Suggest a feature
+      <NewTabNote />
+    </Button>
   );
 }

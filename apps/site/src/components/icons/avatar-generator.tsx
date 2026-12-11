@@ -9,14 +9,12 @@ import {
   artLineColor,
   generateAvatar,
 } from "@kolamui/icons/avatar";
-import Link from "next/link";
 import { useId, useState } from "react";
 import {
   avatarShapes,
   avatarSnippet,
   avatarStyles,
   defaultSeed,
-  illustrationsPageUrl,
   sampleNames,
   seedSlug,
 } from "@/lib/icon-pages";
@@ -102,26 +100,6 @@ export function AvatarGenerator() {
   return (
     <div className="flex flex-col overflow-hidden rounded-card border border-border">
       <div className="flex flex-wrap items-center gap-3 border-border border-b bg-background px-4 py-3">
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label="Back to illustrations"
-          render={<Link href={illustrationsPageUrl} />}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-            className="rtl:-scale-x-100"
-          >
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-        </Button>
-        <h1 className="font-semibold text-base text-foreground">Avatar generator</h1>
         <div className="ms-auto flex gap-2">
           <Button
             variant="outline"

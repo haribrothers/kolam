@@ -9,7 +9,6 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNoHover, useShown } from "@/components/scenes/visibility";
 import { FilterChips } from "@/components/site-pages/filter-chips";
-import { InlineCode, PageHeading } from "@/components/site-pages/page-heading";
 import { startAt } from "@/lib/effects-gallery";
 import {
   durationMs,
@@ -165,21 +164,6 @@ export function PresetGallery() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title="Motion presets"
-        lead={
-          <>
-            Every preset uses Kolam’s motion tokens, so it matches the components. Hover a card to
-            see it where it’s used. Pass the name to <InlineCode>{"<Motion preset>"}</InlineCode>,
-            and an exit preset to <InlineCode>exit</InlineCode>.
-          </>
-        }
-        actions={
-          <Button render={<Link href={firstPresetHref} prefetch={false} />}>
-            Open the playground
-          </Button>
-        }
-      />
       <FilterChips
         label="Filter presets"
         chips={presetFilters}
@@ -195,5 +179,12 @@ export function PresetGallery() {
         ))}
       </ul>
     </div>
+  );
+}
+
+/** The buttons beside the page heading. */
+export function PresetGalleryActions() {
+  return (
+    <Button render={<Link href={firstPresetHref} prefetch={false} />}>Open the playground</Button>
   );
 }

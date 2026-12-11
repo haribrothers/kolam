@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Roadmap } from "@/components/site-pages/roadmap";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { Roadmap, RoadmapActions } from "@/components/site-pages/roadmap";
+import { SitePage } from "@/components/site-pages/site-page";
 import { roadmapItems } from "@/lib/site-pages";
 
 export const metadata: Metadata = {
@@ -11,8 +13,8 @@ export const metadata: Metadata = {
 /** What is being built now, next and later. */
 export default function RoadmapPage() {
   return (
-    <main className="mx-auto flex w-full max-w-page flex-col px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage {...pageHeadings.roadmap} actions={<RoadmapActions />}>
       <Roadmap items={roadmapItems()} />
-    </main>
+    </SitePage>
   );
 }

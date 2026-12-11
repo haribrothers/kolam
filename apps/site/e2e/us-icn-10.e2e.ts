@@ -70,8 +70,8 @@ test.describe("US-ICN-10 avatar generator", () => {
     await expect(page.getByRole("button", { name: "Download PNG" })).toBeDisabled();
   });
 
-  test("goes back to the illustrations gallery", async ({ page }) => {
-    await page.getByRole("link", { name: "Back to illustrations" }).click();
+  test("goes to the illustrations gallery from the section tabs", async ({ page }) => {
+    await page.getByRole("tab", { name: "Illustrations" }).click();
     await expect(page).toHaveURL(/\/illustrations$/);
   });
 });

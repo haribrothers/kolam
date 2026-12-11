@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DataBlockView } from "@/components/data-blocks/data-block-view";
-import { InlineCode, PageHeading } from "@/components/site-pages/page-heading";
+import { InlineCode } from "@/components/site-pages/page-heading";
+import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { dataBlocks, showsDataPages } from "@/lib/data-pages";
 
@@ -34,16 +35,15 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
 export default async function BlockPage({ params }: BlockPageProps) {
   const block = blockFor((await params).name);
   return (
-    <main className="mx-auto flex w-full max-w-page flex-col gap-8 px-4 py-10 lg:px-6 lg:py-14">
-      <PageHeading
-        title={block.title}
-        lead={
-          <>
-            Sample data. Install it with <InlineCode>kolam add {block.name}</InlineCode>.
-          </>
-        }
-      />
+    <SitePage
+      title={block.title}
+      lead={
+        <>
+          Sample data. Install it with <InlineCode>kolam add {block.name}</InlineCode>.
+        </>
+      }
+    >
       <DataBlockView name={block.name} />
-    </main>
+    </SitePage>
   );
 }

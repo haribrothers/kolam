@@ -7,7 +7,7 @@ import { MotionConfig, useReducedMotion } from "@kolamui/motion";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNoHover, useShown } from "@/components/scenes/visibility";
-import { InlineCode, PageHeading } from "@/components/site-pages/page-heading";
+import { InlineCode } from "@/components/site-pages/page-heading";
 import {
   type ComponentEffectCard,
   componentEffectCount,
@@ -240,15 +240,6 @@ export function EffectsGallery({ componentEffects = [] }: EffectsGalleryProps) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title="Effects"
-        lead="Text, background, card, carousel and feedback effects. Each one follows your theme colours and has a still form for reduced motion."
-        actions={
-          <Button variant="outline" render={<Link href={presetGalleryHref} prefetch={false} />}>
-            Looking for presets? See all 22 →
-          </Button>
-        }
-      />
       <p className="font-mono text-muted-foreground text-sm" data-testid="effect-count">
         {galleryEffects.length} effects
       </p>
@@ -302,5 +293,14 @@ export function EffectsGallery({ componentEffects = [] }: EffectsGalleryProps) {
         </section>
       ) : null}
     </div>
+  );
+}
+
+/** The buttons beside the page heading. */
+export function EffectsGalleryActions() {
+  return (
+    <Button variant="outline" render={<Link href={presetGalleryHref} prefetch={false} />}>
+      Looking for presets? See all 22 →
+    </Button>
   );
 }

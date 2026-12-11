@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PresetGallery } from "@/components/motion/preset-gallery";
+import { PresetGallery, PresetGalleryActions } from "@/components/motion/preset-gallery";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { showsMotionPages } from "@/lib/motion-pages";
 
@@ -14,8 +16,8 @@ export const metadata: Metadata = {
 export default function MotionPresetsPage() {
   if (!showsMotionPages(siteEnvironment, phaseContext)) notFound();
   return (
-    <main className="mx-auto flex w-full max-w-page flex-col px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage {...pageHeadings.motion} actions={<PresetGalleryActions />} current="/motion">
       <PresetGallery />
-    </main>
+    </SitePage>
   );
 }

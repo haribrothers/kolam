@@ -1,9 +1,10 @@
-import { focusRing } from "@internal/ui/system/control";
+import { Button } from "@internal/ui/components/button";
 import { tokens } from "@kolamui/tokens";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { LooksShowcase } from "@/components/looks/looks-showcase";
+import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { looksDocsUrl, showsLooksPage } from "@/lib/looks-page";
 import { looksShowcaseData } from "@/lib/looks-showcase";
@@ -23,20 +24,20 @@ export default function LooksPage() {
   // The docs page ships on its own release; until it does, the showcase doesn't link to it.
   const docs = source.getPage(["looks"]) !== undefined;
   return (
-    <main className="mx-auto flex w-full max-w-360 flex-col gap-5.5 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
-      <header className="flex flex-col gap-2">
-        <h1 className="font-semibold text-3xl text-foreground tracking-tight">Looks</h1>
-        <p className="max-w-190 text-base text-muted-foreground leading-normal">{description}</p>
-        {docs ? (
-          <Link
-            href={looksDocsUrl}
-            className={`self-start rounded-xs font-medium text-accent-text text-sm underline-offset-4 hover:underline ${focusRing}`}
-          >
+    <SitePage
+      title="Looks"
+      lead={description}
+      current="/looks"
+      wide
+      actions={
+        docs ? (
+          <Button variant="outline" render={<Link href={looksDocsUrl} />}>
             Read the docs: setting a look, its tokens and Glass →
-          </Link>
-        ) : null}
-      </header>
+          </Button>
+        ) : null
+      }
+    >
       <LooksShowcase data={looksShowcaseData(tokens)} />
-    </main>
+    </SitePage>
   );
 }

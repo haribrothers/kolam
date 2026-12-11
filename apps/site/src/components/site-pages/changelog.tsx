@@ -28,7 +28,7 @@ import {
 } from "@/lib/changelog";
 import { repositoryUrl } from "@/lib/site-nav";
 import { FilterChips } from "./filter-chips";
-import { InlineCode, PageHeading } from "./page-heading";
+import { InlineCode } from "./page-heading";
 
 const kindBadge: Record<ChangelogKind, NonNullable<BadgeProps["variant"]>> = {
   new: "success",
@@ -168,35 +168,6 @@ export function Changelog({ releases }: { releases: ChangelogRelease[] }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeading
-        title="Changelog"
-        lead={
-          <>
-            What’s new in Kolam UI, the CLI and Studio. Run{" "}
-            <InlineCode>npx kolamui diff</InlineCode> to see which of your components have updates.
-          </>
-        }
-        actions={
-          <>
-            <Button
-              variant="outline"
-              render={<a href={changelogFeedPath} />}
-              startIcon={<RssIcon />}
-            >
-              RSS
-            </Button>
-            <Button
-              variant="ghost"
-              render={<a href={`${repositoryUrl}/releases`} />}
-              endIcon={<ExternalLinkIcon />}
-            >
-              GitHub releases
-              <span className="sr-only"> (opens GitHub)</span>
-            </Button>
-          </>
-        }
-      />
-
       <FilterChips label="Area" chips={chips} value={area} onChange={pickArea} />
 
       {releases.length === 0 ? (
@@ -224,5 +195,24 @@ export function Changelog({ releases }: { releases: ChangelogRelease[] }) {
         </div>
       )}
     </div>
+  );
+}
+
+/** The buttons beside the page heading. */
+export function ChangelogActions() {
+  return (
+    <>
+      <Button variant="outline" render={<a href={changelogFeedPath} />} startIcon={<RssIcon />}>
+        RSS
+      </Button>
+      <Button
+        variant="ghost"
+        render={<a href={`${repositoryUrl}/releases`} />}
+        endIcon={<ExternalLinkIcon />}
+      >
+        GitHub releases
+        <span className="sr-only"> (opens GitHub)</span>
+      </Button>
+    </>
   );
 }
