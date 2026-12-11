@@ -23,7 +23,7 @@ async function sourceFiles(dir: string): Promise<string[]> {
 describe("US-ICN-04 icon packs", () => {
   it("no Kolam component imports an icon pack directly; icons come through @kolamui/icons", async () => {
     const offenders: string[] = [];
-    for (const folder of ["src", "lib", "effects"]) {
+    for (const folder of ["src", "lib", "effects", "blocks"]) {
       for (const file of await sourceFiles(path.join(root, folder))) {
         if (packImport.test(await readFile(file, "utf8")))
           offenders.push(path.relative(root, file));

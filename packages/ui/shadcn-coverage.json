@@ -20,7 +20,7 @@
   { "shadcn": "Combobox", "kolam": "combobox" },
   { "shadcn": "Command", "kolam": "command-palette" },
   { "shadcn": "Context Menu", "kolam": "context-menu" },
-  { "shadcn": "Data Table", "kolam": "data-table", "planned": true, "phase": 3 },
+  { "shadcn": "Data Table", "kolam": "data-table" },
   { "shadcn": "Date Picker", "kolam": "date-picker" },
   { "shadcn": "Dialog", "kolam": "dialog" },
   { "shadcn": "Direction", "kolam": "direction" },

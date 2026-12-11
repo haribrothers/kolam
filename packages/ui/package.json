@@ -18,6 +18,8 @@
     "./effects/specular": "./effects/specular/specular.ts",
     "./effects/specular.css": "./effects/specular/specular.css",
     "./states": "./src/states.ts",
+    "./blocks/data-table-01": "./blocks/data-table-01/data-table-01.tsx",
+    "./blocks/data-table-01/sample-data-large": "./blocks/data-table-01/sample-data-large.ts",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
@@ -35,14 +37,17 @@
     "@dnd-kit/sortable": "catalog:",
     "@kolamui/icons": "workspace:*",
     "@kolamui/motion": "workspace:*",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
     "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
     "react-markdown": "catalog:",
+    "recharts": "catalog:",
     "remark-gfm": "catalog:",
-    "tailwind-variants": "catalog:",
     "shiki": "catalog:",
+    "tailwind-variants": "catalog:",
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {

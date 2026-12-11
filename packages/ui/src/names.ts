@@ -25,6 +25,7 @@ export const componentNames = [
   "command-palette",
   "context-menu",
   "copy-button",
+  "data-table",
   "date-picker",
   "date-range-picker",
   "dialog",

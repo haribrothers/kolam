@@ -28,7 +28,6 @@ const kebab = (name: string) => name.toLowerCase().replace(/\s+/g, "-");
  */
 const plannedEntries = [
   { name: "chart", title: "Chart", category: "advanced", phase: 3 },
-  { name: "data-table", title: "Data table", category: "advanced", phase: 3 },
   { name: "file-manager", title: "File manager", category: "advanced", phase: 8 },
   { name: "flow-canvas", title: "Flow canvas", category: "advanced", phase: 8 },
   { name: "image-cropper", title: "Image cropper", category: "advanced", phase: 8 },
@@ -106,16 +105,19 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     }
   });
 
-  it("plans 97 index entries for the full release: 82 core (7 in AI & chat) and 15 Advanced", () => {
+  it("plans 97 index entries for the full release: 82 core (7 in AI & chat) and 15 Advanced, 1 of them built", () => {
     const built = [...items.values()]
       .filter((item) => item.meta?.category)
       .map((item) => ({ name: item.name, category: item.meta?.category }));
-    expect(built).toHaveLength(82);
+    expect(built).toHaveLength(83);
     const index = [...built, ...plannedEntries];
     expect(new Set(index.map((entry) => entry.name)).size).toBe(index.length);
     expect(index).toHaveLength(97);
     const advanced = index.filter((entry) => entry.category === "advanced");
     expect(advanced).toHaveLength(15);
+    expect(
+      built.filter((entry) => entry.category === "advanced").map((entry) => entry.name),
+    ).toEqual(["data-table"]);
     expect(index.length - advanced.length).toBe(82);
     expect(index.filter((entry) => entry.category === "ai-chat")).toHaveLength(7);
   });

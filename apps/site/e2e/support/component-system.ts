@@ -347,6 +347,9 @@ export const componentSystem: Record<string, SystemRow> = {
   spinner: { note: "A ring that turns." },
   stepper: { corners: [[s("stepper-indicator"), "full"]] },
   switch: { corners: [["[role=switch]", "full"]] },
+  "data-table": {
+    note: "The table it draws keeps the table's corners; its controls are core items.",
+  },
   table: { corners: [[`${s("table-container")}.border`, "card"]] },
   tabs: {
     corners: [[s("tabs-tab"), "badge"]],

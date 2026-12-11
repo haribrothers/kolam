@@ -7,6 +7,7 @@ import {
   inlineStyles,
   inlineSystem,
   type LibTarget,
+  linkBlockImports,
   linkItemImports,
   tidyImports,
 } from "./inline-styles.ts";
@@ -33,8 +34,8 @@ interface ComponentItemJson {
  * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
  * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
  * controls to its `meta`. The component effects beside the components (`packages/ui/effects`)
- * join them as items of kind `effect`. The result builds with the same checks as any other
- * registry.
+ * join them as items of kind `effect`, and the blocks (`packages/ui/blocks`) as items of kind
+ * `block`. The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(
   uiSrc: string,
@@ -137,6 +138,7 @@ export async function writeSourceProject(
   }
   items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
   items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
+  items.push(...(await writeBlockItems(path.join(uiSrc, "..", "blocks"), outDir, libTargets)));
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
@@ -228,6 +230,68 @@ async function writeLibItems(
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
       files: [item.target ? { path: target, target: item.target } : target],
+    });
+  }
+  return items;
+}
+
+interface BlockItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
+  kind: "block";
+}
+
+/**
+ * Turns the block folders (`packages/ui/blocks/<name>/`, holding `item.json` and the block's
+ * files) into block items: every file but the tests, with imports of components and lib modules
+ * pointed at the project's aliases, installed together into `components/blocks/<name>/`.
+ */
+async function writeBlockItems(
+  blocksDir: string,
+  outDir: string,
+  libTargets: Readonly<Record<string, LibTarget>>,
+): Promise<RegistryManifest["items"]> {
+  let names: string[] = [];
+  try {
+    names = (await readdir(blocksDir)).sort();
+  } catch {
+    return [];
+  }
+  const items: RegistryManifest["items"] = [];
+  for (const name of names) {
+    const folder = path.join(blocksDir, name);
+    if (!(await stat(folder)).isDirectory()) continue;
+    const item = JSON.parse(
+      await readFile(path.join(folder, "item.json"), "utf8"),
+    ) as BlockItemJson;
+    if (item.name !== name) {
+      throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
+    }
+    if (item.kind !== "block") {
+      throw new Error(
+        `${folder}/item.json has kind ${item.kind}; items in blocks/ are kind block.`,
+      );
+    }
+    const files = (await readdir(folder))
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .sort();
+    await mkdir(path.join(outDir, "registry/blocks", name), { recursive: true });
+    for (const file of files) {
+      const source = await readFile(path.join(folder, file), "utf8");
+      await writeFile(
+        path.join(outDir, "registry/blocks", name, file),
+        tidyImports(linkBlockImports(source, item, libTargets)),
+      );
+    }
+    items.push({
+      name: item.name,
+      kind: "block",
+      version: item.version,
+      title: item.title,
+      ...(item.status ? { status: item.status } : {}),
+      ...(item.summary ? { summary: item.summary } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
+      files: [`registry/blocks/${name}/*`],
+      ...(item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {}),
     });
   }
   return items;

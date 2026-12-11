@@ -18,6 +18,7 @@ const defaults = [
   "packages/ui/system",
   "packages/ui/states",
   "packages/ui/effects",
+  "packages/ui/blocks",
   "packages/motion/src",
   "apps/site/src/app/system",
   "apps/site/src/app/(site)",

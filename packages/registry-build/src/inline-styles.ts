@@ -152,6 +152,34 @@ export function linkItemImports(
     });
 }
 
+/** An import of a component folder from a block folder, such as `from "../../src/table"`. */
+const blockItemImport = /(\bfrom\s+)(["'])(?:\.\.\/)+src\/([a-z0-9-]+)\2/g;
+
+/**
+ * Points a block's imports at the installed items: components (`../../src/table`) at
+ * `@/components/ui/table` and lib modules (`../../lib/csv/csv`) as `linkItemImports` does. The
+ * block's own files keep their relative imports, since they install side by side. Every imported
+ * item must be in `uses`.
+ */
+export function linkBlockImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  libTargets: Readonly<Record<string, LibTarget>> = {},
+): string {
+  const linked = source.replace(
+    blockItemImport,
+    (_match, keyword: string, quote: string, used: string) => {
+      if (!item.uses?.includes(used)) {
+        throw new Error(
+          `${item.name} imports ../../src/${used}; add "${used}" to uses in its item.json.`,
+        );
+      }
+      return `${keyword}${quote}@/components/ui/${used}${quote}`;
+    },
+  );
+  return linkItemImports(linked, item, libTargets);
+}
+
 export function inlineStyles(component: string, styles: string): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(component);
   const componentRest = directive ? component.slice(directive[0].length) : component;

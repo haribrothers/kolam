@@ -26,6 +26,7 @@ import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
@@ -122,6 +123,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
   "copy-button": CopyButtonDemo,
+  "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
   "date-range-picker": DateRangePickerDemo,
   dialog: DialogDemo,

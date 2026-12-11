@@ -24,6 +24,7 @@ import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
 import { DialogStates } from "./dialog/dialog.states";
@@ -120,6 +121,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
   "copy-button": CopyButtonStates,
+  "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
   dialog: DialogStates,

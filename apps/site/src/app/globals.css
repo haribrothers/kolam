@@ -65,6 +65,7 @@
 /* Component source lives in the workspace UI package; the theme demo fixture uses it. */
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";
+@source "../../../../packages/ui/blocks";
 @source "../../../../packages/ui/demo";
 @source "../../../../packages/testing/fixtures/theme-demo.tsx";
 

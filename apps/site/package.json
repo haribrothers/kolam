@@ -54,7 +54,10 @@
     "next": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "zod": "catalog:"
+    "zod": "catalog:",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
+    "recharts": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

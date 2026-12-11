@@ -117,6 +117,10 @@ export const phaseFlags = {
     description:
       "Icons in the site header, and the icon, illustration and avatar pages and Icon packs docs in production",
   },
+  data: {
+    phase: 3,
+    description: "The data table block page (data-table-01) in production",
+  },
   blocks: { phase: 4, description: "Blocks in the site header, footer, 404 page and search" },
   templates: { phase: 4, description: "Templates in the site header" },
   stableRelease: {

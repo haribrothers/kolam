@@ -9,6 +9,7 @@ import { type EffectMeta, readEffectMeta } from "../src/effect-controls.ts";
 import {
   inlineStyles,
   inlineSystem,
+  linkBlockImports,
   linkItemImports,
   naturalCompare,
   tidyImports,
@@ -186,6 +187,56 @@ describe("linkItemImports", () => {
         { motion: "components" },
       ),
     ).toBe('import { Motion } from "@/components/motion";');
+  });
+});
+
+describe("linkBlockImports", () => {
+  it("points a block's component and lib imports at the project aliases", () => {
+    const source = [
+      'import { Button } from "../../src/button";',
+      'import { toCsv } from "../../lib/csv/csv";',
+      'import { customers } from "./sample-data";',
+    ].join("\n");
+    expect(linkBlockImports(source, { name: "data-table-01", uses: ["button", "csv"] }, {})).toBe(
+      [
+        'import { Button } from "@/components/ui/button";',
+        'import { toCsv } from "@/lib/csv";',
+        'import { customers } from "./sample-data";',
+      ].join("\n"),
+    );
+  });
+
+  it("refuses a component import missing from uses", () => {
+    expect(() =>
+      linkBlockImports('import { Button } from "../../src/button";', { name: "data-table-01" }, {}),
+    ).toThrow(/data-table-01/);
+  });
+});
+
+describe("US-DATA-01 block items", () => {
+  it("turns each block folder into a block item with its files, packages and uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const table = manifest.items.find((item) => item.name === "data-table-01");
+    expect(table).toMatchObject({
+      kind: "block",
+      files: ["registry/blocks/data-table-01/*"],
+      packages: ["@tanstack/react-table"],
+    });
+    expect(table?.uses).toEqual(expect.arrayContaining(["data-table", "csv", "drawer"]));
+    const source = await readFile(
+      path.join(out, "registry/blocks/data-table-01/data-table-01.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(/from "@\/components\/ui\/data-table";/);
+    expect(source).toMatch(/from "@\/lib\/csv";/);
+    expect(source).not.toMatch(/from "\.\.\//);
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    expect(
+      staging.items
+        .find((item) => item.name === "data-table-01")
+        ?.files.map((file) => file.path)
+        .sort(),
+    ).toEqual(["data-table-01.tsx", "sample-data-large.ts", "sample-data.ts"]);
   });
 });
 

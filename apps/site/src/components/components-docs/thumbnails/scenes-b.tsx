@@ -461,6 +461,30 @@ export const dataDisplay: Record<string, () => ReactNode> = {
       ))}
     </span>
   ),
+  "data-table": () => (
+    <Panel className="start-4 top-4 -end-12 -bottom-6 overflow-hidden text-xs">
+      <span className="flex h-8 items-center gap-2 border-border border-b px-3">
+        <span className="h-5 w-24 rounded-badge border border-border" />
+        <span className="h-5 rounded-full border border-input border-dashed px-2 leading-5 text-muted-foreground">
+          + Status
+        </span>
+      </span>
+      {[
+        { name: "Meera Iyer", mrr: "$4,810", ticks: true },
+        { name: "Priya Nair", mrr: "$3,150" },
+        { name: "Ananya Rao", mrr: "$1,240" },
+      ].map((row) => (
+        <span
+          key={row.name}
+          className={`${anim} flex h-9 items-center gap-3 border-border border-b px-3 ${row.ticks ? "thumb-on:bg-accent-subtle" : ""}`}
+        >
+          <Box ticks={row.ticks} />
+          <span className="w-24 font-medium">{row.name}</span>
+          <span className="ms-auto font-mono tabular-nums">{row.mrr}</span>
+        </span>
+      ))}
+    </Panel>
+  ),
   table: () => (
     <Panel className="start-4 top-4 -end-12 -bottom-6 overflow-hidden text-xs">
       <span className="flex h-8 items-center gap-3 border-border border-b bg-background-sunken px-3 font-medium text-muted-foreground">

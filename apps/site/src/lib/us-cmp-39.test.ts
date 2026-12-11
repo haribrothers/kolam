@@ -46,9 +46,9 @@ const doc = (name: string) => {
 };
 
 describe("US-CMP-39 Browse and filter the component index", () => {
-  it("counts the items with an index category in the registry the build serves: 82 on staging", () => {
-    expect(staging).toHaveLength(82);
-    expect(countLabel(staging.length)).toBe("82 components");
+  it("counts the items with an index category in the registry the build serves: 83 on staging", () => {
+    expect(staging).toHaveLength(83);
+    expect(countLabel(staging.length)).toBe("83 components");
     expect(countLabel(1)).toBe("1 component");
   });
 
@@ -81,6 +81,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       "Date & time",
       "Media",
       "AI & chat",
+      "Advanced",
     ]);
     const one = indexEntries([{ ...doc("dialog"), isNew: false }]);
     expect(visibleChips(one).map((chip) => chip.label)).toEqual(["All", "Overlays"]);
@@ -230,7 +231,13 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
       renamed: false,
       plannedPhase: 3,
     });
-    expect(coverageLead(rows, entries.length)).not.toMatch(/^Every/);
+    const planned = coverageRows(
+      [{ shadcn: "Map", kolam: "map", planned: true, phase: 11 }],
+      docs,
+      "staging",
+    );
+    expect(planned).toEqual([{ shadcn: "Map", kolam: "map", renamed: false, plannedPhase: 11 }]);
+    expect(coverageLead(planned, 1)).not.toMatch(/^Every/);
   });
 
   it("names no unreleased item on the production coverage page", () => {

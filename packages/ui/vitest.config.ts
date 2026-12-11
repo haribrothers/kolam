@@ -11,6 +11,8 @@ export default defineConfig({
       "lib/**/*.test.ts",
       "lib/**/*.test.tsx",
       "effects/**/*.test.tsx",
+      "blocks/**/*.test.ts",
+      "blocks/**/*.test.tsx",
       "test/**/*.test.ts",
       "test/**/*.test.tsx",
     ],
