@@ -132,6 +132,24 @@ describe("US-CMP-51 code block", () => {
     expect(writeText).toHaveBeenCalledWith("npx kolamui add dialog");
   });
 
+  it("dims a terminal's # comment and leaves it out of the copy", async () => {
+    const user = setup();
+    const { container } = render(
+      <CodeBlock
+        variant="terminal"
+        code={'$ npx kolamui icons use phosphor\n# kolam.json → "iconLibrary": "phosphor"'}
+      />,
+    );
+    const comment = lines(container)[1]?.querySelector(
+      "[data-slot=code-block-text] > span",
+    ) as HTMLElement;
+    expect(comment).toHaveTextContent('# kolam.json → "iconLibrary": "phosphor"');
+    expect(comment.className).toMatch(/text-code-comment/);
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    await user.click(screen.getByRole("button", { name: "Copy code" }));
+    expect(writeText).toHaveBeenCalledWith("npx kolamui icons use phosphor");
+  });
+
   it("colours diff lines by their sign and keeps every sign", () => {
     const change =
       '@@ -4,3 +4,3 @@\n-  accent: "#E0502A",\n+  accent: "#E8A317",\n   radius: "md",';

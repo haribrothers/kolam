@@ -122,8 +122,12 @@ function CheckIcon({ className }: { className?: string }) {
 
 type Styles = ReturnType<typeof codeBlockStyles>;
 
-/** One line of a terminal: the `$` prompt and ✔ ! ✖ markers take their colours; the text stays. */
+/**
+ * One line of a terminal: the `$` prompt and ✔ ! ✖ markers take their colours, and a `#` comment
+ * is dimmed; the text stays.
+ */
 function terminalLine(text: string, styles: Styles): ReactNode {
+  if (text.startsWith("# ")) return <span className={styles.comment()}>{text}</span>;
   if (text.startsWith("$ ")) {
     return (
       <>

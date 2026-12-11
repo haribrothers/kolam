@@ -29,8 +29,11 @@ test.describe("US-ICN-04 choose an icon pack", () => {
     await expect(command).toContainText("npx kolamui icons use lucide");
     await page.getByRole("radio", { name: "Phosphor" }).click();
     await expect(command).toContainText("npx kolamui icons use phosphor");
-    await expect(command).toContainText('"iconLibrary": "phosphor"');
-    await page.getByTestId("icon-pack-chooser").getByRole("button", { name: "Copy" }).click();
+    // The kolam.json line is a dimmed comment inside the docs code block, whose Copy is inside it.
+    await expect(command.getByText('# kolam.json → "iconLibrary": "phosphor"')).toHaveClass(
+      /text-code-comment/,
+    );
+    await command.getByRole("button", { name: "Copy code" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
       "npx kolamui icons use phosphor",
     );

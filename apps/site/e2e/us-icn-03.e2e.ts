@@ -47,8 +47,22 @@ test.describe("US-ICN-03 copy an icon as JSX or SVG", () => {
     await expect(code).toContainText('"iconLibrary": "lucide"');
     await page.getByRole("searchbox", { name: "Search icons" }).fill("map");
     await page.locator('[data-icon-tile="map-pin"]').click();
-    await page.getByLabel("Pack").selectOption({ label: "Tabler" });
+    await page.getByLabel("Pack", { exact: true }).click();
+    await page.getByRole("option", { name: "Tabler", exact: true }).click();
     await expect(code).toContainText('import { MapPin } from "@kolamui/icons"');
     await expect(code).toContainText('"iconLibrary": "tabler"');
+  });
+
+  test("copies an icon outside the Kolam names as the pack's own import and element", async ({
+    page,
+  }) => {
+    await page.getByRole("searchbox", { name: "Search icons" }).fill("rocket");
+    await page.locator('[data-pack-tile="Rocket"]').click();
+    const code = page.locator("pre code").first();
+    await expect(code).toHaveText('import { Rocket } from "lucide-react"\n\n<Rocket />');
+    await page.getByRole("button", { name: "Copy JSX" }).click();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'import { Rocket } from "lucide-react"\n\n<Rocket />',
+    );
   });
 });

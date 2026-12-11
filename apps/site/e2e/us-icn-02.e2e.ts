@@ -1,9 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
 
-const grid = (page: Page) => page.getByRole("listbox", { name: "Icons" });
+const grid = (page: Page) => page.getByTestId("icon-grid");
 const tile = (page: Page, name: string) => grid(page).locator(`[data-icon-tile="${name}"]`);
 const detail = (page: Page) => page.getByTestId("icon-source");
 const strokeSlider = (page: Page) => page.getByRole("slider", { name: "Stroke" });
+
+/** Picks a pack in the Pack select. */
+async function pickPack(page: Page, label: string) {
+  await page.getByLabel("Pack", { exact: true }).click();
+  await page.getByRole("option", { name: label, exact: true }).click();
+}
 
 test.describe("US-ICN-02 search and preview icons", () => {
   test.use({ viewport: { width: 1440, height: 950 } });
@@ -23,7 +29,7 @@ test.describe("US-ICN-02 search and preview icons", () => {
     page,
   }) => {
     await expect(tile(page, "home").locator("svg")).toHaveAttribute("data-pack", "lucide");
-    await page.getByLabel("Pack").selectOption({ label: "Phosphor" });
+    await pickPack(page, "Phosphor");
     for (const name of ["home", "calendar", "trash", "sparkles"]) {
       await expect(tile(page, name).locator("svg")).toHaveAttribute("data-pack", "phosphor");
     }
@@ -49,9 +55,9 @@ test.describe("US-ICN-02 search and preview icons", () => {
   });
 
   test("turns the slider off for a pack of filled drawings", async ({ page }) => {
-    await page.getByLabel("Pack").selectOption({ label: "Remix Icon" });
+    await pickPack(page, "Remix Icon");
     await expect(strokeSlider(page)).toBeDisabled();
-    await page.getByLabel("Pack").selectOption({ label: "Tabler" });
+    await pickPack(page, "Tabler");
     await expect(strokeSlider(page)).toBeEnabled();
   });
 
@@ -82,10 +88,43 @@ test.describe("US-ICN-02 search and preview icons", () => {
   });
 
   test("draws a name the pack lacks with Lucide and says so", async ({ page }) => {
-    await page.getByLabel("Pack").selectOption({ label: "Heroicons" });
-    await expect(tile(page, "git-branch").locator("svg")).toHaveAttribute("data-pack", "lucide");
+    await pickPack(page, "Heroicons");
     await expect(tile(page, "home").locator("svg")).toHaveAttribute("data-pack", "heroicons");
+    // Only the rows on screen are drawn, so the search brings the tile up.
+    await page.getByRole("searchbox", { name: "Search icons" }).fill("git");
+    await expect(tile(page, "git-branch").locator("svg")).toHaveAttribute("data-pack", "lucide");
     await tile(page, "git-branch").click();
     await expect(detail(page)).toHaveText("Not in Heroicons. Lucide is used.");
+  });
+
+  test("lists every icon in the pack, the Kolam names first, drawing only the rows on screen", async ({
+    page,
+  }) => {
+    await expect(
+      page.getByRole("heading", { level: 3, name: "Works in every pack (93)" }),
+    ).toBeVisible();
+    const more = page.getByRole("heading", { level: 3, name: /^More in Lucide \(\d+\)$/ });
+    await expect(more).toBeAttached();
+    const total = Number((await more.textContent())?.match(/\((\d+)\)/)?.[1]);
+    expect(total).toBeGreaterThan(1000);
+    // Only the rows near the screen are in the page.
+    expect(await grid(page).getByRole("option").count()).toBeLessThan(400);
+    await pickPack(page, "Phosphor");
+    await expect(
+      page.getByRole("heading", { level: 3, name: /^More in Phosphor \(\d+\)$/ }),
+    ).toBeAttached();
+  });
+
+  test("searches the Kolam names and the rest of the pack", async ({ page }) => {
+    await page.getByRole("searchbox", { name: "Search icons" }).fill("rocket");
+    await expect(page.getByRole("heading", { level: 3, name: /^Works in every pack/ })).toHaveCount(
+      0,
+    );
+    await expect(grid(page).locator('[data-pack-tile="Rocket"]')).toBeVisible();
+    await grid(page).locator('[data-pack-tile="Rocket"]').click();
+    await expect(
+      page.getByRole("heading", { level: 2, name: "rocket", exact: true }),
+    ).toBeVisible();
+    await expect(detail(page)).toHaveText("Only in Lucide. It won't change when you switch packs.");
   });
 });

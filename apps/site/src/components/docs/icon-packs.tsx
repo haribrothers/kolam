@@ -1,10 +1,10 @@
 "use client";
 
-import { CopyButton } from "@internal/ui/components/copy-button";
 import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
 import { type IconPackId, iconPacks } from "@kolamui/icons/data";
 import { useId, useState } from "react";
 import { packChoiceLabel, packCommand, packJsonLine } from "@/lib/icon-packs-docs";
+import { CodeBlock } from "./code-block";
 
 /**
  * The pack chooser: seven cards, and the command that switches a project to the chosen pack.
@@ -35,16 +35,11 @@ export function IconPackChooser() {
           />
         ))}
       </RadioGroup>
-      <div className="flex items-start gap-3">
-        <pre className="min-w-0 flex-1 whitespace-pre-wrap break-words rounded-card bg-code-surface p-4 font-mono text-code-text text-sm">
-          <code data-testid="icon-pack-command">
-            {command}
-            {"\n"}
-            <span className="text-code-comment">{packJsonLine(pack)}</span>
-          </code>
-        </pre>
-        <CopyButton value={command} label="Copy" />
-      </div>
+      <CodeBlock
+        code={`$ ${command}\n${packJsonLine(pack)}`}
+        variant="terminal"
+        data-testid="icon-pack-command"
+      />
     </div>
   );
 }
