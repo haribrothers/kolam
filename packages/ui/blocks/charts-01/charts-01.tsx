@@ -1,12 +1,12 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { BarList } from "../../src/bar-list";
 import { Button } from "../../src/button";
 import { Card } from "../../src/card";
 import { Chart, ChartTable, DonutChart, Sparkline } from "../../src/chart";
 import { DropdownMenu, DropdownMenuItem } from "../../src/dropdown-menu";
+import { Icon } from "../../src/icon";
 import { SegmentedControl } from "../../src/segmented-control";
 import { StatCard } from "../../src/stat-card";
 import { type Kpi, type Range, type RangeData, sampleData } from "./sample-data";

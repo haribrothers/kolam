@@ -3,7 +3,6 @@
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { useEffect, useId, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import {
   Calendar,
@@ -15,6 +14,7 @@ import {
   useLocale,
   useToday,
 } from "../calendar";
+import { Icon } from "../icon";
 import {
   type CompleteRange,
   countRange,

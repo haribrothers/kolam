@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type InputProps, inputStyles } from "./styles";
 
 function ClearIcon() {

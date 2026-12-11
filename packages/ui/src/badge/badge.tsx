@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type BadgeProps, badgeStyles, textOf } from "./styles";
 
 /** A short label for a status, a count or a category. Only a removable badge is focusable. */

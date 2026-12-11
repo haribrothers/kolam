@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type CopyButtonProps, copyButtonStyles } from "./styles";
 
 /** How long "Copied" shows before the button returns to idle: two seconds. */

@@ -1,7 +1,7 @@
 "use client";
 
 import { useId } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type StepperProps, statusText, stepperStyles, stepStatuses } from "./styles";
 
 /**

@@ -1,9 +1,0 @@
-{
-  "name": "illustration",
-  "kind": "lib",
-  "version": "0.1.0",
-  "status": "internal",
-  "title": "Illustration",
-  "summary": "Six spot illustrations for empty, error and success states, drawn in kolam line style in your theme's foreground, accent and faint colours.",
-  "target": "ui"
-}

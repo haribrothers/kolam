@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useId } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Select, SelectItem } from "../select";
 import { type PaginationProps, pageItems, paginationStyles } from "./styles";
 

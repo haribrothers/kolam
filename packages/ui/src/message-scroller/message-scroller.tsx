@@ -9,8 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import { fadeAttributes, scrollAreaStyles, useScrollEdges } from "../scroll-area";
 import { Spinner } from "../spinner";
 import {

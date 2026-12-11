@@ -104,20 +104,20 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     }
   });
 
-  it("plans 97 index entries for the full release: 82 core (7 in AI & chat) and 15 Advanced, 2 of them built", () => {
+  it("plans 99 index entries for the full release: 84 core (7 in AI & chat) and 15 Advanced, 2 of them built", () => {
     const built = [...items.values()]
       .filter((item) => item.meta?.category)
       .map((item) => ({ name: item.name, category: item.meta?.category }));
-    expect(built).toHaveLength(84);
+    expect(built).toHaveLength(86);
     const index = [...built, ...plannedEntries];
     expect(new Set(index.map((entry) => entry.name)).size).toBe(index.length);
-    expect(index).toHaveLength(97);
+    expect(index).toHaveLength(99);
     const advanced = index.filter((entry) => entry.category === "advanced");
     expect(advanced).toHaveLength(15);
     expect(
       built.filter((entry) => entry.category === "advanced").map((entry) => entry.name),
     ).toEqual(["chart", "data-table"]);
-    expect(index.length - advanced.length).toBe(82);
+    expect(index.length - advanced.length).toBe(84);
     expect(index.filter((entry) => entry.category === "ai-chat")).toHaveLength(7);
   });
 

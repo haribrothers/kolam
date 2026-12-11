@@ -3,8 +3,8 @@
 import { Popover as RadixPopover } from "radix-ui";
 import { useRef } from "react";
 import type { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
 import { Calendar } from "../calendar";
+import { Icon } from "../icon";
 import { Input } from "../input";
 import { activeDay, type DatePickerProps, datePickerStyles, useDatePicker } from "./styles";
 

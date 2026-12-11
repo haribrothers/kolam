@@ -3,7 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { type MouseEvent, useContext } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
   ariaShortcut,

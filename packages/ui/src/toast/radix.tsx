@@ -3,7 +3,7 @@
 import { Toast as RadixToast } from "radix-ui";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   dismissToast,
   purgeClosedToasts,

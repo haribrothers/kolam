@@ -22,7 +22,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type PhoneInputProps, phoneInputStyles } from "./styles";
 
 interface Country {

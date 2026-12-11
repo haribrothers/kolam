@@ -121,6 +121,22 @@ export const kolamJson = z.object({
     })
     .optional(),
   iconStyle: z.string().optional(),
+  /**
+   * The project's own illustration packs, written by `kolam illustrations add-pack`: each turns a
+   * folder of SVGs into drawings named `<name>/<file>`. `keepColours` keeps the colours as drawn
+   * instead of mapping them to the theme's foreground, accent and faint-foreground.
+   */
+  illustrationPacks: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case pack name, such as brand."),
+        dir: z.string().min(1),
+        keepColours: z.boolean().default(false),
+      }),
+    )
+    .optional(),
   motion: z
     .object({
       reducedMotion: z.enum(["user", "always", "never"]).default("user"),

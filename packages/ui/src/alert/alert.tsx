@@ -1,7 +1,7 @@
 "use client";
 
 import type { ReactElement } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type AlertProps, alertStyles } from "./styles";
 
 const icons: Record<NonNullable<AlertProps["variant"]>, ReactElement> = {

@@ -1,9 +1,9 @@
 "use client";
 
 import { type MouseEvent, useContext, useEffect, useId, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Badge } from "../badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
+import { Icon } from "../icon";
 import { Sheet, SheetContent, SheetTitle } from "../sheet";
 import { Tooltip } from "../tooltip";
 import {

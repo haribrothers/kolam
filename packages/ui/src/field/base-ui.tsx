@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Label } from "../label";
 import { type FieldControlProps, type FieldProps, fieldStyles } from "./styles";
 

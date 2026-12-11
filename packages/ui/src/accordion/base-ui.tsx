@@ -2,7 +2,7 @@
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type AccordionContentProps,
   type AccordionItemProps,

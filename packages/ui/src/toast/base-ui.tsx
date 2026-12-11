@@ -2,7 +2,7 @@
 
 import { Toast as BaseToast } from "@base-ui/react/toast";
 import { type ReactNode, useEffect, useRef } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   dismissToast,
   purgeClosedToasts,

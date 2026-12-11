@@ -148,6 +148,13 @@ export const optionNotes: Readonly<Record<string, OptionNote>> = {
     usedBy: "CLI",
     snippet: '"iconStyle": "outline"',
   },
+  illustrationPacks: {
+    description:
+      "Your own illustration packs from kolam illustrations add-pack: each pack's name, the folder of SVGs it is built from, and whether it keeps the colours as drawn.",
+    usedBy: "CLI",
+    snippet:
+      '"illustrationPacks": [{ "name": "brand", "dir": "./brand-art", "keepColours": false }]',
+  },
   "motion.reducedMotion": {
     description:
       "How components animate: user follows the visitor's reduced motion setting, always reduces motion, never ignores the setting.",

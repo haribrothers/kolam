@@ -37,6 +37,8 @@ import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
+import { IconStates } from "./icon/icon.states";
+import { IllustrationStates } from "./illustration/illustration.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
@@ -137,6 +139,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   field: FieldStates,
   "file-upload": FileUploadStates,
   "hover-card": HoverCardStates,
+  icon: IconStates,
+  illustration: IllustrationStates,
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,

@@ -2,7 +2,7 @@
 
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { useEffect, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type AutocompleteProps, autocompleteStyles } from "./styles";
 
 /**

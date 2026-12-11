@@ -9,11 +9,11 @@ import {
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Badge } from "../badge";
 import { Button } from "../button";
 import { Checkbox } from "../checkbox";
 import { DropdownMenu, DropdownMenuCheckboxItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover";
 import {
   Table,

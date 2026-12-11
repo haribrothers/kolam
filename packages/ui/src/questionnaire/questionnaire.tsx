@@ -1,7 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type QuestionnaireProps, type QuestionnaireQuestion, questionnaireStyles } from "./styles";
 
 type Answers = Record<string, unknown>;

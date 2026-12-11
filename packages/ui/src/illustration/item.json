@@ -1,0 +1,17 @@
+{
+  "name": "illustration",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Illustration",
+  "summary": "Six spot illustrations for empty, error and success states, drawn in kolam line style in your theme's foreground, accent and faint colours. Show your own art with src, or a folder of SVGs with kolam illustrations add-pack.",
+  "meta": {
+    "category": "data-display",
+    "keywords": ["illustration", "spot art", "empty state", "drawing", "picture", "artwork"]
+  },
+  "accessibility": [
+    "It is hidden from screen readers unless it has a title; with one it is an image of that name.",
+    "It is never focusable.",
+    "It has no words inside, so it needs no translation; the empty state's title and text say what it means."
+  ]
+}

@@ -27,11 +27,15 @@ async function componentItems(): Promise<string[]> {
 }
 
 describe("US-CMP-36 the core components", () => {
-  it("lists 74 components on the first eight sheets and the built Chat & code ones, each once", () => {
+  it("lists 84 components on the nine sheets: 76 on the first eight, Icon and Illustration among them, and 8 in Chat & code, each once", () => {
     const groups = Object.entries(coreComponentGroups);
     expect(groups).toHaveLength(9);
-    expect(groups.slice(0, 8).flatMap(([, names]) => names)).toHaveLength(74);
-    expect(coreComponentGroups["Chat & code"].length).toBeLessThanOrEqual(8);
+    expect(groups.slice(0, 8).flatMap(([, names]) => names)).toHaveLength(76);
+    expect(coreComponentGroups["Data display & media"]).toEqual(
+      expect.arrayContaining(["icon", "illustration"]),
+    );
+    expect(coreComponentGroups["Chat & code"]).toHaveLength(8);
+    expect(coreComponents).toHaveLength(84);
     expect(new Set(coreComponents).size).toBe(coreComponents.length);
   });
 

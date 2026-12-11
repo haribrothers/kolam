@@ -1,10 +1,10 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { shimmerKeyframes } from "../../system/shimmer";
 import { CodeBlock } from "../code-block";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
+import { Icon } from "../icon";
 import { Spinner } from "../spinner";
 import {
   asJson,

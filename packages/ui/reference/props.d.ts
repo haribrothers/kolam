@@ -616,6 +616,37 @@ export interface AvatarGroupProps {
 export declare function AvatarGroup(
   props: AvatarGroupProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface IconProps {
+  /** a Kolam icon name (names.json); a name the pack lacks is drawn by Lucide */
+  name: import("@kolamui/icons").IconName;
+  /** sm 14, md 16 (default), lg 20, or px */
+  size?: "sm" | "md" | "lg" | number;
+  /** stroke packs only; 1 to 3, default 2 */
+  strokeWidth?: number;
+  /** without it the icon is hidden from assistive tech */
+  label?: string;
+}
+export declare function Icon(props: IconProps & { className?: string }): React.ReactElement;
+export interface IllustrationProps {
+  /** a built-in drawing, or '<pack>/<name>' from `kolam illustrations add-pack` */
+  name?:
+    | "empty-inbox"
+    | "no-results"
+    | "success"
+    | "not-found"
+    | "offline"
+    | "welcome"
+    | `${string}/${string}`;
+  /** your own art instead of a name: an SVG component or an image URL (US-ICN-11) */
+  src?: React.ComponentType<React.SVGProps<SVGSVGElement>> | string;
+  /** px, default 160; 120 inside EmptyState */
+  size?: number;
+  /** without it the drawing is hidden from assistive tech */
+  title?: string;
+}
+export declare function Illustration(
+  props: IllustrationProps & { className?: string },
+): React.ReactElement;
 export interface BadgeProps {
   variant?:
     | "default"

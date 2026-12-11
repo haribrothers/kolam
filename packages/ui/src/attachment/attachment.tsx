@@ -1,8 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import { Progress } from "../progress";
 import { type AttachmentProps, attachmentStyles, uploadError } from "./styles";
 

@@ -3,8 +3,8 @@
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { useEffect, useMemo, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
 import { comboboxStyles } from "../combobox";
+import { Icon } from "../icon";
 import { type TimeZoneSelectProps, timeZoneSelectStyles } from "./styles";
 
 /** One row of the list: an IANA zone under its city, or another city in the same zone. */

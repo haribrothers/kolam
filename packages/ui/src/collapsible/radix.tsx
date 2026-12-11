@@ -1,7 +1,7 @@
 "use client";
 
 import { Collapsible as RadixCollapsible } from "radix-ui";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type CollapsibleContentProps,
   type CollapsibleProps,

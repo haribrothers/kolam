@@ -2,7 +2,7 @@
 
 import { Popover } from "@base-ui/react/popover";
 import { useId } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   areaGradient,
   type ColorPickerProps,

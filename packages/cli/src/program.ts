@@ -7,6 +7,7 @@ import { diff } from "./commands/diff";
 import { docs } from "./commands/docs";
 import { doctor } from "./commands/doctor";
 import { iconsAddPack, iconsCheck, iconsUse } from "./commands/icons";
+import { illustrationsAddPack } from "./commands/illustrations";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
@@ -251,6 +252,19 @@ export function createProgram(version = cliVersion()): Command {
     .requiredOption("--name <name>", "The pack's name, such as brand.")
     .option("--fallback <pack>", "The pack for names yours doesn't have (default lucide).")
     .action(action("icons add-pack", iconsAddPack));
+
+  const illustrations = program
+    .command("illustrations")
+    .description("Draw your own SVGs through the Illustration component.");
+  illustrations
+    .command("add-pack")
+    .description(
+      "Turn a folder of SVGs into illustrations named <pack>/<file>, cleaned, with colours mapped to foreground, accent and faint-foreground.",
+    )
+    .argument("<dir>", "The folder of SVG files.")
+    .requiredOption("--name <name>", "The pack's name, such as brand.")
+    .option("--keep-colours", "Keep the colours as drawn instead of mapping them to the theme.")
+    .action(action("illustrations add-pack", illustrationsAddPack));
 
   const motion = program.command("motion").description("Add motion presets of your own.");
   motion

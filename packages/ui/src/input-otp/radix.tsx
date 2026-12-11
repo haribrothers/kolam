@@ -2,7 +2,7 @@
 
 import { unstable_OneTimePasswordField as OneTimePasswordField } from "radix-ui";
 import { Fragment, useId, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type InputOtpProps,
   inputOtpStyles,

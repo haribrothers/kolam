@@ -11,8 +11,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import { type CarouselProps, carouselStyles } from "./styles";
 
 /** How long scrolling must be still before a swipe counts as landed on a slide. */

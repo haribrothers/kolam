@@ -2,7 +2,7 @@
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type NumberFieldProps, numberFieldStyles } from "./styles";
 
 function MinusIcon() {

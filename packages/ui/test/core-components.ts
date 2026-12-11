@@ -1,6 +1,6 @@
 /**
- * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 74;
- * "Chat & code" grows to 8 as its components land (82 in all). The registry must hold exactly
+ * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 76,
+ * Icon and Illustration among them; "Chat & code" holds 8 (84 in all). The registry must hold exactly
  * these core components: add a name here in the same change that adds a component folder.
  */
 export const coreComponentGroups = {
@@ -56,7 +56,17 @@ export const coreComponentGroups = {
     "stepper",
     "toolbar",
   ],
-  "Data display & media": ["avatar", "badge", "item", "kbd", "table", "tree-view", "carousel"],
+  "Data display & media": [
+    "avatar",
+    "badge",
+    "icon",
+    "illustration",
+    "item",
+    "kbd",
+    "table",
+    "tree-view",
+    "carousel",
+  ],
   Feedback: ["alert", "toast", "progress", "meter", "spinner", "skeleton", "empty-state"],
   Layout: [
     "card",

@@ -1,7 +1,7 @@
 "use client";
 
-import { Icon } from "../../lib/icon/icon";
 import { DropdownMenu, DropdownMenuItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { type BreadcrumbItem, type BreadcrumbProps, breadcrumbStyles } from "./styles";
 
 const styles = breadcrumbStyles();

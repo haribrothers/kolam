@@ -16,7 +16,7 @@ import { Toaster, toast } from "../src/toast";
 
 // The project's icon file as `kolam icons use phosphor` leaves it: the same createIcon call, with
 // the Phosphor adapter in place of Lucide's. The components themselves are not touched.
-vi.mock("../lib/icon/icon", async () => {
+vi.mock("../src/icon/icon", async () => {
   const { createIcon } = await import("@kolamui/icons");
   const { phosphor } = await import("@kolamui/icons/phosphor");
   return { Icon: createIcon({ pack: phosphor }) };

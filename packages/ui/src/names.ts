@@ -38,6 +38,8 @@ export const componentNames = [
   "field",
   "file-upload",
   "hover-card",
+  "icon",
+  "illustration",
   "input",
   "input-group",
   "input-otp",

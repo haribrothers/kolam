@@ -2,8 +2,8 @@
 
 import { Dialog as RadixDialog } from "radix-ui";
 import { useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import {
   DescriptionContext,
   type SheetContentProps,

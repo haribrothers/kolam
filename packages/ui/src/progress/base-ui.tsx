@@ -1,7 +1,7 @@
 "use client";
 
 import { Progress as BaseProgress } from "@base-ui/react/progress";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   clampPercent,
   type ProgressProps,

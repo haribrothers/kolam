@@ -2,8 +2,8 @@
 
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import type { ReactElement } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import {
   type SheetContentProps,
   SheetContext,

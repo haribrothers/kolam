@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, useId, useRef } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Dialog, DialogContent, DialogTitle } from "../dialog";
+import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
   type Command,

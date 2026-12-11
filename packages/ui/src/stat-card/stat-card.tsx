@@ -2,7 +2,7 @@
 
 import { useNumberTicker } from "@kolamui/motion";
 import { useRef } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type StatCardProps, statCardStyles } from "./styles";
 
 /** Whether a change is good, bad or neither, given which way is good. */

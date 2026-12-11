@@ -2,7 +2,7 @@
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { type ReactNode, useMemo, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type ComboboxItem, type ComboboxProps, comboboxStyles } from "./styles";
 
 /** An offer to add the typed text, listed after the matches. */

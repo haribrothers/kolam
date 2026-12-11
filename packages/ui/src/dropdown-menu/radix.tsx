@@ -2,7 +2,7 @@
 
 import { ContextMenu, Menubar, DropdownMenu as RadixDropdownMenu } from "radix-ui";
 import { useContext, useEffect, useId, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
   ariaShortcut,

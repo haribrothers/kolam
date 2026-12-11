@@ -1,8 +1,8 @@
 "use client";
 
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import { DropdownMenu } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { type ButtonGroupMenuProps, type ButtonGroupProps, buttonGroupStyles } from "./styles";
 
 /** Related buttons joined into one control, or a main action with a menu. */

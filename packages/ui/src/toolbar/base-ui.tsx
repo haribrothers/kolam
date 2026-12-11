@@ -4,8 +4,8 @@ import { Toggle } from "@base-ui/react/toggle";
 import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { useContext, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { Separator } from "../separator";
 import {
   focusEnd,

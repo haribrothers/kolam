@@ -90,7 +90,10 @@ export const commandSections: readonly { title: string; commands: readonly strin
     title: "Themes and migration",
     commands: ["theme add", "theme list", "theme set", "migrate primitives", "migrate from-shadcn"],
   },
-  { title: "Icons", commands: ["icons use", "icons check", "icons add-pack"] },
+  {
+    title: "Icons and illustrations",
+    commands: ["icons use", "icons check", "icons add-pack", "illustrations add-pack"],
+  },
   { title: "Registry authors", commands: ["registry init", "dev", "docs", "check", "build"] },
   { title: "AI and privacy", commands: ["mcp", "telemetry"] },
 ];
@@ -138,6 +141,7 @@ export const flagNotes: Readonly<Record<string, { type?: string; default?: strin
   "migrate from-shadcn --keep": { type: "comma-separated names" },
   "theme add --scoped": {},
   "icons add-pack --name": { type: "kebab-case name" },
+  "illustrations add-pack --name": { type: "kebab-case name" },
   "icons add-pack --fallback": {
     type: quoted(iconLibrary.options.filter((id) => id !== "custom")),
     default: '"lucide"',

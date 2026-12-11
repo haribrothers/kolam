@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover";
 import { type TimePickerProps, timePickerStyles } from "./styles";
 

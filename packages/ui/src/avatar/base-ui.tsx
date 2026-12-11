@@ -1,7 +1,7 @@
 "use client";
 
 import { Avatar as BaseAvatar } from "@base-ui/react/avatar";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   AvatarGroupContext,
   type AvatarGroupProps,

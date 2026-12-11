@@ -2,7 +2,7 @@
 
 import { Checkbox as RadixCheckbox } from "radix-ui";
 import { useId } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type CheckboxProps, checkboxStyles } from "./styles";
 
 function Marks({ check, dash }: { check: string; dash: string }) {

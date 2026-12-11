@@ -2,7 +2,7 @@
 
 import { NavigationMenu as RadixNavigationMenu } from "radix-ui";
 import { useContext, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,

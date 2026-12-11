@@ -2,7 +2,6 @@
 
 import { Dialog as RadixDialog } from "radix-ui";
 import { useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import {
   Drawer,
@@ -15,6 +14,7 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "../drawer";
+import { Icon } from "../icon";
 import {
   DescriptionContext,
   type DialogContentProps,

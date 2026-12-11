@@ -11,7 +11,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type SelectGroupProps,
   type SelectItemProps,

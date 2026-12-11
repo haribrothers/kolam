@@ -1,7 +1,7 @@
 "use client";
 
 import { Accordion as RadixAccordion } from "radix-ui";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type AccordionContentProps,
   type AccordionItemProps,

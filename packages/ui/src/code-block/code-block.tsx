@@ -2,7 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { HighlighterCore } from "shiki/core";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../tabs";
 import { type CodeBlockProps, codeBlockStyles } from "./styles";
 

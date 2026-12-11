@@ -2,7 +2,7 @@
 // drawn on a 24 × 24 grid, removes anything that could run code or load from elsewhere, turns
 // hard-coded colours into currentColor and prints the drawing as JSX.
 
-interface ElementNode {
+export interface ElementNode {
   type: "element";
   tag: string;
   attrs: [string, string][];
@@ -12,7 +12,7 @@ interface TextNode {
   type: "text";
   text: string;
 }
-type SvgNode = ElementNode | TextNode;
+export type SvgNode = ElementNode | TextNode;
 
 const entities: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 const decode = (text: string) =>
@@ -95,7 +95,10 @@ export interface CleanedSvg {
   recoloured: boolean;
 }
 
-function cleanStyle(style: string, removed: string[], recolour: () => void): string {
+/** Turns a hard-coded colour into what the drawing uses instead, given the property it sets. */
+export type Recolour = (value: string, property: string) => string;
+
+function cleanStyle(style: string, removed: string[], recolour: Recolour): string {
   const kept: string[] = [];
   for (const declaration of style.split(";")) {
     const [property, ...rest] = declaration.split(":");
@@ -106,16 +109,13 @@ function cleanStyle(style: string, removed: string[], recolour: () => void): str
       removed.push(`a style that loads from elsewhere (${name})`);
       continue;
     }
-    if (colourProperties.has(name) && !keepsColour(value)) {
-      value = "currentColor";
-      recolour();
-    }
+    if (colourProperties.has(name) && !keepsColour(value)) value = recolour(value, name);
     kept.push(`${name}:${value}`);
   }
   return kept.join(";");
 }
 
-function cleanElement(node: ElementNode, removed: string[], recolour: () => void): ElementNode {
+function cleanElement(node: ElementNode, removed: string[], recolour: Recolour): ElementNode {
   const attrs: [string, string][] = [];
   for (const [name, raw] of node.attrs) {
     const lower = name.toLowerCase();
@@ -143,10 +143,7 @@ function cleanElement(node: ElementNode, removed: string[], recolour: () => void
       removed.push(`a ${lower} that loads from elsewhere`);
       continue;
     }
-    if (colourProperties.has(lower) && !keepsColour(value)) {
-      value = "currentColor";
-      recolour();
-    }
+    if (colourProperties.has(lower) && !keepsColour(value)) value = recolour(value, lower);
     attrs.push([name, value]);
   }
   const children: SvgNode[] = [];
@@ -191,14 +188,46 @@ export function gridProblem(svg: ElementNode): string | undefined {
   return undefined;
 }
 
-/** Removes what could run or load, recolours, and reports what changed. */
-export function cleanSvg(svg: ElementNode): CleanedSvg {
+/**
+ * Removes what could run or load, recolours, and reports what changed. Each hard-coded colour
+ * becomes currentColor, or what `recolour` returns for it.
+ */
+export function cleanSvg(svg: ElementNode, recolour?: Recolour): CleanedSvg {
   const removed: string[] = [];
   let recoloured = false;
-  const root = cleanElement(svg, removed, () => {
-    recoloured = true;
+  const root = cleanElement(svg, removed, (value, property) => {
+    const next = recolour ? recolour(value, property) : "currentColor";
+    if (next !== value) recoloured = true;
+    return next;
   });
   return { root, removed: [...new Set(removed)], recoloured };
+}
+
+/** Every hard-coded colour a drawing sets, with the property that sets it, in document order. */
+export function colourUses(svg: ElementNode): { value: string; property: string }[] {
+  const uses: { value: string; property: string }[] = [];
+  const visit = (node: ElementNode) => {
+    for (const [name, value] of node.attrs) {
+      const lower = name.toLowerCase();
+      if (lower === "style") {
+        for (const declaration of value.split(";")) {
+          const [property, ...rest] = declaration.split(":");
+          const key = property?.trim().toLowerCase() ?? "";
+          const colour = rest.join(":").trim();
+          if (colourProperties.has(key) && colour && !keepsColour(colour)) {
+            uses.push({ value: colour, property: key });
+          }
+        }
+      } else if (colourProperties.has(lower) && !keepsColour(value)) {
+        uses.push({ value, property: lower });
+      }
+    }
+    for (const child of node.children) {
+      if (child.type === "element" && !unsafeElements.has(child.tag)) visit(child);
+    }
+  };
+  visit(svg);
+  return uses;
 }
 
 /** "Rocket Launch.svg" → "rocket-launch". */
@@ -241,7 +270,7 @@ function styleObject(style: string): string {
   return `{{ ${entries.join(", ")} }}`;
 }
 
-function jsxAttrs(attrs: [string, string][]): string {
+export function jsxAttrs(attrs: [string, string][]): string {
   return attrs
     .map(([name, value]) => {
       if (name === "style") return ` style=${styleObject(value)}`;
@@ -251,7 +280,7 @@ function jsxAttrs(attrs: [string, string][]): string {
     .join("");
 }
 
-function printNode(node: SvgNode, depth: number): string {
+export function printNode(node: SvgNode, depth: number): string {
   const indent = "  ".repeat(depth);
   if (node.type === "text") return `${indent}{${JSON.stringify(node.text)}}`;
   if (node.children.length === 0) return `${indent}<${node.tag}${jsxAttrs(node.attrs)} />`;

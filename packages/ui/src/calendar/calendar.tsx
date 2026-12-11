@@ -2,7 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type CalendarProps,
   calendarStyles,

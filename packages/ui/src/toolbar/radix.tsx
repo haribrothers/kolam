@@ -2,8 +2,8 @@
 
 import { Toggle, Toolbar as ToolbarPrimitive } from "radix-ui";
 import { createContext, useContext, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { Separator } from "../separator";
 import {
   overflowEntries,

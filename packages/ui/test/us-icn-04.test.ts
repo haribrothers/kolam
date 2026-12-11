@@ -48,8 +48,9 @@ const drawingsThatArentIcons: Record<string, number> = {
   // The radio item's filled dot, a selection mark like the radio group's.
   "dropdown-menu/base-ui.tsx": 1,
   "dropdown-menu/radix.tsx": 1,
-  // The empty state's spot art.
+  // The empty state's spot art, and the spot illustrations.
   "empty-state/empty-state.tsx": 4,
+  "illustration/illustration.tsx": 1,
   // Kolam line drawings, drawn on stroke by stroke.
   "kolam-check/kolam-check.tsx": 1,
   "kolam-pattern/kolam-pattern.tsx": 1,
@@ -78,7 +79,7 @@ describe("US-ICN-04 components", () => {
   it('lists "icon" in uses for every component that draws one', async () => {
     const missing = new Set<string>();
     for (const file of (await sourceFiles(path.join(root, "src"))).filter(isComponentSource)) {
-      if (!(await readFile(file, "utf8")).includes('from "../../lib/icon/icon"')) continue;
+      if (!(await readFile(file, "utf8")).includes('from "../icon"')) continue;
       const item = JSON.parse(await readFile(path.join(path.dirname(file), "item.json"), "utf8"));
       if (!item.uses?.includes("icon")) missing.add(item.name);
     }

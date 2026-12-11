@@ -1,7 +1,7 @@
 "use client";
 
 import { Collapsible as BaseCollapsible } from "@base-ui/react/collapsible";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type CollapsibleContentProps,
   type CollapsibleProps,

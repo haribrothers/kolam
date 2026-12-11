@@ -15,7 +15,6 @@ import {
 } from "@tanstack/react-table";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type CsvColumn, downloadCsv, toCsv } from "../../lib/csv/csv";
-import { Icon } from "../../lib/icon/icon";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -49,6 +48,7 @@ import {
 } from "../../src/drawer";
 import { DropdownMenu, DropdownMenuItem, DropdownMenuSeparator } from "../../src/dropdown-menu";
 import { EmptyState } from "../../src/empty-state";
+import { Icon } from "../../src/icon";
 import { InputGroup } from "../../src/input-group";
 import { Pagination } from "../../src/pagination";
 import { RadioGroup, RadioGroupItem } from "../../src/radio-group";

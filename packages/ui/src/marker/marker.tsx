@@ -1,8 +1,8 @@
 "use client";
 
 import { type ReactNode, useId } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { shimmerKeyframes } from "../../system/shimmer";
+import { Icon } from "../icon";
 import { Spinner } from "../spinner";
 import { type MarkerProps, markerStyles } from "./styles";
 

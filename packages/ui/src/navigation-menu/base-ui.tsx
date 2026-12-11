@@ -2,7 +2,7 @@
 
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { useContext } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,

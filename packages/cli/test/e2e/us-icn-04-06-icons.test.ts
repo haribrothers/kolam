@@ -7,9 +7,9 @@ import { cleanup, kolam, project, readJson, registry, type TestItem } from "./su
 
 afterEach(cleanup);
 
-const iconFolder = fileURLToPath(new URL("../../../ui/lib/icon/", import.meta.url));
+const iconFolder = fileURLToPath(new URL("../../../ui/src/icon/", import.meta.url));
 
-/** The real icon item, built from its source folder the way the Kolam registry builds it. */
+/** The real icon component, built from its source folder the way the Kolam registry builds it. */
 async function iconItem(): Promise<TestItem> {
   const item = JSON.parse(await readFile(path.join(iconFolder, "item.json"), "utf8"));
   return {
@@ -18,8 +18,7 @@ async function iconItem(): Promise<TestItem> {
     version: item.version,
     status: item.status,
     packages: item.packages,
-    target: item.target,
-    files: { "registry/lib/icon.tsx": await readFile(path.join(iconFolder, "icon.tsx"), "utf8") },
+    files: { "registry/ui/icon.tsx": await readFile(path.join(iconFolder, "icon.tsx"), "utf8") },
   };
 }
 

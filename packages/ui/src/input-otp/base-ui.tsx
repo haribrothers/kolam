@@ -2,7 +2,7 @@
 
 import { OTPField } from "@base-ui/react/otp-field";
 import { Fragment, useId, useRef, useState } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   type InputOtpProps,
   inputOtpStyles,

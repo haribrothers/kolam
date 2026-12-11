@@ -10,7 +10,7 @@ import {
   type ReactNode,
   useContext,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import { type ItemProps, itemStyles } from "./styles";
 
 type AnyProps = Record<string, unknown>;

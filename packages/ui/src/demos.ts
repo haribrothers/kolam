@@ -39,6 +39,8 @@ import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
+import { IconDemo } from "./icon/icon.demo";
+import { IllustrationDemo } from "./illustration/illustration.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
@@ -139,6 +141,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   "hover-card": HoverCardDemo,
+  icon: IconDemo,
+  illustration: IllustrationDemo,
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,

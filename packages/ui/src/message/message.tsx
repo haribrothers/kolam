@@ -9,12 +9,12 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Components, Options } from "react-markdown";
-import { Icon } from "../../lib/icon/icon";
 import { Avatar } from "../avatar";
 import { Bubble } from "../bubble";
 import { Button } from "../button";
 import { CodeBlock } from "../code-block";
 import { CopyButton } from "../copy-button";
+import { Icon } from "../icon";
 import { Tooltip } from "../tooltip";
 import { caretKeyframes, type MessageProps, messageStyles, safeUrl } from "./styles";
 

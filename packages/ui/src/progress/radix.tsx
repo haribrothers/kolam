@@ -2,7 +2,7 @@
 
 import { Progress as RadixProgress } from "radix-ui";
 import { useId } from "react";
-import { Icon } from "../../lib/icon/icon";
+import { Icon } from "../icon";
 import {
   clampPercent,
   type ProgressProps,

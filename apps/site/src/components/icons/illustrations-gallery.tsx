@@ -2,8 +2,8 @@
 
 import { Card } from "@internal/ui/components/card";
 import { CopyButton } from "@internal/ui/components/copy-button";
+import { Illustration } from "@internal/ui/components/illustration";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
-import { Illustration } from "@internal/ui/lib/illustration";
 import { useId, useState } from "react";
 import { illustrationCards, illustrationSnippet, illustrationThemes } from "@/lib/icon-pages";
 import { sampleAttribute } from "@/lib/themes";

@@ -9,8 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Checkbox } from "../checkbox";
+import { Icon } from "../icon";
 import { type TreeItem, type TreeViewProps, treeViewStyles } from "./styles";
 
 /** Typed letters within this many milliseconds of each other build one search. */

@@ -10,9 +10,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import { DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { Textarea } from "../textarea";
 import { Tooltip } from "../tooltip";
 import { type PromptInputProps, promptInputStyles } from "./styles";

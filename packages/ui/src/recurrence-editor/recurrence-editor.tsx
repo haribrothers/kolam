@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { Icon } from "../../lib/icon/icon";
 import {
   describeRRule,
   type Frequency,
@@ -19,6 +18,7 @@ import {
   writeRRule,
 } from "../../lib/recurrence/recurrence";
 import { DatePicker } from "../date-picker";
+import { Icon } from "../icon";
 import { NumberField } from "../number-field";
 import { RadioGroup, RadioGroupItem } from "../radio-group";
 import { SegmentedControl } from "../segmented-control";
