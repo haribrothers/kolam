@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type QuestionnaireProps, type QuestionnaireQuestion, questionnaireStyles } from "./styles";
 
 type Answers = Record<string, unknown>;
@@ -13,36 +14,11 @@ function answered(question: QuestionnaireQuestion, value: unknown): boolean {
 }
 
 function ArrowIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="rtl:-scale-x-100"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
-  );
+  return <Icon name="arrow-right" />;
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="3"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5L20 7" />
-    </svg>
-  );
+  return <Icon name="check" strokeWidth={3} />;
 }
 
 /** The options' container: a radio group for one pick, a group of checkboxes for several. */

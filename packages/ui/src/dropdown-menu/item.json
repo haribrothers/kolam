@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Dropdown menu",
   "summary": "A list of actions opened from a button, with icons, shortcuts, checkable items and submenus. Opens as a drawer on phones.",
-  "uses": ["kbd"],
+  "uses": ["icon", "kbd"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

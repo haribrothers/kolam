@@ -1,24 +1,13 @@
 "use client";
 
 import { type ReactNode, useId } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { shimmerKeyframes } from "../../system/shimmer";
 import { Spinner } from "../spinner";
 import { type MarkerProps, markerStyles } from "./styles";
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <Icon name="check" />;
 }
 
 /**

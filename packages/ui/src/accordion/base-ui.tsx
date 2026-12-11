@@ -2,6 +2,7 @@
 
 import { Accordion as BaseAccordion } from "@base-ui/react/accordion";
 import { useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import {
   type AccordionContentProps,
   type AccordionItemProps,
@@ -15,19 +16,7 @@ import {
 const styles = accordionStyles();
 
 function ChevronIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+  return <Icon name="chevron-down" />;
 }
 
 /** Stacked sections that open and close. Up and Down move between triggers. */

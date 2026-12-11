@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Tags input",
   "summary": "Types free-form tags: Enter, a comma or a paste adds them, with an optional limit and suggestions.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "inputs-forms",

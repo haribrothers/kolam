@@ -2,6 +2,7 @@
 
 import { NavigationMenu as RadixNavigationMenu } from "radix-ui";
 import { useContext, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,
@@ -167,16 +168,5 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
 }
 
 function MenuIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
-  );
+  return <Icon name="menu" />;
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import { DropdownMenu } from "../dropdown-menu";
 import { type ButtonGroupMenuProps, type ButtonGroupProps, buttonGroupStyles } from "./styles";
@@ -48,17 +49,5 @@ export function ButtonGroupMenu({
 }
 
 function ChevronDownIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+  return <Icon name="chevron-down" />;
 }

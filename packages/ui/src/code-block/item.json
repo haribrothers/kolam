@@ -6,7 +6,7 @@
   "title": "Code block",
   "summary": "Code, terminal output and diffs on the dark code surface, with a file name or tabs, line numbers, highlighted lines and Copy.",
   "packages": ["shiki", "tailwind-variants"],
-  "uses": ["tabs"],
+  "uses": ["icon", "tabs"],
   "meta": {
     "category": "data-display",
     "keywords": ["code", "snippet", "syntax highlighting", "terminal", "diff", "shiki", "pre"]

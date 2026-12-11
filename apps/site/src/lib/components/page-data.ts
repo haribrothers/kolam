@@ -10,7 +10,7 @@ import type { RegistryItem } from "../registry-items.ts";
  * on production.
  */
 export interface ComponentPageData extends ComponentDoc {
-  /** "Adds components/ui/dialog.tsx and, if missing, button and drawer." */
+  /** "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon." */
   installNote: string;
   /** "Copy prompt": the install command and the files it adds. */
   prompt: string;

@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Phone input",
   "summary": "A country select and a number field that formats as you type and stores E.164.",
+  "uses": ["icon"],
   "packages": ["libphonenumber-js", "tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

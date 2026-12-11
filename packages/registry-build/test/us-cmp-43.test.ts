@@ -163,12 +163,12 @@ describe("US-CMP-43 Build every component page from one template", () => {
     expect(markdown).toContain(doc("dialog").summary);
     expect(markdown).toContain("npx kolamui add dialog");
     expect(markdown).toContain(
-      "Adds `components/ui/dialog.tsx` and, if missing, `button` and `drawer`.",
+      "Adds `components/ui/dialog.tsx` and, if missing, `button`, `drawer` and `icon`.",
     );
     expect(markdown).toContain('| `adaptive` | `"auto" \\| "dialog" \\| "drawer"` | `"auto"` |');
     for (const note of doc("dialog").accessibility) expect(markdown).toContain(`- ${note}`);
     expect(installNote(doc("dialog"))).toBe(
-      "Adds components/ui/dialog.tsx and, if missing, button and drawer.",
+      "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon.",
     );
     expect(componentPrompt(doc("dialog"))).toContain("npx kolamui add dialog");
   });

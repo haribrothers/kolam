@@ -6,7 +6,7 @@ import type { ComponentDoc } from "./component-docs.ts";
  * The registry serves it as `/r/<name>.md` and the page's "Copy as Markdown" copies the same text.
  */
 
-/** "Adds components/ui/dialog.tsx and, if missing, button and drawer." */
+/** "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon." */
 export function installNote(doc: Pick<ComponentDoc, "files" | "uses">, code = (s: string) => s) {
   const files = joinWords(doc.files.map(code));
   const uses = doc.uses.length > 0 ? ` and, if missing, ${joinWords(doc.uses.map(code))}` : "";

@@ -84,11 +84,11 @@ describe("US-MOT-16 motion moments in the components", () => {
 
   it("the checkbox tick draws over --check-draw-duration", () => {
     render(<Checkbox label="Weekly digest" defaultChecked />);
-    const path = document.querySelector("[data-slot=checkbox] svg path, svg path");
-    expect(path).toHaveAttribute("pathLength", "1");
-    const svg = path?.closest("svg");
+    const svg = document.querySelector("svg[data-icon=check]");
+    expect(svg?.querySelector("path")).not.toBeNull();
+    expect(svg?.getAttribute("class")).toContain("[&_path]:[stroke-dasharray:25]");
     expect(svg?.getAttribute("class")).toContain(
-      "[&>path]:duration-[var(--check-draw-duration,var(--duration-fast))]",
+      "[&_path]:duration-[var(--check-draw-duration,var(--duration-fast))]",
     );
   });
 

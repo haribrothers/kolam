@@ -9,39 +9,15 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type InputProps, inputStyles } from "./styles";
 
 function ClearIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
+  return <Icon name="x" />;
 }
 
 function EyeIcon({ off }: { off: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-      <circle cx="12" cy="12" r="3" />
-      {off ? <path d="M4 4l16 16" /> : null}
-    </svg>
-  );
+  return off ? <Icon name="eye-off" /> : <Icon name="eye" />;
 }
 
 /** Sets the value as typing would, so React's onChange runs for controlled and uncontrolled inputs. */

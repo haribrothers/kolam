@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Time zone select",
   "summary": "Finds a time zone by city, country or offset, with the device's zone first and offsets for today's date. The value is an IANA zone.",
-  "uses": ["combobox"],
+  "uses": ["combobox", "icon"],
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

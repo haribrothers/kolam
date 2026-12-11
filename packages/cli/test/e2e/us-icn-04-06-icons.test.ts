@@ -1,4 +1,5 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
@@ -132,6 +133,118 @@ describe("US-ICN-04", () => {
     // The fixture already lists @kolamui/icons, so both only add Tabler's package.
     expect(packages(init.installs)).toEqual(["@tabler/icons-react"]);
     expect(packages(use.installs)).toEqual(["@tabler/icons-react"]);
+  });
+});
+
+/** A built item from Kolam's registry source project, as the test registry takes it. */
+interface SourceItem {
+  name: string;
+  kind: string;
+  version: string;
+  status?: TestItem["status"];
+  uses?: string[];
+  packages?: string[];
+  primitives?: ("base-ui" | "radix")[];
+  primitivePackages?: Record<string, string[]>;
+  files: (string | { path: string; target: string })[];
+  variants?: { radix?: { files: string[] } };
+}
+
+/**
+ * Kolam's own components and the icon item, built from packages/ui the way the Kolam registry
+ * builds them: components import `@/components/ui/icon` and list "icon" in uses.
+ */
+async function kolamItems(names: string[]): Promise<TestItem[]> {
+  const out = await mkdtemp(path.join(tmpdir(), "kolam-source-"));
+  sourceDirs.push(out);
+  // The registry build is a private workspace package, loaded by path so the CLI's type-check
+  // leaves its sources alone.
+  const build = new URL("../../../registry-build/src/kolam-items.ts", import.meta.url).href;
+  const { writeSourceProject } = (await import(/* @vite-ignore */ build)) as {
+    writeSourceProject(uiSrc: string, outDir: string): Promise<{ items: SourceItem[] }>;
+  };
+  const manifest = await writeSourceProject(
+    fileURLToPath(new URL("../../../ui/src", import.meta.url)),
+    out,
+  );
+  const read = async (files: string[]) =>
+    Object.fromEntries(
+      await Promise.all(
+        files.map(async (file) => [file, await readFile(path.join(out, file), "utf8")] as const),
+      ),
+    );
+  const items: TestItem[] = [];
+  for (const name of names) {
+    const item = manifest.items.find((entry) => entry.name === name) as SourceItem;
+    const files = item.files.map((file) => (typeof file === "string" ? file : file.path));
+    const first = item.files[0];
+    const target = typeof first === "object" ? first.target : undefined;
+    items.push({
+      name: item.name,
+      kind: item.kind as TestItem["kind"],
+      version: item.version,
+      status: item.status,
+      ...(item.uses ? { uses: item.uses } : {}),
+      ...(item.packages ? { packages: item.packages } : {}),
+      ...(item.primitives ? { primitives: item.primitives } : {}),
+      ...(item.primitivePackages ? { primitivePackages: item.primitivePackages } : {}),
+      ...(target ? { target } : {}),
+      files: await read(files),
+      ...(item.variants?.radix ? { radixFiles: await read(item.variants.radix.files) } : {}),
+    });
+  }
+  return items;
+}
+
+const sourceDirs: string[] = [];
+afterEach(async () => {
+  for (const dir of sourceDirs.splice(0)) await rm(dir, { recursive: true, force: true });
+});
+
+describe("US-ICN-04 installed components", () => {
+  const components = ["alert", "accordion", "badge", "checkbox", "copy-button"];
+  const componentFile = (dir: string, name: string) =>
+    readFile(path.join(dir, "src/components/ui", `${name}.tsx`), "utf8");
+
+  it("draw their icons through the icon file, so kolam icons use phosphor switches them with no edits", async () => {
+    const server = await registry(await kolamItems([...components, "icon"]));
+    const dir = await setUp();
+    const env = { KOLAM_REGISTRY_URL: server.url };
+    const add = await kolam(["add", ...components], { cwd: dir, env });
+    expect(add.exitCode, add.stdout + add.stderr).toBe(0);
+    // Each component brings the icon item and @kolamui/icons with it.
+    expect(add.installs.join(" ")).toContain("@kolamui/icons");
+    expect(await iconFile(dir)).toContain(
+      'import { lucide as pack } from "@kolamui/icons/lucide";',
+    );
+    const before: Record<string, string> = {};
+    for (const name of components) {
+      const source = await componentFile(dir, name);
+      expect(source, name).toMatch(/import \{ Icon\b[^}]*\} from "@\/components\/ui\/icon";/);
+      expect(source, name).toMatch(/<Icon\b/);
+      expect(source, name).not.toMatch(/<svg\b|lucide-react|@kolamui\/icons/);
+      before[name] = source;
+    }
+
+    const use = await kolam(["icons", "use", "phosphor"], { cwd: dir });
+    expect(use.exitCode).toBe(0);
+    expect(use.installs).toEqual(["npm install @kolamui/icons @phosphor-icons/react"]);
+    const icon = await iconFile(dir);
+    expect(icon).toContain('import { phosphor as pack } from "@kolamui/icons/phosphor";');
+    expect(icon).not.toContain("@kolamui/icons/lucide");
+    // The components are byte for byte as installed: the one icon file now draws them in Phosphor.
+    for (const name of components) expect(await componentFile(dir, name), name).toBe(before[name]);
+
+    // Every name the components ask for is in Phosphor, so nothing falls back or renders blank.
+    const check = await kolam(["icons", "check", "--json"], { cwd: dir });
+    expect(check.exitCode).toBe(0);
+    const { result } = JSON.parse(check.stdout);
+    expect(result.used).toBeGreaterThan(0);
+    expect(result.missing).toEqual([]);
+
+    // Nothing was edited, so diff has nothing to merge, the icon file included.
+    const diff = await kolam(["diff", ...components, "icon", "--exit-code"], { cwd: dir, env });
+    expect(diff.exitCode, diff.stdout + diff.stderr).toBe(0);
   });
 });
 

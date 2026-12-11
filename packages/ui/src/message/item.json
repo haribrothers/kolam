@@ -6,7 +6,7 @@
   "title": "Message",
   "summary": "One turn in a conversation: who said it, what they said in Markdown, and what can be done with it.",
   "packages": ["react-markdown", "remark-gfm", "tailwind-variants"],
-  "uses": ["avatar", "bubble", "button", "code-block", "copy-button", "tooltip"],
+  "uses": ["avatar", "bubble", "button", "code-block", "copy-button", "icon", "tooltip"],
   "meta": {
     "category": "ai-chat",
     "keywords": ["chat", "assistant", "ai", "conversation", "markdown", "reply", "streaming"]

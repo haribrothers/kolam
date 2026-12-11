@@ -33,7 +33,7 @@ test.describe("US-CMP-41 Read a component page", () => {
     await expect(installation.locator("pre")).toHaveText("$ npx kolamui add dialog");
     await expect(installation.getByRole("button", { name: "Copy code" })).toBeVisible();
     await expect(installation).toContainText(
-      "Adds components/ui/dialog.tsx and, if missing, button and drawer.",
+      "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon.",
     );
   });
 

@@ -14,9 +14,13 @@ import {
   ChevronDown as LucideChevronDown,
   ChevronLeft as LucideChevronLeft,
   ChevronRight as LucideChevronRight,
+  ChevronsUpDown as LucideChevronsUpDown,
   ChevronUp as LucideChevronUp,
   CircleAlert as LucideCircleAlert,
+  CircleCheck as LucideCircleCheck,
+  CircleDashed as LucideCircleDashed,
   CircleHelp as LucideCircleHelp,
+  CircleX as LucideCircleX,
   Clock as LucideClock,
   Cloud as LucideCloud,
   Code as LucideCode,
@@ -34,6 +38,7 @@ import {
   Funnel as LucideFunnel,
   GitBranch as LucideGitBranch,
   Globe as LucideGlobe,
+  GripVertical as LucideGripVertical,
   Heart as LucideHeart,
   House as LucideHouse,
   Image as LucideImage,
@@ -54,14 +59,18 @@ import {
   Minus as LucideMinus,
   Moon as LucideMoon,
   Palette as LucidePalette,
+  PanelLeft as LucidePanelLeft,
   Paperclip as LucidePaperclip,
   Pause as LucidePause,
   Pencil as LucidePencil,
   Phone as LucidePhone,
+  Pipette as LucidePipette,
   Play as LucidePlay,
   Plus as LucidePlus,
   Redo2 as LucideRedo2,
   RefreshCw as LucideRefreshCw,
+  Repeat as LucideRepeat,
+  RotateCcw as LucideRotateCcw,
   Search as LucideSearch,
   Send as LucideSend,
   Settings as LucideSettings,
@@ -69,10 +78,12 @@ import {
   ShoppingCart as LucideShoppingCart,
   SlidersHorizontal as LucideSlidersHorizontal,
   Sparkles as LucideSparkles,
+  Square as LucideSquare,
   SquareTerminal as LucideSquareTerminal,
   Star as LucideStar,
   Sun as LucideSun,
   Tag as LucideTag,
+  ThumbsUp as LucideThumbsUp,
   Trash2 as LucideTrash2,
   TriangleAlert as LucideTriangleAlert,
   Undo2 as LucideUndo2,
@@ -80,6 +91,7 @@ import {
   User as LucideUser,
   Users as LucideUsers,
   WifiOff as LucideWifiOff,
+  Wrench as LucideWrench,
   X as LucideX,
   Zap as LucideZap,
 } from "lucide-react";
@@ -301,4 +313,49 @@ export const GitBranch = /* @__PURE__ */ namedIcon(
 export const Palette = /* @__PURE__ */ namedIcon(
   "palette",
   /* @__PURE__ */ lucideDrawing(LucidePalette),
+);
+export const CircleCheck = /* @__PURE__ */ namedIcon(
+  "circle-check",
+  /* @__PURE__ */ lucideDrawing(LucideCircleCheck),
+);
+export const CircleX = /* @__PURE__ */ namedIcon(
+  "circle-x",
+  /* @__PURE__ */ lucideDrawing(LucideCircleX),
+);
+export const ChevronsUpDown = /* @__PURE__ */ namedIcon(
+  "chevrons-up-down",
+  /* @__PURE__ */ lucideDrawing(LucideChevronsUpDown),
+);
+export const GripVertical = /* @__PURE__ */ namedIcon(
+  "grip-vertical",
+  /* @__PURE__ */ lucideDrawing(LucideGripVertical),
+);
+export const PanelLeft = /* @__PURE__ */ namedIcon(
+  "panel-left",
+  /* @__PURE__ */ lucideDrawing(LucidePanelLeft),
+);
+export const Pipette = /* @__PURE__ */ namedIcon(
+  "pipette",
+  /* @__PURE__ */ lucideDrawing(LucidePipette),
+);
+export const Repeat = /* @__PURE__ */ namedIcon(
+  "repeat",
+  /* @__PURE__ */ lucideDrawing(LucideRepeat),
+);
+export const RotateCcw = /* @__PURE__ */ namedIcon(
+  "rotate-ccw",
+  /* @__PURE__ */ lucideDrawing(LucideRotateCcw),
+);
+export const Stop = /* @__PURE__ */ namedIcon("stop", /* @__PURE__ */ lucideDrawing(LucideSquare));
+export const ThumbsUp = /* @__PURE__ */ namedIcon(
+  "thumbs-up",
+  /* @__PURE__ */ lucideDrawing(LucideThumbsUp),
+);
+export const Wrench = /* @__PURE__ */ namedIcon(
+  "wrench",
+  /* @__PURE__ */ lucideDrawing(LucideWrench),
+);
+export const CircleDashed = /* @__PURE__ */ namedIcon(
+  "circle-dashed",
+  /* @__PURE__ */ lucideDrawing(LucideCircleDashed),
 );

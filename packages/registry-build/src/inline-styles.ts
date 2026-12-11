@@ -113,12 +113,27 @@ const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
  */
 const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
 
+/** The folder a lib item installs into when its item.json sets `target`. */
+export type LibTarget = "components" | "hooks" | "ui";
+
+const libTargetFolders: Record<LibTarget, string> = {
+  components: "@/components",
+  hooks: "@/hooks",
+  ui: "@/components/ui",
+};
+
 /**
  * Points imports of other items at their installed folders, which the CLI then rewrites to the
  * project's aliases: components (`../label`) at `@/components/ui/label` and lib modules
- * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`. Every imported item must be in `uses`.
+ * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`, or at the folder their `target`
+ * names (`libTargets`), such as `@/components/ui/icon` for the icon item. Every imported item must
+ * be in `uses`.
  */
-export function linkItemImports(source: string, item: { name: string; uses?: string[] }): string {
+export function linkItemImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  libTargets: Readonly<Record<string, LibTarget>> = {},
+): string {
   const check = (used: string, path: string) => {
     if (!item.uses?.includes(used)) {
       throw new Error(`${item.name} imports ${path}; add "${used}" to uses in its item.json.`);
@@ -127,7 +142,9 @@ export function linkItemImports(source: string, item: { name: string; uses?: str
   return source
     .replace(libImport, (match, keyword: string, quote: string, used: string) => {
       check(used, match.slice(keyword.length + 1, -1));
-      return `${keyword}${quote}@/lib/${used}${quote}`;
+      const target = libTargets[used];
+      const folder = target ? libTargetFolders[target] : "@/lib";
+      return `${keyword}${quote}${folder}/${used}${quote}`;
     })
     .replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
       check(used, `../${used}`);

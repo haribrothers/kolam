@@ -2,6 +2,7 @@
 
 import { Toggle, Toolbar as ToolbarPrimitive } from "radix-ui";
 import { createContext, useContext, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem } from "../dropdown-menu";
 import { Separator } from "../separator";
 import {
@@ -216,11 +217,5 @@ export function ToolbarSeparator({ className }: ToolbarSeparatorProps) {
 }
 
 function MoreIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="1.5" />
-      <circle cx="12" cy="12" r="1.5" />
-      <circle cx="19" cy="12" r="1.5" />
-    </svg>
-  );
+  return <Icon name="more-horizontal" />;
 }

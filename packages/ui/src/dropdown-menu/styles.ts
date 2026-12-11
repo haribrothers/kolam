@@ -39,7 +39,7 @@ export const dropdownMenuStyles = tv({
     destructiveIcon: "text-danger-text",
     label: "min-w-0 flex-1 truncate",
     chevron:
-      "ms-auto flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground rtl:-scale-x-100 [&_svg]:size-full",
+      "ms-auto flex size-icon-sm shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-full",
     shortcut:
       "ms-auto flex shrink-0 items-center ps-4 in-data-disabled:[&_[data-slot=kbd-key]]:text-faint-foreground",
     groupLabel: "px-2 pt-1.5 pb-1 text-muted-foreground text-xs",

@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Date picker",
   "summary": "A date field people type into in their own format, with a calendar in a popover and optional quick picks.",
-  "uses": ["calendar", "input", "popover"],
+  "uses": ["calendar", "icon", "input", "popover"],
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

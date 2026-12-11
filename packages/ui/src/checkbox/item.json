@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Checkbox",
   "summary": "Turns one option on or off, or shows a parent row as partly ticked. Default and card variants, with a label, description and error.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

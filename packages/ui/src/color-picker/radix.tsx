@@ -2,6 +2,7 @@
 
 import { Popover } from "radix-ui";
 import { useId } from "react";
+import { Icon } from "../../lib/icon/icon";
 import {
   areaGradient,
   type ColorPickerProps,
@@ -19,43 +20,11 @@ type PanelProps = Pick<
 > & { picker: ReturnType<typeof useColorPicker>; className?: string };
 
 function EyeDropperIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14.5 5.5l4 4M17 3a2.1 2.1 0 0 1 3 3l-2.5 2.5-3-3z" />
-      <path d="M14.5 6.5L5 16v3h3l9.5-9.5" />
-    </svg>
-  );
+  return <Icon name="pipette" />;
 }
 
 function ContrastIcon({ level }: { level: "all" | "large" | "none" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {level === "all" ? (
-        <path d="M5 12l5 5L20 7" />
-      ) : (
-        <>
-          <path d="M12 4L2.5 20h19z" />
-          <path d="M12 10v4M12 17h.01" />
-        </>
-      )}
-    </svg>
-  );
+  return level === "all" ? <Icon name="check" /> : <Icon name="alert-triangle" />;
 }
 
 /** The area, hue, opacity, hex field, eyedropper, swatches and contrast check. */

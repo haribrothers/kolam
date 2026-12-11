@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Sheet",
   "summary": "A panel that slides in from any side at 360, 480 or 640 px, keeping the page visible as context.",
-  "uses": ["button"],
+  "uses": ["button", "icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

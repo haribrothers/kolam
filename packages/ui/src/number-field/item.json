@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Number field",
   "summary": "A number with step buttons, limits and locale formatting, with an optional unit and a scrubbable label. Base UI only.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

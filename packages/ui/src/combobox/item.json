@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Combobox",
   "summary": "A select you can type into to filter. Single, multiple with chips, or creatable.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

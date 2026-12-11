@@ -2,6 +2,7 @@
 
 import { Progress as RadixProgress } from "radix-ui";
 import { useId } from "react";
+import { Icon } from "../../lib/icon/icon";
 import {
   clampPercent,
   type ProgressProps,
@@ -137,18 +138,5 @@ export function Progress({
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M8 12.5l2.5 2.5L16 9.5" />
-    </svg>
-  );
+  return <Icon name="circle-check" />;
 }

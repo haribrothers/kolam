@@ -10,57 +10,18 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import { DropdownMenu, DropdownMenuRadioGroup, DropdownMenuRadioItem } from "../dropdown-menu";
 import { Textarea } from "../textarea";
 import { Tooltip } from "../tooltip";
 import { type PromptInputProps, promptInputStyles } from "./styles";
 
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-const PaperclipIcon = () => (
-  <Icon>
-    <path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9" />
-  </Icon>
-);
-const ToolsIcon = () => (
-  <Icon>
-    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-    <circle cx="16" cy="7" r="2" />
-    <circle cx="10" cy="17" r="2" />
-  </Icon>
-);
-const ChevronIcon = () => (
-  <Icon>
-    <path d="M6 9l6 6 6-6" />
-  </Icon>
-);
-const SendIcon = () => (
-  <Icon>
-    <path d="M12 19V5M6 11l6-6 6 6" />
-  </Icon>
-);
-function StopIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="7" y="7" width="10" height="10" rx="1.5" />
-    </svg>
-  );
-}
+const PaperclipIcon = () => <Icon name="paperclip" />;
+const ToolsIcon = () => <Icon name="sliders" />;
+const ChevronIcon = () => <Icon name="chevron-down" />;
+const SendIcon = () => <Icon name="arrow-up" />;
+const StopIcon = () => <Icon name="stop" fill="currentColor" />;
 
 /**
  * Where people write to an assistant: the text grows from one line to eight, Enter sends and

@@ -29,12 +29,13 @@ export const checkboxStyles = tv({
     ],
     indicator: "flex items-center justify-center [&_svg]:size-3.5",
     // The tick draws on over --check-draw-duration (--duration-fast; 0ms shows it at once); with
-    // reduced motion it fades in at --duration-fast instead.
+    // reduced motion it fades in at --duration-fast instead. The dash is 25 units, longer than any
+    // pack's tick on its 24-unit grid, so the whole line draws; filled ticks simply appear.
     check: [
       "hidden group-aria-checked/checkbox:block",
-      "[&>path]:[stroke-dasharray:1] [&>path]:transition-[stroke-dashoffset] [&>path]:duration-[var(--check-draw-duration,var(--duration-fast))] [&>path]:ease-enter",
-      "motion-safe:[&>path]:starting:[stroke-dashoffset:1]",
-      "motion-reduce:[&>path]:transition-opacity motion-reduce:[&>path]:duration-(--duration-fast) motion-reduce:[&>path]:starting:opacity-0",
+      "[&_path]:[stroke-dasharray:25] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-[var(--check-draw-duration,var(--duration-fast))] [&_path]:ease-enter",
+      "motion-safe:[&_path]:starting:[stroke-dashoffset:25]",
+      "motion-reduce:[&_path]:transition-opacity motion-reduce:[&_path]:duration-(--duration-fast) motion-reduce:[&_path]:starting:opacity-0",
     ],
     dash: "hidden group-aria-[checked=mixed]/checkbox:block",
     text: "flex min-w-0 flex-col gap-0.5 group-data-disabled/field:opacity-(--opacity-disabled)",

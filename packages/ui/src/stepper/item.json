@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Stepper",
   "summary": "Shows progress through a multi-step task, horizontal or vertical, with error steps and clickable completed steps.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "navigation",

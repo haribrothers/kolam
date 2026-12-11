@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Badge",
   "summary": "A short label for a status, a count or a category, with an optional dot and remove button. Status colours always come with a word.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "data-display",

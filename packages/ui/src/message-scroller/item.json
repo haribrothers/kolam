@@ -6,7 +6,7 @@
   "title": "Message scroller",
   "summary": "Keeps a conversation in place: follows a streaming reply at the newest message, holds the reader's place when they scroll up, and loads older messages without a jump.",
   "packages": ["tailwind-variants"],
-  "uses": ["button", "scroll-area", "spinner"],
+  "uses": ["button", "icon", "scroll-area", "spinner"],
   "meta": {
     "category": "ai-chat",
     "keywords": [

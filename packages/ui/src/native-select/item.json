@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Native select",
   "summary": "The browser's own select, styled to match. Works without JavaScript; best for long, plain lists.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "inputs-forms",

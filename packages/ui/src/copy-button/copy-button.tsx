@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type CopyButtonProps, copyButtonStyles } from "./styles";
 
 /** How long "Copied" shows before the button returns to idle: two seconds. */
@@ -8,36 +9,11 @@ const CONFIRM_FOR = 2000;
 const FAILED_MESSAGE = "Couldn't copy. The text is selected so you can copy it.";
 
 function CopyIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 9h11v11H9z" />
-      <path d="M5 15H4V4h11v1" />
-    </svg>
-  );
+  return <Icon name="copy" />;
 }
 
 function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <Icon name="check" strokeWidth={2.5} className={className} />;
 }
 
 /**

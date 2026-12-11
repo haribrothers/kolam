@@ -3,7 +3,13 @@ import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
 import type { EffectMeta } from "./effect-controls.ts";
 import { writeEffectItems } from "./effect-items.ts";
-import { inlineStyles, inlineSystem, linkItemImports, tidyImports } from "./inline-styles.ts";
+import {
+  inlineStyles,
+  inlineSystem,
+  type LibTarget,
+  linkItemImports,
+  tidyImports,
+} from "./inline-styles.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -38,6 +44,7 @@ export async function writeSourceProject(
 ): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
   const system = await readSystem(path.join(uiSrc, "..", "system"));
+  const libTargets = await readLibTargets(path.join(uiSrc, "..", "lib"));
   const items: RegistryManifest["items"] = [];
   for (const name of (await readdir(uiSrc)).sort()) {
     const folder = path.join(uiSrc, name);
@@ -55,7 +62,16 @@ export async function writeSourceProject(
     const meta = Object.keys(fullMeta).length > 0 ? { meta: fullMeta } : {};
     const docsFile = await writeDocs(outDir, name, docs.get(name));
     if (
-      await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)
+      await emit(
+        outDir,
+        `registry/ui/${name}.tsx`,
+        folder,
+        `${name}.tsx`,
+        styles,
+        system,
+        item,
+        libTargets,
+      )
     ) {
       items.push({
         name: item.name,
@@ -74,7 +90,16 @@ export async function writeSourceProject(
       continue;
     }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
-    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system, item);
+    await emit(
+      outDir,
+      `registry/ui/${name}.tsx`,
+      folder,
+      "base-ui.tsx",
+      styles,
+      system,
+      item,
+      libTargets,
+    );
     const hasRadix = await emit(
       outDir,
       `registry/radix/${name}.tsx`,
@@ -83,6 +108,7 @@ export async function writeSourceProject(
       styles,
       system,
       item,
+      libTargets,
     );
     if (hasRadix) primitives.push("radix");
 
@@ -109,7 +135,7 @@ export async function writeSourceProject(
       ...meta,
     });
   }
-  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir)));
+  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
   items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
@@ -136,7 +162,25 @@ async function writeDocs(
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "lib";
   /** The alias folder the module installs into instead of `lib`, such as `components`. */
-  target?: "components" | "hooks" | "ui";
+  target?: LibTarget;
+}
+
+/** The lib items that install outside the lib folder, by name, with the folder they go to. */
+async function readLibTargets(libDir: string): Promise<Record<string, LibTarget>> {
+  const targets: Record<string, LibTarget> = {};
+  let names: string[] = [];
+  try {
+    names = await readdir(libDir);
+  } catch {
+    return targets;
+  }
+  for (const name of names) {
+    const file = path.join(libDir, name, "item.json");
+    if (!(await exists(file))) continue;
+    const item = JSON.parse(await readFile(file, "utf8")) as LibItemJson;
+    if (item.target) targets[item.name] = item.target;
+  }
+  return targets;
 }
 
 /**
@@ -144,7 +188,11 @@ interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackage
  * `<name>.tsx` for a module with React components) into lib items: plain modules with no
  * primitive, installed into the project's lib folder, or the folder `target` names.
  */
-async function writeLibItems(libDir: string, outDir: string): Promise<RegistryManifest["items"]> {
+async function writeLibItems(
+  libDir: string,
+  outDir: string,
+  libTargets: Readonly<Record<string, LibTarget>>,
+): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
   try {
     names = (await readdir(libDir)).sort();
@@ -166,7 +214,10 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
     const target = `registry/lib/${file}`;
     const source = await readFile(path.join(folder, file), "utf8");
     await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
-    await writeFile(path.join(outDir, target), tidyImports(linkItemImports(source, item)));
+    await writeFile(
+      path.join(outDir, target),
+      tidyImports(linkItemImports(source, item, libTargets)),
+    );
     items.push({
       name: item.name,
       kind: "lib",
@@ -214,6 +265,7 @@ async function emit(
   styles: string,
   system: Readonly<Record<string, string>>,
   item: Pick<ComponentItemJson, "name" | "uses">,
+  libTargets: Readonly<Record<string, LibTarget>>,
 ): Promise<boolean> {
   let component: string;
   try {
@@ -224,6 +276,9 @@ async function emit(
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
   const joined = styles ? inlineStyles(component, styles) : component;
-  await writeFile(destination, tidyImports(linkItemImports(inlineSystem(joined, system), item)));
+  await writeFile(
+    destination,
+    tidyImports(linkItemImports(inlineSystem(joined, system), item, libTargets)),
+  );
   return true;
 }

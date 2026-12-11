@@ -42,8 +42,31 @@ const types: Record<string, string> = {
 };
 const typeOf = (file: string) => types[path.extname(file)] ?? "application/octet-stream";
 
+/**
+ * This repository's own packages, such as @kolamui/icons, as built here: the playground's items
+ * may need one before its release, and the preview runs the code this checkout has.
+ */
+function workspacePackage(name: string): Map<string, string> {
+  const found = new Map<string, string>();
+  const packages = path.join(repoRoot, "packages");
+  for (const entry of readdirSync(packages)) {
+    const manifest = path.join(packages, entry, "package.json");
+    if (!existsSync(manifest)) continue;
+    const { name: own, version } = JSON.parse(readFileSync(manifest, "utf8")) as {
+      name: string;
+      version: string;
+    };
+    if (own === name) found.set(version, path.join(packages, entry));
+  }
+  return found;
+}
+
 /** Installed copies of each package in the pnpm store: version → folder. */
 function installed(name: string): Map<string, string> {
+  if (name.startsWith("@kolamui/")) {
+    const own = workspacePackage(name);
+    if (own.size > 0) return own;
+  }
   const prefix = `${name.replace("/", "+")}@`;
   const found = new Map<string, string>();
   for (const entry of readdirSync(store)) {
@@ -79,6 +102,8 @@ function folderOf(name: string, version: string): string | undefined {
   const versions = versionsOf(name);
   const exact = versions.get(version);
   if (exact) return exact;
+  // A package the site's catalog doesn't pin, such as a workspace package, is asked for as latest.
+  if (version === "latest") return [...versions.values()].at(-1);
   const best = semver.maxSatisfying([...versions.keys()], version);
   return best ? versions.get(best) : undefined;
 }

@@ -10,6 +10,7 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type ItemProps, itemStyles } from "./styles";
 
 type AnyProps = Record<string, unknown>;
@@ -17,20 +18,7 @@ type AnyProps = Record<string, unknown>;
 const InGroup = createContext(false);
 
 function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <Icon name="check" strokeWidth={2.5} className={className} />;
 }
 
 /** A list of items. Screen readers announce it as a list and count its rows. */

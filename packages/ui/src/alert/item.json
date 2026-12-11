@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Alert",
   "summary": "A message in the page with an icon, title, description and optional action. Static unless urgent, which sets role=\"alert\".",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "feedback",

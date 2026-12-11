@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { shimmerKeyframes } from "../../system/shimmer";
 import { CodeBlock } from "../code-block";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
@@ -15,49 +16,12 @@ import {
   traceStyles,
 } from "./styles";
 
-function Icon({ children }: { children: ReactNode }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {children}
-    </svg>
-  );
-}
-
-const CheckIcon = () => (
-  <Icon>
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-  </Icon>
-);
-const AlertIcon = () => (
-  <Icon>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 7.5v5M12 16h.01" />
-  </Icon>
-);
-const WaitingIcon = () => (
-  <Icon>
-    <circle cx="12" cy="12" r="9" strokeDasharray="3 3" />
-  </Icon>
-);
-const SkippedIcon = () => (
-  <Icon>
-    <path d="M7 12h10" />
-  </Icon>
-);
+const CheckIcon = () => <Icon name="check" />;
+const AlertIcon = () => <Icon name="alert-circle" />;
+const WaitingIcon = () => <Icon name="circle-dashed" />;
+const SkippedIcon = () => <Icon name="minus" />;
 /** The tile's icon when a step brings none: a tool. */
-const StepIcon = () => (
-  <Icon>
-    <path d="M14.5 6.5a4 4 0 0 0-5.2 5.2L4 17v3h3l5.3-5.3a4 4 0 0 0 5.2-5.2l-2.5 2.5-2.5-.5-.5-2.5z" />
-  </Icon>
-);
+const StepIcon = () => <Icon name="wrench" />;
 
 function StatusIcon({ status }: { status: TraceStep["status"] }) {
   switch (status) {

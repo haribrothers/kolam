@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Accordion",
   "summary": "Stacked sections that open and close, one at a time or several. Up and Down move between triggers; content animates unless motion is reduced.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

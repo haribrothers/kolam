@@ -2,52 +2,19 @@
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
 import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type NumberFieldProps, numberFieldStyles } from "./styles";
 
 function MinusIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14" />
-    </svg>
-  );
+  return <Icon name="minus" />;
 }
 
 function PlusIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M12 5v14M5 12h14" />
-    </svg>
-  );
+  return <Icon name="plus" />;
 }
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /**

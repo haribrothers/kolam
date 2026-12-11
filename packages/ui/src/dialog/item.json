@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Dialog",
   "summary": "A window over the page that asks for the person’s attention. On phones it opens as a drawer from the bottom.",
-  "uses": ["button", "drawer"],
+  "uses": ["button", "drawer", "icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

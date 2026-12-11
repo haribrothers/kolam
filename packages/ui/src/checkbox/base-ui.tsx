@@ -2,52 +2,20 @@
 
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { useId } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type CheckboxProps, checkboxStyles } from "./styles";
 
 function Marks({ check, dash }: { check: string; dash: string }) {
   return (
     <>
-      <svg
-        className={check}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M5 12.5l4.5 4.5L19 7.5" pathLength={1} />
-      </svg>
-      <svg
-        className={dash}
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="3"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M6 12h12" />
-      </svg>
+      <Icon name="check" strokeWidth={3} className={check} />
+      <Icon name="minus" strokeWidth={3} className={dash} />
     </>
   );
 }
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /** Turns one option on or off, or shows a parent row as partly ticked. Space toggles it. */

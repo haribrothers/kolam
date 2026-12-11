@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Sidebar",
   "summary": "The main navigation for an app, with groups, badges and a collapsed mode that remembers itself. Opens as a sheet on phones.",
-  "uses": ["badge", "collapsible", "sheet", "tooltip"],
+  "uses": ["badge", "collapsible", "icon", "sheet", "tooltip"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "navigation",

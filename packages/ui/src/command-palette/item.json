@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Command palette",
   "summary": "Search and run anything from the keyboard: Cmd/Ctrl + K opens it, results group and filter as you type.",
-  "uses": ["dialog", "kbd"],
+  "uses": ["dialog", "icon", "kbd"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "navigation",

@@ -3,6 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { type MouseEvent, useContext } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Kbd } from "../kbd";
 import {
   ariaShortcut,
@@ -310,19 +311,7 @@ function Shortcut({ keys }: { keys: string[] }) {
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5 9-11" />
-    </svg>
-  );
+  return <Icon name="check" />;
 }
 
 function DotIcon() {
@@ -334,17 +323,5 @@ function DotIcon() {
 }
 
 function ChevronRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
+  return <Icon name="chevron-right" />;
 }

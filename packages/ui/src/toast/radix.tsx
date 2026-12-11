@@ -3,6 +3,7 @@
 import { Toast as RadixToast } from "radix-ui";
 import { type ReactNode, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
+import { Icon } from "../../lib/icon/icon";
 import {
   dismissToast,
   purgeClosedToasts,
@@ -237,33 +238,13 @@ function VariantIcon({ variant, spin }: { variant: ToastVariant; spin: string })
   } as const;
   switch (variant) {
     case "success":
-      return (
-        <svg {...props} aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8 12.5l2.5 2.5L16 9.5" />
-        </svg>
-      );
+      return <Icon name="circle-check" />;
     case "error":
-      return (
-        <svg {...props} aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15 9l-6 6M9 9l6 6" />
-        </svg>
-      );
+      return <Icon name="circle-x" />;
     case "warning":
-      return (
-        <svg {...props} aria-hidden="true">
-          <path d="M10.3 4.2L2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z" />
-          <path d="M12 10v4M12 17h.01" />
-        </svg>
-      );
+      return <Icon name="alert-triangle" />;
     case "info":
-      return (
-        <svg {...props} aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M12 11v5M12 8h.01" />
-        </svg>
-      );
+      return <Icon name="info" />;
     case "loading":
       return (
         <svg {...props} aria-hidden="true" data-motion-essential="" className={spin}>
@@ -277,16 +258,5 @@ function VariantIcon({ variant, spin }: { variant: ToastVariant; spin: string })
 }
 
 function CloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
+  return <Icon name="x" />;
 }

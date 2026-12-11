@@ -2,6 +2,7 @@
 
 import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Temporal } from "temporal-polyfill";
+import { Icon } from "../../lib/icon/icon";
 import {
   type CalendarProps,
   calendarStyles,
@@ -20,19 +21,7 @@ const same = (a: Temporal.PlainDate | undefined, b: Temporal.PlainDate | undefin
   Boolean(a && b && a.equals(b));
 
 function Chevron({ next }: { next?: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d={next ? "M9 6l6 6-6 6" : "M15 6l-6 6 6 6"} />
-    </svg>
-  );
+  return next ? <Icon name="chevron-right" /> : <Icon name="chevron-left" />;
 }
 
 const asRange = (value: CalendarProps["selected"]): DateRange | undefined =>

@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Questionnaire",
   "summary": "Asks a few questions one at a time: single choice, multiple choice or free text, each skippable.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "inputs-forms",

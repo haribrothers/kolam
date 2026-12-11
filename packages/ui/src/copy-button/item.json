@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Copy button",
   "summary": "Copies a value and confirms it for two seconds; if copying fails, it selects the text instead.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "inputs-forms",

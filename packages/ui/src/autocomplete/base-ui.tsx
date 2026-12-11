@@ -2,6 +2,7 @@
 
 import { Autocomplete as BaseAutocomplete } from "@base-ui/react/autocomplete";
 import { useEffect, useRef, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { type AutocompleteProps, autocompleteStyles } from "./styles";
 
 /**
@@ -149,19 +150,7 @@ function isPromise(value: unknown): value is Promise<string[]> {
 }
 
 function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-4-4" />
-    </svg>
-  );
+  return <Icon name="search" />;
 }
 
 function Spinner() {

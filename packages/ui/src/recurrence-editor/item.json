@@ -7,6 +7,7 @@
   "summary": "Builds a repeat rule like \"every weekday\" or \"the last Monday of each month\" and writes it as an iCalendar RRULE, with a plain sentence and the next three dates.",
   "uses": [
     "date-picker",
+    "icon",
     "number-field",
     "radio-group",
     "recurrence",

@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import { type CarouselProps, carouselStyles } from "./styles";
 
@@ -24,37 +25,19 @@ function ChevronIcon({
   direction: "previous" | "next";
   className: string;
 }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d={direction === "previous" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
-    </svg>
+  return direction === "previous" ? (
+    <Icon name="chevron-left" className={className} />
+  ) : (
+    <Icon name="chevron-right" className={className} />
   );
 }
 
 function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="6.5" y="5" width="3.5" height="14" rx="1" />
-      <rect x="14" y="5" width="3.5" height="14" rx="1" />
-    </svg>
-  );
+  return <Icon name="pause" fill="currentColor" />;
 }
 
 function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-    </svg>
-  );
+  return <Icon name="play" fill="currentColor" />;
 }
 
 /**
@@ -285,10 +268,7 @@ export function Carousel({
             if (!atStart) goTo(index - 1);
           }}
         >
-          <ChevronIcon
-            direction="previous"
-            className={styles.arrow({ className: "rtl:-scale-x-100" })}
-          />
+          <ChevronIcon direction="previous" className={styles.arrow()} />
         </Button>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: hovering the slides pauses autoplay */}
         <div
@@ -334,10 +314,7 @@ export function Carousel({
             if (!atEnd) goTo(index + 1);
           }}
         >
-          <ChevronIcon
-            direction="next"
-            className={styles.arrow({ className: "rtl:-scale-x-100" })}
-          />
+          <ChevronIcon direction="next" className={styles.arrow()} />
         </Button>
       </div>
       <div className={styles.footer()}>

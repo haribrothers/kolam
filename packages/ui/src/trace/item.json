@@ -6,7 +6,7 @@
   "title": "Trace",
   "summary": "The steps an assistant took, one row each, with the tool's input and output, why a step failed and a subagent's steps one click away.",
   "packages": ["tailwind-variants"],
-  "uses": ["code-block", "collapsible", "spinner"],
+  "uses": ["code-block", "collapsible", "icon", "spinner"],
   "meta": {
     "category": "ai-chat",
     "keywords": ["chat", "agent", "tool call", "steps", "reasoning", "subagent", "timeline"]

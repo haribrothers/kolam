@@ -3,41 +3,17 @@
 import { Popover as RadixPopover } from "radix-ui";
 import { useRef } from "react";
 import type { Temporal } from "temporal-polyfill";
+import { Icon } from "../../lib/icon/icon";
 import { Calendar } from "../calendar";
 import { Input } from "../input";
 import { activeDay, type DatePickerProps, datePickerStyles, useDatePicker } from "./styles";
 
 function CalendarIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="5" width="18" height="16" rx="2" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
-    </svg>
-  );
+  return <Icon name="calendar" />;
 }
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /**

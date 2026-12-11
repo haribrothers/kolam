@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Input",
   "summary": "A single line of text, with start and end content, a Clear button, Esc to clear a search and password reveal.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

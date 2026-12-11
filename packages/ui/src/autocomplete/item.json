@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Autocomplete",
   "summary": "A text input that suggests values, sync or async, but accepts anything typed.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]

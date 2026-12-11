@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "File upload",
   "summary": "Picks files by drop or browse, checks type and size first, then shows each upload with its progress.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "media",

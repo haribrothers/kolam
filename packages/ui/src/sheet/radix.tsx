@@ -2,6 +2,7 @@
 
 import { Dialog as RadixDialog } from "radix-ui";
 import { useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Button } from "../button";
 import {
   DescriptionContext,
@@ -181,16 +182,5 @@ export function SheetClose({
 }
 
 function CloseIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M6 6l12 12M18 6L6 18" />
-    </svg>
-  );
+  return <Icon name="x" />;
 }

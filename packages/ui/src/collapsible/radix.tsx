@@ -1,6 +1,7 @@
 "use client";
 
 import { Collapsible as RadixCollapsible } from "radix-ui";
+import { Icon } from "../../lib/icon/icon";
 import {
   type CollapsibleContentProps,
   type CollapsibleProps,
@@ -11,19 +12,7 @@ import {
 const styles = collapsibleStyles();
 
 function ChevronIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+  return <Icon name="chevron-down" />;
 }
 
 /** One section that shows and hides. */

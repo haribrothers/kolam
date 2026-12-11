@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "../../lib/icon/icon";
 import { DropdownMenu, DropdownMenuItem } from "../dropdown-menu";
 import { type BreadcrumbItem, type BreadcrumbProps, breadcrumbStyles } from "./styles";
 
@@ -89,32 +90,11 @@ function Level({ item, current, last }: { item: BreadcrumbItem; current: boolean
 function Separator() {
   return (
     <span aria-hidden="true" data-slot="breadcrumb-separator" className={styles.separator()}>
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M9 6l6 6-6 6" />
-      </svg>
+      <Icon name="chevron-right" />
     </span>
   );
 }
 
 function EllipsisIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h.01M12 12h.01M19 12h.01" />
-    </svg>
-  );
+  return <Icon name="more-horizontal" strokeWidth={2.5} />;
 }

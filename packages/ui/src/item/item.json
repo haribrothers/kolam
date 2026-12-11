@@ -5,8 +5,12 @@
   "status": "internal",
   "title": "Item",
   "summary": "A row with media, a title, a description and actions. As a link or button the whole row is one Tab stop.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
-  "meta": { "category": "data-display", "keywords": ["row", "listing", "entry", "cell", "tile"] },
+  "meta": {
+    "category": "data-display",
+    "keywords": ["row", "listing", "entry", "cell", "tile"]
+  },
   "accessibility": [
     "As a link or button the whole row is one Tab stop named by its content, and actions inside it are separate Tab stops.",
     "Inside an ItemGroup the rows are list items in a list named by the group's aria-label.",

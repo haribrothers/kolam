@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../../lib/icon/icon";
 import { Checkbox } from "../checkbox";
 import { type TreeItem, type TreeViewProps, treeViewStyles } from "./styles";
 
@@ -32,50 +33,15 @@ interface LoadingRow {
 }
 
 function ChevronIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
+  return <Icon name="chevron-right" />;
 }
 
 function FolderIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4l2 2h9A1.5 1.5 0 0 1 21 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" />
-    </svg>
-  );
+  return <Icon name="folder" strokeWidth={1.75} />;
 }
 
 function FileIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 3h8l4 4v14H6z" />
-      <path d="M14 3v4h4" />
-    </svg>
-  );
+  return <Icon name="file" strokeWidth={1.75} />;
 }
 
 function SpinnerIcon({ className }: { className: string }) {

@@ -84,6 +84,18 @@ export const iconNames = [
   "loader",
   "git-branch",
   "palette",
+  "circle-check",
+  "circle-x",
+  "chevrons-up-down",
+  "grip-vertical",
+  "panel-left",
+  "pipette",
+  "repeat",
+  "rotate-ccw",
+  "stop",
+  "thumbs-up",
+  "wrench",
+  "circle-dashed",
 ] as const;
 
 /** A Kolam icon name, such as `calendar` or `arrow-right`. */
@@ -172,6 +184,18 @@ export const iconKeywords: Readonly<Record<KolamIconName, readonly string[]>> = 
   loader: ["loading", "spinner", "wait", "progress"],
   "git-branch": ["version", "fork", "branch"],
   palette: ["colour", "color", "theme", "paint"],
+  "circle-check": ["success", "done", "complete", "ok", "tick"],
+  "circle-x": ["error", "failed", "clear", "cancel", "close"],
+  "chevrons-up-down": ["sort", "select", "unsorted", "expand"],
+  "grip-vertical": ["drag", "handle", "reorder", "move"],
+  "panel-left": ["sidebar", "toggle", "layout", "drawer"],
+  pipette: ["eyedropper", "colour", "color", "picker", "sample"],
+  repeat: ["recurring", "recurrence", "loop", "cycle"],
+  "rotate-ccw": ["retry", "again", "reload", "reset"],
+  stop: ["halt", "end", "square", "cancel"],
+  "thumbs-up": ["like", "approve", "good", "feedback"],
+  wrench: ["tool", "fix", "repair", "step"],
+  "circle-dashed": ["pending", "waiting", "queued", "empty"],
 };
 
 /**
@@ -292,8 +316,8 @@ export const missingIcons: Readonly<Record<BuiltInIconPackId, readonly KolamIcon
   lucide: [],
   phosphor: [],
   tabler: [],
-  heroicons: ["wifi-off", "loader", "git-branch"],
-  remix: [],
+  heroicons: ["wifi-off", "loader", "git-branch", "grip-vertical", "panel-left", "circle-dashed"],
+  remix: ["circle-dashed"],
   hugeicons: [],
 };
 
@@ -303,6 +327,9 @@ export const iconAlternatives: Readonly<Partial<Record<string, KolamIconName>>> 
   "wifi-off": "cloud",
   loader: "refresh",
   "git-branch": "link",
+  "grip-vertical": "more-vertical",
+  "panel-left": "menu",
+  "circle-dashed": "loader",
 };
 
 /** Whether a string is a Kolam icon name. */

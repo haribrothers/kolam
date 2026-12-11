@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Toolbar",
   "summary": "A row of related controls reached as one Tab stop. Items that don't fit move into a More menu.",
-  "uses": ["dropdown-menu", "separator"],
+  "uses": ["dropdown-menu", "icon", "separator"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

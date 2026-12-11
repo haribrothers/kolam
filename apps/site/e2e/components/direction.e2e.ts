@@ -110,11 +110,12 @@ for (const primitives of ["base-ui", "radix"] as const) {
               : sub.x >= parent.x + parent.width - 1;
           })
           .toBe(true);
-        // The chevron that opens the submenu points towards it.
+        // The chevron that opens the submenu points towards it: the direction icon turns round
+        // itself in right-to-left text.
         const chevron = trigger.locator("svg");
-        expect(
-          await chevron.evaluate((el) => getComputedStyle(el.parentElement as Element).scale),
-        ).toBe(dir === "rtl" ? "-1 1" : "none");
+        expect(await chevron.evaluate((el) => getComputedStyle(el).transform)).toBe(
+          dir === "rtl" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none",
+        );
         await page.keyboard.press(close);
         await expect(trigger).toBeFocused();
         await expect(page.getByRole("menuitem", { name: inbox })).toHaveCount(0);

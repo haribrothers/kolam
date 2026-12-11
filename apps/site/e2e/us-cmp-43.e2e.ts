@@ -70,6 +70,8 @@ test.describe("US-CMP-43 Build every component page from one template", () => {
     await page.getByRole("button", { name: "Copy prompt" }).click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain("npx kolamui add dialog");
-    expect(copied).toContain("Adds components/ui/dialog.tsx and, if missing, button and drawer.");
+    expect(copied).toContain(
+      "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon.",
+    );
   });
 });

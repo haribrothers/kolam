@@ -2,6 +2,7 @@
 
 import { OTPField } from "@base-ui/react/otp-field";
 import { Fragment, useId, useRef, useState } from "react";
+import { Icon } from "../../lib/icon/icon";
 import {
   type InputOtpProps,
   inputOtpStyles,
@@ -11,19 +12,7 @@ import {
 } from "./styles";
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /**

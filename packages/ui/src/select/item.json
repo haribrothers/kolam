@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Select",
   "summary": "Picks one option from a list in a popup, with groups and descriptions. Opens as a bottom drawer on phones.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

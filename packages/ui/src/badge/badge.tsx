@@ -1,5 +1,6 @@
 "use client";
 
+import { Icon } from "../../lib/icon/icon";
 import { type BadgeProps, badgeStyles, textOf } from "./styles";
 
 /** A short label for a status, a count or a category. Only a removable badge is focusable. */
@@ -26,16 +27,7 @@ export function Badge({
           className={styles.remove()}
           onClick={onRemove}
         >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="3"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
+          <Icon name="x" strokeWidth={3} />
         </button>
       ) : null}
     </span>

@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import type { Components, Options } from "react-markdown";
+import { Icon } from "../../lib/icon/icon";
 import { Avatar } from "../avatar";
 import { Bubble } from "../bubble";
 import { Button } from "../button";
@@ -182,68 +183,19 @@ const MessageContent = memo(function MessageContent({
 });
 
 function AlertIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5M12 16h.01" />
-    </svg>
-  );
+  return <Icon name="alert-circle" />;
 }
 
 function RetryIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5" />
-    </svg>
-  );
+  return <Icon name="rotate-ccw" />;
 }
 
 function ThumbsUpIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M7 11v9H4v-9zM7 11l4-7a2 2 0 0 1 2 2v4h5a2 2 0 0 1 2 2.3l-1 6a2 2 0 0 1-2 1.7H7" />
-    </svg>
-  );
+  return <Icon name="thumbs-up" />;
 }
 
 function PencilIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
-    </svg>
-  );
+  return <Icon name="pencil" />;
 }
 
 /** A 28 px ghost icon button with a tooltip that repeats its name. */

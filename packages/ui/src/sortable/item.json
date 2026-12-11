@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Sortable",
   "summary": "A list people reorder by dragging or with the keyboard, as a list, row or grid. Each pick-up and move is announced.",
+  "uses": ["icon"],
   "packages": ["@dnd-kit/core", "@dnd-kit/sortable", "tailwind-variants"],
   "meta": {
     "category": "layout",

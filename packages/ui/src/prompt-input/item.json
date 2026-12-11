@@ -6,7 +6,7 @@
   "title": "Prompt input",
   "summary": "Where people write to an assistant, with files, a tools menu, a model menu and send or stop.",
   "packages": ["tailwind-variants"],
-  "uses": ["attachment", "button", "dropdown-menu", "textarea", "tooltip"],
+  "uses": ["attachment", "button", "dropdown-menu", "icon", "textarea", "tooltip"],
   "meta": {
     "category": "ai-chat",
     "keywords": ["chat", "composer", "prompt", "message box", "send", "assistant", "model picker"]

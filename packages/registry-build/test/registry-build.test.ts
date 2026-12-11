@@ -173,6 +173,20 @@ describe("linkItemImports", () => {
       }),
     ).toThrow(/editor imports \.\.\/\.\.\/lib\/recurrence\/recurrence; add "recurrence"/);
   });
+
+  it("points a lib import at the folder the lib item's target names", () => {
+    const source = 'import { Icon } from "../../lib/icon/icon";';
+    expect(linkItemImports(source, { name: "dialog", uses: ["icon"] }, { icon: "ui" })).toBe(
+      'import { Icon } from "@/components/ui/icon";',
+    );
+    expect(
+      linkItemImports(
+        'import { Motion } from "../../lib/motion/motion";',
+        { name: "card", uses: ["motion"] },
+        { motion: "components" },
+      ),
+    ).toBe('import { Motion } from "@/components/motion";');
+  });
 });
 
 describe("Kolam registry build", () => {
@@ -217,7 +231,7 @@ describe("Kolam registry build", () => {
 
   it("points imports of other items at the ui folder and lists them in uses", async () => {
     const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
-    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["label"]);
+    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["icon", "label"]);
     expect(manifest.items.find((item) => item.name === "toggle-group")?.uses).toEqual(["toggle"]);
     for (const file of ["registry/ui/field.tsx", "registry/radix/field.tsx"]) {
       const source = await readFile(path.join(out, file), "utf8");
@@ -256,6 +270,18 @@ describe("Kolam registry build", () => {
     const source = await readFile(path.join(out, "registry/ui/recurrence-editor.tsx"), "utf8");
     expect(source).toMatch(/from "@\/lib\/recurrence";/);
     expect(source).not.toMatch(/from "\.\.\//);
+  });
+
+  it("links components to the icon item in the ui folder, so they draw with the project's pack", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    expect(manifest.items.find((item) => item.name === "dialog")?.uses).toContain("icon");
+    for (const file of ["registry/ui/dialog.tsx", "registry/radix/dialog.tsx"]) {
+      const source = await readFile(path.join(out, file), "utf8");
+      expect(source).toMatch(/import \{ Icon \} from "@\/components\/ui\/icon";/);
+      expect(source).not.toMatch(/<svg/);
+    }
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    expect(staging.items.find((item) => item.name === "icon")?.files[0]?.target).toBe("ui");
   });
 
   it("keeps internal items out of the public build and in the staging build", async () => {

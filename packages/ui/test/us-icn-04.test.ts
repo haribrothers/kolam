@@ -32,3 +32,56 @@ describe("US-ICN-04 icon packs", () => {
     expect(offenders).toEqual([]);
   });
 });
+
+/**
+ * The inline SVGs a component may still draw: drawings that aren't icons, so no pack has them.
+ * Every other mark comes from the project's Icon, so `kolam icons use` changes it.
+ */
+const drawingsThatArentIcons: Record<string, number> = {
+  // Loading spinners: a faint track and a turning arc.
+  "autocomplete/base-ui.tsx": 1,
+  "button/button.tsx": 1,
+  "spinner/spinner.tsx": 1,
+  "toast/base-ui.tsx": 1,
+  "toast/radix.tsx": 1,
+  "tree-view/tree-view.tsx": 1,
+  // The radio item's filled dot, a selection mark like the radio group's.
+  "dropdown-menu/base-ui.tsx": 1,
+  "dropdown-menu/radix.tsx": 1,
+  // The empty state's spot art.
+  "empty-state/empty-state.tsx": 4,
+  // Kolam line drawings, drawn on stroke by stroke.
+  "kolam-check/kolam-check.tsx": 1,
+  "kolam-pattern/kolam-pattern.tsx": 1,
+  "kolam-spinner/kolam-spinner.tsx": 1,
+  // The popover's pointer, filled with the popup's surface.
+  "popover/base-ui.tsx": 1,
+  "popover/radix.tsx": 1,
+  // The progress ring, drawn to the value.
+  "progress/base-ui.tsx": 1,
+  "progress/radix.tsx": 1,
+};
+
+const isComponentSource = (file: string) => !/\.(test|demo|states)\.tsx?$/.test(file);
+
+describe("US-ICN-04 components", () => {
+  it("draw every icon through the project's Icon; only drawings that aren't icons stay inline", async () => {
+    const src = path.join(root, "src");
+    const inline: Record<string, number> = {};
+    for (const file of (await sourceFiles(src)).filter(isComponentSource)) {
+      const count = (await readFile(file, "utf8")).match(/<svg\b/g)?.length ?? 0;
+      if (count > 0) inline[path.relative(src, file).split(path.sep).join("/")] = count;
+    }
+    expect(inline).toEqual(drawingsThatArentIcons);
+  });
+
+  it('lists "icon" in uses for every component that draws one', async () => {
+    const missing = new Set<string>();
+    for (const file of (await sourceFiles(path.join(root, "src"))).filter(isComponentSource)) {
+      if (!(await readFile(file, "utf8")).includes('from "../../lib/icon/icon"')) continue;
+      const item = JSON.parse(await readFile(path.join(path.dirname(file), "item.json"), "utf8"));
+      if (!item.uses?.includes("icon")) missing.add(item.name);
+    }
+    expect([...missing]).toEqual([]);
+  });
+});

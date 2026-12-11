@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Input OTP",
   "summary": "A one-time code split into boxes. Pasting fills every box, the first box offers the code a phone received, and onComplete fires once the code is whole.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],

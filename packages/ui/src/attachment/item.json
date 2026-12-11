@@ -6,7 +6,7 @@
   "title": "Attachment",
   "summary": "A file or picture added to a prompt or shown in a message, with its upload progress or what went wrong.",
   "packages": ["tailwind-variants"],
-  "uses": ["button", "progress"],
+  "uses": ["button", "icon", "progress"],
   "meta": {
     "category": "ai-chat",
     "keywords": ["chat", "file", "upload", "image", "thumbnail", "chip", "attachment"]

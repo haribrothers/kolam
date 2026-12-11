@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import type { HighlighterCore } from "shiki/core";
+import { Icon } from "../../lib/icon/icon";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "../tabs";
 import { type CodeBlockProps, codeBlockStyles } from "./styles";
 
@@ -104,69 +105,19 @@ function isMac(): boolean {
 }
 
 function FileIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M14 3H6v18h12V7z" />
-      <path d="M14 3v4h4" />
-    </svg>
-  );
+  return <Icon name="file" strokeWidth={1.75} />;
 }
 
 function TerminalIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7l5 5-5 5" />
-      <path d="M12 18h8" />
-    </svg>
-  );
+  return <Icon name="terminal" strokeWidth={1.75} />;
 }
 
 function CopyIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 9h11v11H9z" />
-      <path d="M5 15H4V4h11v1" />
-    </svg>
-  );
+  return <Icon name="copy" />;
 }
 
 function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
+  return <Icon name="check" strokeWidth={2.5} className={className} />;
 }
 
 type Styles = ReturnType<typeof codeBlockStyles>;

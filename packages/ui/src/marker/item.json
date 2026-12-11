@@ -6,7 +6,7 @@
   "title": "Marker",
   "summary": "A quiet line in a thread: what is happening now, a short note, or a labelled break such as a day or new messages.",
   "packages": ["tailwind-variants"],
-  "uses": ["avatar", "button", "spinner"],
+  "uses": ["avatar", "button", "icon", "spinner"],
   "meta": {
     "category": "ai-chat",
     "keywords": ["chat", "status", "divider", "separator", "system message", "thinking", "activity"]

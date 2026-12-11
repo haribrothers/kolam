@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Date range picker",
   "summary": "A start and end date, typed or picked on two months side by side, with presets, a day or night count and a longest allowed range.",
-  "uses": ["button", "calendar", "popover"],
+  "uses": ["button", "calendar", "icon", "popover"],
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
