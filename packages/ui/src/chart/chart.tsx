@@ -503,8 +503,13 @@ export function Chart({
     );
   }
 
+  // From the fourth series on, colours alone can't be told apart (--chart-4 is 2.1:1 on white),
+  // so each series is named in a legend with its latest value.
+  const legend = shown.length >= legendFrom;
+  const latest = data[data.length - 1];
+
   return (
-    <div className={className}>
+    <div className={legend ? styles.withLegend({ class: className }) : className}>
       <div
         ref={root}
         role="img"
@@ -516,16 +521,40 @@ export function Chart({
         onBlur={() => {
           if (activeIndex === undefined || active !== null) setActive(null);
         }}
-        className={styles.root({ class: "h-full" })}
+        className={styles.root({ class: legend ? "min-h-0 flex-1" : "h-full" })}
       >
         <div className={styles.plot()}>{plot}</div>
       </div>
+      {legend ? (
+        <ul
+          data-slot="chart-legend"
+          aria-label={`${title}, latest values`}
+          className={styles.seriesLegend()}
+        >
+          {shown.map((s) => (
+            <li key={s.key} className={styles.seriesLegendItem()}>
+              <span
+                aria-hidden="true"
+                className={styles.legendDot()}
+                style={{ background: s.color }}
+              />
+              <span>{s.label}</span>
+              <span className={styles.tooltipValue()}>
+                {latest === undefined ? "–" : formatValue(Number(latest[s.key]))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       <p aria-live="polite" className="sr-only">
         {spoken}
       </p>
     </div>
   );
 }
+
+/** Charts with this many series or more name each one in a legend with its latest value. */
+export const legendFrom = 4;
 
 const formatIndexHeading = (index: string) => index.charAt(0).toUpperCase() + index.slice(1);
 

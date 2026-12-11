@@ -27,6 +27,9 @@ export const chartStyles = tv({
     ],
     legendDot: "size-2 shrink-0 rounded-full",
     legendValue: "ms-auto font-mono text-muted-foreground text-xs tabular-nums",
+    withLegend: "flex flex-col gap-3",
+    seriesLegend: "flex flex-wrap gap-x-4 gap-y-1 text-foreground text-xs",
+    seriesLegendItem: "flex items-center gap-1.5",
     sparkline: "h-14 w-full",
   },
 });
@@ -46,7 +49,8 @@ export interface ChartProps {
   index: string;
   /**
    * The series, in colour order: the first takes `--chart-1`, the second `--chart-2` and so on.
-   * A series keeps its colour when another is hidden.
+   * A series keeps its colour when another is hidden. With four or more shown, a legend under
+   * the chart names each series with its latest value, so no colour has to stand alone.
    */
   series: ChartSeries[];
   /** Keys of series to leave out; the rest keep their colours. */

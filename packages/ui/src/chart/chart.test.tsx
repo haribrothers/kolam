@@ -73,6 +73,71 @@ describe("US-DATA-13 chart tokens", () => {
       "var(--chart-other)",
     ]);
   });
+
+  const channels = months.map((datum, i) => ({
+    ...datum,
+    refunds: [400, 380, 520, 610][i] as number,
+    fees: [120, 130, 125, 140][i] as number,
+  }));
+  const four = [
+    { key: "revenue", label: "Revenue" },
+    { key: "costs", label: "Costs" },
+    { key: "refunds", label: "Refunds" },
+    { key: "fees", label: "Fees" },
+  ];
+
+  it.each(["line", "area"] as const)(
+    "names each of 4 or more %s series in a legend with its latest value, so --chart-4 never stands alone",
+    async (type) => {
+      const { container } = render(
+        <Chart
+          type={type}
+          title="Money"
+          description="Money by month"
+          data={channels}
+          index="month"
+          series={four}
+          formatValue={money}
+        />,
+      );
+      const legend = screen.getByRole("list", { name: "Money, latest values" });
+      const rows = within(legend).getAllByRole("listitem");
+      expect(rows.map((row) => row.textContent)).toEqual([
+        "Revenue$30,100",
+        "Costs$9,900",
+        "Refunds$610",
+        "Fees$140",
+      ]);
+      expect(rows[3]?.querySelector("span")?.getAttribute("style")).toContain("var(--chart-4)");
+      expect((await axe(container)).violations).toEqual([]);
+    },
+  );
+
+  it("shows no legend for up to three series, or when hiding one leaves three", () => {
+    const { rerender } = render(
+      <Chart
+        type="line"
+        title="Money"
+        description="Money by month"
+        data={channels}
+        index="month"
+        series={four.slice(0, 3)}
+      />,
+    );
+    expect(screen.queryByRole("list")).toBeNull();
+    rerender(
+      <Chart
+        type="line"
+        title="Money"
+        description="Money by month"
+        data={channels}
+        index="month"
+        series={four}
+        hidden={["fees"]}
+      />,
+    );
+    expect(screen.queryByRole("list")).toBeNull();
+  });
 });
 
 describe("US-DATA-11 donut and fold", () => {

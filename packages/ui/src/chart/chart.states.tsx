@@ -60,6 +60,25 @@ export function ChartStates() {
           className="h-40"
         />
       </Panel>
+      <Panel label="Line, five series: a legend with each latest value">
+        <Chart
+          type="line"
+          data={data.map((datum, i) => ({
+            ...datum,
+            partners: [4, 5, 5, 6, 6, 7][i] as number,
+            events: [2, 2, 3, 2, 4, 3][i] as number,
+          }))}
+          index="month"
+          series={[
+            ...series,
+            { key: "partners", label: "Partners" },
+            { key: "events", label: "Events" },
+          ]}
+          title="Orders by channel"
+          description="Orders by channel and month, five channels"
+          className="h-48"
+        />
+      </Panel>
       <Panel label="Bar, last two bars solid">
         <Chart
           type="bar"
