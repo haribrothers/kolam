@@ -269,7 +269,7 @@ export const componentSystem: Record<string, SystemRow> = {
     sizes: { sizes: allSizes, part: s("phone-input") },
     focusExceptions: [
       [
-        "[role=combobox][aria-label='Search countries']",
+        "[aria-label=Countries] [role=combobox]",
         "The search box keeps focus while the arrow keys move the highlight through the list.",
       ],
     ],
