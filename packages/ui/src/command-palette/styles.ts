@@ -286,10 +286,17 @@ export function useListHeight(
     element.style.maxHeight = `${last.offsetTop + last.offsetHeight + padding}px`;
   }, [list, count]);
 
+  // The highlighted result is kept in view by scrolling the list alone, so an inline palette
+  // further down a page never moves the page.
   useEffect(() => {
-    if (!highlightedId) return;
-    document.getElementById(highlightedId)?.scrollIntoView?.({ block: "nearest" });
-  }, [highlightedId]);
+    const element = list.current;
+    const option = highlightedId ? document.getElementById(highlightedId) : null;
+    if (!element || !option || !element.contains(option)) return;
+    const box = element.getBoundingClientRect();
+    const rect = option.getBoundingClientRect();
+    if (rect.top < box.top) element.scrollTop -= box.top - rect.top;
+    else if (rect.bottom > box.bottom) element.scrollTop += rect.bottom - box.bottom;
+  }, [list, highlightedId]);
 }
 
 /** Cmd/Ctrl + K anywhere on the page calls `toggle`. */
