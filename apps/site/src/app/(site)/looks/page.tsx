@@ -31,7 +31,12 @@ export default function LooksPage() {
       wide
       actions={
         docs ? (
-          <Button variant="outline" render={<Link href={looksDocsUrl} />}>
+          <Button
+            variant="outline"
+            render={<Link href={looksDocsUrl} />}
+            // A phone wraps the long label instead of pushing the page wider.
+            className="h-auto min-h-control max-w-full whitespace-normal py-2 text-start"
+          >
             Read the docs: setting a look, its tokens and Glass →
           </Button>
         ) : null

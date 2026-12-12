@@ -337,6 +337,8 @@ export function LooksScreen({ popup, photo }: LooksScreenProps) {
  * The screen and the layer its open popups render in. The layer takes no focus and no pointer, so
  * a popup shown open is a picture of itself and never takes focus from the page around it. The
  * layer element is kept in state, so the screen's menu and tooltip can render into it too.
+ * Layout containment makes the layer the box a fixed popup sits in, so a menu that docks to the
+ * bottom of a phone screen docks to the bottom of the sample instead of the page.
  */
 function PopupHost({
   children: [screen, popups],
@@ -351,7 +353,7 @@ function PopupHost({
         ref={setLayer}
         inert
         data-slot="looks-popups"
-        className="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-10 overflow-hidden [contain:layout]"
       >
         {layer ? popups(layer) : null}
       </div>

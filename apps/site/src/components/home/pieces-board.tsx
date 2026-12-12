@@ -161,7 +161,7 @@ export function PiecesBoard({ select }: PiecesBoardProps) {
 
       <Piece
         pace={floating(12, 3, 1)}
-        className={`end-[7%] top-[15.625rem] w-46 px-3.5 py-2.5 lg:start-[8%] lg:end-auto lg:top-[14.375rem] lg:w-55 ${frame}`}
+        className={`end-[7%] top-[15.625rem] w-55 px-3.5 py-2.5 lg:start-[8%] lg:end-auto lg:top-[14.375rem] ${frame}`}
       >
         <Progress
           value={64}

@@ -436,7 +436,7 @@ export function IconBrowser() {
                                     className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border border-border bg-surface px-2 text-foreground transition-colors duration-(--duration-fast) ease-standard hover:bg-muted aria-selected:border-foreground ${focusRing}`}
                                   >
                                     {drawTile(tile, "lg")}
-                                    <span className="max-w-full truncate font-mono text-muted-foreground text-xs">
+                                    <span className="max-w-full text-center font-mono text-muted-foreground text-xs leading-tight [overflow-wrap:anywhere]">
                                       {name}
                                     </span>
                                   </div>
