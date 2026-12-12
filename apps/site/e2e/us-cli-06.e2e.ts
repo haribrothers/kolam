@@ -4,9 +4,19 @@ import { initRun } from "../src/lib/init-run";
 
 const demo = (page: Page) => page.getByRole("application", { name: "kolam init demo" });
 const rail = (page: Page) => page.getByRole("list", { name: "kolam init steps" });
-const kolamJson = (page: Page) => page.getByTestId("init-kolam-json").locator("pre");
-const fileRows = (page: Page) =>
-  page.locator('section[aria-labelledby="kolam-init-files"] [data-slot="item"]');
+const writes = (page: Page) => page.getByTestId("init-writes");
+const fileRows = (page: Page) => writes(page).locator('[data-slot="item"]');
+const kolamJsonCode = (page: Page) => page.getByTestId("init-kolam-json").locator("pre");
+
+/** Opens a tab of "What it writes": Files or kolam.json. */
+const openTab = (page: Page, name: "Files" | "kolam.json") =>
+  writes(page).getByRole("tab", { name }).click();
+
+/** The kolam.json tab's file, read with the tab open. */
+async function kolamJson(page: Page) {
+  await openTab(page, "kolam.json");
+  return kolamJsonCode(page);
+}
 
 test.describe("US-CLI-06 Try init on the CLI docs page", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -29,7 +39,11 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     }
     for (const line of run.checks) await expect(demo(page)).toContainText(line);
 
-    // The Files panel lists what the run wrote, the MCP config included.
+    // The Files tab lists what the run wrote, the MCP config included.
+    await expect(writes(page).getByRole("tab", { name: "Files" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await expect(page.getByTestId("init-files-state")).toHaveText("Will write");
     await expect(fileRows(page)).toHaveCount(run.files.length);
     for (const [i, file] of run.files.entries()) {
@@ -43,7 +57,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: /Accept defaults/ }).click();
-    expect(JSON.parse((await kolamJson(page).textContent()) ?? "")).toEqual(
+    expect(JSON.parse((await (await kolamJson(page)).textContent()) ?? "")).toEqual(
       JSON.parse(run.kolamJson),
     );
     const shown = (text: string[]) => text.map((line) => line.trimEnd()).filter(Boolean);
@@ -51,16 +65,42 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     expect(shown(result)).toEqual(shown(run.after));
   });
 
+  test("shows each step's flag under its name in mono", async ({ page }) => {
+    const steps = rail(page).getByRole("listitem");
+    const flags: [number, string | null][] = [
+      [1, "--primitives radix"],
+      [2, "--theme <name>"],
+      [3, "--look glass"],
+      [4, null],
+      [5, "--layout inset"],
+      [6, "--no-ai"],
+    ];
+    for (const [i, flag] of flags) {
+      const caption = steps.nth(i).locator('[data-slot="stepper-description"]');
+      if (!flag) {
+        await expect(caption).toHaveCount(0);
+        continue;
+      }
+      await expect(caption).toHaveText(flag);
+      const title = await steps.nth(i).locator('[data-slot="stepper-title"]').boundingBox();
+      const under = await caption.boundingBox();
+      expect(under?.y ?? 0).toBeGreaterThanOrEqual((title?.y ?? 0) + (title?.height ?? 0) - 1);
+      expect(await caption.evaluate((el) => getComputedStyle(el).fontFamily)).toMatch(/mono/i);
+    }
+  });
+
   test("answers a prompt from the keyboard", async ({ page }) => {
     await demo(page).focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    await expect(kolamJson(page)).toContainText('"primitives": "radix"');
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Theme");
     await expect(demo(page)).toContainText("Radix UI");
     // Escape goes back a step.
     await page.keyboard.press("Escape");
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Primitives");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(await kolamJson(page)).toContainText('"primitives": "radix"');
   });
 
   test("the Look step offers the five looks and writes the chosen one", async ({ page }) => {
@@ -78,11 +118,12 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
       /enterprise\s*Dense and square, for data-heavy apps/,
     ]);
     await expect(options.locator('li[aria-current="true"]')).toContainText("flat");
-    await expect(kolamJson(page)).not.toContainText('"look"');
+    await expect(await kolamJson(page)).not.toContainText('"look"');
+    await demo(page).focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Icons");
-    await expect(kolamJson(page)).toContainText('"look": "glass"');
+    await expect(kolamJsonCode(page)).toContainText('"look": "glass"');
   });
 
   test("Accept defaults finishes every step and Restart starts over", async ({ page }) => {
@@ -91,11 +132,13 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await expect(rail(page).locator('[aria-current="step"]')).toHaveCount(0);
     await expect(page.locator("[data-written]")).toHaveCount(rows);
     await expect(page.getByTestId("init-files-state")).toHaveText("Written");
-    await expect(kolamJson(page)).toContainText('"primitives": "base-ui"');
+    await expect(await kolamJson(page)).toContainText('"primitives": "base-ui"');
 
     await page.getByRole("button", { name: "Restart" }).click();
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Primitives");
     await expect(demo(page).locator('li[aria-current="true"]')).toContainText("Base UI");
+    await openTab(page, "Files");
+    await expect(fileRows(page)).toHaveCount(rows);
     await expect(page.locator("[data-written]")).toHaveCount(0);
 
     // A partly finished run restarts too.
@@ -104,29 +147,47 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await page.keyboard.press("Enter");
     await page.getByRole("button", { name: "Restart" }).click();
     await expect(demo(page).locator('li[aria-current="true"]')).toContainText("Base UI");
-    await expect(kolamJson(page)).toContainText('"primitives": "base-ui"');
+    await expect(await kolamJson(page)).toContainText('"primitives": "base-ui"');
   });
 
-  test("lists the flags, with later ones left out until they ship", async ({ page }) => {
+  test("lists all flags in a table, with later ones left out until they ship", async ({ page }) => {
     const flags = page.locator('section[aria-labelledby="kolam-init-flags"]');
-    await expect(flags.getByRole("heading", { name: "Flags" })).toBeVisible();
-    await expect(flags.getByRole("listitem")).toHaveText([
-      "--yesAccept every default",
-      "--primitives radixSkip the primitives prompt",
-      "--look glassUse the glass look",
-      "--layout insetUse the inset layout style",
-      "--no-aiSkip AGENTS.md and .mcp.json",
-    ]);
+    await expect(flags.getByRole("heading", { name: "All flags" })).toBeVisible();
+    const table = flags.getByRole("table");
+    await expect(table.getByRole("columnheader")).toHaveText(["Flag", "What it skips", "Example"]);
+    const rows = table.locator("tbody tr");
+    const expected = [
+      ["--yes", "Accept every default"],
+      ["--primitives radix", "Skip the primitives prompt"],
+      ["--look glass", "Use the glass look"],
+      ["--layout inset", "Use the inset layout style"],
+      ["--no-ai", "Skip AGENTS.md and .mcp.json"],
+    ];
+    await expect(rows).toHaveCount(expected.length);
+    for (const [i, [flag, skips]] of expected.entries()) {
+      const cells = rows.nth(i).getByRole("cell");
+      await expect(cells).toHaveText([
+        flag as string,
+        skips as string,
+        `npx kolamui@latest init ${flag}`,
+      ]);
+    }
     await expect(flags).not.toContainText("--template");
     await expect(flags).not.toContainText("--theme");
-    await expect(
-      page.getByText(
-        "Already set up? init stops and points you to kolam doctor instead of overwriting anything.",
-      ),
-    ).toBeVisible();
+    // The rail carries no later-phase flag either.
+    await expect(rail(page)).not.toContainText("--template");
+    await expect(rail(page)).not.toContainText("<link>");
+    const note = page.getByText(
+      "Already set up? init stops and points you to kolam doctor instead of overwriting anything.",
+    );
+    await expect(note).toBeVisible();
+    const tableBox = await table.boundingBox();
+    const noteBox = await note.boundingBox();
+    expect(noteBox?.y ?? 0).toBeGreaterThan((tableBox?.y ?? 0) + (tableBox?.height ?? 0));
   });
 
   test("All options opens the kolam.json page", async ({ page }) => {
+    await openTab(page, "kolam.json");
     await page.getByRole("link", { name: "All options" }).click();
     await expect(page).toHaveURL(/\/docs\/kolam-json$/);
     await expect(page.getByRole("heading", { level: 1, name: "kolam.json" })).toBeVisible();
@@ -148,45 +209,88 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
   };
   const panels = {
     rail: 'ol[aria-label="kolam init steps"]:visible',
-    flags: 'section[aria-labelledby="kolam-init-flags"]',
     terminal: '[role="application"][aria-label="kolam init demo"]',
-    files: 'section[aria-labelledby="kolam-init-files"]',
-    json: 'section[aria-labelledby="kolam-init-json"]',
+    writes: '[data-testid="init-writes"]',
+    flags: 'section[aria-labelledby="kolam-init-flags"]',
   };
 
+  /** How far the terminal's output runs past its last line. */
+  const spaceUnderLastLine = (page: Page) =>
+    page.locator(panels.terminal).evaluate((app) => {
+      const lines = app.querySelectorAll("div.whitespace-pre, li");
+      const last = lines[lines.length - 1] as HTMLElement;
+      const line = Number.parseFloat(getComputedStyle(app).lineHeight);
+      return {
+        space: app.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom,
+        line,
+      };
+    });
+
   for (const width of [1024, 1440]) {
-    test(`puts the rail and Flags above a full-width terminal at ${width} px`, async ({ page }) => {
+    test(`puts the rail beside the terminal at one height at ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.locator(panels.rail)).toHaveAttribute("data-orientation", "horizontal");
-      const rail = await box(page, panels.rail);
-      const flags = await box(page, panels.flags);
+      await expect(page.locator(panels.rail)).toHaveAttribute("data-orientation", "vertical");
+      // Only the vertical rail: no horizontal stepper and no separate Flags card above.
+      await expect(
+        page.locator('ol[aria-label="kolam init steps"][data-orientation="horizontal"]:visible'),
+      ).toHaveCount(0);
+      for (const state of ["rest", "finished"]) {
+        if (state === "finished") {
+          await page.getByRole("button", { name: /Accept defaults/ }).click();
+        }
+        const railCard = await page
+          .locator(panels.rail)
+          .evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().toJSON());
+        const terminalCard = await page
+          .locator(panels.terminal)
+          .evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().toJSON());
+        expect(railCard.width).toBeGreaterThan(220);
+        expect(railCard.width).toBeLessThan(260);
+        expect(railCard.x + railCard.width).toBeLessThan(terminalCard.x);
+        expect(Math.abs(railCard.y - terminalCard.y)).toBeLessThanOrEqual(1);
+        expect(Math.abs(railCard.height - terminalCard.height)).toBeLessThanOrEqual(1);
+        const { space, line } = await spaceUnderLastLine(page);
+        expect(space, state).toBeLessThanOrEqual(line + 1);
+      }
       const terminal = await box(page, panels.terminal);
-      const files = await box(page, panels.files);
-      const json = await box(page, panels.json);
-      expect(rail.y + rail.height).toBeLessThanOrEqual(flags.y);
-      expect(flags.y + flags.height).toBeLessThanOrEqual(terminal.y);
-      // The terminal spans the column the panels share; the panels sit side by side under it.
-      expect(Math.abs(terminal.x - files.x)).toBeLessThanOrEqual(1);
-      expect(Math.abs(terminal.x + terminal.width - (json.x + json.width))).toBeLessThanOrEqual(1);
-      expect(files.y).toBeGreaterThan(terminal.y + terminal.height);
-      expect(Math.abs(files.y - json.y)).toBeLessThanOrEqual(1);
-      expect(json.x).toBeGreaterThan(files.x + files.width);
+      const writesBox = await box(page, panels.writes);
+      const flags = await box(page, panels.flags);
+      expect(writesBox.y).toBeGreaterThan(terminal.y + terminal.height);
+      expect(flags.y).toBeGreaterThan(writesBox.y + writesBox.height);
     });
   }
 
-  test("turns the rail vertical and stacks the panels under the terminal below 1024 px", async ({
-    page,
-  }) => {
+  test("keeps What it writes at one height whichever tab is open", async ({ page }) => {
+    for (const width of [390, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await openTab(page, "Files");
+      await expect(fileRows(page).first()).toBeVisible();
+      const files = await box(page, panels.writes);
+      await openTab(page, "kolam.json");
+      await expect(kolamJsonCode(page)).toBeVisible();
+      const json = await box(page, panels.writes);
+      expect(Math.abs(files.height - json.height), `${width} px`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("shows a row of numbered steps above the terminal below 1024 px", async ({ page }) => {
     for (const width of [390, 768, 1023]) {
       await page.setViewportSize({ width, height: 844 });
-      await expect(page.locator(panels.rail)).toHaveAttribute("data-orientation", "vertical");
+      await expect(page.locator(panels.rail)).toHaveAttribute("data-orientation", "horizontal");
       const rail = await box(page, panels.rail);
       const terminal = await box(page, panels.terminal);
-      const files = await box(page, panels.files);
-      const json = await box(page, panels.json);
+      const writesBox = await box(page, panels.writes);
       expect(rail.y + rail.height).toBeLessThanOrEqual(terminal.y);
-      expect(files.y).toBeGreaterThan(terminal.y + terminal.height);
-      expect(json.y).toBeGreaterThanOrEqual(files.y + files.height);
+      expect(writesBox.y).toBeGreaterThan(terminal.y + terminal.height);
+      // The current step's name and flag sit beside the numbers.
+      await expect(page.getByTestId("init-current-step")).toHaveText(
+        /Primitives\s*--primitives radix/,
+      );
+      // The terminal follows its content, with a floor of 18rem.
+      const card = await page
+        .locator(panels.terminal)
+        .evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().height);
+      expect(card).toBeGreaterThanOrEqual(288 - 1);
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,

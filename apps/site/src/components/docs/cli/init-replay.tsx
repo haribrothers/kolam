@@ -1,3 +1,11 @@
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@internal/ui/components/table";
 import reference from "kolamui/reference.json" with { type: "json" };
 import type { ReactNode } from "react";
 import { readInitOutputs } from "@/lib/generated-data";
@@ -14,11 +22,21 @@ const stepNames: Readonly<Record<string, string>> = {
   ai: "AI tools",
 };
 
+/** The flag that answers each question, shown under its name on the rail. */
+const stepFlags: Readonly<Record<string, string>> = {
+  primitives: "--primitives radix",
+  theme: "--theme <name>",
+  look: "--look glass",
+  layout: "--layout inset",
+  ai: "--no-ai",
+};
+
 /** The questions `kolam init` asks, with the same options and defaults, read from the CLI. */
 export function initPrompts(): InitPrompt[] {
   return reference.initPrompts.map((step) => ({
     key: step.key,
     step: stepNames[step.key] ?? step.key,
+    ...(stepFlags[step.key] ? { flag: stepFlags[step.key] } : {}),
     message: step.message,
     options: step.options,
     initial: Array.isArray(step.initial) ? step.initial : [step.initial],
@@ -26,34 +44,54 @@ export function initPrompts(): InitPrompt[] {
   }));
 }
 
-/** The replay of `kolam init` on the CLI docs, with the Flags card and notes above the terminal. */
-export async function InitReplay({ children }: { children?: ReactNode }) {
+/** The replay of `kolam init` on the CLI docs: the step rail, the terminal and what it writes. */
+export async function InitReplay() {
   const run = initRun(await readInitOutputs());
+  return <InitReplayDemo {...run} prompts={initPrompts()} />;
+}
+
+/** One row of the All flags table: the flag, what it skips and a command that uses it. */
+export function InitFlag({
+  flag,
+  example,
+  children,
+}: {
+  flag: string;
+  example: string;
+  children: ReactNode;
+}) {
   return (
-    <InitReplayDemo {...run} prompts={initPrompts()}>
-      {children}
-    </InitReplayDemo>
+    <TableRow>
+      <TableCell className="whitespace-nowrap">
+        <code className="font-mono text-[0.8125rem] text-accent-text">{flag}</code>
+      </TableCell>
+      <TableCell className="min-w-48 py-2 text-muted-foreground">{children}</TableCell>
+      <TableCell className="whitespace-nowrap">
+        <code className="font-mono text-[0.8125rem]">{example}</code>
+      </TableCell>
+    </TableRow>
   );
 }
 
-/** One row of the Flags card: the flag and what it does. */
-export function InitFlag({ flag, children }: { flag: string; children: ReactNode }) {
-  return (
-    <li className="flex flex-col gap-0.5 border-border border-t px-4 py-2.5 text-sm">
-      <code className="font-mono text-accent-text">{flag}</code>
-      <span className="text-muted-foreground">{children}</span>
-    </li>
-  );
-}
-
-/** The Flags card above the replay's terminal: one column, two from 640 px, three from 1280 px. */
+/** The All flags table at the end of the init page; it scrolls sideways on a narrow screen. */
 export function InitFlags({ children }: { children: ReactNode }) {
   return (
-    <section aria-labelledby="kolam-init-flags" className="rounded-card border border-border">
-      <h2 id="kolam-init-flags" className="px-4 py-2.5 font-semibold text-foreground text-sm">
-        Flags
+    <section aria-labelledby="kolam-init-flags" className="not-prose my-6 flex flex-col gap-3">
+      <h2 id="kolam-init-flags" className="font-semibold text-foreground text-lg">
+        All flags
       </h2>
-      <ul className="grid sm:grid-cols-2 xl:grid-cols-3">{children}</ul>
+      <div className="overflow-hidden rounded-card border border-border">
+        <Table aria-labelledby="kolam-init-flags">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Flag</TableHead>
+              <TableHead>What it skips</TableHead>
+              <TableHead>Example</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>{children}</TableBody>
+        </Table>
+      </div>
     </section>
   );
 }

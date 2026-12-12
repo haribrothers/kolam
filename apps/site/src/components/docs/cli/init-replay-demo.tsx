@@ -13,8 +13,9 @@ import {
 } from "@internal/ui/components/item";
 import { Kbd } from "@internal/ui/components/kbd";
 import { Stepper } from "@internal/ui/components/stepper";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import Link from "next/link";
-import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { proseLink } from "@/components/site/styles";
 import type { InitFile } from "@/lib/init-run";
 import { CodeBlock } from "../code-block";
@@ -25,6 +26,8 @@ export interface InitPrompt {
   key: string;
   /** The step's name on the rail. */
   step: string;
+  /** The flag that answers this prompt, shown under the step's name, such as "--look glass". */
+  flag?: string;
   message: string;
   options: { value: string; label: string; hint?: string }[];
   initial: string[];
@@ -43,8 +46,6 @@ export interface InitReplayDemoProps {
   /** The kolam.json a run with every default writes. */
   kolamJson: string;
   prompts: InitPrompt[];
-  /** The Flags card and notes, between the rail and the terminal. */
-  children?: ReactNode;
 }
 
 /** Where each answer goes in kolam.json. */
@@ -142,7 +143,6 @@ export function InitReplayDemo({
   files,
   kolamJson,
   prompts,
-  children,
 }: InitReplayDemoProps) {
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -217,6 +217,7 @@ export function InitReplayDemo({
     { label: "Check project", description: framework, status: "complete" as const },
     ...prompts.map((p, i) => ({
       label: p.step,
+      ...(p.flag ? { description: p.flag } : {}),
       status:
         i < step
           ? ("complete" as const)
@@ -227,195 +228,228 @@ export function InitReplayDemo({
   ];
 
   return (
-    // From 1024 px the rail runs across the top; below it, it stands as a column. Either way the
-    // rail and the Flags card come first, then the full-width terminal, then the two panels.
-    <div className="not-prose my-6 flex flex-col gap-6">
-      <div className="flex min-w-0 flex-col gap-6">
-        <div className="min-w-0 rounded-card border border-border p-4">
-          <Stepper
-            orientation="horizontal"
-            aria-label="kolam init steps"
-            steps={steps}
-            // Seven steps fit across the column only with each label under its number, so no
-            // label is cut short; the line between two steps runs level with the numbers.
-            className="hidden gap-2 lg:flex [&_[data-slot=stepper-connector]]:mt-3 [&_[data-slot=stepper-connector]]:min-w-3 [&_[data-slot=stepper-description]]:overflow-visible [&_[data-slot=stepper-step]]:items-start [&_[data-slot=stepper-step]]:gap-2 [&_[data-slot=stepper-title]]:overflow-visible [&_[data-slot=stepper-trigger]]:flex-col [&_[data-slot=stepper-trigger]]:items-center [&_[data-slot=stepper-trigger]]:gap-1 [&_[data-slot=stepper-trigger]]:text-center"
-          />
+    <div className="not-prose my-6 flex flex-col gap-8">
+      {/* From 1024 px the rail stands beside the terminal and the two share one height; below
+          it, a row of numbered steps sits above the terminal. */}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="hidden min-w-0 rounded-card border border-border px-4 py-3 lg:block">
           <Stepper
             orientation="vertical"
             aria-label="kolam init steps"
             steps={steps}
-            className="lg:hidden"
+            // Each name sits level with its number and the flag runs under it in mono (the
+            // caption type sets its own font, so the flag's font has to win over it). The lines
+            // between steps are short, so the rail stays no taller than the terminal at rest.
+            className="gap-0.5 [&_[data-slot=stepper-connector]]:h-1 [&_[data-slot=stepper-step]+[data-slot=stepper-step]_[data-slot=stepper-description]]:font-mono! [&_[data-slot=stepper-step]]:gap-0.5 [&_[data-slot=stepper-title]]:leading-5 [&_[data-slot=stepper-trigger]]:items-start [&_[data-slot=stepper-trigger]]:gap-2.5"
           />
         </div>
-        {children}
-      </div>
-
-      <div className="flex min-w-0 flex-col overflow-hidden rounded-card bg-code-surface text-code-text">
-        <TerminalBar title="~/code/acme-web — zsh" />
-        <div
-          role="application"
-          aria-label="kolam init demo"
-          aria-describedby="kolam-init-demo-keys"
-          // biome-ignore lint/a11y/noNoninteractiveTabindex: the demo is driven from the keyboard.
-          tabIndex={0}
-          onKeyDown={onKeyDown}
-          className="min-h-96 flex-1 overflow-x-auto p-4 font-mono text-[0.8125rem] leading-relaxed outline-none focus-visible:shadow-focus-ring"
-        >
-          <TerminalLine line="$ npx kolamui@latest init" />
-          {versionLine ? <TerminalLine line={versionLine} tone="muted" /> : null}
-          {checks.map((line) => (
-            <TerminalLine key={line} line={line} />
-          ))}
-          <TerminalLine line="" />
-          {answeredLines.map((line, i) => (
-            <TypedLine key={`${i}-${line}`} line={line} animate={typed && i === step - 1} />
-          ))}
-          {prompt ? (
-            <div aria-live="polite">
-              <TerminalLine line={`? ${prompt.message}`} />
-              <ul aria-label={prompt.message}>
-                {prompt.options.map((option, i) => {
-                  const active = i === cursor;
-                  const on = prompt.multiple ? picked.includes(option.value) : active;
-                  return (
-                    <li
-                      key={option.value}
-                      aria-current={active ? "true" : undefined}
-                      data-selected={on ? "" : undefined}
-                      className={`flex gap-3 whitespace-pre rounded-control px-2 ${active ? "bg-code-text/10" : ""}`}
-                    >
-                      <span aria-hidden="true" className="text-code-keyword">
-                        {active ? "❯" : " "}
-                      </span>
-                      {prompt.multiple ? <span aria-hidden="true">{on ? "◼" : "◻"}</span> : null}
-                      <span className={on ? "font-semibold text-code-text" : "text-code-text"}>
-                        {option.label}
-                      </span>
-                      {prompt.multiple ? (
-                        <span className="sr-only">{on ? ", on" : ", off"}</span>
-                      ) : null}
-                      {option.hint ? (
-                        <span className={active ? "text-code-text" : "text-code-comment"}>
-                          {option.hint}
-                        </span>
-                      ) : null}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ) : (
-            <div data-testid="init-result">
-              {after.map((line, i) => (
-                <TerminalLine key={i} line={line} />
-              ))}
-            </div>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-3 border-code-text/10 border-t px-4 py-3">
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:hidden">
+          <Stepper
+            orientation="horizontal"
+            aria-label="kolam init steps"
+            steps={steps}
+            // Only the numbers show here; each name and flag is still read out from the list.
+            className="w-auto gap-1.5 [&_[data-slot=stepper-connector]]:w-2.5 [&_[data-slot=stepper-connector]]:min-w-0 [&_[data-slot=stepper-connector]]:flex-none [&_[data-slot=stepper-description]]:sr-only [&_[data-slot=stepper-step]]:flex-none [&_[data-slot=stepper-step]]:gap-1.5 [&_[data-slot=stepper-title]]:sr-only"
+          />
           <p
-            id="kolam-init-demo-keys"
-            className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap text-code-comment text-xs"
+            aria-hidden="true"
+            data-testid="init-current-step"
+            className="flex min-w-0 items-baseline gap-2 text-sm"
           >
-            <span className="inline-flex items-center gap-1">
-              <Kbd keys={["up"]} />
-              <Kbd keys={["down"]} /> move
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Kbd keys={["enter"]} /> select
-            </span>
-            <span aria-hidden="true">·</span>
-            <span className="inline-flex items-center gap-1">
-              <Kbd keys={["esc"]} /> back
-            </span>
+            <span className="font-semibold text-foreground">{prompt ? prompt.step : "Done"}</span>
+            {prompt?.flag ? (
+              <code className="truncate font-mono text-muted-foreground text-xs">
+                {prompt.flag}
+              </code>
+            ) : null}
           </p>
-          <div className="flex gap-2 text-foreground">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={restart}
-              className="border-code-text/25 bg-transparent text-code-text hover:bg-code-text/10"
+        </div>
+
+        <div className="flex min-h-72 min-w-0 flex-col overflow-hidden rounded-card bg-code-surface text-code-text lg:min-h-0">
+          <TerminalBar title="~/code/acme-web — zsh" />
+          <div
+            role="application"
+            aria-label="kolam init demo"
+            aria-describedby="kolam-init-demo-keys"
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: the demo is driven from the keyboard.
+            tabIndex={0}
+            onKeyDown={onKeyDown}
+            className="flex-1 overflow-x-auto px-4 pt-3 pb-[1lh] font-mono text-[0.8125rem] leading-relaxed outline-none focus-visible:shadow-focus-ring"
+          >
+            <TerminalLine line="$ npx kolamui@latest init" />
+            {versionLine ? <TerminalLine line={versionLine} tone="muted" /> : null}
+            {checks.map((line) => (
+              <TerminalLine key={line} line={line} />
+            ))}
+            <TerminalLine line="" />
+            {answeredLines.map((line, i) => (
+              <TypedLine key={`${i}-${line}`} line={line} animate={typed && i === step - 1} />
+            ))}
+            {prompt ? (
+              <div aria-live="polite">
+                <TerminalLine line={`? ${prompt.message}`} />
+                <ul aria-label={prompt.message}>
+                  {prompt.options.map((option, i) => {
+                    const active = i === cursor;
+                    const on = prompt.multiple ? picked.includes(option.value) : active;
+                    return (
+                      <li
+                        key={option.value}
+                        aria-current={active ? "true" : undefined}
+                        data-selected={on ? "" : undefined}
+                        className={`flex gap-3 whitespace-pre rounded-control px-2 ${active ? "bg-code-text/10" : ""}`}
+                      >
+                        <span aria-hidden="true" className="text-code-keyword">
+                          {active ? "❯" : " "}
+                        </span>
+                        {prompt.multiple ? <span aria-hidden="true">{on ? "◼" : "◻"}</span> : null}
+                        <span className={on ? "font-semibold text-code-text" : "text-code-text"}>
+                          {option.label}
+                        </span>
+                        {prompt.multiple ? (
+                          <span className="sr-only">{on ? ", on" : ", off"}</span>
+                        ) : null}
+                        {option.hint ? (
+                          <span className={active ? "text-code-text" : "text-code-comment"}>
+                            {option.hint}
+                          </span>
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : (
+              <div data-testid="init-result">
+                {after.map((line, i) => (
+                  <TerminalLine key={i} line={line} />
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-code-text/10 border-t px-4 py-3">
+            <p
+              id="kolam-init-demo-keys"
+              className="flex flex-1 flex-wrap items-center gap-x-2 gap-y-1 whitespace-nowrap text-code-comment text-xs"
             >
-              Restart
-            </Button>
-            <Button
-              size="sm"
-              onClick={acceptDefaults}
-              className="bg-code-text text-code-surface hover:bg-code-text/90"
-            >
-              Accept defaults <span className="font-mono font-normal opacity-70">--yes</span>
-            </Button>
+              <span className="inline-flex items-center gap-1">
+                <Kbd keys={["up"]} />
+                <Kbd keys={["down"]} /> move
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd keys={["enter"]} /> select
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="inline-flex items-center gap-1">
+                <Kbd keys={["esc"]} /> back
+              </span>
+            </p>
+            <div className="flex flex-wrap gap-2 text-foreground">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={restart}
+                className="border-code-text/25 bg-transparent text-code-text hover:bg-code-text/10"
+              >
+                Restart
+              </Button>
+              <Button
+                size="sm"
+                onClick={acceptDefaults}
+                className="bg-code-text text-code-surface hover:bg-code-text/90"
+              >
+                Accept defaults <span className="font-mono font-normal opacity-70">--yes</span>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
-        <section
-          aria-labelledby="kolam-init-files"
-          className="min-w-0 overflow-hidden rounded-card border border-border"
-        >
-          <div className="flex items-center justify-between border-border border-b px-4 py-3">
-            <h2 id="kolam-init-files" className="font-semibold text-foreground text-sm">
-              Files
+      <section
+        aria-labelledby="kolam-init-writes"
+        data-testid="init-writes"
+        className="min-w-0 overflow-hidden rounded-card border border-border"
+      >
+        <Tabs defaultValue="files" size="sm">
+          <div className="flex flex-wrap items-end justify-between gap-x-4 border-border border-b px-4 pt-1">
+            <h2 id="kolam-init-writes" className="py-2.5 font-semibold text-foreground text-sm">
+              What it writes
             </h2>
-            <span data-testid="init-files-state" className="text-muted-foreground text-xs">
-              {done ? "Written" : "Will write"}
-            </span>
+            <TabsList aria-label="What it writes">
+              <TabsTab value="files">Files</TabsTab>
+              <TabsTab value="json" className="font-mono">
+                kolam.json
+              </TabsTab>
+            </TabsList>
           </div>
-          <ItemGroup className="gap-0">
-            {files.map((file) => (
-              <Item
-                key={file.path}
+          {/* Both panels keep one height, room for the longer of the two, so switching tabs
+              moves nothing under them. */}
+          <TabsPanel value="files" className={writesPanel}>
+            <div className={writesCaption}>
+              <span>The files a run with these answers writes</span>
+              <span data-testid="init-files-state">{done ? "Written" : "Will write"}</span>
+            </div>
+            <ItemGroup className="gap-0">
+              {files.map((file) => (
+                <Item
+                  key={file.path}
+                  size="sm"
+                  data-written={done ? "" : undefined}
+                  className="rounded-none border-0 border-border border-b last:border-b-0"
+                >
+                  <ItemMedia>
+                    <span
+                      className={`flex size-4 items-center justify-center rounded-full border ${done ? "border-success bg-success text-success-foreground" : "border-input"}`}
+                    >
+                      {done ? <CheckMark /> : null}
+                    </span>
+                    <span className="sr-only">{done ? "Written: " : "Will write: "}</span>
+                  </ItemMedia>
+                  <ItemContent>
+                    <ItemTitle className="break-all font-mono text-[0.8125rem]">
+                      {file.path}
+                    </ItemTitle>
+                    <ItemDescription>{file.label}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Badge variant={file.status === "New" ? "success" : "secondary"} size="sm">
+                      {file.status}
+                    </Badge>
+                  </ItemActions>
+                </Item>
+              ))}
+            </ItemGroup>
+          </TabsPanel>
+          <TabsPanel value="json" className={writesPanel}>
+            {/* The panel itself stays a plain block, so a closed panel's hidden attribute holds;
+                the code fills whatever height the file leaves. */}
+            <div className="flex min-h-full flex-col">
+              <div className={writesCaption}>
+                <span>The file as the replay has built it so far</span>
+                <Link href="/docs/kolam-json" className={`${proseLink} text-foreground`}>
+                  All options
+                </Link>
+              </div>
+              <CodeBlock
+                code={json}
+                language="json"
                 size="sm"
-                data-written={done ? "" : undefined}
-                className="rounded-none border-0 border-border border-b last:border-b-0"
-              >
-                <ItemMedia>
-                  <span
-                    className={`flex size-4 items-center justify-center rounded-full border ${done ? "border-success bg-success text-success-foreground" : "border-input"}`}
-                  >
-                    {done ? <CheckMark /> : null}
-                  </span>
-                  <span className="sr-only">{done ? "Written: " : "Will write: "}</span>
-                </ItemMedia>
-                <ItemContent>
-                  <ItemTitle className="break-all font-mono text-[0.8125rem]">
-                    {file.path}
-                  </ItemTitle>
-                  <ItemDescription>{file.label}</ItemDescription>
-                </ItemContent>
-                <ItemActions>
-                  <Badge variant={file.status === "New" ? "success" : "secondary"} size="sm">
-                    {file.status}
-                  </Badge>
-                </ItemActions>
-              </Item>
-            ))}
-          </ItemGroup>
-        </section>
-        <section
-          aria-labelledby="kolam-init-json"
-          className="min-w-0 overflow-hidden rounded-card border border-border"
-        >
-          <div className="flex items-center justify-between border-border border-b px-4 py-3">
-            <h2 id="kolam-init-json" className="font-mono font-semibold text-foreground text-sm">
-              kolam.json
-            </h2>
-            <Link href="/docs/kolam-json" className={`${proseLink} text-sm`}>
-              All options
-            </Link>
-          </div>
-          <CodeBlock
-            code={json}
-            language="json"
-            size="sm"
-            collapseAfter={false}
-            data-testid="init-kolam-json"
-            className="[&>[data-slot=code-block]]:rounded-none"
-          />
-        </section>
-      </div>
+                collapseAfter={false}
+                data-testid="init-kolam-json"
+                className="flex flex-1 flex-col bg-code-surface [&>[data-slot=code-block]]:flex-1 [&>[data-slot=code-block]]:rounded-none"
+              />
+            </div>
+          </TabsPanel>
+        </Tabs>
+      </section>
     </div>
   );
 }
+
+/** Both "What it writes" panels: one height, scrolling inside if a project writes more. */
+const writesPanel = "h-120 flex-none overflow-y-auto rounded-none";
+
+/** The line at the top of each "What it writes" panel. */
+const writesCaption =
+  "flex items-center justify-between gap-3 border-border border-b px-4 py-2 text-muted-foreground text-xs";

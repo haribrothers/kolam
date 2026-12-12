@@ -137,7 +137,8 @@ lists them, `markdown.tsx` holds their Markdown forms). They read the CLI's own 
 `kolamui/reference.json`, which the CLI build writes, so commands, flags, prompts, MCP tools and
 agent setups are never hand-copied:
 
-- `<InitReplay>` with `<InitFlags>`, `<InitFlag flag>` and `<InitNote>`: the `kolam init` replay.
+- `<InitReplay />`, then `<InitFlags>` with `<InitFlag flag example>` rows and `<InitNote>`: the
+  `kolam init` replay and its All flags table.
 - `<KolamJsonExample />`, `<KolamJsonOptions />`: the `kolam.json` page, from the schema.
 - `<GeneratedCliReference />`, `<GeneratedShadcnMap table="variables|components" />`: expanded
   into headings and tables when the page compiles (`src/lib/remark-generated.ts`).

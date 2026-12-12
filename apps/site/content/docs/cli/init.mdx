@@ -5,21 +5,22 @@ release: internal
 full: true
 ---
 
-<InitReplay>
-  <InitFlags>
-    <InitFlag flag="--yes">Accept every default</InitFlag>
-    <InitFlag flag="--primitives radix">Skip the primitives prompt</InitFlag>
-    <InitFlag flag="--look glass">Use the glass look</InitFlag>
-    <InitFlag flag="--layout inset">Use the inset layout style</InitFlag>
-    <InitFlag flag="--no-ai">Skip AGENTS.md and .mcp.json</InitFlag>
-    <WhenShipped phase={4}>
-      <InitFlag flag="--template <name>">Start from a template</InitFlag>
-    </WhenShipped>
-    <WhenShipped phase={6}>
-      <InitFlag flag="--theme <link>">Use a theme from Studio</InitFlag>
-    </WhenShipped>
-  </InitFlags>
-  <InitNote>
-    Already set up? `init` stops and points you to `kolam doctor` instead of overwriting anything.
-  </InitNote>
-</InitReplay>
+<InitReplay />
+
+<InitFlags>
+  <InitFlag flag="--yes" example="npx kolamui@latest init --yes">Accept every default</InitFlag>
+  <InitFlag flag="--primitives radix" example="npx kolamui@latest init --primitives radix">Skip the primitives prompt</InitFlag>
+  <InitFlag flag="--look glass" example="npx kolamui@latest init --look glass">Use the glass look</InitFlag>
+  <InitFlag flag="--layout inset" example="npx kolamui@latest init --layout inset">Use the inset layout style</InitFlag>
+  <InitFlag flag="--no-ai" example="npx kolamui@latest init --no-ai">Skip AGENTS.md and .mcp.json</InitFlag>
+  <WhenShipped phase={4}>
+    <InitFlag flag="--template <name>" example="npx kolamui@latest init --template <name>">Start from a template</InitFlag>
+  </WhenShipped>
+  <WhenShipped phase={6}>
+    <InitFlag flag="--theme <link>" example="npx kolamui@latest init --theme <link>">Use a theme from Studio</InitFlag>
+  </WhenShipped>
+</InitFlags>
+
+<InitNote>
+  Already set up? `init` stops and points you to `kolam doctor` instead of overwriting anything.
+</InitNote>
