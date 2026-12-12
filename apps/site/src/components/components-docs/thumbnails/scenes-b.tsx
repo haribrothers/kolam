@@ -448,6 +448,52 @@ export const dataDisplay: Record<string, () => ReactNode> = {
       ))}
     </Panel>
   ),
+  icon: () => (
+    <Panel className="start-5 top-11 -end-6 flex items-center gap-1 p-2">
+      {[SearchIcon, FolderIcon, FileIcon, CopyIcon, AlertIcon].map((Glyph, index) => (
+        <span
+          key={index}
+          className={`${index === 2 ? anim : ""} flex size-9 items-center justify-center rounded-control text-muted-foreground ${index === 2 ? "thumb-on:bg-accent-subtle thumb-on:text-accent-text" : ""}`}
+        >
+          <Glyph className="size-4.5" />
+        </span>
+      ))}
+    </Panel>
+  ),
+  illustration: () => (
+    <span className="absolute start-1/2 top-7 -translate-x-1/2">
+      <svg
+        viewBox="0 0 120 96"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-24 w-30"
+      >
+        <rect
+          x="14"
+          y="30"
+          width="76"
+          height="54"
+          rx="8"
+          className="fill-surface stroke-foreground"
+          strokeWidth="2"
+        />
+        <path d="M14 42h76" className="stroke-foreground" strokeWidth="2" />
+        <path d="M26 56h40M26 66h28" className="stroke-faint-foreground" strokeWidth="2" />
+        <g className={`${anim} thumb-on:-translate-y-1.5`}>
+          <circle
+            cx="92"
+            cy="30"
+            r="14"
+            className="fill-accent stroke-foreground"
+            strokeWidth="2"
+          />
+          <path d="m86 30 4 4 8-8" className="stroke-accent-foreground" strokeWidth="2.5" />
+        </g>
+      </svg>
+    </span>
+  ),
   kbd: () => (
     <span className="absolute start-6 top-15 flex items-center gap-2 text-muted-foreground text-xs">
       Search

@@ -386,14 +386,15 @@ test.describe("US-TOK-22 looks showcase", () => {
     await expect(tokens).toContainText("Flat sets no tokens");
   });
 
-  test("is a site page with a link to the Looks docs, and Looks in the header is current", async ({
+  test("is a site page with a link to the Looks docs, and Styling in the header is current", async ({
     page,
   }) => {
     await openLooksShowcase(page);
     // A full-width site page: no docs sidebar and no breadcrumb.
     await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toHaveCount(0);
     const nav = page.getByRole("banner").getByRole("navigation", { name: "Main" });
-    await expect(nav.getByRole("link", { name: "Looks" })).toHaveAttribute("aria-current", "page");
+    // Looks sits in the Styling menu: the header marks that group as the current one.
+    await expect(nav.getByRole("button", { name: "Styling" })).toHaveAttribute("data-current");
     await page
       .getByRole("link", { name: "Read the docs: setting a look, its tokens and Glass →" })
       .click();
@@ -415,8 +416,10 @@ test.describe("US-TOK-22 looks showcase", () => {
     await showcase.toggle("Motion scheme", "Calm").click();
     await showcase.pickBackground("Dot grid");
     await showcase.pickPopup("Dialog");
-    // The dialog is open on the stage; the rest of the rail is reached through the page.
-    await showcase.radio("Photo", "Tram").click({ force: true });
+    // The dialog is open on the stage; the rest of the rail is reached through the page. The
+    // control sits below the fold here, so the click is sent without scrolling it into view: the
+    // check is that the page itself doesn't move.
+    await showcase.radio("Photo", "Tram").dispatchEvent("click");
     await expect
       .poll(() => new URL(page.url()).search)
       .toBe(

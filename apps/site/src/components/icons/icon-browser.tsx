@@ -487,13 +487,13 @@ function SectionList({
       className="absolute inset-x-0"
       style={{ top, height: Math.max(height, 0) }}
     >
-      <h3
+      <h2
         id={headingId}
         className="flex items-center font-medium text-foreground text-sm"
         style={{ height: headingHeight }}
       >
         {title}
-      </h3>
+      </h2>
       <div
         role="listbox"
         aria-labelledby={headingId}

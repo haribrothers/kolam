@@ -161,7 +161,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
   test.describe("an effect's page", () => {
     test.use({ viewport: { width: 1440, height: 900 } });
 
-    test("sits under Effects: the breadcrumb leads back to the gallery and the header marks Effects", async ({
+    test("sits under Effects: the breadcrumb leads back to the gallery and the header marks Animation", async ({
       page,
     }) => {
       await page.goto("/effects/marquee");
@@ -172,9 +172,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "/effects",
       );
       const header = page.getByRole("banner").getByRole("navigation", { name: "Main" });
-      await expect(header.getByRole("link", { name: "Effects" })).toHaveAttribute(
-        "aria-current",
-        "page",
+      // Effects sits in the Animation menu: the header marks that group as the current one.
+      await expect(header.getByRole("button", { name: "Animation" })).toHaveAttribute(
+        "data-current",
       );
       await expect(header.getByRole("link", { name: "Components" })).not.toHaveAttribute(
         "aria-current",

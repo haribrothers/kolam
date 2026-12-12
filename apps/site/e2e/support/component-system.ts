@@ -220,6 +220,10 @@ export const componentSystem: Record<string, SystemRow> = {
   field: { note: "Wraps a control, which keeps its own corners and focus." },
   "file-upload": { corners: [[`${s("file-upload")} .border-dashed`, "card"]] },
   "hover-card": { corners: [[s("hover-card-content"), "overlay"]] },
+  icon: { note: "A drawing in the text colour: no corners, focus or sizes of its own." },
+  illustration: {
+    note: "A picture in the theme's colours: no corners, focus or sizes of its own.",
+  },
   input: {
     corners: [[`${s("input")} > input`, "control"]],
     sizes: { sizes: allSizes, part: s("input") },

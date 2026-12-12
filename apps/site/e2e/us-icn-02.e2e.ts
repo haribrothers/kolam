@@ -101,9 +101,9 @@ test.describe("US-ICN-02 search and preview icons", () => {
     page,
   }) => {
     await expect(
-      page.getByRole("heading", { level: 3, name: "Works in every pack (93)" }),
+      page.getByRole("heading", { level: 2, name: "Works in every pack (93)" }),
     ).toBeVisible();
-    const more = page.getByRole("heading", { level: 3, name: /^More in Lucide \(\d+\)$/ });
+    const more = page.getByRole("heading", { level: 2, name: /^More in Lucide \(\d+\)$/ });
     await expect(more).toBeAttached();
     const total = Number((await more.textContent())?.match(/\((\d+)\)/)?.[1]);
     expect(total).toBeGreaterThan(1000);
@@ -111,13 +111,13 @@ test.describe("US-ICN-02 search and preview icons", () => {
     expect(await grid(page).getByRole("option").count()).toBeLessThan(400);
     await pickPack(page, "Phosphor");
     await expect(
-      page.getByRole("heading", { level: 3, name: /^More in Phosphor \(\d+\)$/ }),
+      page.getByRole("heading", { level: 2, name: /^More in Phosphor \(\d+\)$/ }),
     ).toBeAttached();
   });
 
   test("searches the Kolam names and the rest of the pack", async ({ page }) => {
     await page.getByRole("searchbox", { name: "Search icons" }).fill("rocket");
-    await expect(page.getByRole("heading", { level: 3, name: /^Works in every pack/ })).toHaveCount(
+    await expect(page.getByRole("heading", { level: 2, name: /^Works in every pack/ })).toHaveCount(
       0,
     );
     await expect(grid(page).locator('[data-pack-tile="Rocket"]')).toBeVisible();

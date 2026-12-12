@@ -201,11 +201,11 @@ test.describe("US-SITE-25 Browse and filter themes", () => {
         ).length;
       });
     expect(focusable).toBe(0);
-    // From the heading, Tab goes straight to the first card's Copy command.
-    await page.getByRole("heading", { level: 1 }).evaluate((heading: HTMLElement) => {
-      heading.tabIndex = -1;
-      heading.focus();
-    });
+    // From the section tabs under the heading, Tab goes straight to the first card's Copy command.
+    await page
+      .getByRole("tablist", { name: "Styling pages" })
+      .getByRole("tab", { selected: true })
+      .focus();
     await page.keyboard.press("Tab");
     await expect(cards(page).first().getByRole("button", { name: "Copy command" })).toBeFocused();
   });
