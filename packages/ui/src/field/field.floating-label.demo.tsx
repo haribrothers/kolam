@@ -42,6 +42,13 @@ export function FieldFloatingLabelDemo() {
           <SelectItem value="team">Team</SelectItem>
         </Select>
       </Field>
+      <Field label="Team size" labelPlacement="floating">
+        <Select>
+          <SelectItem value="1-10">1 to 10</SelectItem>
+          <SelectItem value="11-50">11 to 50</SelectItem>
+          <SelectItem value="51+">51 or more</SelectItem>
+        </Select>
+      </Field>
       <Button type="submit" className="self-start">
         Continue
       </Button>

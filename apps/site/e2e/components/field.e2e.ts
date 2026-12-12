@@ -120,6 +120,26 @@ test.describe("Field with a floating label", () => {
     expect(error?.y ?? 0).toBeGreaterThan((box?.y ?? 0) + (box?.height ?? 0));
   });
 
+  for (const primitives of ["base-ui", "radix"]) {
+    test(`rests on an empty Select and rises once a value is chosen, ${primitives}`, async ({
+      page,
+    }) => {
+      await page.goto(`/preview/field?example=floating-label&primitives=${primitives}`);
+      await expect(page.locator("main[data-ready]")).toBeVisible();
+      const scale = (name: string) =>
+        page
+          .locator("[data-slot=field-float]", { hasText: name })
+          .locator("label")
+          .evaluate((el) => getComputedStyle(el).scale);
+      await expect.poll(() => scale("Plan")).toBe("0.8");
+      await expect.poll(() => scale("Team size")).not.toBe("0.8");
+      await page.getByRole("combobox", { name: "Team size" }).click();
+      await page.getByRole("option", { name: "11 to 50" }).click();
+      await page.locator("body").click({ position: { x: 2, y: 2 } });
+      await expect.poll(() => scale("Team size")).toBe("0.8");
+    });
+  }
+
   test("moves without animating under reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/preview/field?p.labelPlacement=floating");

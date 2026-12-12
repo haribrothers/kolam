@@ -40,7 +40,10 @@ export const fieldStyles = tv({
           "transition-[top,scale,color] duration-(--duration-fast) ease-enter motion-reduce:transition-none",
           "group-focus-within/float:top-1.5 group-focus-within/float:scale-80 group-focus-within/float:text-accent-text",
           "group-data-filled/float:top-1.5 group-data-filled/float:scale-80",
-          "group-has-[input:not(:placeholder-shown)]/float:top-1.5 group-has-[input:not(:placeholder-shown)]/float:scale-80",
+          // A text input with a value. Hidden inputs (a Select keeps one for forms) never count.
+          "group-has-[input:not([aria-hidden=true]):not(:placeholder-shown)]/float:top-1.5 group-has-[input:not([aria-hidden=true]):not(:placeholder-shown)]/float:scale-80",
+          // A Select trigger marks itself data-placeholder until a value is chosen.
+          "group-has-[[data-slot=select-trigger]:not([data-placeholder])]/float:top-1.5 group-has-[[data-slot=select-trigger]:not([data-placeholder])]/float:scale-80",
         ],
       },
     },
