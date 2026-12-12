@@ -75,3 +75,25 @@ test.describe("US-ICN-10 avatar generator", () => {
     await expect(page).toHaveURL(/\/illustrations$/);
   });
 });
+
+test.describe("US-ICN-10 the Avatar docs page links to the generator", () => {
+  test("shows the link under the preview and opens /avatars", async ({ page }) => {
+    await page.goto("/docs/components/avatar");
+    const link = page.getByRole("link", { name: "Design avatars in the generator" });
+    await expect(link).toBeVisible();
+    const preview = await page.getByRole("region", { name: "Avatar preview" }).boundingBox();
+    const under = await link.boundingBox();
+    expect(under?.y ?? 0).toBeGreaterThanOrEqual((preview?.y ?? 0) + (preview?.height ?? 0));
+    await link.click();
+    await expect(page).toHaveURL(/\/avatars$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Avatar generator" })).toBeVisible();
+  });
+
+  test("no other component page shows it", async ({ page }) => {
+    await page.goto("/docs/components/button");
+    await expect(page.getByRole("heading", { level: 1, name: "Button" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Design avatars in the generator" })).toHaveCount(
+      0,
+    );
+  });
+});

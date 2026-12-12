@@ -10,6 +10,7 @@ import {
 } from "@internal/ui/components/table";
 import type { TOCItemType } from "fumadocs-core/toc";
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { ComponentBadges } from "@/components/components-docs/component-badges";
 import { ComponentMenu } from "@/components/components-docs/component-menu";
@@ -20,8 +21,11 @@ import { PropsTable } from "@/components/components-docs/props-table";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
+import { proseLink } from "@/components/site/styles";
+import { phaseContext, siteEnvironment } from "@/lib/build";
 import { type ComponentPageData, componentPageMarkdown } from "@/lib/components/catalog";
 import { previewThemes } from "@/lib/components/preview-options";
+import { isSectionShown } from "@/lib/motion-pages";
 import type { Release } from "@/lib/release";
 import { source } from "@/lib/source";
 
@@ -141,6 +145,16 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                   markdown={componentPageMarkdown(page.name)}
                   radix={page.primitives.includes("radix")}
                 />
+                {page.name === "avatar" &&
+                isSectionShown("icons", siteEnvironment, phaseContext) ? (
+                  // The generator is served from the same build as the icon pages, so the link
+                  // shows exactly when /avatars does.
+                  <p className="mt-3 text-sm">
+                    <Link href="/avatars" className={proseLink} data-testid="avatar-generator-link">
+                      Design avatars in the generator
+                    </Link>
+                  </p>
+                ) : null}
 
                 <Section id="installation" title="Installation">
                   <CodeBlock code={`$ ${command}`} variant="terminal" data-install="" />
