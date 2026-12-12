@@ -15,7 +15,12 @@ import { type ReactNode, useId, useMemo, useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
 import { CustomisePanel } from "@/components/live-playground/customise-panel";
 import { MonitorIcon, PanelRightIcon, PhoneIcon } from "@/components/site/icons";
-import { captionFor, changedProps, playgroundControls } from "@/lib/components/example-props";
+import {
+  captionFor,
+  changedProps,
+  playgroundControls,
+  tunedExample,
+} from "@/lib/components/example-props";
 import {
   defaultPreviewSettings,
   type PreviewLook,
@@ -214,9 +219,13 @@ export function ComponentPreview({
     : "";
 
   // The example's props: never stored, and back to the defaults for another example. Controls an
-  // example declares win; a default example without them gets the generated ones.
+  // example declares come first; a default example also gets generated ones for the props it
+  // leaves to its component.
   const declared = example ? exampleControls[name]?.[example.slug] : undefined;
-  const tuned = declared ?? (example?.slug === "default" ? generated : undefined);
+  const tuned = useMemo(
+    () => tunedExample(declared, example?.slug === "default" ? generated : undefined),
+    [declared, example?.slug, generated],
+  );
   const sheet = example?.slug === allVariants;
   const controls = useMemo(() => (tuned ? playgroundControls(tuned.controls) : []), [tuned]);
   const slug = example?.slug ?? "";
@@ -443,6 +452,25 @@ export function ComponentPreview({
                         </span>
                       ))}
                       {caption.close}
+                      {caption.inner ? (
+                        <>
+                          {" "}
+                          {caption.inner.open}
+                          {caption.inner.props.map((prop) => (
+                            <span key={prop.text}>
+                              {" "}
+                              {prop.changed ? (
+                                <span className="text-accent-text" data-changed="">
+                                  {prop.text}
+                                </span>
+                              ) : (
+                                prop.text
+                              )}
+                            </span>
+                          ))}
+                          {caption.inner.close}
+                        </>
+                      ) : null}
                     </p>
                   ) : null}
                 </div>

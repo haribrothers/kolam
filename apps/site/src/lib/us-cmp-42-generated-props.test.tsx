@@ -7,7 +7,13 @@ import type { DemoControl } from "@internal/ui/system/demo-controls";
 import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
-import { captionText, changedProps, playgroundControls } from "./components/example-props";
+import {
+  captionText,
+  changedProps,
+  exampleValues,
+  playgroundControls,
+  tunedExample,
+} from "./components/example-props";
 import {
   generatedControls,
   generatedExampleControls,
@@ -19,12 +25,33 @@ const docs = (await readComponentDocs(uiSrc)).filter((doc) => !doc.family);
 const pascal = (name: string) =>
   name.replace(/(^|-)([a-z0-9])/g, (_, __: string, c: string) => c.toUpperCase());
 
-/** The components whose default example gets generated controls: it declares none of its own. */
+/**
+ * The components whose default example gets generated controls, each with the ones it gets: all
+ * of them, or those its own declared controls leave out.
+ */
 const generated = docs.flatMap((doc) => {
-  if (exampleControls[doc.name]?.default) return [];
-  const controls = generatedExampleControls(doc.name, doc.props);
-  return controls ? [{ name: doc.name, controls: controls.controls }] : [];
+  const tuned = tunedExample(
+    exampleControls[doc.name]?.default,
+    generatedExampleControls(doc.name, doc.props),
+  );
+  const props = new Set(tuned?.generatedProps ?? []);
+  const controls = tuned?.controls.filter((control) => props.has(control.prop)) ?? [];
+  return controls.length > 0 ? [{ name: doc.name, controls }] : [];
 });
+
+/** The ten form controls whose default example sits in a Field with Field's options. */
+const formControls = [
+  "autocomplete",
+  "combobox",
+  "input",
+  "input-group",
+  "native-select",
+  "number-field",
+  "phone-input",
+  "select",
+  "tags-input",
+  "textarea",
+];
 
 /** A value of the control other than its default. */
 function otherValue(control: DemoControl): string | number | boolean {
@@ -73,9 +100,62 @@ describe("US-CMP-42 Props controls generated from a component's typed props", ()
     expect(generatedExampleControls("kbd", kbd?.props ?? [])).toBeUndefined();
   });
 
-  it("keeps a hand-written example's controls: Field declares its own", () => {
+  it("keeps a hand-written example's controls: Field declares its own and needs none generated", () => {
     expect(exampleControls.field?.default).toBeDefined();
     expect(generated.some((entry) => entry.name === "field")).toBe(false);
+  });
+
+  it.each(formControls)(
+    "offers Field's options on the %s default example, then the control's own props",
+    (name) => {
+      const doc = docs.find((candidate) => candidate.name === name);
+      const declared = exampleControls[name]?.default;
+      expect(declared?.caption, name).toMatch(/^<Field label="[^"]+">$/);
+      const tuned = tunedExample(declared, generatedExampleControls(name, doc?.props ?? []));
+      const props = tuned?.controls.map((control) => control.prop) ?? [];
+      expect(props.slice(0, 4), name).toEqual([
+        "labelPlacement",
+        "required",
+        "description",
+        "error",
+      ]);
+      // The rest are the control's own, each once, none of them a Field option again.
+      expect(new Set(props).size, name).toBe(props.length);
+      expect(tuned?.generatedProps ?? [], name).toEqual(props.slice(4));
+    },
+  );
+
+  it("merges declared and generated controls: Field's props everywhere, the control's once changed", () => {
+    const input = docs.find((doc) => doc.name === "input");
+    const tuned = tunedExample(
+      exampleControls.input?.default,
+      generatedExampleControls("input", input?.props ?? []),
+    );
+    if (!tuned) throw new Error("Input has controls");
+    const controls = playgroundControls(tuned.controls);
+    expect(tuned.generatedProps).toContain("size");
+    expect(exampleValues(tuned, controls, {})).toEqual({
+      labelPlacement: "above",
+      required: false,
+      description: true,
+      error: false,
+    });
+    expect(
+      exampleValues(tuned, controls, { "p.size": "sm", "p.labelPlacement": "floating" }),
+    ).toEqual({
+      labelPlacement: "floating",
+      required: false,
+      description: true,
+      error: false,
+      size: "sm",
+    });
+    // The caption writes the control's props on its own element, inside Field's.
+    expect(captionText(tuned, { labelPlacement: "floating" })).toBe(
+      '<Field label="Email" labelPlacement="floating" description="…">',
+    );
+    expect(captionText(tuned, { size: "sm" })).toBe(
+      '<Field label="Email" description="…"> <Input size="sm">',
+    );
   });
 
   it("names every component exclusion with its reason, for a prop the component has", () => {

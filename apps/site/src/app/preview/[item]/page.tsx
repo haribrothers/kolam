@@ -39,8 +39,8 @@ export function generateStaticParams() {
  * `?mode=light|dark`, `?theme=<free theme id>` (high contrast is light only),
  * `?primitives=base-ui|radix`, `?look=<built-in look>` (flat when missing) and `?example=<name>`
  * for one of the docs page's extra examples. `?p.<prop>=<value>` sets a prop the example declares
- * in its `controls`, or, for a default example that declares none, a prop its generated controls
- * set; any other is ignored.
+ * in its `controls`, or, on a default example, a prop its generated controls set; any other is
+ * ignored.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -63,7 +63,7 @@ export default async function PreviewPage({
         entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
     ),
   );
-  // The component's generated Props controls, for a default example that declares none.
+  // The component's generated Props controls, for the props a default example leaves to it.
   const docs = componentPage(item);
   const generated = docs ? generatedExampleControls(item, docs.props) : undefined;
   return (

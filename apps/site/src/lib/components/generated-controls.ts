@@ -2,12 +2,14 @@ import type { ComponentProp } from "@internal/registry-build/component-docs";
 import type { DemoControl, ExampleControls } from "@internal/ui/system/demo-controls";
 
 /**
- * The Props controls of a default example that declares none, built from the component's typed
+ * The Props controls of a default example, built from the component's typed
  * props: a union of string literals is a choice (a segmented control up to four options, a select
  * past that), a `boolean` is a switch. Props that take content (`ReactNode`, `ReactElement`),
  * functions or objects are left out, as are required props and props with no documented default,
  * since every control starts at the documented default. The default example passes each one to
- * its root component, and the caption names that component.
+ * its root component, and the caption names that component. An example that declares controls of
+ * its own, such as a form control's Field options, gets these after them for the props it leaves
+ * out (see tunedExample).
  */
 
 /** A choice of up to this many options is a segmented control; more is a select. */

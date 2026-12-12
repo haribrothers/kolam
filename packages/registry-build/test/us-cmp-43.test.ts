@@ -11,6 +11,7 @@ import {
   renderToAsChild,
   withoutForcedStates,
   withoutPreviewControls,
+  withoutPreviewProps,
 } from "../src/component-docs.ts";
 import { componentMarkdown, componentPrompt, installNote } from "../src/component-markdown.ts";
 import { readEffectMeta } from "../src/effect-controls.ts";
@@ -144,6 +145,23 @@ describe("US-CMP-43 Build every component page from one template", () => {
       ),
     ).toBe(
       'import { A, type B } from ".";\n\nexport function ADemo() {\n  return <A x="1" />;\n}\nconst b: B = 1;\n',
+    );
+  });
+
+  it("keeps a form control example's Field options and leaves out the rest the preview passes", () => {
+    const input = doc("input").examples.find((example) => example.slug === "default");
+    const source = input?.source["base-ui"] ?? "";
+    expect(source).toContain('labelPlacement = "above",');
+    expect(source).toContain("}: FieldDemoOptions) {");
+    expect(source).not.toContain("preview");
+    expect(source).not.toContain("InputProps");
+    expect(source).not.toContain("export const controls");
+    expect(
+      withoutPreviewProps(
+        'import { A, type AProps } from ".";\n\nexport function ADemo({\n  size = "md",\n  ...preview\n}: Options & Partial<Omit<AProps, "error">>) {\n  return <A size={size} {...preview} />;\n}\n',
+      ),
+    ).toBe(
+      'import { A } from ".";\n\nexport function ADemo({\n  size = "md",\n}: Options) {\n  return <A size={size} />;\n}\n',
     );
   });
 

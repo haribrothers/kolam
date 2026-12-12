@@ -7,7 +7,7 @@ import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
 import { states } from "@internal/ui/states";
 import type { ExampleControls } from "@internal/ui/system/demo-controls";
 import { type ComponentType, useEffect, useState } from "react";
-import { changedProps, playgroundControls, propsFromSearch } from "@/lib/components/example-props";
+import { exampleValues, playgroundControls, tunedExample } from "@/lib/components/example-props";
 import type { PreviewLook } from "@/lib/components/preview-settings";
 import { statesLayoutCss, statesSheetAttribute } from "@/lib/components/states-layout";
 
@@ -33,7 +33,7 @@ export function PreviewFrame({
   look?: PreviewLook;
   /** `p.<prop>` query values; only the props the example's controls declare are used. */
   props?: Readonly<Record<string, string>>;
-  /** The generated Props controls of the main demo, used when it declares none. */
+  /** The generated Props controls of the main demo, for the props its declared ones leave out. */
   generated?: ExampleControls | undefined;
 }) {
   // The docs page's "All variants" example is the component's states sheet.
@@ -43,13 +43,12 @@ export function PreviewFrame({
     | ComponentType<Record<string, unknown>>
     | undefined;
   const declared = sheet ? undefined : exampleControls[item]?.[extra ? (example ?? "") : "default"];
-  const tuned = declared ?? (sheet || extra ? undefined : generated);
+  // The main demo's declared controls, with generated ones for the props it leaves to its component.
+  const tuned = tunedExample(declared, sheet || extra ? undefined : generated);
   const controls = tuned ? playgroundControls(tuned.controls) : [];
-  // A declared example takes every value; the root component of a generated one takes only the
-  // props the reader changed, so at the defaults it renders exactly as written.
-  const values = declared
-    ? propsFromSearch(controls, props)
-    : changedProps(controls, propsFromSearch(controls, props));
+  // A declared prop takes every value; the root component takes a generated prop only once the
+  // reader changed it, so at the defaults it renders exactly as written.
+  const values = exampleValues(tuned, controls, props);
   const [ready, setReady] = useState(false);
 
   // Popups render at the end of <body>, outside <main>, so the mode and theme go on <html> too.

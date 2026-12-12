@@ -357,13 +357,17 @@ export function withoutPreviewControls(source: string): string {
 
 /**
  * A default example's source without the props the docs preview passes it: the `preview`
- * parameter, its `{...preview}` spread on the root component, and the type imports only they
- * used. In a project the root component takes its props as written.
+ * parameter (or the `...preview` rest beside the example's own props, with its `& Partial<…>`
+ * type), its `{...preview}` spread on the root component, and the type imports only they used.
+ * In a project the root component takes its props as written.
  */
 export function withoutPreviewProps(source: string): string {
   if (!/\{\.\.\.preview\}/.test(source)) return source;
   const stripped = source
     .replace(/\(\s*preview: [^()]*?,?\s*\)(?=\s*\{)/g, "()")
+    // An example that takes its own props as well keeps them: only the rest and its type go.
+    .replace(/\n\s*\.\.\.preview\n/g, "\n")
+    .replace(/\s*&\s*Partial<(?:[^<>]|<[^<>]*>)*>(?=\)\s*\{)/g, "")
     .replace(/\s*\{\.\.\.preview\}/g, "");
   // A type imported only for the parameter is no longer used: the imports are the lines above
   // the code, so a name is still used when it appears after them.
