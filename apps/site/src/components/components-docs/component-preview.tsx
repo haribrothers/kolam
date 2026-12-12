@@ -10,10 +10,11 @@ import { Toggle } from "@internal/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { exampleControls } from "@internal/ui/controls";
 import { fieldSurface } from "@internal/ui/system/control";
+import type { ExampleControls } from "@internal/ui/system/demo-controls";
 import { type ReactNode, useId, useMemo, useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
 import { CustomisePanel } from "@/components/live-playground/customise-panel";
-import { MonitorIcon, PhoneIcon } from "@/components/site/icons";
+import { MonitorIcon, PanelRightIcon, PhoneIcon } from "@/components/site/icons";
 import { captionFor, changedProps, playgroundControls } from "@/lib/components/example-props";
 import {
   defaultPreviewSettings,
@@ -44,7 +45,15 @@ export interface ComponentPreviewProps {
   markdown: string;
   /** False for a Base UI-only component, which has no Radix variant. */
   radix: boolean;
+  /**
+   * The Props controls built from the component's typed props, for a default example that
+   * declares none; the default example passes them to its root component.
+   */
+  generated?: ExampleControls | undefined;
 }
+
+/** The slug of the example made from the component's states sheet. */
+const allVariants = "all-variants";
 
 /** The phone width the "Phone view" preview narrows to. */
 const phoneWidth = 390;
@@ -134,11 +143,43 @@ function LookTiles({
   );
 }
 
+/** The primitives switch, in the rail's Preview group and in the Code tab's header. */
+function PrimitivesSwitch({
+  labelledBy,
+  label,
+  value,
+  radix,
+  onChange,
+}: {
+  labelledBy?: string;
+  label?: string;
+  value: PreviewPrimitives;
+  radix: boolean;
+  onChange: (value: PreviewPrimitives) => void;
+}) {
+  return (
+    <SegmentedControl
+      aria-labelledby={labelledBy}
+      aria-label={label}
+      size="sm"
+      fullWidth
+      value={value}
+      onValueChange={(next) => onChange(next as PreviewPrimitives)}
+      options={[
+        { value: "base-ui", label: "Base UI" },
+        { value: "radix", label: "Radix", disabled: !radix },
+      ]}
+    />
+  );
+}
+
 /**
  * The live preview of the chosen example in an iframe of /preview/<name>, beside the Customise
  * rail: theme, look, mode, width and primitives, kept in the browser so every component page
  * opens with them, then the example's own props, which start from its defaults on every page.
- * Under 640 px the rail folds into a Customise row under the stage, without Width.
+ * From 640 px the rail folds to a strip at the right edge and the stage takes the width; the
+ * Code tab hides it and gives the code the full width. Under 640 px the rail folds into a
+ * Customise row under the stage, without Width.
  */
 export function ComponentPreview({
   name,
@@ -148,6 +189,7 @@ export function ComponentPreview({
   prompt,
   markdown,
   radix,
+  generated,
 }: ComponentPreviewProps) {
   const { selected, select } = useExample();
   const { settings, update, ready } = usePreviewSettings();
@@ -171,8 +213,11 @@ export function ComponentPreview({
       : example.source["base-ui"]
     : "";
 
-  // The example's props: never stored, and back to the defaults for another example.
-  const tuned = example ? exampleControls[name]?.[example.slug] : undefined;
+  // The example's props: never stored, and back to the defaults for another example. Controls an
+  // example declares win; a default example without them gets the generated ones.
+  const declared = example ? exampleControls[name]?.[example.slug] : undefined;
+  const tuned = declared ?? (example?.slug === "default" ? generated : undefined);
+  const sheet = example?.slug === allVariants;
   const controls = useMemo(() => (tuned ? playgroundControls(tuned.controls) : []), [tuned]);
   const slug = example?.slug ?? "";
   const [props, setProps] = useState<{ slug: string; values: ControlValues }>({
@@ -186,8 +231,19 @@ export function ComponentPreview({
     setProps({ slug, values: { ...values, [prop]: value } });
   const caption = tuned ? captionFor(tuned, values) : undefined;
 
+  // The rail from 640 px: open or folded, as the reader left it. "All variants" starts folded,
+  // so the sheet gets the width, unless the reader opened the rail on it before.
+  const [sheetRail, setSheetRail] = useState(false);
+  const railOpen = sheet ? sheetRail : settings.rail === "open";
+  const setRail = (open: boolean) => {
+    if (sheet) setSheetRail(open);
+    else update({ rail: open ? "open" : "closed" });
+  };
+  const railId = useId();
+  const codeTab = tab === "code";
+
   const reset = () => {
-    update({ ...defaultPreviewSettings });
+    update({ ...defaultPreviewSettings, rail: settings.rail });
     setPhone(false);
     setProps({ slug, values: {} });
   };
@@ -261,16 +317,11 @@ export function ComponentPreview({
         />
       </InlineRow>
       <InlineRow labelId={primitivesLabel} label="Primitives">
-        <SegmentedControl
-          aria-labelledby={primitivesLabel}
-          size="sm"
-          fullWidth
+        <PrimitivesSwitch
+          labelledBy={primitivesLabel}
           value={primitives}
-          onValueChange={(value) => update({ primitives: value as PreviewPrimitives })}
-          options={[
-            { value: "base-ui", label: "Base UI" },
-            { value: "radix", label: "Radix", disabled: !radix },
-          ]}
+          radix={radix}
+          onChange={(value) => update({ primitives: value })}
         />
       </InlineRow>
     </div>
@@ -337,7 +388,16 @@ export function ComponentPreview({
               </DropdownMenu>
             </div>
           </div>
-          <div className="grid sm:grid-cols-[minmax(0,1fr)_17rem]">
+          <div
+            data-testid="preview-layout"
+            className={`grid ${
+              codeTab
+                ? ""
+                : railOpen
+                  ? "sm:grid-cols-[minmax(0,1fr)_17rem]"
+                  : "sm:grid-cols-[minmax(0,1fr)_2.5rem]"
+            }`}
+          >
             <div className="flex min-w-0 flex-col">
               <TabsPanel value="preview" className="flex flex-1 flex-col">
                 <div className="flex flex-1 flex-col items-center gap-3 bg-backdrop-sample pb-3">
@@ -388,6 +448,25 @@ export function ComponentPreview({
                 </div>
               </TabsPanel>
               <TabsPanel value="code">
+                {/* The code header: the primitives change the code shown. */}
+                <div
+                  data-testid="code-header"
+                  className="flex flex-wrap items-center justify-end gap-3 border-border border-b px-3 py-2"
+                >
+                  {radix ? null : (
+                    <span className="text-muted-foreground text-xs" data-testid="base-ui-only">
+                      Base UI only
+                    </span>
+                  )}
+                  <div className="w-44">
+                    <PrimitivesSwitch
+                      label="Primitives"
+                      value={primitives}
+                      radix={radix}
+                      onChange={(value) => update({ primitives: value })}
+                    />
+                  </div>
+                </div>
                 <CodeBlock
                   code={source}
                   language="tsx"
@@ -398,18 +477,56 @@ export function ComponentPreview({
                 />
               </TabsPanel>
             </div>
-            <CustomisePanel
-              groups={[
-                { id: "preview", title: "Preview", aside: "every page", content: previewGroup },
-              ]}
-              controls={controls}
-              controlsGroup={{ title: "Props", aside: "this example" }}
-              headingLevel={2}
-              values={values}
-              onChange={setProp}
-              onReset={reset}
-              className="border-border border-t sm:border-t-0 sm:border-s"
-            />
+            {codeTab ? null : (
+              <div
+                id={railId}
+                data-testid="customise-rail"
+                data-rail={railOpen ? "open" : "closed"}
+                className="flex min-w-0 flex-col"
+              >
+                {railOpen ? null : (
+                  // Folded, the rail is a strip at the right edge holding the button that opens it.
+                  <div className="hidden flex-1 justify-center border-border border-s py-2 sm:flex">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Show customise panel"
+                      aria-expanded={false}
+                      aria-controls={railId}
+                      onClick={() => setRail(true)}
+                      className="size-8"
+                    >
+                      <PanelRightIcon className="size-4" />
+                    </Button>
+                  </div>
+                )}
+                <CustomisePanel
+                  groups={[
+                    { id: "preview", title: "Preview", aside: "every page", content: previewGroup },
+                  ]}
+                  controls={controls}
+                  controlsGroup={{ title: "Props", aside: "this example" }}
+                  headingLevel={2}
+                  values={values}
+                  onChange={setProp}
+                  onReset={reset}
+                  action={
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label="Hide customise panel"
+                      aria-expanded={true}
+                      aria-controls={railId}
+                      onClick={() => setRail(false)}
+                      className="size-8"
+                    >
+                      <PanelRightIcon className="size-4" />
+                    </Button>
+                  }
+                  className={`border-border border-t sm:border-t-0 sm:border-s ${railOpen ? "" : "sm:hidden"}`}
+                />
+              </div>
+            )}
           </div>
         </Tabs>
       </section>

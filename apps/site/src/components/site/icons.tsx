@@ -57,6 +57,16 @@ export function PhoneIcon(props: IconProps) {
   );
 }
 
+/** A window with a panel down its right side, for showing or hiding a side panel. */
+export function PanelRightIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M15 4v16" />
+    </svg>
+  );
+}
+
 export function MoonIcon(props: IconProps) {
   return (
     <svg aria-hidden="true" {...stroke} {...props}>

@@ -16,7 +16,7 @@ import { ComponentBadges } from "@/components/components-docs/component-badges";
 import { ComponentMenu } from "@/components/components-docs/component-menu";
 import { ComponentNav, type ComponentNavProps } from "@/components/components-docs/component-nav";
 import { ComponentPreview } from "@/components/components-docs/component-preview";
-import { ExampleProvider, ExamplesList } from "@/components/components-docs/examples";
+import { ExampleProvider } from "@/components/components-docs/examples";
 import { PropsTable } from "@/components/components-docs/props-table";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
@@ -24,6 +24,7 @@ import { Toc, TocProvider } from "@/components/docs/toc";
 import { proseLink } from "@/components/site/styles";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { type ComponentPageData, componentPageMarkdown } from "@/lib/components/catalog";
+import { generatedExampleControls } from "@/lib/components/generated-controls";
 import { previewThemes } from "@/lib/components/preview-options";
 import { isSectionShown } from "@/lib/motion-pages";
 import type { Release } from "@/lib/release";
@@ -48,7 +49,6 @@ export function componentPageMetadata(
 function tocOf(page: ComponentPageData): TOCItemType[] {
   const sections = [
     { id: "installation", title: "Installation" },
-    { id: "examples", title: "Examples" },
     { id: "props", title: "Props" },
     ...(page.moments?.length ? [{ id: "motion-moments", title: "Motion moments" }] : []),
     ...(page.tokens?.length ? [{ id: "tokens", title: "Tokens" }] : []),
@@ -99,8 +99,8 @@ export interface ComponentPageProps {
 }
 
 /**
- * The template of every component and effect page, generated from its item: install, examples,
- * props, motion moments, accessibility.
+ * The template of every component and effect page, generated from its item: the preview with
+ * its example select, install, props, motion moments, accessibility.
  */
 export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
   const tree = source.getPageTree();
@@ -144,6 +144,7 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                   prompt={page.prompt}
                   markdown={componentPageMarkdown(page.name)}
                   radix={page.primitives.includes("radix")}
+                  generated={generatedExampleControls(page.name, page.props)}
                 />
                 {page.name === "avatar" &&
                 isSectionShown("icons", siteEnvironment, phaseContext) ? (
@@ -159,10 +160,6 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                 <Section id="installation" title="Installation">
                   <CodeBlock code={`$ ${command}`} variant="terminal" data-install="" />
                   <p className="text-muted-foreground text-sm">{page.installNote}</p>
-                </Section>
-
-                <Section id="examples" title="Examples">
-                  <ExamplesList />
                 </Section>
               </ExampleProvider>
 

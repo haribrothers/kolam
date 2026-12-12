@@ -376,6 +376,8 @@ export interface CustomisePanelProps {
   swatchScope?: Record<string, string | undefined>;
   /** The panel heading's level; its groups' headings sit one below. */
   headingLevel?: 2 | 3;
+  /** A button at the end of the heading row from 640 px, such as one that folds the panel. */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -394,6 +396,7 @@ export function CustomisePanel({
   hints = [],
   swatchScope = {},
   headingLevel = 3,
+  action,
   className,
 }: CustomisePanelProps) {
   const [open, setOpen] = useState(false);
@@ -442,9 +445,17 @@ export function CustomisePanel({
           </button>
           <span className="max-sm:hidden">Customise</span>
         </Heading>
-        <Button variant="ghost" size="sm" onClick={onReset} className={open ? "" : "max-sm:hidden"}>
-          Reset
-        </Button>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={onReset}
+            className={open ? "" : "max-sm:hidden"}
+          >
+            Reset
+          </Button>
+          {action ? <div className="max-sm:hidden">{action}</div> : null}
+        </div>
       </div>
       <div
         id={bodyId}

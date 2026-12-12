@@ -1,6 +1,8 @@
 import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
+import { componentPage } from "@/lib/components/catalog";
+import { generatedExampleControls } from "@/lib/components/generated-controls";
 import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
 import { previewLooks, propParamPrefix } from "@/lib/components/preview-settings";
 import { PreviewFrame } from "./preview-frame";
@@ -37,7 +39,8 @@ export function generateStaticParams() {
  * `?mode=light|dark`, `?theme=<free theme id>` (high contrast is light only),
  * `?primitives=base-ui|radix`, `?look=<built-in look>` (flat when missing) and `?example=<name>`
  * for one of the docs page's extra examples. `?p.<prop>=<value>` sets a prop the example declares
- * in its `controls`; any other is ignored.
+ * in its `controls`, or, for a default example that declares none, a prop its generated controls
+ * set; any other is ignored.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -60,6 +63,9 @@ export default async function PreviewPage({
         entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
     ),
   );
+  // The component's generated Props controls, for a default example that declares none.
+  const docs = componentPage(item);
+  const generated = docs ? generatedExampleControls(item, docs.props) : undefined;
   return (
     <>
       {theme && scopedCss[theme] ? <style>{scopedCss[theme]}</style> : null}
@@ -72,6 +78,7 @@ export default async function PreviewPage({
         example={example}
         look={pick(search.look, previewLooks, "flat")}
         props={props}
+        generated={generated}
       />
     </>
   );

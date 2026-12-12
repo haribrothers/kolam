@@ -27,7 +27,7 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
   });
 
   test("shows the dialog as a bottom drawer with Save changes above Cancel", async ({ page }) => {
-    await page.goto("/docs/components/dialog#example-with-a-form");
+    await page.goto("/docs/components/dialog?example=with-a-form");
     const frame = page.frameLocator('[data-testid="component-preview"]');
     const drawer = frame.locator('[data-slot="drawer-content"]');
     await expect(drawer).toBeVisible();
@@ -46,10 +46,12 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
     await expect.poll(stacked).toBe(true);
   });
 
-  test("lists the examples in one column", async ({ page }) => {
+  test("lists every example in the example select, and shows All variants in one column", async ({
+    page,
+  }) => {
     await page.goto("/docs/components/dialog");
-    const examples = page.getByRole("list", { name: "Examples" }).getByRole("button");
-    await expect(examples).toHaveText([
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await expect(page.getByRole("option")).toHaveText([
       "Default",
       "With a form",
       "Destructive confirmation",
@@ -58,9 +60,17 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
       "Drawer on phones",
       "All variants",
     ]);
-    const boxes = await Promise.all((await examples.all()).map((button) => button.boundingBox()));
-    const lefts = new Set(boxes.map((box) => Math.round(box?.x ?? -1)));
-    expect(lefts.size).toBe(1);
+    await page.getByRole("option", { name: "All variants" }).click();
+    await expect(page).toHaveURL(/\?example=all-variants$/);
+    const panels = page
+      .frameLocator('[data-testid="component-preview"]')
+      .locator("[data-states-sheet] > .grid > *");
+    await expect(panels.first()).toBeVisible();
+    const lefts = await panels.evaluateAll((elements) =>
+      elements.map((element) => Math.round(element.getBoundingClientRect().left)),
+    );
+    expect(lefts.length).toBeGreaterThan(1);
+    expect(new Set(lefts).size).toBe(1);
   });
 
   test("shows each prop as a card with its name, type, default and description, all of them", async ({

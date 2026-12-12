@@ -1,7 +1,8 @@
 /**
- * The theme, mode, primitives and look a reader picks on the component index and pages. They are
- * kept in the browser so every component page opens with the same choices. An example's props
- * are never kept: they start from the example's defaults on every page.
+ * The theme, mode, primitives and look a reader picks on the component index and pages, and
+ * whether the Customise rail is open. They are kept in the browser so every component page opens
+ * with the same choices. An example's props are never kept: they start from the example's
+ * defaults on every page.
  */
 
 export type PreviewPrimitives = "base-ui" | "radix";
@@ -23,11 +24,15 @@ export function isPreviewLook(value: unknown): value is PreviewLook {
   return typeof value === "string" && (previewLooks as readonly string[]).includes(value);
 }
 
+/** The Customise rail beside the preview from 640 px: open, or folded to a strip at the edge. */
+export type PreviewRail = "open" | "closed";
+
 export interface PreviewSettings {
   theme: string;
   mode: "light" | "dark";
   primitives: PreviewPrimitives;
   look: PreviewLook;
+  rail: PreviewRail;
 }
 
 export const previewSettingsKey = "kolam-docs-preview";
@@ -37,6 +42,7 @@ export const defaultPreviewSettings: PreviewSettings = {
   mode: "light",
   primitives: "base-ui",
   look: "flat",
+  rail: "open",
 };
 
 /** Reads stored choices, keeping the default for anything missing or not understood. */
@@ -57,6 +63,8 @@ export function parsePreviewSettings(raw: string | null | undefined): PreviewSet
     primitives: value.primitives === "radix" ? "radix" : "base-ui",
     // An unknown or missing look reads as Flat.
     look: isPreviewLook(value.look) ? value.look : defaultPreviewSettings.look,
+    // The rail is open unless the reader folded it.
+    rail: value.rail === "closed" ? "closed" : "open",
   };
 }
 
@@ -85,7 +93,7 @@ export const propParamPrefix = "p.";
  */
 export function previewUrl(
   name: string,
-  options: Partial<PreviewSettings> & {
+  options: Partial<Omit<PreviewSettings, "rail">> & {
     example?: string | undefined;
     width?: number | undefined;
     props?: Readonly<Record<string, string | number | boolean>> | undefined;

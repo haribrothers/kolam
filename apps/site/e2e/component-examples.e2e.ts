@@ -15,10 +15,14 @@ async function openExample(page: Page, name: string, slug: string): Promise<stri
 
 for (const { name, slugs } of componentExamples) {
   test.describe(`${name} examples`, () => {
-    test("are listed on the component page between Default and All variants", async ({ page }) => {
+    test("are listed in the example select between Default and All variants", async ({ page }) => {
       await page.goto(`/docs/components/${name}`);
-      const examples = page.getByRole("list", { name: "Examples" }).getByRole("button");
-      await expect(examples).toHaveText(["Default", ...slugs.map(exampleTitle), "All variants"]);
+      await page.getByRole("combobox", { name: "Example" }).click();
+      await expect(page.getByRole("option")).toHaveText([
+        "Default",
+        ...slugs.map(exampleTitle),
+        "All variants",
+      ]);
     });
 
     for (const slug of slugs) {

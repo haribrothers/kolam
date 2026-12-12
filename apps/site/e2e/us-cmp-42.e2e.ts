@@ -19,8 +19,8 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
     page,
   }) => {
     await page.goto("/docs/components/button");
-    const examples = page.getByRole("list", { name: "Examples" }).getByRole("button");
-    await expect(examples).toHaveText([
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await expect(page.getByRole("option")).toHaveText([
       "Default",
       "With icons",
       "Loading on submit",
@@ -28,8 +28,8 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
       "As a link",
       "All variants",
     ]);
-    await examples.filter({ hasText: "All variants" }).click();
-    await expect(page).toHaveURL(/#example-all-variants$/);
+    await page.getByRole("option", { name: "All variants" }).click();
+    await expect(page).toHaveURL(/\?example=all-variants$/);
     await expect(preview(page)).toHaveAttribute("src", /example=all-variants/);
     const hovered = frame(page).locator("button[data-state-hover]").first();
     const plain = frame(page).getByRole("button", { name: "Default" });
@@ -119,7 +119,7 @@ test.describe("US-CMP-42 Preview a component in any theme, mode and width", () =
   test("narrows to 390 px with the phone icon, where the dialog opens as a bottom drawer", async ({
     page,
   }) => {
-    await page.goto("/docs/components/dialog#example-with-a-form");
+    await page.goto("/docs/components/dialog?example=with-a-form");
     const width = page.getByRole("radiogroup", { name: "Preview width" });
     await expect(width.getByRole("radio", { name: "Desktop" })).toBeChecked();
     await width.getByRole("radio", { name: "Phone" }).click();
@@ -293,5 +293,183 @@ test.describe("US-CMP-42 The Customise rail, looks and an example's props (D-200
     );
     await expect(panel.getByRole("switch", { name: "Error" })).not.toBeChecked();
     await expect(preview(page)).toHaveAttribute("src", "/preview/field");
+  });
+});
+
+test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-202)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  const rail = (page: Page) => page.getByTestId("customise-panel");
+  const props = (page: Page) => rail(page).getByRole("group", { name: "Props" });
+
+  test("builds Button's Props group from its typed props: Variant (6), Size (4) and Loading", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    const group = props(page);
+    const variant = group.getByRole("combobox", { name: "Variant" });
+    await expect(variant).toHaveText(/default/i);
+    await variant.click();
+    await expect(page.getByRole("option")).toHaveText([
+      "Default",
+      "Secondary",
+      "Outline",
+      "Ghost",
+      "Destructive",
+      "Link",
+    ]);
+    await page.keyboard.press("Escape");
+    const size = group.getByRole("radiogroup", { name: "Size" });
+    await expect(size.getByRole("radio")).toHaveText(["sm", "md", "lg", "icon"]);
+    await expect(size.getByRole("radio", { name: "md" })).toBeChecked();
+    await expect(group.getByRole("switch", { name: "Loading" })).not.toBeChecked();
+    await expect(group.getByRole("switch")).toHaveCount(1);
+    await expect(page.getByTestId("stage-caption")).toHaveText("<Button>");
+  });
+
+  test("re-renders the default example with the changed props on its root component and writes them in the caption", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    const group = props(page);
+    await group.getByRole("combobox", { name: "Variant" }).click();
+    await page.getByRole("option", { name: "Outline" }).click();
+    await group
+      .getByRole("radiogroup", { name: "Size" })
+      .getByRole("radio", { name: "sm" })
+      .click();
+    await expect(page.getByTestId("stage-caption")).toHaveText(
+      '<Button variant="outline" size="sm">',
+    );
+    await expect(preview(page)).toHaveAttribute("src", /p\.variant=outline&p\.size=sm/);
+    // The root Button, "Default", now draws as the example's small outline button does.
+    const root = frame(page).getByRole("button", { name: "Default", exact: true });
+    const outline = frame(page).getByRole("button", { name: "Outline", exact: true });
+    const small = frame(page).getByRole("button", { name: "Small", exact: true });
+    await expect(root).toBeVisible();
+    const look = (locator: typeof root) =>
+      locator.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, border: style.borderTopWidth };
+      });
+    const height = async (locator: typeof root) => (await locator.boundingBox())?.height;
+    // The frame reloads with the new props; wait for it before measuring.
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    const target = await look(outline);
+    await expect.poll(() => look(root)).toEqual(target);
+    await expect.poll(() => height(root)).toBe(await height(small));
+    // Props are never stored.
+    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview") ?? "");
+    expect(stored).not.toContain("variant");
+  });
+
+  test("leaves the Props group out where no prop can be set", async ({ page }) => {
+    await page.goto("/docs/components/kbd");
+    await expect(rail(page).getByRole("group", { name: "Preview" })).toBeVisible();
+    await expect(props(page)).toHaveCount(0);
+    await expect(page.getByTestId("stage-caption")).toHaveCount(0);
+  });
+
+  test("keeps Field's hand-written controls over generated ones", async ({ page }) => {
+    await page.goto("/docs/components/field");
+    await expect(props(page).getByRole("radiogroup", { name: "Label" })).toBeVisible();
+    await expect(page.getByTestId("stage-caption")).toHaveText(
+      '<Field label="Email" description="…">',
+    );
+  });
+
+  test("hides the rail in the Code tab, gives the code the full width and puts Base UI · Radix in its header", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    await page.getByRole("tab", { name: "Code" }).click();
+    await expect(page.getByTestId("customise-rail")).toHaveCount(0);
+    const section = await page.locator("#preview").boundingBox();
+    const code = await page.getByTestId("example-source").boundingBox();
+    expect(Math.abs((code?.width ?? 0) - (section?.width ?? 0))).toBeLessThan(4);
+    const header = page.getByTestId("code-header");
+    const primitives = header.getByRole("radiogroup", { name: "Primitives" });
+    await primitives.getByRole("radio", { name: "Radix" }).click();
+    await expect(page.getByTestId("example-source")).toContainText("export function ButtonDemo()");
+    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
+    expect(JSON.parse(stored ?? "{}").primitives).toBe("radix");
+    await page.getByRole("tab", { name: "Preview" }).click();
+    await expect(page.getByTestId("customise-rail")).toBeVisible();
+    await expect(preview(page)).toHaveAttribute("src", /primitives=radix/);
+  });
+
+  test("disables Radix in the code header of a Base UI-only component and says so", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/combobox");
+    await page.getByRole("tab", { name: "Code" }).click();
+    const header = page.getByTestId("code-header");
+    await expect(header.getByRole("radio", { name: "Radix" })).toBeDisabled();
+    await expect(header).toContainText("Base UI only");
+  });
+
+  test("folds the rail to a 40 px strip at the right edge, widens the stage and remembers it", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    const hide = page.getByRole("button", { name: "Hide customise panel" });
+    await expect(hide).toHaveAttribute("aria-expanded", "true");
+    const before = await preview(page).boundingBox();
+    await hide.click();
+    const show = page.getByRole("button", { name: "Show customise panel" });
+    await expect(show).toHaveAttribute("aria-expanded", "false");
+    await expect(rail(page)).toBeHidden();
+    const strip = await page.getByTestId("customise-rail").boundingBox();
+    const section = await page.locator("#preview").boundingBox();
+    expect(Math.round(strip?.width ?? 0)).toBe(40);
+    expect(
+      Math.abs((strip?.x ?? 0) + (strip?.width ?? 0) - ((section?.x ?? 0) + (section?.width ?? 0))),
+    ).toBeLessThan(2);
+    const after = await preview(page).boundingBox();
+    expect((after?.width ?? 0) - (before?.width ?? 0)).toBeGreaterThan(200);
+    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
+    expect(JSON.parse(stored ?? "{}").rail).toBe("closed");
+    await page.goto("/docs/components/dialog");
+    await expect(page.getByRole("button", { name: "Show customise panel" })).toBeVisible();
+    await page.getByRole("button", { name: "Show customise panel" }).click();
+    await expect(rail(page)).toBeVisible();
+    const reopened = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
+    expect(JSON.parse(reopened ?? "{}").rail).toBe("open");
+  });
+
+  test("starts All variants with the rail folded and no Props group, unless the reader opened it there", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button?example=all-variants");
+    await expect(page.getByRole("button", { name: "Show customise panel" })).toBeVisible();
+    await expect(rail(page)).toBeHidden();
+    await page.getByRole("button", { name: "Show customise panel" }).click();
+    await expect(rail(page)).toBeVisible();
+    await expect(props(page)).toHaveCount(0);
+    // The stored choice for other examples stays open.
+    const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview") ?? "{}");
+    expect(JSON.parse(stored).rail ?? "open").toBe("open");
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await page.getByRole("option", { name: "Default" }).click();
+    await expect(props(page)).toBeVisible();
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await page.getByRole("option", { name: "All variants" }).click();
+    // Opened on this example before, it stays open.
+    await expect(rail(page)).toBeVisible();
+  });
+
+  test("lays the states sheet out by the stage's width, never squeezing a panel", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button?example=all-variants");
+    const panels = frame(page).locator("[data-states-sheet] > .grid > section");
+    await expect(panels.first()).toBeVisible();
+    // The Button sheet is drawn two panels across a 48rem grid; the stage is narrower, so the
+    // panels stack in one column at the stage's width.
+    const boxes = await panels.evaluateAll((elements) =>
+      elements.map((element) => element.getBoundingClientRect()),
+    );
+    expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(1);
+    for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(376);
   });
 });

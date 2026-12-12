@@ -5,9 +5,11 @@ import { demos } from "@internal/ui/demos";
 import { examples } from "@internal/ui/examples";
 import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
 import { states } from "@internal/ui/states";
+import type { ExampleControls } from "@internal/ui/system/demo-controls";
 import { type ComponentType, useEffect, useState } from "react";
-import { playgroundControls, propsFromSearch } from "@/lib/components/example-props";
+import { changedProps, playgroundControls, propsFromSearch } from "@/lib/components/example-props";
 import type { PreviewLook } from "@/lib/components/preview-settings";
+import { statesLayoutCss, statesSheetAttribute } from "@/lib/components/states-layout";
 
 export function PreviewFrame({
   item,
@@ -18,6 +20,7 @@ export function PreviewFrame({
   example,
   look = "flat",
   props = {},
+  generated,
 }: {
   item: string;
   mode: "light" | "dark";
@@ -30,6 +33,8 @@ export function PreviewFrame({
   look?: PreviewLook;
   /** `p.<prop>` query values; only the props the example's controls declare are used. */
   props?: Readonly<Record<string, string>>;
+  /** The generated Props controls of the main demo, used when it declares none. */
+  generated?: ExampleControls | undefined;
 }) {
   // The docs page's "All variants" example is the component's states sheet.
   const sheet = view === "states" || example === "all-variants";
@@ -37,8 +42,14 @@ export function PreviewFrame({
   const Demo = (sheet ? states[item] : (extra ?? demos[item])) as
     | ComponentType<Record<string, unknown>>
     | undefined;
-  const tuned = sheet ? undefined : exampleControls[item]?.[extra ? (example ?? "") : "default"];
-  const values = tuned ? propsFromSearch(playgroundControls(tuned.controls), props) : {};
+  const declared = sheet ? undefined : exampleControls[item]?.[extra ? (example ?? "") : "default"];
+  const tuned = declared ?? (sheet || extra ? undefined : generated);
+  const controls = tuned ? playgroundControls(tuned.controls) : [];
+  // A declared example takes every value; the root component of a generated one takes only the
+  // props the reader changed, so at the defaults it renders exactly as written.
+  const values = declared
+    ? propsFromSearch(controls, props)
+    : changedProps(controls, propsFromSearch(controls, props));
   const [ready, setReady] = useState(false);
 
   // Popups render at the end of <body>, outside <main>, so the mode and theme go on <html> too.
@@ -69,7 +80,15 @@ export function PreviewFrame({
         {view === "states" ? `${item} states` : `${item} preview`}
       </h1>
       <PrimitivesProvider value={primitives}>
-        <Demo {...values} />
+        {sheet && view !== "states" ? (
+          // The docs page's "All variants" lays its panels out by the stage's width.
+          <div {...{ [statesSheetAttribute]: "" }}>
+            <style>{statesLayoutCss()}</style>
+            <Demo />
+          </div>
+        ) : (
+          <Demo {...values} />
+        )}
       </PrimitivesProvider>
     </main>
   );

@@ -1,5 +1,6 @@
 import { exampleControls } from "@internal/ui/controls";
 import { describe, expect, it } from "vitest";
+import { exampleFromUrl, urlWithExample } from "../components/components-docs/examples";
 import {
   captionText,
   changedProps,
@@ -19,10 +20,34 @@ describe("US-CMP-42 Preview a component in any theme, mode, look and width", () 
       mode: "dark",
       primitives: "base-ui",
       look: "brutal",
+      rail: "open",
     });
     expect(parsePreviewSettings('{"look":"neon"}').look).toBe("flat");
     expect(parsePreviewSettings("{}").look).toBe("flat");
     expect(parsePreviewSettings(null).look).toBe("flat");
+  });
+
+  it("stores whether the rail is folded, reading anything else as open", () => {
+    expect(parsePreviewSettings('{"rail":"closed"}').rail).toBe("closed");
+    expect(parsePreviewSettings('{"rail":"shut"}').rail).toBe("open");
+    expect(parsePreviewSettings("{}").rail).toBe("open");
+  });
+
+  it("names the example with ?example=, reads older #example- links, and leaves Default out", () => {
+    const slugs = ["default", "with-a-form", "all-variants"];
+    const page = "https://kolamui.com/docs/components/dialog";
+    expect(exampleFromUrl(new URL(`${page}?example=with-a-form`), slugs)).toBe("with-a-form");
+    expect(exampleFromUrl(new URL(`${page}#example-all-variants`), slugs)).toBe("all-variants");
+    expect(exampleFromUrl(new URL(`${page}?example=missing`), slugs)).toBeUndefined();
+    expect(urlWithExample(new URL(page), "with-a-form", "default")).toBe(
+      "/docs/components/dialog?example=with-a-form",
+    );
+    expect(urlWithExample(new URL(`${page}?example=with-a-form#props`), "default", "default")).toBe(
+      "/docs/components/dialog#props",
+    );
+    expect(urlWithExample(new URL(`${page}#example-with-a-form`), "with-a-form", "default")).toBe(
+      "/docs/components/dialog?example=with-a-form",
+    );
   });
 
   it("puts the look and the changed props on the preview route, leaving Flat out", () => {
