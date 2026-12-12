@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { GridIcon, ListIcon } from "../../demo/icons";
-import { SegmentedControl } from ".";
+import { SegmentedControl, type SegmentedControlProps } from ".";
 
 const ranges = [
   { value: "day", label: "Day" },
@@ -10,7 +10,7 @@ const ranges = [
   { value: "month", label: "Month" },
 ];
 
-export function SegmentedControlDemo() {
+export function SegmentedControlDemo(preview: Partial<SegmentedControlProps>) {
   const [range, setRange] = useState("week");
   return (
     <div className="flex max-w-md flex-col items-start gap-6">
@@ -19,6 +19,7 @@ export function SegmentedControlDemo() {
         options={ranges}
         value={range}
         onValueChange={setRange}
+        {...preview}
       />
       <SegmentedControl
         aria-label="Layout"

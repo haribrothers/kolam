@@ -24,7 +24,7 @@ const sizes: { size: NonNullable<DialogProps["size"]>; label: string }[] = [
   { size: "full", label: "Full-screen dialog" },
 ];
 
-export function DialogDemo() {
+export function DialogDemo(preview: Partial<DialogProps>) {
   const [name, setName] = useState("Acme dashboard");
   const [draft, setDraft] = useState(name);
   const [renaming, setRenaming] = useState(false);
@@ -40,6 +40,7 @@ export function DialogDemo() {
             if (open) setDraft(name);
             setRenaming(open);
           }}
+          {...preview}
         >
           <DialogTrigger>Rename project</DialogTrigger>
           <DialogContent>

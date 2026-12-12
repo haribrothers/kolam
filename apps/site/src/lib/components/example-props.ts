@@ -62,7 +62,7 @@ export interface CaptionProp {
 /**
  * The caption under the stage: the example's root element with the props that are set, a changed
  * one marked, such as `<Field label="Email" labelPlacement="floating" required>`. A toggle that is
- * off and a choice at its default are left out.
+ * off by default and still off, and a choice at its default, are left out.
  */
 export function captionFor(
   example: ExampleControls,
@@ -77,6 +77,10 @@ export function captionFor(
     const changed = value !== control.default;
     if (control.control === "toggle") {
       if (value === true) props.push({ text: control.written ?? control.prop, changed });
+      // A switch that is on by default and turned off is written out, so the change shows; one
+      // written as content, such as `description="…"`, is simply left out.
+      else if (changed && !control.written)
+        props.push({ text: `${control.prop}={false}`, changed });
       continue;
     }
     if (!changed) continue;

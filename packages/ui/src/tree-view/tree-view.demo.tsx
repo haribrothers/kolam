@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { type TreeItem, TreeView } from ".";
+import { type TreeItem, TreeView, type TreeViewProps } from ".";
 
 const files: TreeItem[] = [
   {
@@ -65,7 +65,7 @@ const exportable: TreeItem[] = [
   },
 ];
 
-export function TreeViewDemo() {
+export function TreeViewDemo(preview: Partial<TreeViewProps>) {
   const [selected, setSelected] = useState(["button.tsx"]);
   const [ticked, setTicked] = useState(["indigo"]);
   return (
@@ -81,6 +81,7 @@ export function TreeViewDemo() {
           selected={selected}
           onSelectedChange={setSelected}
           loadChildren={loadRegistry}
+          {...preview}
         />
         <p className="text-muted-foreground text-xs">Selected: {selected.join(", ")}</p>
       </section>

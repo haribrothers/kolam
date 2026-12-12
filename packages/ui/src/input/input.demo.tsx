@@ -1,7 +1,7 @@
 "use client";
 
 import { SearchIcon } from "../../demo/icons";
-import { Input } from ".";
+import { Input, type InputProps } from ".";
 
 function Kbd({ children }: { children: string }) {
   return (
@@ -11,10 +11,10 @@ function Kbd({ children }: { children: string }) {
   );
 }
 
-export function InputDemo() {
+export function InputDemo(preview: Partial<InputProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-4">
-      <Input aria-label="Email" type="email" placeholder="you@company.com" />
+      <Input aria-label="Email" type="email" placeholder="you@company.com" {...preview} />
       <Input
         aria-label="Search"
         type="search"

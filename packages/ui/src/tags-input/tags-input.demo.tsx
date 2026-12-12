@@ -1,8 +1,8 @@
 "use client";
 
-import { TagsInput } from ".";
+import { TagsInput, type TagsInputProps } from ".";
 
-export function TagsInputDemo() {
+export function TagsInputDemo(preview: Partial<TagsInputProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -13,6 +13,7 @@ export function TagsInputDemo() {
           id="tags-input-demo-topics"
           defaultValue={["react", "tailwind"]}
           suggestions={["motion", "design systems", "accessibility", "typescript"]}
+          {...preview}
         />
         <p className="caption text-muted-foreground">Press Enter or type a comma to add a topic.</p>
       </div>

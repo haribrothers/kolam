@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { StatCard } from ".";
+import { StatCard, type StatCardProps } from ".";
 
 const money = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -10,7 +10,7 @@ const money = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 0,
 });
 
-export function StatCardDemo() {
+export function StatCardDemo(preview: Partial<StatCardProps>) {
   const [revenue, setRevenue] = useState(52480);
   return (
     <div className="grid w-full max-w-2xl gap-4 sm:grid-cols-2">
@@ -26,6 +26,7 @@ export function StatCardDemo() {
             Add a sale
           </Button>
         }
+        {...preview}
       />
       <StatCard
         label="Churn"

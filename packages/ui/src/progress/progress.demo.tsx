@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Button } from "../button";
-import { Progress } from ".";
+import { Progress, type ProgressProps } from ".";
 
 /** Uploads a file in steps once started, so the bar fills from 0 to 100. */
 function Upload() {
@@ -24,10 +24,10 @@ function Upload() {
   );
 }
 
-export function ProgressDemo() {
+export function ProgressDemo(preview: Partial<ProgressProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-6">
-      <Progress value={64} label="Uploading" data-testid="progress-64" />
+      <Progress value={64} label="Uploading" data-testid="progress-64" {...preview} />
       <Progress value={100} label="Uploaded" />
       <Progress label="Preparing export…" data-testid="progress-indeterminate" />
       <div className="flex flex-col gap-3" data-testid="progress-sizes">

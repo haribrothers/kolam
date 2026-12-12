@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from ".";
+import { Collapsible, CollapsibleContent, type CollapsibleProps, CollapsibleTrigger } from ".";
 
 const repos = ["kolam/ui", "kolam/motion", "kolam/cli"];
 
-export function CollapsibleDemo() {
+export function CollapsibleDemo(preview: Partial<CollapsibleProps>) {
   const [open, setOpen] = useState(false);
   return (
     <div className="flex max-w-xs flex-col gap-8">
-      <Collapsible open={open} onOpenChange={setOpen}>
+      <Collapsible open={open} onOpenChange={setOpen} {...preview}>
         <CollapsibleTrigger className="w-full">3 starred repos</CollapsibleTrigger>
         <CollapsibleContent className="flex flex-col gap-1.5">
           {repos.map((repo) => (

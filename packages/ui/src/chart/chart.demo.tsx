@@ -1,6 +1,6 @@
 "use client";
 
-import { Chart, DonutChart } from ".";
+import { Chart, type ChartProps, DonutChart } from ".";
 
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const visits = [12, 14, 13, 17, 19, 18, 22, 24, 23, 27, 29, 31];
@@ -13,7 +13,7 @@ const data = months.map((month, i) => ({
 
 const compact = new Intl.NumberFormat("en-US", { notation: "compact" });
 
-export function ChartDemo() {
+export function ChartDemo(preview: Partial<ChartProps>) {
   return (
     <div className="flex w-full max-w-2xl flex-col gap-8">
       <Chart
@@ -28,6 +28,7 @@ export function ChartDemo() {
         ticks="alternate"
         highlightLast
         className="h-56"
+        {...preview}
       />
       <Chart
         type="bar"

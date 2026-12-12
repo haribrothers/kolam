@@ -9,7 +9,13 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { useMemo, useState } from "react";
-import { DataTable, DataTableFacet, DataTableViewOptions, selectColumn } from ".";
+import {
+  DataTable,
+  DataTableFacet,
+  type DataTableProps,
+  DataTableViewOptions,
+  selectColumn,
+} from ".";
 
 interface Invoice {
   id: string;
@@ -51,7 +57,7 @@ const columns: ColumnDef<Invoice>[] = [
   },
 ];
 
-export function DataTableDemo() {
+export function DataTableDemo(preview: Partial<DataTableProps<Invoice>>) {
   const [sorting, setSorting] = useState<SortingState>([{ id: "amount", desc: true }]);
   const [status, setStatus] = useState<string[]>([]);
   const columnFilters = useMemo(
@@ -90,6 +96,7 @@ export function DataTableDemo() {
         caption="Invoices"
         empty={<p className="text-center text-muted-foreground">No invoices match.</p>}
         className="rounded-card border border-border"
+        {...preview}
       />
     </div>
   );

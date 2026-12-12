@@ -1,7 +1,7 @@
 "use client";
 
 import { BookIcon, PencilIcon, SearchIcon, ToolIcon } from "../../demo/icons";
-import { Trace, type TraceStep } from ".";
+import { Trace, type TraceProps, type TraceStep } from ".";
 
 const steps: TraceStep[] = [
   {
@@ -30,10 +30,10 @@ const steps: TraceStep[] = [
   { id: "check", icon: <ToolIcon />, title: "Check the answer", status: "pending" },
 ];
 
-export function TraceDemo() {
+export function TraceDemo(preview: Partial<TraceProps>) {
   return (
     <div className="w-full max-w-lg">
-      <Trace steps={steps} />
+      <Trace steps={steps} {...preview} />
     </div>
   );
 }

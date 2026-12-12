@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Badge } from ".";
+import { Badge, type BadgeProps } from ".";
 
-export function BadgeDemo() {
+export function BadgeDemo(preview: Partial<BadgeProps>) {
   const [tags, setTags] = useState(["react", "design", "tokens"]);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-2">
-        <Badge>New</Badge>
+        <Badge {...preview}>New</Badge>
         <Badge variant="secondary">Draft</Badge>
         <Badge variant="outline">v1.4</Badge>
         <Badge variant="accent">Beta</Badge>

@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Stepper } from ".";
+import { Stepper, type StepperProps } from ".";
 
 const setup = [{ label: "Account" }, { label: "Team" }, { label: "Theme" }];
 
-export function StepperDemo() {
+export function StepperDemo(preview: Partial<StepperProps>) {
   const [current, setCurrent] = useState(1);
   const [reached, setReached] = useState(1);
   return (
@@ -20,6 +20,7 @@ export function StepperDemo() {
           }))}
           clickable
           onStepClick={setCurrent}
+          {...preview}
         />
         <p className="text-muted-foreground text-sm">
           Step {current + 1} of {setup.length}: {setup[current]?.label}

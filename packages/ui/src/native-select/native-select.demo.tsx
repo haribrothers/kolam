@@ -1,5 +1,5 @@
 import { Button } from "../button";
-import { NativeSelect } from ".";
+import { NativeSelect, type NativeSelectProps } from ".";
 
 const countries = [
   ["au", "Australia"],
@@ -23,7 +23,7 @@ const countryOptions = countries.map(([value, label]) => (
 ));
 
 // The form submits with a plain GET, so it works before (or without) JavaScript.
-export function NativeSelectDemo() {
+export function NativeSelectDemo(preview: Partial<NativeSelectProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-8">
       <form method="get" className="flex flex-col gap-3">
@@ -37,6 +37,7 @@ export function NativeSelectDemo() {
             required
             defaultValue=""
             errorMessage="Pick a country"
+            {...preview}
           >
             <option value="" disabled>
               Choose a country

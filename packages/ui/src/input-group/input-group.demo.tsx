@@ -3,11 +3,11 @@
 import { useId } from "react";
 import { SearchIcon } from "../../demo/icons";
 import { Button } from "../button";
-import { InputGroup } from ".";
+import { InputGroup, type InputGroupProps } from ".";
 
 const kbd = "rounded-xs border border-border px-1 font-mono text-muted-foreground text-xs";
 
-export function InputGroupDemo() {
+export function InputGroupDemo(preview: Partial<InputGroupProps>) {
   const id = useId();
   return (
     <div className="flex max-w-sm flex-col gap-6">
@@ -15,7 +15,13 @@ export function InputGroupDemo() {
         <label htmlFor={`${id}-site`} className="font-medium text-sm">
           Website
         </label>
-        <InputGroup id={`${id}-site`} start="https://" end=".dev" defaultValue="acme" />
+        <InputGroup
+          id={`${id}-site`}
+          start="https://"
+          end=".dev"
+          defaultValue="acme"
+          {...preview}
+        />
       </div>
       <InputGroup
         aria-label="Search docs"

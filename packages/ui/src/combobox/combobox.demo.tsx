@@ -1,6 +1,6 @@
 "use client";
 
-import { Combobox } from ".";
+import { Combobox, type ComboboxProps } from ".";
 
 const countries = [
   "Australia",
@@ -27,7 +27,7 @@ const frameworks = ["React", "Tailwind", "Vue", "Svelte", "Solid", "Angular"].ma
 
 const labels = ["bug", "docs", "feature", "question"].map((label) => ({ value: label, label }));
 
-export function ComboboxDemo() {
+export function ComboboxDemo(preview: Partial<ComboboxProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -39,6 +39,7 @@ export function ComboboxDemo() {
           items={countries}
           placeholder="Search countries"
           emptyMessage={'No countries match "{query}"'}
+          {...preview}
         />
       </div>
 

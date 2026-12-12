@@ -1,7 +1,7 @@
 "use client";
 
 import { GlobeIcon } from "../../demo/icons";
-import { Autocomplete } from ".";
+import { Autocomplete, type AutocompleteProps } from ".";
 
 const places = [
   "Marina Beach, Chennai",
@@ -25,7 +25,7 @@ const searchPlaces = (query: string) =>
     setTimeout(() => resolve(matching(query)), 600);
   });
 
-export function AutocompleteDemo() {
+export function AutocompleteDemo(preview: Partial<AutocompleteProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-8">
       <div className="flex flex-col gap-2">
@@ -37,6 +37,7 @@ export function AutocompleteDemo() {
           getSuggestions={matching}
           suggestionIcon={<GlobeIcon />}
           placeholder="Search places"
+          {...preview}
         />
         <p className="caption text-muted-foreground">Not in the list? Type any address.</p>
       </div>

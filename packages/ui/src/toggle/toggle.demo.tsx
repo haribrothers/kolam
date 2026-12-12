@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { BoldIcon, ItalicIcon, StarIcon, UnderlineIcon } from "../../demo/icons";
-import { Toggle } from ".";
+import { Toggle, type ToggleProps } from ".";
 
-export function ToggleDemo() {
+export function ToggleDemo(preview: Partial<ToggleProps>) {
   const [starred, setStarred] = useState(true);
   return (
     <div className="flex flex-col gap-6">
@@ -12,7 +12,7 @@ export function ToggleDemo() {
         <Toggle aria-label="Bold" defaultPressed>
           <BoldIcon />
         </Toggle>
-        <Toggle aria-label="Italic">
+        <Toggle aria-label="Italic" {...preview}>
           <ItalicIcon />
         </Toggle>
         <Toggle aria-label="Underline" disabled>

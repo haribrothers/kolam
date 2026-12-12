@@ -2,9 +2,9 @@
 
 import { useId, useState } from "react";
 import { Button } from "../button";
-import { InputOtp } from ".";
+import { InputOtp, type InputOtpProps } from ".";
 
-export function InputOtpDemo() {
+export function InputOtpDemo(preview: Partial<InputOtpProps>) {
   const id = useId();
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | undefined>();
@@ -28,6 +28,7 @@ export function InputOtpDemo() {
             if (next === "481902") setVerified(true);
             else setError("That code has expired. Send a new one.");
           }}
+          {...preview}
         />
         <p role="status" className="text-muted-foreground text-xs">
           {verified ? "Verified" : "Enter the 6-digit code we sent. Try 481902."}

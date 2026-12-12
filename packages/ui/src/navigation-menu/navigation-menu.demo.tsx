@@ -1,7 +1,12 @@
 "use client";
 
 import { FolderIcon, GridIcon, SidebarIcon, SunIcon } from "../../demo/icons";
-import { NavigationMenu, type NavigationMenuItem, NavigationMenuLink } from ".";
+import {
+  NavigationMenu,
+  type NavigationMenuItem,
+  NavigationMenuLink,
+  type NavigationMenuProps,
+} from ".";
 
 export const siteItems: NavigationMenuItem[] = [
   {
@@ -48,12 +53,12 @@ export const siteItems: NavigationMenuItem[] = [
   { label: "Pricing", href: "#pricing" },
 ];
 
-export function NavigationMenuDemo() {
+export function NavigationMenuDemo(preview: Partial<NavigationMenuProps>) {
   return (
     <div className="flex min-h-80 flex-col gap-4">
       <header className="flex items-center gap-4 border-border border-b pb-3">
         <span className="font-semibold">kolam</span>
-        <NavigationMenu items={siteItems} />
+        <NavigationMenu items={siteItems} {...preview} />
       </header>
     </div>
   );

@@ -10,6 +10,7 @@ import {
   DrawerDescription,
   DrawerFooter,
   DrawerHeader,
+  type DrawerProps,
   DrawerTitle,
   DrawerTrigger,
 } from ".";
@@ -68,14 +69,14 @@ export function FilterList() {
   );
 }
 
-export function DrawerDemo() {
+export function DrawerDemo(preview: Partial<DrawerProps>) {
   const [sort, setSort] = useState("Newest");
   const [cart, setCart] = useState(0);
   return (
     <div className="flex max-w-xl flex-col gap-6">
       <p className="text-muted-foreground text-sm">Sorted by {sort.toLowerCase()}</p>
       <div className="flex flex-wrap gap-3">
-        <Drawer>
+        <Drawer {...preview}>
           <DrawerTrigger>Sort</DrawerTrigger>
           <DrawerContent>
             <DrawerHeader>

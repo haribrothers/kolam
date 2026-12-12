@@ -2,12 +2,12 @@
 
 import { CopyIcon, SearchIcon, TrashIcon } from "../../demo/icons";
 import { Button } from "../button";
-import { Tooltip } from ".";
+import { Tooltip, type TooltipProps } from ".";
 
-export function TooltipDemo() {
+export function TooltipDemo(preview: Partial<TooltipProps>) {
   return (
     <div className="flex max-w-xl flex-wrap items-center gap-4 pt-10">
-      <Tooltip content="Copy link">
+      <Tooltip content="Copy link" {...preview}>
         <Button size="icon" variant="outline" aria-label="Copy link">
           <CopyIcon />
         </Button>

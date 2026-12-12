@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { TimePicker } from ".";
+import { TimePicker, type TimePickerProps } from ".";
 
-export function TimePickerDemo() {
+export function TimePickerDemo(preview: Partial<TimePickerProps>) {
   const [start, setStart] = useState<Temporal.PlainTime | null>(
     () => new Temporal.PlainTime(9, 30),
   );
@@ -19,6 +19,7 @@ export function TimePickerDemo() {
           value={start}
           onValueChange={setStart}
           step={5}
+          {...preview}
         />
         <p className="text-muted-foreground text-xs">
           {start ? `Chosen: ${start.toString({ smallestUnit: "minute" })}` : "No time chosen"}

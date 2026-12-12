@@ -131,6 +131,22 @@ describe("US-CMP-43 Build every component page from one template", () => {
     ).toBe('import { A } from ".";\n\nexport function ADemo() {}\n');
   });
 
+  it("leaves the props the preview passes a default example out of its source", () => {
+    const button = doc("button").examples.find((example) => example.slug === "default");
+    const source = button?.source["base-ui"] ?? "";
+    expect(source).toContain("export function ButtonDemo() {");
+    expect(source).toContain("<Button>Default</Button>");
+    expect(source).not.toContain("preview");
+    expect(source).not.toContain("ButtonProps");
+    expect(
+      withoutPreviewControls(
+        'import type { ComponentProps } from "react";\nimport { A, type AProps, type B } from ".";\n\nexport function ADemo(preview: Partial<AProps>) {\n  return <A x="1" {...preview} />;\n}\nconst b: B = 1;\n',
+      ),
+    ).toBe(
+      'import { A, type B } from ".";\n\nexport function ADemo() {\n  return <A x="1" />;\n}\nconst b: B = 1;\n',
+    );
+  });
+
   it("gives every component a summary, an install command, an example and accessibility notes", () => {
     for (const component of docs) {
       expect(component.summary, component.name).not.toBe("");

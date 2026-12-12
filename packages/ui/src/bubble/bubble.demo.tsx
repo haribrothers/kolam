@@ -1,10 +1,10 @@
 import { Avatar } from "../avatar";
-import { Bubble } from ".";
+import { Bubble, type BubbleProps } from ".";
 
-export function BubbleDemo() {
+export function BubbleDemo(preview: Partial<BubbleProps>) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
-      <Bubble>Can you send the slides before the call?</Bubble>
+      <Bubble {...preview}>Can you send the slides before the call?</Bubble>
       <Bubble variant="primary" align="end">
         Sent. They're in the shared folder.
       </Bubble>

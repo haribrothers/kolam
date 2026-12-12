@@ -2,7 +2,15 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Card, CardAction, CardDescription, CardFooter, CardHeader, CardTitle } from ".";
+import {
+  Card,
+  CardAction,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  type CardProps,
+  CardTitle,
+} from ".";
 
 function Popular() {
   return (
@@ -17,7 +25,7 @@ const plans = [
   { id: "team", name: "Team plan", detail: "Up to 10 people, one-time payment." },
 ];
 
-export function CardDemo() {
+export function CardDemo(preview: Partial<CardProps>) {
   const [chosen, setChosen] = useState("team");
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -57,7 +65,7 @@ export function CardDemo() {
             </Button>
           </CardFooter>
         </Card>
-        <Card padding="lg" data-testid="plan-large">
+        <Card padding="lg" data-testid="plan-large" {...preview}>
           <CardHeader>
             <CardTitle>Enterprise</CardTitle>
             <CardDescription>Talk to us about seats and support.</CardDescription>

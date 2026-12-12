@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "../button";
 import { Message } from "../message";
-import { MessageScroller } from ".";
+import { MessageScroller, type MessageScrollerProps } from ".";
 
 interface Turn {
   id: number;
@@ -37,7 +37,7 @@ const opening: Turn[] = [
 const reply =
   "Here's a draft for Saffron Cafe: thank them for their patience, confirm the refund for the unused seat, and say it reaches their card within 5 working days. Ravi can send it once finance approves.";
 
-export function MessageScrollerDemo() {
+export function MessageScrollerDemo(preview: Partial<MessageScrollerProps>) {
   const [turns, setTurns] = useState(opening);
   const [streamed, setStreamed] = useState<string | null>(null);
   const streaming = streamed !== null && streamed.length < reply.length;
@@ -55,7 +55,7 @@ export function MessageScrollerDemo() {
   return (
     <div className="flex w-full max-w-xl flex-col gap-3">
       <div className="h-96 rounded-card border border-border bg-surface">
-        <MessageScroller streaming={streaming}>
+        <MessageScroller streaming={streaming} {...preview}>
           {turns.map((turn) => (
             <Message
               key={turn.id}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Sortable, SortableItem } from ".";
+import { Sortable, SortableItem, type SortableProps } from ".";
 
 const initialTasks = [
   { id: "design", label: "Design" },
@@ -17,7 +17,7 @@ function byIds<T extends { id: string }>(list: T[], ids: string[]): T[] {
   return ids.flatMap((id) => list.filter((item) => item.id === id));
 }
 
-export function SortableDemo() {
+export function SortableDemo(preview: Partial<SortableProps>) {
   const [tasks, setTasks] = useState(initialTasks);
   const [colors, setColors] = useState(initialColors);
   return (
@@ -30,6 +30,7 @@ export function SortableDemo() {
           aria-labelledby="tasks-heading"
           items={tasks}
           onReorder={(ids) => setTasks(byIds(tasks, ids))}
+          {...preview}
         >
           {tasks.map((task) => (
             <SortableItem key={task.id} id={task.id}>

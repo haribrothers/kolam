@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { GlobeIcon, ImageIcon, SearchIcon } from "../../demo/icons";
 import { Attachment } from "../attachment";
 import { DropdownMenuItem } from "../dropdown-menu";
-import { PromptInput } from ".";
+import { PromptInput, type PromptInputProps } from ".";
 
 const models = [
   { value: "standard", label: "Standard", description: "Fast answers for everyday questions" },
@@ -14,7 +14,7 @@ const models = [
 const size = (bytes: number) =>
   bytes > 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.ceil(bytes / 1000)} KB`;
 
-export function PromptInputDemo() {
+export function PromptInputDemo(preview: Partial<PromptInputProps>) {
   const [files, setFiles] = useState<File[]>([]);
   const [status, setStatus] = useState<"ready" | "streaming">("ready");
   const [model, setModel] = useState("standard");
@@ -61,6 +61,7 @@ export function PromptInputDemo() {
         models={models}
         model={model}
         onModelChange={setModel}
+        {...preview}
       />
       <p className="caption text-muted-foreground" aria-live="polite">
         {status === "streaming" ? "Acme Assistant is replying…" : sent}

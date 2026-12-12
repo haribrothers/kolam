@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Textarea } from ".";
+import { Textarea, type TextareaProps } from ".";
 
-export function TextareaDemo() {
+export function TextareaDemo(preview: Partial<TextareaProps>) {
   const [sent, setSent] = useState(false);
   return (
     <div className="flex max-w-md flex-col gap-6">
@@ -29,7 +29,7 @@ export function TextareaDemo() {
         <label htmlFor="textarea-message" className="font-medium text-sm">
           Message
         </label>
-        <Textarea id="textarea-message" aria-describedby="textarea-hint" />
+        <Textarea id="textarea-message" aria-describedby="textarea-hint" {...preview} />
         <p id="textarea-hint" className="text-muted-foreground text-xs">
           Press Cmd or Ctrl + Enter to send.
         </p>

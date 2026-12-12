@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsPanel, TabsTab } from ".";
+import { Tabs, TabsList, TabsPanel, type TabsProps, TabsTab } from ".";
 
 const many = [
   "Overview",
@@ -17,10 +17,10 @@ function Body({ children }: { children: string }) {
   return <p className="py-2 text-muted-foreground text-sm">{children}</p>;
 }
 
-export function TabsDemo() {
+export function TabsDemo(preview: Partial<TabsProps>) {
   return (
     <div className="flex max-w-2xl flex-col gap-10">
-      <Tabs defaultValue="overview">
+      <Tabs defaultValue="overview" {...preview}>
         <TabsList aria-label="Project">
           <TabsTab value="overview">Overview</TabsTab>
           <TabsTab value="activity">Activity</TabsTab>

@@ -17,6 +17,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarItem,
+  type SidebarProps,
   SidebarProvider,
   SidebarRail,
   SidebarSubItem,
@@ -34,7 +35,7 @@ const titles: Record<string, string> = {
   "/settings": "Settings",
 };
 
-export function SidebarDemo() {
+export function SidebarDemo(preview: Partial<SidebarProps>) {
   const [path, setPath] = useState("/inbox");
   // The demo stays on one page: links change the current path instead of navigating.
   const go = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -50,7 +51,7 @@ export function SidebarDemo() {
 
   return (
     <SidebarProvider className="h-140 overflow-hidden rounded-card border border-border">
-      <Sidebar currentPath={path}>
+      <Sidebar currentPath={path} {...preview}>
         <SidebarHeader>
           <p className="px-2 py-1 font-semibold text-sm group-data-[collapsible=icon]/sidebar:sr-only">
             Acme

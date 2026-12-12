@@ -36,13 +36,13 @@ export function OrderDetails() {
   );
 }
 
-export function SheetDemo() {
+export function SheetDemo(preview: Partial<SheetProps>) {
   const [side, setSide] = useState<Side>("right");
   const [size, setSize] = useState<Size>("sm");
   return (
     <div className="flex max-w-xl flex-col gap-8">
       <div className="flex flex-wrap gap-3">
-        <Sheet>
+        <Sheet {...preview}>
           <SheetTrigger>View order</SheetTrigger>
           <SheetContent>
             <SheetHeader>

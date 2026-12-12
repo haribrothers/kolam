@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { PhoneInput } from ".";
+import { PhoneInput, type PhoneInputProps } from ".";
 
-export function PhoneInputDemo() {
+export function PhoneInputDemo(preview: Partial<PhoneInputProps>) {
   const [phone, setPhone] = useState("+919876543210");
   return (
     <div className="flex max-w-xs flex-col gap-6">
@@ -11,7 +11,13 @@ export function PhoneInputDemo() {
         <label htmlFor="demo-phone" className="font-medium text-sm">
           Mobile number
         </label>
-        <PhoneInput id="demo-phone" defaultCountry="IN" value={phone} onValueChange={setPhone} />
+        <PhoneInput
+          id="demo-phone"
+          defaultCountry="IN"
+          value={phone}
+          onValueChange={setPhone}
+          {...preview}
+        />
         <p className="text-muted-foreground text-xs">
           Stored as <span className="font-mono">{phone || "—"}</span>
         </p>

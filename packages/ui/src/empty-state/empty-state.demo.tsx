@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { PlusIcon } from "../../demo/icons";
 import { Button } from "../button";
-import { EmptyState } from ".";
+import { EmptyState, type EmptyStateProps } from ".";
 
-export function EmptyStateDemo() {
+export function EmptyStateDemo(preview: Partial<EmptyStateProps>) {
   const [query, setQuery] = useState("zebra");
   return (
     <div className="grid gap-6 sm:grid-cols-2">
@@ -15,6 +15,7 @@ export function EmptyStateDemo() {
           title="No invoices yet"
           description="Create one, or import from a spreadsheet."
           action={<Button startIcon={<PlusIcon />}>New invoice</Button>}
+          {...preview}
         >
           <Button variant="ghost">Import</Button>
         </EmptyState>

@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Slider } from ".";
+import { Slider, type SliderProps } from ".";
 
 const formatRupees = { style: "currency", currency: "INR", maximumFractionDigits: 0 } as const;
 
-export function SliderDemo() {
+export function SliderDemo(preview: Partial<SliderProps>) {
   const [volume, setVolume] = useState<number[]>([48]);
   const [price, setPrice] = useState<number[]>([2000, 8000]);
   return (
@@ -21,6 +21,7 @@ export function SliderDemo() {
           aria-labelledby="volume-label"
           value={volume}
           onValueChange={(next) => setVolume(next as number[])}
+          {...preview}
         />
       </div>
       <div className="flex flex-col gap-2">

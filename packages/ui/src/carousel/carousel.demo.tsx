@@ -1,6 +1,6 @@
 "use client";
 
-import { Carousel } from ".";
+import { Carousel, type CarouselProps } from ".";
 
 const photos = [
   { title: "Saffron Cafe", tone: "bg-accent-subtle text-accent-text" },
@@ -19,10 +19,10 @@ function Slide({ title, tone }: { title: string; tone: string }) {
   );
 }
 
-export function CarouselDemo() {
+export function CarouselDemo(preview: Partial<CarouselProps>) {
   return (
     <div className="flex max-w-xl flex-col gap-10">
-      <Carousel aria-label="Featured customers">
+      <Carousel aria-label="Featured customers" {...preview}>
         {photos.map((photo) => (
           <Slide key={photo.title} {...photo} />
         ))}

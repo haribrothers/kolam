@@ -10,7 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../dialog";
-import { Select, SelectGroup, SelectItem, SelectSeparator } from ".";
+import { Select, SelectGroup, SelectItem, type SelectProps, SelectSeparator } from ".";
 
 // Items are read from the children, so keep them as elements rather than a component.
 const planItems = (
@@ -27,7 +27,7 @@ const planItems = (
   </>
 );
 
-export function SelectDemo() {
+export function SelectDemo(preview: Partial<SelectProps>) {
   const [saved, setSaved] = useState<string | null>(null);
   return (
     <div className="flex max-w-sm flex-col gap-8">
@@ -35,7 +35,7 @@ export function SelectDemo() {
         <label htmlFor="select-demo-plan" className="font-medium text-sm">
           Plan
         </label>
-        <Select id="select-demo-plan" placeholder="Choose a plan">
+        <Select id="select-demo-plan" placeholder="Choose a plan" {...preview}>
           {planItems}
         </Select>
       </div>

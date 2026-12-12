@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { ArrowRightIcon, PlusIcon, UploadIcon } from "../../demo/icons";
-import { Button } from ".";
+import { Button, type ButtonProps } from ".";
 
-export function ButtonDemo() {
+export function ButtonDemo(preview: Partial<ButtonProps>) {
   const [saving, setSaving] = useState(false);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center gap-3">
-        <Button>Default</Button>
+        <Button {...preview}>Default</Button>
         <Button variant="secondary">Secondary</Button>
         <Button variant="outline">Outline</Button>
         <Button variant="ghost">Ghost</Button>

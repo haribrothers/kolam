@@ -10,7 +10,14 @@ import {
   ListIcon,
   UnderlineIcon,
 } from "../../demo/icons";
-import { Toolbar, ToolbarButton, ToolbarSeparator, ToolbarToggle, ToolbarToggleGroup } from ".";
+import {
+  Toolbar,
+  ToolbarButton,
+  type ToolbarProps,
+  ToolbarSeparator,
+  ToolbarToggle,
+  ToolbarToggleGroup,
+} from ".";
 
 function FormattingItems({ onAction }: { onAction: (action: string) => void }) {
   return (
@@ -59,11 +66,11 @@ function FormattingItems({ onAction }: { onAction: (action: string) => void }) {
   );
 }
 
-export function ToolbarDemo() {
+export function ToolbarDemo(preview: Partial<ToolbarProps>) {
   const [action, setAction] = useState("none");
   return (
     <div className="flex flex-col gap-6">
-      <Toolbar aria-label="Text formatting">
+      <Toolbar aria-label="Text formatting" {...preview}>
         <FormattingItems onAction={setAction} />
       </Toolbar>
       <div data-slot="narrow" className="flex w-44 flex-col gap-2">

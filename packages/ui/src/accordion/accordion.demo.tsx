@@ -1,15 +1,21 @@
 "use client";
 
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from ".";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  type AccordionProps,
+  AccordionTrigger,
+} from ".";
 
-export function AccordionDemo() {
+export function AccordionDemo(preview: Partial<AccordionProps>) {
   return (
     <div className="flex max-w-xl flex-col gap-10">
       <section aria-labelledby="faq-heading" className="flex flex-col gap-2">
         <h2 id="faq-heading" className="h4">
           Questions
         </h2>
-        <Accordion type="single" defaultValue="free">
+        <Accordion type="single" defaultValue="free" {...preview}>
           <AccordionItem value="free">
             <AccordionTrigger>Is it free?</AccordionTrigger>
             <AccordionContent>

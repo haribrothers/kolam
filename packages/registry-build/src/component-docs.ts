@@ -345,12 +345,49 @@ async function readExamples(
  * copying the example doesn't need them.
  */
 export function withoutPreviewControls(source: string): string {
-  return source
-    .replace(
-      /(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const controls = \[[\s\S]*?\n\] as const;\n\n?/,
-      "",
-    )
-    .replace(/(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const caption = [^\n]*;\n\n?/, "");
+  return withoutPreviewProps(
+    source
+      .replace(
+        /(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const controls = \[[\s\S]*?\n\] as const;\n\n?/,
+        "",
+      )
+      .replace(/(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const caption = [^\n]*;\n\n?/, ""),
+  );
+}
+
+/**
+ * A default example's source without the props the docs preview passes it: the `preview`
+ * parameter, its `{...preview}` spread on the root component, and the type imports only they
+ * used. In a project the root component takes its props as written.
+ */
+export function withoutPreviewProps(source: string): string {
+  if (!/\{\.\.\.preview\}/.test(source)) return source;
+  const stripped = source
+    .replace(/\(\s*preview: [^()]*?,?\s*\)(?=\s*\{)/g, "()")
+    .replace(/\s*\{\.\.\.preview\}/g, "");
+  // A type imported only for the parameter is no longer used: the imports are the lines above
+  // the code, so a name is still used when it appears after them.
+  const body = stripped.replace(/^(?:import [^;]*;\n|\s*\n|"use client";\n)*/, "");
+  const used = (name: string) => new RegExp(`\\b${name}\\b`).test(body);
+  return stripped
+    .replace(/^import type \{([^}]*)\} from "[^"]+";\n/gm, (line, names: string) => {
+      const kept = names
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part && used(part));
+      return kept.length > 0 ? line.replace(names, ` ${kept.join(", ")} `) : "";
+    })
+    .replace(/^import \{([^}]*)\} from "[^"]+";\n/gm, (line, names: string) => {
+      const parts = names
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const kept = parts.filter((part) => !(part.startsWith("type ") && !used(part.slice(5))));
+      if (kept.length === parts.length) return line;
+      return names.includes("\n")
+        ? line.replace(names, `\n${kept.map((part) => `  ${part},`).join("\n")}\n`)
+        : line.replace(names, ` ${kept.join(", ")} `);
+    });
 }
 
 /** The slug of the example made from a component's states sheet. */

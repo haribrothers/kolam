@@ -1,8 +1,8 @@
 "use client";
 
-import { BarList } from ".";
+import { BarList, type BarListProps } from ".";
 
-export function BarListDemo() {
+export function BarListDemo(preview: Partial<BarListProps>) {
   return (
     <div className="flex w-full max-w-md flex-col gap-3">
       <p className="font-semibold text-base text-foreground">Traffic sources</p>
@@ -15,6 +15,7 @@ export function BarListDemo() {
           { name: "Referral", value: 16 },
           { name: "Social", value: 9 },
         ]}
+        {...preview}
       />
     </div>
   );

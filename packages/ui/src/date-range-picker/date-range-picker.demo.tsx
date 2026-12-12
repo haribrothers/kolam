@@ -3,9 +3,9 @@
 import { useState } from "react";
 import type { Temporal } from "temporal-polyfill";
 import { useToday } from "../calendar";
-import { type CompleteRange, DateRangePicker, rangePresets } from ".";
+import { type CompleteRange, DateRangePicker, type DateRangePickerProps, rangePresets } from ".";
 
-export function DateRangePickerDemo() {
+export function DateRangePickerDemo(preview: Partial<DateRangePickerProps>) {
   const today = useToday();
   const [period, setPeriod] = useState<CompleteRange | null>(null);
   // The nights 9 and 10 days from now are booked.
@@ -23,6 +23,7 @@ export function DateRangePickerDemo() {
           onValueChange={setPeriod}
           presets={today ? rangePresets(today) : undefined}
           maxDays={92}
+          {...preview}
         />
       </div>
       <div className="flex flex-col gap-2">
