@@ -378,6 +378,41 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
     );
   });
 
+  test("offers Field's options beside a form control's own props, writing each on its own element", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/input");
+    const group = props(page);
+    await expect(group.getByRole("radiogroup", { name: "Label" }).getByRole("radio")).toHaveText([
+      "Above",
+      "Floating",
+      "Side",
+    ]);
+    await expect(group.getByRole("switch", { name: "Required" })).toBeVisible();
+    await expect(group.getByRole("switch", { name: "Description" })).toBeChecked();
+    await expect(group.getByRole("switch", { name: "Error" })).toBeVisible();
+    await expect(group.getByRole("radiogroup", { name: "Size" })).toBeVisible();
+    await group
+      .getByRole("radiogroup", { name: "Label" })
+      .getByRole("radio", { name: "Floating" })
+      .click();
+    await group
+      .getByRole("radiogroup", { name: "Size" })
+      .getByRole("radio", { name: "lg" })
+      .click();
+    await expect(page.getByTestId("stage-caption")).toHaveText(
+      '<Field label="Email" labelPlacement="floating" description="…"> <Input size="lg">',
+    );
+    await expect(preview(page)).toHaveAttribute("src", /p\.labelPlacement=floating&p\.size=lg/);
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    const field = frame(page).locator("[data-slot=field]").first();
+    await expect(field).toHaveAttribute("data-label-placement", "floating");
+    // lg is 44 px, and a floating label makes it 1rem taller.
+    await expect
+      .poll(async () => (await field.getByRole("textbox").boundingBox())?.height)
+      .toBe(60);
+  });
+
   test("hides the rail in the Code tab, gives the code the full width and puts Base UI · Radix in its header", async ({
     page,
   }) => {

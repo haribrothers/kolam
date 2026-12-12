@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 // Combobox is Base UI only; with Radix picked, the preview renders the same Base UI file.
 for (const primitives of ["base-ui", "radix"] as const) {
@@ -66,3 +67,13 @@ for (const primitives of ["base-ui", "radix"] as const) {
     });
   });
 }
+
+floatingLabelTests({
+  item: "combobox",
+  surface: "[data-slot=combobox-group]",
+  rise: async (field, page) => {
+    await field.locator("input").first().click();
+    await page.getByRole("option", { name: "India", exact: true }).click();
+    await leave(page);
+  },
+});

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 test.describe("US-CMP-05 InputGroup", () => {
   test.beforeEach(async ({ page }) => {
@@ -42,4 +43,13 @@ test.describe("US-CMP-05 InputGroup", () => {
       "0px 0px 0px 3px",
     );
   });
+});
+
+floatingLabelTests({
+  item: "input-group",
+  surface: "[data-slot=input-group]",
+  rest: async (field, page) => {
+    await field.locator("input").fill("");
+    await leave(page);
+  },
 });

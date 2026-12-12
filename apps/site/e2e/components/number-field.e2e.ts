@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 // Number field is Base UI only: with Radix chosen, the Base UI file serves both.
 for (const primitives of ["base-ui", "radix"]) {
@@ -49,3 +50,12 @@ for (const primitives of ["base-ui", "radix"]) {
     });
   });
 }
+
+floatingLabelTests({
+  item: "number-field",
+  surface: "[role=group]",
+  rest: async (field, page) => {
+    await field.getByRole("textbox").fill("");
+    await leave(page);
+  },
+});
