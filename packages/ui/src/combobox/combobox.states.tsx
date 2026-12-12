@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Field } from "../field";
 import { Combobox } from ".";
 
 function Panel({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
@@ -80,6 +81,16 @@ export function ComboboxStates() {
             />
           )}
         </Inline>
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Country" labelPlacement="floating">
+          <Combobox items={countries} />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Country" labelPlacement="floating">
+          <Combobox items={countries} defaultValue="india" defaultInputValue="India" />
+        </Field>
       </Panel>
     </div>
   );

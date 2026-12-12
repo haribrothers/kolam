@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Field } from "../field";
 import { Select, SelectGroup, SelectItem, SelectSeparator } from ".";
 
 function Panel({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
@@ -80,6 +81,16 @@ export function SelectStates() {
         <Select aria-label="Plan" defaultValue="team" disabled>
           {planItems}
         </Select>
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Plan" labelPlacement="floating">
+          <Select placeholder="Choose a plan">{planItems}</Select>
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Plan" labelPlacement="floating">
+          <Select defaultValue="pro">{planItems}</Select>
+        </Field>
       </Panel>
     </div>
   );

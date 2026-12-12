@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useRef } from "react";
+import { Field } from "../field";
 import { TagsInput } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -46,6 +47,16 @@ export function TagsInputStates() {
       </Panel>
       <Panel label="limit reached">
         <TagsInput aria-label="Topics" max={3} defaultValue={["ui", "docs", "cli"]} />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Topics" labelPlacement="floating">
+          <TagsInput />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Topics" labelPlacement="floating">
+          <TagsInput defaultValue={["react", "tailwind"]} />
+        </Field>
       </Panel>
     </div>
   );
