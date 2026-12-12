@@ -16,7 +16,7 @@ export function PresetList() {
   return (
     <dl
       aria-label="Built-in presets"
-      className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[auto_minmax(0,1fr)]"
+      className="grid gap-x-6 gap-y-2 text-sm @md:grid-cols-[auto_minmax(0,1fr)]"
     >
       {motionPresetGroups(motionPresets).map((group) => (
         <div key={group.title} className="contents">

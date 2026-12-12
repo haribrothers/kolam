@@ -79,7 +79,7 @@ export default async function LegalPage({ params }: LegalPageProps) {
           <div className="mt-6 lg:hidden">
             <TocCollapsible toc={page.toc} />
           </div>
-          <article className="kolam-prose mt-4 border-border border-t pt-2">
+          <article className="kolam-prose @container mt-4 border-border border-t pt-2">
             <Body components={mdxComponents} />
           </article>
         </main>

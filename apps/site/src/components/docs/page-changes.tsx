@@ -107,7 +107,7 @@ export function PageChanges() {
   };
 
   return (
-    <div className="not-prose my-6 grid items-stretch overflow-hidden rounded-card border border-border lg:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
+    <div className="not-prose my-6 grid items-stretch overflow-hidden rounded-card border border-border @2xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)]">
       <button
         type="button"
         data-testid="page-change-demo"

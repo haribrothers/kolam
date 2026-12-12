@@ -16,7 +16,7 @@ import { RegistryStarterDemo } from "./registry-starter-demo";
 /** Two blocks side by side from 768 px, such as a file next to what it does. */
 export function Columns({ children }: { children: ReactNode }) {
   return (
-    <div className="my-4 grid gap-4 md:grid-cols-2 [&>*]:my-0 [&>*]:min-w-0 [&>div>[data-slot=docs-code-block]:first-child]:mt-0">
+    <div className="my-4 grid gap-4 @xl:grid-cols-2 [&>*]:my-0 [&>*]:min-w-0 [&>div>[data-slot=docs-code-block]:first-child]:mt-0">
       {children}
     </div>
   );
@@ -167,7 +167,7 @@ export function DevPreview() {
           </code>
         </span>
       </figcaption>
-      <div className="grid gap-3 bg-muted p-3 sm:grid-cols-2">
+      <div className="grid gap-3 bg-muted p-3 @lg:grid-cols-2">
         <Stat label="Light · default" />
         <Stat label="Dark · default" tone="dark" />
         <div data-mode="light" className="min-w-0 rounded-card bg-background">

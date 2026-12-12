@@ -21,16 +21,17 @@ export function GlassSurfaces() {
   const { scroll, distance, float } = glassValues();
   return (
     <div className="not-prose my-6 flex flex-col gap-3" data-slot="glass-surfaces">
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 @xl:grid-cols-2">
         <section
           aria-labelledby="glass-chrome-title"
           data-glass-tile="chrome"
-          className="flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4"
+          className="@container flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4"
         >
           <h3 id="glass-chrome-title" className="font-semibold text-base text-foreground">
             Headers turn solid as you scroll
           </h3>
-          <div className="grid grid-cols-2 gap-2.5">
+          {/* Side by side once each sample page has room for its whole header. */}
+          <div className="grid grid-cols-1 gap-2.5 @sm:grid-cols-2">
             <figure className="flex min-w-0 flex-col gap-1.5">
               <ChromeScrollBox label="Sample page at the top" />
               <figcaption className="text-muted-foreground text-xs">

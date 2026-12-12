@@ -10,7 +10,7 @@ export function TokenReference() {
     <>
       <ol
         aria-label="Token tiers"
-        className="not-prose my-6 grid list-none gap-3 ps-0 sm:grid-cols-3"
+        className="not-prose my-6 grid list-none gap-3 ps-0 @xl:grid-cols-3"
       >
         {tokenTiers(tokens).map((tier) => (
           <li

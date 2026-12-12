@@ -34,7 +34,7 @@ export function LooksIntro() {
  */
 export function LookCards() {
   return (
-    <div className="not-prose my-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="not-prose my-6 grid gap-3.5 @xl:grid-cols-2 @3xl:grid-cols-3">
       {lookCards(tokens).map((card) => (
         <article
           key={card.id}
@@ -128,7 +128,7 @@ const effects = [
 /** "Liquid and the moving highlight": the two glass effects, each with its tokens and its page. */
 export function GlassEffects() {
   return (
-    <div className="not-prose my-6 grid gap-3.5 md:grid-cols-2">
+    <div className="not-prose my-6 grid gap-3.5 @xl:grid-cols-2">
       {effects.map((effect) => (
         <article
           key={effect.title}

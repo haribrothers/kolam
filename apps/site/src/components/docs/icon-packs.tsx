@@ -24,7 +24,7 @@ export function IconPackChooser() {
         variant="cards"
         value={pack}
         onValueChange={(next) => setPack(next as IconPackId)}
-        className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid gap-3 @xl:grid-cols-2 @3xl:grid-cols-3"
       >
         {iconPacks.map((option) => (
           <RadioGroupItem

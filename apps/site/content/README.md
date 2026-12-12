@@ -164,8 +164,11 @@ agent setups are never hand-copied:
 Add a component there when a page needs one, built from `packages/ui` and the tokens, and give it a
 Markdown form in `src/components/docs/markdown-components.tsx` (see below).
 
-Fenced code blocks get a copy button. In a terminal block, only the lines starting with `$ ` are
-copied, without the prompt.
+Every code sample and command goes through the docs code block (`src/components/docs/code-block.tsx`),
+with Copy inside the block: give each fence its language. A `bash`, `sh` or `shell` fence is a
+terminal block: each command line gets the `$ ` prompt, and Copy copies only those lines, without
+the prompt. Never draw a `<pre>` or a copy button of your own; `us-site-11-sweep` fails when a docs
+page does.
 
 `full: true` in the frontmatter makes a page full width with no outline column, for wide tables
 such as the token reference. `wide: true` keeps the outline and widens the text column, for pages

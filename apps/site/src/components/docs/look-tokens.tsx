@@ -29,14 +29,17 @@ export function LookTokensSwitch({ looks }: { looks: LookTokensLook[] }) {
       data-look-tokens={look.id}
       className="not-prose my-6 flex flex-col gap-4"
     >
-      <SegmentedControl
-        aria-label="Look"
-        size="sm"
-        className="self-start"
-        value={look.id}
-        onValueChange={(next) => setId(next)}
-        options={looks.map((item) => ({ value: item.id, label: item.name }))}
-      />
+      {/* Five looks don't fit across a phone: the control scrolls sideways in its own strip,
+          with room for the focus ring, instead of pushing the page wider. */}
+      <div className="-m-1 max-w-[calc(100%+--spacing(2))] self-start overflow-x-auto p-1">
+        <SegmentedControl
+          aria-label="Look"
+          size="sm"
+          value={look.id}
+          onValueChange={(next) => setId(next)}
+          options={looks.map((item) => ({ value: item.id, label: item.name }))}
+        />
+      </div>
       <p className="text-foreground text-sm leading-relaxed">{look.note}</p>
       <TokenGroupList key={look.id} groups={look.groups} />
       {look.solidNote ? <p className="text-muted-foreground text-sm">{look.solidNote}</p> : null}

@@ -79,7 +79,7 @@ export function ThemeSettings() {
   return (
     <ol
       aria-label="Theme settings"
-      className="not-prose my-6 grid list-none grid-cols-1 gap-3 ps-0 md:grid-cols-2"
+      className="not-prose my-6 grid list-none grid-cols-1 gap-3 ps-0 @xl:grid-cols-2"
     >
       {settings.map((setting, index) => (
         <li
