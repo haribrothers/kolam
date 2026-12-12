@@ -73,6 +73,26 @@ test("generated props, the folded rail, the code header and All variants have no
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("icon, text and number controls, Not adjustable here and the single instance have no axe violations", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const frame = page.frameLocator('[data-testid="component-preview"]');
+  await page.goto("/docs/components/button");
+  const props = page.getByRole("group", { name: "Props" });
+  await expect(props.getByTestId("not-adjustable")).toBeVisible();
+  await props.getByRole("combobox", { name: "Start icon" }).click();
+  await page.getByRole("option", { name: "Plus" }).click();
+  await props.getByRole("textbox", { name: "Label" }).fill("Save");
+  await expect(page.getByRole("button", { name: "Show all examples" })).toBeVisible();
+  await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.goto("/docs/components/progress");
+  await expect(page.getByRole("group", { name: "Props" })).toBeVisible();
+  await expect(frame.locator("main[data-ready]")).toBeAttached();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 for (const look of ["glass", "brutal", "material", "enterprise"]) {
   for (const mode of ["light", "dark"]) {
     test(`field with a floating label · ${look} · ${mode} has no axe violations`, async ({

@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readComponentDocs } from "@internal/registry-build/component-docs";
 import { exampleControls } from "@internal/ui/controls";
+import { playgrounds } from "@internal/ui/playgrounds";
 import type { DemoControl } from "@internal/ui/system/demo-controls";
 import { type ComponentType, createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -32,10 +33,16 @@ const pascal = (name: string) =>
 const generated = docs.flatMap((doc) => {
   const tuned = tunedExample(
     exampleControls[doc.name]?.default,
-    generatedExampleControls(doc.name, doc.props),
+    generatedExampleControls(doc.name, doc.props, playgrounds[doc.name]?.defaults),
   );
   const props = new Set(tuned?.generatedProps ?? []);
-  const controls = tuned?.controls.filter((control) => props.has(control.prop)) ?? [];
+  // Choices and switches; text, numbers and icons are set on the single instance instead.
+  const controls =
+    tuned?.controls.filter(
+      (control) =>
+        props.has(control.prop) &&
+        (control.control === "toggle" || (control.control === "select" && !control.icon)),
+    ) ?? [];
   return controls.length > 0 ? [{ name: doc.name, controls }] : [];
 });
 
@@ -68,7 +75,11 @@ describe("US-CMP-42 Props controls generated from a component's typed props", ()
 
   it("gives Button Variant (6), Size (4) and Loading, each at its documented default", () => {
     const controls = playgroundControls(generatedControls("button", button?.props ?? []));
-    expect(controls.map((control) => control.label)).toEqual(["Variant", "Size", "Loading"]);
+    expect(controls.map((control) => control.label).slice(0, 3)).toEqual([
+      "Variant",
+      "Size",
+      "Loading",
+    ]);
     const [variant, size, loading] = controls;
     expect(variant?.control === "select" && variant.options.length).toBe(6);
     expect(variant?.control === "select" && variant.appearance).toBe("select");
@@ -92,7 +103,8 @@ describe("US-CMP-42 Props controls generated from a component's typed props", ()
       { name: "open", type: "boolean", required: false },
       { name: "flat", type: "boolean", required: false },
     ]);
-    expect(controls.map((control) => control.prop)).toEqual(["tone", "flat"]);
+    // The icon slot and the number get an icon select and a number field (D-204).
+    expect(controls.map((control) => control.prop)).toEqual(["tone", "icon", "count", "flat"]);
   });
 
   it("leaves the Props group out where no prop can be set", () => {

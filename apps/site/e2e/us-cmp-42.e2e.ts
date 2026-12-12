@@ -327,10 +327,22 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
     await expect(page.getByTestId("stage-caption")).toHaveText("<Button>");
   });
 
-  test("re-renders the default example with the changed props on its root component and writes them in the caption", async ({
+  test("re-renders with the changed props on the root component and writes them in the caption", async ({
     page,
   }) => {
     await page.goto("/docs/components/button");
+    // The showcase's small outline button, to compare the single instance with.
+    const outline = frame(page).getByRole("button", { name: "Outline", exact: true });
+    const small = frame(page).getByRole("button", { name: "Small", exact: true });
+    await expect(outline).toBeVisible();
+    const look = (locator: typeof outline) =>
+      locator.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return { background: style.backgroundColor, border: style.borderTopWidth };
+      });
+    const height = async (locator: typeof outline) => (await locator.boundingBox())?.height;
+    const target = await look(outline);
+    const smallHeight = await height(small);
     const group = props(page);
     await group.getByRole("combobox", { name: "Variant" }).click();
     await page.getByRole("option", { name: "Outline" }).click();
@@ -342,22 +354,11 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
       '<Button variant="outline" size="sm">',
     );
     await expect(preview(page)).toHaveAttribute("src", /p\.variant=outline&p\.size=sm/);
-    // The root Button, "Default", now draws as the example's small outline button does.
+    // The stage now holds the root Button alone, "Default", drawn small and outlined.
+    await expect(frame(page).locator("main[data-ready] [data-single-instance]")).toBeAttached();
     const root = frame(page).getByRole("button", { name: "Default", exact: true });
-    const outline = frame(page).getByRole("button", { name: "Outline", exact: true });
-    const small = frame(page).getByRole("button", { name: "Small", exact: true });
-    await expect(root).toBeVisible();
-    const look = (locator: typeof root) =>
-      locator.evaluate((element) => {
-        const style = getComputedStyle(element);
-        return { background: style.backgroundColor, border: style.borderTopWidth };
-      });
-    const height = async (locator: typeof root) => (await locator.boundingBox())?.height;
-    // The frame reloads with the new props; wait for it before measuring.
-    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
-    const target = await look(outline);
     await expect.poll(() => look(root)).toEqual(target);
-    await expect.poll(() => height(root)).toBe(await height(small));
+    await expect.poll(() => height(root)).toBe(smallHeight);
     // Props are never stored.
     const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview") ?? "");
     expect(stored).not.toContain("variant");
@@ -506,5 +507,164 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
     );
     expect(new Set(boxes.map((box) => Math.round(box.left))).size).toBe(1);
     for (const box of boxes) expect(box.width).toBeGreaterThanOrEqual(376);
+  });
+});
+
+test.describe("US-CMP-42 One instance when props change, every prop adjustable (D-204)", () => {
+  test.use({ viewport: { width: 1440, height: 900 } });
+
+  const rail = (page: Page) => page.getByTestId("customise-panel");
+  const props = (page: Page) => rail(page).getByRole("group", { name: "Props" });
+  const showAll = (page: Page) => page.getByRole("button", { name: "Show all examples" });
+  const single = (page: Page) => frame(page).locator("main[data-ready] [data-single-instance]");
+
+  test("swaps the stage to one instance on a change, and Show all examples brings the showcase back", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    expect(await frame(page).getByRole("button").count()).toBeGreaterThan(10);
+    await expect(showAll(page)).toHaveCount(0);
+    await props(page).getByRole("switch", { name: "Loading" }).click();
+    await expect(single(page)).toBeAttached();
+    await expect(frame(page).getByRole("button")).toHaveCount(1);
+    await expect(frame(page).getByRole("button")).toHaveAttribute("aria-busy", "true");
+    await expect(page.getByTestId("stage-caption")).toHaveText("<Button loading>");
+    await showAll(page).click();
+    await expect(preview(page)).toHaveAttribute("src", "/preview/button");
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    await expect(single(page)).toHaveCount(0);
+    await expect.poll(() => frame(page).getByRole("button").count()).toBeGreaterThan(10);
+    await expect(props(page).getByRole("switch", { name: "Loading" })).not.toBeChecked();
+    await expect(showAll(page)).toHaveCount(0);
+  });
+
+  test("returns to the showcase with Reset, or on picking another example", async ({ page }) => {
+    await page.goto("/docs/components/badge");
+    await props(page).getByRole("switch", { name: "Dot" }).click();
+    await expect(single(page)).toBeAttached();
+    await rail(page).getByRole("button", { name: "Reset" }).click();
+    await expect(preview(page)).toHaveAttribute("src", "/preview/badge");
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    await expect(single(page)).toHaveCount(0);
+    await props(page).getByRole("switch", { name: "Dot" }).click();
+    await expect(single(page)).toBeAttached();
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await page.getByRole("option", { name: "All variants" }).click();
+    await expect(preview(page)).toHaveAttribute("src", /example=all-variants/);
+    await page.getByRole("combobox", { name: "Example" }).click();
+    await page.getByRole("option", { name: "Default" }).click();
+    await expect(preview(page)).toHaveAttribute("src", "/preview/badge");
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    await expect(single(page)).toHaveCount(0);
+    await expect(showAll(page)).toHaveCount(0);
+  });
+
+  test("shows the Field-wrapped control alone for a form control", async ({ page }) => {
+    await page.goto("/docs/components/input");
+    await props(page)
+      .getByRole("radiogroup", { name: "Label" })
+      .getByRole("radio", { name: "Floating" })
+      .click();
+    await expect(single(page)).toBeAttached();
+    await expect(single(page).locator("[data-slot=field]")).toHaveCount(1);
+    await expect(frame(page).getByRole("textbox")).toHaveCount(1);
+    await expect(single(page).getByRole("textbox", { name: "Email" })).toBeVisible();
+    await expect(
+      single(page).locator('[data-slot=field][data-label-placement="floating"]'),
+    ).toBeVisible();
+  });
+
+  test("keeps showing a default example that is already one instance, with no Show all examples", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/code-block");
+    await props(page).getByRole("switch", { name: "Wrap" }).click();
+    await expect(preview(page)).toHaveAttribute("src", /p\.wrap=true/);
+    await expect(frame(page).locator("main[data-ready]")).toBeAttached();
+    await expect(single(page)).toHaveCount(0);
+    await expect(showAll(page)).toHaveCount(0);
+  });
+
+  test("offers Button Variant, Size, Loading, Start icon, End icon and Label, and names what it can't adjust", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/button");
+    const group = props(page);
+    await expect(group.getByRole("combobox", { name: "Variant" })).toBeVisible();
+    await expect(group.getByRole("radiogroup", { name: "Size" })).toBeVisible();
+    await expect(group.getByRole("switch", { name: "Loading" })).toBeVisible();
+    await expect(group.getByRole("combobox", { name: "Start icon" })).toHaveText("None");
+    await expect(group.getByRole("combobox", { name: "End icon" })).toHaveText("None");
+    await expect(group.getByRole("textbox", { name: "Label" })).toHaveValue("Default");
+    await expect(group.getByTestId("not-adjustable")).toHaveText(
+      "Not adjustable here: render, asChild, onClick",
+    );
+  });
+
+  test("sets an icon slot from the icon select", async ({ page }) => {
+    await page.goto("/docs/components/button");
+    await props(page).getByRole("combobox", { name: "Start icon" }).click();
+    await expect(page.getByRole("option")).toHaveText([
+      "None",
+      "Arrow right",
+      "Plus",
+      "Download",
+      "Check",
+      "Search",
+    ]);
+    await page.getByRole("option", { name: "Plus" }).click();
+    await expect(preview(page)).toHaveAttribute("src", /p\.startIcon=plus/);
+    await expect(page.getByTestId("stage-caption")).toHaveText("<Button startIcon={<PlusIcon />}>");
+    await expect(single(page).getByRole("button", { name: "Default" }).locator("svg")).toHaveCount(
+      1,
+    );
+  });
+
+  test("sets text from a text field, starting at the example's own text", async ({ page }) => {
+    await page.goto("/docs/components/button");
+    const label = props(page).getByRole("textbox", { name: "Label" });
+    await label.fill("Save changes");
+    await expect(page.getByTestId("stage-caption")).toHaveText("<Button>Save changes</Button>");
+    await expect(preview(page)).toHaveAttribute("src", /p\.children=Save\+changes/);
+    await expect(single(page).getByRole("button", { name: "Save changes" })).toBeVisible();
+  });
+
+  test("sets a number from a number field, kept to its documented range", async ({ page }) => {
+    await page.goto("/docs/components/progress");
+    const value = props(page).getByRole("textbox", { name: "Value" });
+    await expect(value).toHaveValue("64");
+    await value.fill("30");
+    await value.press("Tab");
+    await expect(page.getByTestId("stage-caption")).toHaveText("<Progress value={30}>");
+    await expect(single(page).getByRole("progressbar")).toHaveAttribute("aria-valuenow", "30");
+    await value.fill("500");
+    await value.press("Tab");
+    await expect(value).toHaveValue("100");
+  });
+
+  test("ignores props the preview route can't take: markup stays text, numbers stay in range", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/preview/button?p.children=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E&p.startIcon=__proto__",
+    );
+    await expect(page.locator("main[data-ready] [data-single-instance]")).toBeAttached();
+    await expect(page.getByRole("button")).toHaveText("<img src=x onerror=alert(1)>");
+    await expect(page.locator("main img")).toHaveCount(0);
+    await expect(page.getByRole("button").locator("svg")).toHaveCount(0);
+    await page.goto("/preview/progress?p.value=500");
+    await expect(page.locator("main[data-ready]")).toBeAttached();
+    // Out of range, so nothing changed: the showcase, not one instance.
+    await expect(page.locator("[data-single-instance]")).toHaveCount(0);
+  });
+
+  test("names the props no control can set under the Props group", async ({ page }) => {
+    await page.goto("/docs/components/switch");
+    const named = props(page).getByTestId("not-adjustable");
+    await expect(named).toContainText("Not adjustable here:");
+    for (const prop of ["checked", "defaultChecked", "onCheckedChange", "name", "value"]) {
+      await expect(named.getByText(prop, { exact: true })).toBeVisible();
+    }
   });
 });
