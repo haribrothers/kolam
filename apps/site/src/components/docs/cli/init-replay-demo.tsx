@@ -229,19 +229,28 @@ export function InitReplayDemo({
 
   return (
     <div className="not-prose my-6 flex flex-col gap-8">
-      {/* From 1024 px the rail stands beside the terminal and the two share one height; below
-          it, a row of numbered steps sits above the terminal. */}
+      {/* From 1024 px the rail stands beside the terminal. The terminal sets the row's height;
+          the rail, headed "Steps", keeps its own height from the top, so it never stretches into
+          an empty band. Below 1024 px a row of numbered steps sits above the terminal. */}
       <div className="grid min-w-0 gap-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <div className="hidden min-w-0 rounded-card border border-border px-4 py-3 lg:block">
-          <Stepper
-            orientation="vertical"
-            aria-label="kolam init steps"
-            steps={steps}
-            // Each name sits level with its number and the flag runs under it in mono (the
-            // caption type sets its own font, so the flag's font has to win over it). The lines
-            // between steps are short, so the rail stays no taller than the terminal at rest.
-            className="gap-0.5 [&_[data-slot=stepper-connector]]:h-1 [&_[data-slot=stepper-step]+[data-slot=stepper-step]_[data-slot=stepper-description]]:font-mono! [&_[data-slot=stepper-step]]:gap-0.5 [&_[data-slot=stepper-title]]:leading-5 [&_[data-slot=stepper-trigger]]:items-start [&_[data-slot=stepper-trigger]]:gap-2.5"
-          />
+        <div className="hidden min-w-0 lg:relative lg:block">
+          {/* Out of the row's flow, so only the terminal sizes the row; it scrolls inside if a
+              project ever has more steps than the terminal is tall. */}
+          <div
+            data-testid="init-rail"
+            className="absolute inset-x-0 top-0 flex max-h-full flex-col gap-1.5 overflow-y-auto rounded-card border border-border px-4 py-2.5"
+          >
+            <h2 className="font-semibold text-foreground text-sm">Steps</h2>
+            <Stepper
+              orientation="vertical"
+              aria-label="kolam init steps"
+              steps={steps}
+              // Each name sits level with its number and the flag runs under it in mono (the
+              // caption type sets its own font, so the flag's font has to win over it). The
+              // lines between steps are short, so the rail stays no taller than the terminal.
+              className="gap-0.5 [&_[data-slot=stepper-connector]]:h-0.5 [&_[data-slot=stepper-step]+[data-slot=stepper-step]_[data-slot=stepper-description]]:font-mono! [&_[data-slot=stepper-step]]:gap-0.5 [&_[data-slot=stepper-title]]:leading-[1.125rem] [&_[data-slot=stepper-trigger]]:items-start [&_[data-slot=stepper-trigger]]:gap-2.5"
+            />
+          </div>
         </div>
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 lg:hidden">
           <Stepper
@@ -383,62 +392,26 @@ export function InitReplayDemo({
               </TabsTab>
             </TabsList>
           </div>
-          {/* Both panels keep one height, room for the longer of the two, so switching tabs
-              moves nothing under them. */}
-          <TabsPanel value="files" className={writesPanel}>
-            <div className={writesCaption}>
-              <span>The files a run with these answers writes</span>
-              <span data-testid="init-files-state">{done ? "Written" : "Will write"}</span>
-            </div>
-            <ItemGroup className="gap-0">
-              {files.map((file) => (
-                <Item
-                  key={file.path}
-                  size="sm"
-                  data-written={done ? "" : undefined}
-                  className="rounded-none border-0 border-border border-b last:border-b-0"
-                >
-                  <ItemMedia>
-                    <span
-                      className={`flex size-4 items-center justify-center rounded-full border ${done ? "border-success bg-success text-success-foreground" : "border-input"}`}
-                    >
-                      {done ? <CheckMark /> : null}
-                    </span>
-                    <span className="sr-only">{done ? "Written: " : "Will write: "}</span>
-                  </ItemMedia>
-                  <ItemContent>
-                    <ItemTitle className="break-all font-mono text-[0.8125rem]">
-                      {file.path}
-                    </ItemTitle>
-                    <ItemDescription>{file.label}</ItemDescription>
-                  </ItemContent>
-                  <ItemActions>
-                    <Badge variant={file.status === "New" ? "success" : "secondary"} size="sm">
-                      {file.status}
-                    </Badge>
-                  </ItemActions>
-                </Item>
-              ))}
-            </ItemGroup>
-          </TabsPanel>
-          <TabsPanel value="json" className={writesPanel}>
-            {/* The panel itself stays a plain block, so a closed panel's hidden attribute holds;
-                the code fills whatever height the file leaves. */}
-            <div className="flex min-h-full flex-col">
-              <div className={writesCaption}>
-                <span>The file as the replay has built it so far</span>
-                <Link href="/docs/kolam-json" className={`${proseLink} text-foreground`}>
-                  All options
-                </Link>
+          {/* Each panel stacks the other tab's content, unseen and out of reach, in the same grid
+              cell, so the panel is as tall as the taller tab and switching moves nothing. */}
+          <TabsPanel value="files" className="rounded-none">
+            <div className={writesCell}>
+              <div className={writesContent}>
+                <WritesFiles files={files} done={done} />
               </div>
-              <CodeBlock
-                code={json}
-                language="json"
-                size="sm"
-                collapseAfter={false}
-                data-testid="init-kolam-json"
-                className="flex flex-1 flex-col bg-code-surface [&>[data-slot=code-block]]:flex-1 [&>[data-slot=code-block]]:rounded-none"
-              />
+              <div aria-hidden="true" inert className={`${writesContent} invisible`}>
+                <WritesJson json={json} sizer />
+              </div>
+            </div>
+          </TabsPanel>
+          <TabsPanel value="json" className="rounded-none">
+            <div className={writesCell}>
+              <div className={writesContent}>
+                <WritesJson json={json} />
+              </div>
+              <div aria-hidden="true" inert className={`${writesContent} invisible`}>
+                <WritesFiles files={files} done={done} sizer />
+              </div>
             </div>
           </TabsPanel>
         </Tabs>
@@ -447,8 +420,90 @@ export function InitReplayDemo({
   );
 }
 
-/** Both "What it writes" panels: one height, scrolling inside if a project writes more. */
-const writesPanel = "h-120 flex-none overflow-y-auto rounded-none";
+/**
+ * The Files tab: every file the run writes, with a check once it is written. As a sizer it has no
+ * test hooks, so only the shown copy is found.
+ */
+function WritesFiles({
+  files,
+  done,
+  sizer = false,
+}: {
+  files: InitFile[];
+  done: boolean;
+  sizer?: boolean;
+}) {
+  return (
+    <>
+      <div className={writesCaption}>
+        <span>The files a run with these answers writes</span>
+        <span data-testid={sizer ? undefined : "init-files-state"}>
+          {done ? "Written" : "Will write"}
+        </span>
+      </div>
+      <ItemGroup className="gap-0">
+        {files.map((file) => (
+          <Item
+            key={file.path}
+            size="sm"
+            data-written={done && !sizer ? "" : undefined}
+            className="rounded-none border-0 border-border border-b last:border-b-0"
+          >
+            <ItemMedia>
+              <span
+                className={`flex size-4 items-center justify-center rounded-full border ${done ? "border-success bg-success text-success-foreground" : "border-input"}`}
+              >
+                {done ? <CheckMark /> : null}
+              </span>
+              <span className="sr-only">{done ? "Written: " : "Will write: "}</span>
+            </ItemMedia>
+            <ItemContent>
+              <ItemTitle className="break-all font-mono text-[0.8125rem]">{file.path}</ItemTitle>
+              <ItemDescription>{file.label}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Badge variant={file.status === "New" ? "success" : "secondary"} size="sm">
+                {file.status}
+              </Badge>
+            </ItemActions>
+          </Item>
+        ))}
+      </ItemGroup>
+    </>
+  );
+}
+
+/** The kolam.json tab: the file as the replay has built it so far; the code fills the height left. */
+function WritesJson({ json, sizer = false }: { json: string; sizer?: boolean }) {
+  return (
+    <>
+      <div className={writesCaption}>
+        <span>The file as the replay has built it so far</span>
+        <Link href="/docs/kolam-json" className={`${proseLink} text-foreground`}>
+          All options
+        </Link>
+      </div>
+      <CodeBlock
+        code={json}
+        language="json"
+        size="sm"
+        collapseAfter={false}
+        {...(sizer ? {} : { "data-testid": "init-kolam-json" })}
+        className="flex flex-1 flex-col bg-code-surface [&>[data-slot=code-block]]:flex-1 [&>[data-slot=code-block]]:rounded-none"
+      />
+    </>
+  );
+}
+
+/**
+ * Inside each "What it writes" panel (which stays a plain block, so a closed panel's hidden
+ * attribute holds): a one-cell grid holding the tab's content and the other tab's unseen copy,
+ * so the panel takes the taller one's height.
+ */
+const writesCell = "grid";
+
+/** A tab's content, in the panel's one cell. */
+const writesContent = "col-start-1 row-start-1 flex min-w-0 flex-col";
 
 /** The line at the top of each "What it writes" panel. */
 const writesCaption =

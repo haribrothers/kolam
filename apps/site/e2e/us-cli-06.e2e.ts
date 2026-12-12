@@ -5,7 +5,7 @@ import { initRun } from "../src/lib/init-run";
 const demo = (page: Page) => page.getByRole("application", { name: "kolam init demo" });
 const rail = (page: Page) => page.getByRole("list", { name: "kolam init steps" });
 const writes = (page: Page) => page.getByTestId("init-writes");
-const fileRows = (page: Page) => writes(page).locator('[data-slot="item"]');
+const fileRows = (page: Page) => writes(page).locator('[data-slot="item"]:visible');
 const kolamJsonCode = (page: Page) => page.getByTestId("init-kolam-json").locator("pre");
 
 /** Opens a tab of "What it writes": Files or kolam.json. */
@@ -227,13 +227,21 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     });
 
   for (const width of [1024, 1440]) {
-    test(`puts the rail beside the terminal at one height at ${width} px`, async ({ page }) => {
+    test(`puts the rail, headed Steps, beside the terminal, which sets the row's height, at ${width} px`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       await expect(page.locator(panels.rail)).toHaveAttribute("data-orientation", "vertical");
       // Only the vertical rail: no horizontal stepper and no separate Flags card above.
       await expect(
         page.locator('ol[aria-label="kolam init steps"][data-orientation="horizontal"]:visible'),
       ).toHaveCount(0);
+      // A small "Steps" heading sits above the rail, inside its card.
+      const heading = page.getByTestId("init-rail").getByRole("heading", { name: "Steps" });
+      await expect(heading).toBeVisible();
+      const headingBox = await heading.boundingBox();
+      const railList = await box(page, panels.rail);
+      expect((headingBox?.y ?? 0) + (headingBox?.height ?? 0)).toBeLessThanOrEqual(railList.y);
       for (const state of ["rest", "finished"]) {
         if (state === "finished") {
           await page.getByRole("button", { name: /Accept defaults/ }).click();
@@ -244,11 +252,33 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
         const terminalCard = await page
           .locator(panels.terminal)
           .evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().toJSON());
+        // The row is the terminal's height: the rail's column takes no height of its own.
+        const row = await page
+          .getByTestId("init-rail")
+          .evaluate((el) => (el.parentElement as HTMLElement).getBoundingClientRect().toJSON());
         expect(railCard.width).toBeGreaterThan(220);
         expect(railCard.width).toBeLessThan(260);
         expect(railCard.x + railCard.width).toBeLessThan(terminalCard.x);
         expect(Math.abs(railCard.y - terminalCard.y)).toBeLessThanOrEqual(1);
-        expect(Math.abs(railCard.height - terminalCard.height)).toBeLessThanOrEqual(1);
+        expect(Math.abs(row.height - terminalCard.height), state).toBeLessThanOrEqual(1);
+        expect(railCard.height, state).toBeLessThanOrEqual(terminalCard.height + 1);
+        // The rail ends after its last step, with no stretched empty space under it.
+        const railSpace = await page.getByTestId("init-rail").evaluate((card) => {
+          const steps = card.querySelectorAll('[data-slot="stepper-step"]');
+          const last = steps[steps.length - 1] as HTMLElement;
+          const padding = Number.parseFloat(getComputedStyle(card).paddingBottom);
+          return (
+            card.getBoundingClientRect().bottom - last.getBoundingClientRect().bottom - padding
+          );
+        });
+        expect(railSpace, state).toBeLessThanOrEqual(2);
+        // Nothing in the rail is cut off.
+        expect(
+          await page
+            .getByTestId("init-rail")
+            .evaluate((card) => card.scrollHeight <= card.clientHeight + 1),
+          state,
+        ).toBe(true);
         const { space, line } = await spaceUnderLastLine(page);
         expect(space, state).toBeLessThanOrEqual(line + 1);
       }
@@ -260,17 +290,75 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     });
   }
 
-  test("keeps What it writes at one height whichever tab is open", async ({ page }) => {
+  /**
+   * The open panel's height, and the natural height of each tab's content in it (the shown one
+   * and the other tab's unseen copy), measured with neither stretched.
+   */
+  const writesHeights = (page: Page) =>
+    writes(page)
+      .locator('[role="tabpanel"]:not([hidden])')
+      .evaluate((panel) => {
+        const cell = panel.firstElementChild as HTMLElement;
+        const copies = Array.from(cell.children) as HTMLElement[];
+        for (const copy of copies) copy.style.alignSelf = "start";
+        const natural = copies.map((copy) => copy.getBoundingClientRect().height);
+        for (const copy of copies) copy.style.alignSelf = "";
+        return { panel: panel.getBoundingClientRect().height, natural };
+      });
+
+  /**
+   * Waits until only the open tab's panel is shown and the section's height holds still across
+   * two frames apart (the code is highlighted after it first renders), then gives its box.
+   */
+  async function settledWrites(page: Page) {
+    await expect(writes(page).locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
+    let last = -1;
+    await expect
+      .poll(async () => {
+        const previous = last;
+        await page.waitForTimeout(100);
+        last = (await box(page, panels.writes)).height;
+        return last === previous;
+      })
+      .toBe(true);
+    return box(page, panels.writes);
+  }
+
+  test("keeps What it writes as tall as its taller tab, with no empty band, whichever tab is open", async ({
+    page,
+  }) => {
     for (const width of [390, 1024, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await openTab(page, "Files");
-      await expect(fileRows(page).first()).toBeVisible();
-      const files = await box(page, panels.writes);
-      await openTab(page, "kolam.json");
-      await expect(kolamJsonCode(page)).toBeVisible();
-      const json = await box(page, panels.writes);
-      expect(Math.abs(files.height - json.height), `${width} px`).toBeLessThanOrEqual(1);
+      for (const state of ["rest", "finished"]) {
+        if (state === "finished") {
+          await page.getByRole("button", { name: /Accept defaults/ }).click();
+        }
+        await openTab(page, "Files");
+        await expect(fileRows(page).first()).toBeVisible();
+        const files = await settledWrites(page);
+        const filesHeights = await writesHeights(page);
+        await openTab(page, "kolam.json");
+        await expect(kolamJsonCode(page)).toBeVisible();
+        const json = await settledWrites(page);
+        const jsonHeights = await writesHeights(page);
+        const label = `${width} px, ${state}`;
+        expect(Math.abs(files.height - json.height), label).toBeLessThanOrEqual(1);
+        // The panel is exactly as tall as the taller tab's content: no fixed height, no band.
+        for (const { panel, natural } of [filesHeights, jsonHeights]) {
+          expect(Math.abs(panel - Math.max(...natural)), label).toBeLessThanOrEqual(1);
+        }
+      }
+      await page.getByRole("button", { name: "Restart" }).click();
     }
+  });
+
+  test("shows only the open tab of What it writes to assistive tech", async ({ page }) => {
+    await openTab(page, "kolam.json");
+    await expect(writes(page).getByRole("link", { name: "All options" })).toHaveCount(1);
+    await expect(page.getByTestId("init-kolam-json")).toHaveCount(1);
+    await openTab(page, "Files");
+    await expect(writes(page).getByRole("link", { name: "All options" })).toHaveCount(0);
+    await expect(page.getByTestId("init-files-state")).toHaveCount(1);
   });
 
   test("shows a row of numbered steps above the terminal below 1024 px", async ({ page }) => {
