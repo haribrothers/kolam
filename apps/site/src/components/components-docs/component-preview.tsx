@@ -213,16 +213,17 @@ function LookTiles({
   );
 }
 
-/** The primitives switch, in the rail's Preview group and in the Code tab's header. */
+/**
+ * The primitives switch, in the rail's Preview group and in the Code tab's header; each place
+ * shows a visible "Primitives" label that names it.
+ */
 function PrimitivesSwitch({
   labelledBy,
-  label,
   value,
   radix,
   onChange,
 }: {
-  labelledBy?: string;
-  label?: string;
+  labelledBy: string;
   value: PreviewPrimitives;
   radix: boolean;
   onChange: (value: PreviewPrimitives) => void;
@@ -230,7 +231,6 @@ function PrimitivesSwitch({
   return (
     <SegmentedControl
       aria-labelledby={labelledBy}
-      aria-label={label}
       size="sm"
       fullWidth
       value={value}
@@ -270,6 +270,7 @@ export function ComponentPreview({
   const modeLabel = useId();
   const widthLabel = useId();
   const primitivesLabel = useId();
+  const codePrimitivesLabel = useId();
   const themeLabel = useId();
   const example = examples.find((candidate) => candidate.slug === selected) ?? examples[0];
   const theme = themes.find((candidate) => candidate.id === settings.theme) ?? themes[0];
@@ -551,9 +552,16 @@ export function ComponentPreview({
                       Base UI only
                     </span>
                   )}
+                  <span
+                    id={codePrimitivesLabel}
+                    data-testid="code-primitives-label"
+                    className="font-medium text-muted-foreground text-xs"
+                  >
+                    Primitives
+                  </span>
                   <div className="w-44">
                     <PrimitivesSwitch
-                      label="Primitives"
+                      labelledBy={codePrimitivesLabel}
                       value={primitives}
                       radix={radix}
                       onChange={(value) => update({ primitives: value })}

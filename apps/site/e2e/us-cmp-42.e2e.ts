@@ -414,7 +414,7 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
       .toBe(60);
   });
 
-  test("hides the rail in the Code tab, gives the code the full width and puts Base UI · Radix in its header", async ({
+  test("hides the rail in the Code tab, gives the code the full width and puts Base UI · Radix, labelled Primitives, in its header", async ({
     page,
   }) => {
     await page.goto("/docs/components/button");
@@ -425,6 +425,24 @@ test.describe("US-CMP-42 Generated props, the Code tab and the folding rail (D-2
     expect(Math.abs((code?.width ?? 0) - (section?.width ?? 0))).toBeLessThan(4);
     const header = page.getByTestId("code-header");
     const primitives = header.getByRole("radiogroup", { name: "Primitives" });
+    // A visible "Primitives" label stands just before the switch and names it.
+    const label = header.getByTestId("code-primitives-label");
+    await expect(label).toBeVisible();
+    await expect(label).toHaveText("Primitives");
+    await expect(primitives).toHaveAttribute(
+      "aria-labelledby",
+      (await label.getAttribute("id")) ?? "",
+    );
+    const labelBox = await label.boundingBox();
+    const switchBox = await primitives.boundingBox();
+    expect((labelBox?.x ?? 0) + (labelBox?.width ?? 0)).toBeLessThanOrEqual(switchBox?.x ?? 0);
+    expect(
+      Math.abs(
+        (labelBox?.y ?? 0) +
+          (labelBox?.height ?? 0) / 2 -
+          ((switchBox?.y ?? 0) + (switchBox?.height ?? 0) / 2),
+      ),
+    ).toBeLessThan(3);
     await primitives.getByRole("radio", { name: "Radix" }).click();
     await expect(page.getByTestId("example-source")).toContainText("export function ButtonDemo()");
     const stored = await page.evaluate(() => localStorage.getItem("kolam-docs-preview"));
