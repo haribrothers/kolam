@@ -6,6 +6,7 @@ import {
   type PlaygroundControl,
   parseValue,
 } from "@/lib/live-playground/controls";
+import { iconElement } from "./generated-controls";
 import { propParamPrefix } from "./preview-settings";
 
 /**
@@ -118,11 +119,16 @@ export interface CaptionProp {
   changed: boolean;
 }
 
-/** One element of the caption: its opening, the props set on it and its close. */
+/**
+ * One element of the caption: its opening, the props set on it and its close, then the text
+ * content the reader typed and the closing tag, such as `>Save</Button>`.
+ */
 export interface CaptionElement {
   open: string;
   props: CaptionProp[];
   close: string;
+  content?: CaptionProp;
+  end?: string;
 }
 
 /** `<Field label="Email">` → its opening `<Field label="Email"` and close `>`. */
@@ -146,8 +152,17 @@ function captionProp(
     return null;
   }
   if (!changed) return null;
+  if (control.control === "select" && control.icon) {
+    const icon = value === "none" ? "null" : `<${iconElement(String(value))} />`;
+    return { text: `${control.prop}={${icon}}`, changed };
+  }
+  // Text with a double quote in it is written as a JavaScript string, as JSX needs.
   const text =
-    typeof value === "string" ? `${control.prop}="${value}"` : `${control.prop}={${value}}`;
+    typeof value === "string"
+      ? value.includes('"')
+        ? `${control.prop}={${JSON.stringify(value)}}`
+        : `${control.prop}="${value}"`
+      : `${control.prop}={${value}}`;
   return { text, changed };
 }
 
@@ -165,17 +180,30 @@ export function captionFor(
   const onInner = new Set(example.generatedCaption ? (example.generatedProps ?? []) : []);
   const props: CaptionProp[] = [];
   const innerProps: CaptionProp[] = [];
+  let content: Pick<CaptionElement, "content" | "end"> | undefined;
   for (const control of example.controls) {
+    if (control.prop === "children") {
+      // Text content goes between the tags once changed: `<Button>Save</Button>`.
+      const value = values.children ?? control.default;
+      if (value !== control.default) content = textContent(example.caption, String(value));
+      continue;
+    }
     const prop = captionProp(control, values);
     if (prop) (onInner.has(control.prop) ? innerProps : props).push(prop);
   }
-  const root = { ...splitCaption(example.caption), props };
+  const root = { ...splitCaption(example.caption), props, ...content };
   if (!example.generatedCaption || innerProps.length === 0) return root;
   return { ...root, inner: { ...splitCaption(example.generatedCaption), props: innerProps } };
 }
 
-const elementText = ({ open, props, close }: CaptionElement) =>
-  `${[open, ...props.map((prop) => prop.text)].join(" ")}${close}`;
+/** The content and closing tag of `<Button>` with the text `Save`. */
+function textContent(caption: string, text: string): Pick<CaptionElement, "content" | "end"> {
+  const tag = /^<([^\s>/]+)/.exec(caption.trim())?.[1] ?? "";
+  return { content: { text, changed: true }, end: `</${tag}>` };
+}
+
+const elementText = ({ open, props, close, content, end }: CaptionElement) =>
+  `${[open, ...props.map((prop) => prop.text)].join(" ")}${close}${content ? `${content.text}${end ?? ""}` : ""}`;
 
 /** The caption as one line of text. */
 export function captionText(example: TunedExample, values: ControlValues): string {
@@ -183,4 +211,25 @@ export function captionText(example: TunedExample, values: ControlValues): strin
   return caption.inner
     ? `${elementText(caption)} ${elementText(caption.inner)}`
     : elementText(caption);
+}
+
+/**
+ * Whether the stage shows one instance instead of the example: on the default example of a
+ * component with a playground, once any prop differs from its default. A component whose default
+ * example is already one instance has no playground and keeps showing it.
+ */
+export function showsSingleInstance(
+  slug: string | undefined,
+  hasPlayground: boolean,
+  changed: Readonly<Record<string, unknown>>,
+): boolean {
+  return (slug ?? "default") === "default" && hasPlayground && Object.keys(changed).length > 0;
+}
+
+/** The props the single instance renders with: the playground's own values, then every value set. */
+export function playgroundProps(
+  defaults: Readonly<Record<string, string | number>>,
+  values: ControlValues,
+): ControlValues {
+  return { ...defaults, ...values };
 }

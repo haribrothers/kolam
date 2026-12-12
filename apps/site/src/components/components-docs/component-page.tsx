@@ -24,7 +24,6 @@ import { Toc, TocProvider } from "@/components/docs/toc";
 import { proseLink } from "@/components/site/styles";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { type ComponentPageData, componentPageMarkdown } from "@/lib/components/catalog";
-import { generatedExampleControls } from "@/lib/components/generated-controls";
 import { previewThemes } from "@/lib/components/preview-options";
 import { isSectionShown } from "@/lib/motion-pages";
 import type { Release } from "@/lib/release";
@@ -144,7 +143,7 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                   prompt={page.prompt}
                   markdown={componentPageMarkdown(page.name)}
                   radix={page.primitives.includes("radix")}
-                  generated={generatedExampleControls(page.name, page.props)}
+                  typedProps={page.props}
                 />
                 {page.name === "avatar" &&
                 isSectionShown("icons", siteEnvironment, phaseContext) ? (

@@ -1,13 +1,23 @@
 "use client";
 
+import type { ComponentProp } from "@internal/registry-build/component-docs";
 import { exampleControls } from "@internal/ui/controls";
 import { demos } from "@internal/ui/demos";
 import { examples } from "@internal/ui/examples";
+import { playgrounds } from "@internal/ui/playgrounds";
 import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
 import { states } from "@internal/ui/states";
-import type { ExampleControls } from "@internal/ui/system/demo-controls";
 import { type ComponentType, useEffect, useState } from "react";
-import { exampleValues, playgroundControls, tunedExample } from "@/lib/components/example-props";
+import {
+  changedProps,
+  exampleValues,
+  playgroundControls,
+  playgroundProps,
+  showsSingleInstance,
+  tunedExample,
+} from "@/lib/components/example-props";
+import { generatedExampleControls } from "@/lib/components/generated-controls";
+import { withIcons } from "@/lib/components/preview-icons";
 import type { PreviewLook } from "@/lib/components/preview-settings";
 import { statesLayoutCss, statesSheetAttribute } from "@/lib/components/states-layout";
 
@@ -20,7 +30,7 @@ export function PreviewFrame({
   example,
   look = "flat",
   props = {},
-  generated,
+  typedProps = [],
 }: {
   item: string;
   mode: "light" | "dark";
@@ -33,8 +43,8 @@ export function PreviewFrame({
   look?: PreviewLook;
   /** `p.<prop>` query values; only the props the example's controls declare are used. */
   props?: Readonly<Record<string, string>>;
-  /** The generated Props controls of the main demo, for the props its declared ones leave out. */
-  generated?: ExampleControls | undefined;
+  /** The component's typed props, which the main demo's generated Props controls are built from. */
+  typedProps?: readonly ComponentProp[];
 }) {
   // The docs page's "All variants" example is the component's states sheet.
   const sheet = view === "states" || example === "all-variants";
@@ -43,12 +53,23 @@ export function PreviewFrame({
     | ComponentType<Record<string, unknown>>
     | undefined;
   const declared = sheet ? undefined : exampleControls[item]?.[extra ? (example ?? "") : "default"];
-  // The main demo's declared controls, with generated ones for the props it leaves to its component.
-  const tuned = tunedExample(declared, sheet || extra ? undefined : generated);
+  const playground = sheet || extra ? undefined : playgrounds[item];
+  // The main demo's declared controls, with generated ones for the props it leaves to its
+  // component, starting from its playground's own values.
+  const tuned = tunedExample(
+    declared,
+    sheet || extra ? undefined : generatedExampleControls(item, typedProps, playground?.defaults),
+  );
   const controls = tuned ? playgroundControls(tuned.controls) : [];
   // A declared prop takes every value; the root component takes a generated prop only once the
   // reader changed it, so at the defaults it renders exactly as written.
   const values = exampleValues(tuned, controls, props);
+  // Once a prop differs from its default, the stage shows one instance with exactly those props.
+  const single =
+    playground && showsSingleInstance("default", true, changedProps(controls, values))
+      ? playground
+      : undefined;
+  const Playground = single?.Playground as ComponentType<Record<string, unknown>> | undefined;
   const [ready, setReady] = useState(false);
 
   // Popups render at the end of <body>, outside <main>, so the mode and theme go on <html> too.
@@ -85,8 +106,16 @@ export function PreviewFrame({
             <style>{statesLayoutCss()}</style>
             <Demo />
           </div>
+        ) : single && Playground ? (
+          // The one instance sits in the middle of the stage, as a component on its own reads.
+          <div
+            data-single-instance=""
+            className="flex min-h-[calc(100dvh-2*var(--space-8))] flex-col items-center justify-center"
+          >
+            <Playground {...withIcons(controls, playgroundProps(single.defaults, values))} />
+          </div>
         ) : (
-          <Demo {...values} />
+          <Demo {...withIcons(controls, values)} />
         )}
       </PrimitivesProvider>
     </main>

@@ -2,7 +2,6 @@ import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
 import { componentPage } from "@/lib/components/catalog";
-import { generatedExampleControls } from "@/lib/components/generated-controls";
 import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
 import { previewLooks, propParamPrefix } from "@/lib/components/preview-settings";
 import { PreviewFrame } from "./preview-frame";
@@ -40,7 +39,9 @@ export function generateStaticParams() {
  * `?primitives=base-ui|radix`, `?look=<built-in look>` (flat when missing) and `?example=<name>`
  * for one of the docs page's extra examples. `?p.<prop>=<value>` sets a prop the example declares
  * in its `controls`, or, on a default example, a prop its generated controls set; any other is
- * ignored.
+ * ignored, as is a value its control doesn't take: text is plain, one line and length-capped,
+ * a number stays in its range, and an icon is a name from a short list. Once a default example
+ * has a prop changed, it renders its component's single-instance playground instead.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -63,9 +64,8 @@ export default async function PreviewPage({
         entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
     ),
   );
-  // The component's generated Props controls, for the props a default example leaves to it.
+  // The component's typed props, which a default example's generated Props controls come from.
   const docs = componentPage(item);
-  const generated = docs ? generatedExampleControls(item, docs.props) : undefined;
   return (
     <>
       {theme && scopedCss[theme] ? <style>{scopedCss[theme]}</style> : null}
@@ -78,7 +78,7 @@ export default async function PreviewPage({
         example={example}
         look={pick(search.look, previewLooks, "flat")}
         props={props}
-        generated={generated}
+        typedProps={docs?.props}
       />
     </>
   );

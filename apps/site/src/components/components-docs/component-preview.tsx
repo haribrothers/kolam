@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentProp } from "@internal/registry-build/component-docs";
 import { Button } from "@internal/ui/components/button";
 import { CopyButton } from "@internal/ui/components/copy-button";
 import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown-menu";
@@ -9,18 +10,21 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs
 import { Toggle } from "@internal/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { exampleControls } from "@internal/ui/controls";
+import { playgrounds } from "@internal/ui/playgrounds";
 import { fieldSurface } from "@internal/ui/system/control";
-import type { ExampleControls } from "@internal/ui/system/demo-controls";
-import { type ReactNode, useId, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
 import { CustomisePanel } from "@/components/live-playground/customise-panel";
 import { MonitorIcon, PanelRightIcon, PhoneIcon } from "@/components/site/icons";
 import {
+  type CaptionElement,
   captionFor,
   changedProps,
   playgroundControls,
+  showsSingleInstance,
   tunedExample,
 } from "@/lib/components/example-props";
+import { generatedExampleControls, notAdjustable } from "@/lib/components/generated-controls";
 import {
   defaultPreviewSettings,
   type PreviewLook,
@@ -29,7 +33,11 @@ import {
   previewLooks,
   previewUrl,
 } from "@/lib/components/preview-settings";
-import type { ControlValue, ControlValues } from "@/lib/live-playground/controls";
+import type {
+  ControlValue,
+  ControlValues,
+  PlaygroundControl,
+} from "@/lib/live-playground/controls";
 import { useExample } from "./examples";
 import { usePreviewSettings } from "./use-preview-settings";
 
@@ -51,10 +59,10 @@ export interface ComponentPreviewProps {
   /** False for a Base UI-only component, which has no Radix variant. */
   radix: boolean;
   /**
-   * The Props controls built from the component's typed props, for a default example that
-   * declares none; the default example passes them to its root component.
+   * The component's typed props, as its Props table lists them: the default example's generated
+   * Props controls are built from them, and the ones no control sets are named under the controls.
    */
-  generated?: ExampleControls | undefined;
+  typedProps?: readonly ComponentProp[];
 }
 
 /** The slug of the example made from the component's states sheet. */
@@ -65,6 +73,63 @@ const phoneWidth = 390;
 
 /** The short name a tile shows where the full one doesn't fit. */
 const tileText: Partial<Record<PreviewLook, string>> = { enterprise: "Enterp." };
+
+const noProps: readonly ComponentProp[] = [];
+
+/** How long typing in a text or number field rests before the stage reloads with it. */
+const typingPause = 300;
+
+/**
+ * The changed props the stage loads: at once after a choice or a switch, and once the reader
+ * pauses while typing in a text or number field, so the stage doesn't reload on every key.
+ */
+function useStageProps(
+  controls: readonly PlaygroundControl[],
+  changed: Record<string, string | number | boolean>,
+) {
+  const [settled, setSettled] = useState(changed);
+  const typing = controls.some(
+    (control) =>
+      (control.control === "text" || control.control === "number") &&
+      settled[control.prop] !== changed[control.prop],
+  );
+  useEffect(() => {
+    if (!typing) {
+      setSettled(changed);
+      return;
+    }
+    const timer = setTimeout(() => setSettled(changed), typingPause);
+    return () => clearTimeout(timer);
+  }, [changed, typing]);
+  return typing ? settled : changed;
+}
+
+/** One element of the stage caption, with the changed props and text marked. */
+function CaptionPart({ element }: { element: CaptionElement }) {
+  const mark = (text: string, changed: boolean) =>
+    changed ? (
+      <span className="text-accent-text" data-changed="">
+        {text}
+      </span>
+    ) : (
+      text
+    );
+  return (
+    <>
+      {element.open}
+      {element.props.map((prop) => (
+        <span key={prop.text}> {mark(prop.text, prop.changed)}</span>
+      ))}
+      {element.close}
+      {element.content ? (
+        <>
+          {mark(element.content.text, element.content.changed)}
+          {element.end}
+        </>
+      ) : null}
+    </>
+  );
+}
 
 function copy(text: string) {
   void navigator.clipboard?.writeText(text).catch(() => {});
@@ -194,7 +259,7 @@ export function ComponentPreview({
   prompt,
   markdown,
   radix,
-  generated,
+  typedProps = noProps,
 }: ComponentPreviewProps) {
   const { selected, select } = useExample();
   const { settings, update, ready } = usePreviewSettings();
@@ -222,12 +287,23 @@ export function ComponentPreview({
   // example declares come first; a default example also gets generated ones for the props it
   // leaves to its component.
   const declared = example ? exampleControls[name]?.[example.slug] : undefined;
+  const isDefault = example?.slug === "default";
+  const playground = isDefault ? playgrounds[name] : undefined;
   const tuned = useMemo(
-    () => tunedExample(declared, example?.slug === "default" ? generated : undefined),
-    [declared, example?.slug, generated],
+    () =>
+      tunedExample(
+        declared,
+        isDefault ? generatedExampleControls(name, typedProps, playground?.defaults) : undefined,
+      ),
+    [declared, isDefault, name, typedProps, playground],
   );
   const sheet = example?.slug === allVariants;
   const controls = useMemo(() => (tuned ? playgroundControls(tuned.controls) : []), [tuned]);
+  // Every prop on the Props table that no control sets is named under the controls.
+  const unadjustable = useMemo(
+    () => (isDefault && tuned ? notAdjustable(name, typedProps, tuned.controls) : []),
+    [isDefault, tuned, name, typedProps],
+  );
   const slug = example?.slug ?? "";
   const [props, setProps] = useState<{ slug: string; values: ControlValues }>({
     slug,
@@ -239,6 +315,10 @@ export function ComponentPreview({
   const setProp = (prop: string, value: ControlValue) =>
     setProps({ slug, values: { ...values, [prop]: value } });
   const caption = tuned ? captionFor(tuned, values) : undefined;
+  const changed = useMemo(() => changedProps(controls, values), [controls, values]);
+  // Once a prop changes, the default example swaps to one instance with exactly those props.
+  const single = showsSingleInstance(slug, playground !== undefined, changed);
+  const stageProps = useStageProps(controls, changed);
 
   // The rail from 640 px: open or folded, as the reader left it. "All variants" starts folded,
   // so the sheet gets the width, unless the reader opened the rail on it before.
@@ -421,7 +501,7 @@ export function ComponentPreview({
                         primitives,
                         look: settings.look,
                         width: phone ? phoneWidth : undefined,
-                        props: changedProps(controls, values),
+                        props: stageProps,
                       })}
                       data-testid="component-preview"
                       className={
@@ -438,40 +518,25 @@ export function ComponentPreview({
                       data-testid="stage-caption"
                       className="mx-3 max-w-full rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]"
                     >
-                      {caption.open}
-                      {caption.props.map((prop) => (
-                        <span key={prop.text}>
-                          {" "}
-                          {prop.changed ? (
-                            <span className="text-accent-text" data-changed="">
-                              {prop.text}
-                            </span>
-                          ) : (
-                            prop.text
-                          )}
-                        </span>
-                      ))}
-                      {caption.close}
+                      <CaptionPart element={caption} />
                       {caption.inner ? (
                         <>
                           {" "}
-                          {caption.inner.open}
-                          {caption.inner.props.map((prop) => (
-                            <span key={prop.text}>
-                              {" "}
-                              {prop.changed ? (
-                                <span className="text-accent-text" data-changed="">
-                                  {prop.text}
-                                </span>
-                              ) : (
-                                prop.text
-                              )}
-                            </span>
-                          ))}
-                          {caption.inner.close}
+                          <CaptionPart element={caption.inner} />
                         </>
                       ) : null}
                     </p>
+                  ) : null}
+                  {single ? (
+                    // One instance with the chosen props; the link brings the whole example back.
+                    <Button
+                      variant="link"
+                      size="sm"
+                      data-testid="show-all-examples"
+                      onClick={() => setProps({ slug, values: {} })}
+                    >
+                      Show all examples
+                    </Button>
                   ) : null}
                 </div>
               </TabsPanel>
@@ -533,7 +598,25 @@ export function ComponentPreview({
                     { id: "preview", title: "Preview", aside: "every page", content: previewGroup },
                   ]}
                   controls={controls}
-                  controlsGroup={{ title: "Props", aside: "this example" }}
+                  controlsGroup={{
+                    title: "Props",
+                    aside: "this example",
+                    footer:
+                      unadjustable.length > 0 ? (
+                        <p
+                          className="text-muted-foreground text-xs leading-relaxed"
+                          data-testid="not-adjustable"
+                        >
+                          Not adjustable here:{" "}
+                          {unadjustable.map((prop, index) => (
+                            <span key={prop}>
+                              {index > 0 ? ", " : null}
+                              <code className="font-mono text-foreground">{prop}</code>
+                            </span>
+                          ))}
+                        </p>
+                      ) : undefined,
+                  }}
                   headingLevel={2}
                   values={values}
                   onChange={setProp}

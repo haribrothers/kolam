@@ -21,16 +21,32 @@ export interface EasingControl {
 }
 
 /**
- * One control of a playground: an entry of an item's `meta.controls`, or an easing control. A
- * playground can also turn a control off, or show a word in place of its value.
+ * A number field: a component prop of type `number`, kept between `min` and `max` and on whole
+ * steps of `step`. A component preview's control; the registry's controls have no such kind.
  */
-export type PlaygroundControl = (EffectControl | EasingControl) & {
+export interface NumberControl {
+  prop: string;
+  label: string;
+  control: "number";
+  default: number;
+  min: number;
+  max: number;
+  step: number;
+}
+
+/**
+ * One control of a playground: an entry of an item's `meta.controls`, an easing control or a
+ * number field. A playground can also turn a control off, or show a word in place of its value.
+ */
+export type PlaygroundControl = (EffectControl | EasingControl | NumberControl) & {
   /** Shown but not changeable, such as a spring's Duration. */
   readonly disabled?: boolean;
   /** Shown in place of the value, such as "spring". */
   readonly valueLabel?: string;
   /** How a choice is shown: a row of options however many there are, or a select. */
   readonly appearance?: "segmented" | "select";
+  /** A choice of icons by name, such as `plus`, which the preview resolves from its short list. */
+  readonly icon?: boolean;
 };
 
 /** What one control holds: a number, a choice, a boolean or text. */
@@ -45,7 +61,10 @@ export function defaultValues(controls: readonly PlaygroundControl[]): ControlVa
 }
 
 /** True when a slider value sits on one of its steps. Its default counts as one. */
-function onStep(value: number, control: Extract<PlaygroundControl, { control: "slider" }>) {
+function onStep(
+  value: number,
+  control: Extract<PlaygroundControl, { control: "slider" | "number" }>,
+) {
   if (value === control.default) return true;
   const steps = (value - control.min) / control.step;
   return Math.abs(steps - Math.round(steps)) < 1e-6;
@@ -66,6 +85,12 @@ export function parseValue(control: PlaygroundControl, raw: string): ControlValu
       if (value < control.min || value > control.max || !onStep(value, control)) return undefined;
       return value;
     }
+    case "number": {
+      if (!/^-?\d{1,9}(?:\.\d{1,4})?$/.test(raw)) return undefined;
+      const value = Number(raw);
+      if (value < control.min || value > control.max || !onStep(value, control)) return undefined;
+      return value;
+    }
     case "select":
     case "color-token":
     case "easing":
@@ -73,7 +98,13 @@ export function parseValue(control: PlaygroundControl, raw: string): ControlValu
     case "toggle":
       return raw === "true" ? true : raw === "false" ? false : undefined;
     case "text":
-      if (raw.trim() === "" || (control.max !== undefined && raw.length > control.max)) {
+      if (
+        raw.trim() === "" ||
+        (control.max !== undefined && raw.length > control.max) ||
+        // Plain text on one line: no control characters such as line breaks.
+        // biome-ignore lint/suspicious/noControlCharactersInRegex: matching them is the point.
+        /[\u0000-\u001f\u007f]/.test(raw)
+      ) {
         return undefined;
       }
       return raw;

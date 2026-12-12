@@ -2,6 +2,7 @@
 
 import { Button } from "@internal/ui/components/button";
 import { Input } from "@internal/ui/components/input";
+import { NumberField } from "@internal/ui/components/number-field";
 import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
@@ -287,6 +288,31 @@ function Control({
           />
         </Row>
       );
+    case "number":
+      return (
+        <Row
+          label={
+            <span id={`${id}-label`} className="text-foreground">
+              {control.label}
+            </span>
+          }
+        >
+          <NumberField
+            size="sm"
+            aria-labelledby={`${id}-label`}
+            data-control={control.prop}
+            min={control.min}
+            max={control.max}
+            step={control.step}
+            value={Number(value)}
+            disabled={control.disabled}
+            // An empty field keeps the last number; the stage needs one.
+            onValueChange={(next) => {
+              if (next !== null) onChange(next);
+            }}
+          />
+        </Row>
+      );
     case "easing":
       return <EasingCards control={control} value={String(value)} onChange={onChange} />;
     case "color-token":
@@ -362,8 +388,11 @@ export interface CustomisePanelProps {
   controls: readonly PlaygroundControl[];
   /** Groups of settings above the controls, such as a preview's theme and look. */
   groups?: readonly CustomiseGroup[];
-  /** Puts the controls in a group of their own under this heading; left out with no controls. */
-  controlsGroup?: { title: string; aside?: string };
+  /**
+   * Puts the controls in a group of their own under this heading, with a line under them such as
+   * the props no control sets; left out with no controls.
+   */
+  controlsGroup?: { title: string; aside?: string; footer?: ReactNode };
   values: ControlValues;
   onChange: (prop: string, value: ControlValue) => void;
   /** Every control back to its default. */
@@ -482,6 +511,7 @@ export function CustomisePanel({
               level={groupLevel}
             >
               {controlRows}
+              {controlsGroup.footer}
             </Group>
           ) : null
         ) : (
