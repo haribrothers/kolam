@@ -204,14 +204,19 @@ export function TableTile({ tile }: { tile: BentoTile }) {
   const frame = useLoop(picture, tableScript);
   const { sorted, picked } = frame.state;
   const rowSelection = useMemo(() => Object.fromEntries(picked.map((id) => [id, true])), [picked]);
+  // A sorting value that keeps its identity between renders: a new array each time would make
+  // the table rebuild its sorted rows and reset its page on every render, which renders again.
+  const sorting = useMemo(() => (sorted ? [{ id: "mrr", desc: true }] : []), [sorted]);
   const table = useReactTable({
     data: customers as Customer[],
     columns,
     getRowId: (row) => row.id,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    state: { sorting: sorted ? [{ id: "mrr", desc: true }] : [], rowSelection },
+    state: { sorting, rowSelection },
     enableRowSelection: true,
+    // The tile shows one page, so there is no page to reset when the order changes.
+    autoResetPageIndex: false,
   });
 
   // Rows glide from where they were to their new places when the order changes.
