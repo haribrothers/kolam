@@ -20,7 +20,8 @@
     "The description and the error are linked to the control with aria-describedby.",
     "The error appears after the person leaves the field or submits the form, never while typing, and sets aria-invalid until the value is fixed.",
     "The error has an icon and text as well as the danger border, so it never relies on colour alone.",
-    "A required field shows an asterisk on the label and sets aria-required on the control."
+    "A required field shows an asterisk on the label and sets aria-required on the control.",
+    "A floating label stays a real label whose for points at the control; it rises without animating under reduced motion, and the placeholder shows only while the control has focus, so it never stands in for the label."
   ],
-  "examples": ["sign-up-form", "character-count", "horizontal-settings"]
+  "examples": ["floating-label", "sign-up-form", "character-count", "horizontal-settings"]
 }

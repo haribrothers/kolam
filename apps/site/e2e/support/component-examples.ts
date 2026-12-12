@@ -5,7 +5,10 @@
 export const componentExamples: { name: string; slugs: string[] }[] = [
   { name: "button", slugs: ["with-icons", "loading-on-submit", "icon-toolbar", "as-a-link"] },
   { name: "input", slugs: ["with-adornments", "validation-on-blur", "read-only-and-disabled"] },
-  { name: "field", slugs: ["sign-up-form", "character-count", "horizontal-settings"] },
+  {
+    name: "field",
+    slugs: ["floating-label", "sign-up-form", "character-count", "horizontal-settings"],
+  },
   { name: "textarea", slugs: ["auto-grow-reply", "character-limit", "feedback-form"] },
   { name: "select", slugs: ["grouped-options", "in-a-form", "controlled"] },
   { name: "checkbox", slugs: ["select-all", "with-descriptions", "card-options"] },

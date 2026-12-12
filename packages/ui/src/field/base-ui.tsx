@@ -14,7 +14,14 @@ import {
 } from "react";
 import { Icon } from "../icon";
 import { Label } from "../label";
-import { type FieldControlProps, type FieldProps, fieldStyles } from "./styles";
+import {
+  type FieldControlProps,
+  type FieldProps,
+  fieldStyles,
+  hasValue,
+  notSingleLine,
+  resolveLabelPlacement,
+} from "./styles";
 
 function ErrorIcon() {
   return <Icon name="circle-x" />;
@@ -26,6 +33,7 @@ export function Field({
   description,
   error,
   required = false,
+  labelPlacement,
   orientation,
   className,
   children,
@@ -34,6 +42,7 @@ export function Field({
   ...props
 }: FieldProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const floatRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const child = isValidElement(children) ? (children as ReactElement<FieldControlProps>) : null;
   const controlId = child?.props.id ?? `${id}control`;
@@ -67,6 +76,26 @@ export function Field({
     };
   }, []);
 
+  // A floating label sits only inside one line of text; anything else gets the label above it.
+  const asked = resolveLabelPlacement(labelPlacement, orientation);
+  const [fallback, setFallback] = useState(false);
+  useEffect(() => {
+    const box = floatRef.current;
+    if (asked !== "floating" || !box?.querySelector(notSingleLine)) {
+      setFallback(false);
+      return;
+    }
+    setFallback(true);
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(
+        "Field: a floating label needs a one-line text control such as an Input or a Select. The label sits above this control instead.",
+      );
+    }
+  }, [asked]);
+  const placement = asked === "floating" && fallback ? "above" : asked;
+  const floating = placement === "floating";
+  const filled = hasValue(child?.props.value) || (child?.props.value === undefined && typed !== "");
+
   const describedBy =
     [
       child?.props["aria-describedby"],
@@ -81,15 +110,27 @@ export function Field({
         "aria-describedby": describedBy,
         "aria-invalid": showError ? true : child.props["aria-invalid"],
         "aria-required": required ? true : child.props["aria-required"],
+        // A floating label rises once the input has a value, which :placeholder-shown tells.
+        ...(floating ? { placeholder: child.props.placeholder ?? " " } : {}),
       })
     : children;
-  const styles = fieldStyles({ orientation });
+  const styles = fieldStyles({ labelPlacement: placement, invalid: showError });
+
+  const fieldLabel = (
+    <FieldPrimitive.Label
+      {...(mounted ? { htmlFor: controlId } : {})}
+      render={<Label required={required} disabled={disabled} className={styles.label()} />}
+    >
+      {label}
+    </FieldPrimitive.Label>
+  );
 
   return (
     <FieldPrimitive.Root
       ref={rootRef}
       data-slot="field"
-      data-orientation={orientation ?? "vertical"}
+      data-label-placement={placement}
+      data-orientation={placement === "side" ? "horizontal" : "vertical"}
       invalid={showError}
       disabled={disabled}
       className={styles.root({ className })}
@@ -104,14 +145,18 @@ export function Field({
       }}
       {...props}
     >
-      <FieldPrimitive.Label
-        {...(mounted ? { htmlFor: controlId } : {})}
-        render={<Label required={required} disabled={disabled} className={styles.label()} />}
-      >
-        {label}
-      </FieldPrimitive.Label>
+      {floating ? null : fieldLabel}
       <div className={styles.control()}>
-        {control}
+        {/* A floating label comes after its control in the box they share, so it paints above. */}
+        <div
+          ref={floatRef}
+          data-slot="field-float"
+          data-filled={floating && filled ? "" : undefined}
+          className={styles.float()}
+        >
+          {control}
+          {floating ? fieldLabel : null}
+        </div>
         {description || maxLength !== undefined ? (
           <div className={styles.meta()}>
             {description ? (

@@ -41,6 +41,7 @@ import { DropdownMenuAccountMenuDemo } from "./dropdown-menu/dropdown-menu.accou
 import { DropdownMenuRowActionsDemo } from "./dropdown-menu/dropdown-menu.row-actions.demo";
 import { DropdownMenuViewOptionsDemo } from "./dropdown-menu/dropdown-menu.view-options.demo";
 import { FieldCharacterCountDemo } from "./field/field.character-count.demo";
+import { FieldFloatingLabelDemo } from "./field/field.floating-label.demo";
 import { FieldHorizontalSettingsDemo } from "./field/field.horizontal-settings.demo";
 import { FieldSignUpFormDemo } from "./field/field.sign-up-form.demo";
 import { InputReadOnlyAndDisabledDemo } from "./input/input.read-only-and-disabled.demo";
@@ -149,6 +150,7 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
   },
   field: {
     "character-count": FieldCharacterCountDemo,
+    "floating-label": FieldFloatingLabelDemo,
     "horizontal-settings": FieldHorizontalSettingsDemo,
     "sign-up-form": FieldSignUpFormDemo,
   },
