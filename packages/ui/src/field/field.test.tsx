@@ -179,8 +179,13 @@ describe.each(eachPrimitive(implementations))("Field (%s)", (name, Field) => {
     // It rises to the top at 80 % on focus or value, in accent-text while focused.
     expect(label.className).toMatch(/group-focus-within\/float:scale-80/);
     expect(label.className).toMatch(/group-focus-within\/float:text-accent-text/);
-    expect(label.className).toMatch(
-      /group-has-\[input:not\(:placeholder-shown\)\]\/float:top-1\.5/,
+    // A visible input with a value raises it; a Select's hidden form input never does.
+    expect(label.className).toContain(
+      "group-has-[input:not([aria-hidden=true]):not(:placeholder-shown)]/float:top-1.5",
+    );
+    // A Select trigger raises it once it no longer shows its placeholder.
+    expect(label.className).toContain(
+      "group-has-[[data-slot=select-trigger]:not([data-placeholder])]/float:top-1.5",
     );
     expect(label.className).toMatch(/duration-\(--duration-fast\) ease-enter/);
     expect(label.className).toMatch(/motion-reduce:transition-none/);
