@@ -1,7 +1,7 @@
 // What the form controls' default examples share: the Field options the docs preview tunes on
-// them, and a way to show a Field's error at once.
-import { useEffect, useRef } from "react";
-import type { FieldProps } from "../src/field";
+// them, a way to show a Field's error at once, and the Field their playgrounds sit in.
+import { type ReactNode, useEffect, useRef } from "react";
+import { Field, type FieldProps } from "../src/field";
 
 /** The Field options a form control's default example takes from the docs preview. */
 export interface FieldDemoOptions {
@@ -24,4 +24,39 @@ export function useLeftField<T extends HTMLElement>(left: boolean) {
       ?.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
   }, [left]);
   return ref;
+}
+
+/**
+ * A form control's playground: the one control in a Field with the Field options the docs
+ * preview sets, its description and error in the example's own words.
+ */
+export function PlaygroundField({
+  label,
+  description,
+  error,
+  options,
+  className = "max-w-sm",
+  children,
+}: {
+  label: string;
+  description: string;
+  error: string;
+  options: FieldDemoOptions;
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useLeftField<HTMLDivElement>(options.error ?? false);
+  return (
+    <div ref={ref} className={`flex w-full flex-col ${className}`}>
+      <Field
+        label={label}
+        labelPlacement={options.labelPlacement ?? "above"}
+        required={options.required ?? false}
+        description={(options.description ?? true) ? description : undefined}
+        error={options.error ? error : undefined}
+      >
+        {children}
+      </Field>
+    </div>
+  );
 }

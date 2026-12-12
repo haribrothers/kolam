@@ -8,6 +8,7 @@
     "./demos": "./src/demos.ts",
     "./examples": "./src/examples.ts",
     "./controls": "./src/controls.ts",
+    "./playgrounds": "./src/playgrounds.ts",
     "./primitives": "./src/primitives.tsx",
     "./names": "./src/names.ts",
     "./components/*": "./src/*/index.ts",
@@ -21,6 +22,7 @@
     "./blocks/data-table-01/sample-data-large": "./blocks/data-table-01/sample-data-large.ts",
     "./blocks/charts-01": "./blocks/charts-01/charts-01.tsx",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
+    "./demo/icons": "./demo/icons.tsx",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
@@ -29,7 +31,7 @@
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
     "test:visual": "playwright test",
-    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts"
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts src/playgrounds.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",

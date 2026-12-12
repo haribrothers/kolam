@@ -124,6 +124,39 @@ await writeFile(
   path.join(src, "controls.ts"),
   `"use client";\n\n${header}\nimport type { ExampleControls } from "../system/demo-controls";\n${tunedImports}\n\n/** The props each example lets the docs preview tune, by registry item name and example name (\`default\` for the main demo). */\nexport const exampleControls: Readonly<Record<string, Readonly<Record<string, ExampleControls>>>> = {\n${tunedEntries}\n};\n`,
 );
+// Playgrounds: `<name>.playground.tsx` exports `<Name>Playground`, the one instance the docs
+// preview swaps to once a prop changes, and the `defaults` it starts from. A component whose
+// default example is already one instance has none.
+const played = [];
+for (const n of names) {
+  let source = "";
+  try {
+    source = await readFile(path.join(src, n, `${n}.playground.tsx`), "utf8");
+  } catch {
+    continue;
+  }
+  if (!new RegExp(`^export function ${pascal(n)}Playground\\b`, "m").test(source)) {
+    throw new Error(`${n}.playground.tsx exports no ${pascal(n)}Playground.`);
+  }
+  played.push({ item: n, defaults: /^export const defaults\b/m.test(source) });
+}
+const playImports = played
+  .map(({ item, defaults }) => {
+    const alias = pascal(item);
+    const parts = [`${alias}Playground`, ...(defaults ? [`defaults as ${alias}Defaults`] : [])];
+    return `import { ${parts.join(", ")} } from "./${item}/${item}.playground";`;
+  })
+  .join("\n");
+const playEntries = played
+  .map(({ item, defaults }) => {
+    const alias = pascal(item);
+    return `  ${key(item)}: { Playground: ${alias}Playground, defaults: ${defaults ? `${alias}Defaults` : "{}"} },`;
+  })
+  .join("\n");
+await writeFile(
+  path.join(src, "playgrounds.ts"),
+  `"use client";\n\n${header}\nimport type { ComponentType } from "react";\nimport type { PlaygroundDefaults } from "../system/demo-controls";\n${playImports}\n\n/** Each component's single-instance playground and the values it starts from, by registry item name. */\nexport const playgrounds: Readonly<\n  Record<string, { Playground: ComponentType; defaults: PlaygroundDefaults }>\n> = {\n${playEntries}\n};\n`,
+);
 console.log(
-  `✔ ${names.length} components, ${examples.length} extra examples, ${tuned.length} tuned ${tuned.length === 1 ? "example" : "examples"}`,
+  `✔ ${names.length} components, ${examples.length} extra examples, ${tuned.length} tuned ${tuned.length === 1 ? "example" : "examples"}, ${played.length} playgrounds`,
 );
