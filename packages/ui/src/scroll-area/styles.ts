@@ -2,8 +2,10 @@ import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { tv } from "tailwind-variants";
 
 /**
- * A scrolling box with thin themed scrollbars: a 6 px rounded thumb 2 px from the edge that grows
- * to 10 px on a track under the pointer, and never shorter than 24 px. It stays visible so people
+ * A scrolling box with thin scrollbars: a 6 px rounded thumb 2 px from the edge that grows to 10 px
+ * under the pointer, and never shorter than 24 px. The thumb is the area's own text colour at 35%
+ * (55% under the pointer, 70% while dragged) on a transparent track, so it reads on any surface,
+ * a dark panel in light mode included, and no solid bar ever shows. It stays visible so people
  * see there is more. An edge with more content past it fades out, and the viewport takes keyboard
  * focus when it scrolls, so arrows and Page keys work.
  */
@@ -18,13 +20,14 @@ export const scrollAreaStyles = tv({
     ],
     scrollbar: [
       "group/scrollbar z-1 flex touch-none select-none rounded-full p-0.5",
-      "transition-[padding,background-color] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
-      "hover:bg-scrollbar-track hover:p-0 data-dragging:p-0",
+      "transition-[padding] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "bg-transparent hover:p-0 has-active:p-0",
       "data-[orientation=vertical]:w-2.5 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col",
     ],
     thumb: [
-      "relative flex-1 rounded-full bg-scrollbar-thumb",
-      "group-hover/scrollbar:bg-scrollbar-thumb-hover group-data-dragging/scrollbar:bg-scrollbar-thumb-hover",
+      "relative flex-1 rounded-full bg-current/35",
+      "transition-[background-color] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "group-hover/scrollbar:bg-current/55 active:bg-current/70",
       "in-data-[orientation=vertical]:min-h-6 in-data-[orientation=horizontal]:min-w-6",
     ],
     corner: "bg-transparent",

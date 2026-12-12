@@ -99,5 +99,57 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(categories).toHaveAttribute("data-fade-right", "");
       await expect(categories).not.toHaveAttribute("data-fade-left");
     });
+
+    test("the thumb is the text colour at 35, 55 and 70% on a transparent track, even on a dark panel in light mode", async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.reload();
+      await expect(page.locator("main[data-ready]")).toBeVisible();
+      const area = page.getByTestId("releases").locator("xpath=..");
+      // A dark panel with light text, as a code panel or a dark card has in light mode.
+      await area.evaluate((el) => {
+        (el as HTMLElement).style.color = "rgb(255, 255, 255)";
+        (el as HTMLElement).style.background = "rgb(24, 24, 27)";
+      });
+      const scrollbar = area.locator(
+        "[data-slot=scroll-area-scrollbar][data-orientation=vertical]",
+      );
+      const thumb = scrollbar.locator(":scope > *").first();
+      // The background as the browser paints it: red, green, blue and alpha bytes.
+      const painted = (target: typeof thumb) =>
+        target.evaluate((el) => {
+          const canvas = document.createElement("canvas");
+          canvas.width = 1;
+          canvas.height = 1;
+          const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+          context.fillStyle = getComputedStyle(el).backgroundColor;
+          context.fillRect(0, 0, 1, 1);
+          return Array.from(context.getImageData(0, 0, 1, 1).data);
+        });
+      const whiteAt = (percent: number) => async () => {
+        const [red = 0, green = 0, blue = 0, alpha = 0] = await painted(thumb);
+        return (
+          Math.min(red, green, blue) >= 250 &&
+          Math.abs(alpha - Math.round((255 * percent) / 100)) <= 2
+        );
+      };
+
+      await expect.poll(whiteAt(35)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+
+      await scrollbar.hover();
+      await expect.poll(whiteAt(55)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+
+      const box = await thumb.boundingBox();
+      if (!box) throw new Error("The thumb is not shown");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 20, { steps: 4 });
+      await expect.poll(whiteAt(70)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+      await page.mouse.up();
+    });
   });
 }

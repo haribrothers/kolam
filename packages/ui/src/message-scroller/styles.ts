@@ -8,7 +8,7 @@ export const messageScrollerStyles = tv({
     // Thin scrollbars in the scroll area's colours. The scroller keeps the reader's place itself,
     // so the browser's own scroll anchoring is off.
     viewport:
-      "relative [overflow-anchor:none] [scrollbar-color:var(--scrollbar-thumb)_transparent] [scrollbar-width:thin] overflow-y-auto overflow-x-hidden overscroll-contain",
+      "relative [overflow-anchor:none] [scrollbar-color:color-mix(in_srgb,currentColor_35%,transparent)_transparent] [scrollbar-width:thin] overflow-y-auto overflow-x-hidden overscroll-contain",
     content: "flex min-h-full flex-col gap-4 p-4",
     loader: "flex items-center justify-center gap-2 text-[0.8125rem] text-muted-foreground",
     empty: "m-auto flex flex-col items-center text-center",

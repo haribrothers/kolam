@@ -286,23 +286,23 @@ function typeRules(tokens: Tokens): string[] {
 }
 
 /**
- * Thin themed scrollbars on every scrolling box, the page included, so the browser's default never
- * shows: a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer, on a track
- * that only shows then. Browsers without the scrollbar pseudo-elements get the thin standard one.
+ * Thin scrollbars on every scrolling box, the page included, so the browser's default never shows:
+ * a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer. The thumb is the
+ * box's own text colour at 35% (55% under the pointer, 70% while dragged) and the track stays
+ * transparent, so a dark panel in light mode gets a light thumb and no solid bar ever shows.
+ * Browsers without the scrollbar pseudo-elements get the thin standard one in the same colour.
  */
 function scrollbarRules(): string[] {
+  const thumb = (percent: number) => `color-mix(in srgb, currentColor ${percent}%, transparent)`;
   return [
-    comment("Scrollbars: thin and themed everywhere, so the browser's default never shows."),
+    comment(
+      "Scrollbars: thin and in the text colour everywhere, so the browser's default never shows.",
+    ),
     "@supports selector(::-webkit-scrollbar) {",
     ...block("::-webkit-scrollbar", ["width: 10px;", "height: 10px;"], 1),
     ...block(
       "::-webkit-scrollbar-track, ::-webkit-scrollbar-corner",
       ["background: transparent;"],
-      1,
-    ),
-    ...block(
-      "::-webkit-scrollbar-track:hover",
-      ["background: var(--scrollbar-track);", "border-radius: 9999px;"],
       1,
     ),
     ...block(
@@ -312,22 +312,23 @@ function scrollbarRules(): string[] {
         "min-height: 24px;",
         "border: 2px solid transparent;",
         "border-radius: 9999px;",
-        "background: var(--scrollbar-thumb) padding-box;",
+        `background: ${thumb(35)} padding-box;`,
       ],
       1,
     ),
     ...block(
-      "::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active",
-      ["border-width: 0;", "background: var(--scrollbar-thumb-hover);"],
+      "::-webkit-scrollbar-thumb:hover",
+      ["border-width: 0;", `background: ${thumb(55)};`],
+      1,
+    ),
+    ...block(
+      "::-webkit-scrollbar-thumb:active",
+      ["border-width: 0;", `background: ${thumb(70)};`],
       1,
     ),
     "}",
     "@supports not selector(::-webkit-scrollbar) {",
-    ...block(
-      "*",
-      ["scrollbar-width: thin;", "scrollbar-color: var(--scrollbar-thumb) transparent;"],
-      1,
-    ),
+    ...block("*", ["scrollbar-width: thin;", `scrollbar-color: ${thumb(35)} transparent;`], 1),
     "}",
   ];
 }
