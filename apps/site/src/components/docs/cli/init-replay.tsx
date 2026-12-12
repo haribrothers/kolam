@@ -8,6 +8,7 @@ import { type InitPrompt, InitReplayDemo } from "./init-replay-demo";
 const stepNames: Readonly<Record<string, string>> = {
   primitives: "Primitives",
   theme: "Theme",
+  look: "Look",
   icons: "Icons",
   layout: "Layout",
   ai: "AI tools",
@@ -25,7 +26,7 @@ export function initPrompts(): InitPrompt[] {
   }));
 }
 
-/** The replay of `kolam init` on the CLI docs, with the Flags card and notes under its rail. */
+/** The replay of `kolam init` on the CLI docs, with the Flags card and notes above the terminal. */
 export async function InitReplay({ children }: { children?: ReactNode }) {
   const run = initRun(await readInitOutputs());
   return (
@@ -45,14 +46,14 @@ export function InitFlag({ flag, children }: { flag: string; children: ReactNode
   );
 }
 
-/** The Flags card beside the replay. */
+/** The Flags card above the replay's terminal: one column, two from 640 px, three from 1280 px. */
 export function InitFlags({ children }: { children: ReactNode }) {
   return (
     <section aria-labelledby="kolam-init-flags" className="rounded-card border border-border">
       <h2 id="kolam-init-flags" className="px-4 py-2.5 font-semibold text-foreground text-sm">
         Flags
       </h2>
-      <ul>{children}</ul>
+      <ul className="grid sm:grid-cols-2 xl:grid-cols-3">{children}</ul>
     </section>
   );
 }

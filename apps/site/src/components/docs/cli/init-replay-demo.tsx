@@ -17,6 +17,7 @@ import Link from "next/link";
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { proseLink } from "@/components/site/styles";
 import type { InitFile } from "@/lib/init-run";
+import { CodeBlock } from "../code-block";
 import { TerminalBar, TerminalLine } from "./terminal";
 
 export interface InitPrompt {
@@ -42,7 +43,7 @@ export interface InitReplayDemoProps {
   /** The kolam.json a run with every default writes. */
   kolamJson: string;
   prompts: InitPrompt[];
-  /** The Flags card and notes, under the rail. */
+  /** The Flags card and notes, between the rail and the terminal. */
   children?: ReactNode;
 }
 
@@ -55,7 +56,18 @@ function applyAnswers(defaults: string, answers: Record<string, string[]>): stri
   if (one("icons")) file.iconLibrary = one("icons");
   if (one("layout")) file.style = one("layout");
   if (answers.ai) file.ai = answers.ai.length > 0 ? { tools: answers.ai } : false;
-  return JSON.stringify(file, null, 2);
+  // Flat is the default look and init leaves it out; any other look goes after the icon library.
+  const look = one("look");
+  if (!look || look === "flat") return JSON.stringify(file, null, 2);
+  const withLook = Object.entries(file).flatMap(([key, value]): [string, unknown][] =>
+    key === "iconLibrary"
+      ? [
+          [key, value],
+          ["look", look],
+        ]
+      : [[key, value]],
+  );
+  return JSON.stringify(Object.fromEntries(withLook), null, 2);
 }
 
 function useReducedMotion(): boolean {
@@ -215,10 +227,25 @@ export function InitReplayDemo({
   ];
 
   return (
-    <div className="not-prose my-6 grid gap-6 lg:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:grid-cols-[17rem_minmax(0,1fr)_21rem]">
+    // From 1024 px the rail runs across the top; below it, it stands as a column. Either way the
+    // rail and the Flags card come first, then the full-width terminal, then the two panels.
+    <div className="not-prose my-6 flex flex-col gap-6">
       <div className="flex min-w-0 flex-col gap-6">
-        <div className="rounded-card border border-border p-4">
-          <Stepper orientation="vertical" aria-label="kolam init steps" steps={steps} />
+        <div className="min-w-0 rounded-card border border-border p-4">
+          <Stepper
+            orientation="horizontal"
+            aria-label="kolam init steps"
+            steps={steps}
+            // Seven steps fit across the column only with each label under its number, so no
+            // label is cut short; the line between two steps runs level with the numbers.
+            className="hidden gap-2 lg:flex [&_[data-slot=stepper-connector]]:mt-3 [&_[data-slot=stepper-connector]]:min-w-3 [&_[data-slot=stepper-description]]:overflow-visible [&_[data-slot=stepper-step]]:items-start [&_[data-slot=stepper-step]]:gap-2 [&_[data-slot=stepper-title]]:overflow-visible [&_[data-slot=stepper-trigger]]:flex-col [&_[data-slot=stepper-trigger]]:items-center [&_[data-slot=stepper-trigger]]:gap-1 [&_[data-slot=stepper-trigger]]:text-center"
+          />
+          <Stepper
+            orientation="vertical"
+            aria-label="kolam init steps"
+            steps={steps}
+            className="lg:hidden"
+          />
         </div>
         {children}
       </div>
@@ -323,7 +350,7 @@ export function InitReplayDemo({
         </div>
       </div>
 
-      <div className="grid min-w-0 gap-4 md:grid-cols-2 lg:col-span-2 xl:col-span-1 xl:grid-cols-1 xl:content-start">
+      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-2">
         <section
           aria-labelledby="kolam-init-files"
           className="min-w-0 overflow-hidden rounded-card border border-border"
@@ -369,7 +396,7 @@ export function InitReplayDemo({
         </section>
         <section
           aria-labelledby="kolam-init-json"
-          className="min-w-0 rounded-card border border-border"
+          className="min-w-0 overflow-hidden rounded-card border border-border"
         >
           <div className="flex items-center justify-between border-border border-b px-4 py-3">
             <h2 id="kolam-init-json" className="font-mono font-semibold text-foreground text-sm">
@@ -379,14 +406,14 @@ export function InitReplayDemo({
               All options
             </Link>
           </div>
-          <pre
+          <CodeBlock
+            code={json}
+            language="json"
+            size="sm"
+            collapseAfter={false}
             data-testid="init-kolam-json"
-            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
-            tabIndex={0}
-            className="overflow-x-auto p-4 font-mono text-foreground text-xs leading-relaxed outline-none focus-visible:shadow-focus-ring"
-          >
-            {json}
-          </pre>
+            className="[&>[data-slot=code-block]]:rounded-none"
+          />
         </section>
       </div>
     </div>
