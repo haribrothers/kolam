@@ -1,7 +1,11 @@
+import { eachPrimitive } from "@internal/testing/primitives";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { implementations as fieldImplementations } from "../field";
+import { PrimitivesProvider } from "../primitives";
 import { TagsInput } from ".";
 
 const tagsOf = () =>
@@ -165,3 +169,61 @@ describe("US-CMP-09 TagsInput", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 });
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "TagsInput in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("rests the label with no tags and rises it for a tag, the tags below it (D-204)", async () => {
+      const { container } = render(
+        wrap(
+          <Field label="Topics" labelPlacement="floating">
+            <TagsInput />
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const input = screen.getByRole("textbox", { name: "Topics" });
+      expect(label).toHaveAttribute("for", input.id);
+      expect(box.querySelector("[data-slot=tag]")).toBeNull();
+      // The row of tags sits below the risen label, and a tag raises it.
+      expect(box.className).toContain("[&_[data-slot=tags-input-group]]:pt-5");
+      expect(box.className).toContain(
+        "[&_:is([data-slot=tags-input-group],[data-slot=combobox-chips])_input]:pt-0",
+      );
+      expect(label.className).toContain("group-has-[[data-slot=tag]]/float:top-1.5");
+      // Typed text raises it too, through the blank placeholder.
+      expect(input).toHaveAttribute("placeholder", " ");
+      await userEvent.type(input, "motion{Enter}");
+      expect(box.querySelectorAll("[data-slot=tag]")).toHaveLength(1);
+      // The typed text that became a tag doesn't keep the label up once the tag is gone.
+      await userEvent.type(input, "{Backspace}");
+      expect(box.querySelector("[data-slot=tag]")).toBeNull();
+      expect(box).not.toHaveAttribute("data-filled");
+    });
+
+    it("rests the label in the middle of the first row, whatever the size (D-204)", () => {
+      const { container } = render(
+        wrap(
+          <Field label="Topics" labelPlacement="floating">
+            <TagsInput size="sm" />
+          </Field>,
+        ),
+      );
+      const { box } = floatOf(container);
+      expect(box.querySelector("[data-slot=tags-input-group]")).toHaveAttribute("data-size", "sm");
+      expect(box.className).toContain(
+        "has-[[data-slot=tags-input-group][data-size=sm]]:[--field-float-rest:calc(var(--field-float-h-sm)/2-0.625rem)]",
+      );
+    });
+  },
+);

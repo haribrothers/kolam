@@ -1,8 +1,12 @@
+import { eachPrimitive } from "@internal/testing/primitives";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { implementations as fieldImplementations } from "../field";
+import { PrimitivesProvider } from "../primitives";
 import { NativeSelect } from ".";
 
 function Country(props: Parameters<typeof NativeSelect>[0]) {
@@ -92,3 +96,50 @@ describe("US-CMP-08 NativeSelect", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 });
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "NativeSelect in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("rests the label on the placeholder option and rises it once a country is chosen (D-204)", async () => {
+      const { container } = render(
+        wrap(
+          <Field label="Country" labelPlacement="floating">
+            <NativeSelect defaultValue="">
+              <option value="" disabled>
+                Choose a country
+              </option>
+              <option value="in">India</option>
+              <option value="lk">Sri Lanka</option>
+            </NativeSelect>
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const select = screen.getByRole("combobox", { name: "Country" }) as HTMLSelectElement;
+      expect(label).toHaveAttribute("for", select.id);
+      expect(box.className).toContain("[&_select]:pt-4");
+      // The placeholder option's text hides while the label rests on it.
+      expect(box.className).toContain(
+        "[&_select:not(:focus):has(option[value='']:checked)]:text-transparent",
+      );
+      expect(label.className).toContain(
+        "group-has-[select:not([aria-hidden=true])_option:checked:not([value=''])]/float:top-1.5",
+      );
+      expect(select.value).toBe("");
+      expect(box).not.toHaveAttribute("data-filled");
+      await userEvent.selectOptions(select, "in");
+      expect(select.value).toBe("in");
+      expect(box).toHaveAttribute("data-filled");
+    });
+  },
+);

@@ -4,9 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { type ReactNode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { Checkbox } from "../checkbox";
 import { Input } from "../input";
 import { PrimitivesProvider } from "../primitives";
 import { Select, SelectItem } from "../select";
+import { Slider } from "../slider";
+import { Switch } from "../switch";
 import { Textarea } from "../textarea";
 import { implementations } from ".";
 
@@ -176,12 +179,15 @@ describe.each(eachPrimitive(implementations))("Field (%s)", (name, Field) => {
     expect(box).toContainElement(input);
     expect(box).toContainElement(label);
     expect(box.className).toContain("[--control-h:var(--field-float-h)]");
+    // sm and lg controls grow too: their heights read --control-sm and --control-lg.
+    expect(box.className).toContain("[--control-sm:var(--field-float-h-sm)]");
+    expect(box.className).toContain("[--control-lg:var(--field-float-h-lg)]");
     // It rises to the top at 80 % on focus or value, in accent-text while focused.
     expect(label.className).toMatch(/group-focus-within\/float:scale-80/);
     expect(label.className).toMatch(/group-focus-within\/float:text-accent-text/);
     // A visible input with a value raises it; a Select's hidden form input never does.
     expect(label.className).toContain(
-      "group-has-[input:not([aria-hidden=true]):not(:placeholder-shown)]/float:top-1.5",
+      "group-has-[input:not([type=hidden]):not([aria-hidden=true]):not(:placeholder-shown)]/float:top-1.5",
     );
     // A Select trigger raises it once it no longer shows its placeholder.
     expect(label.className).toContain(
@@ -248,7 +254,7 @@ describe.each(eachPrimitive(implementations))("Field (%s)", (name, Field) => {
     );
   });
 
-  it("puts a floating label above a textarea, with a warning in development", () => {
+  it("floats a label inside a textarea, with no warning (D-204)", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { container } = render(
       wrap(
@@ -258,11 +264,33 @@ describe.each(eachPrimitive(implementations))("Field (%s)", (name, Field) => {
       ),
     );
     const root = container.querySelector("[data-slot=field]") as HTMLElement;
+    expect(root).toHaveAttribute("data-label-placement", "floating");
+    const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+    expect(box.querySelector("label")).toHaveAttribute(
+      "for",
+      screen.getByRole("textbox", { name: "Bio" }).id,
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["checkbox", <Checkbox key="c" />],
+    ["switch", <Switch key="s" />],
+    ["slider", <Slider key="r" defaultValue={[40]} />],
+  ])("puts a floating label above a %s, with a warning in development", (_kind, control) => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { container } = render(
+      wrap(
+        <Field label="Updates" labelPlacement="floating">
+          {control}
+        </Field>,
+      ),
+    );
+    const root = container.querySelector("[data-slot=field]") as HTMLElement;
     expect(root).toHaveAttribute("data-label-placement", "above");
     const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
     expect(box.querySelector("label")).toBeNull();
     expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^Field: a floating label needs/));
-    expect(screen.getByRole("textbox", { name: "Bio" })).toBeInTheDocument();
   });
 
   it("counts characters when the control has a maxLength", async () => {

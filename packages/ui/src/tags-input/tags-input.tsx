@@ -150,6 +150,7 @@ export function TagsInput({
       <div
         ref={groupRef}
         data-slot="tags-input-group"
+        data-size={size ?? "md"}
         className={styles.group()}
         onClick={(event) => {
           if (event.target === event.currentTarget) inputRef.current?.focus();

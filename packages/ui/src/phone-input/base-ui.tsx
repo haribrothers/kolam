@@ -240,6 +240,8 @@ export function PhoneInput({
   }, [open]);
   const errorId = useId();
   const countryNameId = useId();
+  const triggerNameId = useId();
+  const searchNameId = useId();
 
   // A controlled value that changes from outside replaces what the field shows.
   useEffect(() => {
@@ -342,8 +344,12 @@ export function PhoneInput({
           >
             <Combobox.Trigger
               className={styles.trigger()}
-              aria-label={current ? `Country: ${current.name} +${current.dial}` : "Country"}
+              // Named by its own text: inside a Field, the field's label names the number input.
+              aria-labelledby={triggerNameId}
             >
+              <span id={triggerNameId} hidden>
+                {current ? `Country: ${current.name} +${current.dial}` : "Country"}
+              </span>
               <span className={styles.code()}>{current?.code}</span>
               <span className={styles.dial()}>+{current?.dial}</span>
               <ChevronIcon className={styles.chevron()} />
@@ -353,10 +359,13 @@ export function PhoneInput({
                 <Combobox.Popup className={styles.popup()} aria-label="Countries">
                   <div className={styles.searchRow()}>
                     <SearchIcon />
+                    <span id={searchNameId} hidden>
+                      Search countries
+                    </span>
                     <Combobox.Input
                       className={styles.search()}
                       placeholder="Search"
-                      aria-label="Search countries"
+                      aria-labelledby={searchNameId}
                     />
                   </div>
                   <Combobox.Empty className={styles.empty()}>No countries found</Combobox.Empty>

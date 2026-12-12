@@ -9,6 +9,7 @@ import {
   type ReactElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -19,8 +20,10 @@ import {
   type FieldProps,
   fieldStyles,
   hasValue,
+  inRow,
   notSingleLine,
   resolveLabelPlacement,
+  trackFloatStart,
 } from "./styles";
 
 function ErrorIcon() {
@@ -76,7 +79,8 @@ export function Field({
     };
   }, []);
 
-  // A floating label sits only inside one line of text; anything else gets the label above it.
+  // A floating label sits inside a box for text, a select or tags; a checkbox, switch, radio group
+  // or slider gets the label above it.
   const asked = resolveLabelPlacement(labelPlacement, orientation);
   const [fallback, setFallback] = useState(false);
   useEffect(() => {
@@ -88,13 +92,24 @@ export function Field({
     setFallback(true);
     if (process.env.NODE_ENV !== "production") {
       console.warn(
-        "Field: a floating label needs a one-line text control such as an Input or a Select. The label sits above this control instead.",
+        "Field: a floating label needs a control with a box for text, such as an Input, Select or Textarea. The label sits above this checkbox, switch, radio group or slider instead.",
       );
     }
   }, [asked]);
   const placement = asked === "floating" && fallback ? "above" : asked;
   const floating = placement === "floating";
-  const filled = hasValue(child?.props.value) || (child?.props.value === undefined && typed !== "");
+  // A list value, such as a TagsInput's tags, counts only when controlled: the typed text is the
+  // text beside the tags, not the value, and the label reads the tags themselves.
+  const listed = Array.isArray(child?.props.value ?? child?.props.defaultValue);
+  const filled =
+    hasValue(child?.props.value) || (!listed && child?.props.value === undefined && typed !== "");
+
+  // The label starts after a leading adornment, such as an icon or a country button.
+  useLayoutEffect(() => {
+    const box = floatRef.current;
+    if (!floating || !box) return;
+    return trackFloatStart(box);
+  }, [floating]);
 
   const describedBy =
     [
@@ -141,7 +156,10 @@ export function Field({
       onChange={(event: ChangeEvent<HTMLDivElement>) => {
         onChange?.(event);
         const target = event.target as unknown as { value?: unknown };
-        if (typeof target.value === "string") setTyped(target.value);
+        // Text typed beside tags or chips isn't the value: it turns into a tag and clears
+        // without a change event, and the label reads the tags themselves.
+        const beside = event.target instanceof Element && event.target.closest(inRow);
+        if (typeof target.value === "string" && !beside) setTyped(target.value);
       }}
       {...props}
     >

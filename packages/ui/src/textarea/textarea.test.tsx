@@ -1,8 +1,12 @@
+import { eachPrimitive } from "@internal/testing/primitives";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { implementations as fieldImplementations } from "../field";
+import { PrimitivesProvider } from "../primitives";
 import { Textarea } from ".";
 
 const sample = "We sell handmade notebooks and want a calm, paper-like look."; // 60 characters
@@ -106,3 +110,52 @@ function Controlled() {
     />
   );
 }
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "Textarea in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("rests the label on the first line and rises it once there is text, the text below it (D-204)", async () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      const { container } = render(
+        wrap(
+          <Field label="Message" labelPlacement="floating">
+            <Textarea />
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const textarea = screen.getByRole("textbox", { name: "Message" });
+      expect(container.querySelector("[data-slot=field]")).toHaveAttribute(
+        "data-label-placement",
+        "floating",
+      );
+      expect(warn).not.toHaveBeenCalled();
+      expect(box).toContainElement(textarea);
+      expect(label).toHaveAttribute("for", textarea.id);
+      // At rest it sits where the first line starts; the first line starts below the risen label.
+      expect(box.className).toContain("has-[textarea]:[--field-float-rest:1.5625rem]");
+      expect(box.className).toContain("[&_textarea]:pt-6");
+      expect(label.className).toContain("top-[var(--field-float-rest,calc(50%-0.625rem))]");
+      expect(label.className).toContain(
+        "group-has-[textarea:not(:placeholder-shown)]/float:top-1.5",
+      );
+      // A blank placeholder keeps an empty textarea's label down; a real one shows only on focus.
+      expect(textarea).toHaveAttribute("placeholder", " ");
+      expect(box.className).toContain("[&_textarea::placeholder]:text-transparent");
+      expect(box).not.toHaveAttribute("data-filled");
+      await userEvent.type(textarea, "Hello");
+      expect(box).toHaveAttribute("data-filled");
+      expect((await axe(container)).violations).toEqual([]);
+    });
+  },
+);

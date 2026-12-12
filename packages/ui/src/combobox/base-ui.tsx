@@ -128,12 +128,13 @@ export function Combobox({
       >
         <BaseCombobox.InputGroup data-slot="combobox-group" className={styles.group()}>
           {multiple ? (
-            <BaseCombobox.Chips className={styles.chips()}>
+            <BaseCombobox.Chips data-slot="combobox-chips" className={styles.chips()}>
               {selected.map((v) => {
                 const item = toItem(v);
                 return (
                   <BaseCombobox.Chip
                     key={item.value}
+                    data-slot="combobox-chip"
                     className={styles.chip()}
                     aria-label={item.label}
                     aria-description="Press Backspace or Delete to remove"
