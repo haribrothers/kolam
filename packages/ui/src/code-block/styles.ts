@@ -4,9 +4,12 @@ import { focusRing, touchHitArea } from "../../system/control";
 export const codeBlockStyles = tv({
   slots: {
     // Dark in both modes: every colour comes from the code tokens. The Shiki theme writes its
-    // colours as --shiki-* variables, mapped here onto those tokens.
+    // colours as --shiki-* variables, mapped here onto those tokens. Its scrollbars take the code
+    // text colour (35% at rest, 55% under the pointer) on a transparent track, not the theme's
+    // scrollbar tokens, so the thumb stays light on the dark panel in light mode.
     root: [
       "relative flex min-w-0 flex-col overflow-hidden rounded-lg bg-code-surface font-mono text-code-text",
+      "[--scrollbar-thumb:color-mix(in_srgb,currentColor_35%,transparent)] [--scrollbar-thumb-hover:color-mix(in_srgb,currentColor_55%,transparent)] [--scrollbar-track:transparent]",
       "[--shiki-foreground:var(--code-text)] [--shiki-token-keyword:var(--code-keyword)] [--shiki-token-string:var(--code-string)] [--shiki-token-string-expression:var(--code-string)]",
       "[--shiki-token-comment:var(--code-comment)] [--shiki-token-function:var(--code-function)] [--shiki-token-constant:var(--code-function)] [--shiki-token-parameter:var(--code-text)]",
       "[--shiki-token-punctuation:var(--code-punctuation)] [--shiki-token-link:var(--code-string)] [--shiki-token-inserted:var(--code-success)] [--shiki-token-deleted:var(--code-danger)]",

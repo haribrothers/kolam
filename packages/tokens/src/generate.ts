@@ -287,16 +287,20 @@ function typeRules(tokens: Tokens): string[] {
 
 /**
  * Thin scrollbars on every scrolling box, the page included, so the browser's default never shows:
- * a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer. The thumb is the
- * box's own text colour at 35% (55% under the pointer, 70% while dragged) and the track stays
- * transparent, so a dark panel in light mode gets a light thumb and no solid bar ever shows.
- * Browsers without the scrollbar pseudo-elements get the thin standard one in the same colour.
+ * a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer. The thumb reads the
+ * `scrollbar-thumb` token at rest and `scrollbar-thumb-hover` under the pointer and while dragged;
+ * the track is transparent at rest and takes `scrollbar-track` only under the pointer. Surfaces
+ * dark in both modes (code blocks, the terminal) set those three tokens to their own text colour,
+ * so a dark panel in light mode keeps a light thumb. Browsers without the scrollbar
+ * pseudo-elements get the thin standard one in the thumb colour on a transparent track.
  */
 function scrollbarRules(): string[] {
-  const thumb = (percent: number) => `color-mix(in srgb, currentColor ${percent}%, transparent)`;
+  const thumb = `var(${cssVar("scrollbar-thumb")})`;
+  const thumbHover = `var(${cssVar("scrollbar-thumb-hover")})`;
+  const track = `var(${cssVar("scrollbar-track")})`;
   return [
     comment(
-      "Scrollbars: thin and in the text colour everywhere, so the browser's default never shows.",
+      "Scrollbars: thin and in the scrollbar tokens everywhere, so the browser's default never shows.",
     ),
     "@supports selector(::-webkit-scrollbar) {",
     ...block("::-webkit-scrollbar", ["width: 10px;", "height: 10px;"], 1),
@@ -305,6 +309,7 @@ function scrollbarRules(): string[] {
       ["background: transparent;"],
       1,
     ),
+    ...block("::-webkit-scrollbar-track:hover", [`background: ${track};`], 1),
     ...block(
       "::-webkit-scrollbar-thumb",
       [
@@ -312,23 +317,19 @@ function scrollbarRules(): string[] {
         "min-height: 24px;",
         "border: 2px solid transparent;",
         "border-radius: 9999px;",
-        `background: ${thumb(35)} padding-box;`,
+        `background: ${thumb} padding-box;`,
       ],
       1,
     ),
+    // Dragging keeps the hover colour, so the thumb never fades while it is held.
     ...block(
-      "::-webkit-scrollbar-thumb:hover",
-      ["border-width: 0;", `background: ${thumb(55)};`],
-      1,
-    ),
-    ...block(
-      "::-webkit-scrollbar-thumb:active",
-      ["border-width: 0;", `background: ${thumb(70)};`],
+      "::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active",
+      ["border-width: 0;", `background: ${thumbHover};`],
       1,
     ),
     "}",
     "@supports not selector(::-webkit-scrollbar) {",
-    ...block("*", ["scrollbar-width: thin;", `scrollbar-color: ${thumb(35)} transparent;`], 1),
+    ...block("*", ["scrollbar-width: thin;", `scrollbar-color: ${thumb} transparent;`], 1),
     "}",
   ];
 }

@@ -102,6 +102,17 @@ body {
 }
 
 /*
+ * Code panels and terminals stay dark in both modes, so their scrollbars take the panel's own text
+ * colour instead of the theme's scrollbar tokens: a light thumb on a transparent track.
+ */
+.bg-code-surface,
+.kolam-prose :where(pre):not(:where(.not-prose *)) {
+  --scrollbar-thumb: color-mix(in srgb, currentColor 35%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, currentColor 55%, transparent);
+  --scrollbar-track: transparent;
+}
+
+/*
  * The effects gallery's pricing scene: where the drawn pointer is over the chosen plan, as a share
  * of the card. The card's glow follows the same point. Registered, so the point glides between
  * the stops of one pass, which starts and ends where the pointer rests.
