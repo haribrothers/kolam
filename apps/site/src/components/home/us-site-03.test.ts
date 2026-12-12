@@ -69,7 +69,7 @@ describe("US-SITE-03 components bento", () => {
     expect(textOf(tile("table"))).toMatch(/2 selected Export Clear/);
     expect(textOf(tile("table"))).toMatch(/Meera Iyer[\s\S]*Priya Nair[\s\S]*Ananya Rao/);
     expect(textOf(tile("palette"))).toContain("Switch to light theme");
-    expect(textOf(tile("date"))).toContain("12 Dec – 18 Dec 2026");
+    expect(textOf(tile("date"))).toContain("14 Dec – 18 Dec 2026");
     expect(textOf(tile("chart"))).toContain("371,580");
     expect(textOf(tile("chart"))).toContain(ranges[2].change);
     expect(textOf(tile("form"))).toContain("Account created");

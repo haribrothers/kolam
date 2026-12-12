@@ -17,15 +17,15 @@ interface DateState {
 const day = (n: number) => Temporal.PlainDate.from({ year: 2026, month: 12, day: n });
 const dayTarget = (n: number) => `[data-date="${day(n).toString()}"]`;
 
-/** The picker's task: the 12th starts the range, the 18th ends it and the field shows it. */
+/** The picker's task: Monday the 14th starts the range, Friday the 18th ends it, one week row. */
 export const dateScript: LoopScript<DateState> = {
   initial: { start: null, end: null },
-  finished: { start: 12, end: 18 },
+  finished: { start: 14, end: 18 },
   length: 10_000,
   beats: [
     { at: 0, point: "rest" },
-    { at: 700, point: dayTarget(12) },
-    { at: 1300, press: true, set: { start: 12 } },
+    { at: 700, point: dayTarget(14) },
+    { at: 1300, press: true, set: { start: 14 } },
     { at: 1900, point: dayTarget(18) },
     { at: 2500, press: true, set: { end: 18 } },
     { at: 3300, point: "rest" },
@@ -58,26 +58,27 @@ export function DateTile({ tile }: { tile: BentoTile }) {
       className="xl:col-span-4"
       pictureClassName="max-md:h-[21.5rem]"
     >
-      <div className="absolute inset-x-6 top-0 flex flex-col gap-2">
+      <div className="absolute inset-x-6 top-0 flex flex-col gap-3">
         <div
           data-slot="range-field"
           data-filled={start === null ? undefined : ""}
-          className="flex h-[var(--control-h)] items-center gap-2 rounded-control border border-input bg-surface px-3 text-sm text-placeholder transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard data-filled:border-ring data-filled:text-foreground data-filled:shadow-focus-halo"
+          className="flex h-[var(--control-h)] items-center gap-2 rounded-control border border-input bg-surface px-3 text-sm text-placeholder data-filled:text-foreground"
         >
           <Icon name="calendar" className="text-muted-foreground" />
           <span className="truncate">{rangeText(frame.state)}</span>
         </div>
+        {/* The calendar runs on past the tile's bottom edge once the range's week is in view. */}
         <div className="rounded-overlay border border-border bg-popover p-3 shadow-overlay">
           <Calendar
             mode="range"
             selected={selected}
             onSelect={() => {}}
             defaultMonth={day(1)}
-            today={day(11)}
+            today={day(8)}
             weekStartsOn={1}
             locale="en-GB"
             aria-label="December 2026"
-            className="[&_table]:w-full [&_td>*]:w-full"
+            className="[&_table]:w-full [&_td>*]:h-10 [&_td>*]:w-full"
           />
         </div>
       </div>

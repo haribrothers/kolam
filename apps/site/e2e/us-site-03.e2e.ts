@@ -124,7 +124,7 @@ test.describe("US-SITE-03 components bento", () => {
     await hydrated(page);
     await watch(page, "date");
     const field = tile(page, "date").locator("[data-slot=range-field]");
-    await expect(field).toContainText("12 Dec – 18 Dec 2026", { timeout: 10_000 });
+    await expect(field).toContainText("14 Dec – 18 Dec 2026", { timeout: 10_000 });
     await expect(field).toHaveAttribute("data-filled", "");
   });
 
@@ -184,7 +184,7 @@ test.describe("US-SITE-03 components bento", () => {
     await expect(tile(page, "table")).toContainText("2 selected");
     await expect(tile(page, "palette")).toContainText("Switch to light theme");
     await expect(tile(page, "date").locator("[data-slot=range-field]")).toContainText(
-      "12 Dec – 18 Dec 2026",
+      "14 Dec – 18 Dec 2026",
     );
     await expect(tile(page, "chart")).toContainText("371,580");
     await expect(tile(page, "form")).toContainText("Account created");
@@ -215,4 +215,24 @@ test.describe("US-SITE-03 components bento", () => {
       expect((await picture(page, item.id).boundingBox())?.height ?? 0).toBeGreaterThan(250);
     }
   });
+});
+
+test("plays every tile without a render loop in the console", async ({ page }) => {
+  const loops: string[] = [];
+  const isLoop = (text: string) => /Maximum update depth|Minified React error #185/.test(text);
+  page.on("console", (message) => {
+    if (message.type() === "error" && isLoop(message.text())) loops.push(message.text());
+  });
+  page.on("pageerror", (error) => {
+    if (isLoop(error.message)) loops.push(error.message);
+  });
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/system/home-preview");
+  await hydrated(page);
+  // Scroll each tile into view and let its loop run a few beats.
+  for (const item of tiles) {
+    await tile(page, item.id).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(1_500);
+  }
+  expect(loops).toEqual([]);
 });
