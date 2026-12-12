@@ -21,6 +21,8 @@ describe("kolam init runs without prompts", () => {
         "radix",
         "--theme",
         "kolam",
+        "--look",
+        "glass",
         "--icons",
         "phosphor",
         "--layout",
@@ -34,6 +36,7 @@ describe("kolam init runs without prompts", () => {
     const config = await readJson(path.join(dir, "kolam.json"));
     expect(config).toMatchObject({
       primitives: "radix",
+      look: "glass",
       iconLibrary: "phosphor",
       style: "inset",
       ai: { tools: ["cursor", "vscode"] },
@@ -70,6 +73,22 @@ describe("kolam init runs without prompts", () => {
       "This run can't ask questions. Pass --yes to take the defaults, or --theme.",
     );
     expect(await exists(path.join(dir, "kolam.json"))).toBe(false);
+  });
+
+  it("asks for the look after the theme, and --look flat writes no look", async () => {
+    const dir = await project("next-app");
+    const asked = await kolam(["init", "--primitives", "base-ui", "--theme", "kolam"], {
+      cwd: dir,
+    });
+    expect(asked.exitCode).toBe(1);
+    expect(asked.stdout).toContain("Pass --yes to take the defaults, or --look.");
+
+    const flat = await kolam(["init", "--yes", "--no-ai", "--look", "flat"], { cwd: dir });
+    expect(flat.exitCode, flat.stdout).toBe(0);
+    expect((await readJson(path.join(dir, "kolam.json"))).look).toBeUndefined();
+    expect(await readFile(path.join(dir, "src/app/globals.css"), "utf8")).not.toContain(
+      "kolam:look",
+    );
   });
 
   it("prints one JSON envelope with --json", async () => {

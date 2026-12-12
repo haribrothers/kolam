@@ -64,6 +64,14 @@ interface PlannedFile {
 
 /** The free built-in themes init offers, in prompt order. Pro themes are not listed. */
 const freeThemes = tokens.themes.builtIn.filter((t) => t.tier === "free");
+/** The looks init offers, in prompt order, with the one-line description each shows. */
+const lookChoices: { value: (typeof builtInLookIds)[number]; hint: string }[] = [
+  { value: "flat", hint: "Solid surfaces, quiet borders" },
+  { value: "glass", hint: "Frosted surfaces over colour" },
+  { value: "brutal", hint: "Hard edges, thick outlines" },
+  { value: "material", hint: "Soft depth and filled fields" },
+  { value: "enterprise", hint: "Dense and square, for data-heavy apps" },
+];
 const runtimePackages = ["clsx", "tailwind-merge", "tailwind-variants"];
 
 const utilsSource = `import { type ClassValue, clsx } from "clsx";
@@ -156,6 +164,17 @@ export function initPromptSteps(): Step[] {
     },
     {
       kind: "select",
+      key: "look",
+      message: "Which look should components have?",
+      initial: "flat",
+      options: lookChoices.map((look) => ({
+        value: look.value,
+        label: look.value,
+        hint: look.hint,
+      })),
+    },
+    {
+      kind: "select",
       key: "icons",
       message: "Icons",
       initial: "lucide",
@@ -186,6 +205,7 @@ export function initPromptSteps(): Step[] {
 interface Answers {
   primitives: "base-ui" | "radix";
   theme: string;
+  look: string;
   icons: string;
   layout: "flat" | "inset";
   ai: AiTool[] | false;
@@ -196,6 +216,7 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
   const given = {
     primitives: options.primitives && oneOf("primitives", options.primitives, ["base-ui", "radix"]),
     theme: options.theme && parseTheme(options.theme),
+    look: options.look && oneOf("look", options.look, builtInLookIds),
     icons: options.icons && oneOf("icons", options.icons, iconLibrary.options),
     layout: options.layout && oneOf("layout", options.layout, layoutStyles),
     ai: parseAi(options.ai),
@@ -203,6 +224,7 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
   const defaults: Answers = {
     primitives: "base-ui",
     theme: "kolam",
+    look: "flat",
     icons: "lucide",
     layout: "flat",
     ai: defaultAiTools,
@@ -229,6 +251,7 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     primitives:
       given.primitives || (asked.primitives as Answers["primitives"]) || defaults.primitives,
     theme: given.theme || (asked.theme as string) || defaults.theme,
+    look: given.look || (asked.look as string) || defaults.look,
     icons: given.icons || (asked.icons as string) || defaults.icons,
     layout: given.layout || (asked.layout as Answers["layout"]) || defaults.layout,
     ai:
@@ -309,8 +332,9 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   const density = options.density ? oneOf("density", options.density, densities) : undefined;
   const radius = options.radius ? oneOf("radius", options.radius, radii) : undefined;
   const motion = options.motion ? oneOf("motion", options.motion, motionSchemes) : undefined;
-  const look = options.look ? oneOf("look", options.look, builtInLookIds) : undefined;
   const answers = await answer(ctx, options);
+  // Flat is the default look: it adds nothing to kolam.json or the CSS.
+  const look = answers.look === "flat" ? undefined : answers.look;
   const alias = aliases(project);
 
   const config: Record<string, unknown> = {
