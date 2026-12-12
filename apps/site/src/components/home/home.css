@@ -5,53 +5,92 @@
  * the motion query draw.
  */
 
-.home-hero-dots {
-  background-image: radial-gradient(circle, var(--border) 1.3px, transparent 1.5px);
-  background-size: 32px 32px;
-  background-position: 16px 16px;
-  mask-image: linear-gradient(black 75%, transparent);
+/*
+ * The hero's ground. The grid layer is a faint fill with a soft accent light drifting across it;
+ * the stencil over it is the page colour with a hole for every dot, so only the dots show the fill
+ * and the light, and the light moves with a transform alone.
+ */
+.home-hero-grid {
+  container-type: size;
+  overflow: hidden;
+  background: color-mix(in oklab, var(--foreground) 22%, transparent);
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 45%, black 40%, transparent 100%);
 }
-
-.home-board-dots {
-  background-image: radial-gradient(circle, var(--input) 1.2px, transparent 1.4px);
+.home-hero-light {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 37.5rem;
+  height: 37.5rem;
+  margin: -18.75rem 0 0 -18.75rem;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    color-mix(in oklab, var(--accent) 90%, transparent),
+    transparent
+  );
+  translate: 18cqw 30cqh;
+}
+.home-hero-stencil {
+  background-image: radial-gradient(circle, transparent 1.4px, var(--background) 1.9px);
   background-size: 28px 28px;
+  background-position: center;
+}
+.home-silk {
+  opacity: 0.85;
+  mask-image: linear-gradient(black 70%, transparent);
 }
 
-@media (width < 48rem) {
-  .home-hero-dots {
-    background-size: 24px 24px;
-    background-position: 12px 12px;
-    mask-image: linear-gradient(black 70%, transparent);
-  }
-  .home-board-dots {
-    background-size: 22px 22px;
-  }
-  .home-marquee-fade {
-    --fade: 2.5rem;
-  }
+/* The wall of component names behind the count fades out towards the count. */
+.home-names {
+  mask-image: linear-gradient(black 20%, transparent 92%);
 }
 
 /* A marquee row fades out at both edges of the screen. */
 .home-marquee-fade {
-  --fade: 10rem;
-  mask-image: linear-gradient(
-    to right,
-    transparent,
-    black var(--fade),
-    black calc(100% - var(--fade)),
-    transparent
-  );
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 /* A line that is drawn: its path length is 1, so a dash offset of 1 hides it and 0 shows it. */
-.home-ribbon,
-.home-underline,
 .home-kolam-line,
 .home-kolam-outline {
   stroke-dasharray: 1;
 }
 
+/* The studio's export sheet: hidden until the theme is exported. */
+.home-sheet:not([data-open]) {
+  opacity: 0;
+  translate: 0 0.5rem;
+  visibility: hidden;
+}
+
+/* The scripted pointer shows only while a tile plays. */
+.home-pointer:not([data-shown]) {
+  opacity: 0;
+}
+
+/*
+ * On a narrow tile the customers table keeps the picked box, the name and the MRR: status, plan
+ * and last active step out.
+ */
+@container (width < 37.5rem) {
+  [data-slot="table-window"] :is(th, td):is(:nth-child(3), :nth-child(4), :nth-child(6)) {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-pointer {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  /* The light drifts over the dot grid and back every 26 s. */
+  .home-hero-light {
+    animation: home-light calc(var(--duration-loop) * 16.25) var(--ease-in-out) infinite alternate;
+  }
+
   /* The kolam: dots pop in, the line traces round them, dims, and the loop becomes a button. */
   .home-kolam {
     --kolam-cycle: calc(var(--duration-loop) * 7.5);
@@ -99,40 +138,76 @@
     animation: home-kolam-button var(--kolam-cycle) var(--ease-enter) infinite both;
   }
 
-  /* The stroke under "own.": drawn once, a moment after the page shows. */
-  .home-underline {
-    stroke-dashoffset: 1;
-    animation: home-draw var(--duration-trace) calc(var(--stagger) * 10) var(--ease-in-out) forwards;
+  /* Floating pieces rise and settle; each has its own pace and starts part-way through. */
+  .home-bob {
+    animation: home-bob calc(var(--duration-loop) * var(--bob, 5.625)) var(--ease-in-out) infinite
+      alternate;
+    animation-delay: calc(var(--duration-loop) * var(--bob-delay, 0));
   }
 
-  /* The faint line that wanders behind the hero, redrawn every 30 s. */
-  .home-ribbon {
-    animation: home-ribbon calc(var(--duration-loop) * 18.75) var(--ease-in-out) infinite both;
+  /* The pointer glides from target to target, and dips when it presses. */
+  .home-pointer {
+    transition:
+      translate var(--duration-slow) var(--ease-in-out),
+      opacity var(--duration-fast) var(--ease-standard);
+  }
+  .home-pointer-arrow[data-pressed] {
+    transform-origin: 20% 15%;
+    animation: home-press var(--duration-slow) var(--ease-standard);
+  }
+
+  /* A key bubble shows for a moment, then fades. */
+  .home-key {
+    animation: home-key calc(var(--duration-loop) * 0.75) var(--ease-standard) both;
+  }
+
+  /* A piece that arrives rises into place. */
+  .home-rise {
+    animation: home-rise var(--duration-slow) var(--ease-enter) both;
+  }
+
+  /* The studio's export sheet slides up. */
+  .home-sheet {
+    transition:
+      opacity var(--duration-slow) var(--ease-enter),
+      translate var(--duration-slow) var(--ease-enter),
+      visibility var(--duration-slow);
+  }
+
+  /* The focus ring travels from control to control. */
+  .home-ring {
+    transition:
+      translate var(--duration-slow) var(--ease-in-out),
+      width var(--duration-slow) var(--ease-in-out),
+      height var(--duration-slow) var(--ease-in-out);
   }
 
   /*
-   * Floating pieces rise 7 px and settle, a little tilted; each has its own pace and starts
-   * part-way through. Still, they sit level.
+   * The update transcript: each line wipes in after the last, holds, then the run starts again.
+   * It starts half-way, with the whole transcript showing, so it reads at first glance; the agent
+   * tile's calls do the same.
    */
-  .home-bob {
-    rotate: var(--tilt, 0deg);
-    animation: home-bob calc(var(--duration-loop) * var(--bob, 5.625)) var(--ease-in-out) infinite;
-    animation-delay: calc(var(--duration-loop) * var(--bob-delay, 0));
+  .home-line {
+    animation: home-line-0 calc(var(--duration-loop) * 6.25) var(--ease-standard) infinite both;
+    animation-delay: calc(var(--duration-loop) * -3.125);
   }
-  /* A piece someone is using holds still. */
-  .home-bob-hold:is(:hover, :focus-within) {
-    animation-play-state: paused;
+  .home-line[data-line="1"] {
+    animation-name: home-line-1;
+  }
+  .home-line[data-line="2"] {
+    animation-name: home-line-2;
+  }
+  .home-line[data-line="3"] {
+    animation-name: home-line-3;
+  }
+  .home-line[data-line="4"] {
+    animation-name: home-line-4;
   }
 
-  /* The terminal's output is revealed left to right in 32 steps, held, then typed again. */
-  .home-type {
-    animation: home-type calc(var(--duration-loop) * 6.25) steps(32)
-      calc(var(--duration-loop) * -2.5) infinite both;
-  }
-
-  /* The agent card's tool calls appear one after another, hold, then start again. */
+  /* The agent tile's tool calls appear one after another, hold, then start again. */
   .home-step {
     animation: home-step-1 calc(var(--duration-loop) * 6.25) var(--ease-enter) infinite both;
+    animation-delay: calc(var(--duration-loop) * -3.125);
   }
   .home-step[data-step="2"] {
     animation-name: home-step-2;
@@ -143,7 +218,7 @@
 
   /* A marquee row moves one copy of its cards per lap; `--laps` is the lap in loop cycles. */
   .home-marquee {
-    animation: home-marquee calc(var(--duration-loop) * var(--laps, 43.75)) linear infinite;
+    animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5)) linear infinite;
   }
   .home-marquee[data-direction="end"] {
     animation-direction: reverse;
@@ -155,6 +230,21 @@
   /* Off screen, or with the tab hidden, every loop waits. */
   [data-home-motion="paused"] * {
     animation-play-state: paused;
+  }
+}
+
+@keyframes home-light {
+  0% {
+    translate: 18cqw 30cqh;
+  }
+  33% {
+    translate: 62cqw 72cqh;
+  }
+  66% {
+    translate: 86cqw 34cqh;
+  }
+  100% {
+    translate: 40cqw 58cqh;
   }
 }
 
@@ -311,43 +401,117 @@
   }
 }
 
-@keyframes home-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
+@keyframes home-bob {
   to {
-    stroke-dashoffset: 0;
+    translate: 0 -0.5rem;
   }
 }
 
-@keyframes home-ribbon {
-  0% {
-    stroke-dashoffset: 1;
+@keyframes home-press {
+  50% {
+    scale: 0.82;
   }
-  70%,
-  92% {
-    stroke-dashoffset: 0;
+}
+
+@keyframes home-key {
+  0% {
+    opacity: 0;
+    translate: 0 0.25rem;
+  }
+  15%,
+  70% {
+    opacity: 1;
+    translate: 0 0;
   }
   100% {
-    stroke-dashoffset: 0;
     opacity: 0;
   }
 }
 
-@keyframes home-bob {
-  50% {
-    translate: 0 -7px;
+@keyframes home-rise {
+  from {
+    opacity: 0;
+    translate: 0 0.375rem;
   }
 }
 
-@keyframes home-type {
+@keyframes home-line-0 {
   0%,
-  8% {
+  4.00% {
     clip-path: inset(0 100% 0 0);
   }
-  30%,
+  8.50%,
+  94% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
   100% {
     clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@keyframes home-line-1 {
+  0%,
+  9.50% {
+    clip-path: inset(0 100% 0 0);
+  }
+  14.00%,
+  94% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@keyframes home-line-2 {
+  0%,
+  15.00% {
+    clip-path: inset(0 100% 0 0);
+  }
+  19.50%,
+  94% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@keyframes home-line-3 {
+  0%,
+  20.50% {
+    clip-path: inset(0 100% 0 0);
+  }
+  25.00%,
+  94% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+
+@keyframes home-line-4 {
+  0%,
+  26.00% {
+    clip-path: inset(0 100% 0 0);
+  }
+  30.50%,
+  94% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
   }
 }
 

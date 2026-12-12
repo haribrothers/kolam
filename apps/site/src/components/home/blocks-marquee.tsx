@@ -1,29 +1,37 @@
+import { Badge } from "@internal/ui/components/badge";
 import { Button } from "@internal/ui/components/button";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
-import { homeLinks, type ShowcaseItem } from "./content";
+import { blocksSection, homeLinks, type ShowcaseItem } from "./content";
 import { ArrowRightIcon } from "./icons";
 import { MotionScope } from "./motion";
-import { eyebrow, sectionTitle } from "./styles";
+import { eyebrow, section, sectionLead, sectionTitle, wrap } from "./styles";
 import { Thumbnail } from "./thumbnails";
 
 function MarqueeCard({ item, copy }: { item: ShowcaseItem; copy: boolean }) {
   return (
-    <li className="w-55 shrink-0 md:w-[16.875rem]">
+    <li className="w-55 shrink-0 md:w-70">
       <Link
         href={item.href}
         data-slot="marquee-card"
-        className={`flex flex-col gap-2 rounded-2xl border border-border bg-surface px-2 pt-2 pb-3 transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover motion-reduce:transition-none md:gap-2.5 md:px-2.5 md:pt-2.5 md:pb-3.5 ${focusRing}`}
+        className={`grid gap-3 rounded-2xl border border-border bg-background-sunken px-2.5 pt-2.5 pb-3.5 transition-[border-color,translate] duration-(--duration-fast) ease-standard hover:-translate-y-0.5 hover:border-input-hover motion-reduce:transition-none ${focusRing}`}
         tabIndex={copy ? -1 : undefined}
       >
-        <div
-          aria-hidden="true"
-          className="h-[8.125rem] overflow-hidden rounded-lg border border-border md:h-40"
-        >
+        <div aria-hidden="true" className="relative">
           <Thumbnail kind={item.thumbnail} />
+          {item.isNew ? (
+            <Badge variant="accent" size="sm" className="absolute end-2.5 top-2.5">
+              New
+            </Badge>
+          ) : null}
         </div>
-        <span data-slot="card-label" className="px-1 font-medium text-foreground text-sm">
-          {item.label}
+        <span className="flex items-baseline justify-between gap-3 px-1">
+          <span data-slot="card-label" className="font-semibold text-[0.9375rem] text-foreground">
+            {item.label}
+          </span>
+          <span data-slot="card-kind" className="text-[0.8125rem] text-muted-foreground">
+            {item.kind}
+          </span>
         </span>
       </Link>
     </li>
@@ -37,21 +45,20 @@ function MarqueeCard({ item, copy }: { item: ShowcaseItem; copy: boolean }) {
  */
 function MarqueeRow({ items, direction }: { items: ShowcaseItem[]; direction: "start" | "end" }) {
   if (items.length === 0) return null;
-  // A lap, in loop cycles: 70 s and 84 s on a wide screen, 50 s and 60 s on a phone.
-  const laps =
-    direction === "start" ? "[--laps:31.25] md:[--laps:43.75]" : "[--laps:37.5] md:[--laps:52.5]";
+  // A lap, in loop cycles: 60 s on a wide screen, 50 s and 60 s on a phone.
+  const laps = direction === "start" ? "[--laps:31.25] md:[--laps:37.5]" : "[--laps:37.5]";
   // Each list ends with one gap, so half the track is exactly one list and the loop has no jump.
-  const list = "flex gap-3 pe-3 md:gap-3.5 md:pe-3.5";
+  const list = "flex gap-4 pe-4";
   return (
     <div
       data-slot="marquee-row"
       data-direction={direction}
-      className="home-marquee-row py-1 motion-safe:overflow-hidden motion-reduce:overflow-x-auto"
+      className="home-marquee-row motion-safe:overflow-hidden motion-reduce:overflow-x-auto"
     >
       <div
         data-slot="marquee-track"
         data-direction={direction}
-        className={`home-marquee flex w-max ${laps}`}
+        className={`home-marquee flex w-max py-1 ${laps}`}
       >
         <ul className={list}>
           {items.map((item) => (
@@ -88,24 +95,25 @@ export function BlocksMarquee({ rows }: { rows: [ShowcaseItem[], ShowcaseItem[]]
     <MotionScope
       as="section"
       aria-labelledby="blocks-title"
-      className="flex flex-col gap-6 overflow-hidden py-14 md:gap-10 md:py-22"
+      className={`${section} overflow-hidden px-0! md:px-0!`}
     >
-      <div className="px-5 md:px-6">
-        <div className="mx-auto flex max-w-page items-end justify-between gap-6">
-          <div className="flex flex-col gap-2.5 md:gap-3">
-            <p className={eyebrow}>Blocks · templates</p>
+      <div className="px-4 md:px-6">
+        <div className={`${wrap} flex items-end justify-between gap-6`}>
+          <div>
+            <p className={eyebrow}>{blocksSection.eyebrow}</p>
             <h2 id="blocks-title" className={sectionTitle}>
-              Start from a whole app.
+              {blocksSection.title}
             </h2>
+            <p className={sectionLead}>{blocksSection.lead}</p>
           </div>
-          <BrowseBlocks className="max-md:hidden" />
+          <BrowseBlocks className="shrink-0 max-md:hidden" />
         </div>
       </div>
-      <div className="home-marquee-fade flex flex-col gap-1 md:gap-1.5">
+      <div className="home-marquee-fade mt-10 grid gap-4 md:mt-12">
         <MarqueeRow items={rows[0]} direction="start" />
         <MarqueeRow items={rows[1]} direction="end" />
       </div>
-      <div className="px-5 md:hidden">
+      <div className="mt-8 px-4 md:hidden">
         <BrowseBlocks className="w-full" />
       </div>
     </MotionScope>

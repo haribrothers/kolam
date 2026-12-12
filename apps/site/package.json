@@ -58,7 +58,8 @@
     "zod": "catalog:",
     "@tanstack/react-table": "catalog:",
     "@tanstack/react-virtual": "catalog:",
-    "recharts": "catalog:"
+    "recharts": "catalog:",
+    "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
     "@axe-core/playwright": "catalog:",

@@ -1,252 +1,201 @@
 import { expect, type Page, test } from "@playwright/test";
-import { holdAt, hydrated, loopOf, runningLoops, styleOf } from "./support/home-motion";
+import {
+  holdAt,
+  hydrated,
+  loopOf,
+  runningLoops,
+  setTabHidden,
+  styleOf,
+} from "./support/home-motion";
 
 const section = (page: Page) => page.locator("section[aria-labelledby=why-title]");
-const card = (page: Page, id: string) => section(page).locator(`[data-card=${id}]`);
-const command = (page: Page) => card(page, "update").locator("[data-slot=terminal-command]");
-const output = (page: Page) => card(page, "update").locator("[data-slot=terminal-output]");
-const demo = (page: Page) => card(page, "a11y").locator("[data-slot=primitives-demo]");
-const frame = (page: Page) => card(page, "a11y").locator("iframe:visible");
+const cell = (page: Page, id: string) => section(page).locator(`[data-cell=${id}]`);
+const stage = (page: Page) => cell(page, "looks").locator("[data-slot=looks-stage]");
+const lookSwitch = (page: Page) => cell(page, "looks").getByRole("radiogroup", { name: "Look" });
+const lines = (page: Page) => cell(page, "update").locator("[data-slot=update-terminal] li");
+const steps = (page: Page) => cell(page, "agent").locator("[data-step]");
+const controls = (page: Page) => cell(page, "a11y").locator("[data-slot=a11y-controls]");
+const primitive = (page: Page) => cell(page, "a11y").getByRole("radiogroup", { name: "Primitive" });
 
 const transcript = [
+  "$npx kolamui update dialog",
   "dialog 1.3.0 → 1.4.0",
   "✔merged 3 upstream changes",
   "✔kept your 2 edits",
-  "Backup saved · undo with kolam restore",
+  "Backup saved · kolam restore",
 ];
 
-test.describe("US-SITE-05 Why Kolam with four live cards", () => {
+test.describe("US-SITE-05 Why Kolam bento of proofs", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("shows the heading, the lead and the cards in order", async ({ page }) => {
-    await page.goto("/system/home-preview");
-    await expect(section(page).getByRole("heading", { level: 2 })).toHaveText("Why Kolam");
-    await expect(section(page)).toContainText(
-      "Copy-in components you can still update, theme and ship as whole apps.",
-    );
-    await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
-      "Update without losing your edits",
-      "One theme everywhere",
-      "Apps, not just components",
-      "Accessible by default",
-    ]);
-    // Two columns of equal cards, each demo the same height.
-    const boxes = await section(page)
-      .locator("[data-slot=why-demo]")
-      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().height));
-    expect(boxes).toEqual([220, 220, 220, 220]);
-  });
-
-  test("shows the update command and types its output in, on a 10 second loop", async ({
+  test("shows the eyebrow, the heading and the four tiles in order, the looks tile two rows tall", async ({
     page,
   }) => {
     await page.goto("/");
-    await card(page, "update").scrollIntoViewIfNeeded();
-    await expect(command(page)).toHaveText("npx kolamui update dialog");
-    await expect(output(page).locator("li")).toHaveText(transcript);
-    // The loop starts 4 s in, so the output is there when the card first shows.
-    expect(await loopOf(output(page))).toMatchObject({
-      name: "home-type",
-      duration: 10_000,
-      delay: -4_000,
-      iterations: Number.POSITIVE_INFINITY,
-    });
-    expect(await styleOf(output(page), "animation-timing-function")).toBe("steps(32)");
-
-    // The start of a loop: the output is hidden behind its left edge.
-    await holdAt(output(page), 0);
-    expect(await styleOf(output(page), "clip-path")).toBe("inset(0px 100% 0px 0px)");
-    // Part-way through the typing: some of it shows.
-    await holdAt(output(page), 1_900);
-    const typing = /inset\(0px ([\d.]+)% 0px 0px\)/.exec(await styleOf(output(page), "clip-path"));
-    expect(Number(typing?.[1])).toBeGreaterThan(0);
-    expect(Number(typing?.[1])).toBeLessThan(100);
-    // From 3 s to the end of the loop: all of it.
-    for (const at of [3_000, 9_900]) {
-      await holdAt(output(page), at);
-      expect(await styleOf(output(page), "clip-path")).toMatch(/^inset\(0px( 0px){0,3}\)$/);
-    }
-    await expect(card(page, "update")).toContainText(
-      "Your copy stays yours. kolam diff shows what changed upstream, and updates merge around your edits.",
+    await expect(section(page)).toContainText("Why Kolam");
+    await expect(section(page).getByRole("heading", { level: 2 })).toHaveText(
+      "Yours to change, safe to update.",
     );
+    const cells = section(page).locator("[data-slot=why-cell]");
+    await expect(cells).toHaveText([
+      /^One API, five looks\. Flat, glass, brutal, material or enterprise: switch the look and every component follows, with no new props\./,
+      /^Update without losing your edits\. Your copy stays yours; updates merge around it\./,
+      /^Ready for your coding agent\. An MCP server, llms\.txt and a skill, so agents install Kolam the way the docs say\./,
+      /^Accessible by default\. The same keyboard, focus and contrast on Base UI or Radix, in every theme\./,
+    ]);
+    const looks = await cell(page, "looks").boundingBox();
+    const update = await cell(page, "update").boundingBox();
+    const agent = await cell(page, "agent").boundingBox();
+    const strip = await cell(page, "a11y").boundingBox();
+    expect(looks?.height ?? 0).toBeCloseTo((update?.height ?? 0) + (agent?.height ?? 0) + 1, 0);
+    expect(strip?.width ?? 0).toBeGreaterThan((looks?.width ?? 0) + (update?.width ?? 0));
   });
 
-  test("pauses the terminal loop while the card is off screen", async ({ page }) => {
+  test("cycles the same fragment through Flat, Glass and Brutal with the real looks, until one is picked", async ({
+    page,
+  }) => {
     await page.goto("/");
     await hydrated(page);
-    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
-    expect(await styleOf(output(page), "animation-play-state")).toBe("paused");
-    await card(page, "update").scrollIntoViewIfNeeded();
-    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
-    expect(await styleOf(output(page), "animation-play-state")).toBe("running");
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
-    expect(await styleOf(output(page), "animation-play-state")).toBe("paused");
+    await cell(page, "looks").scrollIntoViewIfNeeded();
+    await expect(stage(page)).toHaveAttribute("data-look", "flat");
+    const markup = await stage(page).innerHTML();
+    await expect(stage(page)).toHaveAttribute("data-look", "glass", { timeout: 6_000 });
+    await expect(stage(page)).toHaveAttribute("data-look", "brutal", { timeout: 6_000 });
+    // The same markup in every look: only the look attribute changes.
+    expect((await stage(page).innerHTML()).length).toBe(markup.length);
+    await lookSwitch(page).getByRole("radio", { name: "Glass" }).click();
+    await expect(stage(page)).toHaveAttribute("data-look", "glass");
+    await expect(stage(page)).not.toHaveAttribute("data-cycling", "");
+    await page.waitForTimeout(3_500);
+    await expect(stage(page)).toHaveAttribute("data-look", "glass");
   });
 
-  test("shows one theme's values beside three labelled previews", async ({ page }) => {
-    await page.goto("/");
-    const theme = card(page, "theme");
-    await expect(theme.locator("dt")).toHaveText(["--primary", "--accent", "--radius-md"]);
-    await expect(theme.locator("dd")).toHaveText(["#18181B", "#E0502A", "8px"]);
-    await expect(theme.getByRole("list", { name: "Previews" }).getByRole("listitem")).toHaveText(
-      ["Your app", "Docs preview", "Figma Variables"].map((label) => new RegExp(`${label}$`)),
-    );
-    await expect(theme).toContainText(
-      "Make a theme in Studio once; code, docs and Figma read the same tokens.",
-    );
-  });
-
-  test("shows the calendar, kanban and AI chat kits with their install command", async ({
-    page,
-  }) => {
-    await page.goto("/system/home-preview");
-    const kits = card(page, "kits");
-    expect(
-      await kits
-        .locator("[data-kit]")
-        .evaluateAll((els) => els.map((el) => el.getAttribute("data-kit"))),
-    ).toEqual(["Calendar", "Kanban", "AI chat"]);
-    await expect(kits.locator("[data-slot=kit-command]")).toHaveText("npx kolamui add calendar-01");
-    await expect(kits).toContainText(
-      "Whole working screens, free and MIT, installed as source you can change.",
-    );
-  });
-
-  test("shows the agent card in the kits card's place while no kit has shipped", async ({
+  test("shows the update command and wipes its output in line by line, on a 10 second loop", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(card(page, "kits")).toHaveCount(0);
-    await expect(section(page).getByRole("heading", { level: 3 })).toHaveText([
-      "Update without losing your edits",
-      "One theme everywhere",
-      "Ready for your coding agent",
-      "Accessible by default",
-    ]);
-  });
-
-  test("reveals the agent's tool calls one after another, and shows them all with reduced motion", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    const steps = card(page, "agents").locator(".home-step");
-    await expect(steps).toHaveCount(3);
-    const names = await steps.evaluateAll((els) =>
-      els.map((el) => getComputedStyle(el).animationName),
-    );
-    expect(names).toEqual(["home-step-1", "home-step-2", "home-step-3"]);
-
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.reload();
-    const still = card(page, "agents").locator(".home-step");
-    for (const step of await still.all()) {
-      await expect(step).toBeVisible();
-      expect(await step.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-      expect(await step.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    await cell(page, "update").scrollIntoViewIfNeeded();
+    await expect(lines(page)).toHaveText(transcript);
+    for (const index of [0, 4]) {
+      expect(await loopOf(lines(page).nth(index))).toMatchObject({
+        name: `home-line-${index}`,
+        duration: 10_000,
+        iterations: Number.POSITIVE_INFINITY,
+      });
     }
-  });
-
-  test("re-renders the Delete project? sample on the chosen primitive with the same look", async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/");
-    const a11y = card(page, "a11y");
-    await a11y.scrollIntoViewIfNeeded();
-    const dialog = (primitives: string) =>
-      a11y
-        .frameLocator(`iframe[data-primitives=${primitives}]`)
-        .locator("[data-slot=alert-dialog-content]");
-    await expect(frame(page)).toHaveAttribute("data-primitives", "base-ui");
-    await expect(dialog("base-ui")).toContainText("Delete project?");
-    await expect(
-      a11y.frameLocator("iframe[data-primitives=base-ui]").locator("main"),
-    ).toHaveAttribute("data-primitives", "base-ui");
-    const baseBox = await dialog("base-ui").boundingBox();
-    // The whole dialog shows inside its frame.
-    const fits = await dialog("base-ui").evaluate((el) => {
-      const rect = el.getBoundingClientRect();
-      return (
-        rect.top >= 0 && rect.left >= 0 && rect.bottom <= innerHeight && rect.right <= innerWidth
+    const terminal = cell(page, "update").locator("[data-slot=update-terminal]");
+    await holdAt(terminal, 0);
+    expect(await styleOf(lines(page).first(), "clip-path")).toBe("inset(0px 100% 0px 0px)");
+    await holdAt(terminal, 1_200);
+    expect(await styleOf(lines(page).first(), "clip-path")).toMatch(/^inset\(0px( 0px){0,3}\)$/);
+    expect(await styleOf(lines(page).last(), "clip-path")).toBe("inset(0px 100% 0px 0px)");
+    await holdAt(terminal, 5_000);
+    for (const index of [0, 4]) {
+      expect(await styleOf(lines(page).nth(index), "clip-path")).toMatch(
+        /^inset\(0px( 0px){0,3}\)$/,
       );
-    });
-    expect(fits).toBe(true);
-
-    await a11y.getByRole("radio", { name: "Radix" }).click();
-    await expect(frame(page)).toHaveAttribute("data-primitives", "radix");
-    await expect(
-      a11y.frameLocator("iframe[data-primitives=radix]").locator("main"),
-    ).toHaveAttribute("data-primitives", "radix");
-    await expect(dialog("radix")).toContainText("Delete project?");
-    // Radix marks its open content with data-state; the look is the same.
-    await expect(dialog("radix")).toHaveAttribute("data-state", "open");
-    const radixBox = await dialog("radix").boundingBox();
-    expect(Math.abs((radixBox?.width ?? 0) - (baseBox?.width ?? 0))).toBeLessThan(6);
-    expect(Math.abs((radixBox?.height ?? 0) - (baseBox?.height ?? 0))).toBeLessThan(2);
-    await expect(a11y).toContainText(
-      "Keyboard, screen reader and contrast tested on both primitives. Motion respects reduced-motion.",
-    );
-    // The choice is announced; the sample is a picture, so the page keeps its focus.
-    await expect(a11y.locator("[aria-live=polite]")).toHaveText(
-      "The Delete project? dialog, rendered on Radix.",
-    );
-    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe("IFRAME");
+    }
   });
 
-  test("switches between the primitives by itself, four seconds each, until one is chosen", async ({
+  test("follows the request with kolam_search, kolam_get_item and kolam_add, one after another", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(cell(page, "agent")).toContainText("Add a pricing section with a billing switch");
+    await expect(steps(page)).toHaveCount(3);
+    await expect(steps(page).nth(0)).toContainText("kolam_search");
+    await expect(steps(page).nth(1)).toContainText("kolam_get_item");
+    await expect(steps(page).nth(2)).toContainText("kolam_add");
+    const loops = await Promise.all([0, 1, 2].map((index) => loopOf(steps(page).nth(index))));
+    expect(loops.map((loop) => loop?.name)).toEqual(["home-step-1", "home-step-2", "home-step-3"]);
+    for (const loop of loops) expect(loop?.duration).toBe(10_000);
+    const demo = cell(page, "agent").locator("[data-slot=agent-demo]");
+    await holdAt(demo, 2_000);
+    expect(Number(await styleOf(steps(page).nth(0), "opacity"))).toBe(1);
+    expect(Number(await styleOf(steps(page).nth(2), "opacity"))).toBe(0);
+    await holdAt(demo, 6_000);
+    expect(Number(await styleOf(steps(page).nth(2), "opacity"))).toBe(1);
+  });
+
+  test("moves a focus ring across the controls and alternates Base UI and Radix until one is chosen", async ({
     page,
   }) => {
     await page.goto("/");
     await hydrated(page);
-    await expect(demo(page)).not.toHaveAttribute("data-cycling", "");
-    await card(page, "a11y").scrollIntoViewIfNeeded();
-    await expect(demo(page)).toHaveAttribute("data-cycling", "");
-    await expect(frame(page)).toHaveAttribute("data-primitives", "base-ui");
-    const started = Date.now();
-    await expect(frame(page)).toHaveAttribute("data-primitives", "radix", { timeout: 6_000 });
-    expect(Date.now() - started).toBeGreaterThan(3_000);
-    await expect(demo(page).getByRole("radio", { name: "Radix" })).toBeChecked();
-    // Moving by itself it says nothing to screen readers.
-    await expect(demo(page).locator("[aria-live=polite]")).toHaveText("");
-    await expect(frame(page)).toHaveAttribute("data-primitives", "base-ui", { timeout: 6_000 });
-
-    await demo(page).getByRole("radio", { name: "Radix" }).click();
-    await expect(demo(page)).not.toHaveAttribute("data-cycling", "");
-    await page.waitForTimeout(4_600);
-    await expect(frame(page)).toHaveAttribute("data-primitives", "radix");
+    await cell(page, "a11y").scrollIntoViewIfNeeded();
+    await expect(controls(page)).toContainText("Save changes");
+    await expect(controls(page)).toContainText("Notify me");
+    await expect(controls(page)).toContainText("Remember me");
+    await expect(controls(page)).toContainText("Monthly");
+    const ring = controls(page).locator("[data-slot=focus-travel]");
+    const first = await ring.boundingBox();
+    await expect
+      .poll(async () => (await ring.boundingBox())?.x, { timeout: 4_000 })
+      .not.toBe(first?.x);
+    await expect(controls(page)).toHaveAttribute("data-primitives", "base-ui");
+    await expect(controls(page)).toHaveAttribute("data-primitives", "radix", { timeout: 6_000 });
+    // The same look on either primitive: the button keeps its size.
+    const button = controls(page).getByText("Save changes");
+    const radixBox = await button.boundingBox();
+    await primitive(page).getByRole("radio", { name: "Base UI" }).click();
+    await expect(controls(page)).toHaveAttribute("data-primitives", "base-ui");
+    expect(await button.boundingBox()).toEqual(radixBox);
+    await page.waitForTimeout(4_500);
+    await expect(controls(page)).toHaveAttribute("data-primitives", "base-ui");
   });
 
-  test("shows the full terminal output, and nothing moving, with reduced motion", async ({
+  test("pauses the loops while the section is off screen or the tab is hidden", async ({
     page,
   }) => {
+    await page.goto("/");
+    await hydrated(page);
+    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
+    expect(await styleOf(lines(page).first(), "animation-play-state")).toBe("paused");
+    await cell(page, "update").scrollIntoViewIfNeeded();
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
+    await setTabHidden(page, true);
+    await expect(section(page)).toHaveAttribute("data-home-motion", "paused");
+    await setTabHidden(page, false);
+    await expect(section(page)).toHaveAttribute("data-home-motion", "running");
+  });
+
+  test("shows the full output, Flat and nothing moving with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await hydrated(page);
-    await card(page, "update").scrollIntoViewIfNeeded();
-    await expect(command(page)).toHaveText("npx kolamui update dialog");
-    await expect(output(page).locator("li")).toHaveText(transcript);
-    expect(await styleOf(output(page), "clip-path")).toBe("none");
-    await expect(demo(page)).not.toHaveAttribute("data-cycling", "");
-    await page.waitForTimeout(4_600);
-    await expect(frame(page)).toHaveAttribute("data-primitives", "base-ui");
+    await section(page).scrollIntoViewIfNeeded();
     expect(await runningLoops(section(page))).toBe(0);
-    expect(await section(page).evaluate((el) => el.getAnimations({ subtree: true }).length)).toBe(
-      0,
-    );
+    await expect(lines(page)).toHaveText(transcript);
+    for (const index of [0, 4]) {
+      expect(await styleOf(lines(page).nth(index), "clip-path")).toBe("none");
+    }
+    for (const index of [0, 1, 2]) {
+      expect(await styleOf(steps(page).nth(index), "opacity")).toBe("1");
+    }
+    await page.waitForTimeout(3_500);
+    await expect(stage(page)).toHaveAttribute("data-look", "flat");
+    await expect(controls(page)).toHaveAttribute("data-primitives", "base-ui");
   });
 
-  test("links to the migration guide below the cards, the only place another kit is named", async ({
+  test("links to the migration guide below the tiles, the only place another kit is named", async ({
     page,
   }) => {
-    await page.goto("/system/home-preview");
+    await page.goto("/");
     const link = section(page).getByRole("link", {
       name: "Coming from shadcn/ui? Migrate in one command →",
     });
     await expect(link).toHaveAttribute("href", "/docs/migrate-from-shadcn");
-    const mentions = await page
-      .locator("main")
-      .evaluate((el) => (el.textContent ?? "").match(/shadcn/gi)?.length ?? 0);
-    expect(mentions).toBe(1);
+    const text = (await page.locator("main").textContent()) ?? "";
+    expect(text.match(/shadcn/g)).toHaveLength(1);
+  });
+
+  test("stacks the tiles in one column on a phone, the controls in a grid", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+    const xs = await section(page)
+      .locator("[data-slot=why-cell]")
+      .evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().x)));
+    expect(new Set(xs).size).toBe(1);
+    expect(await styleOf(controls(page), "display")).toBe("grid");
   });
 });

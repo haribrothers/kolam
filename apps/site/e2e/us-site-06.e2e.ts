@@ -47,19 +47,27 @@ test.describe("US-SITE-06 blocks marquee", () => {
     // "New" is drawn on the Marketing card's picture.
     await expect(cards.first().locator("[aria-hidden=true]")).toContainText("New");
     await expect(section(page).getByRole("link", { name: "Dashboards" })).toHaveCount(1);
-    await expect(section(page).getByRole("link", { name: "Marketing", exact: true })).toHaveCount(
-      1,
+    await expect(
+      section(page).getByRole("link", { name: "Marketing Template", exact: true }),
+    ).toHaveCount(1);
+    await expect(cards.locator("[data-slot=card-kind]").first()).toHaveText("Template");
+    await expect(section(page)).toContainText(
+      "Dashboards, mail, chat, calendars and stores, built from the same pieces. Add one with a command and it's yours to change.",
     );
-    // Each card is 270 px wide with a 160 px picture.
+    // Each card is 280 px wide with a 160 px drawing of its kind of screen.
+    await expect(cards.first().locator("[data-slot=thumbnail]")).toHaveAttribute(
+      "data-kind",
+      "marketing",
+    );
     const card = await cards.first().boundingBox();
-    expect(card?.width).toBeCloseTo(270, 1);
+    expect(card?.width).toBeCloseTo(280, 1);
     expect((await cards.first().locator("[aria-hidden=true]").boundingBox())?.height).toBeCloseTo(
       160,
       1,
     );
   });
 
-  test("scrolls row one left in 70 seconds and row two right in 84, without a jump", async ({
+  test("scrolls row one left and row two right, 60 seconds a lap, without a jump", async ({
     page,
   }) => {
     await page.goto(preview);
@@ -68,14 +76,14 @@ test.describe("US-SITE-06 blocks marquee", () => {
     await expect(section(page)).toHaveAttribute("data-home-motion", "running");
     expect(await loopOf(track(page, 0))).toMatchObject({
       name: "home-marquee",
-      duration: 70_000,
+      duration: 60_000,
       direction: "normal",
       iterations: Number.POSITIVE_INFINITY,
       state: "running",
     });
     expect(await loopOf(track(page, 1))).toMatchObject({
       name: "home-marquee",
-      duration: 84_000,
+      duration: 60_000,
       direction: "reverse",
       state: "running",
     });
@@ -98,14 +106,14 @@ test.describe("US-SITE-06 blocks marquee", () => {
     await holdAt(track(page, 0), 0);
     const startX = await firstCard(0);
     expect(startX).toBe(0);
-    await holdAt(track(page, 0), 70_000 - 0.001);
+    await holdAt(track(page, 0), 60_000 - 0.001);
     expect(await firstCard(1)).toBeCloseTo(startX, 0);
   });
 
   test("fades both rows out at the edges of the screen", async ({ page }) => {
     await page.goto(preview);
     const mask = await styleOf(row(page, 0).locator(".."), "mask-image");
-    expect(mask).toContain("linear-gradient(to right, rgba(0, 0, 0, 0), rgb(0, 0, 0) 160px");
+    expect(mask).toContain("rgba(0, 0, 0, 0), rgb(0, 0, 0) 8%, rgb(0, 0, 0) 92%, rgba(0, 0, 0, 0)");
   });
 
   test("pauses a row while a card in it is hovered or focused", async ({ page }) => {

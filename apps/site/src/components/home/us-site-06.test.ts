@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { homeSections, marqueeItems, marqueeRows } from "./content";
+import { blocksSection, homeSections, marqueeItems, marqueeRows } from "./content";
 import { renderHome, textOf } from "./render";
 
 const labels = (phase: number) =>
@@ -34,8 +34,12 @@ describe("US-SITE-06 blocks marquee", () => {
       "Bento",
     ]);
     expect(labels(12).flat()).toEqual(marqueeItems.map((item) => item.label));
-    // "New" is drawn on the Marketing card's picture, above its label.
-    expect(text).toMatch(/New Marketing/);
+    // "New" is drawn on the Marketing card's picture, above its label and kind.
+    expect(text).toMatch(/New Marketing Template Dashboards Template/);
+    expect(text).toContain(blocksSection.lead);
+    expect(blocksSection.lead).toBe(
+      "Dashboards, mail, chat, calendars and stores, built from the same pieces. Add one with a command and it's yours to change.",
+    );
   });
 
   it("adds each card only once its target page has shipped", () => {
@@ -67,14 +71,14 @@ describe("US-SITE-06 blocks marquee", () => {
       ...markup.matchAll(/data-slot="marquee-track" data-direction="(\w+)" class="([^"]*)"/g),
     ];
     expect(tracks.map((track) => track[1])).toEqual(["start", "end"]);
-    // A lap in cycles of the 1.6 s loop token: 70 s and 84 s on a wide screen, 50 s and 60 s on
-    // a phone.
+    // A lap in cycles of the 1.6 s loop token: 60 s on a wide screen, 50 s and 60 s on a phone.
     expect(tracks[0]?.[2]).toContain("home-marquee");
-    expect(tracks[0]?.[2]).toContain("[--laps:31.25] md:[--laps:43.75]");
-    expect(tracks[1]?.[2]).toContain("[--laps:37.5] md:[--laps:52.5]");
+    expect(tracks[0]?.[2]).toContain("[--laps:31.25] md:[--laps:37.5]");
+    expect(tracks[1]?.[2]).toContain("[--laps:37.5]");
+    expect(tracks[1]?.[2]).not.toContain("md:[--laps");
     const css = readFileSync(new URL("./home.css", import.meta.url), "utf8").replace(/\s+/g, " ");
     expect(css).toContain(
-      ".home-marquee { animation: home-marquee calc(var(--duration-loop) * var(--laps, 43.75)) linear infinite; }",
+      ".home-marquee { animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5)) linear infinite; }",
     );
     expect(css).toContain('.home-marquee[data-direction="end"] { animation-direction: reverse; }');
     expect(css).toContain(
@@ -88,5 +92,15 @@ describe("US-SITE-06 blocks marquee", () => {
     for (const item of marqueeItems) expect(item.href).toMatch(/^\/(templates|blocks)\//);
     const markup = renderHome(12);
     expect(markup).toContain('href="/templates/dashboard/preview"');
+  });
+
+  it("draws a small picture of each kind of screen on its card", () => {
+    const markup = renderHome(12);
+    const kinds = [...markup.matchAll(/data-slot="thumbnail" data-kind="([\w-]+)"/g)].map(
+      (match) => match[1],
+    );
+    // Each card twice: once in its row and once in the row's hidden copy.
+    expect(new Set(kinds)).toEqual(new Set(marqueeItems.map((item) => item.thumbnail)));
+    expect(kinds).toHaveLength(marqueeItems.length * 2);
   });
 });

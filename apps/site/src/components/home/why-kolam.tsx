@@ -1,289 +1,400 @@
+"use client";
+
+import { Avatar, AvatarGroup } from "@internal/ui/components/avatar";
+import { Badge } from "@internal/ui/components/badge";
+import { Button } from "@internal/ui/components/button";
+import { Card } from "@internal/ui/components/card";
+import { Checkbox } from "@internal/ui/components/checkbox";
+import { Input } from "@internal/ui/components/input";
+import { Progress } from "@internal/ui/components/progress";
+import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { Select, SelectItem } from "@internal/ui/components/select";
+import { Slider } from "@internal/ui/components/slider";
+import { Switch } from "@internal/ui/components/switch";
+import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { agentDemo, homeLinks, type Kit } from "./content";
-import { MotionScope } from "./motion";
-import { PrimitivesDemo } from "./primitives-demo";
-import { eyebrow, sectionTitle } from "./styles";
-import { Thumbnail } from "./thumbnails";
-import { UpdateTerminal } from "./update-terminal";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { agentDemo, homeLinks, updateDemo, whyKolam } from "./content";
+import { durationToken, MotionScope, useMotionAllowed, useOnScreen } from "./motion";
+import { caption, eyebrow, section, sectionTitle, wrap } from "./styles";
 
-function ReasonCard({
+/** The looks the looks tile cycles through, in order. */
+export const cycledLooks = ["flat", "glass", "brutal"] as const;
+type Look = (typeof cycledLooks)[number];
+const lookNames: Record<Look, string> = { flat: "Flat", glass: "Glass", brutal: "Brutal" };
+
+/**
+ * Steps through `count` values every `every` loop cycles while `ref` is on screen, motion is
+ * allowed and no one has chosen; a choice stops it for good.
+ */
+function useCycle(ref: React.RefObject<Element | null>, count: number, every: number) {
+  const [index, setIndex] = useState(0);
+  const [chosen, setChosen] = useState(false);
+  const onScreen = useOnScreen(ref);
+  const motionAllowed = useMotionAllowed();
+  const playing = !chosen && onScreen === true && motionAllowed;
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(
+      () => setIndex((value) => (value + 1) % count),
+      durationToken("--duration-loop", 1600) * every,
+    );
+    return () => clearTimeout(timer);
+  }, [playing, count, every, index]);
+  const choose = (value: number) => {
+    setChosen(true);
+    setIndex(value);
+  };
+  return { index, choose, playing, chosen };
+}
+
+function Cell({
   id,
-  label,
   title,
-  description,
+  body,
+  className = "",
   children,
 }: {
   id: string;
-  label: string;
   title: string;
-  description: string;
+  body: string;
+  className?: string;
   children: ReactNode;
 }) {
   return (
-    <li
-      data-slot="why-card"
-      data-card={id}
-      className="flex flex-col gap-3.5 rounded-3xl border border-border bg-surface p-3 md:gap-4 md:p-4"
-    >
-      <div
-        data-slot="why-demo"
-        className="relative h-46 overflow-hidden rounded-card bg-inset-ground md:h-55"
-      >
-        {children}
-      </div>
-      <div className="flex flex-col gap-1.5 px-1.5 pb-1.5 md:px-2 md:pb-2">
-        <p className={eyebrow}>{label}</p>
-        <h3 className="font-semibold text-foreground text-lg tracking-[-0.01em] md:text-xl">
-          {title}
-        </h3>
-        <p className="text-muted-foreground text-sm leading-normal">{description}</p>
-      </div>
-    </li>
-  );
-}
-
-const previewFrame =
-  "flex h-[5.8125rem] flex-col overflow-hidden rounded-md border border-border bg-surface md:h-31";
-const previewLabel = "whitespace-nowrap text-center text-[0.65625rem] md:text-[0.71875rem]";
-
-function ThemeTokens({ values }: { values: { name: string; value: string }[] }) {
-  const colour = (name: string) => values.find((token) => token.name === name)?.value;
-  return (
-    <div className="absolute inset-3 flex flex-col justify-center gap-2 md:inset-4 md:grid md:grid-cols-[12.5rem_minmax(0,1fr)] md:items-center md:gap-4">
-      <dl className="flex gap-1.5 md:flex-col md:gap-2">
-        {values.map((token) => (
-          <div
-            key={token.name}
-            className="grid flex-1 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-1.5 gap-y-1 rounded-md border border-border bg-surface px-[7px] py-1.5 font-mono text-[0.65625rem] text-foreground md:flex md:flex-none md:gap-2.5 md:px-2.5 md:py-2 md:text-[0.78125rem]"
-          >
-            {token.name.startsWith("--radius") ? (
-              <span
-                aria-hidden="true"
-                className="size-3.5 shrink-0 rounded-ss-md border-foreground border-s-2 border-t-2 md:size-4.5"
-              />
-            ) : (
-              <span
-                aria-hidden="true"
-                style={{ backgroundColor: token.value }}
-                className="size-3.5 shrink-0 rounded-xs border border-border md:size-4.5"
-              />
-            )}
-            <dt className="max-md:col-span-2 max-md:row-start-2 md:flex-1">{token.name}</dt>
-            <dd className="text-muted-foreground">{token.value}</dd>
-          </div>
-        ))}
-      </dl>
-      <ul aria-label="Previews" className="grid grid-cols-3 gap-2 text-muted-foreground md:gap-2.5">
-        <li className="flex min-w-0 flex-col gap-1.5">
-          <div aria-hidden="true" className={previewFrame}>
-            <span className="h-3 shrink-0 border-border border-b bg-background-sunken" />
-            <div className="flex flex-1 flex-col gap-1.5 p-2">
-              <span className="h-1.5 w-[60%] rounded-full bg-foreground" />
-              <span className="h-1 w-[85%] rounded-full bg-border" />
-              <span className="mt-auto flex gap-1">
-                <span className="h-4 flex-1 rounded-md bg-accent md:h-5" />
-                <span className="h-4 flex-1 rounded-md border border-input md:h-5" />
-              </span>
-            </div>
-          </div>
-          <span className={previewLabel}>Your app</span>
-        </li>
-        <li className="flex min-w-0 flex-col gap-1.5">
-          <div aria-hidden="true" className={`${previewFrame} flex-row`}>
-            <div className="flex w-[28%] flex-col gap-1 border-border border-e bg-background-sunken px-1 py-[7px]">
-              <span className="h-[3px] rounded-full bg-accent" />
-              <span className="h-[3px] rounded-full bg-border" />
-              <span className="h-[3px] rounded-full bg-border" />
-            </div>
-            <div className="flex flex-1 flex-col gap-[5px] p-[7px]">
-              <span className="h-[5px] w-[70%] rounded-full bg-foreground" />
-              <span className="h-[3px] w-[90%] rounded-full bg-border" />
-              <span className="flex flex-1 items-center justify-center rounded-md bg-muted">
-                <span className="h-2.5 w-[60%] rounded-md bg-primary md:h-3.5" />
-              </span>
-            </div>
-          </div>
-          <span className={previewLabel}>Docs preview</span>
-        </li>
-        <li className="flex min-w-0 flex-col gap-1.5">
-          <div
-            aria-hidden="true"
-            data-mode="dark"
-            className={`${previewFrame} border-transparent bg-muted px-[7px] py-1.5 font-mono text-[0.46875rem] text-muted-foreground md:text-[0.53125rem]`}
-          >
-            <span className="pb-1 font-sans font-semibold text-foreground">Kolam · Light</span>
-            <span className="flex items-center gap-1 border-input border-b py-[3px]">
-              <span
-                style={{ backgroundColor: colour("--primary") }}
-                className="size-[7px] rounded-[calc(var(--radius-xs)/2)] border border-input-hover md:size-[9px]"
-              />
-              primary
-            </span>
-            <span className="flex items-center gap-1 border-input border-b py-[3px]">
-              <span
-                style={{ backgroundColor: colour("--accent") }}
-                className="size-[7px] rounded-[calc(var(--radius-xs)/2)] border border-input-hover md:size-[9px]"
-              />
-              accent
-            </span>
-            <span className="flex items-center gap-1 py-[3px]">
-              <span className="text-faint-foreground">#</span>
-              radius-md 8
-            </span>
-          </div>
-          <span className={previewLabel}>Figma Variables</span>
-        </li>
-      </ul>
-    </div>
-  );
-}
-
-function KitsDemo({ kits, command }: { kits: Kit[]; command: string }) {
-  return (
-    <div className="absolute inset-3 flex flex-col justify-center gap-2.5 md:inset-4 md:gap-3">
-      <ul aria-label="Kits" className="grid grid-cols-3 gap-2 text-muted-foreground md:gap-3">
-        {kits.map((kit) => (
-          <li key={kit.label} data-kit={kit.label} className="flex min-w-0 flex-col gap-1.5">
-            <div
-              aria-hidden="true"
-              className="h-[4.875rem] overflow-hidden rounded-md border border-border bg-surface md:h-28"
-            >
-              <Thumbnail kind={kit.thumbnail} />
-            </div>
-            <span className={previewLabel}>{kit.label}</span>
-          </li>
-        ))}
-      </ul>
-      <p className="flex h-8 items-center gap-2 whitespace-nowrap rounded-md bg-code-surface px-3 font-mono text-[0.71875rem] text-code-text md:h-9 md:text-[0.78125rem]">
-        <span aria-hidden="true" className="text-code-comment">
-          $
-        </span>
-        <span data-slot="kit-command">{command}</span>
-      </p>
-    </div>
-  );
-}
-
-function AgentDemo() {
-  return (
     <div
-      data-slot="agent-demo"
-      className="absolute inset-3 flex flex-col gap-2 md:inset-4 md:gap-2.5"
+      data-slot="why-cell"
+      data-cell={id}
+      className={`relative flex min-w-0 flex-col overflow-hidden bg-background ${className}`}
     >
-      {/* Screen readers get the exchange once; the steps are only drawn appearing. */}
-      <p className="sr-only">
-        {`Request: ${agentDemo.request}. `}
-        {agentDemo.calls.map((call) => `${call.tool} ${call.input}: ${call.result}`).join(". ")}
+      <p className={caption}>
+        <b>{title}</b> {body}
       </p>
-      <div aria-hidden="true" className="flex min-h-0 flex-1 flex-col gap-1.5 md:gap-2">
-        <p className="self-end rounded-card rounded-ee-xs bg-surface px-3 py-1.5 text-foreground text-xs shadow-overlay md:text-[0.8125rem]">
-          {agentDemo.request}
-        </p>
-        <ol className="flex flex-col gap-1 md:gap-1.5">
-          {agentDemo.calls.map((call, index) => (
+      {children}
+    </div>
+  );
+}
+
+/** The app fragment the looks tile restyles: the same markup in every look. */
+function LookSample() {
+  return (
+    <div className="relative grid h-full content-center gap-4 p-5 text-foreground md:grid-cols-[minmax(0,21.25rem)_minmax(0,15.625rem)] md:p-7">
+      <Card padding="md" className="gap-0 self-start">
+        <span className="font-semibold text-base">Invite your team</span>
+        <span className="mt-1 text-[0.8125rem] text-muted-foreground leading-[1.45]">
+          They'll get an email with a link to join Acme.
+        </span>
+        <span className="mt-4 flex gap-2">
+          <Input size="sm" readOnly value="asha@acme.co" aria-label="Email" className="flex-1" />
+          <Select size="sm" value="editor" aria-label="Role">
+            <SelectItem value="editor">Editor</SelectItem>
+          </Select>
+        </span>
+        <span className="mt-4 flex justify-end gap-2">
+          <Button size="sm" variant="ghost">
+            Copy link
+          </Button>
+          <Button size="sm">Send invite</Button>
+        </span>
+      </Card>
+      <div className="grid content-start gap-3">
+        <Card padding="sm" className="flex-row items-center justify-between gap-3">
+          <span>
+            <span className="block font-medium text-[0.8125rem]">Weekly digest</span>
+            <span className="block whitespace-nowrap text-muted-foreground text-xs">
+              Every Monday at 9:00
+            </span>
+          </span>
+          <Switch checked aria-label="Weekly digest" />
+        </Card>
+        <Card padding="sm" className="flex-row items-center justify-between gap-3">
+          <AvatarGroup size="sm">
+            <Avatar name="Asha Kumar" seed="AK" />
+            <Avatar name="Ravi Shah" seed="RS" />
+            <Avatar name="Meera Iyer" seed="MI" />
+          </AvatarGroup>
+          <Badge variant="accent" className="rounded-full">
+            3 editing
+          </Badge>
+        </Card>
+        <Card padding="sm" className="gap-2.5">
+          <span className="flex justify-between text-[0.8125rem]">
+            <span className="font-medium">Uploading logo.svg</span>
+            <span className="text-muted-foreground text-xs">64%</span>
+          </span>
+          <Progress value={64} size="sm" aria-label="Uploading logo.svg" />
+        </Card>
+      </div>
+      <Card padding="sm" className="flex-row flex-wrap items-center gap-x-5 gap-y-3 md:col-span-2">
+        <SegmentedControl
+          size="sm"
+          aria-label="Billing"
+          value="monthly"
+          options={[
+            { value: "monthly", label: "Monthly" },
+            { value: "yearly", label: "Yearly" },
+          ]}
+        />
+        <span className="flex items-baseline gap-2 font-semibold text-[0.9375rem]">
+          Pro <span className="font-normal text-muted-foreground text-xs">$24 per seat</span>
+        </span>
+        <Button size="sm" className="md:ms-auto">
+          Upgrade
+        </Button>
+      </Card>
+    </div>
+  );
+}
+
+/**
+ * "One API, five looks.": the same fragment cycles Flat, Glass and Brutal every few seconds with
+ * the real look styles, until someone picks one. With reduced motion it stays on Flat.
+ */
+function LooksCell() {
+  const ref = useRef<HTMLDivElement>(null);
+  const cycle = useCycle(ref, cycledLooks.length, 1.75);
+  const look = cycledLooks[cycle.index] ?? "flat";
+  return (
+    <Cell id="looks" {...whyKolam.looks} className="lg:row-span-2">
+      <div ref={ref} className="px-5 pt-4 md:px-6 md:pt-5">
+        <SegmentedControl
+          aria-label="Look"
+          className="w-60"
+          fullWidth
+          value={look}
+          onValueChange={(value) => cycle.choose(cycledLooks.indexOf(value as Look))}
+          options={cycledLooks.map((value) => ({ value, label: lookNames[value] }))}
+        />
+      </div>
+      <div
+        data-slot="looks-stage"
+        data-cycling={cycle.playing ? "" : undefined}
+        data-look={look}
+        aria-hidden="true"
+        inert
+        className="relative ms-5 mt-4 flex-1 overflow-hidden rounded-ss-2xl border-border border-s border-t md:ms-6 md:mt-5"
+        style={{ background: "var(--look-backdrop, var(--background-sunken))" }}
+      >
+        <LookSample />
+      </div>
+      <p className="sr-only" aria-live="polite">
+        {cycle.chosen ? `Showing the ${lookNames[look]} look.` : ""}
+      </p>
+    </Cell>
+  );
+}
+
+/** "Update without losing your edits.": the command, then its output wiping in line by line. */
+function UpdateCell() {
+  const lines = [
+    { text: `$ ${updateDemo.command}`, tone: "command" },
+    ...updateDemo.output.map((line) => ({
+      text: line.tone === "success" ? `✔ ${line.text}` : line.text,
+      tone: line.tone,
+    })),
+  ];
+  return (
+    <Cell id="update" {...whyKolam.update}>
+      <div className="relative mt-5 min-h-48 flex-1 md:mt-9 md:min-h-0">
+        <ol
+          data-slot="update-terminal"
+          aria-label="Update transcript"
+          className="absolute start-5 end-0 top-0 -bottom-15 rounded-ss-xl bg-code-surface px-5 py-4.5 font-mono text-[0.75rem] text-code-text leading-[1.75] md:start-6 md:text-[0.8125rem]"
+        >
+          {lines.map((line, index) => (
             <li
-              key={call.tool}
-              data-step={index + 1}
-              className="home-step flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-md border border-border bg-surface px-2.5 py-1 font-mono text-[0.65625rem] md:py-1.5 md:text-[0.71875rem]"
+              key={line.text}
+              data-line={index}
+              style={{ "--line": index } as CSSProperties}
+              className={`home-line flex gap-2.5 whitespace-nowrap ${line.tone === "comment" ? "ps-[calc(1ch+0.625rem)] text-code-comment" : line.tone === "plain" ? "ps-[calc(1ch+0.625rem)]" : ""}`}
             >
-              <span className="text-success-text">✔</span>
-              <span className="text-foreground">{call.tool}</span>
-              <span className="truncate text-muted-foreground">{call.input}</span>
-              <span className="ms-auto shrink-0 text-muted-foreground max-md:hidden">
-                {call.result}
-              </span>
+              {line.tone === "command" ? (
+                <>
+                  <span className="text-code-comment">$</span>
+                  <span className="text-code-text">{updateDemo.command}</span>
+                </>
+              ) : line.tone === "success" ? (
+                <>
+                  <span className="text-code-success">✔</span>
+                  <span>{line.text.slice(2)}</span>
+                </>
+              ) : (
+                line.text
+              )}
             </li>
           ))}
         </ol>
       </div>
-      <ul aria-label="What agents read" className="flex gap-1.5">
-        {agentDemo.surfaces.map((surface) => (
-          <li
-            key={surface}
-            className="rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-[0.65625rem] text-muted-foreground md:text-[0.71875rem]"
-          >
-            {surface}
-          </li>
-        ))}
-      </ul>
-    </div>
+    </Cell>
   );
 }
 
-/** "Why Kolam": four reasons with small demos, then the one link to the migration guide. */
-export function WhyKolam({
-  themeValues,
-  kits,
-}: {
-  themeValues: { name: string; value: string }[];
-  kits: { kits: Kit[]; command: string } | null;
-}) {
+/** "Ready for your coding agent.": a request, then the three Kolam tool calls, one after another. */
+function AgentCell() {
   return (
-    <MotionScope
-      as="section"
-      aria-labelledby="why-title"
-      className="border-border border-y bg-background-sunken px-5 py-14 md:px-6 md:py-22"
-    >
-      <div className="mx-auto flex max-w-page flex-col gap-6 md:gap-10">
-        <div className="flex flex-col gap-2.5 md:gap-3">
-          <h2 id="why-title" className={sectionTitle}>
-            Why Kolam
-          </h2>
-          <p className="lead text-muted-foreground">
-            Copy-in components you can still update, theme and ship as whole apps.
+    <Cell id="agent" {...whyKolam.agent}>
+      <div data-slot="agent-demo" className="@container relative mt-4 min-h-52 flex-1 md:min-h-0">
+        <div className="absolute start-5 end-0 top-0 flex flex-col gap-2 md:start-6">
+          <p className="me-5 self-end md:me-6 rounded-card rounded-ee-xs bg-muted px-3 py-1.5 text-foreground text-xs md:text-[0.8125rem]">
+            {agentDemo.request}
           </p>
+          <ol className="overflow-hidden rounded-s-xl border border-border border-e-0 bg-surface">
+            {agentDemo.calls.map((call, index) => (
+              <li
+                key={call.tool}
+                data-step={index + 1}
+                className="home-step flex h-10 items-center gap-2.5 whitespace-nowrap border-border border-b px-3.5 font-mono text-xs last:border-b-0"
+              >
+                <span className="rounded-badge bg-accent-subtle px-1.5 py-0.5 font-medium text-accent-text">
+                  {call.tool}
+                </span>
+                <span className="text-muted-foreground @max-[28rem]:hidden">{call.input}</span>
+                <span className="ms-auto flex shrink-0 items-center gap-1.5 font-sans text-muted-foreground">
+                  {call.result}
+                  <span className="text-success-text">✔</span>
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-          <ReasonCard
-            id="update"
-            label="kolam update"
-            title="Update without losing your edits"
-            description="Your copy stays yours. kolam diff shows what changed upstream, and updates merge around your edits."
+      </div>
+    </Cell>
+  );
+}
+
+const primitiveNames: Record<Primitives, string> = { "base-ui": "Base UI", radix: "Radix" };
+const primitiveOrder: Primitives[] = ["base-ui", "radix"];
+/** The controls the focus ring visits, in Tab order. */
+const stops = ["save", "notify", "remember", "billing", "volume"] as const;
+
+/**
+ * "Accessible by default.": a focus ring travels across a row of real controls, and the Base UI /
+ * Radix switch alternates every 4 seconds, re-rendering the controls on that primitive with the
+ * same look, until someone chooses. With reduced motion the ring rests on the second control.
+ */
+function AccessibleStrip() {
+  const ref = useRef<HTMLDivElement>(null);
+  const controls = useRef<HTMLDivElement>(null);
+  const cycle = useCycle(ref, primitiveOrder.length, 2.5);
+  const primitives = primitiveOrder[cycle.index] ?? "base-ui";
+  const onScreen = useOnScreen(ref);
+  const motionAllowed = useMotionAllowed();
+  const travelling = onScreen === true && motionAllowed;
+  const [stop, setStop] = useState(1);
+  const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+
+  useEffect(() => {
+    if (!travelling) return;
+    const timer = setTimeout(
+      () => setStop((value) => (value + 1) % stops.length),
+      durationToken("--duration-loop", 1600) * 0.5625,
+    );
+    return () => clearTimeout(timer);
+  }, [travelling, stop]);
+
+  // The ring is measured around its control after every move or re-render.
+  useLayoutEffect(() => {
+    void primitives;
+    const box = controls.current;
+    const target = box?.querySelector<HTMLElement>(`[data-stop="${stops[stop]}"]`);
+    if (!box || !target) return;
+    const outer = box.getBoundingClientRect();
+    const rect = target.getBoundingClientRect();
+    setRing({ x: rect.left - outer.left, y: rect.top - outer.top, w: rect.width, h: rect.height });
+  }, [stop, primitives]);
+
+  return (
+    <Cell id="a11y" {...whyKolam.a11y} className="lg:col-span-2">
+      <div
+        ref={ref}
+        className="flex flex-1 flex-col items-start gap-5 px-5 pt-6 pb-6 md:px-6 lg:flex-row lg:items-center lg:justify-between lg:pt-4"
+      >
+        <PrimitivesProvider value={primitives}>
+          <div
+            ref={controls}
+            data-slot="a11y-controls"
+            data-primitives={primitives}
+            aria-hidden="true"
+            inert
+            className="relative grid grid-cols-[auto_auto] items-center gap-x-5 gap-y-3.5 lg:flex lg:gap-7"
           >
-            <UpdateTerminal />
-          </ReasonCard>
-          <ReasonCard
-            id="theme"
-            label="tokens"
-            title="One theme everywhere"
-            description="Make a theme in Studio once; code, docs and Figma read the same tokens."
-          >
-            <ThemeTokens values={themeValues} />
-          </ReasonCard>
-          {kits ? (
-            <ReasonCard
-              id="kits"
-              label="kits"
-              title="Apps, not just components"
-              description="Whole working screens, free and MIT, installed as source you can change."
-            >
-              <KitsDemo kits={kits.kits} command={kits.command} />
-            </ReasonCard>
-          ) : (
-            <ReasonCard
-              id="agents"
-              label="mcp · llms.txt"
-              title="Ready for your coding agent"
-              description="An MCP server, Markdown docs and an agent skill let your editor's agent find, read and install Kolam components the way the docs describe."
-            >
-              <AgentDemo />
-            </ReasonCard>
-          )}
-          <ReasonCard
-            id="a11y"
-            label="base-ui · radix"
-            title="Accessible by default"
-            description="Keyboard, screen reader and contrast tested on both primitives. Motion respects reduced-motion."
-          >
-            <PrimitivesDemo />
-          </ReasonCard>
-        </ul>
-        <p className="md:-mt-3 md:text-center">
+            <span data-stop="save" className="inline-flex">
+              <Button className="whitespace-nowrap">Save changes</Button>
+            </span>
+            <span data-stop="notify" className="inline-flex px-1 py-1.5">
+              <Switch checked label="Notify me" />
+            </span>
+            <span data-stop="remember" className="inline-flex px-1 py-1.5">
+              <Checkbox checked={stop >= 2} label="Remember me" />
+            </span>
+            <span data-stop="billing" className="inline-flex">
+              <Select value="monthly" aria-label="Billing">
+                <SelectItem value="monthly">Monthly</SelectItem>
+              </Select>
+            </span>
+            <span data-stop="volume" className="col-span-2 inline-flex w-36 py-3">
+              <Slider aria-label="Volume" value={[62]} />
+            </span>
+            {ring ? (
+              <span
+                data-slot="focus-travel"
+                className="home-ring pointer-events-none absolute start-0 top-0 rounded-[calc(var(--radius-control)+2px)] shadow-focus-ring"
+                style={{
+                  translate: `${ring.x}px ${ring.y}px`,
+                  width: ring.w,
+                  height: ring.h,
+                }}
+              />
+            ) : null}
+          </div>
+        </PrimitivesProvider>
+        <SegmentedControl
+          size="sm"
+          aria-label="Primitive"
+          value={primitives}
+          onValueChange={(value) => cycle.choose(primitiveOrder.indexOf(value as Primitives))}
+          options={primitiveOrder.map((value) => ({ value, label: primitiveNames[value] }))}
+        />
+        <p className="sr-only" aria-live="polite">
+          {cycle.chosen ? `The controls, rendered on ${primitiveNames[primitives]}.` : ""}
+        </p>
+      </div>
+    </Cell>
+  );
+}
+
+/** "Why Kolam": four proofs in a ruled grid, then the one link to the migration guide. */
+export function WhyKolam() {
+  return (
+    <MotionScope as="section" aria-labelledby="why-title" className={section}>
+      <div className={wrap}>
+        <div className="mb-7 md:mb-10">
+          <p className={eyebrow}>{whyKolam.eyebrow}</p>
+          <h2 id="why-title" className={sectionTitle}>
+            {whyKolam.title}
+          </h2>
+        </div>
+        <div
+          data-slot="why-grid"
+          className="grid gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-[7fr_5fr] lg:grid-rows-[18.75rem_18.75rem_minmax(14.375rem,auto)]"
+        >
+          <LooksCell />
+          <UpdateCell />
+          <AgentCell />
+          <AccessibleStrip />
+        </div>
+        <p className="mt-6 md:text-center">
           <Link
             href={homeLinks.migrate}
-            className={`inline-flex min-h-touch-min items-center rounded-badge font-medium text-accent-text text-sm underline-offset-4 md:text-[0.9375rem] hover:underline md:min-h-0 pointer-coarse:md:min-h-touch-min ${focusRing}`}
+            className={`inline-flex min-h-touch-min items-center rounded-badge font-medium text-accent-text text-sm underline-offset-4 hover:underline md:min-h-0 md:text-[0.9375rem] pointer-coarse:md:min-h-touch-min ${focusRing}`}
           >
             Coming from shadcn/ui? Migrate in one command →
           </Link>

@@ -4,99 +4,67 @@ import { CopyButton } from "@internal/ui/components/copy-button";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
 import { homeLinks, installCommand } from "./content";
-import { HeroCanvas } from "./hero-canvas";
+import { HeroSilk } from "./hero-background";
+import { HeroChips } from "./hero-chips";
 import { ArrowRightIcon } from "./icons";
 import { MotionScope } from "./motion";
 
-// The faint line that wanders behind the hero: down each side on a wide screen, two short
-// strokes in the corners on a phone.
-const ribbons = {
-  wide: {
-    viewBox: "0 0 1440 980",
-    d: "M1400 40 C1320 200 1200 230 1150 340 C1100 460 1210 560 1300 530 C1390 500 1370 400 1300 400 C1200 400 1180 560 1160 680 C1140 820 1300 900 1420 960 M40 960 C140 880 260 860 280 740 C300 620 180 560 120 600 C60 640 80 740 160 740 C260 740 290 600 260 480 C230 360 120 300 60 180",
-  },
-  phone: {
-    viewBox: "0 0 390 900",
-    d: "M380 20 C330 120 300 140 320 220 C340 300 390 280 380 240 C370 200 330 230 340 320 M10 880 C60 820 40 760 20 720",
-  },
-} as const;
-
-function Ribbon({ size, className }: { size: keyof typeof ribbons; className: string }) {
+/**
+ * The hero's ground: a still kolam dot grid. A soft light drifts across it and the dots it passes
+ * warm to the accent: the dots are holes in a cover of the page colour, and the light moves under
+ * them with a transform. The silk lines drift over it on a canvas. All of it is decorative.
+ */
+function HeroGround() {
   return (
-    <svg
-      aria-hidden="true"
-      focusable={false}
-      viewBox={ribbons[size].viewBox}
-      preserveAspectRatio="none"
-      className={`pointer-events-none absolute inset-0 size-full fill-none stroke-accent/40 ${className}`}
-    >
-      <path
-        data-slot="hero-ribbon"
-        className="home-ribbon"
-        pathLength={1}
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        d={ribbons[size].d}
-      />
-    </svg>
+    <div data-slot="hero-ground" aria-hidden="true" className="absolute inset-0 -z-1">
+      <div className="home-hero-grid absolute inset-0">
+        <div className="home-hero-light" />
+      </div>
+      <div className="home-hero-stencil absolute inset-0" />
+      <HeroSilk />
+    </div>
   );
 }
 
 /**
- * The hero: headline, lead, the two calls to action and the install command, all rendered on the
- * server so the headline paints first, then the kolam drawing.
+ * The hero: the pill, headline, lead, the two calls to action and the install command, centred
+ * over the dot grid and rendered on the server so the headline paints first. On a wide screen four
+ * chips float around the copy; they are pictures, so nothing in them takes focus.
  */
 export function Hero({ studioPill }: { studioPill: boolean }) {
   return (
-    <MotionScope as="section" aria-labelledby="home-title" className="relative overflow-hidden">
-      <div aria-hidden="true" className="home-hero-dots absolute inset-0" />
-      <Ribbon size="wide" className="max-md:hidden" />
-      <Ribbon size="phone" className="md:hidden" />
+    <MotionScope
+      as="section"
+      aria-labelledby="home-title"
+      className="relative isolate overflow-hidden border-border border-b md:min-h-[43.5rem]"
+    >
+      <HeroGround />
 
-      <div className="relative flex flex-col items-start gap-5 px-5 pt-11 pb-12 md:items-center md:gap-6 md:px-6 md:pt-18 md:text-center">
+      <div
+        className={`relative flex flex-col items-center px-5 pb-16 text-center md:px-6 md:pb-28 ${studioPill ? "pt-12 md:pt-24" : "pt-16 md:pt-[8.5rem]"}`}
+      >
         {studioPill ? (
           <Link
             href={homeLinks.studio}
-            className={`inline-flex items-center gap-2 rounded-full border border-border bg-background py-1 ps-1 pe-3 text-muted-foreground text-xs transition-colors duration-(--duration-fast) ease-standard hover:text-foreground pointer-coarse:min-h-touch-min md:text-[0.8125rem] ${focusRing}`}
+            className={`mb-5 inline-flex h-8 items-center gap-2 rounded-full border border-border bg-background ps-1 pe-3 font-medium text-[0.84375rem] text-foreground transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover pointer-coarse:min-h-touch-min md:mb-7 ${focusRing}`}
           >
             <Badge variant="accent" className="rounded-full">
               New
             </Badge>
             Kolam Studio is here
+            <ArrowRightIcon className="size-3.5" />
           </Link>
         ) : null}
         <h1
           id="home-title"
-          className="max-w-4xl font-semibold text-4xl text-foreground leading-[1.1] tracking-[-0.025em] md:text-6xl md:leading-[1.04] md:tracking-[-0.035em]"
+          className="max-w-[15ch] text-balance font-semibold text-[2.75rem] text-foreground leading-[1.02] tracking-[-0.04em] md:text-[4.5rem]"
         >
-          {/* A fixed line break on a wide screen, so the headline keeps its two lines while the
-              web font loads. */}
-          The UI kit you copy, theme <br className="max-lg:hidden" />
-          and{" "}
-          <span className="relative whitespace-nowrap">
-            own.
-            <svg
-              aria-hidden="true"
-              focusable={false}
-              viewBox="0 0 120 16"
-              preserveAspectRatio="none"
-              className="absolute inset-x-0 -bottom-2 h-2.5 w-full overflow-visible fill-none stroke-accent md:-bottom-2.5 md:h-3.5"
-            >
-              <path
-                data-slot="hero-underline"
-                className="home-underline"
-                pathLength={1}
-                d="M2 10 Q20 2 38 9 Q50 14 60 8 Q70 2 82 9 Q100 16 118 6"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
+          The UI kit you copy, theme and own.
         </h1>
-        <p className="lead max-w-2xl text-muted-foreground">
+        <p className="mt-4 max-w-[46ch] text-[1.0625rem] text-muted-foreground leading-normal md:mt-5.5 md:text-[1.1875rem]">
           Components, blocks and templates for React. One command to add, one file to own.
         </p>
-        <div className="grid w-full grid-cols-2 gap-2.5 md:flex md:w-auto md:justify-center md:gap-3">
+        <div className="mt-7 grid w-full grid-cols-2 gap-2.5 md:mt-8 md:flex md:w-auto md:justify-center">
           <Button
             size="lg"
             endIcon={<ArrowRightIcon />}
@@ -111,18 +79,25 @@ export function Hero({ studioPill }: { studioPill: boolean }) {
         </div>
         <div
           data-slot="install-command"
-          className="flex h-12 w-full items-center gap-3 rounded-card border border-border bg-background ps-4 pe-1.5 text-start shadow-overlay md:w-auto"
+          className="mt-4 flex h-11 w-full items-center gap-3 rounded-control border border-border bg-background ps-3.5 pe-1.5 text-start md:mt-5 md:h-10 md:w-auto"
         >
-          <code className="code flex-1 whitespace-nowrap text-foreground md:text-[0.9375rem]">
-            <span aria-hidden="true" className="me-3 select-none text-faint-foreground">
+          <code className="code flex-1 whitespace-nowrap text-[0.8125rem] text-foreground">
+            <span aria-hidden="true" className="me-2.5 select-none text-faint-foreground">
               $
             </span>
             {installCommand}
           </code>
-          <CopyButton value={installCommand} label="Copy" variant="inline" className="bg-muted" />
+          <CopyButton
+            value={installCommand}
+            label="Copy"
+            variant="inline"
+            size="sm"
+            className="bg-background-sunken"
+          />
         </div>
-        <HeroCanvas />
       </div>
+
+      <HeroChips />
     </MotionScope>
   );
 }
