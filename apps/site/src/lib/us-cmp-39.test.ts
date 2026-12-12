@@ -189,6 +189,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       theme: "kolam",
       mode: "light",
       primitives: "radix",
+      look: "flat",
     });
     expect(parsePreviewSettings("not json").primitives).toBe("base-ui");
     expect(previewUrl("dialog", { primitives: "radix" })).toBe("/preview/dialog?primitives=radix");

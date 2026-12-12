@@ -10,6 +10,7 @@ import {
   readComponentDocs,
   renderToAsChild,
   withoutForcedStates,
+  withoutPreviewControls,
 } from "../src/component-docs.ts";
 import { componentMarkdown, componentPrompt, installNote } from "../src/component-markdown.ts";
 import { readEffectMeta } from "../src/effect-controls.ts";
@@ -114,6 +115,20 @@ describe("US-CMP-43 Build every component page from one template", () => {
     expect(withoutForcedStates('<A data-state-focus={focus ? "" : undefined}>')).toBe("<A>");
     expect(withoutForcedStates('<A data-state-hover="" b>')).toBe("<A b>");
     expect(withoutForcedStates("<A\n  data-state-focus\n/>")).toBe("<A\n/>");
+  });
+
+  it("leaves the preview's controls and caption out of an example's source", () => {
+    const field = doc("field").examples.find((example) => example.slug === "default");
+    const source = field?.source["base-ui"] ?? "";
+    expect(source).toContain("export function FieldDemo(");
+    expect(source).not.toContain("export const controls");
+    expect(source).not.toContain("export const caption");
+    expect(source).not.toContain("The props the docs preview tunes");
+    expect(
+      withoutPreviewControls(
+        'import { A } from ".";\n\n/** Tuned. */\nexport const controls = [\n  { prop: "a" },\n] as const;\n\nexport const caption = "<A>";\n\nexport function ADemo() {}\n',
+      ),
+    ).toBe('import { A } from ".";\n\nexport function ADemo() {}\n');
   });
 
   it("gives every component a summary, an install command, an example and accessibility notes", () => {

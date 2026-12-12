@@ -2,22 +2,28 @@
 
 import { Button } from "@internal/ui/components/button";
 import { CopyButton } from "@internal/ui/components/copy-button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuItem,
-  DropdownMenuRadioGroup,
-  DropdownMenuRadioItem,
-  DropdownMenuSeparator,
-} from "@internal/ui/components/dropdown-menu";
+import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown-menu";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import { Toggle } from "@internal/ui/components/toggle";
-import { useState } from "react";
+import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
+import { exampleControls } from "@internal/ui/controls";
+import { fieldSurface } from "@internal/ui/system/control";
+import { type ReactNode, useId, useMemo, useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
-import { MonitorIcon, MoonIcon, PhoneIcon } from "@/components/site/icons";
-import { type PreviewPrimitives, previewUrl } from "@/lib/components/preview-settings";
+import { CustomisePanel } from "@/components/live-playground/customise-panel";
+import { MonitorIcon, PhoneIcon } from "@/components/site/icons";
+import { captionFor, changedProps, playgroundControls } from "@/lib/components/example-props";
+import {
+  defaultPreviewSettings,
+  type PreviewLook,
+  type PreviewPrimitives,
+  previewLookNames,
+  previewLooks,
+  previewUrl,
+} from "@/lib/components/preview-settings";
+import type { ControlValue, ControlValues } from "@/lib/live-playground/controls";
 import { useExample } from "./examples";
 import { usePreviewSettings } from "./use-preview-settings";
 
@@ -43,14 +49,96 @@ export interface ComponentPreviewProps {
 /** The phone width the "Phone view" preview narrows to. */
 const phoneWidth = 390;
 
+/** The short name a tile shows where the full one doesn't fit. */
+const tileText: Partial<Record<PreviewLook, string>> = { enterprise: "Enterp." };
+
 function copy(text: string) {
   void navigator.clipboard?.writeText(text).catch(() => {});
 }
 
+/** A setting in the rail: its label at the left and the control at the right. */
+function InlineRow({
+  labelId,
+  label,
+  children,
+  className,
+}: {
+  labelId: string;
+  label: string;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`flex items-center justify-between gap-3 text-sm ${className ?? ""}`}>
+      <span id={labelId} className="text-foreground">
+        {label}
+      </span>
+      <div className="w-34">{children}</div>
+    </div>
+  );
+}
+
 /**
- * The live preview of the chosen example in an iframe of /preview/<name>, switchable by primitives,
- * theme, mode and width, and its source in the chosen primitives. The primitives choice is kept in
- * the browser, so the next component page opens on it too.
+ * The five look tiles: each draws a small field with the look's own tokens on the look's own
+ * ground, with its name, as a toggle button; the pressed one is the look the preview uses.
+ */
+function LookTiles({
+  look,
+  onChange,
+}: {
+  look: PreviewLook;
+  onChange: (look: PreviewLook) => void;
+}) {
+  const labelId = useId();
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-baseline justify-between gap-3 text-sm">
+        <span id={labelId} className="text-foreground">
+          Look
+        </span>
+        <span className="font-mono text-muted-foreground text-xs" data-testid="look-name">
+          {previewLookNames[look]}
+        </span>
+      </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: a row of toggle buttons, not a form fieldset. */}
+      <div role="group" aria-labelledby={labelId} className="grid grid-cols-5 gap-1.5">
+        {previewLooks.map((id) => (
+          <Toggle
+            key={id}
+            variant="outline"
+            size="sm"
+            pressed={look === id}
+            onPressedChange={() => onChange(id)}
+            data-look-tile={id}
+            className="h-auto! min-w-0 flex-col gap-1 px-0.5 pt-1.5 pb-1 font-normal text-[0.625rem] text-muted-foreground aria-pressed:bg-surface aria-pressed:text-foreground aria-pressed:ring-1 aria-pressed:ring-foreground aria-pressed:hover:bg-hover"
+          >
+            <span
+              aria-hidden="true"
+              data-look={id}
+              className="flex h-4.5 w-7 shrink-0 items-center justify-center overflow-hidden rounded-badge"
+            >
+              <span className={`block h-3 w-5.5 ${fieldSurface}`} />
+            </span>
+            {tileText[id] ? (
+              <>
+                <span aria-hidden="true">{tileText[id]}</span>
+                <span className="sr-only">{previewLookNames[id]}</span>
+              </>
+            ) : (
+              previewLookNames[id]
+            )}
+          </Toggle>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The live preview of the chosen example in an iframe of /preview/<name>, beside the Customise
+ * rail: theme, look, mode, width and primitives, kept in the browser so every component page
+ * opens with them, then the example's own props, which start from its defaults on every page.
+ * Under 640 px the rail folds into a Customise row under the stage, without Width.
  */
 export function ComponentPreview({
   name,
@@ -61,12 +149,16 @@ export function ComponentPreview({
   markdown,
   radix,
 }: ComponentPreviewProps) {
-  const { selected } = useExample();
+  const { selected, select } = useExample();
   const { settings, update, ready } = usePreviewSettings();
   const [tab, setTab] = useState("preview");
   const [phone, setPhone] = useState(false);
   // The phone menu renders inside the page's main landmark rather than at the end of the body.
   const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null);
+  const modeLabel = useId();
+  const widthLabel = useId();
+  const primitivesLabel = useId();
+  const themeLabel = useId();
   const example = examples.find((candidate) => candidate.slug === selected) ?? examples[0];
   const theme = themes.find((candidate) => candidate.id === settings.theme) ?? themes[0];
   const darkAllowed = theme?.dark ?? true;
@@ -79,32 +171,109 @@ export function ComponentPreview({
       : example.source["base-ui"]
     : "";
 
-  const themeSelect = (
-    <Select
-      aria-label="Theme"
-      size="sm"
-      value={theme?.id}
-      onValueChange={(value) => update({ theme: value })}
-    >
-      {themes.map((option) => (
-        <SelectItem key={option.id} value={option.id}>
-          {option.name}
-        </SelectItem>
-      ))}
-    </Select>
-  );
+  // The example's props: never stored, and back to the defaults for another example.
+  const tuned = example ? exampleControls[name]?.[example.slug] : undefined;
+  const controls = useMemo(() => (tuned ? playgroundControls(tuned.controls) : []), [tuned]);
+  const slug = example?.slug ?? "";
+  const [props, setProps] = useState<{ slug: string; values: ControlValues }>({
+    slug,
+    values: {},
+  });
+  // Another example starts from its own defaults, and so does this one when it comes back.
+  if (props.slug !== slug) setProps({ slug, values: {} });
+  const values = props.slug === slug ? props.values : {};
+  const setProp = (prop: string, value: ControlValue) =>
+    setProps({ slug, values: { ...values, [prop]: value } });
+  const caption = tuned ? captionFor(tuned, values) : undefined;
 
-  const primitivesControl = (
-    <SegmentedControl
-      aria-label="Primitives"
-      size="sm"
-      value={primitives}
-      onValueChange={(value) => update({ primitives: value as PreviewPrimitives })}
-      options={[
-        { value: "base-ui", label: "Base UI" },
-        { value: "radix", label: "Radix", disabled: !radix },
-      ]}
-    />
+  const reset = () => {
+    update({ ...defaultPreviewSettings });
+    setPhone(false);
+    setProps({ slug, values: {} });
+  };
+
+  const previewGroup = (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2 text-sm">
+        <span id={themeLabel} className="text-foreground">
+          Theme
+        </span>
+        <Select
+          aria-labelledby={themeLabel}
+          size="sm"
+          value={theme?.id}
+          onValueChange={(value) => update({ theme: value })}
+        >
+          {themes.map((option) => (
+            <SelectItem key={option.id} value={option.id}>
+              {option.name}
+            </SelectItem>
+          ))}
+        </Select>
+      </div>
+      <LookTiles look={settings.look} onChange={(look) => update({ look })} />
+      <InlineRow labelId={modeLabel} label="Mode">
+        <ToggleGroup
+          type="single"
+          required
+          size="sm"
+          aria-labelledby={modeLabel}
+          value={mode}
+          onValueChange={(value) => {
+            if (value === "light" || value === "dark") update({ mode: value });
+          }}
+          className="grid w-full grid-cols-2"
+        >
+          <ToggleGroupItem value="light">Light</ToggleGroupItem>
+          <ToggleGroupItem value="dark" disabled={!darkAllowed}>
+            Dark
+          </ToggleGroupItem>
+        </ToggleGroup>
+      </InlineRow>
+      {/* A phone already shows the preview at phone width, so Width is left out under 640 px. */}
+      <InlineRow labelId={widthLabel} label="Width" className="max-sm:hidden">
+        <SegmentedControl
+          aria-label="Preview width"
+          size="sm"
+          fullWidth
+          value={phone ? "phone" : "desktop"}
+          onValueChange={(value) => setPhone(value === "phone")}
+          options={[
+            {
+              value: "desktop",
+              label: (
+                <>
+                  <MonitorIcon className="size-4" />
+                  <span className="sr-only">Desktop</span>
+                </>
+              ),
+            },
+            {
+              value: "phone",
+              label: (
+                <>
+                  <PhoneIcon className="size-4" />
+                  <span className="sr-only">Phone</span>
+                </>
+              ),
+            },
+          ]}
+        />
+      </InlineRow>
+      <InlineRow labelId={primitivesLabel} label="Primitives">
+        <SegmentedControl
+          aria-labelledby={primitivesLabel}
+          size="sm"
+          fullWidth
+          value={primitives}
+          onValueChange={(value) => update({ primitives: value as PreviewPrimitives })}
+          options={[
+            { value: "base-ui", label: "Base UI" },
+            { value: "radix", label: "Radix", disabled: !radix },
+          ]}
+        />
+      </InlineRow>
+    </div>
   );
 
   return (
@@ -115,139 +284,50 @@ export function ComponentPreview({
         className="mt-8 scroll-mt-22 overflow-hidden rounded-card border border-border"
       >
         <Tabs value={tab} onValueChange={setTab} variant="pill" className="gap-0">
-          <div className="flex flex-col gap-2 border-border border-b p-2">
-            <div className="flex flex-wrap items-center gap-2">
-              {/* On phones the two tabs share the full width. */}
-              <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
-                <TabsList aria-label="Preview or code" className="w-full sm:w-max">
-                  <TabsTab value="preview" className="flex-1 sm:flex-none">
-                    Preview
-                  </TabsTab>
-                  <TabsTab value="code" className="flex-1 sm:flex-none">
-                    Code
-                  </TabsTab>
-                </TabsList>
+          <div className="flex flex-wrap items-center gap-2 border-border border-b p-2">
+            {/* On phones the two tabs share the full width. */}
+            <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
+              <TabsList aria-label="Preview or code" className="w-full sm:w-max">
+                <TabsTab value="preview" className="flex-1 sm:flex-none">
+                  Preview
+                </TabsTab>
+                <TabsTab value="code" className="flex-1 sm:flex-none">
+                  Code
+                </TabsTab>
+              </TabsList>
+            </div>
+            {examples.length > 1 ? (
+              <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
+                <Select
+                  aria-label="Example"
+                  size="sm"
+                  value={example?.slug}
+                  onValueChange={(value) => {
+                    if (value) select(value);
+                  }}
+                >
+                  {examples.map((option) => (
+                    <SelectItem key={option.slug} value={option.slug}>
+                      {option.title}
+                    </SelectItem>
+                  ))}
+                </Select>
               </div>
-              <div className="hidden items-center gap-2 sm:ms-auto sm:flex">
-                <CopyButton value={prompt} label="Copy prompt" />
-                <CopyButton value={markdown} label="Copy as Markdown" />
-              </div>
+            ) : null}
+            <div className="ms-auto hidden items-center gap-2 sm:flex">
+              <CopyButton value={prompt} label="Copy prompt" />
+              <CopyButton value={markdown} label="Copy as Markdown" />
             </div>
-            <div className="hidden flex-wrap items-center gap-2 sm:flex">
-              {primitivesControl}
-              <div className="w-36">{themeSelect}</div>
-              <Toggle
-                variant="outline"
-                size="sm"
-                aria-label="Preview in dark mode"
-                pressed={mode === "dark"}
-                disabled={!darkAllowed}
-                onPressedChange={(pressed) => update({ mode: pressed ? "dark" : "light" })}
-              >
-                <MoonIcon />
-              </Toggle>
-              <SegmentedControl
-                aria-label="Preview width"
-                size="sm"
-                value={phone ? "phone" : "desktop"}
-                onValueChange={(value) => setPhone(value === "phone")}
-                options={[
-                  {
-                    value: "desktop",
-                    label: (
-                      <>
-                        <MonitorIcon className="size-4" />
-                        <span className="sr-only">Desktop</span>
-                      </>
-                    ),
-                  },
-                  {
-                    value: "phone",
-                    label: (
-                      <>
-                        <PhoneIcon className="size-4" />
-                        <span className="sr-only">Phone</span>
-                      </>
-                    ),
-                  },
-                ]}
-              />
-            </div>
-          </div>
-          <TabsPanel value="preview">
-            <div className="flex justify-center bg-backdrop-sample">
-              {ready && example ? (
-                <iframe
-                  key={example.slug}
-                  title={`${title} example: ${example.title}`}
-                  src={previewUrl(name, {
-                    example: example.slug,
-                    theme: theme?.id,
-                    mode,
-                    primitives,
-                    width: phone ? phoneWidth : undefined,
-                  })}
-                  data-testid="component-preview"
-                  className={
-                    phone
-                      ? "h-176 w-[390px] max-w-full border-border border-x bg-background"
-                      : "h-112 w-full bg-background"
-                  }
-                />
-              ) : (
-                <div className="h-112 w-full" />
-              )}
-            </div>
-          </TabsPanel>
-          <TabsPanel value="code">
-            <div className="flex items-center justify-between gap-2 border-border border-b px-3 py-2 sm:hidden">
-              <span className="text-muted-foreground text-sm">{example?.title}</span>
+            <div className="ms-auto sm:hidden">
               <DropdownMenu
                 align="end"
                 container={menuContainer}
                 trigger={
                   <Button variant="outline" size="sm">
-                    More options
+                    More
                   </Button>
                 }
               >
-                {radix ? (
-                  <>
-                    <DropdownMenuRadioGroup
-                      label="Primitives"
-                      value={primitives}
-                      onValueChange={(value: string) =>
-                        update({ primitives: value as PreviewPrimitives })
-                      }
-                    >
-                      <DropdownMenuRadioItem value="base-ui">Base UI</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="radix">Radix</DropdownMenuRadioItem>
-                    </DropdownMenuRadioGroup>
-                    <DropdownMenuSeparator />
-                  </>
-                ) : null}
-                <DropdownMenuRadioGroup
-                  label="Theme"
-                  value={theme?.id ?? "kolam"}
-                  onValueChange={(value: string) => update({ theme: value })}
-                >
-                  {themes.map((option) => (
-                    <DropdownMenuRadioItem key={option.id} value={option.id}>
-                      {option.name}
-                    </DropdownMenuRadioItem>
-                  ))}
-                </DropdownMenuRadioGroup>
-                <DropdownMenuSeparator />
-                <DropdownMenuCheckboxItem
-                  checked={mode === "dark"}
-                  disabled={!darkAllowed}
-                  onCheckedChange={(checked: boolean) =>
-                    update({ mode: checked ? "dark" : "light" })
-                  }
-                >
-                  Dark mode
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => copy(prompt)} onSelect={() => copy(prompt)}>
                   Copy prompt
                 </DropdownMenuItem>
@@ -256,15 +336,81 @@ export function ComponentPreview({
                 </DropdownMenuItem>
               </DropdownMenu>
             </div>
-            <CodeBlock
-              code={source}
-              language="tsx"
-              title={`${name}.tsx`}
-              collapseAfter={false}
-              className="[&_pre]:max-h-112 [&_pre]:overflow-auto"
-              data-testid="example-source"
+          </div>
+          <div className="grid sm:grid-cols-[minmax(0,1fr)_17rem]">
+            <div className="flex min-w-0 flex-col">
+              <TabsPanel value="preview" className="flex flex-1 flex-col">
+                <div className="flex flex-1 flex-col items-center gap-3 bg-backdrop-sample pb-3">
+                  {ready && example ? (
+                    <iframe
+                      key={example.slug}
+                      title={`${title} example: ${example.title}`}
+                      src={previewUrl(name, {
+                        example: example.slug,
+                        theme: theme?.id,
+                        mode,
+                        primitives,
+                        look: settings.look,
+                        width: phone ? phoneWidth : undefined,
+                        props: changedProps(controls, values),
+                      })}
+                      data-testid="component-preview"
+                      className={
+                        phone
+                          ? "h-176 w-[390px] max-w-full border-border border-x bg-background"
+                          : "min-h-112 w-full flex-1 bg-background"
+                      }
+                    />
+                  ) : (
+                    <div className="h-112 w-full" />
+                  )}
+                  {caption ? (
+                    <p
+                      data-testid="stage-caption"
+                      className="mx-3 max-w-full rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]"
+                    >
+                      {caption.open}
+                      {caption.props.map((prop) => (
+                        <span key={prop.text}>
+                          {" "}
+                          {prop.changed ? (
+                            <span className="text-accent-text" data-changed="">
+                              {prop.text}
+                            </span>
+                          ) : (
+                            prop.text
+                          )}
+                        </span>
+                      ))}
+                      {caption.close}
+                    </p>
+                  ) : null}
+                </div>
+              </TabsPanel>
+              <TabsPanel value="code">
+                <CodeBlock
+                  code={source}
+                  language="tsx"
+                  title={`${name}.tsx`}
+                  collapseAfter={false}
+                  className="[&_pre]:max-h-112 [&_pre]:overflow-auto"
+                  data-testid="example-source"
+                />
+              </TabsPanel>
+            </div>
+            <CustomisePanel
+              groups={[
+                { id: "preview", title: "Preview", aside: "every page", content: previewGroup },
+              ]}
+              controls={controls}
+              controlsGroup={{ title: "Props", aside: "this example" }}
+              headingLevel={2}
+              values={values}
+              onChange={setProp}
+              onReset={reset}
+              className="border-border border-t sm:border-t-0 sm:border-s"
             />
-          </TabsPanel>
+          </div>
         </Tabs>
       </section>
       <div ref={setMenuContainer} />

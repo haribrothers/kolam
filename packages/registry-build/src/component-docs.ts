@@ -328,7 +328,7 @@ async function readExamples(
   const examples = slugs.map((slug) => ({
     slug,
     title: exampleTitle(slug),
-    raw: found.get(slug) ?? "",
+    raw: withoutPreviewControls(found.get(slug) ?? ""),
   }));
   // The states sheet is the last example: every variant, size and state side by side.
   const sheet = `${name}.states.tsx`;
@@ -337,6 +337,20 @@ async function readExamples(
     examples.push({ slug: allVariants, title: exampleTitle(allVariants), raw });
   }
   return examples;
+}
+
+/**
+ * A demo's source without what only the docs preview reads: the `controls` its Customise rail
+ * tunes and the `caption` it writes them into, each with the doc comment above it. A project
+ * copying the example doesn't need them.
+ */
+export function withoutPreviewControls(source: string): string {
+  return source
+    .replace(
+      /(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const controls = \[[\s\S]*?\n\] as const;\n\n?/,
+      "",
+    )
+    .replace(/(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const caption = [^\n]*;\n\n?/, "");
 }
 
 /** The slug of the example made from a component's states sheet. */

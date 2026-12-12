@@ -296,9 +296,74 @@ function Control({
   }
 }
 
+/** A group of settings above the controls, under its own small heading. */
+export interface CustomiseGroup {
+  id: string;
+  title: string;
+  /** Said at the right of the heading, such as "every page". */
+  aside?: string;
+  content: ReactNode;
+}
+
+/** A group's heading: 11 px uppercase, with its aside at the right. */
+function GroupHeading({
+  id,
+  title,
+  aside,
+  level,
+}: {
+  id: string;
+  title: string;
+  aside?: string;
+  level: 3 | 4;
+}) {
+  const Tag = level === 3 ? "h3" : "h4";
+  return (
+    <Tag
+      id={id}
+      className="flex items-baseline justify-between gap-3 font-medium text-[0.6875rem] text-muted-foreground uppercase tracking-wide"
+    >
+      {title}
+      {aside ? <span className="normal-case tracking-normal">{aside}</span> : null}
+    </Tag>
+  );
+}
+
+function Group({
+  id,
+  title,
+  aside,
+  level,
+  children,
+}: {
+  id: string;
+  title: string;
+  aside?: string;
+  level: 3 | 4;
+  children: ReactNode;
+}) {
+  const headingId = useId();
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: a group of settings under a heading, not a form fieldset.
+    <div
+      role="group"
+      aria-labelledby={headingId}
+      data-group={id}
+      className="flex flex-col gap-4 border-border not-first:border-t not-first:pt-5"
+    >
+      <GroupHeading id={headingId} title={title} aside={aside} level={level} />
+      {children}
+    </div>
+  );
+}
+
 export interface CustomisePanelProps {
   /** What to tune: an item's `meta.controls`, or controls written the same way. */
   controls: readonly PlaygroundControl[];
+  /** Groups of settings above the controls, such as a preview's theme and look. */
+  groups?: readonly CustomiseGroup[];
+  /** Puts the controls in a group of their own under this heading; left out with no controls. */
+  controlsGroup?: { title: string; aside?: string };
   values: ControlValues;
   onChange: (prop: string, value: ControlValue) => void;
   /** Every control back to its default. */
@@ -309,6 +374,8 @@ export interface CustomisePanelProps {
   hints?: readonly { id: string; text: ReactNode }[];
   /** The stage's theme and mode attributes, so colour swatches show the stage's colours. */
   swatchScope?: Record<string, string | undefined>;
+  /** The panel heading's level; its groups' headings sit one below. */
+  headingLevel?: 2 | 3;
   className?: string;
 }
 
@@ -318,17 +385,31 @@ export interface CustomisePanelProps {
  */
 export function CustomisePanel({
   controls,
+  groups = [],
+  controlsGroup,
   values,
   onChange,
   onReset,
   note,
   hints = [],
   swatchScope = {},
+  headingLevel = 3,
   className,
 }: CustomisePanelProps) {
   const [open, setOpen] = useState(false);
   const bodyId = useId();
   const headingId = useId();
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  const groupLevel = headingLevel === 2 ? 3 : 4;
+  const controlRows = controls.map((control) => (
+    <Control
+      key={control.prop}
+      control={control}
+      value={values[control.prop] ?? control.default}
+      onChange={(value) => onChange(control.prop, value)}
+      swatchScope={swatchScope}
+    />
+  ));
   return (
     <section
       aria-labelledby={headingId}
@@ -337,7 +418,7 @@ export function CustomisePanel({
       className={`flex flex-col gap-4 p-4 ${className ?? ""}`}
     >
       <div className="flex items-center justify-between gap-3">
-        <h3 id={headingId} className="font-semibold text-foreground text-sm">
+        <Heading id={headingId} className="font-semibold text-foreground text-sm">
           {/* On a phone the heading opens and closes the panel; from 640 px it is always open. */}
           <button
             type="button"
@@ -360,7 +441,7 @@ export function CustomisePanel({
             </svg>
           </button>
           <span className="max-sm:hidden">Customise</span>
-        </h3>
+        </Heading>
         <Button variant="ghost" size="sm" onClick={onReset} className={open ? "" : "max-sm:hidden"}>
           Reset
         </Button>
@@ -370,15 +451,31 @@ export function CustomisePanel({
         data-testid="customise-controls"
         className={`flex-col gap-5 ${open ? "flex" : "flex max-sm:hidden"}`}
       >
-        {controls.map((control) => (
-          <Control
-            key={control.prop}
-            control={control}
-            value={values[control.prop] ?? control.default}
-            onChange={(value) => onChange(control.prop, value)}
-            swatchScope={swatchScope}
-          />
+        {groups.map((group) => (
+          <Group
+            key={group.id}
+            id={group.id}
+            title={group.title}
+            aside={group.aside}
+            level={groupLevel}
+          >
+            {group.content}
+          </Group>
         ))}
+        {controlsGroup ? (
+          controls.length > 0 ? (
+            <Group
+              id="controls"
+              title={controlsGroup.title}
+              aside={controlsGroup.aside}
+              level={groupLevel}
+            >
+              {controlRows}
+            </Group>
+          ) : null
+        ) : (
+          controlRows
+        )}
         {hints.map((hint) => (
           <p key={hint.id} className="text-muted-foreground text-xs" data-testid={hint.id}>
             {hint.text}

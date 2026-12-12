@@ -37,12 +37,40 @@ for (const scheme of ["light", "dark"] as const) {
   }
 }
 
+test("the Customise rail with a Props group has no axe violations, open on a phone too", async ({
+  page,
+}) => {
+  await page.goto("/docs/components/field");
+  await expect(page.getByRole("group", { name: "Props" })).toBeVisible();
+  await page.getByRole("button", { name: "Brutal" }).click();
+  await expect(
+    page.frameLocator('[data-testid="component-preview"]').locator("main[data-ready]"),
+  ).toBeAttached();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Customise" }).click();
+  await expect(page.getByRole("group", { name: "Preview" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+for (const look of ["glass", "brutal", "material", "enterprise"]) {
+  for (const mode of ["light", "dark"]) {
+    test(`field with a floating label · ${look} · ${mode} has no axe violations`, async ({
+      page,
+    }) => {
+      await page.goto(`/preview/field?example=floating-label&look=${look}&mode=${mode}`);
+      await expect(page.locator("main[data-ready]")).toBeVisible();
+      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    });
+  }
+}
+
 test("the Code tab and its phone menu have no axe violations", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/docs/components/dialog");
   await page.getByRole("tab", { name: "Code" }).click();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "More", exact: true }).click();
   await expect(page.getByRole("menu")).toBeVisible();
   // The menu fades in; check its colours once it has.
   await page.waitForFunction(() =>

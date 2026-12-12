@@ -99,6 +99,41 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
     await expect.poll(async () => Math.round((await sheet.boundingBox())?.x ?? -1)).toBe(0);
   });
 
+  test("folds the Customise rail into a closed row under the stage, without Width, and Reset only while open (D-200)", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/field");
+    const panel = page.getByTestId("customise-panel");
+    const toggle = panel.getByRole("button", { name: "Customise" });
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    const stage = await page.getByTestId("component-preview").boundingBox();
+    const row = await panel.boundingBox();
+    expect(row?.y ?? 0).toBeGreaterThanOrEqual((stage?.y ?? 0) + (stage?.height ?? 0));
+    await expect(panel.getByRole("button", { name: "Reset" })).toBeHidden();
+    await expect(page.getByRole("combobox", { name: "Theme" })).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(panel.getByRole("button", { name: "Reset" })).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Preview" })).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Props" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Look" })).toBeVisible();
+    await expect(panel.getByRole("group", { name: "Mode" })).toBeVisible();
+    await expect(panel.getByRole("radiogroup", { name: "Primitives" })).toBeVisible();
+    await expect(panel.getByRole("radiogroup", { name: "Preview width" })).toBeHidden();
+    await panel.getByRole("button", { name: "Glass" }).click();
+    await expect(page.getByTestId("component-preview")).toHaveAttribute("src", /look=glass/);
+  });
+
+  test("moves the copy buttons into a More menu on phones", async ({ page }) => {
+    await page.goto("/docs/components/dialog");
+    await expect(page.getByRole("button", { name: "Copy prompt" })).toBeHidden();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    const menu = page.getByRole("menu");
+    await expect(menu.getByRole("menuitem", { name: "Copy prompt" })).toBeVisible();
+    await expect(menu.getByRole("menuitem", { name: "Copy as Markdown" })).toBeVisible();
+  });
+
   test("scrolls the install command sideways instead of wrapping it", async ({ page }) => {
     await page.goto("/docs/components/date-range-picker");
     const command = page.getByRole("region", { name: "Installation" }).locator("pre");

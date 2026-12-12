@@ -2,6 +2,7 @@ import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
 import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
+import { previewLooks, propParamPrefix } from "@/lib/components/preview-settings";
 import { PreviewFrame } from "./preview-frame";
 
 const modes = ["light", "dark"] as const;
@@ -34,7 +35,9 @@ export function generateStaticParams() {
 /**
  * Renders one component's demos for previews and accessibility checks:
  * `?mode=light|dark`, `?theme=<free theme id>` (high contrast is light only),
- * `?primitives=base-ui|radix` and `?example=<name>` for one of the docs page's extra examples.
+ * `?primitives=base-ui|radix`, `?look=<built-in look>` (flat when missing) and `?example=<name>`
+ * for one of the docs page's extra examples. `?p.<prop>=<value>` sets a prop the example declares
+ * in its `controls`; any other is ignored.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -50,6 +53,13 @@ export default async function PreviewPage({
   const chosen = pick(search.theme, themeIds, "kolam");
   const theme = chosen === "kolam" ? undefined : chosen;
   const example = typeof search.example === "string" ? search.example : undefined;
+  // The example's props travel as strings; the frame keeps the ones its controls declare.
+  const props = Object.fromEntries(
+    Object.entries(search).filter(
+      (entry): entry is [string, string] =>
+        entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
+    ),
+  );
   return (
     <>
       {theme && scopedCss[theme] ? <style>{scopedCss[theme]}</style> : null}
@@ -60,6 +70,8 @@ export default async function PreviewPage({
         primitives={pick(search.primitives, primitives, "base-ui")}
         view={pick(search.view, views, "demo")}
         example={example}
+        look={pick(search.look, previewLooks, "flat")}
+        props={props}
       />
     </>
   );

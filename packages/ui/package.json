@@ -7,6 +7,7 @@
   "exports": {
     "./demos": "./src/demos.ts",
     "./examples": "./src/examples.ts",
+    "./controls": "./src/controls.ts",
     "./primitives": "./src/primitives.tsx",
     "./names": "./src/names.ts",
     "./components/*": "./src/*/index.ts",
@@ -28,7 +29,7 @@
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
     "test:visual": "playwright test",
-    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts"
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
