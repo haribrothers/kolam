@@ -16,11 +16,16 @@ export interface LlmsLink {
   title: string;
   url: string;
   summary?: string | undefined;
+  /** A component page's examples, in the order its preview offers them. */
+  examples?: readonly string[] | undefined;
 }
 
+/** A page's line: its Markdown link and summary, then, for a component, its examples indented. */
 function line(link: LlmsLink, siteUrl: string): string {
   const summary = link.summary ? `: ${link.summary.replace(/\s+/g, " ").trim()}` : "";
-  return `- [${link.title}](${siteUrl}${markdownUrl(link.url)})${summary}`;
+  const examples =
+    link.examples && link.examples.length > 0 ? `\n  Examples: ${link.examples.join(", ")}` : "";
+  return `- [${link.title}](${siteUrl}${markdownUrl(link.url)})${summary}${examples}`;
 }
 
 /**

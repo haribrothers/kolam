@@ -42,17 +42,33 @@ test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
     ]);
   });
 
-  test("links each component's Markdown with a one-line summary", async ({ request }) => {
+  test("links each component's Markdown with a one-line summary and its examples under it", async ({
+    request,
+  }) => {
     const text = await (await request.get("/llms.txt")).text();
     // The section runs to the next heading, such as "## Motion presets".
     const section = text.split("## Components\n\n")[1]?.split("\n\n## ")[0] ?? "";
-    const components = section.trim().split("\n");
-    expect(components.length).toBeGreaterThan(10);
-    for (const line of components) {
+    const lines = section.trim().split("\n");
+    const links = lines.filter((line) => line.startsWith("- "));
+    expect(links.length).toBeGreaterThan(10);
+    for (const [i, line] of lines.entries()) {
+      if (!line.startsWith("- ")) {
+        // An examples line belongs to the component line above it.
+        expect(line).toMatch(/^ {2}Examples: \S/);
+        expect(lines[i - 1]).toMatch(/\/docs\/components\//);
+        continue;
+      }
       expect(line).toMatch(
         /^- \[[^\]]+\]\(https:\/\/[^)]+\/(docs\/components|effects)\/[a-z0-9-]+\.md\): \S/,
       );
+      // Every component page is followed by its examples; an effect has a playground instead.
+      if (line.includes("/docs/components/")) expect(lines[i + 1]).toMatch(/^ {2}Examples: /);
+      else expect(lines[i + 1] ?? "").not.toMatch(/^ {2}Examples: /);
     }
+    // The examples come in the order the preview's example select offers them.
+    expect(text).toMatch(
+      /- \[Dialog\]\([^)]+\/docs\/components\/dialog\.md\): [^\n]+\n {2}Examples: Default, With a form, Destructive confirmation, Scrollable content, Nested dialog, Drawer on phones, All variants\n/,
+    );
     expect(text).toMatch(/- \[Button\]\(https:\/\/[^)]+\/docs\/components\/button\.md\): /);
     // An effect links the Markdown of its own page.
     expect(text).toMatch(/- \[Marquee\]\(https:\/\/[^)]+\/effects\/marquee\.md\): /);

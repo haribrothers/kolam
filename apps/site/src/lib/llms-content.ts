@@ -1,6 +1,7 @@
 import coverage from "@internal/ui/shadcn-coverage.json";
 import { markdownComponents } from "@/components/docs/markdown-components";
 import { phaseContext, siteEnvironment, siteUrl } from "./build.ts";
+import { componentPage } from "./components/catalog.ts";
 import {
   type CoverageEntry,
   coverageLead,
@@ -216,10 +217,13 @@ export async function llmsIndexText(): Promise<string> {
       })),
       coveragePage,
     ],
+    // A component's examples follow its line, in the preview's order; an effect's playground
+    // takes the place of examples, so it has none.
     components: components.map((item) => ({
       title: item.title,
       url: itemPageUrl(item),
       summary: item.summary,
+      examples: componentPage(item.name)?.examples.map((example) => example.title),
     })),
     motion: builtPresetPages().map((page) => ({
       title: page.name,

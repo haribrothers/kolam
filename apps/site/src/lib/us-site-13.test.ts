@@ -40,6 +40,25 @@ describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
     );
   });
 
+  it("puts each component's examples on an indented line under it, in the given order", () => {
+    const text = llmsIndex({
+      docs: [],
+      components: [
+        {
+          title: "Dialog",
+          url: "/docs/components/dialog",
+          summary: "A modal window.",
+          examples: ["Default", "With a form", "All variants"],
+        },
+        { title: "Marquee", url: "/effects/marquee", summary: "Scrolls content.", examples: [] },
+      ],
+      siteUrl: site,
+    });
+    expect(text).toContain(
+      "- [Dialog](https://kolamui.com/docs/components/dialog.md): A modal window.\n  Examples: Default, With a form, All variants\n- [Marquee](https://kolamui.com/effects/marquee.md): Scrolls content.\n",
+    );
+  });
+
   it("puts every page's Markdown in llms-full.txt, in the order given (sidebar order)", () => {
     const full = llmsFull(["# Introduction\n\nHello.", "# Installation\n\nSteps."]);
     expect(full.startsWith("# Kolam\n\n> React components")).toBe(true);
