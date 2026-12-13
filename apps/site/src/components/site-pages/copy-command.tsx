@@ -50,13 +50,13 @@ export function CopyCommand({ command, className }: { command: string; className
     <div
       data-slot="copy-command"
       data-copied={copied || undefined}
-      className={`flex h-8 min-w-0 items-center gap-2 rounded-control bg-muted ps-2.5 pe-0.5 font-mono text-foreground text-xs transition-colors duration-(--duration-fast) ease-standard data-copied:bg-success-subtle data-copied:text-success-text pointer-coarse:h-11 ${className ?? ""}`}
+      className={`flex min-h-8 min-w-0 items-center gap-2 rounded-control bg-muted ps-2.5 pe-0.5 font-mono text-foreground text-xs transition-colors duration-(--duration-fast) ease-standard data-copied:bg-success-subtle data-copied:text-success-text pointer-coarse:min-h-11 ${className ?? ""}`}
     >
       <span aria-hidden="true" className="select-none text-muted-foreground">
         $
       </span>
-      <code ref={code} className="min-w-0 flex-1 truncate">
-        {command}
+      <code ref={code} className="min-w-0 flex-1 break-words py-1.5 leading-4">
+        <CommandText command={command} />
       </code>
       <Tooltip
         content={copied ? "Copied the command" : "Copy the command"}
@@ -117,6 +117,18 @@ export function CopyCode({ code, label = false }: { code: string; label?: boolea
       <span role="status" className="sr-only">
         {copied ? "Copied the code" : ""}
       </span>
+    </>
+  );
+}
+
+/** The command with its last word kept whole, so a narrow card wraps it after `kolam add`. */
+function CommandText({ command }: { command: string }) {
+  const cut = command.lastIndexOf(" ");
+  if (cut < 0) return <span className="whitespace-nowrap">{command}</span>;
+  return (
+    <>
+      {command.slice(0, cut + 1)}
+      <span className="whitespace-nowrap">{command.slice(cut + 1)}</span>
     </>
   );
 }

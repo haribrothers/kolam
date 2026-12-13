@@ -101,7 +101,7 @@ test.describe("US-ICN-02 search and preview icons", () => {
     page,
   }) => {
     await expect(
-      page.getByRole("heading", { level: 2, name: "Works in every pack (93)" }),
+      page.getByRole("heading", { level: 2, name: "Works in every pack (95)" }),
     ).toBeVisible();
     const more = page.getByRole("heading", { level: 2, name: /^More in Lucide \(\d+\)$/ });
     await expect(more).toBeAttached();
