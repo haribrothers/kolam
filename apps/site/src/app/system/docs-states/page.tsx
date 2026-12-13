@@ -34,6 +34,7 @@ const cards: IndexEntry[] = [
     keywords: [],
     radix: true,
     isNew: false,
+    libraries: [],
     preview: true,
   },
   {
@@ -43,6 +44,7 @@ const cards: IndexEntry[] = [
     keywords: [],
     radix: true,
     isNew: false,
+    libraries: [],
     preview: false,
   },
 ];

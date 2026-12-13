@@ -101,19 +101,33 @@ function IndexCard({ entry }: { entry: IndexEntry }) {
       data-name={entry.name}
     >
       <ComponentThumbnail name={entry.name} />
-      <div className="flex min-h-12 items-center justify-between gap-2 border-border border-t px-3 py-2">
-        <Link
-          href={href}
-          className={`rounded-badge font-medium text-foreground text-sm after:absolute after:inset-0 after:content-[''] ${focusRing}`}
-        >
-          {entry.title}
-        </Link>
-        <span className="flex flex-wrap justify-end gap-1">
-          {entry.preview ? <Badge variant="outline">Preview</Badge> : null}
-          {entry.isNew ? <Badge variant="accent">New</Badge> : null}
-          {entry.demo ? <Badge variant="outline">Demo</Badge> : null}
-          {entry.radix ? null : <Badge variant="secondary">Base UI only</Badge>}
-        </span>
+      <div className="flex min-h-12 flex-1 flex-col gap-1.5 border-border border-t px-3 py-3">
+        <div className="flex items-center justify-between gap-2">
+          <Link
+            href={href}
+            className={`rounded-badge font-medium text-foreground text-sm after:absolute after:inset-0 after:content-[''] ${focusRing}`}
+          >
+            {entry.title}
+          </Link>
+          <span className="flex flex-wrap justify-end gap-1">
+            {entry.preview ? <Badge variant="outline">Preview</Badge> : null}
+            {entry.isNew ? <Badge variant="accent">New</Badge> : null}
+            {entry.demo ? <Badge variant="outline">Demo</Badge> : null}
+            {entry.radix ? null : <Badge variant="secondary">Base UI only</Badge>}
+          </span>
+        </div>
+        {entry.libraries.length > 0 ? (
+          <ul aria-label="Built on" data-slot="card-libraries" className="flex flex-wrap gap-1">
+            {entry.libraries.map((library) => (
+              <li
+                key={library}
+                className="rounded-badge bg-background-sunken px-1.5 py-px text-muted-foreground text-xs"
+              >
+                {library}
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
     </li>
   );

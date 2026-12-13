@@ -87,6 +87,16 @@ describe("US-CMP-39 Browse and filter the component index", () => {
     expect(visibleChips(one).map((chip) => chip.label)).toEqual(["All", "Overlays"]);
   });
 
+  it("gives a card one chip per third-party library it is built on, by name (D-207)", () => {
+    const libraries = (name: string) => staging.find((entry) => entry.name === name)?.libraries;
+    expect(libraries("data-table")).toEqual(["TanStack Table", "TanStack Virtual"]);
+    expect(libraries("chart")).toEqual(["Recharts"]);
+    expect(libraries("code-block")).toEqual(["Shiki"]);
+    expect(libraries("phone-input")).toEqual(["libphonenumber-js"]);
+    expect(libraries("calendar")).toEqual(["temporal-polyfill"]);
+    expect(libraries("button")).toEqual([]);
+  });
+
   it("puts each core item under its index category", () => {
     const category = (name: string) => staging.find((entry) => entry.name === name)?.category;
     expect(category("button")).toBe("inputs-forms");
@@ -117,6 +127,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       keywords: ["auto update", "side panel"],
       radix: true,
       isNew: false,
+      libraries: [],
       preview: false,
     };
     expect(matchesQuery(entry, "panel")).toBe(true);

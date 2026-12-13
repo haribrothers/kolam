@@ -18,6 +18,8 @@ export interface IndexEntry {
   preview: boolean;
   /** Kit items open their full demo instead of a docs page. */
   demo?: string;
+  /** The third-party libraries it is built on, by name, each a neutral chip on the card. */
+  libraries: string[];
 }
 
 export interface IndexChip {
@@ -41,6 +43,7 @@ export function indexEntries(
     isNew?: boolean;
     status?: string | undefined;
     demo?: string | undefined;
+    libraries?: readonly { name: string }[];
   }[],
   categories: readonly IndexChip[] = indexCategories,
 ): IndexEntry[] {
@@ -55,6 +58,7 @@ export function indexEntries(
       radix: page.primitives.includes("radix"),
       isNew: page.isNew ?? false,
       preview: page.status === "preview",
+      libraries: (page.libraries ?? []).map((library) => library.name),
       ...(page.demo ? { demo: page.demo } : {}),
     }))
     .sort((a, b) => a.title.localeCompare(b.title));

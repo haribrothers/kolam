@@ -22,6 +22,7 @@ import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import { proseLink } from "@/components/site/styles";
+import { BuiltOnLine } from "@/components/site-pages/built-on";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { type ComponentPageData, componentPageMarkdown } from "@/lib/components/catalog";
 import { previewThemes } from "@/lib/components/preview-options";
@@ -159,6 +160,7 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                 <Section id="installation" title="Installation">
                   <CodeBlock code={`$ ${command}`} variant="terminal" data-install="" />
                   <p className="text-muted-foreground text-sm">{page.installNote}</p>
+                  <BuiltOnLine libraries={page.libraries} />
                 </Section>
               </ExampleProvider>
 
