@@ -13,6 +13,8 @@
     "@dnd-kit/sortable": "catalog:",
     "@fontsource-variable/geist": "catalog:",
     "@fontsource-variable/geist-mono": "catalog:",
+    "@fontsource-variable/noto-sans-devanagari": "catalog:",
+    "@fontsource-variable/noto-sans-tamil": "catalog:",
     "@kolamui/icons": "workspace:*",
     "@kolamui/motion": "workspace:*",
     "@tanstack/react-table": "catalog:",

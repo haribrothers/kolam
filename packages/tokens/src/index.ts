@@ -31,6 +31,10 @@ export {
   fontImports,
   fontPackage,
   fontPackages,
+  type IndicFallback,
+  indicFallbacks,
+  indicFallbacksFor,
+  indicOn,
   type ThemeFonts,
   themeFonts,
 } from "./fonts";
@@ -115,6 +119,7 @@ export {
   type ThemeFile,
   type ThemeValue,
   themeTokens,
+  withIndicFallbacks,
 } from "./themes";
 export type * from "./types";
 export { assertValidTokens, validateTokens } from "./validate";

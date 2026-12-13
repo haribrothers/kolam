@@ -39,6 +39,21 @@ describe("kolam.json", () => {
     expect(kolamJson.safeParse({ ...base, theme: "Studio Theme" }).success).toBe(false);
   });
 
+  it("US-TOK-26 keeps a seed's heading font and its Indian script fallbacks setting", () => {
+    const seed = {
+      accent: "#E0502A",
+      neutral: "stone",
+      primary: "neutral",
+      radius: "md",
+      font: { heading: "Fraunces", sans: "Inter", mono: "JetBrains Mono" },
+      indic: "off",
+    };
+    const base = { tailwind: { css: "a.css" }, theme: "local:custom" };
+    expect(kolamJson.parse({ ...base, themeSeed: seed }).themeSeed).toEqual(seed);
+    const maybe = { ...base, themeSeed: { ...seed, indic: "maybe" } };
+    expect(kolamJson.safeParse(maybe).success).toBe(false);
+  });
+
   it("needs an index for a registry template with {version}", () => {
     const base = { tailwind: { css: "a.css" } };
     const withoutIndex = kolamJson.safeParse({

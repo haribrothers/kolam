@@ -6,6 +6,8 @@ import { cleanup, kolam, project, readJson } from "./support";
 afterEach(cleanup);
 
 const css = "src/app/globals.css";
+const noto = ["@fontsource-variable/noto-sans-devanagari", "@fontsource-variable/noto-sans-tamil"];
+const notoStack = '"Noto Sans Devanagari Variable", "Noto Sans Tamil Variable"';
 const editorial = [
   "@fontsource-variable/fraunces",
   "@fontsource-variable/inter",
@@ -54,8 +56,12 @@ describe("US-TOK-26 kolam theme set font=<heading>/<body>/<code>", () => {
     );
     const text = await block(dir);
     expect(text.split("\n").slice(1, 4)).toEqual(editorial.map((name) => `@import "${name}";`));
-    expect(text).toContain('--k-font-heading: "Fraunces Variable", "Fraunces", ui-serif, serif;');
-    expect(text).toContain('--k-font-sans: "Inter Variable", "Inter", system-ui, sans-serif;');
+    expect(text).toContain(
+      `--k-font-heading: "Fraunces Variable", "Fraunces", ${notoStack}, ui-serif, serif;`,
+    );
+    expect(text).toContain(
+      `--k-font-sans: "Inter Variable", "Inter", ${notoStack}, system-ui, sans-serif;`,
+    );
     expect(text).toContain(
       '--k-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;',
     );
@@ -194,6 +200,79 @@ describe("US-TOK-26 a family outside the curated fonts", () => {
       "Playfair Display",
     );
     expect(await block(dir)).toContain('@import "@fontsource-variable/playfair-display";');
+  });
+});
+
+describe("US-TOK-26 the Noto fallbacks for Devanagari and Tamil", () => {
+  it("ends the heading and body stacks with them and imports their packages", async () => {
+    const dir = await initialised();
+    const text = await block(dir);
+    expect(text).toContain(`--k-font-sans: "Geist Variable", "Geist", ${notoStack}, system-ui`);
+    expect(text).not.toMatch(/--k-font-mono: [^;]*Noto/);
+    for (const name of noto) expect(text).toContain(`@import "${name}";`);
+  });
+
+  it("leaves a script's fallback out when the role's font covers it", async () => {
+    const dir = await initialised();
+    const run = await kolam(["theme", "set", "font=mukta/mukta/-"], { cwd: dir });
+    expect(run.exitCode).toBe(0);
+    const text = await block(dir);
+    expect(text).toContain(
+      '--k-font-sans: "Mukta", "Noto Sans Tamil Variable", system-ui, sans-serif;',
+    );
+    expect(text).not.toContain("@fontsource-variable/noto-sans-devanagari");
+    expect(text).toContain('@import "@fontsource-variable/noto-sans-tamil";');
+  });
+
+  it("drops them with indic=off, naming the packages no longer used, and adds them back with indic=on", async () => {
+    const dir = await initialised();
+    await installed(dir, noto);
+    const off = await kolam(["theme", "set", "indic=off", "--json"], { cwd: dir });
+    expect(off.exitCode).toBe(0);
+    const { result } = JSON.parse(off.stdout);
+    expect(result.seed.indic).toBe("off");
+    expect(result.unusedPackages).toEqual(noto);
+    expect(result.packages).toEqual([]);
+    const text = await block(dir);
+    expect(text).not.toContain("Noto");
+    expect(text).toContain('--k-font-sans: "Geist Variable", "Geist", system-ui, sans-serif;');
+    const config = await readJson(path.join(dir, "kolam.json"));
+    expect(config.theme).toBe("local:custom");
+    expect(config.themeSeed.indic).toBe("off");
+    expect(off.installs.join("\n")).not.toMatch(/remove|uninstall/);
+
+    // Later font changes keep the setting.
+    expect((await kolam(["theme", "set", "font=-/inter/-"], { cwd: dir })).exitCode).toBe(0);
+    expect(await block(dir)).not.toContain("Noto");
+
+    const on = await kolam(["theme", "set", "indic=on"], { cwd: dir });
+    expect(on.exitCode).toBe(0);
+    expect(on.stdout).toContain(
+      "✔ Added the Noto Devanagari and Tamil fallbacks to --font-heading and --font-sans in src/app/globals.css.",
+    );
+    expect(await block(dir)).toContain(
+      `--k-font-sans: "Inter Variable", "Inter", ${notoStack}, system-ui, sans-serif;`,
+    );
+    expect((await readJson(path.join(dir, "kolam.json"))).themeSeed.indic).toBe("on");
+  });
+
+  it("says what indic=off did", async () => {
+    const dir = await initialised();
+    const run = await kolam(["theme", "set", "indic=off"], { cwd: dir });
+    expect(run.stdout).toContain(
+      "✔ Dropped the Noto Devanagari and Tamil fallbacks from --font-heading and --font-sans in src/app/globals.css.",
+    );
+  });
+
+  it("refuses any value but on or off and writes nothing", async () => {
+    const dir = await initialised();
+    const before = await readFile(path.join(dir, css), "utf8");
+    const run = await kolam(["theme", "set", "indic=maybe", "--json"], { cwd: dir });
+    expect(run.exitCode).toBe(1);
+    const { error } = JSON.parse(run.stdout);
+    expect(error.code).toBe("E_VALIDATION");
+    expect(error.message).toBe("indic must be on or off.");
+    expect(await readFile(path.join(dir, css), "utf8")).toBe(before);
   });
 });
 

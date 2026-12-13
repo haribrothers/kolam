@@ -99,7 +99,9 @@ export const kolamJson = z.object({
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, such as #2F6FB0."),
       neutral: z.enum(["stone", "zinc", "slate", "tinted"]),
       primary: z.enum(["neutral", "accent"]),
-      font: z.object({ sans: z.string(), mono: z.string() }),
+      font: z.object({ heading: z.string().optional(), sans: z.string(), mono: z.string() }),
+      /** The Noto Devanagari and Tamil fallbacks in the heading and body stacks; on by default. */
+      indic: z.enum(["on", "off"]).optional(),
     })
     .optional(),
   /**

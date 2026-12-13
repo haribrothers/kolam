@@ -39,7 +39,9 @@ aren't cut off. See [Indian scripts](#indian-scripts).
 ## Change the fonts
 
 Pick a pairing on the [Type page](/type), or name three fonts yourself: heading, body and code, in
-that order, by their Fontsource names.
+that order, by their Fontsource names. Beyond the 40 curated fonts, any Google Fonts family with a
+Fontsource package works too: the CLI finds it in the list it ships with, without the network. A
+family with no package can't be installed this way; self-host it by hand.
 
 ```bash
 # in a project
@@ -119,11 +121,13 @@ those letters, through `unicode-range`.
 - Set `lang` on the page or on a block of text, so the browser and screen readers treat it as that
   language.
 
-When your body font already has a script, such as Mukta for Devanagari, that fallback is left out.
-Turn the fallbacks off with:
+When a role's font already has a script, such as Mukta for Devanagari, that role's fallback for it
+is left out. Turn the fallbacks off with:
 
 ```bash
 npx kolamui theme set indic=off
 ```
+
+`indic=on` adds them back. `kolam.json` keeps the choice in `themeSeed.indic`.
 
 <TypeBand />

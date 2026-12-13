@@ -24,7 +24,7 @@
     "radius-pill": "9999px"
   },
   "fonts": {
-    "sans": "\"Geist Variable\", \"Geist\", system-ui, sans-serif",
+    "sans": "\"Geist Variable\", \"Geist\", \"Noto Sans Devanagari Variable\", \"Noto Sans Tamil Variable\", system-ui, sans-serif",
     "mono": "\"Geist Mono Variable\", \"Geist Mono\", ui-monospace, monospace"
   },
   "families": {

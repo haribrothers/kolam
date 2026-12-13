@@ -17,6 +17,7 @@ import {
   motionSchemes,
   neutralFamilyNames,
   type Radius,
+  type SeedFonts,
   type ThemeFile,
   themeFile,
   themeFonts,
@@ -137,7 +138,8 @@ export async function themeAdd(
     await writeFile(cssFile, next);
     if (!out.json) out.ok(`Added ${id} for elements with data-theme="${id}" in ${cssPath}`);
     // A scoped block sits below other rules, where @import isn't allowed: missing fonts are named.
-    const fonts = themeFonts(themeFile(id).seed);
+    // The Noto fallbacks come with the project's own theme block, so only the theme's fonts count.
+    const fonts = themeFonts({ font: themeFile(id).seed.font, indic: "off" });
     const installed = await projectPackages(cwd);
     const missing = fonts.packages.filter((font) => !installed.has(font.package));
     for (const font of missing) out.warn(missingFontNote(id, font, cssPath));
@@ -319,12 +321,13 @@ const settingKeys = [
   "font",
   "sans",
   "mono",
+  "indic",
   "motion",
   "look",
 ] as const;
 type SettingKey = (typeof settingKeys)[number];
 /** The settings that change only the theme's fonts. */
-const fontKeys: readonly SettingKey[] = ["font", "sans", "mono"];
+const fontKeys: readonly SettingKey[] = ["font", "sans", "mono", "indic"];
 /** The settings a theme's colours, radius and fonts are built from; `motion` leaves them alone. */
 const seedKeys = settingKeys.filter((key) => key !== "motion" && key !== "look");
 const radii: Radius[] = ["none", "sm", "md", "lg", "full"];
@@ -336,7 +339,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
   if (args.length === 0) {
     throw new KolamError(
       "E_VALIDATION",
-      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, font, sans, mono, motion and look.",
+      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, font, sans, mono, indic, motion and look.",
     );
   }
   const settings: Partial<Record<SettingKey, string>> = {};
@@ -347,7 +350,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (!settingKeys.includes(key)) {
       throw new KolamError(
         "E_VALIDATION",
-        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, font, sans, mono, motion or look.`,
+        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, font, sans, mono, indic, motion or look.`,
         { fields: [{ path: key, message: "Not a theme setting." }] },
       );
     }
@@ -363,6 +366,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
       fail(`one of ${neutralFamilyNames.join(", ")}`);
     if (key === "primary" && value !== "neutral" && value !== "accent") fail("neutral or accent");
     if (key === "radius" && !radii.includes(value as Radius)) fail(`one of ${radii.join(", ")}`);
+    if (key === "indic" && value !== "on" && value !== "off") fail("on or off");
     if (key === "motion" && !isMotionScheme(value)) fail(`one of ${motionSchemes.join(", ")}`);
     if (key === "look" && !lookIdPattern.test(value)) fail("a look id, such as glass");
     // Names every font's family up front, so a font Kolam can't install writes nothing.
@@ -462,12 +466,15 @@ async function applySettings(
     sans: trio.sans ?? named(changes.sans) ?? baseFont.sans,
     mono: trio.mono ?? named(changes.mono) ?? baseFont.mono,
   };
+  // indic=off drops the Noto Devanagari and Tamil fallbacks, indic=on brings them back.
+  const indic = (changes.indic as ThemeSeed["indic"]) ?? base.indic;
   const seed: ThemeSeed = {
     accent: (changes.accent ?? base.accent).toUpperCase(),
     neutral: changes.neutral ?? base.neutral,
     primary: changes.primary ?? base.primary,
     radius: changes.radius ?? (raw.radius as string | undefined) ?? base.radius,
     font,
+    ...(indic ? { indic } : {}),
   };
   let file: ThemeFile;
   try {
@@ -504,10 +511,23 @@ async function applySettings(
     rerun,
     done: () =>
       fontsOnly
-        ? `Set the fonts: ${describeFonts(fontChange)}. Wrote --font-heading, --font-sans and --font-mono in ${cssPath}.`
+        ? fontsDone(fontChange, changes.indic as ThemeSeed["indic"], cssPath)
         : `Set ${set.map((key) => `${key} to ${changes[key]}`).join(", ")}. Rebuilt ${Object.keys(file.tokens).length} colours in ${cssPath}; every contrast check passes.`,
   });
   return { ...result, seed, motionScheme: motion ?? projectScheme(raw) ?? "standard" };
+}
+
+/** What a fonts-only `theme set` changed: the roles it named and the Indian script fallbacks. */
+function fontsDone(fonts: Partial<SeedFonts>, indic: ThemeSeed["indic"], cssPath: string): string {
+  const fallbacks =
+    indic === "off"
+      ? "Dropped the Noto Devanagari and Tamil fallbacks"
+      : "Added the Noto Devanagari and Tamil fallbacks";
+  if (Object.keys(fonts).length === 0) {
+    return `${fallbacks} ${indic === "off" ? "from" : "to"} --font-heading and --font-sans in ${cssPath}.`;
+  }
+  const named = `Set the fonts: ${describeFonts(fonts)}.`;
+  return `${named}${indic ? ` ${fallbacks}.` : ""} Wrote --font-heading, --font-sans and --font-mono in ${cssPath}.`;
 }
 
 /**

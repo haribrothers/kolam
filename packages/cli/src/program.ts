@@ -222,7 +222,7 @@ export function createProgram(version = cliVersion()): Command {
   theme
     .command("set")
     .description(
-      "Change the theme's accent, neutral, primary, radius or fonts (font=<heading>/<body>/<code>); every colour is rebuilt from them. motion=<scheme> sets the motion scheme and look=<id> the look.",
+      "Change the theme's accent, neutral, primary, radius or fonts (font=<heading>/<body>/<code>); every colour is rebuilt from them. indic=off drops the Noto Devanagari and Tamil fallbacks, indic=on adds them back. motion=<scheme> sets the motion scheme and look=<id> the look.",
     )
     .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
     .option(

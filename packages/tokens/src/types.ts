@@ -52,6 +52,11 @@ export interface ThemeSeed {
    * a heading font, headings use the body font.
    */
   font: { heading?: string; sans: string; mono: string };
+  /**
+   * The Noto Devanagari and Tamil fallbacks at the end of the heading and body stacks: on unless
+   * set to "off".
+   */
+  indic?: "on" | "off";
 }
 
 export interface BuiltInTheme {

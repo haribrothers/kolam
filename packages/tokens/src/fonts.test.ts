@@ -90,14 +90,15 @@ describe("font table", () => {
 
 describe("themeFonts", () => {
   it("lists each package once, body first, and the families no package covers", () => {
-    expect(themeFonts({ font: { sans: "Geist", mono: "Geist Mono" } })).toEqual({
+    const off = "off" as const;
+    expect(themeFonts({ font: { sans: "Geist", mono: "Geist Mono" }, indic: off })).toEqual({
       packages: [fontPackage("Geist"), fontPackage("Geist Mono")],
       unknown: [],
     });
-    expect(themeFonts({ font: { sans: "Inter", mono: "Inter" } }).packages).toEqual([
+    expect(themeFonts({ font: { sans: "Inter", mono: "Inter" }, indic: off }).packages).toEqual([
       fontPackage("Inter"),
     ]);
-    expect(themeFonts({ font: { sans: "Papyrus", mono: "JetBrains Mono" } })).toEqual({
+    expect(themeFonts({ font: { sans: "Papyrus", mono: "JetBrains Mono" }, indic: off })).toEqual({
       packages: [fontPackage("JetBrains Mono")],
       unknown: ["Papyrus"],
     });
@@ -110,17 +111,23 @@ describe("themeFonts", () => {
       '@import "@fontsource/hind/600.css";',
       '@import "@fontsource/hind/700.css";',
       '@import "@fontsource-variable/geist-mono";',
+      // Hind has Devanagari letters, so only the Tamil fallback is added.
+      '@import "@fontsource-variable/noto-sans-tamil";',
     ]);
   });
 });
 
 describe("fontStack", () => {
   it("names the variable family, then the family, then the generic fallbacks", () => {
-    expect(tokens.type.families.sans).toBe('"Geist Variable", "Geist", system-ui, sans-serif');
+    expect(tokens.type.families.sans).toBe(
+      '"Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif',
+    );
     expect(tokens.type.families.mono).toBe(
       '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace',
     );
-    expect(fontStack("Geist", tokens.type.families.sans as string)).toBe(tokens.type.families.sans);
+    expect(fontStack("Geist", tokens.type.families.sans as string)).toBe(
+      '"Geist Variable", "Geist", system-ui, sans-serif',
+    );
     expect(fontStack("Inter", tokens.type.families.sans as string)).toBe(
       '"Inter Variable", "Inter", system-ui, sans-serif',
     );

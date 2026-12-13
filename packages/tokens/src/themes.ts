@@ -1,6 +1,6 @@
 import { accentRamp, contrastRatio, type Family, hexToOklch, tintedFamily } from "@kolamui/color";
 import type { FontCategory } from "./font-catalog";
-import { type FontLookup, fontPackage } from "./fonts";
+import { type FontLookup, fontPackage, indicFallbacksFor, indicOn } from "./fonts";
 import type { BuiltInTheme, ColorToken, ModeValues, Tokens } from "./types";
 
 type Mode = keyof ModeValues;
@@ -97,6 +97,30 @@ export function fontStack(name: string, kolamStack: string, lookup?: FontLookup)
   return [...named, ...generic].join(", ");
 }
 
+/**
+ * A stack with the Noto fallbacks `family` needs (one per Indian script it doesn't cover) placed
+ * before its generic families, so Devanagari and Tamil letters draw in a font made for them.
+ */
+export function withIndicFallbacks(stack: string, family: string, lookup?: FontLookup): string {
+  const names = indicFallbacksFor(family, lookup).map((fallback) => `"${fallback.stackName}"`);
+  const entries = stack.split(",").map((entry) => entry.trim());
+  const generic = entries.findIndex((entry) => genericFamilies.has(entry));
+  const at = generic === -1 ? entries.length : generic;
+  const missing = names.filter((name) => !entries.includes(name));
+  return [...entries.slice(0, at), ...missing, ...entries.slice(at)].join(", ");
+}
+
+/** A heading or body font's stack, with the Noto fallbacks unless the seed turns them off. */
+function textStack(
+  family: string,
+  seed: BuiltInTheme["seed"],
+  tokens: Tokens,
+  lookup?: FontLookup,
+): string {
+  const stack = fontStack(family, tokens.type.families.sans ?? "", lookup);
+  return indicOn(seed) ? withIndicFallbacks(stack, family, lookup) : stack;
+}
+
 /** The theme definition for an id from `themes.builtIn`. */
 export function builtInTheme(tokens: Tokens, id: string): BuiltInTheme {
   const theme = tokens.themes.builtIn.find((t) => t.id === id);
@@ -180,9 +204,9 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme, lookup?: FontLookup): 
     radius: typeof radiusRow === "object" ? { ...radiusRow } : {},
     fonts: {
       ...(theme.seed.font.heading
-        ? { heading: fontStack(theme.seed.font.heading, tokens.type.families.sans ?? "", lookup) }
+        ? { heading: textStack(theme.seed.font.heading, theme.seed, tokens, lookup) }
         : {}),
-      sans: fontStack(theme.seed.font.sans, tokens.type.families.sans ?? "", lookup),
+      sans: textStack(theme.seed.font.sans, theme.seed, tokens, lookup),
       mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? "", lookup),
     },
   };
