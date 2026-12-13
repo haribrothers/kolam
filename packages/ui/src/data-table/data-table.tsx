@@ -14,6 +14,7 @@ import {
   type CSSProperties,
   Fragment,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type RefObject,
   useCallback,
@@ -734,7 +735,16 @@ export function DataTable<Row>({
         data-column-id={column.id}
         numeric={columnMeta(column).numeric}
         sort={column.getCanSort() ? (sorted ? ariaSort[sorted] : "none") : undefined}
-        onSort={column.getCanSort() ? () => column.toggleSorting() : undefined}
+        onSort={
+          column.getCanSort()
+            ? // Shift with a click, Enter or Space adds the column to the sort.
+              (event?: MouseEvent) =>
+                column.toggleSorting(
+                  undefined,
+                  column.getCanMultiSort() && Boolean(event?.shiftKey),
+                )
+            : undefined
+        }
         style={pinStyle(column.id, true)}
         data-pin-edge={pinEdge(column.id)}
         className={pinned ? styles.pinned() : undefined}

@@ -59,11 +59,13 @@ const columns: ColumnDef<Plan>[] = [
 
 /** Applies saved changes to the rows they belong to. */
 function apply(plans: Plan[], changes: DataTableCellChange<Plan>[]): Plan[] {
-  return plans.map((plan) =>
-    changes
-      .filter((change) => change.rowId === plan.id)
-      .reduce((next, change) => ({ ...next, [change.columnId]: change.value }), plan),
-  );
+  return plans.map((plan) => {
+    const next = { ...plan };
+    for (const change of changes) {
+      if (change.rowId === plan.id) Object.assign(next, { [change.columnId]: change.value });
+    }
+    return next;
+  });
 }
 
 export function DataTableInlineEditingDemo() {

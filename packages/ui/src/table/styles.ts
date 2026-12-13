@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing, touchHitArea } from "../../system/control";
 
@@ -87,8 +87,11 @@ export interface TableHeadProps extends ComponentProps<"th"> {
   numeric?: boolean;
   /** The column's sort order. With `onSort`, the heading is a button and sets aria-sort. */
   sort?: "ascending" | "descending" | "none";
-  /** Runs when the person asks to sort by this column. The table never reorders rows itself. */
-  onSort?: () => void;
+  /**
+   * Runs when the person asks to sort by this column, with the click (Enter and Space click the
+   * button too), so Shift can add the column to a sort. The table never reorders rows itself.
+   */
+  onSort?: (event: MouseEvent) => void;
   /** Content after the heading and outside its sort button, such as a column menu button. */
   end?: ReactNode;
 }

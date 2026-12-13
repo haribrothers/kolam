@@ -215,6 +215,23 @@ describe.each(primitiveNames)(
       expect(header("Status")).toHaveAttribute("data-pin-edge", "end");
     });
 
+    it("adds a column to the sort on Shift-click and replaces the sort on a plain click", async () => {
+      const user = userEvent.setup();
+      renderIn(<Accounts />);
+      // The sort button comes before the column menu button.
+      const sortBy = (name: string) =>
+        within(header(name)).getAllByRole("button")[0] as HTMLElement;
+      await user.click(sortBy("Plan"));
+      await user.keyboard("{Shift>}");
+      await user.click(sortBy("MRR"));
+      await user.keyboard("{/Shift}");
+      expect(header("Plan")).toHaveAttribute("aria-sort", "ascending");
+      expect(header("MRR")).not.toHaveAttribute("aria-sort", "none");
+      await user.click(sortBy("Seats"));
+      expect(header("Plan")).toHaveAttribute("aria-sort", "none");
+      expect(header("MRR")).toHaveAttribute("aria-sort", "none");
+    });
+
     it("pins a column whose meta.pin asks for it", async () => {
       renderIn(<Accounts metaPin />);
       await waitFor(() => expect(header("Customer").style.position).toBe("sticky"));
