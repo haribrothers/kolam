@@ -5,7 +5,13 @@ import { createSearchAPI } from "fumadocs-core/search/server";
 import { describe, expect, it } from "vitest";
 import type { RegistryItem } from "./registry-items";
 import { groupResults, isExactMatch, type ScopeId, searchParams } from "./search";
-import { oramaIndexes, searchDocuments, searchEntries } from "./search-index";
+import {
+  oramaIndexes,
+  searchDocuments,
+  searchEntries,
+  searchIndexBudget,
+  searchIndexOptions,
+} from "./search-index";
 import type { SearchFontInfo, SiteSearchSources } from "./search-sources";
 import { searchablePages } from "./site-nav";
 import { curatedTypeFont } from "./type-page";
@@ -106,7 +112,11 @@ const docs = [
 ];
 
 const documents = searchDocuments({ docs, items, site, phaseContext: { shippedPhase: 3 } });
-const api = createSearchAPI("simple", { indexes: oramaIndexes(documents), search: searchParams });
+const api = createSearchAPI("simple", {
+  indexes: oramaIndexes(documents),
+  search: searchParams,
+  ...searchIndexOptions,
+});
 const entries = new Map(searchEntries(documents).map((entry) => [entry.url, entry]));
 
 async function search(query: string, scope: ScopeId = "all") {
@@ -229,9 +239,10 @@ describe("US-SITE-35 Find pages, examples, icons and styling in search", () => {
     const index = createSearchAPI("simple", {
       indexes: oramaIndexes(siteOnly),
       search: searchParams,
+      ...searchIndexOptions,
     });
     const body = await (await index.staticGET()).text();
-    // The whole index may be 80 KB gzipped; components and docs take about 36 KB of it.
-    expect(gzipSync(body, { level: 9 }).length).toBeLessThan(40 * 1024);
+    // The whole index may be 80 KB gzipped; the new kinds take well under half of it.
+    expect(gzipSync(body, { level: 9 }).length).toBeLessThan(searchIndexBudget / 2);
   });
 });

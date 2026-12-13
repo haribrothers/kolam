@@ -130,16 +130,27 @@ export function searchDocuments({
   ];
 }
 
-/** The Orama documents: titles, aliases as keywords and headings as content. */
+/**
+ * The Orama documents: titles, aliases as keywords and headings as content. The path stays out:
+ * the dialog shows it from the entries, and the index would only grow with it.
+ */
 export function oramaIndexes(documents: readonly SearchDocument[]): Index[] {
   return documents.map((doc) => ({
     url: doc.url,
     title: doc.indexTitle ?? doc.title,
-    breadcrumbs: doc.path.split(" / "),
     keywords: doc.aliases.join(" "),
     content: doc.headings.join("\n"),
   }));
 }
+
+/** The search index may be this big, gzipped, as the browser downloads it. */
+export const searchIndexBudget = 80 * 1024;
+
+/**
+ * How the index is built: results are ranked by relevance, never sorted by a field, so it keeps
+ * no sort tables (a third of its size otherwise).
+ */
+export const searchIndexOptions = { sort: { enabled: false } } as const;
 
 /** What the dialog shows for each result: everything but what only the index needs. */
 export function searchEntries(documents: readonly SearchDocument[]): SearchEntry[] {
