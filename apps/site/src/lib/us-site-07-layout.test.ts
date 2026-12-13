@@ -49,6 +49,7 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
         "roadmap/page.tsx",
         "showcase/page.tsx",
         "themes/page.tsx",
+        "type/page.tsx",
       ]),
     );
   });
@@ -75,10 +76,12 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     }
   });
 
-  it("uses the wide width only on Looks", () => {
+  it("uses the wide width only on Looks and Type", () => {
     for (const file of topLevel) {
       const source = readFileSync(path.join(pages, file), "utf8");
-      expect(/<SitePage[^>]*\swide\b/s.test(source), file).toBe(file === "looks/page.tsx");
+      expect(/<SitePage[^>]*\swide\b/s.test(source), file).toBe(
+        file === "looks/page.tsx" || file === "type/page.tsx",
+      );
     }
   });
 });

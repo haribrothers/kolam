@@ -102,6 +102,13 @@ const headerEntries: readonly HeaderEntry[] = [
         icon: "sliders",
         description: "Borders, depth and surfaces in five looks.",
       },
+      {
+        label: "Type",
+        href: "/type",
+        flag: "motion",
+        icon: "pencil",
+        description: "Heading, body and code fonts from 40 open fonts.",
+      },
     ],
   },
   {
@@ -159,7 +166,7 @@ const headerPages = (): NavLink[] =>
 
 /**
  * The sections that open only once their phase ships and that a build for `environment` doesn't
- * show yet, each with why. Staging shows the motion, effects, looks, icon and data pages before
+ * show yet, each with why. Staging shows the motion, effects, looks, type, icon and data pages before
  * their phase ships.
  */
 export function heldBackSections(
@@ -190,7 +197,7 @@ const shown = (link: NavLink, context?: PhaseContext, environment?: SiteEnvironm
 
 /**
  * The header's items, in order, without the pages a build for `environment` doesn't show yet:
- * those whose phase hasn't shipped, except Motion, Effects, Looks, the icon pages, Tables and
+ * those whose phase hasn't shipped, except Motion, Effects, Looks, Type, the icon pages, Tables and
  * Charts, which staging shows first. A menu with no page shown is left out, and a menu with one page shown is a
  * plain link named after that page.
  */

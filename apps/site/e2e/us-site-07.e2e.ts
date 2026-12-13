@@ -133,6 +133,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       ["/effects/marquee", "Animation"],
       ["/themes", "Styling"],
       ["/looks", "Styling"],
+      ["/type", "Styling"],
       ["/icons", "Graphics"],
       ["/avatars", "Graphics"],
     ] as const) {
@@ -150,7 +151,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "page",
     );
     await expect(page.getByRole("link", { name: /^Icons/ })).not.toHaveAttribute("aria-current");
-    for (const path of ["/docs/motion", "/docs/looks"]) {
+    for (const path of ["/docs/motion", "/docs/looks", "/docs/typography"]) {
       await page.goto(path);
       await expect(mainNav(page).getByRole("link", { name: "Docs" }), path).toHaveAttribute(
         "aria-current",

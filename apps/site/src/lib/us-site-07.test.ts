@@ -13,6 +13,7 @@ import {
   showsPreviewChip,
   studioPath,
 } from "./site-nav";
+import { showsTypePage } from "./type-page";
 
 type Phase = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -35,7 +36,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Components",
       "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
-      "Styling (Themes, Looks)",
+      "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
       "Patterns (Blocks, Templates)",
       "Studio",
@@ -71,7 +72,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Components",
       "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
-      "Styling (Themes, Looks)",
+      "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
     ]);
     expect(header(4)).toContain("Patterns (Blocks, Templates)");
@@ -87,7 +88,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Components",
       "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
-      "Styling (Themes, Looks)",
+      "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
     ];
     expect(header(1, "staging")).toEqual(early);
@@ -109,11 +110,12 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Live data table examples: sort, filter, pin, group and edit.",
       "Area, bar, line, donut, radar and radial charts by type.",
     ]);
-    // Type joins Styling only once its page ships.
+    // Type joins Styling, after Looks, now its page ships.
     const styling = nav.find((item) => item.label === "Styling");
     expect(styling?.kind === "menu" && styling.pages.map((page) => page.label)).toEqual([
       "Themes",
       "Looks",
+      "Type",
     ]);
   });
 
@@ -195,6 +197,21 @@ describe("US-SITE-07 site header and theme toggle", () => {
     // A menu that shows only one page has no tabs, and neither does a page in no menu.
     expect(sectionTabs("/themes", { shippedPhase: 2 })).toBeUndefined();
     expect(sectionTabs("/changelog", { shippedPhase: 6 })).toBeUndefined();
+  });
+
+  it("links Type to the Type page, after Looks, and serves it on staging first", () => {
+    expect(showsTypePage("staging", { shippedPhase: 1 })).toBe(true);
+    expect(showsTypePage("production", { shippedPhase: 2 })).toBe(false);
+    expect(showsTypePage("production", { shippedPhase: 3 })).toBe(true);
+    expect(link(headerNav({ shippedPhase: 3 }), "Type")?.href).toBe("/type");
+    expect(link(headerNav({ shippedPhase: 2 }), "Type")).toBeUndefined();
+    const nav = headerNav({ shippedPhase: 3 });
+    expect(currentGroup("/type", nav)).toBe("Styling");
+    expect(sectionTabs("/type", { shippedPhase: 3 })?.pages.map((page) => page.label)).toEqual([
+      "Themes",
+      "Looks",
+      "Type",
+    ]);
   });
 
   it("links Looks to the looks showcase and serves it on staging first", () => {
