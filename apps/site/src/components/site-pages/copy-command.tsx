@@ -121,7 +121,7 @@ export function CopyCode({ code, label = false }: { code: string; label?: boolea
   );
 }
 
-/** The command with its last word kept whole, so a narrow card wraps it after `kolam add`. */
+/** The command with its last word kept whole, so a narrow card wraps it after `npx kolamui add`. */
 function CommandText({ command }: { command: string }) {
   const cut = command.lastIndexOf(" ");
   if (cut < 0) return <span className="whitespace-nowrap">{command}</span>;

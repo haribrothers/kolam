@@ -1,3 +1,5 @@
+import { addCommand } from "@internal/registry-build/libraries";
+
 /** The Charts gallery at /data/charts: its sections and their example blocks, in page order. */
 
 export const chartGalleryPath = "/data/charts";
@@ -116,8 +118,8 @@ export const chartExampleNames = chartSections.flatMap((section) =>
   section.examples.map((example) => example.name),
 );
 
-/** The install command a card shows and copies. */
-export const installCommand = (name: string) => `kolam add ${name}`;
+/** The install command a card shows and copies: `npx kolamui add <name>`. */
+export const installCommand = (name: string) => `${addCommand} ${name}`;
 
 /**
  * One file's code from a block's Markdown (`/r/<name>.md`), which lists every file as it

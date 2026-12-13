@@ -108,7 +108,7 @@ describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
   });
 
   it("names the add command and the items and packages an example brings", () => {
-    expect(addCommand("table-pinned-columns")).toBe("kolam add table-pinned-columns");
+    expect(addCommand("table-pinned-columns")).toBe("npx kolamui add table-pinned-columns");
     expect(
       usesLine({
         uses: ["data-table", "avatar"],

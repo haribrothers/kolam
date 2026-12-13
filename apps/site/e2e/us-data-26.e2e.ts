@@ -28,6 +28,7 @@ test.describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
   }) => {
     await openTables(page);
     await expect(page.locator("main")).toContainText("Each one is a registry item");
+    await expect(page.locator("main")).toContainText("npx kolamui add table-<name>");
     await expect(page.getByRole("link", { name: "Data table docs" })).toHaveAttribute(
       "href",
       "/docs/components/data-table",
@@ -134,9 +135,9 @@ test.describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
     );
     await expect(card.getByRole("tabpanel").getByRole("table")).toBeVisible();
 
-    await card.getByRole("button", { name: "Copy kolam add table-row-selection" }).click();
+    await card.getByRole("button", { name: "Copy npx kolamui add table-row-selection" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "kolam add table-row-selection",
+      "npx kolamui add table-row-selection",
     );
 
     await card.getByRole("tab", { name: "Code" }).click();

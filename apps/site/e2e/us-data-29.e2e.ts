@@ -21,10 +21,11 @@ async function perRow(page: Page, from: number): Promise<number> {
 test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
 
-  test("has the Tables and Charts tabs with Charts marked, and the Data menu marked current", async ({
+  test("names npx kolamui add in the lead, and marks the Charts tab and the Data menu current", async ({
     page,
   }) => {
     await openGallery(page);
+    await expect(page.locator("main")).toContainText("npx kolamui add chart-<name>");
     const tabs = page.getByRole("tablist", { name: "Data pages" });
     await expect(tabs.getByRole("tab", { name: "Charts" })).toHaveAttribute("aria-current", "page");
     await expect(tabs.getByRole("tab", { name: "Tables" })).toHaveAttribute("href", "/data/tables");
@@ -62,7 +63,7 @@ test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
     await openGallery(page);
     const card = page.locator("#chart-radar-default");
     await expect(card.getByRole("heading", { level: 3 })).toHaveText("Radar");
-    await expect(card.getByText("kolam add chart-radar-default")).toBeVisible();
+    await expect(card.getByText("npx kolamui add chart-radar-default")).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy code" })).toBeVisible();
     // A wide card labels the button; a narrow one names it for screen readers only.
     const wide = page.locator("#chart-area-interactive");
@@ -117,10 +118,10 @@ test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
     const card = page.locator("#chart-donut-total");
     await card.scrollIntoViewIfNeeded();
     await card
-      .getByRole("button", { name: "Copy the command kolam add chart-donut-total" })
+      .getByRole("button", { name: "Copy the command npx kolamui add chart-donut-total" })
       .click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      "kolam add chart-donut-total",
+      "npx kolamui add chart-donut-total",
     );
     await expect(card.getByRole("status").first()).toHaveText("Copied the command");
     await card.getByRole("button", { name: "Copy code" }).click();

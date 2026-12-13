@@ -19,7 +19,7 @@ import { blockLibraries, readRegistryItems, registryItemDocs } from "@/lib/gener
 export const metadata: Metadata = {
   title: "Charts",
   description:
-    "Chart cards on Kolam’s chart tokens, sorted by type: area, bar, line, donut and pie, radar, radial and KPI. Each one is a registry item you can copy or add with kolam add.",
+    "Chart cards on Kolam’s chart tokens, sorted by type: area, bar, line, donut and pie, radar, radial and KPI. Each one is a registry item you can copy or add with npx kolamui add.",
 };
 
 /**
@@ -45,8 +45,8 @@ export default async function ChartsPage() {
       lead={
         <>
           Chart cards on Kolam’s chart tokens, sorted by type. Each one is a registry item: copy its
-          code, or add it with <InlineCode>kolam add chart-&lt;name&gt;</InlineCode>. Colours follow
-          your theme in light and dark.
+          code, or add it with <InlineCode>npx kolamui add chart-&lt;name&gt;</InlineCode>. Colours
+          follow your theme in light and dark.
         </>
       }
       actions={

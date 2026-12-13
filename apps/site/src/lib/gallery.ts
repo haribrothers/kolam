@@ -1,4 +1,4 @@
-import type { BuiltOnLibrary } from "@internal/registry-build/libraries";
+import { type BuiltOnLibrary, addCommand as kolamAdd } from "@internal/registry-build/libraries";
 
 /**
  * The data galleries (Tables, Charts): pages of example cards, one registry block each, in groups
@@ -116,8 +116,8 @@ export function shownGroups(
     .filter((group) => group.examples.length > 0);
 }
 
-/** The `kolam add` command for an example. */
-export const addCommand = (name: string) => `kolam add ${name}`;
+/** The command that installs an example: `npx kolamui add <name>`. */
+export const addCommand = (name: string) => `${kolamAdd} ${name}`;
 
 /**
  * "Uses data-table, avatar, button · adds @tanstack/react-table, @tanstack/react-virtual": the

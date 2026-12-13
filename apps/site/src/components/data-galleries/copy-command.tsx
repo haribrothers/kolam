@@ -3,7 +3,7 @@
 import { CopyButton } from "@internal/ui/components/copy-button";
 
 /**
- * A shell command to copy, such as `kolam add table-basic`: a `$` prompt, the command in mono and
+ * A shell command to copy, such as `npx kolamui add table-basic`: a `$` prompt, the command in mono and
  * a copy button that copies it without the prompt.
  */
 export function CopyCommand({ command, className }: { command: string; className?: string }) {
@@ -25,7 +25,7 @@ export function CopyCommand({ command, className }: { command: string; className
   );
 }
 
-/** The command with its last word kept whole, so a narrow card wraps it after `kolam add`. */
+/** The command with its last word kept whole, so a narrow card wraps it after `npx kolamui add`. */
 function CommandText({ command }: { command: string }) {
   const cut = command.lastIndexOf(" ");
   if (cut < 0) return <span className="whitespace-nowrap">{command}</span>;

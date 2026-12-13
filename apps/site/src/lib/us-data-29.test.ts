@@ -30,8 +30,8 @@ describe("US-DATA-29 the Charts gallery", () => {
     expect(wide).toEqual(["chart-area-interactive", "chart-line-interactive"]);
   });
 
-  it("copies kolam add with the block's name", () => {
-    expect(installCommand("chart-radar-grid")).toBe("kolam add chart-radar-grid");
+  it("copies npx kolamui add with the block's name", () => {
+    expect(installCommand("chart-radar-grid")).toBe("npx kolamui add chart-radar-grid");
   });
 
   it("reads one file's code out of the block's markdown", () => {
