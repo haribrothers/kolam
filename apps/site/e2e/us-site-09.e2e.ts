@@ -7,7 +7,7 @@ test.describe("US-SITE-09 homepage on a phone", () => {
     await page.goto("/");
     const header = page.getByRole("banner");
     await expect(header.getByRole("link", { name: "kolam", exact: true })).toBeVisible();
-    await expect(header.getByRole("button", { name: "Search docs" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Search", exact: true })).toBeVisible();
     await expect(header.getByRole("button", { name: "Open menu" })).toBeVisible();
     await expect(header.getByRole("navigation", { name: "Main" })).toBeHidden();
     const visible = await header
@@ -80,16 +80,16 @@ test.describe("US-SITE-09 homepage on a phone", () => {
 
   test("opens the docs search full screen from the search button", async ({ page }) => {
     await page.goto("/");
-    const open = page.getByRole("banner").getByRole("button", { name: "Search docs" });
+    const open = page.getByRole("banner").getByRole("button", { name: "Search", exact: true });
     // The button answers once the page has hydrated.
     await expect(async () => {
       await open.click();
-      await expect(page.getByRole("dialog", { name: "Search docs" })).toBeVisible({
+      await expect(page.getByRole("dialog", { name: "Search Kolam" })).toBeVisible({
         timeout: 1_000,
       });
     }).toPass();
-    const dialog = page.getByRole("dialog", { name: "Search docs" });
-    await expect(dialog.getByRole("combobox", { name: /^Search docs/ })).toBeFocused();
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
+    await expect(dialog.getByRole("combobox", { name: "Search Kolam" })).toBeFocused();
     // Once the opening scale has settled, the dialog covers the whole screen.
     await expect
       .poll(async () => {

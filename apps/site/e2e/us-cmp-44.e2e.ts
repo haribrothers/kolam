@@ -9,7 +9,7 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
     await page.goto("/docs/components/dialog");
     const header = page.getByRole("banner");
     await expect(header.getByRole("link", { name: "kolam" })).toBeVisible();
-    await expect(header.getByRole("button", { name: "Search docs" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Search", exact: true })).toBeVisible();
     await expect(header.getByRole("button", { name: "Open menu" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Components" })).toBeHidden();
     await expect(page.getByRole("navigation", { name: "On this page" })).toBeHidden();

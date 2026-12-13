@@ -31,7 +31,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "Styling",
       "Graphics",
     ]);
-    const search = header(page).getByRole("button", { name: /^Search docs/ });
+    const search = header(page).getByRole("button", { name: /^Search/ });
     await expect(search).toBeVisible();
     await expect(search.locator("kbd[data-slot=kbd]")).toBeVisible();
     await expect(header(page).getByRole("link", { name: "Star Kolam on GitHub" })).toBeVisible();
@@ -223,11 +223,11 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
   test("opens the docs search from the field and from the keyboard shortcut", async ({ page }) => {
     await page.goto("/docs");
     await header(page)
-      .getByRole("button", { name: /^Search docs/ })
+      .getByRole("button", { name: /^Search/ })
       .click();
-    const dialog = page.getByRole("dialog", { name: "Search docs" });
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
     await expect(dialog).toBeVisible();
-    await expect(dialog.getByRole("combobox", { name: /^Search docs/ })).toBeFocused();
+    await expect(dialog.getByRole("combobox", { name: "Search Kolam" })).toBeFocused();
     await dialog.getByRole("combobox").fill("installation");
     await expect(dialog.getByRole("option", { name: /Installation/ }).first()).toBeVisible();
     await page.keyboard.press("Escape");
@@ -244,7 +244,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       await emulatePlatform(page, platform);
       await page.goto("/docs");
-      await expect(header(page).getByRole("button", { name: /^Search docs/ })).toContainText(key);
+      await expect(header(page).getByRole("button", { name: /^Search/ })).toContainText(key);
       await page.close();
     }
   });
@@ -274,7 +274,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       ]);
       await expect(header(page).getByRole("link", { name: /^Preview/ })).toBeVisible();
       // Search shrinks to an icon; GitHub and the theme toggle move into the menu button.
-      await expect(header(page).getByRole("button", { name: "Search docs" })).toBeVisible();
+      await expect(header(page).getByRole("button", { name: "Search", exact: true })).toBeVisible();
       await expect(header(page).getByRole("link", { name: "Star Kolam on GitHub" })).toBeHidden();
       await expect(header(page).getByRole("button", { name: "Open menu" })).toBeVisible();
       const overflow = await page.evaluate(

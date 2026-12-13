@@ -436,7 +436,7 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
   test("search finds a preset's page", async ({ page }) => {
     await page.goto("/docs/installation");
     await page.keyboard.press("ControlOrMeta+k");
-    const dialog = page.getByRole("dialog", { name: "Search docs" });
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
     await dialog.getByRole("combobox").fill("wiggle");
     const option = dialog.getByRole("option", { name: /wiggle/ }).first();
     await expect(option).toContainText("Motion / Attention");

@@ -27,7 +27,7 @@ test.describe("US-SITE-14 404 page", () => {
   test("opens the docs search prefilled with the last part of the URL", async ({ page }) => {
     await page.goto("/guides/getting-started-with-kolam");
     await page.getByRole("main").getByRole("button", { name: "Search docs" }).click();
-    const dialog = page.getByRole("dialog", { name: "Search docs" });
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
     await expect(dialog.getByRole("combobox")).toHaveValue("getting started with kolam");
   });
 

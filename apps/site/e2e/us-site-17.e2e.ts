@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 async function searchFor(page: Page, query: string) {
   await page.goto("/docs");
   await page.locator("body").press("ControlOrMeta+k");
-  const dialog = page.getByRole("dialog", { name: "Search docs" });
+  const dialog = page.getByRole("dialog", { name: "Search Kolam" });
   await dialog.getByRole("combobox").fill(query);
   await expect(dialog.getByRole("option").first()).toHaveAttribute("aria-selected", "true");
   return dialog;

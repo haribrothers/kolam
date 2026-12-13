@@ -251,7 +251,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     test("is found by search at its own page, under Effects", async ({ page }) => {
       await page.goto("/docs/installation");
       await page.keyboard.press("ControlOrMeta+k");
-      const dialog = page.getByRole("dialog", { name: "Search docs" });
+      const dialog = page.getByRole("dialog", { name: "Search Kolam" });
       await dialog.getByRole("combobox").fill("marquee");
       const option = dialog.getByRole("option", { name: /Marquee/ }).first();
       await expect(option).toContainText("Effects / Carousels");

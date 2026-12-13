@@ -56,8 +56,8 @@ for (const scheme of ["light", "dark"] as const) {
     await page.setViewportSize({ width: 900, height: 900 });
     await page.emulateMedia({ colorScheme: scheme });
     await page.goto("/docs/installation");
-    await page.getByRole("button", { name: /^Search docs/ }).click();
-    const search = page.getByRole("dialog", { name: "Search docs" });
+    await page.getByRole("button", { name: /^Search/ }).click();
+    const search = page.getByRole("dialog", { name: "Search Kolam" });
     await expect(search).toBeVisible();
     await expect(search.getByRole("option").first()).toBeVisible();
     // The dialog fades in; check its colours once it has.
@@ -72,9 +72,44 @@ for (const scheme of ["light", "dark"] as const) {
     await search.getByRole("combobox").fill("zebra");
     await expect(search.getByText('No results for "zebra"')).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Styling rows with their pictures, a scope token with its listing, and the icon grid.
+    await search.getByRole("combobox", { name: "Search Kolam" }).fill("inter");
+    await expect(search.locator("[data-picture=font]").first()).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await search.getByRole("combobox", { name: "Search Kolam" }).fill("theme:");
+    await expect(search.getByRole("button", { name: "Remove the Themes filter" })).toBeVisible();
+    await expect(search.locator("[data-picture=theme]").first()).toBeVisible();
+    // The chips fade between pressed and not; check their colours once they have.
+    await page.waitForFunction(() =>
+      document.getAnimations().every((animation) => animation.playState !== "running"),
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await search.getByRole("button", { name: "Remove the Themes filter" }).click();
+    await search.getByRole("combobox", { name: "Search Kolam" }).fill("icon:arrow");
+    await expect(search.getByRole("listbox", { name: "Works in every pack" })).toBeVisible();
+    await expect(search.getByRole("listbox", { name: /^More in / })).toBeVisible();
+    await page.waitForFunction(() =>
+      document.getAnimations().every((animation) => animation.playState !== "running"),
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Docs menu" }).click();
     await expect(page.getByRole("dialog", { name: "Docs" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  });
+
+  test(`the search dialog on a phone has no axe violations · ${scheme}`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.goto("/docs");
+    await page.getByRole("button", { name: "Search", exact: true }).click();
+    const search = page.getByRole("dialog", { name: "Search Kolam" });
+    await expect(search.getByRole("button", { name: "Cancel" })).toBeVisible();
+    await search.getByRole("combobox", { name: "Search Kolam" }).fill("calendar");
+    await expect(search.getByRole("option").first()).toBeVisible();
+    await page.waitForFunction(() =>
+      document.getAnimations().every((animation) => animation.playState !== "running"),
+    );
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   });
 }
