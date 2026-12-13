@@ -1,6 +1,6 @@
 import {
   builtInTheme,
-  fontPackages,
+  curatedFonts,
   generateThemeFromSeed,
   neutralFamilyNames,
   type Tokens,
@@ -26,8 +26,9 @@ export function themeSettings(tokens: Tokens): ThemeSetting[] {
   const vermilion = families.vermilion ?? {};
   const neutralSteps = ["100", "400", "700", "900"];
   const font = typeof seed.font === "string" ? { sans: seed.font, mono: seed.font } : seed.font;
-  const mono = fontPackages.filter((item) => /Mono/.test(item.family)).map((item) => item.family);
-  const sans = fontPackages.filter((item) => !/Mono/.test(item.family)).map((item) => item.family);
+  // The curated fonts, text faces first and code faces last.
+  const text = curatedFonts.filter((item) => item.category !== "mono").map((item) => item.family);
+  const code = curatedFonts.filter((item) => item.category === "mono").map((item) => item.family);
   const radiusRows = tokens.radius.settings as Record<string, unknown>;
   return [
     {
@@ -81,10 +82,10 @@ export function themeSettings(tokens: Tokens): ThemeSetting[] {
     {
       key: "fonts",
       title: "Fonts",
-      text: "A font for text and one for code. Kolam installs the font package and loads it from your project.",
-      command: 'kolam theme set sans=Inter mono="JetBrains Mono"',
-      current: `${font.sans} · ${font.mono}`,
-      options: [...sans, ...mono].map((label) => ({ label })),
+      text: "A font for headings, one for text and one for code. Kolam installs each font package and loads it from your project.",
+      command: "kolam theme set font=fraunces/inter/jetbrains-mono",
+      current: `${font.heading ?? font.sans} · ${font.sans} · ${font.mono}`,
+      options: [...text, ...code].map((label) => ({ label })),
     },
     {
       key: "look",

@@ -201,5 +201,9 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
       "full",
     ]);
     for (const setting of settings) expect(setting.command).toMatch(/^kolam theme set /);
+    // US-TOK-26: the fonts tile sets all three roles and offers the 40 curated fonts.
+    expect(settings[4]?.command).toBe("kolam theme set font=fraunces/inter/jetbrains-mono");
+    expect(settings[4]?.current).toBe("Geist · Geist · Geist Mono");
+    expect(settings[4]?.options).toHaveLength(40);
   });
 });

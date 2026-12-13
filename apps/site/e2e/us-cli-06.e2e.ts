@@ -29,11 +29,11 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
   test("shows what a fresh run of kolam init prints and writes", async ({ page }) => {
     const run = initRun(await captureInitOutputs());
     const steps = rail(page).getByRole("listitem");
-    await expect(steps).toHaveCount(7);
+    await expect(steps).toHaveCount(8);
     await expect(steps.nth(0)).toContainText("Check project");
     await expect(steps.nth(0)).toContainText(run.framework);
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Primitives");
-    for (const [i, name] of ["Theme", "Look", "Icons", "Layout", "AI tools"].entries()) {
+    for (const [i, name] of ["Theme", "Look", "Fonts", "Icons", "Layout", "AI tools"].entries()) {
       await expect(steps.nth(i + 2)).toContainText(name);
       await expect(steps.nth(i + 2)).toContainText(String(i + 3));
     }
@@ -71,9 +71,10 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
       [1, "--primitives radix"],
       [2, "--theme <name>"],
       [3, "--look glass"],
-      [4, null],
-      [5, "--layout inset"],
-      [6, "--no-ai"],
+      [4, "--font fraunces/inter/jetbrains-mono"],
+      [5, null],
+      [6, "--layout inset"],
+      [7, "--no-ai"],
     ];
     for (const [i, flag] of flags) {
       const caption = steps.nth(i).locator('[data-slot="stepper-description"]');
@@ -122,8 +123,43 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await demo(page).focus();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
-    await expect(rail(page).locator('[aria-current="step"]')).toContainText("Icons");
+    await expect(rail(page).locator('[aria-current="step"]')).toContainText("Fonts");
     await expect(kolamJsonCode(page)).toContainText('"look": "glass"');
+  });
+
+  test("the Fonts step offers seven pairings and Other, and writes the chosen fonts", async ({
+    page,
+  }) => {
+    await demo(page).focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
+    await expect(rail(page).locator('[aria-current="step"]')).toContainText("Fonts");
+    await expect(demo(page)).toContainText("? Which fonts should the theme use?");
+    const options = demo(page).getByRole("list", { name: "Which fonts should the theme use?" });
+    await expect(options.getByRole("listitem")).toHaveText([
+      /Kolam\s*Geist \/ Geist \/ Geist Mono/,
+      /Editorial\s*Fraunces \/ Inter \/ JetBrains Mono/,
+      /Plex\s*IBM Plex Serif \/ IBM Plex Sans \/ IBM Plex Mono/,
+      /Source\s*Source Serif 4 \/ Source Sans 3 \/ Source Code Pro/,
+      /Product\s*Manrope \/ Manrope \/ JetBrains Mono/,
+      /Devanagari\s*Noto Serif Devanagari \/ Mukta \/ JetBrains Mono/,
+      /Tamil\s*Anek Tamil \/ Hind Madurai \/ Geist Mono/,
+      /Other\s*pick on kolamui\.com\/type, then pass --font/,
+    ]);
+    await expect(options.locator('li[aria-current="true"]')).toContainText("Kolam");
+    await expect(await kolamJson(page)).not.toContainText('"themeSeed"');
+    await demo(page).focus();
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(rail(page).locator('[aria-current="step"]')).toContainText("Icons");
+    await expect(demo(page)).toContainText("✔ Which fonts should the theme use? · Editorial");
+    const json = JSON.parse((await kolamJsonCode(page).textContent()) ?? "");
+    expect(json.theme).toBe("local:custom");
+    expect(json.themeSeed.font).toEqual({
+      heading: "Fraunces",
+      sans: "Inter",
+      mono: "JetBrains Mono",
+    });
+    expect(Object.keys(json).indexOf("themeSeed")).toBe(Object.keys(json).indexOf("theme") + 1);
   });
 
   test("Accept defaults finishes every step and Restart starts over", async ({ page }) => {

@@ -46,14 +46,66 @@ export interface InitReplayDemoProps {
   /** The kolam.json a run with every default writes. */
   kolamJson: string;
   prompts: InitPrompt[];
+  /** Each font pairing's fonts by role, by the value the Fonts prompt gives it. */
+  pairingFonts: Record<string, ThemeSeed["font"]>;
+  /** Each built-in theme's seed, by id. */
+  themeSeeds: Record<string, ThemeSeed>;
+}
+
+/** What a theme is made from, as kolam.json's themeSeed holds it. */
+export interface ThemeSeed {
+  accent: string;
+  neutral: string;
+  primary: string;
+  radius: string;
+  font: { heading?: string; sans: string; mono: string };
+}
+
+/**
+ * The theme a run writes: fonts other than the theme's own make it local:custom, with the theme's
+ * seed and those fonts kept as themeSeed, as kolam init does. A theme without a heading font sets
+ * headings in its body font.
+ */
+function themeWithFonts(
+  theme: string,
+  fonts: ThemeSeed["font"] | undefined,
+  seeds: Record<string, ThemeSeed>,
+): { theme: string; themeSeed?: ThemeSeed } {
+  const seed = seeds[theme];
+  if (!fonts || !seed) return { theme };
+  const same =
+    fonts.sans === seed.font.sans &&
+    fonts.mono === seed.font.mono &&
+    (fonts.heading ?? fonts.sans) === (seed.font.heading ?? seed.font.sans);
+  return same ? { theme } : { theme: "local:custom", themeSeed: { ...seed, font: fonts } };
 }
 
 /** Where each answer goes in kolam.json. */
-function applyAnswers(defaults: string, answers: Record<string, string[]>): string {
-  const file = JSON.parse(defaults) as Record<string, unknown>;
+function applyAnswers(
+  defaults: string,
+  answers: Record<string, string[]>,
+  { pairingFonts, themeSeeds }: Pick<InitReplayDemoProps, "pairingFonts" | "themeSeeds">,
+): string {
+  const parsed = JSON.parse(defaults) as Record<string, unknown>;
   const one = (key: string) => answers[key]?.[0];
+  const font = one("font");
+  const themed = themeWithFonts(
+    one("theme") ?? String(parsed.theme),
+    font ? pairingFonts[font] : undefined,
+    themeSeeds,
+  );
+  // The seed goes right after the theme, as init writes it.
+  const file = Object.fromEntries(
+    Object.entries(parsed).flatMap(([key, value]): [string, unknown][] =>
+      key === "theme"
+        ? [
+            ["theme", themed.theme],
+            ...(themed.themeSeed ? [["themeSeed", themed.themeSeed] as [string, unknown]] : []),
+          ]
+        : [[key, value]],
+    ),
+  );
   if (one("primitives")) file.primitives = one("primitives");
-  if (one("theme")) file.theme = one("theme");
   if (one("icons")) file.iconLibrary = one("icons");
   if (one("layout")) file.style = one("layout");
   if (answers.ai) file.ai = answers.ai.length > 0 ? { tools: answers.ai } : false;
@@ -143,6 +195,8 @@ export function InitReplayDemo({
   files,
   kolamJson,
   prompts,
+  pairingFonts,
+  themeSeeds,
 }: InitReplayDemoProps) {
   const reduced = useReducedMotion();
   const [step, setStep] = useState(0);
@@ -164,7 +218,10 @@ export function InitReplayDemo({
     setPicked(prompt.multiple ? prompt.initial : []);
   }, [prompt]);
 
-  const json = useMemo(() => applyAnswers(kolamJson, answers), [kolamJson, answers]);
+  const json = useMemo(
+    () => applyAnswers(kolamJson, answers, { pairingFonts, themeSeeds }),
+    [kolamJson, answers, pairingFonts, themeSeeds],
+  );
 
   const answer = (values: string[]) => {
     if (!prompt) return;
