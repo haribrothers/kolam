@@ -116,11 +116,14 @@ export function IconGrid({
     );
   } else if (packLoad === "loading") {
     body = (
-      <div aria-busy="true" className="flex flex-col gap-2">
-        <div className="flex items-center gap-2 px-2 text-muted-foreground">
-          <Spinner size="sm" delay={0} label={`Loading the ${label} set`} />
-          <span>
-            Loading the {label} set · {packSetSizes[pack].toLocaleString("en")} icons
+      // The placeholders sit where the tiles will, so nothing moves when the set arrives.
+      <div aria-busy="true" className="relative">
+        <div className="absolute inset-x-0 top-5 z-10 flex justify-center">
+          <span className="flex items-center gap-2 rounded-md border bg-popover px-3 py-1.5 text-muted-foreground shadow-sm">
+            <Spinner size="sm" delay={0} label={`Loading the ${label} set`} />
+            <span>
+              Loading the {label} set · {packSetSizes[pack].toLocaleString("en")} icons
+            </span>
           </span>
         </div>
         <div className="grid gap-1" style={grid}>
