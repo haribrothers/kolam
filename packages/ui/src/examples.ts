@@ -23,6 +23,8 @@ import { CardLinkedCardsDemo } from "./card/card.linked-cards.demo";
 import { CardListWithActionsDemo } from "./card/card.list-with-actions.demo";
 import { CardStatCardsDemo } from "./card/card.stat-cards.demo";
 import { CardWithAFormDemo } from "./card/card.with-a-form.demo";
+import { ChartRadarDemo } from "./chart/chart.radar.demo";
+import { ChartRadialDemo } from "./chart/chart.radial.demo";
 import { CheckboxCardOptionsDemo } from "./checkbox/checkbox.card-options.demo";
 import { CheckboxSelectAllDemo } from "./checkbox/checkbox.select-all.demo";
 import { CheckboxWithDescriptionsDemo } from "./checkbox/checkbox.with-descriptions.demo";
@@ -124,6 +126,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "list-with-actions": CardListWithActionsDemo,
     "stat-cards": CardStatCardsDemo,
     "with-a-form": CardWithAFormDemo,
+  },
+  chart: {
+    radar: ChartRadarDemo,
+    radial: ChartRadialDemo,
   },
   checkbox: {
     "card-options": CheckboxCardOptionsDemo,

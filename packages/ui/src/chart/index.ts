@@ -7,6 +7,8 @@ export {
   describeChart,
   foldOther,
   nextIndex,
+  RadarChart,
+  RadialChart,
   Sparkline,
 } from "./chart";
 export type {
@@ -15,5 +17,8 @@ export type {
   ChartTooltipProps,
   DonutChartDatum,
   DonutChartProps,
+  RadarChartProps,
+  RadialChartDatum,
+  RadialChartProps,
   SparklineProps,
 } from "./styles";
