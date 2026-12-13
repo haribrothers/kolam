@@ -71,10 +71,12 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       await expect(link).toContainText(description);
       await expect(link.locator("svg")).toBeVisible();
     }
-    // Type joins Styling once its page ships.
+    // Type sits in Styling, after Looks.
     await page.keyboard.press("Escape");
     await mainNav(page).getByRole("button", { name: "Styling" }).click();
-    await expect(page.getByRole("link", { name: /^Type/ })).toHaveCount(0);
+    const type = page.getByRole("link", { name: /^Type/ });
+    await expect(type).toHaveAttribute("href", "/type");
+    await expect(type).toContainText("Heading, body and code fonts from 40 open fonts.");
   });
 
   test("opens a menu with Enter, moves through it with the arrow keys and closes it with Esc", async ({

@@ -80,14 +80,6 @@ export function TypeScale({
     >
       <table className="w-full border-collapse">
         <caption className="sr-only">The type tokens and a sample of each</caption>
-        <thead className="sr-only">
-          <tr>
-            <th scope="col">Token</th>
-            <th scope="col">Size, line height and weight</th>
-            <th scope="col">Font</th>
-            <th scope="col">Sample</th>
-          </tr>
-        </thead>
         <tbody>
           {rows.map((row, index) => (
             <tr

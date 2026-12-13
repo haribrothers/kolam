@@ -164,7 +164,12 @@ function InvoicesTable({ picks }: { picks: Picks }) {
         </CardAction>
       </CardHeader>
       <CardContent className="px-0">
-        <div className="overflow-x-auto">
+        <section
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
+          tabIndex={0}
+          aria-label="Invoices"
+          className="overflow-x-auto"
+        >
           <Table className="min-w-160">
             <TableHeader>
               <TableRow>
@@ -193,7 +198,7 @@ function InvoicesTable({ picks }: { picks: Picks }) {
               ))}
             </TableBody>
           </Table>
-        </div>
+        </section>
       </CardContent>
     </Card>
   );
@@ -232,7 +237,11 @@ function Article({ picks }: { picks: Picks }) {
           >
             "Nobody wants to type a card number to pay ₹499 a month."
           </blockquote>
-          <pre className="overflow-x-auto rounded-card bg-code-surface p-4 font-mono text-code-text text-sm leading-relaxed">
+          <pre
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.
+            tabIndex={0}
+            className="overflow-x-auto rounded-card bg-code-surface p-4 font-mono text-code-text text-sm leading-relaxed"
+          >
             <code>
               {
                 '// create a monthly mandate\nawait mandates.create({\n  amount: 49900, every: "month"\n})'
