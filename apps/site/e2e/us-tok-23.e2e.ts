@@ -163,13 +163,14 @@ test.describe("US-TOK-23 pick or shuffle a font pairing on the Type page", () =>
     for (const url of fonts) expect(new URL(url).origin, url).toBe(new URL(page.url()).origin);
     expect(fonts.some((url) => url.includes("/type-fonts/fraunces"))).toBe(false);
     await choose(page, "Named pairing", /^Editorial/);
-    await page.waitForLoadState("networkidle");
-    expect(fonts.some((url) => url.endsWith("/type-fonts/fraunces.css"))).toBe(true);
-    expect(fonts.some((url) => /\/type-fonts\/fraunces\/.+\.woff2$/.test(url))).toBe(true);
-    for (const url of fonts) expect(new URL(url).origin, url).toBe(new URL(page.url()).origin);
     await expect
       .poll(() => page.evaluate(() => document.fonts.check('600 16px "Fraunces Variable"')))
       .toBe(true);
+    await expect
+      .poll(() => fonts.some((url) => /\/type-fonts\/fraunces\/.+\.woff2$/.test(url)))
+      .toBe(true);
+    expect(fonts.some((url) => url.endsWith("/type-fonts/fraunces.css"))).toBe(true);
+    for (const url of fonts) expect(new URL(url).origin, url).toBe(new URL(page.url()).origin);
   });
 
   test("switches the sample text and mode of the specimen, scale and screens", async ({ page }) => {
