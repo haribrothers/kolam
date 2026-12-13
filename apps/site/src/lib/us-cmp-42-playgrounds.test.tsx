@@ -10,11 +10,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import {
   captionText,
-  exampleValues,
   playgroundControls,
   playgroundProps,
   propsFromSearch,
-  showsSingleInstance,
+  singleValues,
   tunedExample,
 } from "./components/example-props";
 import {
@@ -73,10 +72,7 @@ function otherValue(control: DemoControl): string | number | boolean {
   }
 }
 
-/**
- * Renders one component's single-instance render, its playground or else its default example,
- * with the root component recorded, and gives the props of each root instance.
- */
+/** Renders one component's playground with the root component recorded, and gives the props of each root instance. */
 async function rootInstances(name: string, props: Record<string, unknown>) {
   const root = pascal(name);
   const seen: Record<string, unknown>[] = [];
@@ -90,24 +86,24 @@ async function rootInstances(name: string, props: Record<string, unknown>) {
     };
     return { ...actual, [root]: Recorded };
   });
-  const file = playgrounds[name] ? `${name}.playground.tsx` : `${name}.demo.tsx`;
+  const file = `${name}.playground.tsx`;
   const module = (await import(path.join(uiSrc, name, file))) as Record<
     string,
     ComponentType<Record<string, unknown>>
   >;
-  const Render = module[playgrounds[name] ? `${root}Playground` : `${root}Demo`];
+  const Render = module[`${root}Playground`];
   if (!Render) throw new Error(`${file} exports no single-instance render`);
   renderToStaticMarkup(createElement(Render, props));
   vi.doUnmock(path.join(uiSrc, name, "index.ts"));
   return seen;
 }
 
-describe("US-CMP-42 One instance when props change (D-204)", () => {
-  it("gives every component with Props controls a single-instance render", async () => {
-    expect(tunable.length).toBeGreaterThan(60);
-    for (const { name } of tunable) {
-      if (playgrounds[name]) continue;
-      // No playground: the default example is already one instance, and keeps showing it.
+describe("US-CMP-42 One instance on the Props tab, for every component (D-204, D-211)", () => {
+  it("gives every component page a single-instance playground that renders one root", async () => {
+    expect(docs.length).toBeGreaterThan(80);
+    const missing = docs.filter((entry) => !playgrounds[entry.name]).map((entry) => entry.name);
+    expect(missing).toEqual([]);
+    for (const { name } of docs) {
       expect((await rootInstances(name, {})).length, name).toBe(1);
     }
   }, 120_000);
@@ -131,7 +127,7 @@ describe("US-CMP-42 One instance when props change (D-204)", () => {
         const value = otherValue(control);
         const label = `${name}: ${control.prop}=${String(value)}`;
         const search = { [`p.${control.prop}`]: String(value) };
-        const values = exampleValues(tuned, controls, search);
+        const values = singleValues(tuned, controls, search);
         expect(values[control.prop], label).toBe(value);
         const props = withIcons(
           controls,
@@ -151,13 +147,6 @@ describe("US-CMP-42 One instance when props change (D-204)", () => {
     },
     60_000,
   );
-
-  it("swaps to one instance on a default example with a playground once any prop changed", () => {
-    expect(showsSingleInstance("default", true, { variant: "outline" })).toBe(true);
-    expect(showsSingleInstance("default", true, {})).toBe(false);
-    expect(showsSingleInstance("with-icons", true, { variant: "outline" })).toBe(false);
-    expect(showsSingleInstance("default", false, { variant: "outline" })).toBe(false);
-  });
 });
 
 describe("US-CMP-42 Icon, text and number controls, and the props not adjustable (D-204)", () => {

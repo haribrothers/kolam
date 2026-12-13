@@ -34,9 +34,8 @@ export interface TunedExample extends ExampleControls {
 }
 
 /**
- * The controls a preview offers on an example: what it declares, merged with the controls
- * generated for a default example, a declared prop winning over a generated one of the same name.
- * Undefined when there are none.
+ * The controls the Props tab offers: what an example declares, merged with the generated ones, a
+ * declared prop winning over a generated one of the same name. Undefined when there are none.
  */
 export function tunedExample(
   declared: ExampleControls | undefined,
@@ -56,10 +55,10 @@ export function tunedExample(
 }
 
 /**
- * The props an example renders with: every declared prop at its value, and each generated one
- * only once the reader changed it.
+ * The props the single instance renders with: every declared prop at its value, and each
+ * generated one only once the reader changed it, so at the defaults it is the component's own.
  */
-export function exampleValues(
+export function singleValues(
   example: TunedExample | undefined,
   controls: readonly PlaygroundControl[],
   search: Readonly<Record<string, string | string[] | undefined>>,
@@ -72,6 +71,18 @@ export function exampleValues(
   return Object.fromEntries(
     Object.entries(values).filter(([prop]) => !generated.has(prop) || prop in changed),
   ) as ControlValues;
+}
+
+/**
+ * The declared controls the Props tab merges in for an example: its own, or else the default
+ * example's, which describe the options the playground itself takes, such as a form control's
+ * Field options.
+ */
+export function declaredControls(
+  byExample: Readonly<Record<string, ExampleControls>> | undefined,
+  slug: string,
+): ExampleControls | undefined {
+  return byExample?.[slug] ?? byExample?.default;
 }
 
 /** An example's controls as the Customise panel takes them. Each is a registry control kind. */
@@ -211,19 +222,6 @@ export function captionText(example: TunedExample, values: ControlValues): strin
   return caption.inner
     ? `${elementText(caption)} ${elementText(caption.inner)}`
     : elementText(caption);
-}
-
-/**
- * Whether the stage shows one instance instead of the example: on the default example of a
- * component with a playground, once any prop differs from its default. A component whose default
- * example is already one instance has no playground and keeps showing it.
- */
-export function showsSingleInstance(
-  slug: string | undefined,
-  hasPlayground: boolean,
-  changed: Readonly<Record<string, unknown>>,
-): boolean {
-  return (slug ?? "default") === "default" && hasPlayground && Object.keys(changed).length > 0;
 }
 
 /** The props the single instance renders with: the playground's own values, then every value set. */

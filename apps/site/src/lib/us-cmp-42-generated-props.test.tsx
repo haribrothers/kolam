@@ -1,18 +1,14 @@
 // @vitest-environment node
-import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { readComponentDocs } from "@internal/registry-build/component-docs";
 import { exampleControls } from "@internal/ui/controls";
 import { playgrounds } from "@internal/ui/playgrounds";
-import type { DemoControl } from "@internal/ui/system/demo-controls";
-import { type ComponentType, createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import {
   captionText,
   changedProps,
-  exampleValues,
   playgroundControls,
+  singleValues,
   tunedExample,
 } from "./components/example-props";
 import {
@@ -20,11 +16,10 @@ import {
   generatedExampleControls,
   skippedFor,
 } from "./components/generated-controls";
+import { previewUrl } from "./components/preview-settings";
 
 const uiSrc = fileURLToPath(new URL("../../../../packages/ui/src/", import.meta.url));
 const docs = (await readComponentDocs(uiSrc)).filter((doc) => !doc.family);
-const pascal = (name: string) =>
-  name.replace(/(^|-)([a-z0-9])/g, (_, __: string, c: string) => c.toUpperCase());
 
 /**
  * The components whose default example gets generated controls, each with the ones it gets: all
@@ -59,16 +54,6 @@ const formControls = [
   "tags-input",
   "textarea",
 ];
-
-/** A value of the control other than its default. */
-function otherValue(control: DemoControl): string | number | boolean {
-  if (control.control === "toggle") return !control.default;
-  if (control.control === "select") {
-    const option = control.options.find((choice) => choice.value !== control.default);
-    if (option) return option.value;
-  }
-  throw new Error(`${control.prop} has no other value`);
-}
 
 describe("US-CMP-42 Props controls generated from a component's typed props", () => {
   const button = docs.find((doc) => doc.name === "button");
@@ -146,14 +131,14 @@ describe("US-CMP-42 Props controls generated from a component's typed props", ()
     if (!tuned) throw new Error("Input has controls");
     const controls = playgroundControls(tuned.controls);
     expect(tuned.generatedProps).toContain("size");
-    expect(exampleValues(tuned, controls, {})).toEqual({
+    expect(singleValues(tuned, controls, {})).toEqual({
       labelPlacement: "above",
       required: false,
       description: true,
       error: false,
     });
     expect(
-      exampleValues(tuned, controls, { "p.size": "sm", "p.labelPlacement": "floating" }),
+      singleValues(tuned, controls, { "p.size": "sm", "p.labelPlacement": "floating" }),
     ).toEqual({
       labelPlacement: "floating",
       required: false,
@@ -195,50 +180,11 @@ describe("US-CMP-42 Props controls generated from a component's typed props", ()
     expect(changedProps(controls, { variant: "default", size: "sm" })).toEqual({ size: "sm" });
   });
 
-  // Each default example must hand every generated prop to its root component, the component's
-  // own export: with the prop set, more of the root component's instances get that value.
-  it.each(generated.map((entry) => [entry.name, entry.controls] as const))(
-    "the %s default example passes its generated props to its root component",
-    async (name, controls) => {
-      const root = pascal(name);
-      const seen: Record<string, unknown>[] = [];
-      vi.resetModules();
-      vi.doMock(path.join(uiSrc, name, "index.ts"), async (importOriginal) => {
-        const actual = await importOriginal<Record<string, unknown>>();
-        const Root = actual[root] as ComponentType<Record<string, unknown>>;
-        const Recorded = (props: Record<string, unknown>) => {
-          seen.push(props);
-          return createElement(Root, props);
-        };
-        return { ...actual, [root]: Recorded };
-      });
-      const demo = (await import(path.join(uiSrc, name, `${name}.demo.tsx`))) as Record<
-        string,
-        ComponentType<Record<string, unknown>>
-      >;
-      const Demo = demo[`${root}Demo`];
-      if (!Demo) throw new Error(`${name}.demo.tsx exports no ${root}Demo`);
-      const instances = (preview: Record<string, unknown>) => {
-        seen.length = 0;
-        renderToStaticMarkup(createElement(Demo, preview));
-        return [...seen];
-      };
-      const written = instances({});
-      for (const control of controls) {
-        const value = otherValue(control);
-        const label = `${name}: ${control.prop}={${String(value)}}`;
-        const set = instances({ [control.prop]: value });
-        const changed = set.flatMap((props, index) =>
-          props[control.prop] === value && written[index]?.[control.prop] !== value ? [index] : [],
-        );
-        expect(changed.length, label).toBeGreaterThan(0);
-        // The root component starts at the documented default, as the control does.
-        for (const index of changed) {
-          expect([undefined, control.default], label).toContain(written[index]?.[control.prop]);
-        }
-      }
-      vi.doUnmock(path.join(uiSrc, name, "index.ts"));
-    },
-    30_000,
-  );
+  // The Style tab shows the example as written: props reach only the single instance.
+  it("writes props on the preview route only for the single instance, never for an example", () => {
+    expect(previewUrl("button", { props: { variant: "outline" } })).toBe("/preview/button");
+    expect(previewUrl("button", { view: "single", props: { variant: "outline" } })).toBe(
+      "/preview/button?view=single&p.variant=outline",
+    );
+  });
 });
