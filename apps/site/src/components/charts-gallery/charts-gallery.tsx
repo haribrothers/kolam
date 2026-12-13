@@ -6,7 +6,7 @@ import { Icon } from "@internal/ui/components/icon";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
-import { type CSSProperties, createContext, useContext, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, useEffect, useMemo, useState } from "react";
 import {
   type ChartSection,
   chartExampleNames,
@@ -40,9 +40,6 @@ export interface ChartsGalleryProps {
  * page light.
  */
 const serverRendered = 5;
-
-/** Each example's title by name, for the placeholders. */
-const Titles = createContext<Readonly<Record<string, string>>>({});
 
 /**
  * Each card's own height in px below 640 px wide, from 640 px and from 1280 px (where cards widen
@@ -83,17 +80,16 @@ const chartPlaceholderHeights: Readonly<Record<string, PlaceholderHeights>> = {
   "chart-stat-progress": [208, 228, 208],
 };
 
-/** What stands in for a chart card before its block loads: its title over the chart's space. */
+/** What stands in for a chart card before its block loads: an empty frame of the card's size. */
 function ChartPlaceholder({ name }: { name: string }) {
-  const title = useContext(Titles)[name] ?? name;
   return (
     <div
+      aria-hidden="true"
       data-slot="preview-placeholder"
       style={placeholderSizes(chartPlaceholderHeights[name] ?? [400, 400, 400])}
-      className={`flex flex-col gap-4 p-5 ${placeholderHeight}`}
+      className={`p-5 ${placeholderHeight}`}
     >
-      <h3 className="font-semibold text-foreground leading-tight">{title}</h3>
-      <div aria-hidden="true" className="flex-1 rounded-control bg-muted" />
+      <div className="size-full rounded-control bg-muted" />
     </div>
   );
 }
@@ -155,112 +151,106 @@ export function ChartsGallery({ sections, examples }: ChartsGalleryProps) {
   const [ids] = useState(() => sections.map((section) => section.id));
   const current = useSectionInView(ids);
   const [fill, setFill] = useFillStyle();
-  const titles = useMemo(
-    () => Object.fromEntries(Object.entries(examples).map(([name, { title }]) => [name, title])),
-    [examples],
-  );
   const served = useMemo(() => new Set(chartExampleNames.slice(0, serverRendered)), []);
   return (
-    <Titles value={titles}>
+    <div
+      data-slot="charts-gallery"
+      data-chart-fill-style={fill}
+      style={{ "--chart-fill-style": fill } as CSSProperties}
+      className="flex flex-col gap-12"
+    >
       <div
-        data-slot="charts-gallery"
-        data-chart-fill-style={fill}
-        style={{ "--chart-fill-style": fill } as CSSProperties}
-        className="flex flex-col gap-12"
+        id={allId}
+        className="-mx-4 sticky top-16 z-10 flex scroll-mt-16 items-center gap-4 border-border border-b bg-background px-4 py-3 lg:mx-0 lg:px-0"
       >
-        <div
-          id={allId}
-          className="-mx-4 sticky top-16 z-10 flex scroll-mt-16 items-center gap-4 border-border border-b bg-background px-4 py-3 lg:mx-0 lg:px-0"
-        >
-          <nav aria-label="Chart types" className="-my-1 min-w-0 flex-1 overflow-x-auto py-1">
-            <ul className="flex gap-2">
-              <li>
-                <a href={`#${allId}`} aria-current={current === allId} className={chipClass}>
-                  All <span className="text-xs opacity-70">{chartExampleNames.length}</span>
-                </a>
-              </li>
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    aria-current={current === section.id}
-                    className={chipClass}
-                  >
-                    {section.title}
-                    <span className="text-xs opacity-70">{section.examples.length}</span>
-                    {section.newType ? (
-                      <Badge variant="accent" size="sm">
-                        New
-                      </Badge>
-                    ) : null}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
-            <span aria-hidden="true" className="text-muted-foreground text-sm">
-              Fill
-            </span>
-            <SegmentedControl
-              aria-label="Fill style"
-              size="sm"
-              value={fill}
-              onValueChange={(value) => setFill(value === "solid" ? "solid" : "gradient")}
-              options={[
-                { value: "gradient", label: "Gradient" },
-                { value: "solid", label: "Solid" },
-              ]}
-            />
-          </div>
-        </div>
-
-        {sections.map((section) => (
-          <section
-            key={section.id}
-            id={section.id}
-            aria-labelledby={`${section.id}-heading`}
-            className="flex scroll-mt-36 flex-col gap-5"
-          >
-            <div className="flex items-baseline justify-between gap-6">
-              <div className="flex flex-col gap-1">
-                <h2
-                  id={`${section.id}-heading`}
-                  className="flex flex-wrap items-center gap-2.5 font-semibold text-2xl text-foreground tracking-tight"
+        <nav aria-label="Chart types" className="-my-1 min-w-0 flex-1 overflow-x-auto py-1">
+          <ul className="flex gap-2">
+            <li>
+              <a href={`#${allId}`} aria-current={current === allId} className={chipClass}>
+                All <span className="text-xs opacity-70">{chartExampleNames.length}</span>
+              </a>
+            </li>
+            {sections.map((section) => (
+              <li key={section.id}>
+                <a
+                  href={`#${section.id}`}
+                  aria-current={current === section.id}
+                  className={chipClass}
                 >
                   {section.title}
-                  <Badge variant="outline">
-                    {section.examples.length}
-                    <span className="sr-only"> examples</span>
-                  </Badge>
-                  {section.newType ? <Badge variant="accent">New type</Badge> : null}
-                </h2>
-                <p className="text-muted-foreground text-sm">{section.description}</p>
-              </div>
-              <Link
-                href={section.docs.href}
-                className={`hidden shrink-0 items-center gap-1 rounded-badge text-muted-foreground text-sm hover:text-foreground sm:inline-flex ${focusRing}`}
-              >
-                {section.docs.label}
-                <Icon name="chevron-right" size="sm" />
-              </Link>
-            </div>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {section.examples.map((example) => (
-                <ExampleCard
-                  key={example.name}
-                  name={example.name}
-                  wide={example.wide ?? false}
-                  title={examples[example.name]?.title ?? example.name}
-                  libraries={examples[example.name]?.libraries ?? []}
-                  serverRendered={served.has(example.name)}
-                />
-              ))}
-            </div>
-          </section>
-        ))}
+                  <span className="text-xs opacity-70">{section.examples.length}</span>
+                  {section.newType ? (
+                    <Badge variant="accent" size="sm">
+                      New
+                    </Badge>
+                  ) : null}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
+          <span aria-hidden="true" className="text-muted-foreground text-sm">
+            Fill
+          </span>
+          <SegmentedControl
+            aria-label="Fill style"
+            size="sm"
+            value={fill}
+            onValueChange={(value) => setFill(value === "solid" ? "solid" : "gradient")}
+            options={[
+              { value: "gradient", label: "Gradient" },
+              { value: "solid", label: "Solid" },
+            ]}
+          />
+        </div>
       </div>
-    </Titles>
+
+      {sections.map((section) => (
+        <section
+          key={section.id}
+          id={section.id}
+          aria-labelledby={`${section.id}-heading`}
+          className="flex scroll-mt-36 flex-col gap-5"
+        >
+          <div className="flex items-baseline justify-between gap-6">
+            <div className="flex flex-col gap-1">
+              <h2
+                id={`${section.id}-heading`}
+                className="flex flex-wrap items-center gap-2.5 font-semibold text-2xl text-foreground tracking-tight"
+              >
+                {section.title}
+                <Badge variant="outline">
+                  {section.examples.length}
+                  <span className="sr-only"> examples</span>
+                </Badge>
+                {section.newType ? <Badge variant="accent">New type</Badge> : null}
+              </h2>
+              <p className="text-muted-foreground text-sm">{section.description}</p>
+            </div>
+            <Link
+              href={section.docs.href}
+              className={`hidden shrink-0 items-center gap-1 rounded-badge text-muted-foreground text-sm hover:text-foreground sm:inline-flex ${focusRing}`}
+            >
+              {section.docs.label}
+              <Icon name="chevron-right" size="sm" />
+            </Link>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {section.examples.map((example) => (
+              <ExampleCard
+                key={example.name}
+                name={example.name}
+                wide={example.wide ?? false}
+                title={examples[example.name]?.title ?? example.name}
+                libraries={examples[example.name]?.libraries ?? []}
+                serverRendered={served.has(example.name)}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
   );
 }
 

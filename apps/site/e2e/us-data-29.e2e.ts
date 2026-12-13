@@ -62,6 +62,8 @@ test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
   test("gives each card a title, an install command and a Copy code button", async ({ page }) => {
     await openGallery(page);
     const card = page.locator("#chart-radar-default");
+    // A card further down shows its chart as it nears the window.
+    await card.scrollIntoViewIfNeeded();
     await expect(card.getByRole("heading", { level: 3 })).toHaveText("Radar");
     await expect(card.getByText("npx kolamui add chart-radar-default")).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy code" })).toBeVisible();
@@ -125,6 +127,8 @@ test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
     );
     await expect(card.getByRole("status").first()).toHaveText("Copied the command");
     await card.getByRole("button", { name: "Copy code" }).click();
+    // The code loads before it is copied.
+    await expect(card.getByRole("status").last()).toHaveText("Copied the code");
     const code = await page.evaluate(() => navigator.clipboard.readText());
     expect(code).toContain("export function ChartDonutTotal");
     expect(code).toContain('from "@/components/ui/chart"');

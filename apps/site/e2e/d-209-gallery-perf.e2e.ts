@@ -130,7 +130,7 @@ test.describe("US-DATA-29 the Charts gallery stays light and interactive (D-209)
     await expect(isLive(page.locator("#chart-area-default"))).toBeAttached({ timeout: 20_000 });
     const card = page.locator("#chart-stat-progress");
     await expect(isLive(card)).toHaveCount(0);
-    await expect(card.getByRole("heading", { level: 3 })).toBeAttached();
+    await expect(placeholder(card)).toBeAttached();
     await card.scrollIntoViewIfNeeded();
     await expect(isLive(card)).toBeAttached({ timeout: 20_000 });
     const code = page.waitForRequest((request) =>
