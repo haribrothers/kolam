@@ -328,6 +328,19 @@ describe.each(primitiveNames)("US-DATA-28 grouping and cell editing (%s)", (prim
   const renderIn = (ui: ReactNode) =>
     render(<PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>);
 
+  it("keys editable cells with text that server rendering keeps, so focus can find them again", () => {
+    const { container } = renderIn(<Accounts onCellsSave={() => {}} />);
+    const keys = [...container.querySelectorAll<HTMLElement>("[data-cell-key]")].map(
+      (cell) => cell.dataset.cellKey ?? "",
+    );
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) {
+      // HTML parsing turns control characters into U+FFFD, so none may appear.
+      expect([...key].every((char) => (char.codePointAt(0) ?? 0) >= 32)).toBe(true);
+    }
+    expect(keys).toContain(JSON.stringify(["meera", "mrr"]));
+  });
+
   it("shows a header row per group with its count and totals, opening and closing from it", async () => {
     const user = userEvent.setup();
     renderIn(<Accounts grouping={["plan"]} />);

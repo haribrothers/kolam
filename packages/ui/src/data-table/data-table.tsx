@@ -177,7 +177,11 @@ function usePinsFromMeta<Row>(table: DataTableProps<Row>["table"]) {
   }, [table]);
 }
 
-const cellKey = (rowId: string, columnId: string) => `${rowId}\u0000${columnId}`;
+/**
+ * A cell's key, also its `data-cell-key`. JSON keeps any row or column id apart and survives
+ * server rendering, which would turn a control character into U+FFFD.
+ */
+const cellKey = (rowId: string, columnId: string) => JSON.stringify([rowId, columnId]);
 
 /** Reads a typed number: digits with an optional sign and decimals; commas and spaces are ignored. */
 function parseNumber(text: string): number | undefined {
