@@ -22,6 +22,7 @@ test.describe("US-SITE-10 phone menu", () => {
       "Effects",
       "Themes",
       "Looks",
+      "Type",
       "Icons",
       "Illustrations",
       "Avatars",
@@ -48,6 +49,7 @@ test.describe("US-SITE-10 phone menu", () => {
       ["Motion", "/motion"],
       ["Effects", "/effects"],
       ["Looks", "/looks"],
+      ["Type", "/type"],
       ["Avatars", "/avatars"],
     ] as const) {
       await expect(sheet(page).getByRole("link", { name, exact: true })).toHaveAttribute(
