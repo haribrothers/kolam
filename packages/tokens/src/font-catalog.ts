@@ -529,3 +529,19 @@ export function pairingFonts(pairing: FontPairing): SeedFonts {
 export function pairingSpec(pairing: FontPairing): string {
   return `${pairing.heading}/${pairing.body}/${pairing.code}`;
 }
+
+/** A font role a theme fills: headings, body text or code. */
+export type FontRole = "heading" | "body" | "code";
+
+/**
+ * The curated fonts a role can use, in catalog order, as Studio's font lists offer them: text
+ * faces (sans and serif) for headings and body, display faces for headings only, and monospace
+ * faces for code.
+ */
+export function curatedFontsFor(role: FontRole): CuratedFont[] {
+  return curatedFonts.filter((font) => {
+    if (role === "code") return font.category === "mono";
+    if (font.category === "mono") return false;
+    return role === "heading" || !font.headingOnly;
+  });
+}
