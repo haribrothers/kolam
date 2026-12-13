@@ -10,7 +10,7 @@ export interface FilterChipsProps<Id extends string> {
   /** What the chips filter by, for screen readers: "Area", "Category". */
   label: string;
   /** Each chip's id and label, and how many things it picks when that is worth showing. */
-  chips: readonly { id: Id; label: string; count?: number }[];
+  chips: readonly { id: Id; label: string; count?: number; dimmed?: boolean }[];
   value: Id;
   onChange: (value: Id) => void;
   /** Keeps the chips on one line, scrolling sideways, instead of wrapping. */
@@ -43,7 +43,12 @@ export function FilterChips<Id extends string>({
       }`}
     >
       {chips.map((chip) => (
-        <ToggleGroupItem key={chip.id} value={chip.id} className={chipClass}>
+        <ToggleGroupItem
+          key={chip.id}
+          value={chip.id}
+          data-dimmed={chip.dimmed ? "" : undefined}
+          className={`${chipClass} data-dimmed:not-aria-pressed:text-muted-foreground`}
+        >
           {chip.label}
           {chip.count === undefined ? null : (
             <span className="ms-1.5 text-xs tabular-nums opacity-70">{chip.count}</span>

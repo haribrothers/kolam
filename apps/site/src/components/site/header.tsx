@@ -165,13 +165,13 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
             className={`hidden h-control w-56 items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover lg:inline-flex ${focusRing}`}
           >
             <Icon name="search" className="shrink-0" />
-            <span>Search docs</span>
+            <span>Search</span>
             <Kbd keys={["mod", "K"]} className="ms-auto" />
           </button>
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Search docs"
+            aria-label="Search"
             aria-keyshortcuts="Meta+K Control+K"
             className="lg:hidden"
             onClick={() => openSearch()}
