@@ -295,7 +295,7 @@ export function InitReplayDemo({
               project ever has more steps than the terminal is tall. */}
           <div
             data-testid="init-rail"
-            className="absolute inset-x-0 top-0 flex max-h-full flex-col gap-1.5 overflow-y-auto rounded-card border border-border px-4 py-2.5"
+            className="absolute inset-x-0 top-0 flex max-h-full flex-col gap-1 overflow-y-auto rounded-card border border-border px-4 py-2"
           >
             <h2 className="font-semibold text-foreground text-sm">Steps</h2>
             <Stepper
@@ -304,8 +304,9 @@ export function InitReplayDemo({
               steps={steps}
               // Each name sits level with its number and the flag runs under it in mono (the
               // caption type sets its own font, so the flag's font has to win over it). The
-              // lines between steps are short, so the rail stays no taller than the terminal.
-              className="gap-0.5 [&_[data-slot=stepper-connector]]:h-0.5 [&_[data-slot=stepper-step]+[data-slot=stepper-step]_[data-slot=stepper-description]]:font-mono! [&_[data-slot=stepper-step]]:gap-0.5 [&_[data-slot=stepper-title]]:leading-[1.125rem] [&_[data-slot=stepper-trigger]]:items-start [&_[data-slot=stepper-trigger]]:gap-2.5"
+              // lines between steps are short and names and flags are set tight, so all eight
+              // steps stay no taller than the terminal.
+              className="gap-0 [&_[data-slot=stepper-connector]]:h-0.5 [&_[data-slot=stepper-description]]:leading-3.5 [&_[data-slot=stepper-step]+[data-slot=stepper-step]_[data-slot=stepper-description]]:font-mono! [&_[data-slot=stepper-step]]:gap-0 [&_[data-slot=stepper-title]]:leading-4 [&_[data-slot=stepper-trigger]]:items-start [&_[data-slot=stepper-trigger]]:gap-2.5"
             />
           </div>
         </div>
@@ -315,7 +316,7 @@ export function InitReplayDemo({
             aria-label="kolam init steps"
             steps={steps}
             // Only the numbers show here; each name and flag is still read out from the list.
-            className="w-auto gap-1.5 [&_[data-slot=stepper-connector]]:w-2.5 [&_[data-slot=stepper-connector]]:min-w-0 [&_[data-slot=stepper-connector]]:flex-none [&_[data-slot=stepper-description]]:sr-only [&_[data-slot=stepper-step]]:flex-none [&_[data-slot=stepper-step]]:gap-1.5 [&_[data-slot=stepper-title]]:sr-only"
+            className="w-auto gap-1 [&_[data-slot=stepper-connector]]:w-1 [&_[data-slot=stepper-connector]]:min-w-0 [&_[data-slot=stepper-connector]]:flex-none [&_[data-slot=stepper-description]]:sr-only [&_[data-slot=stepper-step]]:flex-none [&_[data-slot=stepper-step]]:gap-1 [&_[data-slot=stepper-title]]:sr-only"
           />
           <p
             aria-hidden="true"
