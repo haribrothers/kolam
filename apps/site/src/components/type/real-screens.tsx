@@ -115,8 +115,11 @@ function VisitForm({ picks }: { picks: Picks }) {
         <CardDescription>We'll confirm on WhatsApp within a working day.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form className="flex flex-col gap-4" onSubmit={(event) => event.preventDefault()}>
-          <div className="grid gap-4 sm:grid-cols-2">
+        <form
+          className="@container flex flex-col gap-4"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <div className="grid gap-4 @md:grid-cols-2">
             <Field label="Full name">
               <Input defaultValue="Ananya Iyer" autoComplete="off" />
             </Field>
@@ -127,7 +130,7 @@ function VisitForm({ picks }: { picks: Picks }) {
           <Field label="Work email">
             <Input defaultValue="ananya@kaveritextiles.in" type="email" autoComplete="off" />
           </Field>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 @md:grid-cols-2">
             <Field label="City">
               <Select defaultValue="coimbatore">
                 <SelectItem value="coimbatore">Coimbatore</SelectItem>
