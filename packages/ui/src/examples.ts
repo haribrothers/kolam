@@ -32,6 +32,10 @@ import { CodeBlockTerminalDemo } from "./code-block/code-block.terminal.demo";
 import { ComboboxControlledDemo } from "./combobox/combobox.controlled.demo";
 import { ComboboxCreateNewLabelsDemo } from "./combobox/combobox.create-new-labels.demo";
 import { ComboboxCustomFilterDemo } from "./combobox/combobox.custom-filter.demo";
+import { DataTableExpandableRowsDemo } from "./data-table/data-table.expandable-rows.demo";
+import { DataTableGroupingDemo } from "./data-table/data-table.grouping.demo";
+import { DataTableInlineEditingDemo } from "./data-table/data-table.inline-editing.demo";
+import { DataTablePinnedColumnsDemo } from "./data-table/data-table.pinned-columns.demo";
 import { DialogDestructiveConfirmationDemo } from "./dialog/dialog.destructive-confirmation.demo";
 import { DialogDrawerOnPhonesDemo } from "./dialog/dialog.drawer-on-phones.demo";
 import { DialogNestedDialogDemo } from "./dialog/dialog.nested-dialog.demo";
@@ -135,6 +139,12 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     controlled: ComboboxControlledDemo,
     "create-new-labels": ComboboxCreateNewLabelsDemo,
     "custom-filter": ComboboxCustomFilterDemo,
+  },
+  "data-table": {
+    "expandable-rows": DataTableExpandableRowsDemo,
+    grouping: DataTableGroupingDemo,
+    "inline-editing": DataTableInlineEditingDemo,
+    "pinned-columns": DataTablePinnedColumnsDemo,
   },
   dialog: {
     "destructive-confirmation": DialogDestructiveConfirmationDemo,

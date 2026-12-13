@@ -192,11 +192,15 @@ export function TableRow({ selected = false, className, ...props }: TableRowProp
   );
 }
 
-/** A column heading. With `onSort` it is a button that sorts by this column. */
+/**
+ * A column heading. With `onSort` it is a button that sorts by this column; `end` sits after it,
+ * outside the button.
+ */
 export function TableHead({
   numeric = false,
   sort,
   onSort,
+  end,
   className,
   children,
   scope,
@@ -205,6 +209,19 @@ export function TableHead({
   const { styles } = useContext(TableContext);
   const section = useContext(SectionContext);
   const sorted = sort === "ascending" || sort === "descending";
+  const heading = onSort ? (
+    <button
+      type="button"
+      data-sorted={sorted || undefined}
+      onClick={onSort}
+      className={styles.sort()}
+    >
+      {children}
+      <SortIcon sort={sort ?? "none"} />
+    </button>
+  ) : (
+    children
+  );
   return (
     <th
       data-slot="table-head"
@@ -213,18 +230,13 @@ export function TableHead({
       {...props}
       className={styles.head({ numeric, className })}
     >
-      {onSort ? (
-        <button
-          type="button"
-          data-sorted={sorted || undefined}
-          onClick={onSort}
-          className={styles.sort()}
-        >
-          {children}
-          <SortIcon sort={sort ?? "none"} />
-        </button>
+      {end ? (
+        <span className={styles.headInner()}>
+          {heading}
+          {end}
+        </span>
       ) : (
-        children
+        heading
       )}
     </th>
   );
