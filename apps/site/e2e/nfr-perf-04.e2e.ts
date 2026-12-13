@@ -2,9 +2,30 @@ import { gzipSync } from "node:zlib";
 import { expect, type Page, test } from "@playwright/test";
 import { openSearch, searchDialog, searchField } from "./support/search";
 
+/** How much the CPU is slowed for the timed typing, as on the CI runner. */
+const cpuSlowdown = 4;
+/** Timed runs per kind; the best counts, so one slow frame on a busy machine doesn't decide it. */
+const runs = 5;
+
 /**
- * Time from setting the field to `query` until the results show `expected`, measured in the page.
- * It starts from a query that finds nothing, so no earlier result can satisfy it.
+ * Runs `measure` with the page's CPU slowed `cpuSlowdown` times through the DevTools protocol,
+ * and restores full speed after.
+ */
+async function throttled<T>(page: Page, measure: () => Promise<T>): Promise<T> {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: cpuSlowdown });
+  try {
+    return await measure();
+  } finally {
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await session.detach();
+  }
+}
+
+/**
+ * Time from the keystroke that sets the field to `query` until the result rows show `expected`,
+ * measured in the page. It starts from a query that finds nothing, so no earlier result can
+ * satisfy it.
  */
 async function timeTo(page: Page, query: string, expected: string, listbox = "[role=listbox]") {
   await searchField(page).fill("qqqxz");
@@ -31,10 +52,26 @@ async function timeTo(page: Page, query: string, expected: string, listbox = "[r
   );
 }
 
+/** The best of `runs` timings, each from a fresh keystroke, with the CPU slowed. */
+async function bestOf(page: Page, label: string, time: () => Promise<number>) {
+  const times = await throttled(page, async () => {
+    const each: number[] = [];
+    for (let run = 0; run < runs; run++) each.push(await time());
+    return each;
+  });
+  const best = Math.min(...times);
+  console.log(
+    `${label}: best ${best.toFixed(1)} ms of ${times.map((t) => t.toFixed(1)).join(", ")}`,
+  );
+  return { best, times };
+}
+
 test.describe("NFR-PERF-04 Search answers within 100 ms from a small index", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("shows results of every kind within 100 ms of a keystroke", async ({ page }) => {
+  test(`shows results of every kind within 100 ms of a keystroke at ${cpuSlowdown}× CPU slowdown`, async ({
+    page,
+  }) => {
     await openSearch(page);
     // Loads the index once, as the first query does.
     await searchField(page).fill("a");
@@ -48,14 +85,14 @@ test.describe("NFR-PERF-04 Search answers within 100 ms from a small index", () 
       ["page", "colours", "Pages /"],
     ];
     for (const [kind, query, expected] of kinds) {
-      // The best of three, so one slow frame on a busy machine doesn't decide it.
-      const times = [];
-      for (let run = 0; run < 3; run++) times.push(await timeTo(page, query, expected));
-      expect(Math.min(...times), `${kind}: ${times.join(", ")} ms`).toBeLessThan(100);
+      const { best, times } = await bestOf(page, kind, () => timeTo(page, query, expected));
+      expect(best, `${kind}: ${times.join(", ")} ms`).toBeLessThan(100);
     }
   });
 
-  test("lists the matching Kolam icons within 100 ms in the Icons scope", async ({ page }) => {
+  test(`lists the matching Kolam icons within 100 ms in the Icons scope at ${cpuSlowdown}× CPU slowdown`, async ({
+    page,
+  }) => {
     await openSearch(page);
     await searchField(page).fill("icon:");
     await expect(
@@ -65,12 +102,10 @@ test.describe("NFR-PERF-04 Search answers within 100 ms from a small index", () 
     await expect(
       searchDialog(page).getByRole("listbox", { name: "Works in every pack" }),
     ).toBeVisible();
-    const times = [];
-    for (let run = 0; run < 3; run++)
-      times.push(
-        await timeTo(page, "arrow", "arrow", '[role=listbox][aria-label="Works in every pack"]'),
-      );
-    expect(Math.min(...times), times.join(", ")).toBeLessThan(100);
+    const { best, times } = await bestOf(page, "icon: Kolam icons", () =>
+      timeTo(page, "arrow", "arrow", '[role=listbox][aria-label="Works in every pack"]'),
+    );
+    expect(best, times.join(", ")).toBeLessThan(100);
   });
 
   test("serves an index of at most 80 KB gzipped", async ({ request }) => {
