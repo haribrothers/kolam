@@ -95,6 +95,17 @@
   --font-mono: "Geist Mono Variable", "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
 }
 
+/*
+ * The Type page's stage: Devanagari and Tamil never take negative tracking, and tight headings open
+ * up to a line height of 1.4, so matras and the headline bar aren't cut off.
+ */
+[data-type-stage] :is(:lang(hi), :lang(mr), :lang(ta)) {
+  letter-spacing: 0;
+}
+[data-type-stage] [data-tight]:is(:lang(hi), :lang(mr), :lang(ta)) {
+  line-height: 1.4;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
