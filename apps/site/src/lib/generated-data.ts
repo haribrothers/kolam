@@ -1,9 +1,11 @@
 import contentJson from "@generated/content.json";
+import galleryJson from "@generated/gallery.json";
 import initOutputsJson from "@generated/init-output.json";
 import motionJson from "@generated/motion.json";
 import playgroundJson from "@generated/playground.json";
 import registryJson from "@generated/registry.json";
 import { registryIndex } from "@kolamui/schema";
+import type { GalleryBlock } from "./gallery.ts";
 import type { InitOutputs } from "./init-output.ts";
 import type { PlaygroundManifest } from "./playground/manifest.ts";
 import type { PresetFacts } from "./preset-page.ts";
@@ -13,7 +15,7 @@ import type { ThemeRecord } from "./themes.ts";
 
 /**
  * Data the site build records before Next.js builds the pages (scripts/init-output.ts,
- * scripts/registry-data.ts and scripts/content-data.ts), imported so it is part of the build:
+ * scripts/registry-data.ts, scripts/gallery-data.ts and scripts/content-data.ts), imported so it is part of the build:
  * nothing reads files at runtime.
  */
 
@@ -56,4 +58,9 @@ export function readShowcaseEntries(): ShowcaseEntry[] {
 /** The built-in motion presets of `@kolamui/motion`, by name, in the package's order. */
 export function readMotionPresets(): Readonly<Record<string, PresetFacts>> {
   return (motionJson as unknown as { presets: Record<string, PresetFacts> }).presets;
+}
+
+/** The gallery examples' registry blocks, with their code as `kolam add` installs it. */
+export function readGalleryBlocks(): GalleryBlock[] {
+  return (galleryJson as unknown as { blocks: GalleryBlock[] }).blocks;
 }
