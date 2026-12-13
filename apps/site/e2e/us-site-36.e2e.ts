@@ -93,7 +93,7 @@ test.describe("US-SITE-36 Narrow search with scope chips and typed filters", () 
     const fits = await row.evaluate((node) => {
       const scroller = node.parentElement as HTMLElement;
       return {
-        wraps: node.scrollHeight > node.firstElementChild!.clientHeight * 1.5,
+        wraps: node.scrollHeight > (node.firstElementChild?.clientHeight ?? 0) * 1.5,
         scrolls: scroller.scrollWidth > scroller.clientWidth,
         overflow: getComputedStyle(scroller).overflowX,
       };

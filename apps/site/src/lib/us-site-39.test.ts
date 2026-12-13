@@ -4,7 +4,11 @@ import { themeFromQuery } from "./themes";
 import { curatedTypeFont, naturalRole, readTypeQuery } from "./type-page";
 
 const fonts = curatedFonts.map(curatedTypeFont);
-const font = (id: string) => fonts.find((item) => item.id === id);
+const font = (id: string) => {
+  const found = fonts.find((item) => item.id === id);
+  if (!found) throw new Error(`No curated font ${id}`);
+  return found;
+};
 
 describe("US-SITE-39 Open a theme, look, font or icon from a link", () => {
   it("reads the theme an address names, and names one it can't find", () => {
@@ -16,9 +20,9 @@ describe("US-SITE-39 Open a theme, look, font or icon from a link", () => {
   });
 
   it("puts one font from ?font= in its natural role, over Kolam's pairing", () => {
-    expect(naturalRole(font("jetbrains-mono") ?? fonts[0]!)).toBe("code");
-    expect(naturalRole(font("fraunces") ?? fonts[0]!)).toBe("heading");
-    expect(naturalRole(font("inter") ?? fonts[0]!)).toBe("body");
+    expect(naturalRole(font("jetbrains-mono"))).toBe("code");
+    expect(naturalRole(font("fraunces"))).toBe("heading");
+    expect(naturalRole(font("inter"))).toBe("body");
 
     const inter = readTypeQuery("?font=inter", fonts, fontPairings);
     expect(inter.unknown).toEqual([]);
