@@ -14,6 +14,7 @@ import {
   layoutStyles,
   motionSchemes,
   pairingFonts,
+  pairingSpec,
   radii,
   type SeedFonts,
   type ThemeFile,
@@ -196,17 +197,15 @@ export function initPromptSteps(): Step[] {
     {
       kind: "select",
       key: "font",
-      message: "Which fonts should the theme use?",
+      message: "Fonts for headings, body and code",
       initial: "kolam",
       options: [
-        ...promptPairings.map((pairing) => {
-          const fonts = pairingFonts(pairing);
-          return {
-            value: pairing.id,
-            label: pairing.name,
-            hint: `${fonts.heading} / ${fonts.sans} / ${fonts.mono}`,
-          };
-        }),
+        // Each pairing's ids as heading/body/code: what --font takes.
+        ...promptPairings.map((pairing) => ({
+          value: pairing.id,
+          label: pairing.name,
+          hint: pairingSpec(pairing),
+        })),
         { value: OTHER_FONTS, label: "Other", hint: `pick on ${typePage}, then pass --font` },
       ],
     },
