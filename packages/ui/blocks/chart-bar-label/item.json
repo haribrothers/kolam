@@ -1,0 +1,19 @@
+{
+  "name": "chart-bar-label",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Labelled bar chart",
+  "summary": "Support tickets by weekday as bars with each value written above its bar and no y-axis, with a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-bar-label"
+  }
+}

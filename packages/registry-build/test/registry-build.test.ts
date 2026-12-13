@@ -507,3 +507,25 @@ describe("tidyImports", () => {
     ]);
   });
 });
+
+describe("US-DATA-31 chart example items", () => {
+  it("makes each chart example a block with its files, a gallery link and Markdown docs", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const examples = manifest.items.filter((item) => item.name.startsWith("chart-"));
+    expect(examples).toHaveLength(31);
+    for (const item of examples) {
+      expect(item).toMatchObject({
+        kind: "block",
+        files: [`registry/blocks/${item.name}/*`],
+        docs: `docs/${item.name}.md`,
+        meta: { preview: `/data/charts#${item.name}` },
+      });
+    }
+    const markdown = await readFile(path.join(out, "docs/chart-radar-default.md"), "utf8");
+    expect(markdown).toContain("npx kolamui add chart-radar-default");
+    expect(markdown).toContain("See it live: https://kolamui.com/data/charts#chart-radar-default");
+    expect(markdown.indexOf("### chart-radar-default.tsx")).toBeLessThan(
+      markdown.indexOf("### data.ts"),
+    );
+  });
+});

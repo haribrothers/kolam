@@ -1,0 +1,19 @@
+{
+  "name": "chart-bar-horizontal",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Horizontal bar chart",
+  "summary": "Customers by country as horizontal bars, longest first, each with its value at the end, with a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-bar-horizontal"
+  }
+}

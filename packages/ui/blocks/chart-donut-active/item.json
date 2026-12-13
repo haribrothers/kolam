@@ -1,0 +1,19 @@
+{
+  "name": "chart-donut-active",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Donut chart with an active slice",
+  "summary": "Customers by plan as a donut whose hovered or focused segment lifts out and shows its share in the centre; Left and Right move between segments. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-donut-active"
+  }
+}

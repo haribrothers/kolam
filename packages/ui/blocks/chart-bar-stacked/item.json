@@ -1,0 +1,19 @@
+{
+  "name": "chart-bar-stacked",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Stacked bar chart",
+  "summary": "Sign-ups by plan as stacked bars, rounded only at the top of each stack, with a legend, a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-bar-stacked"
+  }
+}

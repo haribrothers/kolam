@@ -1,0 +1,19 @@
+{
+  "name": "chart-pie-default",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pie chart",
+  "summary": "Seats by team size as a full pie with no hole, named in a legend under it, with a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-pie-default"
+  }
+}

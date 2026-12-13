@@ -1,0 +1,19 @@
+{
+  "name": "chart-radial-progress",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Radial progress chart",
+  "summary": "Seats used against the plan's limit as a ring filled to its share on a muted track, with the share and the count in the centre. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-radial-progress"
+  }
+}

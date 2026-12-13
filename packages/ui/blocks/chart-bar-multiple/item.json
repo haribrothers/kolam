@@ -1,0 +1,19 @@
+{
+  "name": "chart-bar-multiple",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Grouped bar chart",
+  "summary": "Upgrades to a paid plan by quarter, this year's bar beside last year's, with a legend, a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-bar-multiple"
+  }
+}

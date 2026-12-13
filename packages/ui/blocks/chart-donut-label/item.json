@@ -1,0 +1,19 @@
+{
+  "name": "chart-donut-label",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Labelled donut chart",
+  "summary": "Traffic sources as a donut with each segment's name and share written beside it, with a takeaway and a table view. Ships with fictional sample data.",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-donut-label"
+  }
+}

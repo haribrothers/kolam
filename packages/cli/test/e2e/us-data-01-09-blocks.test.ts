@@ -168,3 +168,44 @@ describe("US-DATA-09 kolam add charts-01", () => {
     expect(installs).toContain("@kolamui/motion");
   }, 120_000);
 });
+
+describe("US-DATA-31 chart example blocks", () => {
+  it("installs a chart example with its data file and the items it uses", async () => {
+    const server = await registry(await withUses("chart-radar-grid"));
+    const dir = await setUp(["recharts"]);
+    const run = await kolam(["add", "chart-radar-grid"], {
+      cwd: dir,
+      env: { KOLAM_REGISTRY_URL: server.url },
+    });
+    expect(run.exitCode, run.stdout + run.stderr).toBe(0);
+    const block = path.join(dir, "src/components/blocks/chart-radar-grid");
+    expect((await readdir(block)).sort()).toEqual(["chart-radar-grid.tsx", "data.ts"]);
+    const code = await readFile(path.join(block, "chart-radar-grid.tsx"), "utf8");
+    expect(code).toContain('from "@/components/ui/chart"');
+    expect(code).not.toContain("../../src/");
+    for (const used of ["chart", "card", "segmented-control", "dropdown-menu"]) {
+      expect(await exists(path.join(dir, "src/components/ui", `${used}.tsx`)), used).toBe(true);
+    }
+    expect(run.installs.join(" ")).toContain("recharts");
+  }, 120_000);
+
+  it("lists every chart example in kolam search chart", async () => {
+    const charts = manifest.items.filter((item) => item.name.startsWith("chart-"));
+    expect(charts).toHaveLength(31);
+    const items: TestItem[] = charts.map((item) => ({
+      name: item.name,
+      kind: item.kind as TestItem["kind"],
+      version: item.version,
+      status: item.status,
+      files: {},
+    }));
+    const server = await registry(items);
+    const run = await kolam(["search", "chart", "--limit", "40"], {
+      cwd: await project("next-app"),
+      env: { KOLAM_REGISTRY_URL: server.url },
+    });
+    for (const item of charts) {
+      expect(run.stdout).toContain(`npx kolamui add ${item.name}`);
+    }
+  }, 120_000);
+});
