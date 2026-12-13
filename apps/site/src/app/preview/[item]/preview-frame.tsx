@@ -103,7 +103,8 @@ export function PreviewFrame({
   // Theme, mode, look, view and props come from the page by message, from its own window only.
   useEffect(() => {
     const onMessage = (event: MessageEvent) => {
-      if (event.source !== window.parent || event.origin !== window.location.origin) return;
+      if (window.parent === window || event.source !== window.parent) return;
+      if (event.origin !== window.location.origin) return;
       const next = readPreviewState(event.data, ["kolam", ...themes]);
       if (!next) return;
       setState((current) => {

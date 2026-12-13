@@ -780,7 +780,7 @@ export function ComponentPreview({
                   language="tsx"
                   title={`${name}.tsx`}
                   collapseAfter={false}
-                  className="min-h-0 flex-1 max-sm:[&_pre]:max-h-112 sm:[&>*]:flex sm:[&>*]:h-full sm:[&>*]:flex-col sm:[&_pre]:min-h-0 sm:[&_pre]:flex-1 [&_pre]:overflow-auto sm:[&>*>*:last-child]:min-h-0 sm:[&>*>*:last-child]:flex-1"
+                  className="min-h-0 flex-1 max-sm:[&_pre]:max-h-112 sm:[&>*]:flex sm:[&>*]:h-full sm:[&>*]:flex-col sm:[&_pre]:min-h-0 sm:[&_pre]:flex-1 [&_pre]:overflow-auto sm:[&>*>*:last-child]:flex sm:[&>*>*:last-child]:min-h-0 sm:[&>*>*:last-child]:flex-1 sm:[&>*>*:last-child]:flex-col"
                   data-testid="example-source"
                 />
               </TabsPanel>
