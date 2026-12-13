@@ -26,6 +26,7 @@ import type { Context } from "../context";
 import { createBackup } from "../project/backup";
 import { readLock, requireConfig } from "../project/config";
 import { detectPackageManager } from "../project/detect";
+import { describeFonts, findFont, parseFontSpec } from "../project/font-spec";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { refreshLookBlock, setLook } from "./look";
@@ -310,12 +311,15 @@ const settingKeys = [
   "neutral",
   "primary",
   "radius",
+  "font",
   "sans",
   "mono",
   "motion",
   "look",
 ] as const;
 type SettingKey = (typeof settingKeys)[number];
+/** The settings that change only the theme's fonts. */
+const fontKeys: readonly SettingKey[] = ["font", "sans", "mono"];
 /** The settings a theme's colours, radius and fonts are built from; `motion` leaves them alone. */
 const seedKeys = settingKeys.filter((key) => key !== "motion" && key !== "look");
 const radii: Radius[] = ["none", "sm", "md", "lg", "full"];
@@ -327,7 +331,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
   if (args.length === 0) {
     throw new KolamError(
       "E_VALIDATION",
-      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, sans, mono, motion and look.",
+      "Name what to set, such as kolam theme set accent=#2F6FB0. You can set accent, neutral, primary, radius, font, sans, mono, motion and look.",
     );
   }
   const settings: Partial<Record<SettingKey, string>> = {};
@@ -338,7 +342,7 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (!settingKeys.includes(key)) {
       throw new KolamError(
         "E_VALIDATION",
-        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, sans, mono, motion or look.`,
+        `There's no theme setting called ${key}. Use accent, neutral, primary, radius, font, sans, mono, motion or look.`,
         { fields: [{ path: key, message: "Not a theme setting." }] },
       );
     }
@@ -356,14 +360,16 @@ function parseSettings(args: string[]): Partial<Record<SettingKey, string>> {
     if (key === "radius" && !radii.includes(value as Radius)) fail(`one of ${radii.join(", ")}`);
     if (key === "motion" && !isMotionScheme(value)) fail(`one of ${motionSchemes.join(", ")}`);
     if (key === "look" && !lookIdPattern.test(value)) fail("a look id, such as glass");
+    // Names every font's family up front, so a font Kolam can't install writes nothing.
+    if (key === "font") parseFontSpec(value, "font");
     settings[key] = key === "accent" && !value.startsWith("#") ? `#${value}` : value;
   }
   return settings;
 }
 
 /**
- * `kolam theme set accent=#2F6FB0 neutral=slate primary=accent radius=lg sans=Inter mono="JetBrains
- * Mono"`: changes the five things a theme is made from and rebuilds every colour from them, with
+ * `kolam theme set accent=#2F6FB0 neutral=slate primary=accent radius=lg
+ * font=fraunces/inter/jetbrains-mono`: changes the five things a theme is made from and rebuilds every colour from them, with
  * every contrast check. The seed starts from the project's current theme and is kept in kolam.json,
  * so later calls change only what they name; the theme becomes `local:custom`. `motion=<scheme>`
  * sets kolam.json's `motion.scheme` and the duration, easing and spring tokens of the theme block;
@@ -441,12 +447,22 @@ async function applySettings(
       ? (raw.themeSeed as ThemeSeed)
       : (builtInThemeFiles[config.theme] ?? themeFile("kolam")).seed;
   const baseFont = typeof base.font === "string" ? { sans: base.font, mono: base.font } : base.font;
+  // font=<heading>/<body>/<code> sets all three roles, `-` keeping one; the older sans= and mono=
+  // take a curated id or any family name.
+  const trio = changes.font ? parseFontSpec(changes.font, "font") : {};
+  const named = (value: string | undefined) => (value ? (findFont(value)?.family ?? value) : value);
+  const heading = trio.heading ?? baseFont.heading;
+  const font = {
+    ...(heading ? { heading } : {}),
+    sans: trio.sans ?? named(changes.sans) ?? baseFont.sans,
+    mono: trio.mono ?? named(changes.mono) ?? baseFont.mono,
+  };
   const seed: ThemeSeed = {
     accent: (changes.accent ?? base.accent).toUpperCase(),
     neutral: changes.neutral ?? base.neutral,
     primary: changes.primary ?? base.primary,
     radius: changes.radius ?? (raw.radius as string | undefined) ?? base.radius,
-    font: { sans: changes.sans ?? baseFont.sans, mono: changes.mono ?? baseFont.mono },
+    font,
   };
   let file: ThemeFile;
   try {
@@ -460,7 +476,13 @@ async function applySettings(
     );
   }
   const css = await readFile(path.join(cwd, cssPath), "utf8");
-  const named = settingKeys.filter((key) => changes[key] !== undefined);
+  const set = settingKeys.filter((key) => changes[key] !== undefined);
+  const fontsOnly = set.every((key) => fontKeys.includes(key));
+  const fontChange = {
+    ...trio,
+    ...(changes.sans ? { sans: font.sans } : {}),
+    ...(changes.mono ? { mono: font.mono } : {}),
+  };
   const result = await writeThemeBlock(ctx, {
     raw,
     cssPath,
@@ -472,7 +494,9 @@ async function applySettings(
     ...(motion ? { motion } : {}),
     rerun,
     done: () =>
-      `Set ${named.map((key) => `${key} to ${changes[key]}`).join(", ")}. Rebuilt ${Object.keys(file.tokens).length} colours in ${cssPath}; every contrast check passes.`,
+      fontsOnly
+        ? `Set the fonts: ${describeFonts(fontChange)}. Wrote --font-heading, --font-sans and --font-mono in ${cssPath}.`
+        : `Set ${set.map((key) => `${key} to ${changes[key]}`).join(", ")}. Rebuilt ${Object.keys(file.tokens).length} colours in ${cssPath}; every contrast check passes.`,
   });
   return { ...result, seed, motionScheme: motion ?? projectScheme(raw) ?? "standard" };
 }
