@@ -11,6 +11,16 @@ export {
 } from "./contrast";
 export { generateFigmaVariables } from "./figma";
 export {
+  type CuratedFont,
+  curatedFont,
+  curatedFontPackage,
+  curatedFonts,
+  type FontCategory,
+  type FontPairing,
+  type FontScript,
+  fontPairings,
+} from "./font-catalog";
+export {
   type FontPackage,
   fontImports,
   fontPackage,

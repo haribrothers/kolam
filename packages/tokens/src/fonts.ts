@@ -1,3 +1,4 @@
+import { curatedFontPackage, curatedFonts } from "./font-catalog";
 import type { ThemeSeed } from "./types";
 
 /** An npm package that self-hosts a font family a theme can name. */
@@ -15,37 +16,11 @@ export interface FontPackage {
   variable: boolean;
 }
 
-const variable = (family: string, name: string): FontPackage => ({
-  family,
-  package: `@fontsource-variable/${name}`,
-  imports: [`@fontsource-variable/${name}`],
-  variable: true,
-});
-
-const statics = (family: string, name: string, weights: number[]): FontPackage => ({
-  family,
-  package: `@fontsource/${name}`,
-  imports: weights.map((weight) => `@fontsource/${name}/${weight}.css`),
-  variable: false,
-});
-
 /**
- * The fonts Kolam can install, by family. Body: Geist, Inter, IBM Plex Sans, DM Sans and Hind;
- * headings: Fraunces and Source Serif 4; code: Geist Mono, JetBrains Mono and IBM Plex Mono.
- * Static families load the weights the type scale uses: 400 to 700 for text, 400 and 500 for code.
+ * The fonts Kolam can install, by family: the 40 curated fonts (D-208), each from its Fontsource
+ * package. Static families load the weights the type scale uses.
  */
-export const fontPackages: readonly FontPackage[] = [
-  variable("Geist", "geist"),
-  variable("Geist Mono", "geist-mono"),
-  variable("Inter", "inter"),
-  variable("IBM Plex Sans", "ibm-plex-sans"),
-  variable("DM Sans", "dm-sans"),
-  statics("Hind", "hind", [400, 500, 600, 700]),
-  variable("Fraunces", "fraunces"),
-  variable("Source Serif 4", "source-serif-4"),
-  variable("JetBrains Mono", "jetbrains-mono"),
-  statics("IBM Plex Mono", "ibm-plex-mono", [400, 500]),
-];
+export const fontPackages: readonly FontPackage[] = curatedFonts.map(curatedFontPackage);
 
 /** The package that self-hosts a family, or undefined when Kolam doesn't know one. */
 export function fontPackage(family: string): FontPackage | undefined {

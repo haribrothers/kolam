@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { fontImports, fontPackage, fontPackages, fontStack, themeFonts, tokens } from "./index";
+import {
+  curatedFont,
+  curatedFonts,
+  fontImports,
+  fontPackage,
+  fontPackages,
+  fontPairings,
+  fontStack,
+  themeFonts,
+  tokens,
+} from "./index";
 
 describe("font table", () => {
   it("self-hosts Geist and Geist Mono from their variable packages", () => {
@@ -17,19 +27,44 @@ describe("font table", () => {
     });
   });
 
-  it("covers every body, heading and code font a theme can pick", () => {
-    expect(Object.fromEntries(fontPackages.map((f) => [f.family, f.package]))).toEqual({
+  it("covers the 40 curated fonts, each with its Fontsource package", () => {
+    expect(fontPackages).toHaveLength(40);
+    expect(new Set(fontPackages.map((f) => f.family)).size).toBe(40);
+    for (const font of curatedFonts) {
+      const prefix = font.variable ? "@fontsource-variable/" : "@fontsource/";
+      expect(fontPackage(font.family)?.package, font.family).toBe(`${prefix}${font.id}`);
+    }
+    expect(Object.fromEntries(fontPackages.slice(0, 2).map((f) => [f.family, f.package]))).toEqual({
       Geist: "@fontsource-variable/geist",
-      "Geist Mono": "@fontsource-variable/geist-mono",
       Inter: "@fontsource-variable/inter",
-      "IBM Plex Sans": "@fontsource-variable/ibm-plex-sans",
-      "DM Sans": "@fontsource-variable/dm-sans",
-      Hind: "@fontsource/hind",
-      Fraunces: "@fontsource-variable/fraunces",
-      "Source Serif 4": "@fontsource-variable/source-serif-4",
-      "JetBrains Mono": "@fontsource-variable/jetbrains-mono",
-      "IBM Plex Mono": "@fontsource/ibm-plex-mono",
     });
+    expect(fontPackage("Hind")?.package).toBe("@fontsource/hind");
+    expect(fontPackage("IBM Plex Mono")?.package).toBe("@fontsource/ibm-plex-mono");
+  });
+
+  it("names 12 pairings whose fonts are all curated, Kolam first", () => {
+    expect(fontPairings.map((p) => p.id)).toEqual([
+      "kolam",
+      "editorial",
+      "plex",
+      "source",
+      "gazette",
+      "newsroom",
+      "grotesk",
+      "product",
+      "reader",
+      "friendly",
+      "devanagari",
+      "tamil",
+    ]);
+    for (const pairing of fontPairings) {
+      for (const id of [pairing.heading, pairing.body, pairing.code]) {
+        expect(curatedFont(id), `${pairing.id}: ${id}`).toBeDefined();
+      }
+      expect(curatedFont(pairing.code)?.category, pairing.id).toBe("mono");
+    }
+    expect(curatedFonts.filter((f) => f.category === "mono" && !f.indic)).toHaveLength(7);
+    expect(curatedFonts.filter((f) => f.indic)).toHaveLength(12);
   });
 
   it("loads each weight of the type scale for a family with no variable package", () => {
