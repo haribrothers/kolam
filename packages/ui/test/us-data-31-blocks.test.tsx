@@ -92,6 +92,9 @@ describe.each(primitiveNames)("US-DATA-31 table examples (%s)", (primitive) => {
     const pro = within(table).getByRole("button", { name: /^Pro/ });
     expect(pro).toHaveAttribute("aria-expanded", "false");
     expect(pro.closest("tr")).toHaveTextContent(/customers/);
+    // A group's MRR total is formatted by the column's own cell, like its rows.
+    const business = within(table).getByRole("button", { name: /^Business/ });
+    expect(business.closest("tr")).toHaveTextContent("$14,850");
     await user.click(pro);
     expect(pro).toHaveAttribute("aria-expanded", "true");
   });

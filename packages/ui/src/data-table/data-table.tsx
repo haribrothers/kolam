@@ -651,7 +651,12 @@ export function DataTable<Row>({
                 <>
                   {word ? <span className={styles.aggregateLabel()}>{word}</span> : null}
                   {flexRender(
-                    cell.column.columnDef.aggregatedCell ?? cell.column.columnDef.cell,
+                    // TanStack gives every column a plain aggregatedCell; a column without its
+                    // own shows the total through its cell, so the total is formatted like it.
+                    cell.column.columnDef.aggregatedCell !==
+                      table._getDefaultColumnDef().aggregatedCell
+                      ? cell.column.columnDef.aggregatedCell
+                      : cell.column.columnDef.cell,
                     cell.getContext(),
                   )}
                 </>
