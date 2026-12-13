@@ -1,0 +1,16 @@
+{
+  "name": "table-cards-on-phones",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Cards on phones",
+  "summary": "Below 640 px each row becomes a card; switch back to a table any time.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "data-table", "segmented-control"],
+  "meta": {
+    "group": "States & scale",
+    "preview": "/data/tables#table-cards-on-phones",
+    "features": ["matchMedia(\"(max-width: 639px)\")", "SegmentedControl"],
+    "keywords": ["table", "data table", "mobile", "responsive", "cards"]
+  }
+}

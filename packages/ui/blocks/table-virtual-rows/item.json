@@ -1,0 +1,16 @@
+{
+  "name": "table-virtual-rows",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "10,000 rows",
+  "summary": "Ten thousand customers in one scrolling list. Only the rows in view render, so sorting and scrolling stay quick.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["data-table"],
+  "meta": {
+    "group": "States & scale",
+    "preview": "/data/tables#table-virtual-rows",
+    "features": ["virtualize", "@tanstack/react-virtual"],
+    "keywords": ["table", "data table", "virtual", "virtualized", "large data", "performance"]
+  }
+}

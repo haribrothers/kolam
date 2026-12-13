@@ -1,0 +1,16 @@
+{
+  "name": "table-facets",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Facet filters",
+  "summary": "Status and Plan filters with a count beside each value, chips for what is picked, and Reset.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "empty-state"],
+  "meta": {
+    "group": "Filtering",
+    "preview": "/data/tables#table-facets",
+    "features": ["DataTableFacet", "columnFilters"],
+    "keywords": ["table", "data table", "facets", "filter", "chips"]
+  }
+}

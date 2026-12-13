@@ -1,0 +1,16 @@
+{
+  "name": "table-sorting",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sort by several columns",
+  "summary": "Click a heading to sort by it and Shift-click another to add it; the sort order reads out above the table.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table"],
+  "meta": {
+    "group": "Basics",
+    "preview": "/data/tables#table-sorting",
+    "features": ["enableMultiSort", "maxMultiSortColCount: 3"],
+    "keywords": ["table", "data table", "multi-sort", "sort", "order"]
+  }
+}

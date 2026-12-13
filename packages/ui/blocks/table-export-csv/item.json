@@ -1,0 +1,16 @@
+{
+  "name": "table-export-csv",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "CSV export",
+  "summary": "Download the rows you see, filtered and sorted, as a CSV file that opens cleanly in a spreadsheet.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "csv", "data-table", "icon", "input"],
+  "meta": {
+    "group": "Selection & actions",
+    "preview": "/data/tables#table-export-csv",
+    "features": ["toCsv(rows, columns)", "downloadCsv"],
+    "keywords": ["table", "data table", "export", "csv", "download", "spreadsheet"]
+  }
+}

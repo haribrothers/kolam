@@ -1,0 +1,16 @@
+{
+  "name": "table-row-actions",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Row actions menu",
+  "summary": "A menu at the end of each row with Copy email, Edit and Delete, reachable by keyboard.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "dropdown-menu", "icon"],
+  "meta": {
+    "group": "Selection & actions",
+    "preview": "/data/tables#table-row-actions",
+    "features": ["DropdownMenu", "id: \"actions\""],
+    "keywords": ["table", "data table", "actions", "menu", "kebab"]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "table-search",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text filter",
+  "summary": "A search field that narrows the rows by name or email as you type, with a no-results state and a way back.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "empty-state", "icon", "input"],
+  "meta": {
+    "group": "Filtering",
+    "preview": "/data/tables#table-search",
+    "features": ["globalFilter", "getFilteredRowModel"],
+    "keywords": ["table", "data table", "search", "filter", "find"]
+  }
+}

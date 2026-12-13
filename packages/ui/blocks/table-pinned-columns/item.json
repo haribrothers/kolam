@@ -1,0 +1,16 @@
+{
+  "name": "table-pinned-columns",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pinned columns",
+  "summary": "Keep the customer on the left and the row actions on the right while the middle scrolls. Each header’s menu pins or unpins its column.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "icon", "input"],
+  "meta": {
+    "group": "Columns",
+    "preview": "/data/tables#table-pinned-columns",
+    "features": ["columnPinning", "meta.pin: \"left\" | \"right\""],
+    "keywords": ["table", "data table", "pin", "sticky", "freeze columns"]
+  }
+}
