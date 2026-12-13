@@ -94,6 +94,13 @@ export function suitsRole(font: TypeFont, role: Role): boolean {
   return role === "heading" || !font.headingOnly;
 }
 
+/** The role a font is made for: code for a monospace, heading for a serif or display face, else body. */
+export function naturalRole(font: TypeFont): Role {
+  if (font.category === "Mono") return "code";
+  if (font.category === "Serif" || font.headingOnly) return "heading";
+  return "body";
+}
+
 /** The fonts a role's picker lists. */
 export function fontsForRole(fonts: readonly TypeFont[], role: Role): TypeFont[] {
   return fonts.filter((font) => suitsRole(font, role));
@@ -269,6 +276,12 @@ export function readTypeQuery(
   };
   const font = params.get("font");
   const pairingId = params.get("pairing");
+  if (font && !font.includes("/")) {
+    // One font goes into its natural role, over Kolam's pairing.
+    const match = curated.find((item) => item.id === font);
+    if (!match) return { ...settings, unknown: [font] };
+    return { ...settings, picks: { ...fallback, [naturalRole(match)]: match } };
+  }
   if (font) {
     const ids = font.split("/");
     const found = roles.map((role, index) => {

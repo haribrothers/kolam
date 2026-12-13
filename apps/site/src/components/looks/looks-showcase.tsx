@@ -32,6 +32,7 @@ import {
   useState,
 } from "react";
 import { TokenGroupList } from "@/components/docs/token-tables";
+import { AddressNotice } from "@/components/site-pages/address-notice";
 import {
   blockWithChanges,
   changedSliderTokens,
@@ -371,10 +372,16 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
     open: sections[key],
     onOpenChange: (open: boolean) => setSections((current) => ({ ...current, [key]: open })),
   });
+  // A look the address names that the showcase doesn't have opens the default, with a notice.
+  const [notice, setNotice] = useState<string>();
   useLayoutEffect(() => {
     const read = readQuery(window.location.search, queryFields);
     setSettings(read);
     setFromUrl(true);
+    const asked = new URLSearchParams(window.location.search).get(queryFields.look.key);
+    if (asked && read.look !== asked) {
+      setNotice(`Couldn't find the look "${asked}", so this shows ${lookNames[read.look]}.`);
+    }
     const initial = queryDefaults(queryFields);
     if (
       read.background !== initial.background ||
@@ -430,6 +437,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
 
   return (
     <div className="flex flex-col gap-5.5">
+      {notice ? <AddressNotice text={notice} onDismiss={() => setNotice(undefined)} /> : null}
       {suggestion ? (
         <section
           aria-label="Suggestions"

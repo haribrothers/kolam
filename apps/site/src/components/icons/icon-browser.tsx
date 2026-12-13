@@ -7,7 +7,13 @@ import { Select, SelectItem } from "@internal/ui/components/select";
 import { Slider } from "@internal/ui/components/slider";
 import { focusRing } from "@internal/ui/system/control";
 import { Icon, type IconPack, IconProvider, type KolamIconName } from "@kolamui/icons";
-import { type BuiltInIconPackId, iconNames, iconPackInfo, searchIcons } from "@kolamui/icons/data";
+import {
+  type BuiltInIconPackId,
+  iconNames,
+  iconPackInfo,
+  isIconName,
+  searchIcons,
+} from "@kolamui/icons/data";
 import { heroicons } from "@kolamui/icons/heroicons";
 import { hugeicons } from "@kolamui/icons/hugeicons";
 import { lucide } from "@kolamui/icons/lucide";
@@ -41,6 +47,8 @@ import {
   strokeRange,
   svgDocument,
 } from "@/lib/icon-pages";
+import { iconPackStorageKey } from "@/lib/search";
+import { AddressNotice } from "../site-pages/address-notice";
 import { PackDrawing } from "./pack-drawing";
 
 const packs: Readonly<Record<BuiltInIconPackId, IconPack>> = {
@@ -213,6 +221,83 @@ export function IconBrowser() {
     return () => window.removeEventListener("resize", update);
   }, []);
 
+  // The address names an icon (`?icon=`) and a pack (`?pack=`); a pack icon is selected once its
+  // set has loaded. Anything the browser doesn't have opens the default, with a notice.
+  const [notice, setNotice] = useState<string>();
+  /** A pack icon the address names, found by name once the pack's set is in. */
+  const [wantedPackIcon, setWantedPackIcon] = useState<string>();
+  /** The tile the address picked, scrolled into view once its row is laid out. */
+  const [scrollTo, setScrollTo] = useState<string>();
+  const [fromUrl, setFromUrl] = useState(false);
+  useLayoutEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const askedPack = params.get("pack");
+    const askedIcon = params.get("icon");
+    const knownPack = browserPacks.find((id) => id === askedPack);
+    if (knownPack) setPack(knownPack);
+    else if (askedPack) {
+      setNotice(`Couldn't find the icon pack "${askedPack}", so this shows Lucide.`);
+    }
+    if (askedIcon && isIconName(askedIcon)) {
+      setSelected({ kind: "kolam", name: askedIcon });
+      setActive(askedIcon);
+      setScrollTo(askedIcon);
+    } else if (askedIcon && knownPack) {
+      setWantedPackIcon(askedIcon);
+    } else if (askedIcon) {
+      setNotice(`Couldn't find the icon "${askedIcon}", so this shows calendar.`);
+    }
+    setFromUrl(true);
+  }, []);
+
+  useEffect(() => {
+    if (!wantedPackIcon || !set) return;
+    const icon = set.icons.find((item) => item.name === wantedPackIcon);
+    if (icon) {
+      setSelected({ kind: "pack", icon });
+      setActive(`pack:${icon.exportName}`);
+      setScrollTo(`pack:${icon.exportName}`);
+    } else {
+      setNotice(`Couldn't find the icon "${wantedPackIcon}" in ${label}, so this shows calendar.`);
+    }
+    setWantedPackIcon(undefined);
+  }, [wantedPackIcon, set, label]);
+
+  useEffect(() => {
+    if (!scrollTo) return;
+    const index = keys.indexOf(scrollTo);
+    if (index < 0) return;
+    const row = rows.findIndex((entry) => {
+      if (entry.kind !== "tiles") return false;
+      const start = (sections[entry.section]?.first ?? 0) + entry.from;
+      return index >= start && index < start + columns;
+    });
+    if (row >= 0) virtualizer.scrollToIndex(row, { align: "center" });
+    setScrollTo(undefined);
+  });
+
+  // The selected icon and the pack go back into the address without adding history entries, and
+  // the pack is remembered for search.
+  useEffect(() => {
+    if (!fromUrl) return;
+    const params = new URLSearchParams(window.location.search);
+    params.delete("icon");
+    params.delete("pack");
+    const name = selected.kind === "kolam" ? selected.name : selected.icon.name;
+    if (selected.kind === "pack" || name !== "calendar") params.set("icon", name);
+    if (pack !== "lucide") params.set("pack", pack);
+    const query = params.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}${window.location.hash}`;
+    if (next !== `${window.location.pathname}${window.location.search}${window.location.hash}`) {
+      window.history.replaceState(window.history.state, "", next);
+    }
+    try {
+      window.localStorage.setItem(iconPackStorageKey, pack);
+    } catch {
+      // Storage may be off; search then starts from Lucide.
+    }
+  }, [selected, pack, fromUrl]);
+
   // The whole set of a pack loads once it is picked.
   useEffect(() => {
     if (sets[pack]) return;
@@ -303,6 +388,7 @@ export function IconBrowser() {
   return (
     <IconProvider pack={packs[pack]}>
       <div className="flex flex-col gap-6">
+        {notice ? <AddressNotice text={notice} onDismiss={() => setNotice(undefined)} /> : null}
         <Card className="flex flex-col gap-3 p-3 md:flex-row md:items-center md:gap-5">
           <InputGroup
             type="search"
