@@ -242,6 +242,43 @@ describe("US-DATA-01 and US-DATA-09 block items", () => {
   });
 });
 
+describe("US-DATA-31 table example items", () => {
+  it("makes each table example a block with its files, a gallery link and Markdown docs", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const examples = manifest.items.filter((item) => item.name.startsWith("table-"));
+    expect(examples).toHaveLength(16);
+    for (const item of examples) {
+      expect(item).toMatchObject({
+        kind: "block",
+        files: [`registry/blocks/${item.name}/*`],
+        docs: `docs/${item.name}.md`,
+        meta: { preview: `/data/tables#${item.name}` },
+      });
+      expect(item.uses).toContain("data-table");
+    }
+    const markdown = await readFile(path.join(out, "docs/table-pinned-columns.md"), "utf8");
+    expect(markdown).toMatch(/^# Pinned columns\n\nKeep the customer on the left/);
+    expect(markdown).toContain("npx kolamui add table-pinned-columns");
+    expect(markdown).toContain("See it live: https://kolamui.com/data/tables#table-pinned-columns");
+    // The example's own file comes before its data, as it installs.
+    expect(markdown.indexOf("### table-pinned-columns.tsx")).toBeLessThan(
+      markdown.indexOf("### data.ts"),
+    );
+    expect(markdown).toContain('from "@/components/ui/data-table";');
+    expect(markdown).not.toContain("../../src/");
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    const built = staging.items.find((item) => item.name === "table-grouping");
+    expect(built?.files.map((file) => file.path).sort()).toEqual(["data.ts", "table-grouping.tsx"]);
+  });
+
+  it("gives every block Markdown, the dashboards included", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    for (const item of manifest.items.filter((entry) => entry.kind === "block")) {
+      expect(item.docs).toBe(`docs/${item.name}.md`);
+    }
+  });
+});
+
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
     const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);

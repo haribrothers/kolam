@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
+import { blockMarkdown } from "./block-markdown.ts";
 import type { EffectMeta } from "./effect-controls.ts";
 import { writeEffectItems } from "./effect-items.ts";
 import {
@@ -138,7 +139,9 @@ export async function writeSourceProject(
   }
   items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
   items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
-  items.push(...(await writeBlockItems(path.join(uiSrc, "..", "blocks"), outDir, libTargets)));
+  items.push(
+    ...(await writeBlockItems(path.join(uiSrc, "..", "blocks"), outDir, libTargets, docs)),
+  );
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
@@ -242,12 +245,15 @@ interface BlockItemJson extends Omit<ComponentItemJson, "kind" | "primitivePacka
 /**
  * Turns the block folders (`packages/ui/blocks/<name>/`, holding `item.json` and the block's
  * files) into block items: every file but the tests, with imports of components and lib modules
- * pointed at the project's aliases, installed together into `components/blocks/<name>/`.
+ * pointed at the project's aliases, installed together into `components/blocks/<name>/`. Each
+ * block's docs are its entry in `docs`, or else Markdown made from its description, install
+ * command, `meta.preview` page and code, served as `/r/<name>.md`.
  */
 async function writeBlockItems(
   blocksDir: string,
   outDir: string,
   libTargets: Readonly<Record<string, LibTarget>>,
+  docs: ReadonlyMap<string, string>,
 ): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
   try {
@@ -274,13 +280,30 @@ async function writeBlockItems(
       .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
       .sort();
     await mkdir(path.join(outDir, "registry/blocks", name), { recursive: true });
+    const installed: { name: string; code: string }[] = [];
     for (const file of files) {
       const source = await readFile(path.join(folder, file), "utf8");
-      await writeFile(
-        path.join(outDir, "registry/blocks", name, file),
-        tidyImports(linkBlockImports(source, item, libTargets)),
-      );
+      const code = tidyImports(linkBlockImports(source, item, libTargets));
+      await writeFile(path.join(outDir, "registry/blocks", name, file), code);
+      installed.push({ name: file, code });
     }
+    // The block's own file comes first in its Markdown, then the files it imports.
+    installed.sort((a, b) => Number(isMain(b.name, name)) - Number(isMain(a.name, name)));
+    const preview = typeof item.meta?.preview === "string" ? item.meta.preview : undefined;
+    const docsFile = await writeDocs(
+      outDir,
+      name,
+      docs.get(name) ??
+        blockMarkdown({
+          name,
+          title: item.title,
+          summary: item.summary,
+          uses: item.uses ? [...item.uses].sort() : undefined,
+          packages: item.packages ? [...item.packages].sort() : undefined,
+          preview,
+          files: installed,
+        }),
+    );
     items.push({
       name: item.name,
       kind: "block",
@@ -291,6 +314,7 @@ async function writeBlockItems(
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
       files: [`registry/blocks/${name}/*`],
+      ...docsFile,
       ...(item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {}),
     });
   }
@@ -345,4 +369,9 @@ async function emit(
     tidyImports(linkItemImports(inlineSystem(joined, system), item, libTargets)),
   );
   return true;
+}
+
+/** Whether a file is the block's own file, `<name>.tsx`, rather than one it imports. */
+function isMain(file: string, name: string): boolean {
+  return file === `${name}.tsx` || file === `${name}.ts`;
 }
