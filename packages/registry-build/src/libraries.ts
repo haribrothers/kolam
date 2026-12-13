@@ -14,7 +14,10 @@ export interface Library {
   url: string;
   /** Its licence, as its package.json states it. */
   licence: string;
-  /** The npm packages that make it up, the main one first: its version is the library's. */
+  /**
+   * The npm packages that make it up, the main one first. When the packages an item installs share
+   * one major version, that is the library's; when they don't, each shows its own.
+   */
   packages: readonly string[];
 }
 
@@ -23,7 +26,10 @@ export interface BuiltOnLibrary {
   name: string;
   url: string;
   licence: string;
-  /** The major version, such as "8". */
+  /**
+   * The major version, such as "8". When the installed packages' majors differ, each package's
+   * short name with its own, such as "core 6 / sortable 10".
+   */
   version: string;
   /** The library's packages that the item installs, in the library's order. */
   packages: string[];
@@ -128,13 +134,27 @@ export function librariesFor(
     const used = library.packages.filter((name) => installed.has(name));
     const main = used[0];
     if (!main) return [];
-    const version = majors[main];
-    if (!version) throw new Error(`The version of ${main} (${library.name}) is unknown.`);
+    const versions = used.map((name) => {
+      const version = majors[name];
+      if (!version) throw new Error(`The version of ${name} (${library.name}) is unknown.`);
+      return version;
+    });
+    const version = versions.every((major) => major === versions[0])
+      ? (versions[0] as string)
+      : used.map((name, index) => `${shortName(name)} ${versions[index]}`).join(" / ");
     return [
       { name: library.name, url: library.url, licence: library.licence, version, packages: used },
     ];
   });
 }
+
+/** A package's name without its scope: "sortable" for `@dnd-kit/sortable`. */
+function shortName(packageName: string): string {
+  return packageName.split("/").at(-1) ?? packageName;
+}
+
+/** The command a docs page shows above the Built on line, which installs the packages too. */
+export const addCommand = "npx kolamui add";
 
 /** An item as the closure over `uses` reads it: its own packages and the items it uses. */
 export interface ItemPackages {
@@ -144,8 +164,8 @@ export interface ItemPackages {
 }
 
 /**
- * Every package an item installs with every item it uses, at any depth: what `kolam add`
- * installs for it. Uses the registry doesn't list are skipped.
+ * Every package an item installs with every item it uses, at any depth: what
+ * `npx kolamui add` installs for it. Uses the registry doesn't list are skipped.
  */
 export function packagesThroughUses(
   name: string,
@@ -182,8 +202,8 @@ export interface BuiltOnFormat {
 }
 
 /**
- * "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). kolam add installs them too:
- * @tanstack/react-table, @tanstack/react-virtual." Empty when there are no libraries.
+ * "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). npx kolamui add installs them
+ * too: @tanstack/react-table, @tanstack/react-virtual." Empty when there are no libraries.
  */
 export function builtOnLine(list: readonly BuiltOnLibrary[], format: BuiltOnFormat = {}): string {
   if (list.length === 0) return "";
@@ -194,7 +214,7 @@ export function builtOnLine(list: readonly BuiltOnLibrary[], format: BuiltOnForm
     list.map((library) => `${name(library)} ${library.version} (${library.licence})`),
   );
   const them = packages.length === 1 ? "it" : "them";
-  return `Built on ${named}. kolam add installs ${them} too: ${packages.map(code).join(", ")}.`;
+  return `Built on ${named}. ${code(addCommand)} installs ${them} too: ${packages.map(code).join(", ")}.`;
 }
 
 /** The same line in Markdown: each name a link to its site, each package in backticks. */

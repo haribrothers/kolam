@@ -1,4 +1,4 @@
-import type { BuiltOnLibrary } from "@internal/registry-build/libraries";
+import { addCommand, type BuiltOnLibrary } from "@internal/registry-build/libraries";
 import { Fragment, type ReactNode } from "react";
 import { proseLink } from "@/components/site/styles";
 
@@ -31,8 +31,8 @@ function LibraryLink({ library }: { library: BuiltOnLibrary }) {
 }
 
 /**
- * "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). kolam add installs them too:
- * @tanstack/react-table, @tanstack/react-virtual." Each name links to the library's site. Nothing
+ * "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). npx kolamui add installs them
+ * too: @tanstack/react-table, @tanstack/react-virtual.", naming the command shown above it. Each name links to the library's site. Nothing
  * for an item with no third-party library.
  */
 export function BuiltOnLine({
@@ -56,7 +56,8 @@ export function BuiltOnLine({
         )),
         names,
       )}
-      . kolam add installs {packages.length === 1 ? "it" : "them"} too:{" "}
+      . <code className="font-mono text-[0.875em] text-foreground">{addCommand}</code> installs{" "}
+      {packages.length === 1 ? "it" : "them"} too:{" "}
       {packages.map((name, index) => (
         <Fragment key={name}>
           {index > 0 ? ", " : null}

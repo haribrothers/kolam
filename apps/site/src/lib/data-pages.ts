@@ -8,13 +8,13 @@ export const dataBlocks = [
     name: "data-table-01",
     title: "Customers data table",
     description:
-      "A customers table with search, filters, sorting, row selection, CSV export and a phone layout. Install it with kolam add data-table-01.",
+      "A customers table with search, filters, sorting, row selection, CSV export and a phone layout. Install it with npx kolamui add data-table-01.",
   },
   {
     name: "charts-01",
     title: "Charts",
     description:
-      "Number-first chart cards: revenue, active users, KPIs, plan mix and traffic sources. Install it with kolam add charts-01.",
+      "Number-first chart cards: revenue, active users, KPIs, plan mix and traffic sources. Install it with npx kolamui add charts-01.",
   },
 ] as const;
 

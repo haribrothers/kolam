@@ -127,41 +127,50 @@ describe("US-CMP-41 Name the third-party libraries a component is built on", () 
       "TanStack Virtual",
     ]);
     expect(builtOnLine(doc("data-table").libraries)).toBe(
-      `Built on TanStack Table ${majors["@tanstack/react-table"]} (MIT) and TanStack Virtual ${majors["@tanstack/react-virtual"]} (MIT). kolam add installs them too: @tanstack/react-table, @tanstack/react-virtual.`,
+      `Built on TanStack Table ${majors["@tanstack/react-table"]} (MIT) and TanStack Virtual ${majors["@tanstack/react-virtual"]} (MIT). npx kolamui add installs them too: @tanstack/react-table, @tanstack/react-virtual.`,
     );
   });
 
   it("names one library and one package with 'it'", () => {
     expect(builtOnLine(doc("chart").libraries)).toBe(
-      `Built on Recharts ${majors.recharts} (MIT). kolam add installs it too: recharts.`,
+      `Built on Recharts ${majors.recharts} (MIT). npx kolamui add installs it too: recharts.`,
     );
   });
 
-  it("groups dnd-kit's packages as one library", () => {
+  it("groups dnd-kit's packages as one library, each with its own major version", () => {
+    // dnd-kit numbers its packages apart: @dnd-kit/core 6 goes with @dnd-kit/sortable 10.
+    expect(majors["@dnd-kit/core"]).not.toBe(majors["@dnd-kit/sortable"]);
+    const version = `core ${majors["@dnd-kit/core"]} / sortable ${majors["@dnd-kit/sortable"]}`;
     expect(doc("sortable").libraries).toEqual([
       {
         name: "dnd-kit",
         url: "https://dndkit.com",
         licence: "MIT",
-        version: majors["@dnd-kit/core"],
+        version,
         packages: ["@dnd-kit/core", "@dnd-kit/sortable"],
       },
     ]);
-    expect(builtOnLine(doc("sortable").libraries)).toContain(
-      "kolam add installs them too: @dnd-kit/core, @dnd-kit/sortable.",
+    expect(builtOnLine(doc("sortable").libraries)).toBe(
+      `Built on dnd-kit ${version} (MIT). npx kolamui add installs them too: @dnd-kit/core, @dnd-kit/sortable.`,
     );
+  });
+
+  it("shows one major version when the packages an item installs share it", () => {
+    const shared = { "@dnd-kit/core": "6", "@dnd-kit/sortable": "6" };
+    expect(librariesFor(["@dnd-kit/core", "@dnd-kit/sortable"], shared)[0]?.version).toBe("6");
+    expect(librariesFor(["@dnd-kit/core"], majors)[0]?.version).toBe(majors["@dnd-kit/core"]);
   });
 
   it("joins one, two and three libraries in plain English", () => {
     const a = library("A", "1", ["a"]);
     const b = library("B", "2", ["b"]);
     const c = library("C", "3", ["c"]);
-    expect(builtOnLine([a])).toBe("Built on A 1 (MIT). kolam add installs it too: a.");
+    expect(builtOnLine([a])).toBe("Built on A 1 (MIT). npx kolamui add installs it too: a.");
     expect(builtOnLine([a, b])).toBe(
-      "Built on A 1 (MIT) and B 2 (MIT). kolam add installs them too: a, b.",
+      "Built on A 1 (MIT) and B 2 (MIT). npx kolamui add installs them too: a, b.",
     );
     expect(builtOnLine([a, b, c])).toBe(
-      "Built on A 1 (MIT), B 2 (MIT) and C 3 (MIT). kolam add installs them too: a, b, c.",
+      "Built on A 1 (MIT), B 2 (MIT) and C 3 (MIT). npx kolamui add installs them too: a, b, c.",
     );
     expect(builtOnLine([])).toBe("");
   });
@@ -182,7 +191,7 @@ describe("US-SITE-13 The Built on line in an item's Markdown", () => {
     const markdown = componentMarkdown(doc("data-table"));
     const line = builtOnMarkdown(doc("data-table").libraries);
     expect(line).toBe(
-      `Built on [TanStack Table](https://tanstack.com/table) ${majors["@tanstack/react-table"]} (MIT) and [TanStack Virtual](https://tanstack.com/virtual) ${majors["@tanstack/react-virtual"]} (MIT). kolam add installs them too: \`@tanstack/react-table\`, \`@tanstack/react-virtual\`.`,
+      `Built on [TanStack Table](https://tanstack.com/table) ${majors["@tanstack/react-table"]} (MIT) and [TanStack Virtual](https://tanstack.com/virtual) ${majors["@tanstack/react-virtual"]} (MIT). \`npx kolamui add\` installs them too: \`@tanstack/react-table\`, \`@tanstack/react-virtual\`.`,
     );
     const installation = markdown.slice(
       markdown.indexOf("## Installation"),
@@ -219,7 +228,7 @@ describe("US-SITE-13 The Built on line in an item's Markdown", () => {
     expect(markdown).toContain("It installs `@kolamui/motion`.");
     expect(markdown).not.toContain("It installs `@kolamui/motion` and `recharts`");
     expect(markdown).toContain(
-      "Built on [Recharts](https://example.com/Recharts) 3 (MIT). kolam add installs it too: `recharts`.",
+      "Built on [Recharts](https://example.com/Recharts) 3 (MIT). `npx kolamui add` installs it too: `recharts`.",
     );
   });
 });

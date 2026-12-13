@@ -2,7 +2,7 @@ import { type BuiltOnLibrary, builtOnMarkdown, joinWords, libraryOf } from "./li
 
 /**
  * The Markdown of a block, such as a gallery example: its description, the install command, the
- * third-party libraries it and every item it uses are built on, the page it is shown on and the code of each of its files, as `kolam add` installs them. The
+ * third-party libraries it and every item it uses are built on, the page it is shown on and the code of each of its files, as `npx kolamui add` installs them. The
  * registry serves it as `/r/<name>.md`.
  */
 

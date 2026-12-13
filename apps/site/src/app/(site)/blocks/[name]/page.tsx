@@ -44,7 +44,7 @@ export default async function BlockPage({ params }: BlockPageProps) {
       title={block.title}
       lead={
         <>
-          Sample data. Install it with <InlineCode>kolam add {block.name}</InlineCode>.
+          Sample data. Install it with <InlineCode>npx kolamui add {block.name}</InlineCode>.
         </>
       }
     >

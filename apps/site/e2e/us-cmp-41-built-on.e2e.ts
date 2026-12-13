@@ -2,9 +2,9 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
 
 const dataTableLine =
-  "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). kolam add installs them too: @tanstack/react-table, @tanstack/react-virtual.";
+  "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). npx kolamui add installs them too: @tanstack/react-table, @tanstack/react-virtual.";
 const dataTableMarkdown =
-  "Built on [TanStack Table](https://tanstack.com/table) 8 (MIT) and [TanStack Virtual](https://tanstack.com/virtual) 3 (MIT). kolam add installs them too: `@tanstack/react-table`, `@tanstack/react-virtual`.";
+  "Built on [TanStack Table](https://tanstack.com/table) 8 (MIT) and [TanStack Virtual](https://tanstack.com/virtual) 3 (MIT). `npx kolamui add` installs them too: `@tanstack/react-table`, `@tanstack/react-virtual`.";
 
 const installation = (page: Page) => page.getByRole("region", { name: "Installation" });
 
@@ -33,9 +33,19 @@ test.describe("US-CMP-41 Name the libraries a component is built on", () => {
     await page.goto("/docs/components/chart");
     const line = installation(page).locator("[data-slot=built-on]");
     await expect(line).toHaveText(
-      "Built on Recharts 3 (MIT). kolam add installs it too: recharts.",
+      "Built on Recharts 3 (MIT). npx kolamui add installs it too: recharts.",
     );
     await expectLibraryLink(line, "Recharts", "https://github.com/recharts/recharts");
+  });
+
+  test("names the command shown above it and each dnd-kit package's own version", async ({
+    page,
+  }) => {
+    await page.goto("/docs/components/sortable");
+    await expect(installation(page)).toContainText("npx kolamui add sortable");
+    await expect(installation(page).locator("[data-slot=built-on]")).toHaveText(
+      "Built on dnd-kit core 6 / sortable 10 (MIT). npx kolamui add installs them too: @dnd-kit/core, @dnd-kit/sortable.",
+    );
   });
 
   test("shows no Built on line for a component with no third-party library", async ({ page }) => {
@@ -133,7 +143,7 @@ test.describe("US-SITE-13 The Built on line in the Markdown and llms-full.txt", 
     const full = await (await request.get("/llms-full.txt")).text();
     expect(full).toContain(dataTableMarkdown);
     expect(full).toContain(
-      "Built on [Recharts](https://github.com/recharts/recharts) 3 (MIT). kolam add installs it too: `recharts`.",
+      "Built on [Recharts](https://github.com/recharts/recharts) 3 (MIT). `npx kolamui add` installs it too: `recharts`.",
     );
   });
 });
@@ -177,10 +187,11 @@ test.describe("US-DATA-29 Built on note on the Charts example cards", () => {
 test.describe("US-BLK-08 Built on line on a block page", () => {
   test("lists the block's libraries with versions and licences", async ({ page }) => {
     await page.goto("/blocks/data-table-01");
+    await expect(page.getByText("Install it with npx kolamui add data-table-01.")).toBeVisible();
     await expect(page.locator("[data-slot=built-on]")).toHaveText(dataTableLine);
     await page.goto("/blocks/charts-01");
     await expect(page.locator("[data-slot=built-on]")).toHaveText(
-      "Built on Recharts 3 (MIT). kolam add installs it too: recharts.",
+      "Built on Recharts 3 (MIT). npx kolamui add installs it too: recharts.",
     );
   });
 });
