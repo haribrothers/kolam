@@ -71,7 +71,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
       [1, "--primitives radix"],
       [2, "--theme <name>"],
       [3, "--look glass"],
-      [4, "--font fraunces/inter/jetbrains-mono"],
+      [4, "--font <h>/<b>/<c>"],
       [5, null],
       [6, "--layout inset"],
       [7, "--no-ai"],

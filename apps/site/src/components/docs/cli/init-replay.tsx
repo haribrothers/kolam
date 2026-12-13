@@ -29,7 +29,7 @@ const stepFlags: Readonly<Record<string, string>> = {
   primitives: "--primitives radix",
   theme: "--theme <name>",
   look: "--look glass",
-  font: "--font fraunces/inter/jetbrains-mono",
+  font: "--font <h>/<b>/<c>",
   layout: "--layout inset",
   ai: "--no-ai",
 };
