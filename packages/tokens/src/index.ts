@@ -19,6 +19,9 @@ export {
   type FontPairing,
   type FontScript,
   fontPairings,
+  pairingFonts,
+  pairingSpec,
+  type SeedFonts,
 } from "./font-catalog";
 export {
   type FontPackage,

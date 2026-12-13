@@ -172,7 +172,7 @@ describe("theme blocks", () => {
       '@import "@fontsource-variable/jetbrains-mono";',
     ]);
     expect(block).not.toContain("@fontsource-variable/geist");
-    expect(block).toContain('--k-font-sans: "Hind Variable", "Hind", system-ui, sans-serif;');
+    expect(block).toContain('--k-font-sans: "Hind", system-ui, sans-serif;');
     expect(block).toContain(
       '--k-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;',
     );

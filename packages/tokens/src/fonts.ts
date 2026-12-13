@@ -35,11 +35,12 @@ export interface ThemeFonts {
   unknown: string[];
 }
 
-/** The fonts a theme's seed names (body, then code), each package once. */
+/** The fonts a theme's seed names (heading, body, then code), each package once. */
 export function themeFonts(seed: Pick<ThemeSeed, "font">): ThemeFonts {
   const packages: FontPackage[] = [];
   const unknown: string[] = [];
-  for (const family of new Set(Object.values(seed.font))) {
+  const { heading, sans, mono } = seed.font;
+  for (const family of new Set([heading ?? sans, sans, mono])) {
     const font = fontPackage(family);
     if (!font) unknown.push(family);
     else if (!packages.includes(font)) packages.push(font);

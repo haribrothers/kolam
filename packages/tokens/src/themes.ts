@@ -1,4 +1,5 @@
 import { accentRamp, contrastRatio, type Family, hexToOklch, tintedFamily } from "@kolamui/color";
+import { curatedFont, type FontCategory } from "./font-catalog";
 import type { BuiltInTheme, ColorToken, ModeValues, Tokens } from "./types";
 
 type Mode = keyof ModeValues;
@@ -20,7 +21,8 @@ export interface ThemeFile {
   families: Record<string, Family>;
   /** The radius scale of the seed's radius setting. */
   radius: Record<string, string>;
-  fonts: { sans: string; mono: string };
+  /** The font stacks by role; `heading` only when the seed names a heading font. */
+  fonts: { heading?: string; sans: string; mono: string };
   /** Every colour token, per mode the theme has. */
   tokens: Record<string, Partial<Record<Mode, ThemeValue>>>;
 }
@@ -68,16 +70,29 @@ const genericFamilies = new Set([
   "fangsong",
 ]);
 
+/** The generic families that end a curated font's stack, by what the font is. */
+const categoryGenerics: Record<FontCategory, string[]> = {
+  sans: ["system-ui", "sans-serif"],
+  serif: ["ui-serif", "serif"],
+  mono: ["ui-monospace", "monospace"],
+};
+
 /**
  * A seed font's stack: the self-hosted variable family first ("X Variable"), then the family
- * itself for a copy the person installed another way, then the generic families of the kolam stack.
+ * itself for a copy the person installed another way, then generic families: those of the font's
+ * kind for a curated font, else those of the kolam stack. A curated font with no variable package
+ * loads static files under its own name, so its stack has no variable family.
  */
 export function fontStack(name: string, kolamStack: string): string {
-  const generic = kolamStack
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter((entry) => genericFamilies.has(entry));
-  return [`"${name} Variable"`, `"${name}"`, ...generic].join(", ");
+  const curated = curatedFont(name);
+  const generic = curated
+    ? categoryGenerics[curated.category]
+    : kolamStack
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter((entry) => genericFamilies.has(entry));
+  const named = curated && !curated.variable ? [`"${name}"`] : [`"${name} Variable"`, `"${name}"`];
+  return [...named, ...generic].join(", ");
 }
 
 /** The theme definition for an id from `themes.builtIn`. */
@@ -118,6 +133,17 @@ export function generateThemeFromSeed(
   if (seed.primary !== "neutral" && seed.primary !== "accent") {
     throw new Error(`primary must be neutral or accent.`);
   }
+  // A seed with a built-in theme's colours (such as one that only changes the fonts) keeps that
+  // theme's colours and modes exactly.
+  const same = tokens.themes.builtIn.find(
+    (theme) =>
+      theme.seed.accent.toUpperCase() === seed.accent.toUpperCase() &&
+      theme.seed.neutral === seed.neutral &&
+      theme.seed.primary === seed.primary,
+  );
+  if (same) {
+    return { ...expandTheme(tokens, { ...same, seed }), id, name, tier: "free" };
+  }
   return expandTheme(tokens, {
     id,
     name,
@@ -145,6 +171,9 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
     seed: theme.seed,
     radius: typeof radiusRow === "object" ? { ...radiusRow } : {},
     fonts: {
+      ...(theme.seed.font.heading
+        ? { heading: fontStack(theme.seed.font.heading, tokens.type.families.sans ?? "") }
+        : {}),
       sans: fontStack(theme.seed.font.sans, tokens.type.families.sans ?? ""),
       mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? ""),
     },
@@ -307,7 +336,13 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
 export function themeTokens(tokens: Tokens, theme: ThemeFile): Tokens {
   const view = structuredClone(tokens);
   view.color.primitives.families = { ...view.color.primitives.families, ...theme.families };
-  view.type.families = { ...view.type.families, sans: theme.fonts.sans, mono: theme.fonts.mono };
+  view.type.families = {
+    ...view.type.families,
+    sans: theme.fonts.sans,
+    mono: theme.fonts.mono,
+    // Without a heading font of its own, headings keep following the body font.
+    ...(theme.fonts.heading ? { heading: theme.fonts.heading } : {}),
+  };
   for (const token of view.color.tokens) {
     const entry = theme.tokens[token.name];
     if (!entry) continue;

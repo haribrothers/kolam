@@ -47,7 +47,11 @@ export interface ThemeSeed {
   neutral: string;
   primary: string;
   radius: string;
-  font: { sans: string; mono: string };
+  /**
+   * The theme's fonts by role: headings (display and heading type), body text and code. Without
+   * a heading font, headings use the body font.
+   */
+  font: { heading?: string; sans: string; mono: string };
 }
 
 export interface BuiltInTheme {

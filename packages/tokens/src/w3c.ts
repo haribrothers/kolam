@@ -137,13 +137,19 @@ export function generateDesignTokens(tokens: Tokens): Json {
       ]),
     ),
     fontFamily: Object.fromEntries(
-      Object.entries(tokens.type.families).map(([name, stack]) => [
-        name,
-        {
-          $type: "fontFamily",
-          $value: stack.split(",").map((f) => f.trim().replace(/^"|"$/g, "")),
-        },
-      ]),
+      Object.entries(tokens.type.families).map(([name, stack]) => {
+        // A role that follows another, such as headings on the body font, is an alias of it.
+        const follows = /^var\(--font-([\w-]+)\)$/.exec(stack.trim());
+        return [
+          name,
+          {
+            $type: "fontFamily",
+            $value: follows
+              ? `{fontFamily.${follows[1]}}`
+              : stack.split(",").map((f) => f.trim().replace(/^"|"$/g, "")),
+          },
+        ];
+      }),
     ),
     alias,
   };

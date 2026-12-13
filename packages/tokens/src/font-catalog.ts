@@ -507,3 +507,25 @@ export function curatedFontPackage(font: CuratedFont): FontPackage {
     variable: false,
   };
 }
+
+/** The fonts of a theme seed by role, as family names: heading, body (`sans`) and code (`mono`). */
+export interface SeedFonts {
+  heading: string;
+  sans: string;
+  mono: string;
+}
+
+/** A pairing's fonts as a theme seed names them. */
+export function pairingFonts(pairing: FontPairing): SeedFonts {
+  const family = (id: string) => curatedFont(id)?.family ?? id;
+  return {
+    heading: family(pairing.heading),
+    sans: family(pairing.body),
+    mono: family(pairing.code),
+  };
+}
+
+/** A pairing's fonts as `--font` and `font=` take them: `<heading>/<body>/<code>` by id. */
+export function pairingSpec(pairing: FontPairing): string {
+  return `${pairing.heading}/${pairing.body}/${pairing.code}`;
+}

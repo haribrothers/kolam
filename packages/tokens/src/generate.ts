@@ -285,6 +285,46 @@ function typeRules(tokens: Tokens): string[] {
   );
 }
 
+/** The languages written in Devanagari (Hindi, Marathi) or Tamil. */
+const indicLangs = ":lang(hi), :lang(mr), :lang(ta)";
+/** The least line height Devanagari and Tamil text gets, for their marks above and below. */
+const INDIC_MIN_LINE_HEIGHT = 1.4;
+
+/** A type style's line height as a multiple of its font size, or undefined when it can't be read. */
+function lineHeightRatio(style: TypeStyle): number | undefined {
+  if (typeof style.lineHeight === "number") return style.lineHeight;
+  const size = Number.parseFloat(style.fontSize);
+  const px = /^([\d.]+)px$/.exec(style.lineHeight);
+  if (px && size > 0) return Number(px[1]) / size;
+  const plain = Number(style.lineHeight);
+  return Number.isFinite(plain) ? plain : undefined;
+}
+
+/**
+ * Devanagari and Tamil text in Hindi, Marathi or Tamil: no letter-spacing (tracking breaks the
+ * joined letters apart) and a line height of at least 1.4 at every size, so the marks above and
+ * below the line don't collide. Tracking a parent sets is reset too.
+ */
+function indicRules(tokens: Tokens): string[] {
+  const rules = [inlineBlock(`:where(${indicLangs})`, ["letter-spacing: 0;"])];
+  for (const group of tokens.type.groups) {
+    for (const style of group.styles) {
+      const declarations: string[] = [];
+      if (style.letterSpacing !== undefined && Number.parseFloat(style.letterSpacing) !== 0) {
+        declarations.push("letter-spacing: 0;");
+      }
+      const ratio = lineHeightRatio(style);
+      if (ratio !== undefined && ratio < INDIC_MIN_LINE_HEIGHT) {
+        declarations.push(`line-height: ${INDIC_MIN_LINE_HEIGHT};`);
+      }
+      if (declarations.length > 0) {
+        rules.push(inlineBlock(`.${style.name}:is(${indicLangs})`, declarations));
+      }
+    }
+  }
+  return rules;
+}
+
 /**
  * Thin scrollbars on every scrolling box, the page included, so the browser's default never shows:
  * a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer. The thumb reads the
@@ -390,6 +430,7 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     ...(options.radiusPreviews === false ? [] : radiusRules(tokens)),
     ...scrollbarRules(),
     ...typeRules(tokens),
+    ...indicRules(tokens),
   ];
   return lowerHex(`${lines.join("\n")}\n`);
 }
