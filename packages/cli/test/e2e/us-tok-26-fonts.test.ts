@@ -152,6 +152,51 @@ describe("US-TOK-26 kolam theme set font=<heading>/<body>/<code>", () => {
   });
 });
 
+describe("US-TOK-26 a family outside the curated fonts", () => {
+  it("installs it from the Google Fonts list the CLI ships with, by id or family name", async () => {
+    const dir = await initialised();
+    const run = await kolam(["theme", "set", "font=playfair-display/Rajdhani/-", "--json"], {
+      cwd: dir,
+    });
+    expect(run.exitCode).toBe(0);
+    const { result } = JSON.parse(run.stdout);
+    expect(result.packages).toEqual(
+      expect.arrayContaining(["@fontsource-variable/playfair-display", "@fontsource/rajdhani"]),
+    );
+    expect(run.installs.join("\n")).toContain("@fontsource/rajdhani");
+    expect(result.seed.font).toEqual({
+      heading: "Playfair Display",
+      sans: "Rajdhani",
+      mono: "Geist Mono",
+    });
+    const text = await block(dir);
+    expect(text).toContain('@import "@fontsource-variable/playfair-display";');
+    // A static family loads the weights the type scale uses, one stylesheet each.
+    for (const weight of [400, 500, 600, 700]) {
+      expect(text).toContain(`@import "@fontsource/rajdhani/${weight}.css";`);
+    }
+    expect(text).toMatch(
+      /--k-font-heading: "Playfair Display Variable", "Playfair Display", .*serif;/,
+    );
+    expect(text).toMatch(/--k-font-sans: "Rajdhani", .*sans-serif;/);
+    // The block is rebuilt the same way later, so it reads as unedited.
+    expect((await kolam(["theme", "set", "radius=lg", "--yes"], { cwd: dir })).exitCode).toBe(0);
+  });
+
+  it("installs it with kolam init --font", async () => {
+    const dir = await project("next-app");
+    const run = await kolam(["init", "--yes", "--no-ai", "--font", "playfair-display/-/-"], {
+      cwd: dir,
+    });
+    expect(run.exitCode).toBe(0);
+    expect(run.installs.join("\n")).toContain("@fontsource-variable/playfair-display");
+    expect((await readJson(path.join(dir, "kolam.json"))).themeSeed.font.heading).toBe(
+      "Playfair Display",
+    );
+    expect(await block(dir)).toContain('@import "@fontsource-variable/playfair-display";');
+  });
+});
+
 describe("US-TOK-26 US-CLI-02 kolam init --font", () => {
   it("skips the Fonts prompt and installs and writes the fonts", async () => {
     const dir = await project("next-app");

@@ -37,6 +37,7 @@ import { readLock, writeLock } from "../project/config";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
 import { parseFontSpec } from "../project/font-spec";
 import { unknownFontNote } from "../project/fonts";
+import { fontLookup } from "../project/google-fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
 import { withLookBlock } from "./look";
@@ -330,7 +331,11 @@ function customFonts(answers: Answers, radius: string | undefined): ThemeFile | 
     (font.heading ?? font.sans) === (base.font.heading ?? base.font.sans);
   if (same) return null;
   const seed = { ...base, radius: radius ?? base.radius, font };
-  return generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" });
+  return generateThemeFromSeed(tokens, seed, {
+    id: CUSTOM_THEME,
+    name: "Custom",
+    fonts: fontLookup,
+  });
 }
 
 function aliases(project: ProjectInfo): { ui: string; lib: string; extra: Record<string, string> } {
@@ -458,7 +463,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   } else {
     const block = withEol(
       generateThemeBlock(tokens, {
-        ...(custom ? { file: custom } : { theme: answers.theme }),
+        ...(custom ? { file: custom, fonts: fontLookup } : { theme: answers.theme }),
         style: answers.layout,
         ...(density ? { density } : {}),
         ...(radius ? { radius } : {}),
@@ -508,7 +513,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     devDependencies?: Record<string, string>;
   };
   // The theme's fonts are self-hosted from npm packages the theme block imports.
-  const fonts = themeFonts((custom ?? themeFile(answers.theme)).seed);
+  const fonts = themeFonts((custom ?? themeFile(answers.theme)).seed, fontLookup);
   // --icons <pack> sets the project up as `kolam icons use <pack>` does: the pack comes installed.
   const iconPack =
     options.icons && answers.icons !== "custom"

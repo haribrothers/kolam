@@ -139,7 +139,7 @@ export function GoogleBrowser({
   const [shown, setShown] = useState(googlePageSize);
   useEffect(() => {
     let live = true;
-    void import("@/lib/google-fonts.json").then((module) => {
+    void import("@kolamui/tokens/google-fonts.json").then((module) => {
       if (live) setFamilies(module.default as GoogleFamily[]);
     });
     return () => {

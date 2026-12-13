@@ -1,28 +1,12 @@
 /**
  * The Google Fonts families the Type page browses once "Browse all Google Fonts" is on. The list
- * is recorded by `scripts/google-fonts.ts` and committed; the page loads it only when the switch
- * turns on. Previews then come from Google's servers, but a picked family always installs from
- * its Fontsource package, so apps serve the files themselves.
+ * is `@kolamui/tokens/google-fonts.json`, the one the CLI installs from; the page loads it only
+ * when the switch turns on. Previews then come from Google's servers, but a picked family always
+ * installs from its Fontsource package, so apps serve the files themselves.
  */
+import { type GoogleCategory, type GoogleFamily, googleFontPackage } from "@kolamui/tokens";
 
-/** Where the recorded list lives, from the site's folder. */
-export const googleFontsFile = "src/lib/google-fonts.json";
-
-export type GoogleCategory = "Sans" | "Serif" | "Display" | "Handwriting" | "Mono";
-
-/** One Google family, as the list records it. */
-export interface GoogleFamily {
-  family: string;
-  category: GoogleCategory;
-  /** The scripts it covers, by name, A to Z: "Devanagari", "Latin". */
-  scripts: string[];
-  /** When Google added it, as YYYY-MM-DD. */
-  added: string;
-  /** Its Fontsource id, when Fontsource has it; without one it can't be installed yet. */
-  fontsource?: string;
-  /** True when Fontsource has a variable package for it. */
-  variable?: boolean;
-}
+export type { GoogleCategory, GoogleFamily };
 
 export const googleCategories: readonly GoogleCategory[] = [
   "Sans",
@@ -88,8 +72,7 @@ export function googleScripts(families: readonly GoogleFamily[]): string[] {
 
 /** The npm package that self-hosts a Google family, or undefined when Fontsource has none. */
 export function googlePackage(family: GoogleFamily): string | undefined {
-  if (!family.fontsource) return undefined;
-  return `${family.variable ? "@fontsource-variable" : "@fontsource"}/${family.fontsource}`;
+  return googleFontPackage(family)?.package;
 }
 
 /**

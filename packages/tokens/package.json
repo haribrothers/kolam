@@ -35,11 +35,13 @@
     "./design-tokens.json": "./dist/design-tokens.json",
     "./figma-variables.json": "./dist/figma-variables.json",
     "./package.json": "./package.json",
-    "./themes/*.json": "./themes/*.json"
+    "./themes/*.json": "./themes/*.json",
+    "./google-fonts.json": "./google-fonts.json"
   },
   "files": [
     "dist",
     "themes",
+    "google-fonts.json",
     "README.md",
     "LICENSE"
   ],
@@ -47,7 +49,8 @@
     "build": "tsdown && node scripts/write-outputs.mjs",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "themes": "node scripts/write-themes.mjs"
+    "themes": "node scripts/write-themes.mjs",
+    "google-fonts": "node scripts/google-fonts.ts"
   },
   "devDependencies": {
     "@internal/config": "workspace:*",

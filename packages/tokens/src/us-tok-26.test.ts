@@ -1,16 +1,21 @@
 import { describe, expect, it } from "vitest";
+import googleList from "../google-fonts.json" with { type: "json" };
 import {
+  findGoogleFamily,
   fontImports,
   fontPairings,
   fontStack,
+  type GoogleFamily,
   generateCss,
   generateDesignTokens,
   generateTailwindTheme,
   generateTheme,
   generateThemeBlock,
   generateThemeFromSeed,
+  googleFontLookup,
   pairingFonts,
   pairingSpec,
+  staticWeights,
   themeFonts,
   tokens,
 } from "./index";
@@ -113,6 +118,66 @@ describe("US-TOK-26 a heading font role", () => {
 
   it("writes a pairing as heading/body/code ids", () => {
     expect(pairingSpec(pairing("editorial"))).toBe("fraunces/inter/jetbrains-mono");
+  });
+});
+
+describe("US-TOK-26 a family outside the curated fonts, from the Google Fonts list", () => {
+  const list = googleList as GoogleFamily[];
+  const lookup = googleFontLookup(list);
+  const kolamSeed = generateTheme(tokens, "kolam").seed;
+
+  it("records every Google family with its Fontsource package and a static family's weights", () => {
+    expect(list.length).toBeGreaterThan(1500);
+    expect(findGoogleFamily(list, "rajdhani")).toMatchObject({
+      family: "Rajdhani",
+      fontsource: "rajdhani",
+      variable: false,
+      weights: [400, 500, 600, 700],
+    });
+    expect(findGoogleFamily(list, "Exo 2")?.fontsource).toBe("exo-2");
+    expect(findGoogleFamily(list, "Papyrus")).toBeUndefined();
+    for (const family of list.filter((item) => item.fontsource && !item.variable)) {
+      expect(family.weights?.length, family.family).toBeGreaterThan(0);
+    }
+  });
+
+  it("loads a static family's type-scale weights, or the one closest to regular", () => {
+    expect(staticWeights([100, 300, 400, 500, 700, 900])).toEqual([400, 500, 700]);
+    expect(staticWeights([300])).toEqual([300]);
+    expect(staticWeights([200, 800])).toEqual([200]);
+  });
+
+  it("installs a variable family from @fontsource-variable and a static one by weight", () => {
+    expect(lookup("Playfair Display")).toMatchObject({
+      package: "@fontsource-variable/playfair-display",
+      imports: ["@fontsource-variable/playfair-display"],
+      variable: true,
+      category: "serif",
+    });
+    expect(lookup("Kalam")).toMatchObject({
+      package: "@fontsource/kalam",
+      imports: ["@fontsource/kalam/400.css", "@fontsource/kalam/700.css"],
+      variable: false,
+    });
+    expect(lookup("Kalam")?.category).toBeUndefined();
+    expect(lookup("Papyrus")).toBeUndefined();
+  });
+
+  it("writes the family's stack and imports with the lookup, and names it unknown without", () => {
+    const font = { heading: "Playfair Display", sans: "Rajdhani", mono: "Geist Mono" };
+    const seed = { ...kolamSeed, font };
+    const file = generateThemeFromSeed(tokens, seed, { fonts: lookup });
+    expect(
+      file.fonts.heading?.startsWith('"Playfair Display Variable", "Playfair Display", '),
+    ).toBe(true);
+    expect(file.fonts.heading?.endsWith("ui-serif, serif")).toBe(true);
+    expect(file.fonts.sans.startsWith('"Rajdhani", ')).toBe(true);
+    const block = generateThemeBlock(tokens, { file, fonts: lookup });
+    expect(block).toContain('@import "@fontsource-variable/playfair-display";');
+    expect(block).toContain('@import "@fontsource/rajdhani/400.css";');
+    expect(block).toContain('@import "@fontsource/rajdhani/700.css";');
+    expect(themeFonts(seed, lookup).unknown).toEqual([]);
+    expect(themeFonts(seed).unknown).toEqual(["Playfair Display", "Rajdhani"]);
   });
 });
 

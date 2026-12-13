@@ -1,5 +1,6 @@
 import { KolamError } from "@kolamui/registry";
-import { type CuratedFont, curatedFonts, type SeedFonts } from "@kolamui/tokens";
+import { curatedFonts, findGoogleFamily, type SeedFonts } from "@kolamui/tokens";
+import { googleFamilies } from "./google-fonts";
 
 /** The roles of `<heading>/<body>/<code>`, in that order, with the seed key each sets. */
 const roles = [
@@ -8,11 +9,25 @@ const roles = [
   { key: "mono", name: "code" },
 ] as const;
 
-/** The curated font a name means: its Fontsource id or its family name, in any case. */
-export function findFont(name: string): CuratedFont | undefined {
+/** A font Kolam can install: its Fontsource id and the family name a theme writes. */
+export interface KnownFont {
+  id: string;
+  family: string;
+}
+
+/**
+ * The font a name means, by Fontsource id or family name in any case: a curated font, else a
+ * Google Fonts family that has a Fontsource package, from the list the CLI ships with.
+ */
+export function findFont(name: string): KnownFont | undefined {
   const wanted = name.trim().toLowerCase();
   const slug = wanted.replace(/\s+/g, "-");
-  return curatedFonts.find((font) => font.id === slug || font.family.toLowerCase() === wanted);
+  const curated = curatedFonts.find(
+    (font) => font.id === slug || font.family.toLowerCase() === wanted,
+  );
+  if (curated) return curated;
+  const google = findGoogleFamily(googleFamilies(), name);
+  return google?.fontsource ? { id: google.fontsource, family: google.family } : undefined;
 }
 
 /** The family a font name means, or an E_VALIDATION naming it when Kolam can't install it. */

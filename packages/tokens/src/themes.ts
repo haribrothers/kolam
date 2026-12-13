@@ -1,5 +1,6 @@
 import { accentRamp, contrastRatio, type Family, hexToOklch, tintedFamily } from "@kolamui/color";
-import { curatedFont, type FontCategory } from "./font-catalog";
+import type { FontCategory } from "./font-catalog";
+import { type FontLookup, fontPackage } from "./fonts";
 import type { BuiltInTheme, ColorToken, ModeValues, Tokens } from "./types";
 
 type Mode = keyof ModeValues;
@@ -80,18 +81,19 @@ const categoryGenerics: Record<FontCategory, string[]> = {
 /**
  * A seed font's stack: the self-hosted variable family first ("X Variable"), then the family
  * itself for a copy the person installed another way, then generic families: those of the font's
- * kind for a curated font, else those of the kolam stack. A curated font with no variable package
- * loads static files under its own name, so its stack has no variable family.
+ * kind when Kolam knows it, else those of the kolam stack. A font with no variable package loads
+ * static files under its own name, so its stack has no variable family. `lookup` finds the
+ * package of a family outside the curated fonts.
  */
-export function fontStack(name: string, kolamStack: string): string {
-  const curated = curatedFont(name);
-  const generic = curated
-    ? categoryGenerics[curated.category]
+export function fontStack(name: string, kolamStack: string, lookup?: FontLookup): string {
+  const font = fontPackage(name, lookup);
+  const generic = font?.category
+    ? categoryGenerics[font.category]
     : kolamStack
         .split(",")
         .map((entry) => entry.trim())
         .filter((entry) => genericFamilies.has(entry));
-  const named = curated && !curated.variable ? [`"${name}"`] : [`"${name} Variable"`, `"${name}"`];
+  const named = font && !font.variable ? [`"${name}"`] : [`"${name} Variable"`, `"${name}"`];
   return [...named, ...generic].join(", ");
 }
 
@@ -122,7 +124,16 @@ export const neutralFamilyNames = ["stone", ...Object.keys(neutralFamilies)] as 
 export function generateThemeFromSeed(
   tokens: Tokens,
   seed: BuiltInTheme["seed"],
-  { id = "local:custom", name = "Custom" }: { id?: string; name?: string } = {},
+  {
+    id = "local:custom",
+    name = "Custom",
+    fonts,
+  }: {
+    id?: string;
+    name?: string;
+    /** Finds the packages of fonts outside the curated ones, such as Google Fonts families. */
+    fonts?: FontLookup;
+  } = {},
 ): ThemeFile {
   if (!/^#[0-9a-fA-F]{6}$/.test(seed.accent)) {
     throw new Error(`The accent must be a six-digit hex colour, such as #2F6FB0.`);
@@ -142,20 +153,17 @@ export function generateThemeFromSeed(
       theme.seed.primary === seed.primary,
   );
   if (same) {
-    return { ...expandTheme(tokens, { ...same, seed }), id, name, tier: "free" };
+    return { ...expandTheme(tokens, { ...same, seed }, fonts), id, name, tier: "free" };
   }
-  return expandTheme(tokens, {
-    id,
-    name,
-    tier: "free",
-    modes: "light+dark",
-    seed,
-    description: "",
-  });
+  return expandTheme(
+    tokens,
+    { id, name, tier: "free", modes: "light+dark", seed, description: "" },
+    fonts,
+  );
 }
 
 /** Expands a theme's seed by the theme rule (see generateTheme). */
-function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
+function expandTheme(tokens: Tokens, theme: BuiltInTheme, lookup?: FontLookup): ThemeFile {
   const id = theme.id;
   const families = tokens.color.primitives.families;
   const stone = families.stone as Family;
@@ -172,10 +180,10 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
     radius: typeof radiusRow === "object" ? { ...radiusRow } : {},
     fonts: {
       ...(theme.seed.font.heading
-        ? { heading: fontStack(theme.seed.font.heading, tokens.type.families.sans ?? "") }
+        ? { heading: fontStack(theme.seed.font.heading, tokens.type.families.sans ?? "", lookup) }
         : {}),
-      sans: fontStack(theme.seed.font.sans, tokens.type.families.sans ?? ""),
-      mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? ""),
+      sans: fontStack(theme.seed.font.sans, tokens.type.families.sans ?? "", lookup),
+      mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? "", lookup),
     },
   };
   const kolamValue = (token: ColorToken, mode: Mode): ThemeValue => {

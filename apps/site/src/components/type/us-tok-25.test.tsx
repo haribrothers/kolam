@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { curatedFonts, fontPairings } from "@kolamui/tokens";
+import families from "@kolamui/tokens/google-fonts.json";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -9,7 +10,6 @@ import {
   googlePackage,
   googleStylesheetUrl,
 } from "@/lib/google-fonts";
-import families from "@/lib/google-fonts.json";
 import {
   applyCommands,
   curatedTypeFont,

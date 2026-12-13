@@ -28,6 +28,7 @@ import { readLock, requireConfig } from "../project/config";
 import { detectPackageManager } from "../project/detect";
 import { describeFonts, findFont, parseFontSpec } from "../project/font-spec";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
+import { fontLookup } from "../project/google-fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { refreshLookBlock, setLook } from "./look";
 
@@ -165,7 +166,8 @@ function expectedBlock(themeId: string, raw: Record<string, unknown>): string | 
       const seed = raw.themeSeed as ThemeSeed | undefined;
       if (!seed) return null;
       return generateThemeBlock(tokens, {
-        file: generateThemeFromSeed(tokens, seed),
+        file: generateThemeFromSeed(tokens, seed, { fonts: fontLookup }),
+        fonts: fontLookup,
         ...settings,
       }).trimEnd();
     }
@@ -215,7 +217,10 @@ async function writeThemeBlock(
   };
   const current = findThemeBlock(css);
   const block = withEol(
-    generateThemeBlock(tokens, file ? { file, ...settings } : { theme: id, ...settings }),
+    generateThemeBlock(
+      tokens,
+      file ? { file, fonts: fontLookup, ...settings } : { theme: id, ...settings },
+    ),
     css,
   );
   let next: string;
@@ -275,12 +280,12 @@ async function writeThemeBlock(
     );
   }
 
-  const fonts = themeFonts((file ?? themeFile(id)).seed);
+  const fonts = themeFonts((file ?? themeFile(id)).seed, fontLookup);
   const previousSeed =
     current?.theme === CUSTOM_THEME
       ? (raw.themeSeed as ThemeSeed | undefined)
       : builtInThemeFiles[current?.theme ?? String(raw.theme ?? "kolam")]?.seed;
-  const previous = previousSeed ? themeFonts(previousSeed).packages : [];
+  const previous = previousSeed ? themeFonts(previousSeed, fontLookup).packages : [];
   const installed = await projectPackages(cwd);
   const used = new Set(fonts.packages.map((font) => font.package));
   const missing = [...used].filter((name) => !installed.has(name));
@@ -466,7 +471,11 @@ async function applySettings(
   };
   let file: ThemeFile;
   try {
-    file = generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" });
+    file = generateThemeFromSeed(tokens, seed, {
+      id: CUSTOM_THEME,
+      name: "Custom",
+      fonts: fontLookup,
+    });
   } catch (error) {
     const reason = error instanceof Error ? error.message.replace(/^Theme "[^"]+": /, "") : "";
     throw new KolamError(
@@ -538,7 +547,14 @@ async function setMotionScheme(
     css,
     id: theme,
     ...(seed
-      ? { file: generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" }), seed }
+      ? {
+          file: generateThemeFromSeed(tokens, seed, {
+            id: CUSTOM_THEME,
+            name: "Custom",
+            fonts: fontLookup,
+          }),
+          seed,
+        }
       : {}),
     motion,
     rerun,

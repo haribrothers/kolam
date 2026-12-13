@@ -16,6 +16,14 @@ describe("US-TOK-26 font=<heading>/<body>/<code>", () => {
     expect(findFont("JETBRAINS MONO")?.id).toBe("jetbrains-mono");
   });
 
+  it("reads a Google Fonts family outside the curated fonts by id or family name", () => {
+    expect(parseFontSpec("playfair-display/rajdhani/-", "font")).toEqual({
+      heading: "Playfair Display",
+      sans: "Rajdhani",
+    });
+    expect(findFont("roboto slab")).toEqual({ id: "roboto-slab", family: "Roboto Slab" });
+  });
+
   it("keeps a role given as -", () => {
     expect(parseFontSpec("fraunces/-/-", "font")).toEqual({ heading: "Fraunces" });
     expect(parseFontSpec("-/-/geist-mono", "--font")).toEqual({ mono: "Geist Mono" });

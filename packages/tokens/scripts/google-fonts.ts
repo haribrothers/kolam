@@ -1,7 +1,8 @@
-// Refreshes the list of Google Fonts families the Type page browses, each checked against
-// Fontsource: its category, scripts, popularity, when it was added, and its Fontsource package if
-// there is one. The list is committed, so the site builds without the network; run this by hand
-// to refresh it:
+// Refreshes the list of Google Fonts families, each checked against Fontsource: its category,
+// scripts, popularity, when it was added, and its Fontsource package if there is one, with the
+// static weights to load when that package isn't variable. The CLI installs a family from this
+// list without the network and the site's Type page browses it, so it is committed; run this by
+// hand to refresh it:
 //
 //   node scripts/google-fonts.ts
 //   node scripts/google-fonts.ts --google <metadata.json> --fontsource <fonts.json>
@@ -9,9 +10,9 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { type GoogleFamily, googleFontsFile } from "../src/lib/google-fonts.ts";
+import { type GoogleFamily, staticWeights } from "../src/google-fonts.ts";
 
-const siteRoot = fileURLToPath(new URL("../", import.meta.url));
+const packageRoot = fileURLToPath(new URL("../", import.meta.url));
 const googleMetadataUrl = "https://fonts.google.com/metadata/fonts";
 const fontsourceListUrl = "https://api.fontsource.org/v1/fonts";
 
@@ -30,6 +31,7 @@ interface FontsourceFont {
   id: string;
   family: string;
   variable: boolean;
+  weights: number[];
   type: string;
 }
 
@@ -72,6 +74,7 @@ export function googleFamilies(
         scripts,
         added: family.dateAdded,
         ...(match ? { fontsource: match.id, variable: match.variable } : {}),
+        ...(match && !match.variable ? { weights: staticWeights(match.weights) } : {}),
       };
     });
 }
@@ -88,7 +91,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const metadata = (await read(values.google, googleMetadataUrl)) as GoogleMetadata;
   const fontsource = (await read(values.fontsource, fontsourceListUrl)) as FontsourceFont[];
   const families = googleFamilies(metadata, fontsource);
-  const file = path.join(siteRoot, googleFontsFile);
+  // One family a line, without indentation: the list ships in the package, so it stays small.
+  const file = path.join(packageRoot, "google-fonts.json");
   await writeFile(file, `[\n${families.map((family) => JSON.stringify(family)).join(",\n")}\n]\n`);
   const missing = families.filter((family) => !family.fontsource).length;
   console.log(

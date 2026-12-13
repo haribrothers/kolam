@@ -13,13 +13,13 @@ import {
 
 describe("font table", () => {
   it("self-hosts Geist and Geist Mono from their variable packages", () => {
-    expect(fontPackage("Geist")).toEqual({
+    expect(fontPackage("Geist")).toMatchObject({
       family: "Geist",
       package: "@fontsource-variable/geist",
       imports: ["@fontsource-variable/geist"],
       variable: true,
     });
-    expect(fontPackage("Geist Mono")).toEqual({
+    expect(fontPackage("Geist Mono")).toMatchObject({
       family: "Geist Mono",
       package: "@fontsource-variable/geist-mono",
       imports: ["@fontsource-variable/geist-mono"],

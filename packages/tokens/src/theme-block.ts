@@ -4,7 +4,7 @@ import kolam from "../themes/kolam.json" with { type: "json" };
 import neutral from "../themes/neutral.json" with { type: "json" };
 import peacock from "../themes/peacock.json" with { type: "json" };
 import turmeric from "../themes/turmeric.json" with { type: "json" };
-import { fontImports } from "./fonts";
+import { type FontLookup, fontImports } from "./fonts";
 import { familyDeclarations, generateCss, lowerHex, semanticDeclarations } from "./generate";
 import { withMotionScheme } from "./motion-schemes";
 import { generateProjectCss, type ProjectSettings, type Radius } from "./project";
@@ -44,6 +44,8 @@ export interface ThemeBlockOptions extends ProjectSettings {
   theme?: string;
   /** A generated theme to write instead of a built-in one; `theme` is then ignored. */
   file?: ThemeFile;
+  /** Finds the packages of fonts outside the curated ones, such as Google Fonts families. */
+  fonts?: FontLookup;
 }
 
 /**
@@ -70,7 +72,7 @@ export function generateThemeBlock(tokens: Tokens, options: ThemeBlockOptions = 
   return lowerHex(
     [
       themeBlockStart(id),
-      ...fontImports(file.seed),
+      ...fontImports(file.seed, options.fonts),
       css.trimEnd(),
       generateTailwindTheme(view, { prefixed: true }).trimEnd(),
       project.trimEnd(),

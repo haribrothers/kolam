@@ -26,6 +26,7 @@ export {
   type SeedFonts,
 } from "./font-catalog";
 export {
+  type FontLookup,
   type FontPackage,
   fontImports,
   fontPackage,
@@ -34,6 +35,15 @@ export {
   themeFonts,
 } from "./fonts";
 export { type CssOptions, cssVar, generateCss, HIGH_CONTRAST_THEME } from "./generate";
+export {
+  findGoogleFamily,
+  type GoogleCategory,
+  type GoogleFamily,
+  googleFontLookup,
+  googleFontPackage,
+  staticWeights,
+  typeScaleWeights,
+} from "./google-fonts";
 export {
   type BackdropHint,
   type BuiltInLookId,

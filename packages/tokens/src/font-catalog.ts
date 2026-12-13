@@ -494,14 +494,15 @@ export function curatedFont(idOrFamily: string): CuratedFont | undefined {
 
 /** The npm package that self-hosts a curated font, with the stylesheets to import. */
 export function curatedFontPackage(font: CuratedFont): FontPackage {
+  const about = { family: font.family, category: font.category, scripts: font.scripts };
   if (font.variable) {
     const name = `@fontsource-variable/${font.id}`;
-    return { family: font.family, package: name, imports: [name], variable: true };
+    return { ...about, package: name, imports: [name], variable: true };
   }
   const name = `@fontsource/${font.id}`;
   const weights = font.weights ?? [400];
   return {
-    family: font.family,
+    ...about,
     package: name,
     imports: weights.map((weight) => `${name}/${weight}.css`),
     variable: false,
