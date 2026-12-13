@@ -14,6 +14,7 @@ import {
 } from "./registry-items.ts";
 import type { SiteEnvironment } from "./release.ts";
 import { type SearchDocument, type SearchEntry, searchGroupLabels } from "./search.ts";
+import { type SiteSearchSources, siteSearchDocuments } from "./search-sources.ts";
 
 /** A docs page as the search index sees it. */
 export interface DocsPageInfo {
@@ -21,7 +22,10 @@ export interface DocsPageInfo {
   title: string;
   /** The breadcrumb labels above its title, such as ["Docs", "Getting started"]. */
   breadcrumb: string[];
+  /** Words the page itself is found by. */
   headings: string[];
+  /** Its headings with their anchors (`#glass-in-detail`): each is a result of its own. */
+  sections?: { title: string; hash: string }[];
 }
 
 /** Where an item lives: its group and, when it has one, its category; an effect, its family. */
@@ -42,7 +46,8 @@ export interface PresetPageInfo {
 const presetHeadings = ["Playground", "Usage", "Reduced motion", "Timing", "Related presets"];
 
 /**
- * Everything search can find: components and effects (from the registry this build serves; effects
+ * Everything search can find: the site's pages, examples, icons and styling as `site` gives them,
+ * components and effects (from the registry this build serves; effects
  * only where their pages are built), the motion presets where their pages are built, blocks once
  * phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
  */
@@ -50,12 +55,15 @@ export function searchDocuments({
   docs,
   items,
   presets = [],
+  site = {},
   phaseContext,
   environment = "production",
 }: {
   docs: readonly DocsPageInfo[];
   items: readonly RegistryItem[];
   presets?: readonly PresetPageInfo[];
+  /** Pages, examples, icons and styling, each only as far as this build publishes them. */
+  site?: SiteSearchSources;
   phaseContext?: PhaseContext;
   environment?: SiteEnvironment;
 }): SearchDocument[] {
@@ -75,6 +83,7 @@ export function searchDocuments({
     ...(showPro && item.pro ? { pro: true } : {}),
   });
   return [
+    ...siteSearchDocuments(site),
     ...componentItems(items)
       .filter((item) => showEffects || !isEffect(item))
       .map((item) => fromItem(item, "components", itemPageUrl(item))),
@@ -94,16 +103,30 @@ export function searchDocuments({
     ...(isPhaseFlagOn("blocks", phaseContext)
       ? blockItems(items).map((item) => fromItem(item, "blocks", `/blocks/${item.name}`))
       : []),
-    ...docs.map(
-      (page): SearchDocument => ({
-        url: page.url,
-        title: page.title,
-        group: "docs",
-        path: page.breadcrumb.join(" / "),
-        aliases: [],
-        headings: page.headings,
-      }),
-    ),
+    ...docs.flatMap((page): SearchDocument[] => {
+      const path = page.breadcrumb.join(" / ");
+      return [
+        {
+          url: page.url,
+          title: page.title,
+          group: "docs",
+          path,
+          aliases: [],
+          headings: page.headings,
+        },
+        ...(page.sections ?? []).map(
+          (section): SearchDocument => ({
+            url: `${page.url}${section.hash}`,
+            title: `${page.title} › ${section.title}`,
+            indexTitle: section.title,
+            group: "docs",
+            path,
+            aliases: [],
+            headings: [],
+          }),
+        ),
+      ];
+    }),
   ];
 }
 
@@ -111,20 +134,16 @@ export function searchDocuments({
 export function oramaIndexes(documents: readonly SearchDocument[]): Index[] {
   return documents.map((doc) => ({
     url: doc.url,
-    title: doc.title,
+    title: doc.indexTitle ?? doc.title,
     breadcrumbs: doc.path.split(" / "),
     keywords: doc.aliases.join(" "),
     content: doc.headings.join("\n"),
   }));
 }
 
-/** What the dialog shows for each result. */
+/** What the dialog shows for each result: everything but what only the index needs. */
 export function searchEntries(documents: readonly SearchDocument[]): SearchEntry[] {
-  return documents.map(({ url, title, group, path, pro }) => ({
-    url,
-    title,
-    group,
-    path,
-    ...(pro ? { pro } : {}),
-  }));
+  return documents.map(
+    ({ aliases: _, headings: __, indexTitle: ___, ...entry }): SearchEntry => entry,
+  );
 }

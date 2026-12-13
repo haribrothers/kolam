@@ -76,13 +76,27 @@ export function packSetFrom(pack: BuiltInIconPackId, module: PackModule): PackSe
   return { pack, icons, drawings };
 }
 
+/**
+ * How many drawings each pack's set holds beyond the Kolam names, so a loading state can say how
+ * big the download is before it arrives. A test keeps these in step with the packs.
+ */
+export const packSetSizes: Readonly<Record<BuiltInIconPackId, number>> = {
+  lucide: 2086,
+  phosphor: 1417,
+  tabler: 6839,
+  heroicons: 237,
+  remix: 3043,
+  hugeicons: 5964,
+};
+
 const loaded = new Map<BuiltInIconPackId, Promise<PackSet>>();
 
-/** Loads a pack's whole set once; later calls get the same set. */
+/** Loads a pack's whole set once; later calls get the same set. A failed load can be tried again. */
 export function loadPackSet(pack: BuiltInIconPackId): Promise<PackSet> {
   let set = loaded.get(pack);
   if (!set) {
     set = loaders[pack]().then((module) => packSetFrom(pack, module));
+    set.catch(() => loaded.delete(pack));
     loaded.set(pack, set);
   }
   return set;

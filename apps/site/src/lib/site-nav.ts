@@ -221,6 +221,40 @@ export function headerNav(
   return items;
 }
 
+/** Header links with an icon of their own, for search results; menu pages carry theirs. */
+const linkIcons: Readonly<Record<string, KolamIconName>> = {
+  [studioPath]: "wrench",
+  "/pricing": "tag",
+};
+
+/**
+ * The pages the header reaches in a build for `environment`, menus opened up, each with its
+ * icon and the menu it sits in. Docs and Components are left out: search lists them as results of
+ * their own kinds.
+ */
+export function searchablePages(
+  context?: PhaseContext,
+  environment: SiteEnvironment = "production",
+): { label: string; href: string; icon: KolamIconName; menu?: string; description?: string }[] {
+  return headerEntries.flatMap((entry) => {
+    if (!isGroup(entry)) {
+      const icon = linkIcons[entry.href];
+      return icon && shown(entry, context, environment)
+        ? [{ label: entry.label, href: entry.href, icon }]
+        : [];
+    }
+    return entry.pages
+      .filter((page) => shown(page, context, environment))
+      .map((page) => ({
+        label: page.label,
+        href: page.href,
+        icon: page.icon,
+        menu: entry.label,
+        description: page.description,
+      }));
+  });
+}
+
 /** The links of the header items, menus opened up, in header order. */
 export function headerLinks(items: readonly HeaderItem[]): NavLink[] {
   return items.flatMap<NavLink>((item) => (item.kind === "menu" ? item.pages : [item]));

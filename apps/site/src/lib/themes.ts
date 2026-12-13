@@ -200,6 +200,37 @@ export function studioThemeUrl(id?: string): string {
   return `${studioPath}?theme=${encodeURIComponent(id ?? "new")}`;
 }
 
+/**
+ * A theme's picture in search: its light ground, its dark ground and its accent. A one-mode theme
+ * uses its one ground twice; a pictured theme uses its first three swatches.
+ */
+export function themeSwatch(
+  theme: GalleryTheme,
+  record?: ThemeRecord,
+): readonly [string, string, string] | undefined {
+  if (theme.sample.kind === "image") {
+    const [ground, text, primary, accent] = theme.sample.swatches;
+    const pick = accent ?? primary ?? text;
+    return ground && text && pick ? [ground, text, pick] : undefined;
+  }
+  const light = record?.tokens.light ?? record?.tokens.dark;
+  const dark = record?.tokens.dark ?? record?.tokens.light;
+  const accent = light?.accent ?? light?.primary;
+  const lightGround = light?.background;
+  const darkGround = dark?.background;
+  return lightGround && darkGround && accent ? [lightGround, darkGround, accent] : undefined;
+}
+
+/** The theme id `?theme=` asks for, or undefined when it names no listed theme. */
+export function themeFromQuery(
+  search: string,
+  themes: readonly Pick<GalleryTheme, "id">[],
+): { id?: string; unknown?: string } {
+  const asked = new URLSearchParams(search).get("theme");
+  if (!asked) return {};
+  return themes.some((theme) => theme.id === asked) ? { id: asked } : { unknown: asked };
+}
+
 /** The attribute a card's sample carries; the theme's values are scoped to it. */
 export const sampleAttribute = "data-theme-sample";
 
