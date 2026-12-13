@@ -57,7 +57,6 @@ export default async function PreviewPage({
   if (!(componentNames as readonly string[]).includes(item)) notFound();
   const chosen = pick(search.theme, themeIds, "kolam");
   const theme = chosen === "kolam" ? undefined : chosen;
-  const view = pick(search.view, views, "demo");
   const example = typeof search.example === "string" ? search.example : undefined;
   // The props travel as strings; the frame keeps the ones the Props tab has a control for.
   const props = Object.fromEntries(
@@ -66,6 +65,8 @@ export default async function PreviewPage({
         entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
     ),
   );
+  // Props with no view set show the one instance they apply to, as the Props tab does.
+  const view = pick(search.view, views, Object.keys(props).length > 0 ? "single" : "demo");
   // The component's typed props, which the Props tab's generated controls come from.
   const docs = componentPage(item);
   return (
