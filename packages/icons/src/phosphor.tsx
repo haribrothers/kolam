@@ -70,6 +70,7 @@ import {
   type Icon as PhosphorIcon,
   Play,
   Plus,
+  PushPin,
   Question,
   Repeat,
   ShareNetwork,
@@ -83,6 +84,7 @@ import {
   Star,
   Stop,
   Sun,
+  Table,
   Tag,
   Terminal,
   ThumbsUp,
@@ -207,5 +209,7 @@ export const phosphor: IconPack = {
     "thumbs-up": draw(ThumbsUp),
     wrench: draw(Wrench),
     "circle-dashed": draw(CircleDashed),
+    rows: draw(Table),
+    pin: draw(PushPin),
   },
 };

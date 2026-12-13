@@ -64,6 +64,7 @@ import {
   Pause as LucidePause,
   Pencil as LucidePencil,
   Phone as LucidePhone,
+  Pin as LucidePin,
   Pipette as LucidePipette,
   Play as LucidePlay,
   Plus as LucidePlus,
@@ -75,6 +76,7 @@ import {
   Send as LucideSend,
   Settings as LucideSettings,
   Share2 as LucideShare2,
+  Sheet as LucideSheet,
   ShoppingCart as LucideShoppingCart,
   SlidersHorizontal as LucideSlidersHorizontal,
   Sparkles as LucideSparkles,
@@ -359,3 +361,5 @@ export const CircleDashed = /* @__PURE__ */ namedIcon(
   "circle-dashed",
   /* @__PURE__ */ lucideDrawing(LucideCircleDashed),
 );
+export const Rows = /* @__PURE__ */ namedIcon("rows", /* @__PURE__ */ lucideDrawing(LucideSheet));
+export const Pin = /* @__PURE__ */ namedIcon("pin", /* @__PURE__ */ lucideDrawing(LucidePin));

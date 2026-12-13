@@ -81,6 +81,7 @@ import {
   StopIcon as StopOutline,
   SunIcon as SunOutline,
   SwatchIcon as SwatchOutline,
+  TableCellsIcon as TableCellsOutline,
   TagIcon as TagOutline,
   TrashIcon as TrashOutline,
   UserIcon as UserOutline,
@@ -169,6 +170,7 @@ import {
   StopIcon as StopSolid,
   SunIcon as SunSolid,
   SwatchIcon as SwatchSolid,
+  TableCellsIcon as TableCellsSolid,
   TagIcon as TagSolid,
   TrashIcon as TrashSolid,
   UserIcon as UserSolid,
@@ -285,5 +287,6 @@ export const heroicons: IconPack = {
     stop: draw(StopOutline, StopSolid),
     "thumbs-up": draw(HandThumbUpOutline, HandThumbUpSolid),
     wrench: draw(WrenchOutline, WrenchSolid),
+    rows: draw(TableCellsOutline, TableCellsSolid),
   },
 };

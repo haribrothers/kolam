@@ -64,6 +64,7 @@ import {
   Pause,
   Pencil,
   Phone,
+  Pin,
   Pipette,
   Play,
   Plus,
@@ -75,6 +76,7 @@ import {
   Send,
   Settings,
   Share2,
+  Sheet,
   ShoppingCart,
   SlidersHorizontal,
   Sparkles,
@@ -196,5 +198,7 @@ export const lucide: IconPack = {
     "thumbs-up": /* @__PURE__ */ lucideDrawing(ThumbsUp),
     wrench: /* @__PURE__ */ lucideDrawing(Wrench),
     "circle-dashed": /* @__PURE__ */ lucideDrawing(CircleDashed),
+    rows: /* @__PURE__ */ lucideDrawing(Sheet),
+    pin: /* @__PURE__ */ lucideDrawing(Pin),
   },
 };

@@ -96,6 +96,8 @@ export const iconNames = [
   "thumbs-up",
   "wrench",
   "circle-dashed",
+  "rows",
+  "pin",
 ] as const;
 
 /** A Kolam icon name, such as `calendar` or `arrow-right`. */
@@ -196,6 +198,8 @@ export const iconKeywords: Readonly<Record<KolamIconName, readonly string[]>> = 
   "thumbs-up": ["like", "approve", "good", "feedback"],
   wrench: ["tool", "fix", "repair", "step"],
   "circle-dashed": ["pending", "waiting", "queued", "empty"],
+  rows: ["table", "grid", "spreadsheet", "records"],
+  pin: ["pushpin", "fix", "stick", "keep"],
 };
 
 /**
@@ -316,7 +320,15 @@ export const missingIcons: Readonly<Record<BuiltInIconPackId, readonly KolamIcon
   lucide: [],
   phosphor: [],
   tabler: [],
-  heroicons: ["wifi-off", "loader", "git-branch", "grip-vertical", "panel-left", "circle-dashed"],
+  heroicons: [
+    "wifi-off",
+    "loader",
+    "git-branch",
+    "grip-vertical",
+    "panel-left",
+    "circle-dashed",
+    "pin",
+  ],
   remix: ["circle-dashed"],
   hugeicons: [],
 };

@@ -67,6 +67,7 @@ import {
   IconPencil,
   IconPhone,
   IconPhoto,
+  IconPin,
   IconPlayerPause,
   IconPlayerPlay,
   IconPlayerStop,
@@ -83,6 +84,7 @@ import {
   IconSparkles,
   IconStar,
   IconSun,
+  IconTable,
   IconTag,
   IconTerminal2,
   IconThumbUp,
@@ -203,5 +205,7 @@ export const tabler: IconPack = {
     "thumbs-up": draw(IconThumbUp),
     wrench: draw(IconTool),
     "circle-dashed": draw(IconCircleDashed),
+    rows: draw(IconTable),
+    pin: draw(IconPin),
   },
 };

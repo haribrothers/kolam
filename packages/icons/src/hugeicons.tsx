@@ -63,6 +63,7 @@ import {
   PaintBoardIcon,
   PauseIcon,
   PencilEdit01Icon,
+  PinIcon,
   PlayIcon,
   Redo02Icon,
   RefreshIcon,
@@ -82,6 +83,7 @@ import {
   StarIcon,
   StopIcon,
   Sun01Icon,
+  TableIcon,
   Tag01Icon,
   ThumbsUpIcon,
   Tick02Icon,
@@ -204,5 +206,7 @@ export const hugeicons: IconPack = {
     "thumbs-up": draw(ThumbsUpIcon),
     wrench: draw(Wrench01Icon),
     "circle-dashed": draw(DashedLineCircleIcon),
+    rows: draw(TableIcon),
+    pin: draw(PinIcon),
   },
 };
