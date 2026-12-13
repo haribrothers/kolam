@@ -23,6 +23,8 @@ describe("kolam init runs without prompts", () => {
         "kolam",
         "--look",
         "glass",
+        "--font",
+        "fraunces/inter/jetbrains-mono",
         "--icons",
         "phosphor",
         "--layout",

@@ -6,11 +6,17 @@ import {
   builtInLook,
   builtInLookIds,
   densities,
+  type FontPairing,
   findThemeBlock,
+  fontPairings,
   generateThemeBlock,
+  generateThemeFromSeed,
   layoutStyles,
   motionSchemes,
+  pairingFonts,
   radii,
+  type SeedFonts,
+  type ThemeFile,
   themeFile,
   themeFonts,
   tokens,
@@ -28,6 +34,7 @@ import type { Context } from "../context";
 import { iconPackPackages } from "../icons/settings";
 import { readLock, writeLock } from "../project/config";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
+import { parseFontSpec } from "../project/font-spec";
 import { unknownFontNote } from "../project/fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
@@ -45,6 +52,8 @@ export interface InitOptions {
   motion?: string;
   /** The look; flat when left out. */
   look?: string;
+  /** The fonts as `<heading>/<body>/<code>`; the Kolam pairing when left out. */
+  font?: string;
   /** Comma-separated tool ids; `false` is --no-ai. */
   ai?: string | boolean;
   template?: string;
@@ -72,6 +81,17 @@ const lookChoices: { value: (typeof builtInLookIds)[number]; hint: string }[] = 
   { value: "material", hint: "Soft depth and filled fields" },
   { value: "enterprise", hint: "Dense and square, for data-heavy apps" },
 ];
+/** The pairings the Fonts prompt offers, in order; Kolam first and selected. */
+const promptPairings = ["kolam", "editorial", "plex", "source", "product", "devanagari", "tamil"]
+  .map((id) => fontPairings.find((pairing) => pairing.id === id))
+  .filter((pairing): pairing is FontPairing => pairing !== undefined);
+/** The Fonts prompt's last option: any other fonts, picked on the Type page and passed as --font. */
+const OTHER_FONTS = "other";
+/** Where to pick other fonts. */
+const typePage = "kolamui.com/type";
+/** The theme id of a project whose fonts differ from its theme's. */
+const CUSTOM_THEME = "local:custom";
+
 const runtimePackages = ["clsx", "tailwind-merge", "tailwind-variants"];
 
 const utilsSource = `import { type ClassValue, clsx } from "clsx";
@@ -175,6 +195,23 @@ export function initPromptSteps(): Step[] {
     },
     {
       kind: "select",
+      key: "font",
+      message: "Which fonts should the theme use?",
+      initial: "kolam",
+      options: [
+        ...promptPairings.map((pairing) => {
+          const fonts = pairingFonts(pairing);
+          return {
+            value: pairing.id,
+            label: pairing.name,
+            hint: `${fonts.heading} / ${fonts.sans} / ${fonts.mono}`,
+          };
+        }),
+        { value: OTHER_FONTS, label: "Other", hint: `pick on ${typePage}, then pass --font` },
+      ],
+    },
+    {
+      kind: "select",
       key: "icons",
       message: "Icons",
       initial: "lucide",
@@ -206,6 +243,10 @@ interface Answers {
   primitives: "base-ui" | "radix";
   theme: string;
   look: string;
+  /** The fonts by role: from --font (`-` keeps the theme's), or a pairing from the prompt. */
+  font: Partial<SeedFonts>;
+  /** True when the person chose "Other" at the Fonts prompt. */
+  otherFonts: boolean;
   icons: string;
   layout: "flat" | "inset";
   ai: AiTool[] | false;
@@ -217,6 +258,7 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     primitives: options.primitives && oneOf("primitives", options.primitives, ["base-ui", "radix"]),
     theme: options.theme && parseTheme(options.theme),
     look: options.look && oneOf("look", options.look, builtInLookIds),
+    font: options.font && parseFontSpec(options.font, "--font"),
     icons: options.icons && oneOf("icons", options.icons, iconLibrary.options),
     layout: options.layout && oneOf("layout", options.layout, layoutStyles),
     ai: parseAi(options.ai),
@@ -225,6 +267,8 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     primitives: "base-ui",
     theme: "kolam",
     look: "flat",
+    font: {},
+    otherFonts: false,
     icons: "lucide",
     layout: "flat",
     ai: defaultAiTools,
@@ -247,11 +291,14 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     asked = await askAll(steps);
   }
   const pickedAi = asked.ai as string[] | undefined;
+  const pairing = promptPairings.find((p) => p.id === asked.font);
   return {
     primitives:
       given.primitives || (asked.primitives as Answers["primitives"]) || defaults.primitives,
     theme: given.theme || (asked.theme as string) || defaults.theme,
     look: given.look || (asked.look as string) || defaults.look,
+    font: given.font || (pairing ? pairingFonts(pairing) : {}),
+    otherFonts: asked.font === OTHER_FONTS,
     icons: given.icons || (asked.icons as string) || defaults.icons,
     layout: given.layout || (asked.layout as Answers["layout"]) || defaults.layout,
     ai:
@@ -263,6 +310,28 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
             : false
           : defaults.ai,
   };
+}
+
+/**
+ * The theme with the fonts init was given, or null when they are the theme's own (a theme with no
+ * heading font sets headings in its body font): each role given replaces the theme's font.
+ */
+function customFonts(answers: Answers, radius: string | undefined): ThemeFile | null {
+  const base = themeFile(answers.theme).seed;
+  const heading = answers.font.heading ?? base.font.heading;
+  const sans = answers.font.sans ?? base.font.sans;
+  const font = {
+    ...(heading ? { heading } : {}),
+    sans,
+    mono: answers.font.mono ?? base.font.mono,
+  };
+  const same =
+    font.sans === base.font.sans &&
+    font.mono === base.font.mono &&
+    (font.heading ?? font.sans) === (base.font.heading ?? base.font.sans);
+  if (same) return null;
+  const seed = { ...base, radius: radius ?? base.radius, font };
+  return generateThemeFromSeed(tokens, seed, { id: CUSTOM_THEME, name: "Custom" });
 }
 
 function aliases(project: ProjectInfo): { ui: string; lib: string; extra: Record<string, string> } {
@@ -336,13 +405,23 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   // Flat is the default look: it adds nothing to kolam.json or the CSS.
   const look = answers.look === "flat" ? undefined : answers.look;
   const alias = aliases(project);
+  if (answers.otherFonts && !out.json) {
+    out.line(
+      `Keeping the Kolam fonts. Pick others on ${typePage}, then run npx kolamui theme set font=<heading>/<body>/<code>.`,
+    );
+  }
+  // Fonts other than the theme's make the theme local:custom: the theme's colours with these
+  // fonts, rebuilt from the seed kept in kolam.json, as kolam theme set does.
+  const custom = customFonts(answers, radius);
+  const themeId = custom ? CUSTOM_THEME : answers.theme;
 
   const config: Record<string, unknown> = {
     $schema: "https://kolamui.com/schema.json",
     kolam: ctx.version,
     style: answers.layout,
     primitives: answers.primitives,
-    theme: answers.theme,
+    theme: themeId,
+    ...(custom ? { themeSeed: custom.seed } : {}),
     iconLibrary: answers.icons,
     ...(density ? { density } : {}),
     ...(radius ? { radius } : {}),
@@ -380,7 +459,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   } else {
     const block = withEol(
       generateThemeBlock(tokens, {
-        theme: answers.theme,
+        ...(custom ? { file: custom } : { theme: answers.theme }),
         style: answers.layout,
         ...(density ? { density } : {}),
         ...(radius ? { radius } : {}),
@@ -430,7 +509,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     devDependencies?: Record<string, string>;
   };
   // The theme's fonts are self-hosted from npm packages the theme block imports.
-  const fonts = themeFonts(themeFile(answers.theme).seed);
+  const fonts = themeFonts((custom ?? themeFile(answers.theme)).seed);
   // --icons <pack> sets the project up as `kolam icons use <pack>` does: the pack comes installed.
   const iconPack =
     options.icons && answers.icons !== "custom"
@@ -566,7 +645,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
       out.line();
     }
   }
-  for (const family of fonts.unknown) out.warn(unknownFontNote(answers.theme, family, cssPath));
+  for (const family of fonts.unknown) out.warn(unknownFontNote(themeId, family, cssPath));
 
   const installed = await installPackages(cwd, project.packageManager, missing);
   if (!installed) {
