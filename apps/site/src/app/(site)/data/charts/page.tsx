@@ -7,14 +7,9 @@ import { ChartsGallery } from "@/components/charts-gallery/charts-gallery";
 import { InlineCode } from "@/components/site-pages/page-heading";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
-import {
-  blockFileCode,
-  chartDocsPath,
-  chartExampleNames,
-  chartSections,
-} from "@/lib/chart-gallery";
+import { chartDocsPath, chartExampleNames, chartSections } from "@/lib/chart-gallery";
 import { showsDataPages } from "@/lib/data-pages";
-import { blockLibraries, readRegistryItems, registryItemDocs } from "@/lib/generated-data";
+import { blockLibraries, readRegistryItems } from "@/lib/generated-data";
 
 export const metadata: Metadata = {
   title: "Charts",
@@ -24,7 +19,8 @@ export const metadata: Metadata = {
 
 /**
  * The chart examples, by type. Each card is a registry block, drawn from the same file `kolam add`
- * installs; its code comes from the block's Markdown, so the copied code is the installed code.
+ * installs; its code loads from the block's files as `kolam add` writes them, so the copied code is
+ * the installed code.
  */
 export default async function ChartsPage() {
   if (!showsDataPages(siteEnvironment, phaseContext)) notFound();
@@ -34,7 +30,6 @@ export default async function ChartsPage() {
       name,
       {
         title: items.get(name)?.title ?? name,
-        code: blockFileCode(registryItemDocs(name) ?? "", `${name}.tsx`) ?? "",
         libraries: blockLibraries(name),
       },
     ]),
