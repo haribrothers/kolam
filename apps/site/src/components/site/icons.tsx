@@ -57,6 +57,34 @@ export function PhoneIcon(props: IconProps) {
   );
 }
 
+export function TabletIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <rect x="4.5" y="2.5" width="15" height="19" rx="2" />
+      <path d="M11 18.5h2" />
+    </svg>
+  );
+}
+
+/** An eye, for a Preview tab. */
+export function PreviewIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  );
+}
+
+/** Angle brackets, for a Code tab. */
+export function CodeIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
+    </svg>
+  );
+}
+
 /** A window with a panel down its right side, for showing or hiding a side panel. */
 export function PanelRightIcon(props: IconProps) {
   return (

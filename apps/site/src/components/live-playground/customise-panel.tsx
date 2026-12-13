@@ -171,21 +171,41 @@ function EasingCards({
   );
 }
 
-function Control({
+/** The small dot after a control's label once its value differs from the default. */
+function ChangedDot() {
+  return (
+    <span
+      aria-hidden="true"
+      data-changed-dot=""
+      className="ms-1.5 inline-block size-1.5 rounded-full bg-accent align-middle"
+    />
+  );
+}
+
+/** One control of a controls description, with its label; `changed` marks a changed value. */
+export function Control({
   control,
   value,
   onChange,
-  swatchScope,
+  swatchScope = {},
+  changed = false,
 }: {
   control: PlaygroundControl;
   value: ControlValue;
   onChange: (value: ControlValue) => void;
-  swatchScope: Record<string, string | undefined>;
+  swatchScope?: Record<string, string | undefined>;
+  changed?: boolean;
 }) {
   const id = useId();
+  const text = (
+    <>
+      {control.label}
+      {changed ? <ChangedDot /> : null}
+    </>
+  );
   const label = (
     <label id={`${id}-label`} htmlFor={id} className="text-foreground">
-      {control.label}
+      {text}
     </label>
   );
   // A choice is picked by its text; the value is the option's own, so a size of 64 stays a number.
@@ -200,7 +220,7 @@ function Control({
         <Row
           label={
             <span id={`${id}-label`} className="text-foreground">
-              {control.label}
+              {text}
             </span>
           }
           value={control.valueLabel ?? sliderLabel(control, Number(value))}
@@ -226,7 +246,7 @@ function Control({
           <Row
             label={
               <span id={`${id}-label`} className="text-foreground">
-                {control.label}
+                {text}
               </span>
             }
           >
@@ -269,7 +289,7 @@ function Control({
       return (
         <Switch
           size="sm"
-          label={control.label}
+          label={text}
           checked={value === true}
           onCheckedChange={(next) => onChange(next)}
           data-control={control.prop}
@@ -293,7 +313,7 @@ function Control({
         <Row
           label={
             <span id={`${id}-label`} className="text-foreground">
-              {control.label}
+              {text}
             </span>
           }
         >

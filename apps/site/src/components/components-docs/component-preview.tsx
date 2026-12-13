@@ -11,34 +11,48 @@ import { Toggle } from "@internal/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { exampleControls } from "@internal/ui/controls";
 import { playgrounds } from "@internal/ui/playgrounds";
-import { fieldSurface } from "@internal/ui/system/control";
-import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { fieldSurface, focusRing } from "@internal/ui/system/control";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { CodeBlock } from "@/components/docs/code-block";
-import { CustomisePanel } from "@/components/live-playground/customise-panel";
-import { MonitorIcon, PanelRightIcon, PhoneIcon } from "@/components/site/icons";
+import { Control } from "@/components/live-playground/customise-panel";
+import {
+  CodeIcon,
+  MonitorIcon,
+  PanelRightIcon,
+  PhoneIcon,
+  PreviewIcon,
+  TabletIcon,
+} from "@/components/site/icons";
 import {
   type CaptionElement,
   captionFor,
+  captionText,
   changedProps,
+  declaredControls,
   playgroundControls,
-  showsSingleInstance,
   tunedExample,
 } from "@/lib/components/example-props";
 import { generatedExampleControls, notAdjustable } from "@/lib/components/generated-controls";
 import {
   defaultPreviewSettings,
+  type PreviewDevice,
   type PreviewLook,
   type PreviewPrimitives,
+  type PreviewRailTab,
   previewLookNames,
   previewLooks,
-  previewUrl,
 } from "@/lib/components/preview-settings";
-import type {
-  ControlValue,
-  ControlValues,
-  PlaygroundControl,
-} from "@/lib/live-playground/controls";
+import type { ControlValue, ControlValues } from "@/lib/live-playground/controls";
 import { useExample } from "./examples";
+import { deviceFrames, PreviewStage } from "./preview-stage";
 import { usePreviewSettings } from "./use-preview-settings";
 
 export interface PreviewExample {
@@ -59,8 +73,8 @@ export interface ComponentPreviewProps {
   /** False for a Base UI-only component, which has no Radix variant. */
   radix: boolean;
   /**
-   * The component's typed props, as its Props table lists them: the default example's generated
-   * Props controls are built from them, and the ones no control sets are named under the controls.
+   * The component's typed props, as its Props table lists them: the Props tab's generated
+   * controls are built from them, and the ones no control sets are named under the controls.
    */
   typedProps?: readonly ComponentProp[];
 }
@@ -68,40 +82,29 @@ export interface ComponentPreviewProps {
 /** The slug of the example made from the component's states sheet. */
 const allVariants = "all-variants";
 
-/** The phone width the "Phone view" preview narrows to. */
-const phoneWidth = 390;
-
 /** The short name a tile shows where the full one doesn't fit. */
 const tileText: Partial<Record<PreviewLook, string>> = { enterprise: "Enterp." };
 
 const noProps: readonly ComponentProp[] = [];
 
-/** How long typing in a text or number field rests before the stage reloads with it. */
-const typingPause = 300;
+/** The width each device draws the preview at, as the Device row says it. */
+const deviceWidth: Record<PreviewDevice, string> = {
+  desktop: "Full width",
+  tablet: `${deviceFrames.tablet.width} px`,
+  phone: `${deviceFrames.phone.width} px`,
+};
 
-/**
- * The changed props the stage loads: at once after a choice or a switch, and once the reader
- * pauses while typing in a text or number field, so the stage doesn't reload on every key.
- */
-function useStageProps(
-  controls: readonly PlaygroundControl[],
-  changed: Record<string, string | number | boolean>,
-) {
-  const [settled, setSettled] = useState(changed);
-  const typing = controls.some(
-    (control) =>
-      (control.control === "text" || control.control === "number") &&
-      settled[control.prop] !== changed[control.prop],
+/** Whether the window is at least 640 px wide, where the rail sits beside the stage. */
+function useWide(): boolean {
+  return useSyncExternalStore(
+    (onChange) => {
+      const query = window.matchMedia("(min-width: 640px)");
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia("(min-width: 640px)").matches,
+    () => true,
   );
-  useEffect(() => {
-    if (!typing) {
-      setSettled(changed);
-      return;
-    }
-    const timer = setTimeout(() => setSettled(changed), typingPause);
-    return () => clearTimeout(timer);
-  }, [changed, typing]);
-  return typing ? settled : changed;
 }
 
 /** One element of the stage caption, with the changed props and text marked. */
@@ -214,8 +217,8 @@ function LookTiles({
 }
 
 /**
- * The primitives switch, in the rail's Preview group and in the Code tab's header; each place
- * shows a visible "Primitives" label that names it.
+ * The primitives switch, on the Style tab and in the Code tab's header; each place shows a
+ * visible "Primitives" label that names it.
  */
 function PrimitivesSwitch({
   labelledBy,
@@ -244,12 +247,14 @@ function PrimitivesSwitch({
 }
 
 /**
- * The live preview of the chosen example in an iframe of /preview/<name>, beside the Customise
- * rail: theme, look, mode, width and primitives, kept in the browser so every component page
- * opens with them, then the example's own props, which start from its defaults on every page.
- * From 640 px the rail folds to a strip at the right edge and the stage takes the width; the
- * Code tab hides it and gives the code the full width. Under 640 px the rail folds into a
- * Customise row under the stage, without Width.
+ * The live preview of a component beside the Customise rail. The block is 560 px high from
+ * 640 px; the stage and the rail scroll on their own. The rail's Style tab picks theme, look,
+ * mode, device and primitives, kept in the browser so every component page opens with them, and
+ * the stage shows the chosen example as written. Its Props tab swaps the stage to one instance of
+ * the component with every prop a control can set, written as JSX under the stage; those props
+ * start from the defaults on every page and for every example. The rail folds to a strip at the
+ * right edge; the Code tab hides it. Under 640 px the rail folds into a Customise row under the
+ * stage, without Device.
  */
 export function ComponentPreview({
   name,
@@ -263,12 +268,17 @@ export function ComponentPreview({
 }: ComponentPreviewProps) {
   const { selected, select } = useExample();
   const { settings, update, ready } = usePreviewSettings();
+  const wide = useWide();
   const [tab, setTab] = useState("preview");
-  const [phone, setPhone] = useState(false);
+  const [customiseOpen, setCustomiseOpen] = useState(false);
+  const [announcement, setAnnouncement] = useState("");
+  const [scrolled, setScrolled] = useState(false);
   // The phone menu renders inside the page's main landmark rather than at the end of the body.
   const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null);
+  const headingId = useId();
+  const railBodyId = useId();
   const modeLabel = useId();
-  const widthLabel = useId();
+  const deviceLabel = useId();
   const primitivesLabel = useId();
   const codePrimitivesLabel = useId();
   const themeLabel = useId();
@@ -283,43 +293,42 @@ export function ComponentPreview({
       ? (example.source.radix ?? example.source["base-ui"])
       : example.source["base-ui"]
     : "";
+  const slug = example?.slug ?? "";
+  const sheet = slug === allVariants;
+  const railTab = settings.railTab;
+  // "All variants" and a phone-sized window show the stage's own width.
+  const device: PreviewDevice = sheet || !wide ? "desktop" : settings.device;
 
-  // The example's props: never stored, and back to the defaults for another example. Controls an
-  // example declares come first; a default example also gets generated ones for the props it
-  // leaves to its component.
-  const declared = example ? exampleControls[name]?.[example.slug] : undefined;
-  const isDefault = example?.slug === "default";
-  const playground = isDefault ? playgrounds[name] : undefined;
+  // The Props tab's controls: those the example declares, merged with the ones generated from
+  // the component's typed props, all set on one instance of the component.
+  const playground = playgrounds[name];
   const tuned = useMemo(
     () =>
       tunedExample(
-        declared,
-        isDefault ? generatedExampleControls(name, typedProps, playground?.defaults) : undefined,
+        declaredControls(exampleControls[name], slug),
+        generatedExampleControls(name, typedProps, playground?.defaults),
       ),
-    [declared, isDefault, name, typedProps, playground],
+    [name, slug, typedProps, playground],
   );
-  const sheet = example?.slug === allVariants;
   const controls = useMemo(() => (tuned ? playgroundControls(tuned.controls) : []), [tuned]);
   // Every prop on the Props table that no control sets is named under the controls.
   const unadjustable = useMemo(
-    () => (isDefault && tuned ? notAdjustable(name, typedProps, tuned.controls) : []),
-    [isDefault, tuned, name, typedProps],
+    () => notAdjustable(name, typedProps, tuned?.controls ?? []),
+    [name, typedProps, tuned],
   );
-  const slug = example?.slug ?? "";
+  // Props are never stored, and go back to the defaults for another example.
   const [props, setProps] = useState<{ slug: string; values: ControlValues }>({
     slug,
     values: {},
   });
-  // Another example starts from its own defaults, and so does this one when it comes back.
   if (props.slug !== slug) setProps({ slug, values: {} });
   const values = props.slug === slug ? props.values : {};
   const setProp = (prop: string, value: ControlValue) =>
     setProps({ slug, values: { ...values, [prop]: value } });
-  const caption = tuned ? captionFor(tuned, values) : undefined;
   const changed = useMemo(() => changedProps(controls, values), [controls, values]);
-  // Once a prop changes, the default example swaps to one instance with exactly those props.
-  const single = showsSingleInstance(slug, playground !== undefined, changed);
-  const stageProps = useStageProps(controls, changed);
+  const changedCount = Object.keys(changed).length;
+  const caption = tuned ? captionFor(tuned, values) : undefined;
+  const captionLine = tuned ? captionText(tuned, values) : "";
 
   // The rail from 640 px: open or folded, as the reader left it. "All variants" starts folded,
   // so the sheet gets the width, unless the reader opened the rail on it before.
@@ -331,14 +340,49 @@ export function ComponentPreview({
   };
   const railId = useId();
   const codeTab = tab === "code";
+  const single = railTab === "props";
 
-  const reset = () => {
-    update({ ...defaultPreviewSettings, rail: settings.rail });
-    setPhone(false);
-    setProps({ slug, values: {} });
+  const openRailTab = useCallback(
+    (next: PreviewRailTab) => {
+      update({ railTab: next });
+      setScrolled(false);
+      setAnnouncement(
+        next === "props"
+          ? `Showing one ${title}`
+          : `Showing the ${example?.title ?? "Default"} example`,
+      );
+    },
+    [update, title, example?.title],
+  );
+
+  // A new example shows as written: the rail goes back to Style and the props start over.
+  const pickExample = (next: string) => {
+    if (next === slug) return;
+    if (railTab === "props") openRailTab("style");
+    select(next);
   };
 
-  const previewGroup = (
+  // Reset sets the open tab back: Style's choices, or the props.
+  const reset = () => {
+    if (railTab === "props") setProps({ slug, values: {} });
+    else
+      update({
+        theme: defaultPreviewSettings.theme,
+        mode: defaultPreviewSettings.mode,
+        look: defaultPreviewSettings.look,
+        primitives: defaultPreviewSettings.primitives,
+        device: defaultPreviewSettings.device,
+        zoom: defaultPreviewSettings.zoom,
+      });
+  };
+
+  useEffect(() => {
+    if (!announcement) return;
+    const timer = setTimeout(() => setAnnouncement(""), 4000);
+    return () => clearTimeout(timer);
+  }, [announcement]);
+
+  const styleTab = (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2 text-sm">
         <span id={themeLabel} className="text-foreground">
@@ -376,36 +420,57 @@ export function ComponentPreview({
           </ToggleGroupItem>
         </ToggleGroup>
       </InlineRow>
-      {/* A phone already shows the preview at phone width, so Width is left out under 640 px. */}
-      <InlineRow labelId={widthLabel} label="Width" className="max-sm:hidden">
-        <SegmentedControl
-          aria-label="Preview width"
-          size="sm"
-          fullWidth
-          value={phone ? "phone" : "desktop"}
-          onValueChange={(value) => setPhone(value === "phone")}
-          options={[
-            {
-              value: "desktop",
-              label: (
-                <>
-                  <MonitorIcon className="size-4" />
-                  <span className="sr-only">Desktop</span>
-                </>
-              ),
-            },
-            {
-              value: "phone",
-              label: (
-                <>
-                  <PhoneIcon className="size-4" />
-                  <span className="sr-only">Phone</span>
-                </>
-              ),
-            },
-          ]}
-        />
-      </InlineRow>
+      {/* A phone already shows the preview at phone width, so Device is left out under 640 px. */}
+      {wide ? (
+        <div className="flex flex-col gap-2 text-sm" data-testid="device-row">
+          <div className="flex items-baseline justify-between gap-3">
+            <span id={deviceLabel} className="text-foreground">
+              Device
+            </span>
+            <span className="font-mono text-muted-foreground text-xs" data-testid="device-width">
+              {deviceWidth[device]}
+            </span>
+          </div>
+          <SegmentedControl
+            aria-labelledby={deviceLabel}
+            size="sm"
+            fullWidth
+            value={device}
+            disabled={sheet}
+            onValueChange={(value) => update({ device: value as PreviewDevice })}
+            options={[
+              {
+                value: "desktop",
+                label: (
+                  <>
+                    <MonitorIcon className="size-3.5 shrink-0" />
+                    Desktop
+                  </>
+                ),
+              },
+              {
+                value: "tablet",
+                label: (
+                  <>
+                    <TabletIcon className="size-3.5 shrink-0" />
+                    Tablet
+                  </>
+                ),
+              },
+              {
+                value: "phone",
+                label: (
+                  <>
+                    <PhoneIcon className="size-3.5 shrink-0" />
+                    Phone
+                  </>
+                ),
+              },
+            ]}
+            className="[&_[role=radio]]:gap-1"
+          />
+        </div>
+      ) : null}
       <InlineRow labelId={primitivesLabel} label="Primitives">
         <PrimitivesSwitch
           labelledBy={primitivesLabel}
@@ -414,7 +479,158 @@ export function ComponentPreview({
           onChange={(value) => update({ primitives: value })}
         />
       </InlineRow>
+      <p className="text-muted-foreground text-xs">Style applies on every component page.</p>
     </div>
+  );
+
+  const propsTab =
+    controls.length > 0 ? (
+      <div className="flex flex-col gap-4">
+        <p
+          className="rounded-control bg-muted px-3 py-2 text-muted-foreground text-xs leading-relaxed"
+          data-testid="props-callout"
+        >
+          Showing one {title} with these props, whichever example is picked. Style shows the example
+          as written.
+        </p>
+        {controls.map((control) => (
+          <Control
+            key={control.prop}
+            control={control}
+            value={values[control.prop] ?? control.default}
+            onChange={(value) => setProp(control.prop, value)}
+            changed={control.prop in changed}
+          />
+        ))}
+        {unadjustable.length > 0 ? (
+          <p className="text-muted-foreground text-xs leading-relaxed" data-testid="not-adjustable">
+            Not adjustable here:{" "}
+            {unadjustable.map((prop, index) => (
+              <span key={prop}>
+                {index > 0 ? ", " : null}
+                <code className="font-mono text-foreground">{prop}</code>
+              </span>
+            ))}
+          </p>
+        ) : null}
+        <p className="text-muted-foreground text-xs">Props reset when you pick another example.</p>
+      </div>
+    ) : (
+      <div className="flex flex-col gap-3">
+        <p className="text-foreground text-sm" data-testid="nothing-to-adjust">
+          Nothing to adjust here
+        </p>
+        {unadjustable.length > 0 ? (
+          <p className="text-muted-foreground text-xs leading-relaxed" data-testid="not-adjustable">
+            Not adjustable here:{" "}
+            {unadjustable.map((prop, index) => (
+              <span key={prop}>
+                {index > 0 ? ", " : null}
+                <code className="font-mono text-foreground">{prop}</code>
+              </span>
+            ))}
+          </p>
+        ) : null}
+      </div>
+    );
+
+  const rail = (
+    <section
+      aria-labelledby={headingId}
+      data-testid="customise-panel"
+      data-open={customiseOpen ? "" : undefined}
+      className={`flex min-h-0 flex-1 flex-col border-border border-t sm:border-t-0 sm:border-s ${
+        railOpen ? "" : "sm:hidden"
+      }`}
+    >
+      <Tabs
+        value={railTab}
+        onValueChange={(value) => openRailTab(value === "props" ? "props" : "style")}
+        className="flex min-h-0 flex-1 flex-col gap-0"
+      >
+        <div
+          className={`relative z-10 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:flex-nowrap max-sm:py-3 sm:h-11.25 sm:border-border sm:border-b ${
+            scrolled ? "shadow-segment" : ""
+          }`}
+        >
+          <h2 id={headingId} className="font-semibold text-foreground text-sm sm:sr-only">
+            {/* On a phone the heading opens and closes the rail; from 640 px it is always open. */}
+            <button
+              type="button"
+              aria-expanded={customiseOpen}
+              aria-controls={railBodyId}
+              onClick={() => setCustomiseOpen((current) => !current)}
+              className={`inline-flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-touch-min sm:hidden ${focusRing}`}
+            >
+              Customise
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                focusable={false}
+                className={`size-4 fill-none stroke-current transition-transform duration-(--duration-fast) ${customiseOpen ? "rotate-180" : ""}`}
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <span className="max-sm:hidden">Customise</span>
+          </h2>
+          <TabsList
+            aria-label="Customise"
+            className={`self-stretch border-b-0 max-sm:order-last max-sm:w-full ${
+              customiseOpen ? "" : "max-sm:hidden"
+            } [&_[role=tab]]:h-11.25`}
+          >
+            <TabsTab value="style">Style</TabsTab>
+            <TabsTab value="props" className="gap-1.5">
+              Props
+              {changedCount > 0 ? (
+                <span
+                  data-testid="props-count"
+                  className="rounded-full bg-accent-subtle px-1.5 font-medium text-accent-text text-xs tabular-nums"
+                >
+                  <span className="sr-only">, </span>
+                  {changedCount}
+                  <span className="sr-only"> changed</span>
+                </span>
+              ) : null}
+            </TabsTab>
+          </TabsList>
+          <div className="ms-auto flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={reset}
+              className={customiseOpen ? "" : "max-sm:hidden"}
+            >
+              Reset
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Hide customise panel"
+              aria-expanded={true}
+              aria-controls={railId}
+              onClick={() => setRail(false)}
+              className="size-8 max-sm:hidden"
+            >
+              <PanelRightIcon className="size-4" />
+            </Button>
+          </div>
+        </div>
+        <div
+          id={railBodyId}
+          data-testid="rail-scroll"
+          onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
+          className={`min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 ${customiseOpen ? "" : "max-sm:hidden"}`}
+        >
+          <TabsPanel value="style">{styleTab}</TabsPanel>
+          <TabsPanel value="props">{propsTab}</TabsPanel>
+        </div>
+      </Tabs>
+    </section>
   );
 
   return (
@@ -424,15 +640,17 @@ export function ComponentPreview({
         aria-label={`${title} preview`}
         className="mt-8 scroll-mt-22 overflow-hidden rounded-card border border-border"
       >
-        <Tabs value={tab} onValueChange={setTab} variant="pill" className="gap-0">
+        <Tabs value={tab} onValueChange={setTab} variant="pill" size="sm" className="gap-0">
           <div className="flex flex-wrap items-center gap-2 border-border border-b p-2">
             {/* On phones the two tabs share the full width. */}
             <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
               <TabsList aria-label="Preview or code" className="w-full sm:w-max">
-                <TabsTab value="preview" className="flex-1 sm:flex-none">
+                <TabsTab value="preview" className="flex-1 gap-1.5 px-3 sm:flex-none">
+                  <PreviewIcon className="size-3.5" />
                   Preview
                 </TabsTab>
-                <TabsTab value="code" className="flex-1 sm:flex-none">
+                <TabsTab value="code" className="flex-1 gap-1.5 px-3 sm:flex-none">
+                  <CodeIcon className="size-3.5" />
                   Code
                 </TabsTab>
               </TabsList>
@@ -444,7 +662,7 @@ export function ComponentPreview({
                   size="sm"
                   value={example?.slug}
                   onValueChange={(value) => {
-                    if (value) select(value);
+                    if (value) pickExample(value);
                   }}
                 >
                   {examples.map((option) => (
@@ -480,44 +698,43 @@ export function ComponentPreview({
           </div>
           <div
             data-testid="preview-layout"
-            className={`grid ${
+            className={`grid sm:h-140 ${
               codeTab
-                ? ""
+                ? "sm:grid-rows-1"
                 : railOpen
                   ? "sm:grid-cols-[minmax(0,1fr)_17rem]"
                   : "sm:grid-cols-[minmax(0,1fr)_2.5rem]"
             }`}
           >
-            <div className="flex min-w-0 flex-col">
-              <TabsPanel value="preview" className="flex flex-1 flex-col">
-                <div className="flex flex-1 flex-col items-center gap-3 bg-backdrop-sample pb-3">
-                  {ready && example ? (
-                    <iframe
-                      key={example.slug}
-                      title={`${title} example: ${example.title}`}
-                      src={previewUrl(name, {
-                        example: example.slug,
-                        theme: theme?.id,
-                        mode,
-                        primitives,
-                        look: settings.look,
-                        width: phone ? phoneWidth : undefined,
-                        props: stageProps,
-                      })}
-                      data-testid="component-preview"
-                      className={
-                        phone
-                          ? "h-176 w-[390px] max-w-full border-border border-x bg-background"
-                          : "min-h-112 w-full flex-1 bg-background"
-                      }
-                    />
-                  ) : (
-                    <div className="h-112 w-full" />
-                  )}
-                  {caption ? (
+            <div className="flex min-h-0 min-w-0 flex-col">
+              <TabsPanel value="preview" className="flex min-h-0 flex-1 flex-col">
+                {ready && example ? (
+                  <PreviewStage
+                    name={name}
+                    title={title}
+                    example={example.slug}
+                    exampleTitle={single ? `one ${title}` : example.title}
+                    primitives={primitives}
+                    state={{
+                      theme: theme?.id ?? "kolam",
+                      mode,
+                      look: settings.look,
+                      view: single ? "single" : "example",
+                      props: single ? changed : {},
+                    }}
+                    device={device}
+                    zoom={settings.zoom}
+                    onZoom={(zoom) => update({ zoom })}
+                  />
+                ) : (
+                  <div className="min-h-0 flex-1 bg-backdrop-sample" />
+                )}
+                {single && caption ? (
+                  // The one instance as JSX, pinned under the stage, with a copy button.
+                  <div className="flex min-h-11 shrink-0 items-start gap-2 border-border border-t bg-backdrop-sample px-3 py-2">
                     <p
                       data-testid="stage-caption"
-                      className="mx-3 max-w-full rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-muted-foreground text-xs [overflow-wrap:anywhere]"
+                      className="min-w-0 flex-1 rounded-badge border border-border bg-surface px-2 py-1 font-mono text-muted-foreground text-xs leading-relaxed [overflow-wrap:anywhere]"
                     >
                       <CaptionPart element={caption} />
                       {caption.inner ? (
@@ -527,25 +744,15 @@ export function ComponentPreview({
                         </>
                       ) : null}
                     </p>
-                  ) : null}
-                  {single ? (
-                    // One instance with the chosen props; the link brings the whole example back.
-                    <Button
-                      variant="link"
-                      size="sm"
-                      data-testid="show-all-examples"
-                      onClick={() => setProps({ slug, values: {} })}
-                    >
-                      Show all examples
-                    </Button>
-                  ) : null}
-                </div>
+                    <CopyButton value={captionLine} aria-label="Copy JSX" size="sm" />
+                  </div>
+                ) : null}
               </TabsPanel>
-              <TabsPanel value="code">
+              <TabsPanel value="code" className="flex min-h-0 flex-1 flex-col">
                 {/* The code header: the primitives change the code shown. */}
                 <div
                   data-testid="code-header"
-                  className="flex flex-wrap items-center justify-end gap-3 border-border border-b px-3 py-2"
+                  className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-border border-b px-3 py-2"
                 >
                   {radix ? null : (
                     <span className="text-muted-foreground text-xs" data-testid="base-ui-only">
@@ -573,7 +780,7 @@ export function ComponentPreview({
                   language="tsx"
                   title={`${name}.tsx`}
                   collapseAfter={false}
-                  className="[&_pre]:max-h-112 [&_pre]:overflow-auto"
+                  className="min-h-0 flex-1 max-sm:[&_pre]:max-h-112 sm:[&>*]:flex sm:[&>*]:h-full sm:[&>*]:flex-col sm:[&_pre]:min-h-0 sm:[&_pre]:flex-1 [&_pre]:overflow-auto sm:[&>*>*:last-child]:min-h-0 sm:[&>*>*:last-child]:flex-1"
                   data-testid="example-source"
                 />
               </TabsPanel>
@@ -583,7 +790,7 @@ export function ComponentPreview({
                 id={railId}
                 data-testid="customise-rail"
                 data-rail={railOpen ? "open" : "closed"}
-                className="flex min-w-0 flex-col"
+                className="flex min-h-0 min-w-0 flex-col"
               >
                 {railOpen ? null : (
                   // Folded, the rail is a strip at the right edge holding the button that opens it.
@@ -601,53 +808,14 @@ export function ComponentPreview({
                     </Button>
                   </div>
                 )}
-                <CustomisePanel
-                  groups={[
-                    { id: "preview", title: "Preview", aside: "every page", content: previewGroup },
-                  ]}
-                  controls={controls}
-                  controlsGroup={{
-                    title: "Props",
-                    aside: "this example",
-                    footer:
-                      unadjustable.length > 0 ? (
-                        <p
-                          className="text-muted-foreground text-xs leading-relaxed"
-                          data-testid="not-adjustable"
-                        >
-                          Not adjustable here:{" "}
-                          {unadjustable.map((prop, index) => (
-                            <span key={prop}>
-                              {index > 0 ? ", " : null}
-                              <code className="font-mono text-foreground">{prop}</code>
-                            </span>
-                          ))}
-                        </p>
-                      ) : undefined,
-                  }}
-                  headingLevel={2}
-                  values={values}
-                  onChange={setProp}
-                  onReset={reset}
-                  action={
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label="Hide customise panel"
-                      aria-expanded={true}
-                      aria-controls={railId}
-                      onClick={() => setRail(false)}
-                      className="size-8"
-                    >
-                      <PanelRightIcon className="size-4" />
-                    </Button>
-                  }
-                  className={`border-border border-t sm:border-t-0 sm:border-s ${railOpen ? "" : "sm:hidden"}`}
-                />
+                {rail}
               </div>
             )}
           </div>
         </Tabs>
+        <p className="sr-only" aria-live="polite" data-testid="preview-announcement">
+          {announcement}
+        </p>
       </section>
       <div ref={setMenuContainer} />
     </>

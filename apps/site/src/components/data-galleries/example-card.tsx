@@ -14,45 +14,10 @@ import {
   usesLine,
 } from "@/lib/gallery";
 import { loadGalleryCode, loadMainCode } from "@/lib/gallery-code";
+import { CodeIcon, PreviewIcon } from "../site/icons";
 import { BuiltOnNote } from "../site-pages/built-on";
 import { CopyCommand } from "./copy-command";
 import { type BlockLoader, LazyPreview } from "./lazy-preview";
-
-/** The eye and angle-bracket marks on the Preview and Code tabs. */
-function PreviewIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
-}
-
-function CodeIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      className="size-3.5"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="m16 18 6-6-6-6M8 6l-6 6 6 6" />
-    </svg>
-  );
-}
 
 /**
  * The example's files in a code block, fetched the first time the Code tab opens, with the items
@@ -217,11 +182,11 @@ export function ExampleCard({
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
             <TabsList aria-label={`${example.title} view`} className="max-sm:flex-1">
               <TabsTab value="preview" className="max-sm:flex-1">
-                <PreviewIcon />
+                <PreviewIcon className="size-3.5" />
                 Preview
               </TabsTab>
               <TabsTab value="code" className="max-sm:flex-1">
-                <CodeIcon />
+                <CodeIcon className="size-3.5" />
                 Code
               </TabsTab>
             </TabsList>
