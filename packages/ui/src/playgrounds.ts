@@ -21,6 +21,7 @@ import {
 } from "./autocomplete/autocomplete.playground";
 import { defaults as AvatarDefaults, AvatarPlayground } from "./avatar/avatar.playground";
 import { defaults as BadgeDefaults, BadgePlayground } from "./badge/badge.playground";
+import { BarListPlayground } from "./bar-list/bar-list.playground";
 import {
   defaults as BreadcrumbDefaults,
   BreadcrumbPlayground,
@@ -28,41 +29,59 @@ import {
 import { defaults as BubbleDefaults, BubblePlayground } from "./bubble/bubble.playground";
 import { defaults as ButtonDefaults, ButtonPlayground } from "./button/button.playground";
 import { ButtonGroupPlayground } from "./button-group/button-group.playground";
+import { CalendarPlayground } from "./calendar/calendar.playground";
 import { defaults as CardDefaults, CardPlayground } from "./card/card.playground";
 import { CarouselPlayground } from "./carousel/carousel.playground";
 import { defaults as ChartDefaults, ChartPlayground } from "./chart/chart.playground";
 import { defaults as CheckboxDefaults, CheckboxPlayground } from "./checkbox/checkbox.playground";
+import {
+  defaults as CodeBlockDefaults,
+  CodeBlockPlayground,
+} from "./code-block/code-block.playground";
 import { CollapsiblePlayground } from "./collapsible/collapsible.playground";
 import { ColorPickerPlayground } from "./color-picker/color-picker.playground";
 import { defaults as ComboboxDefaults, ComboboxPlayground } from "./combobox/combobox.playground";
+import { CommandPalettePlayground } from "./command-palette/command-palette.playground";
+import { ContextMenuPlayground } from "./context-menu/context-menu.playground";
 import { CopyButtonPlayground } from "./copy-button/copy-button.playground";
+import { DataTablePlayground } from "./data-table/data-table.playground";
 import { DatePickerPlayground } from "./date-picker/date-picker.playground";
 import {
   defaults as DateRangePickerDefaults,
   DateRangePickerPlayground,
 } from "./date-range-picker/date-range-picker.playground";
 import { DialogPlayground } from "./dialog/dialog.playground";
+import {
+  defaults as DirectionDefaults,
+  DirectionPlayground,
+} from "./direction/direction.playground";
 import { DrawerPlayground } from "./drawer/drawer.playground";
 import { DropdownMenuPlayground } from "./dropdown-menu/dropdown-menu.playground";
 import {
   defaults as EmptyStateDefaults,
   EmptyStatePlayground,
 } from "./empty-state/empty-state.playground";
+import { FieldPlayground } from "./field/field.playground";
 import { FileUploadPlayground } from "./file-upload/file-upload.playground";
+import { HoverCardPlayground } from "./hover-card/hover-card.playground";
 import { IconPlayground } from "./icon/icon.playground";
 import { IllustrationPlayground } from "./illustration/illustration.playground";
 import { InputPlayground } from "./input/input.playground";
 import { InputGroupPlayground } from "./input-group/input-group.playground";
 import { InputOtpPlayground } from "./input-otp/input-otp.playground";
 import { ItemPlayground } from "./item/item.playground";
+import { KbdPlayground } from "./kbd/kbd.playground";
 import { defaults as LabelDefaults, LabelPlayground } from "./label/label.playground";
 import { defaults as MarkerDefaults, MarkerPlayground } from "./marker/marker.playground";
+import { MenubarPlayground } from "./menubar/menubar.playground";
 import { defaults as MessageDefaults, MessagePlayground } from "./message/message.playground";
+import { MessageScrollerPlayground } from "./message-scroller/message-scroller.playground";
 import { defaults as MeterDefaults, MeterPlayground } from "./meter/meter.playground";
 import {
   defaults as NativeSelectDefaults,
   NativeSelectPlayground,
 } from "./native-select/native-select.playground";
+import { NavigationMenuPlayground } from "./navigation-menu/navigation-menu.playground";
 import {
   defaults as NumberFieldDefaults,
   NumberFieldPlayground,
@@ -78,13 +97,23 @@ import {
 } from "./placeholder/placeholder.playground";
 import { PopoverPlayground } from "./popover/popover.playground";
 import { defaults as ProgressDefaults, ProgressPlayground } from "./progress/progress.playground";
+import {
+  defaults as PromptInputDefaults,
+  PromptInputPlayground,
+} from "./prompt-input/prompt-input.playground";
+import { QuestionnairePlayground } from "./questionnaire/questionnaire.playground";
 import { RadioGroupPlayground } from "./radio-group/radio-group.playground";
 import { RecurrenceEditorPlayground } from "./recurrence-editor/recurrence-editor.playground";
+import {
+  defaults as ResizableDefaults,
+  ResizablePlayground,
+} from "./resizable/resizable.playground";
 import { ScrollAreaPlayground } from "./scroll-area/scroll-area.playground";
 import { SegmentedControlPlayground } from "./segmented-control/segmented-control.playground";
 import { defaults as SelectDefaults, SelectPlayground } from "./select/select.playground";
 import { SeparatorPlayground } from "./separator/separator.playground";
 import { SheetPlayground } from "./sheet/sheet.playground";
+import { SidebarPlayground } from "./sidebar/sidebar.playground";
 import { SkeletonPlayground } from "./skeleton/skeleton.playground";
 import { SliderPlayground } from "./slider/slider.playground";
 import { SortablePlayground } from "./sortable/sortable.playground";
@@ -96,6 +125,7 @@ import { TablePlayground } from "./table/table.playground";
 import { TabsPlayground } from "./tabs/tabs.playground";
 import { TagsInputPlayground } from "./tags-input/tags-input.playground";
 import { TextareaPlayground } from "./textarea/textarea.playground";
+import { ThemeProviderPlayground } from "./theme-provider/theme-provider.playground";
 import {
   defaults as TimePickerDefaults,
   TimePickerPlayground,
@@ -106,6 +136,7 @@ import { TogglePlayground } from "./toggle/toggle.playground";
 import { ToggleGroupPlayground } from "./toggle-group/toggle-group.playground";
 import { ToolbarPlayground } from "./toolbar/toolbar.playground";
 import { defaults as TooltipDefaults, TooltipPlayground } from "./tooltip/tooltip.playground";
+import { TracePlayground } from "./trace/trace.playground";
 import { TreeViewPlayground } from "./tree-view/tree-view.playground";
 import { TypographyPlayground } from "./typography/typography.playground";
 
@@ -121,49 +152,66 @@ export const playgrounds: Readonly<
   autocomplete: { Playground: AutocompletePlayground, defaults: AutocompleteDefaults },
   avatar: { Playground: AvatarPlayground, defaults: AvatarDefaults },
   badge: { Playground: BadgePlayground, defaults: BadgeDefaults },
+  "bar-list": { Playground: BarListPlayground, defaults: {} },
   breadcrumb: { Playground: BreadcrumbPlayground, defaults: BreadcrumbDefaults },
   bubble: { Playground: BubblePlayground, defaults: BubbleDefaults },
   button: { Playground: ButtonPlayground, defaults: ButtonDefaults },
   "button-group": { Playground: ButtonGroupPlayground, defaults: {} },
+  calendar: { Playground: CalendarPlayground, defaults: {} },
   card: { Playground: CardPlayground, defaults: CardDefaults },
   carousel: { Playground: CarouselPlayground, defaults: {} },
   chart: { Playground: ChartPlayground, defaults: ChartDefaults },
   checkbox: { Playground: CheckboxPlayground, defaults: CheckboxDefaults },
+  "code-block": { Playground: CodeBlockPlayground, defaults: CodeBlockDefaults },
   collapsible: { Playground: CollapsiblePlayground, defaults: {} },
   "color-picker": { Playground: ColorPickerPlayground, defaults: {} },
   combobox: { Playground: ComboboxPlayground, defaults: ComboboxDefaults },
+  "command-palette": { Playground: CommandPalettePlayground, defaults: {} },
+  "context-menu": { Playground: ContextMenuPlayground, defaults: {} },
   "copy-button": { Playground: CopyButtonPlayground, defaults: {} },
+  "data-table": { Playground: DataTablePlayground, defaults: {} },
   "date-picker": { Playground: DatePickerPlayground, defaults: {} },
   "date-range-picker": { Playground: DateRangePickerPlayground, defaults: DateRangePickerDefaults },
   dialog: { Playground: DialogPlayground, defaults: {} },
+  direction: { Playground: DirectionPlayground, defaults: DirectionDefaults },
   drawer: { Playground: DrawerPlayground, defaults: {} },
   "dropdown-menu": { Playground: DropdownMenuPlayground, defaults: {} },
   "empty-state": { Playground: EmptyStatePlayground, defaults: EmptyStateDefaults },
+  field: { Playground: FieldPlayground, defaults: {} },
   "file-upload": { Playground: FileUploadPlayground, defaults: {} },
+  "hover-card": { Playground: HoverCardPlayground, defaults: {} },
   icon: { Playground: IconPlayground, defaults: {} },
   illustration: { Playground: IllustrationPlayground, defaults: {} },
   input: { Playground: InputPlayground, defaults: {} },
   "input-group": { Playground: InputGroupPlayground, defaults: {} },
   "input-otp": { Playground: InputOtpPlayground, defaults: {} },
   item: { Playground: ItemPlayground, defaults: {} },
+  kbd: { Playground: KbdPlayground, defaults: {} },
   label: { Playground: LabelPlayground, defaults: LabelDefaults },
   marker: { Playground: MarkerPlayground, defaults: MarkerDefaults },
+  menubar: { Playground: MenubarPlayground, defaults: {} },
   message: { Playground: MessagePlayground, defaults: MessageDefaults },
+  "message-scroller": { Playground: MessageScrollerPlayground, defaults: {} },
   meter: { Playground: MeterPlayground, defaults: MeterDefaults },
   "native-select": { Playground: NativeSelectPlayground, defaults: NativeSelectDefaults },
+  "navigation-menu": { Playground: NavigationMenuPlayground, defaults: {} },
   "number-field": { Playground: NumberFieldPlayground, defaults: NumberFieldDefaults },
   pagination: { Playground: PaginationPlayground, defaults: PaginationDefaults },
   "phone-input": { Playground: PhoneInputPlayground, defaults: {} },
   placeholder: { Playground: PlaceholderPlayground, defaults: PlaceholderDefaults },
   popover: { Playground: PopoverPlayground, defaults: {} },
   progress: { Playground: ProgressPlayground, defaults: ProgressDefaults },
+  "prompt-input": { Playground: PromptInputPlayground, defaults: PromptInputDefaults },
+  questionnaire: { Playground: QuestionnairePlayground, defaults: {} },
   "radio-group": { Playground: RadioGroupPlayground, defaults: {} },
   "recurrence-editor": { Playground: RecurrenceEditorPlayground, defaults: {} },
+  resizable: { Playground: ResizablePlayground, defaults: ResizableDefaults },
   "scroll-area": { Playground: ScrollAreaPlayground, defaults: {} },
   "segmented-control": { Playground: SegmentedControlPlayground, defaults: {} },
   select: { Playground: SelectPlayground, defaults: SelectDefaults },
   separator: { Playground: SeparatorPlayground, defaults: {} },
   sheet: { Playground: SheetPlayground, defaults: {} },
+  sidebar: { Playground: SidebarPlayground, defaults: {} },
   skeleton: { Playground: SkeletonPlayground, defaults: {} },
   slider: { Playground: SliderPlayground, defaults: {} },
   sortable: { Playground: SortablePlayground, defaults: {} },
@@ -175,6 +223,7 @@ export const playgrounds: Readonly<
   tabs: { Playground: TabsPlayground, defaults: {} },
   "tags-input": { Playground: TagsInputPlayground, defaults: {} },
   textarea: { Playground: TextareaPlayground, defaults: {} },
+  "theme-provider": { Playground: ThemeProviderPlayground, defaults: {} },
   "time-picker": { Playground: TimePickerPlayground, defaults: TimePickerDefaults },
   "time-zone-select": { Playground: TimeZoneSelectPlayground, defaults: {} },
   toast: { Playground: ToastPlayground, defaults: ToastDefaults },
@@ -182,6 +231,7 @@ export const playgrounds: Readonly<
   "toggle-group": { Playground: ToggleGroupPlayground, defaults: {} },
   toolbar: { Playground: ToolbarPlayground, defaults: {} },
   tooltip: { Playground: TooltipPlayground, defaults: TooltipDefaults },
+  trace: { Playground: TracePlayground, defaults: {} },
   "tree-view": { Playground: TreeViewPlayground, defaults: {} },
   typography: { Playground: TypographyPlayground, defaults: {} },
 };
