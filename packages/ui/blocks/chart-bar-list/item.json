@@ -5,14 +5,7 @@
   "status": "internal",
   "title": "Bar list card",
   "summary": "Traffic sources ranked as a bar list whose longest bar fills the row, with a takeaway, its period and a table view. Ships with fictional sample data.",
-  "uses": [
-    "bar-list",
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["bar-list", "button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-bar-list"

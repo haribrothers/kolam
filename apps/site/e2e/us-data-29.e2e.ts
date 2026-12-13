@@ -1,8 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
-// The Data group's section tabs (Tables · Charts) come with the Data menu and land at the merge,
-// so this spec leaves them out.
-
 const cards = (page: Page) => page.locator("[data-slot=chart-example]");
 const area = (card: Locator) => card.locator(".recharts-area-area").first();
 const chips = (page: Page) => page.getByRole("navigation", { name: "Chart types" });
@@ -23,6 +20,15 @@ async function perRow(page: Page, from: number): Promise<number> {
 
 test.describe("US-DATA-29 Browse chart examples on the Charts page", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });
+
+  test("has the Tables and Charts tabs with Charts marked, and the Data menu marked current", async ({
+    page,
+  }) => {
+    await openGallery(page);
+    const tabs = page.getByRole("tablist", { name: "Data pages" });
+    await expect(tabs.getByRole("tab", { name: "Charts" })).toHaveAttribute("aria-current", "page");
+    await expect(tabs.getByRole("tab", { name: "Tables" })).toHaveAttribute("href", "/data/tables");
+  });
 
   test("shows 31 examples in seven sections, each counted, with radar and radial marked new", async ({
     page,

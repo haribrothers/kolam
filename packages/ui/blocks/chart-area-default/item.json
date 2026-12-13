@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Area chart",
   "summary": "Monthly recurring revenue as an area chart with the latest month marked, a takeaway and its period, and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-area-default"

@@ -9,9 +9,7 @@ import { layoutFaults, openSettled, sweepWidths } from "./support/layout-sweep";
 /** The pages outside the docs that this build serves: home, the header's pages, the rest. */
 const headerPages = headerLinks(headerNav(undefined, "staging"))
   .map((link) => link.href)
-  .filter((href) => href.startsWith("/") && !href.startsWith("/docs"))
-  // pending: /data/charts lands with the charts gallery
-  .filter((href) => href !== "/data/charts");
+  .filter((href) => href.startsWith("/") && !href.startsWith("/docs"));
 const pages = [
   ...new Set([
     "/",

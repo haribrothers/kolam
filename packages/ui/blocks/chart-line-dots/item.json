@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Line chart with dots and labels",
   "summary": "Net promoter score as a line with a dot and its value on every month and no y-axis, with a takeaway and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-line-dots"

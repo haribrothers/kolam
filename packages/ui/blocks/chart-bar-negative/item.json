@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Bar chart with negative values",
   "summary": "Net MRR change by month as bars that drop below a zero line in a second colour for months that lost revenue, with a takeaway and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-bar-negative"

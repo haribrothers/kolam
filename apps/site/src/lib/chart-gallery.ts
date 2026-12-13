@@ -121,12 +121,13 @@ export const installCommand = (name: string) => `kolam add ${name}`;
 
 /**
  * One file's code from a block's Markdown (`/r/<name>.md`), which lists every file as it
- * installs under a `### \`<file>\`` heading: the same text `kolam add` writes.
+ * installs under a `### <file>` heading: the same text `kolam add` writes.
  */
 export function blockFileCode(markdown: string, file: string): string | undefined {
-  const heading = `### \`${file}\``;
-  const start = markdown.indexOf(heading);
-  if (start < 0) return undefined;
+  const start = [`### ${file}\n`, `### \`${file}\``]
+    .map((heading) => markdown.indexOf(heading))
+    .find((index) => index >= 0);
+  if (start === undefined) return undefined;
   const open = markdown.indexOf("\n```", start);
   const bodyStart = markdown.indexOf("\n", open + 1);
   const close = markdown.indexOf("\n```", bodyStart);

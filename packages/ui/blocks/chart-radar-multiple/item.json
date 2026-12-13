@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Radar chart with two series",
   "summary": "Feature use by plan as two shapes on one radar grid, each in its own chart colour with a legend; hovering or focusing a measure shows both values. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-radar-multiple"

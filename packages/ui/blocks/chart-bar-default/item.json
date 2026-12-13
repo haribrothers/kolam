@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Bar chart",
   "summary": "Sign-ups per month as bars with rounded tops on a dashed grid, with a takeaway and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-bar-default"

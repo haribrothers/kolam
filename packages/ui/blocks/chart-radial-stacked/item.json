@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Stacked half radial chart",
   "summary": "This month's sign-ups split by plan, stacked along a half ring with the total in the centre and each plan's share in a legend. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-radial-stacked"

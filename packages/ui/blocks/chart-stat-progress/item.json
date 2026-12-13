@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Stat card with a progress bar",
   "summary": "A number-first KPI card: ad spend so far against the quarter's budget in rupees, a bar split by channel and a legend with each channel's spend, with a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "chart",
-    "dropdown-menu",
-    "icon",
-    "stat-card"
-  ],
+  "uses": ["button", "chart", "dropdown-menu", "icon", "stat-card"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-stat-progress"

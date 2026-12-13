@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Stacked area chart",
   "summary": "New and expansion MRR as stacked areas that add up to each month's total, with a legend, a takeaway and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-area-stacked"

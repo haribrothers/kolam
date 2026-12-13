@@ -5,13 +5,7 @@
   "status": "internal",
   "title": "Multiple line chart",
   "summary": "MRR by plan as three lines on one axis in the first three chart colours, with a legend, a takeaway and a table view. Ships with fictional sample data.",
-  "uses": [
-    "button",
-    "card",
-    "chart",
-    "dropdown-menu",
-    "icon"
-  ],
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
   "meta": {
     "category": "chart",
     "preview": "/data/charts#chart-line-multiple"
