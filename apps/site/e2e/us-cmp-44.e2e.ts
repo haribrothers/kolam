@@ -15,9 +15,14 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
     await expect(page.getByRole("navigation", { name: "On this page" })).toBeHidden();
   });
 
-  test("stretches the Preview and Code tabs across the preview", async ({ page }) => {
+  test("stretches the Preview and Code tabs, with their icons, across the preview", async ({
+    page,
+  }) => {
     await page.goto("/docs/components/dialog");
     const section = await page.locator("#preview").boundingBox();
+    for (const name of ["Preview", "Code"]) {
+      await expect(page.getByRole("tab", { name }).locator("svg")).toHaveCount(1);
+    }
     const preview = await page.getByRole("tab", { name: "Preview" }).boundingBox();
     const code = await page.getByRole("tab", { name: "Code" }).boundingBox();
     if (!section || !preview || !code) throw new Error("the preview didn't render");
@@ -109,30 +114,56 @@ test.describe("US-CMP-44 Read a component page on a phone", () => {
     await expect.poll(async () => Math.round((await sheet.boundingBox())?.x ?? -1)).toBe(0);
   });
 
-  test("folds the Customise rail into a closed row under the stage, without Width, and Reset only while open (D-200)", async ({
+  test("folds the Customise rail into a closed row under the stage; open, it has Style and Props, Style without Device, and Reset (D-200, D-211)", async ({
     page,
   }) => {
     await page.goto("/docs/components/field");
     const panel = page.getByTestId("customise-panel");
     const toggle = panel.getByRole("button", { name: "Customise" });
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
-    const stage = await page.getByTestId("component-preview").boundingBox();
+    const stage = await page.getByTestId("preview-stage").boundingBox();
+    expect(Math.round(stage?.height ?? 0)).toBe(448);
     const row = await panel.boundingBox();
     expect(row?.y ?? 0).toBeGreaterThanOrEqual((stage?.y ?? 0) + (stage?.height ?? 0));
     await expect(panel.getByRole("button", { name: "Reset" })).toBeHidden();
+    await expect(panel.getByRole("tablist", { name: "Customise" })).toBeHidden();
     await expect(page.getByRole("combobox", { name: "Theme" })).toBeHidden();
     await toggle.click();
     await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(panel.getByRole("button", { name: "Reset" })).toBeVisible();
-    await expect(panel.getByRole("group", { name: "Preview" })).toBeVisible();
-    await expect(panel.getByRole("group", { name: "Props" })).toBeVisible();
+    const tabs = panel.getByRole("tablist", { name: "Customise" });
+    await expect(tabs.getByRole("tab")).toHaveText(["Style", "Props"]);
     await expect(page.getByRole("combobox", { name: "Theme" })).toBeVisible();
     await expect(panel.getByRole("group", { name: "Look" })).toBeVisible();
     await expect(panel.getByRole("group", { name: "Mode" })).toBeVisible();
     await expect(panel.getByRole("radiogroup", { name: "Primitives" })).toBeVisible();
-    await expect(panel.getByRole("radiogroup", { name: "Preview width" })).toBeHidden();
+    await expect(panel.getByRole("radiogroup", { name: "Device" })).toHaveCount(0);
     await panel.getByRole("button", { name: "Glass" }).click();
-    await expect(page.getByTestId("component-preview")).toHaveAttribute("src", /look=glass/);
+    const frame = page.frameLocator('[data-testid="component-preview"]');
+    await expect(frame.locator('main[data-look="glass"][data-ready]')).toBeAttached();
+    // Props shows the one instance, at the phone's own width.
+    await tabs.getByRole("tab", { name: "Props" }).click();
+    await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
+    await panel.getByRole("switch", { name: "Required" }).click();
+    await expect(page.getByTestId("stage-caption")).toHaveText(
+      '<Field label="Email" required description="…">',
+    );
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      390,
+    );
+  });
+
+  test("shows the stage at the phone's width whatever device was picked on a wider screen", async ({
+    page,
+  }) => {
+    await page.addInitScript(() =>
+      localStorage.setItem("kolam-docs-preview", JSON.stringify({ device: "tablet" })),
+    );
+    await page.goto("/docs/components/button");
+    await expect(page.locator("[data-device-frame]")).toHaveCount(0);
+    const stage = await page.getByTestId("preview-stage").boundingBox();
+    const frame = await page.getByTestId("component-preview").boundingBox();
+    expect(Math.abs((frame?.width ?? 0) - (stage?.width ?? 0))).toBeLessThan(2);
   });
 
   test("moves the copy buttons into a More menu on phones", async ({ page }) => {

@@ -37,31 +37,81 @@ for (const scheme of ["light", "dark"] as const) {
   }
 }
 
-test("the Customise rail with a Props group has no axe violations, open on a phone too", async ({
+test("the Customise rail on Style and Props has no axe violations, open on a phone too", async ({
   page,
 }) => {
+  const frame = page.frameLocator('[data-testid="component-preview"]');
   await page.goto("/docs/components/field");
-  await expect(page.getByRole("group", { name: "Props" })).toBeVisible();
   await page.getByRole("button", { name: "Brutal" }).click();
-  await expect(
-    page.frameLocator('[data-testid="component-preview"]').locator("main[data-ready]"),
-  ).toBeAttached();
+  await expect(frame.locator('main[data-look="brutal"][data-ready]')).toBeAttached();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("tab", { name: "Props" }).click();
+  await page.getByRole("switch", { name: "Required" }).click();
+  await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Customise" }).click();
-  await expect(page.getByRole("group", { name: "Preview" })).toBeVisible();
+  await expect(page.getByRole("tablist", { name: "Customise" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("generated props, the folded rail, the code header and All variants have no axe violations", async ({
+for (const scheme of ["light", "dark"] as const) {
+  test(`the preview block with its Props tab, a device frame and the reload state has no axe violations · ${scheme}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: scheme });
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const frame = page.frameLocator('[data-testid="component-preview"]');
+    await page.goto("/docs/components/button");
+    await expect(frame.locator("main[data-ready]")).toBeAttached();
+    await page.getByRole("tab", { name: "Props" }).click();
+    const props = page.getByTestId("customise-panel").getByRole("tabpanel");
+    await props.getByRole("combobox", { name: "Start icon" }).click();
+    await page.getByRole("option", { name: "Plus" }).click();
+    await props.getByRole("textbox", { name: "Label" }).fill("Save");
+    await expect(props.getByTestId("not-adjustable")).toBeVisible();
+    await expect(page.getByTestId("stage-caption")).toContainText("Save");
+    await expect(
+      page.locator(
+        "[data-slot=select-popup][data-open], [data-slot=select-popup][data-ending-style]",
+      ),
+    ).toHaveCount(0);
+    await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("tab", { name: "Style" }).click();
+    await page
+      .getByRole("radiogroup", { name: "Device" })
+      .getByRole("radio", { name: "Phone" })
+      .click();
+    await expect(page.locator("[data-device-frame=phone]")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    // Hold the next preview back, to check the dimmed frame and its spinner.
+    let release: () => void = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(/\/preview\/button\?.*primitives=radix/, async (route) => {
+      await held;
+      await route.continue();
+    });
+    await page
+      .getByRole("radiogroup", { name: "Primitives" })
+      .getByRole("radio", { name: "Radix" })
+      .click();
+    await expect(page.getByRole("status", { name: "Loading preview" })).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    release();
+    await expect(page.getByRole("status", { name: "Loading preview" })).toHaveCount(0);
+  });
+}
+
+test("the folded rail, the code header and All variants have no axe violations", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const frame = page.frameLocator('[data-testid="component-preview"]');
   await page.goto("/docs/components/button");
-  await expect(page.getByRole("group", { name: "Props" })).toBeVisible();
   await expect(frame.locator("main[data-ready]")).toBeAttached();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.getByRole("button", { name: "Hide customise panel" }).click();
   await expect(page.getByRole("button", { name: "Show customise panel" })).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -69,26 +119,6 @@ test("generated props, the folded rail, the code header and All variants have no
   await expect(page.getByTestId("code-header")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.goto("/docs/components/field?example=all-variants");
-  await expect(frame.locator("main[data-ready]")).toBeAttached();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
-test("icon, text and number controls, Not adjustable here and the single instance have no axe violations", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
-  const frame = page.frameLocator('[data-testid="component-preview"]');
-  await page.goto("/docs/components/button");
-  const props = page.getByRole("group", { name: "Props" });
-  await expect(props.getByTestId("not-adjustable")).toBeVisible();
-  await props.getByRole("combobox", { name: "Start icon" }).click();
-  await page.getByRole("option", { name: "Plus" }).click();
-  await props.getByRole("textbox", { name: "Label" }).fill("Save");
-  await expect(page.getByRole("button", { name: "Show all examples" })).toBeVisible();
-  await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.goto("/docs/components/progress");
-  await expect(page.getByRole("group", { name: "Props" })).toBeVisible();
   await expect(frame.locator("main[data-ready]")).toBeAttached();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
