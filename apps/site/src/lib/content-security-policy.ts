@@ -3,7 +3,7 @@
  * site. Scripts load only from the site itself; an inline script runs only when the build saw it
  * in that page (its sha256 is listed) or when it carries the request's nonce, which Next.js adds
  * to the scripts of pages rendered on request. Nothing is read from or sent to another origin,
- * except what the playground needs.
+ * except what the playground needs and the Type page's opt-in Google Fonts previews.
  */
 
 import { stackBlitzOrigin } from "./playground/security.ts";
@@ -22,6 +22,11 @@ export interface PagePolicies {
 export const notFoundRoute = "/_not-found";
 export const serverErrorRoute = "/_global-error";
 export const playgroundRoute = "/playground";
+export const typeRoute = "/type";
+
+/** Where the Type page's "Browse all Google Fonts" previews load from: stylesheets, then files. */
+export const googleFontsStyles = "https://fonts.googleapis.com";
+export const googleFontsFiles = "https://fonts.gstatic.com";
 
 export interface PolicyOptions {
   /** `sha256-<base64>` values of the inline scripts the page may run. */
@@ -32,6 +37,10 @@ export interface PolicyOptions {
   frameSources?: readonly string[];
   /** Where the page's forms may post, besides the site. */
   formActions?: readonly string[];
+  /** Other origins the page may load stylesheets from. */
+  styleSources?: readonly string[];
+  /** Other origins the page may load fonts from. */
+  fontSources?: readonly string[];
 }
 
 export function contentSecurityPolicy(options: PolicyOptions): string {
@@ -43,9 +52,9 @@ export function contentSecurityPolicy(options: PolicyOptions): string {
       ...(options.nonce ? [`'nonce-${options.nonce}'`] : []),
     ],
     // React's style attributes and the editor's runtime styles: styles never run code.
-    "style-src": ["'self'", "'unsafe-inline'"],
+    "style-src": ["'self'", "'unsafe-inline'", ...(options.styleSources ?? [])],
     "img-src": ["'self'", "data:", "blob:"],
-    "font-src": ["'self'", "data:"],
+    "font-src": ["'self'", "data:", ...(options.fontSources ?? [])],
     "connect-src": ["'self'"],
     "frame-src": options.frameSources ?? ["'self'"],
     "form-action": ["'self'", ...(options.formActions ?? [])],
@@ -73,6 +82,15 @@ export function pagePolicy(
       nonce,
       frameSources: [policies.bundlerOrigin],
       formActions: [stackBlitzOrigin],
+    });
+  }
+  if (route === typeRoute) {
+    // Only the Type page may preview Google Fonts, and only once its browse switch is on.
+    return contentSecurityPolicy({
+      scriptHashes,
+      nonce,
+      styleSources: [googleFontsStyles],
+      fontSources: [googleFontsFiles],
     });
   }
   return contentSecurityPolicy({ scriptHashes, nonce });

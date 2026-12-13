@@ -72,6 +72,19 @@ describe("NFR-SEC-05 Content Security Policy on the site", () => {
     expect(docs).toContain("form-action 'self';");
   });
 
+  it("lets only the Type page load Google's font stylesheets and files", () => {
+    const type = pagePolicy(policies, "/type", 200);
+    expect(type).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;");
+    expect(type).toContain("font-src 'self' data: https://fonts.gstatic.com;");
+    expect(pagePolicy(policies, "/type/", 200)).toContain("https://fonts.gstatic.com");
+    for (const route of ["/", "/docs", "/docs/typography", "/looks", "/playground", "/types"]) {
+      const policy = pagePolicy(policies, route, 200);
+      expect(policy, route).not.toContain("fonts.googleapis.com");
+      expect(policy, route).not.toContain("fonts.gstatic.com");
+      expect(policy, route).toContain("font-src 'self' data:;");
+    }
+  });
+
   it("finds every inline script that runs, and leaves out scripts with src and JSON data", () => {
     const html = [
       "<head><script>a()</script>",
