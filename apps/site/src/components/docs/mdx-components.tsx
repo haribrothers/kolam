@@ -28,6 +28,7 @@ import { MotionMoments, MotionSchemes, MotionTokens, OwnPreset, UsePreset } from
 import { PageChanges } from "./page-changes";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
+import { TypeBand, TypeScaleTable } from "./typography-docs";
 
 const cardColumns = {
   2: "@xl:grid-cols-2",
@@ -185,6 +186,8 @@ export const mdxComponents: MDXComponents = {
   Column,
   GlassEffects,
   LooksBand,
+  TypeScaleTable,
+  TypeBand,
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,

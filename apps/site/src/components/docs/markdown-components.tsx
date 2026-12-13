@@ -16,6 +16,8 @@ import {
   tokenTabs,
   tokenTiers,
 } from "@/lib/token-reference";
+import { typePageUrl } from "@/lib/type-page";
+import { scaleTableMarkdown } from "@/lib/typography-docs";
 import { aiDocsFiles, copyActions, copyPromptSample } from "./ai-docs-content";
 import { cliMarkdownComponents } from "./cli/markdown";
 import { detectedOutputs, terminalText, useItCode } from "./install-guide";
@@ -237,6 +239,16 @@ function LooksBand() {
   return `**See every look on one screen.** Switch looks, modes and backgrounds, open popups, and tune Glass with sliders. Copy the CSS when it looks right. [Open the Looks page](${looksPageUrl})\n\n`;
 }
 
+function TypeScaleTable() {
+  asMarkdown();
+  return scaleTableMarkdown(tokens.type);
+}
+
+function TypeBand() {
+  asMarkdown();
+  return `**Try it on the Type page.** Pick or shuffle a pairing, see it on the scale and on real screens, and copy the command. [Open the Type page](${typePageUrl})\n\n`;
+}
+
 function IconPackChooser() {
   asMarkdown();
   return `### Choose a pack\n\n${iconPacksMarkdown()}\n\n`;
@@ -250,6 +262,8 @@ export const markdownComponents = {
   Column,
   GlassEffects,
   LooksBand,
+  TypeScaleTable,
+  TypeBand,
   Cards,
   Card,
   WhenShipped,

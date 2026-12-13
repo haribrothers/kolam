@@ -1,0 +1,129 @@
+---
+title: Typography
+description: Kolam sets text with three font roles and one type scale. Change the fonts with one command; they install from Fontsource and your app serves them itself.
+release: internal
+phase: 3
+---
+
+## Three font roles
+
+Every component asks for one of three fonts, never for a family by name. Set the three tokens and
+every heading, label and code sample follows.
+
+<Cards columns={3}>
+  <Card title="--font-heading">
+    `.display-xl` to `.h4`, card, dialog and sheet titles. Default: Geist.
+  </Card>
+  <Card title="--font-sans">
+    Body text, buttons, inputs, menus, table cells and every other UI label. Default: Geist.
+  </Card>
+  <Card title="--font-mono">
+    Code, commands, keyboard keys and figures in tables, so columns line up. Default: Geist Mono.
+  </Card>
+</Cards>
+
+If you never set `--font-heading`, it falls back to `--font-sans`, so projects made before headings
+had their own font look the same.
+
+## The type scale
+
+Fourteen steps, as classes and as Tailwind utilities with the same names. Sizes are in px at the
+default density; line heights without a unit are multiples of the size.
+
+<TypeScaleTable />
+
+Negative tracking applies to Latin, Cyrillic and Greek only. Under `:lang(hi)`, `:lang(mr)` and
+`:lang(ta)` headings drop to 0 and line height rises to at least 1.4, so matras and the headline bar
+aren't cut off. See [Indian scripts](#indian-scripts).
+
+## Change the fonts
+
+Pick a pairing on the [Type page](/type), or name three fonts yourself: heading, body and code, in
+that order, by their Fontsource names.
+
+```bash
+# in a project
+npx kolamui theme set font=fraunces/inter/jetbrains-mono
+
+# change one role, keep the others
+npx kolamui theme set font=fraunces/-/-
+
+# in a new project
+npx kolamui init --font fraunces/inter/jetbrains-mono
+```
+
+Both commands install the missing `@fontsource` packages, add their `@import` lines at the top of
+your theme block and write `--font-heading`, `--font-sans` and `--font-mono` with the Indian script
+fallbacks. `kolam.json` keeps the choice in `themeSeed.font`, and `kolam restore` undoes it. Fonts
+the theme no longer uses are named, not removed.
+
+```text
+✔ Set fonts to Fraunces / Inter / JetBrains Mono.
+  Installed @fontsource-variable/fraunces, @fontsource-variable/inter,
+  @fontsource-variable/jetbrains-mono
+  Updated src/styles/tailwind.css · every contrast check passes
+! @fontsource-variable/geist is no longer used. Remove it with pnpm remove when you're ready.
+```
+
+### By hand
+
+Install the packages, import them before the theme block, and set the three tokens. Any font works
+this way, including ones Kolam doesn't list.
+
+```css
+/* pnpm add @fontsource-variable/fraunces @fontsource-variable/inter
+   @fontsource-variable/jetbrains-mono */
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+:root {
+  --font-heading: "Fraunces Variable",
+    "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", serif;
+  --font-sans: "Inter Variable",
+    "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+}
+```
+
+## Self-hosted fonts
+
+Every font Kolam installs is an npm package from [Fontsource](https://fontsource.org). Your bundler
+copies the font files into your build and your app serves them from its own domain: no request goes
+to Google or any other font host, so your Content Security Policy needs only `font-src 'self'`, and
+nobody's IP address is shared to draw a heading.
+
+<Callout tone="warning" title="On the Type page only">
+  The "Browse all Google Fonts" switch on the [Type page](/type) previews every Google family
+  straight from Google's servers while it's on, and says so on the page. It is off by default and the
+  setting isn't remembered. Whatever you pick there still installs from Fontsource, and a family that
+  has no Fontsource package yet is marked and can't be picked.
+</Callout>
+
+## Indian scripts
+
+Most Latin fonts have no Devanagari or Tamil letters. Kolam adds a matched Noto fallback to
+`--font-heading` and `--font-sans`, so Hindi, Marathi and Tamil text renders in a font made for it,
+with the same weight, instead of the system's choice. The fallbacks load only when a page shows
+those letters, through `unicode-range`.
+
+| Script     | Fallback added                                | Fonts on the Type page that cover it                                    |
+| ---------- | --------------------------------------------- | ----------------------------------------------------------------------- |
+| Devanagari | `@fontsource-variable/noto-sans-devanagari`   | Mukta, Hind, Poppins, Anek Devanagari, Martel, Noto Sans and Serif Devanagari |
+| Tamil      | `@fontsource-variable/noto-sans-tamil`        | Hind Madurai, Catamaran, Anek Tamil, Noto Sans and Serif Tamil          |
+
+- Devanagari and Tamil text uses letter-spacing 0 at every size, even where the token tracks
+  Latin text tighter.
+- Its line height is at least 1.4, so headings neither clip nor break their joins.
+- Set `lang` on the page or on a block of text, so the browser and screen readers treat it as that
+  language.
+
+When your body font already has a script, such as Mukta for Devanagari, that fallback is left out.
+Turn the fallbacks off with:
+
+```bash
+npx kolamui theme set indic=off
+```
+
+<TypeBand />
