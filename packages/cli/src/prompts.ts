@@ -25,9 +25,14 @@ export type Step =
 /**
  * The options as the prompt library takes them. When any option carries a note, every row shows
  * its label, hint and dim note in aligned columns, since the library shows a hint only on the
- * focused row; otherwise the options pass through as they are.
+ * focused row. Once `answered` turns true the rows read as their plain labels again, so the
+ * answered line shows only the name, like every other prompt. Without notes the options pass
+ * through as they are.
  */
-export function promptOptions(options: Choice<string>[]): Choice<string>[] {
+export function promptOptions(
+  options: Choice<string>[],
+  answered: () => boolean = () => false,
+): Choice<string>[] {
   if (!options.some((option) => option.note)) return options;
   const labelWidth = Math.max(...options.map((option) => option.label.length));
   const hintWidth = Math.max(...options.map((option) => option.hint?.length ?? 0));
@@ -37,7 +42,12 @@ export function promptOptions(options: Choice<string>[]): Choice<string>[] {
       : hint
         ? `${label.padEnd(labelWidth)}  ${hint}`
         : label;
-    return { value, label: columns };
+    return {
+      value,
+      get label() {
+        return answered() ? label : columns;
+      },
+    };
   });
 }
 
@@ -55,20 +65,27 @@ export class Cancelled extends KolamError {
 export async function askAll(steps: Step[]): Promise<Record<string, string | string[]>> {
   const answers: Record<string, string | string[]> = {};
   const last: { key: "escape" | "other" } = { key: "other" };
+  // Set by the key that ends the open question. This listener is added before the prompt's own,
+  // so the flag is up by the time the prompt draws its answered line.
+  const ended = { now: false };
   if (process.stdin.isTTY) emitKeypressEvents(process.stdin);
   const onKey = (_: string, key?: { name?: string; ctrl?: boolean }) => {
     last.key = key?.name === "escape" ? "escape" : "other";
+    if (key?.name === "return" || key?.name === "escape" || (key?.ctrl && key.name === "c")) {
+      ended.now = true;
+    }
   };
   process.stdin.on("keypress", onKey);
   try {
     let index = 0;
     while (index < steps.length) {
       const step = steps[index] as Step;
+      ended.now = false;
       const answer =
         step.kind === "select"
           ? await select({
               message: step.message,
-              options: promptOptions(step.options),
+              options: promptOptions(step.options, () => ended.now),
               initialValue: (answers[step.key] as string | undefined) ?? step.initial,
             })
           : await multiselect({

@@ -4,11 +4,20 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const cancel = Symbol("cancel");
 const answers: unknown[] = [];
 const keys: (string | undefined)[] = [];
-const asked: { message: string; initialValue?: unknown; initialValues?: unknown }[] = [];
+interface Asked {
+  message: string;
+  options?: { label: string }[];
+  initialValue?: unknown;
+  initialValues?: unknown;
+}
+const asked: Asked[] = [];
+/** The option labels each prompt showed while it was open, before its key was pressed. */
+const shown: string[][] = [];
 
 vi.mock("@clack/prompts", () => {
-  const next = (options: { message: string; initialValue?: unknown; initialValues?: unknown }) => {
+  const next = (options: Asked) => {
     asked.push(options);
+    shown.push((options.options ?? []).map((option) => option.label));
     const key = keys.shift();
     if (key) process.stdin.emit("keypress", "", { name: key });
     return Promise.resolve(answers.shift());
@@ -34,6 +43,7 @@ beforeEach(() => {
   answers.length = 0;
   keys.length = 0;
   asked.length = 0;
+  shown.length = 0;
 });
 
 describe("askAll", () => {
@@ -67,6 +77,28 @@ describe("askAll", () => {
     await expect(askAll(steps)).rejects.toBeInstanceOf(Cancelled);
   });
 
+  it("shows a noted prompt's rows as columns while open and only the name once answered", async () => {
+    answers.push("kolam");
+    keys.push("return");
+    await askAll([
+      {
+        kind: "select",
+        key: "font",
+        message: "Fonts for headings, body and code",
+        initial: "kolam",
+        options: [
+          { value: "kolam", label: "Kolam", hint: "geist/geist/geist-mono", note: "default" },
+          { value: "plex", label: "Plex", hint: "ibm-plex-serif/ibm-plex-sans/ibm-plex-mono" },
+        ],
+      },
+    ]);
+    expect(shown[0]?.map((label) => stripVTControlCharacters(label))).toEqual([
+      "Kolam  geist/geist/geist-mono                      default",
+      "Plex   ibm-plex-serif/ibm-plex-sans/ibm-plex-mono",
+    ]);
+    expect(asked[0]?.options?.map((option) => option.label)).toEqual(["Kolam", "Plex"]);
+  });
+
   it("treats Esc on the first question as a stop", async () => {
     answers.push(cancel);
     keys.push("escape");
@@ -91,5 +123,18 @@ describe("promptOptions", () => {
       ["plex", "Plex   ibm-plex-serif/ibm-plex-sans/ibm-plex-mono", undefined],
       ["tamil", "Tamil  anek-tamil/hind-madurai/geist-mono          Tamil", undefined],
     ]);
+  });
+
+  it("reads each row as its plain label once the question is answered", () => {
+    let answered = false;
+    const rows = promptOptions(
+      [{ value: "kolam", label: "Kolam", hint: "geist/geist/geist-mono", note: "default" }],
+      () => answered,
+    );
+    expect(stripVTControlCharacters(rows[0]?.label ?? "")).toBe(
+      "Kolam  geist/geist/geist-mono  default",
+    );
+    answered = true;
+    expect(rows[0]?.label).toBe("Kolam");
   });
 });
