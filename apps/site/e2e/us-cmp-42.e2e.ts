@@ -676,10 +676,14 @@ test.describe("US-CMP-42 The Style and Props tabs (D-211)", () => {
     await expect(page.locator("main[data-ready] [data-single-instance]")).toBeAttached();
     await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "64");
     // Props go only to the single instance; the example ignores them.
-    await page.goto("/preview/button?p.loading=true");
+    await page.goto("/preview/button?view=example&p.loading=true");
     await expect(page.locator("main[data-ready]")).toBeAttached();
     await expect(page.locator("[data-single-instance]")).toHaveCount(0);
     await expect(page.locator("button[aria-busy=true]")).toHaveCount(0);
+    // With no view, props show the single instance they apply to.
+    await page.goto("/preview/button?p.loading=true");
+    await expect(page.locator("main[data-ready] [data-single-instance]")).toBeAttached();
+    await expect(page.locator("main button[aria-busy=true]")).toHaveCount(1);
   });
 
   test("takes state messages only from its own page, checked like the query", async ({ page }) => {
