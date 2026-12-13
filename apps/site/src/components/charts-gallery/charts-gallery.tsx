@@ -1,5 +1,6 @@
 "use client";
 
+import type { BuiltOnLibrary } from "@internal/registry-build/libraries";
 import { Badge } from "@internal/ui/components/badge";
 import { Icon } from "@internal/ui/components/icon";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
@@ -13,13 +14,19 @@ import {
   fillStorageKey,
   installCommand,
 } from "@/lib/chart-gallery";
+import { BuiltOnNote } from "../site-pages/built-on";
 import { CopyCode, CopyCommand } from "../site-pages/copy-command";
 import { chartExamples } from "./chart-examples";
 
 export interface ChartsGalleryProps {
   sections: readonly ChartSection[];
-  /** Each example's title (its registry item title) and its installed `<name>.tsx`, by name. */
-  examples: Readonly<Record<string, { title: string; code: string }>>;
+  /**
+   * Each example's title (its registry item title), its installed `<name>.tsx` and the
+   * third-party libraries it installs, by name.
+   */
+  examples: Readonly<
+    Record<string, { title: string; code: string; libraries: readonly BuiltOnLibrary[] }>
+  >;
 }
 
 /** "All" sits before the first section: it is marked until a section reaches the bar. */
@@ -171,6 +178,7 @@ export function ChartsGallery({ sections, examples }: ChartsGalleryProps) {
                 wide={example.wide ?? false}
                 title={examples[example.name]?.title ?? example.name}
                 code={examples[example.name]?.code ?? ""}
+                libraries={examples[example.name]?.libraries ?? []}
               />
             ))}
           </div>
@@ -180,17 +188,22 @@ export function ChartsGallery({ sections, examples }: ChartsGalleryProps) {
   );
 }
 
-/** One example: the block itself, then its install command and the copy code button. */
+/**
+ * One example: the block itself, then the libraries it is built on, its install command and the
+ * copy code button.
+ */
 function ExampleCard({
   name,
   wide,
   title,
   code,
+  libraries,
 }: {
   name: string;
   wide: boolean;
   title: string;
   code: string;
+  libraries: readonly BuiltOnLibrary[];
 }) {
   const Example = chartExamples[name];
   return (
@@ -205,9 +218,12 @@ function ExampleCard({
       {Example ? (
         <Example className="flex-1 rounded-none border-0 bg-transparent shadow-none" />
       ) : null}
-      <div className="flex items-center gap-2 border-border border-t px-3 py-2.5">
-        <CopyCommand command={installCommand(name)} className="flex-1" />
-        <CopyCode code={code} label={wide} />
+      <div className="flex flex-col gap-2 border-border border-t px-3 py-2.5">
+        <BuiltOnNote libraries={libraries} />
+        <div className="flex items-center gap-2">
+          <CopyCommand command={installCommand(name)} className="flex-1" />
+          <CopyCode code={code} label={wide} />
+        </div>
       </div>
     </article>
   );

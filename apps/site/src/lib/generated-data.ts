@@ -64,3 +64,15 @@ export function readMotionPresets(): Readonly<Record<string, PresetFacts>> {
 export function readGalleryBlocks(): GalleryBlock[] {
   return (galleryJson as unknown as { blocks: GalleryBlock[] }).blocks;
 }
+
+/**
+ * The third-party libraries a block installs, with every item it uses counted; none for a name
+ * the registry has no block for.
+ */
+export function blockLibraries(name: string): GalleryBlock["libraries"] {
+  return (
+    (galleryJson as unknown as { libraries: Record<string, GalleryBlock["libraries"]> }).libraries[
+      name
+    ] ?? []
+  );
+}

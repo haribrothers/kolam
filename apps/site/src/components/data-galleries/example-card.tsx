@@ -6,6 +6,7 @@ import { CopyButton } from "@internal/ui/components/copy-button";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import type { ReactNode } from "react";
 import { addCommand, fileLanguage, type GalleryExample, usesLine } from "@/lib/gallery";
+import { BuiltOnNote } from "../site-pages/built-on";
 import { CopyCommand } from "./copy-command";
 
 /** The eye and angle-bracket marks on the Preview and Code tabs. */
@@ -45,9 +46,10 @@ function CodeIcon() {
 }
 
 /**
- * One gallery example: its title, what it shows and the props it uses, a Preview | Code switch,
- * the `kolam add` command and a Copy code button. Preview is the live block; Code shows its files
- * as `kolam add` installs them, with the items it uses and the packages it adds.
+ * One gallery example: its title, what it shows, the props it uses and the libraries it is built
+ * on, a Preview | Code switch, the `kolam add` command and a Copy code button. Preview is the live
+ * block; Code shows its files as `kolam add` installs them, with the items it uses and the
+ * libraries' packages it adds.
  */
 export function ExampleCard({ example, preview }: { example: GalleryExample; preview: ReactNode }) {
   const titleId = `${example.name}-title`;
@@ -89,6 +91,7 @@ export function ExampleCard({ example, preview }: { example: GalleryExample; pre
                 ))}
               </ul>
             ) : null}
+            <BuiltOnNote libraries={example.libraries} className="pt-1" />
           </div>
           <div className="flex min-w-0 flex-wrap items-center gap-2 lg:shrink-0 lg:flex-nowrap">
             <TabsList aria-label={`${example.title} view`} className="max-sm:flex-1">

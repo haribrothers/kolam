@@ -1,3 +1,5 @@
+import type { BuiltOnLibrary } from "@internal/registry-build/libraries";
+
 /**
  * The data galleries (Tables, Charts): pages of example cards, one registry block each, in groups
  * with a chip per group, a filter field and a rail. A gallery names its examples in order with
@@ -17,6 +19,8 @@ export interface GalleryBlock {
   summary: string;
   uses: string[];
   packages: string[];
+  /** The third-party libraries it installs, with every item it uses counted. */
+  libraries: BuiltOnLibrary[];
   /** The props or APIs it shows, as mono chips. */
   features: string[];
   /** Its files, its own file first. */
@@ -115,10 +119,15 @@ export function shownGroups(
 /** The `kolam add` command for an example. */
 export const addCommand = (name: string) => `kolam add ${name}`;
 
-/** "Uses data-table, avatar and button · adds @tanstack/react-table". */
-export function usesLine(example: Pick<GalleryBlock, "uses" | "packages">): string {
+/**
+ * "Uses data-table, avatar, button · adds @tanstack/react-table, @tanstack/react-virtual": the
+ * items it uses, then the npm packages of the libraries its "Built on" note names, so the two
+ * agree.
+ */
+export function usesLine(example: Pick<GalleryBlock, "uses" | "libraries">): string {
+  const packages = example.libraries.flatMap((library) => library.packages);
   const uses = example.uses.length > 0 ? `Uses ${example.uses.join(", ")}` : "";
-  const adds = example.packages.length > 0 ? `adds ${example.packages.join(", ")}` : "";
+  const adds = packages.length > 0 ? `adds ${packages.join(", ")}` : "";
   return [uses, adds].filter(Boolean).join(" · ");
 }
 

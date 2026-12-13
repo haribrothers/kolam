@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { galleryBlock } from "../../scripts/gallery-data.ts";
+import { blockLibraries, galleryBlock } from "../../scripts/gallery-data.ts";
 import {
   addCommand,
   type GalleryBlock,
@@ -17,6 +17,7 @@ const block = (name: string, title = name, summary = `${name} summary.`): Galler
   summary,
   uses: ["data-table"],
   packages: ["@tanstack/react-table"],
+  libraries: [],
   features: [],
   files: [{ path: `${name}.tsx`, code: "" }],
 });
@@ -108,9 +109,59 @@ describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
 
   it("names the add command and the items and packages an example brings", () => {
     expect(addCommand("table-pinned-columns")).toBe("kolam add table-pinned-columns");
-    expect(usesLine({ uses: ["data-table", "avatar"], packages: ["@tanstack/react-table"] })).toBe(
-      "Uses data-table, avatar · adds @tanstack/react-table",
-    );
+    expect(
+      usesLine({
+        uses: ["data-table", "avatar"],
+        libraries: [
+          {
+            name: "TanStack Table",
+            url: "https://tanstack.com/table",
+            licence: "MIT",
+            version: "8",
+            packages: ["@tanstack/react-table"],
+          },
+          {
+            name: "TanStack Virtual",
+            url: "https://tanstack.com/virtual",
+            licence: "MIT",
+            version: "3",
+            packages: ["@tanstack/react-virtual"],
+          },
+        ],
+      }),
+    ).toBe("Uses data-table, avatar · adds @tanstack/react-table, @tanstack/react-virtual");
+  });
+
+  it("counts every item an example uses for the libraries it is built on (D-207)", () => {
+    const items = new Map([
+      ["table-basic", { packages: ["@tanstack/react-table"], uses: ["data-table", "avatar"] }],
+      [
+        "data-table",
+        {
+          packages: ["@tanstack/react-table", "@tanstack/react-virtual", "tailwind-variants"],
+          uses: ["table"],
+        },
+      ],
+      ["avatar", { packages: ["@base-ui/react", "@kolamui/icons"], uses: [] }],
+      ["table", { packages: ["tailwind-variants"] }],
+    ]);
+    const majors = { "@tanstack/react-table": "8", "@tanstack/react-virtual": "3" };
+    expect(blockLibraries("table-basic", items, majors)).toEqual([
+      {
+        name: "TanStack Table",
+        url: "https://tanstack.com/table",
+        licence: "MIT",
+        version: "8",
+        packages: ["@tanstack/react-table"],
+      },
+      {
+        name: "TanStack Virtual",
+        url: "https://tanstack.com/virtual",
+        licence: "MIT",
+        version: "3",
+        packages: ["@tanstack/react-virtual"],
+      },
+    ]);
   });
 });
 

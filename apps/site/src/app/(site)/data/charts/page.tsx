@@ -14,7 +14,7 @@ import {
   chartSections,
 } from "@/lib/chart-gallery";
 import { showsDataPages } from "@/lib/data-pages";
-import { readRegistryItems, registryItemDocs } from "@/lib/generated-data";
+import { blockLibraries, readRegistryItems, registryItemDocs } from "@/lib/generated-data";
 
 export const metadata: Metadata = {
   title: "Charts",
@@ -35,6 +35,7 @@ export default async function ChartsPage() {
       {
         title: items.get(name)?.title ?? name,
         code: blockFileCode(registryItemDocs(name) ?? "", `${name}.tsx`) ?? "",
+        libraries: blockLibraries(name),
       },
     ]),
   );

@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { DataBlockView } from "@/components/data-blocks/data-block-view";
+import { BuiltOnLine } from "@/components/site-pages/built-on";
 import { InlineCode } from "@/components/site-pages/page-heading";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
 import { dataBlocks, showsDataPages } from "@/lib/data-pages";
+import { blockLibraries } from "@/lib/generated-data";
 
 interface BlockPageProps {
   params: Promise<{ name: string }>;
@@ -31,7 +33,10 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
   return { title: block.title, description: block.description };
 }
 
-/** One data block, live, with the command that installs it. */
+/**
+ * One data block, live, with the command that installs it and the third-party libraries of the
+ * block and every item it uses.
+ */
 export default async function BlockPage({ params }: BlockPageProps) {
   const block = blockFor((await params).name);
   return (
@@ -43,6 +48,10 @@ export default async function BlockPage({ params }: BlockPageProps) {
         </>
       }
     >
+      <BuiltOnLine
+        libraries={blockLibraries(block.name)}
+        className="text-muted-foreground text-sm"
+      />
       <DataBlockView name={block.name} />
     </SitePage>
   );

@@ -146,7 +146,7 @@ test.describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
     // The code is the installed file: its imports point at the project's components.
     await expect(code).toContainText('from "@/components/ui/data-table"');
     await expect(card.locator("[data-slot=example-uses]")).toHaveText(
-      "Uses alert-dialog, avatar, button, data-table · adds @tanstack/react-table",
+      "Uses alert-dialog, avatar, button, data-table · adds @tanstack/react-table, @tanstack/react-virtual",
     );
     await files.getByRole("tab", { name: "data.ts" }).click();
     await card.locator("[data-slot=code-block-copy]").click();

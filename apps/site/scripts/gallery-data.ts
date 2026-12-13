@@ -1,13 +1,23 @@
 // Records the gallery examples (every registry block with a `meta.preview` page) with their files
-// as `kolam add` installs them, so a gallery card's Code view shows the same code the CLI writes.
-// Reads the staging registry, which holds every item, internal ones included. Runs after the
+// as `kolam add` installs them, so a gallery card's Code view shows the same code the CLI writes,
+// and the third-party libraries of every block, counting every item it uses, for its "Built on"
+// note. Reads the staging registry, which holds every item, internal ones included. Runs after the
 // registry build, before Next.js.
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import {
+  type BuiltOnLibrary,
+  type ItemPackages,
+  librariesFor,
+  type PackageMajors,
+  packagesThroughUses,
+} from "@internal/registry-build/libraries";
+import { readPackageMajors } from "@internal/registry-build/library-versions";
 import type { GalleryBlock } from "../src/lib/gallery.ts";
 
 const siteRoot = fileURLToPath(new URL("../", import.meta.url));
+const uiRoot = path.resolve(siteRoot, "../../packages/ui");
 
 export const galleryDataFile = path.join(siteRoot, ".generated/gallery.json");
 
@@ -18,6 +28,7 @@ interface BuiltItem {
   summary?: string;
   uses?: string[];
   packages?: string[];
+  primitivePackages?: Record<string, string[]>;
   files?: { path: string; content?: string }[];
   meta?: Record<string, unknown>;
 }
@@ -25,8 +36,23 @@ interface BuiltItem {
 /** Whether a file is the block's own `<name>.tsx`, which comes first. */
 const isMain = (file: string, name: string) => file === `${name}.tsx` || file === `${name}.ts`;
 
+/**
+ * The third-party libraries a block installs, with every item it uses counted, at any depth, from
+ * the built items by name.
+ */
+export function blockLibraries(
+  name: string,
+  items: ReadonlyMap<string, ItemPackages>,
+  majors: PackageMajors,
+): BuiltOnLibrary[] {
+  return librariesFor(packagesThroughUses(name, items), majors, name);
+}
+
 /** A built registry item as a gallery block, or nothing for an item no gallery shows. */
-export function galleryBlock(item: BuiltItem): GalleryBlock | undefined {
+export function galleryBlock(
+  item: BuiltItem,
+  libraries: BuiltOnLibrary[] = [],
+): GalleryBlock | undefined {
   if (item.kind !== "block" || typeof item.meta?.preview !== "string") return undefined;
   const features = Array.isArray(item.meta.features)
     ? item.meta.features.filter((feature): feature is string => typeof feature === "string")
@@ -44,6 +70,7 @@ export function galleryBlock(item: BuiltItem): GalleryBlock | undefined {
     summary: item.summary ?? "",
     uses: item.uses ?? [],
     packages: item.packages ?? [],
+    libraries,
     features,
     files,
   };
@@ -54,15 +81,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const index = JSON.parse(await readFile(path.join(folder, "index.json"), "utf8")) as {
     items: { name: string; kind: string }[];
   };
+  const items = new Map<string, BuiltItem>();
+  for (const entry of index.items.filter((item) =>
+    ["component", "lib", "block"].includes(item.kind),
+  )) {
+    items.set(
+      entry.name,
+      JSON.parse(await readFile(path.join(folder, `${entry.name}.json`), "utf8")) as BuiltItem,
+    );
+  }
+  const majors = await readPackageMajors(uiRoot);
   const blocks: GalleryBlock[] = [];
-  for (const entry of index.items.filter((item) => item.kind === "block")) {
-    const item = JSON.parse(
-      await readFile(path.join(folder, `${entry.name}.json`), "utf8"),
-    ) as BuiltItem;
-    const block = galleryBlock(item);
+  const libraries: Record<string, BuiltOnLibrary[]> = {};
+  for (const item of items.values()) {
+    if (item.kind !== "block") continue;
+    libraries[item.name] = blockLibraries(item.name, items, majors);
+    const block = galleryBlock(item, libraries[item.name]);
     if (block) blocks.push(block);
   }
   await mkdir(path.dirname(galleryDataFile), { recursive: true });
-  await writeFile(galleryDataFile, `${JSON.stringify({ blocks })}\n`);
-  console.log(`✔ ${blocks.length} gallery examples recorded with their code`);
+  await writeFile(galleryDataFile, `${JSON.stringify({ blocks, libraries })}\n`);
+  console.log(`✔ ${blocks.length} gallery examples recorded with their code and libraries`);
 }
