@@ -2,6 +2,8 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { tokens } from "@kolamui/tokens";
 import ts from "typescript";
+import { type BuiltOnLibrary, librariesFor } from "./libraries.ts";
+import { readPackageMajors } from "./library-versions.ts";
 
 /**
  * Reads everything a component's docs page shows from its folder in the UI package: the item
@@ -57,6 +59,11 @@ export interface ComponentDoc {
   uses: string[];
   /** Files it writes into a project, such as `components/ui/dialog.tsx`. */
   files: string[];
+  /**
+   * The third-party libraries it installs (not `tailwind-variants`, the primitives or
+   * `@kolamui/*`), from its own packages, with their versions and licences.
+   */
+  libraries: BuiltOnLibrary[];
   props: ComponentProp[];
   examples: ComponentExample[];
   accessibility: string[];
@@ -151,6 +158,8 @@ interface ItemJson {
   status?: ComponentDoc["status"];
   title: string;
   summary?: string;
+  packages?: string[];
+  primitivePackages?: Partial<Record<Primitive, string[]>>;
   uses?: string[];
   meta?: {
     category?: string;
@@ -239,6 +248,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
   );
   const program = createProgram(path.dirname(uiSrc), sources);
   const uiRoot = path.resolve(uiSrc, "..");
+  const majors = await readPackageMajors(uiRoot);
 
   const problems: string[] = [];
   const docs: ComponentDoc[] = [];
@@ -266,6 +276,11 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       primitives,
       uses: [...(item.uses ?? [])].sort(),
       files: [`components/ui/${name}.tsx`],
+      libraries: librariesFor(
+        [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()],
+        majors,
+        name,
+      ),
       props: readProps(program, uiRoot, name, item.title, dir, files),
       examples: examples.map((example) => ({
         ...example,

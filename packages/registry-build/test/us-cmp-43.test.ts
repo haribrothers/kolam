@@ -41,6 +41,7 @@ const doc = (name: string) => {
 async function uiCopy(names: string[]): Promise<string> {
   const root = await mkdtemp(path.join(work, "ui-"));
   await cp(path.join(uiRoot, "tsconfig.json"), path.join(root, "tsconfig.json"));
+  await cp(path.join(uiRoot, "package.json"), path.join(root, "package.json"));
   await cp(path.join(uiRoot, "system"), path.join(root, "system"), { recursive: true });
   await cp(path.join(uiRoot, "demo"), path.join(root, "demo"), { recursive: true });
   await cp(path.join(uiSrc, "primitives.tsx"), path.join(root, "src/primitives.tsx"));

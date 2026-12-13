@@ -12,6 +12,8 @@ import {
   linkItemImports,
   tidyImports,
 } from "./inline-styles.ts";
+import { type ItemPackages, librariesFor, packagesThroughUses } from "./libraries.ts";
+import { readPackageMajors } from "./library-versions.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -140,7 +142,14 @@ export async function writeSourceProject(
   items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
   items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
   items.push(
-    ...(await writeBlockItems(path.join(uiSrc, "..", "blocks"), outDir, libTargets, docs)),
+    ...(await writeBlockItems(
+      path.join(uiSrc, "..", "blocks"),
+      outDir,
+      libTargets,
+      docs,
+      new Map(items.map((entry) => [entry.name, entry])),
+      await readPackageMajors(path.join(uiSrc, "..")),
+    )),
   );
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
@@ -247,13 +256,16 @@ interface BlockItemJson extends Omit<ComponentItemJson, "kind" | "primitivePacka
  * files) into block items: every file but the tests, with imports of components and lib modules
  * pointed at the project's aliases, installed together into `components/blocks/<name>/`. Each
  * block's docs are its entry in `docs`, or else Markdown made from its description, install
- * command, `meta.preview` page and code, served as `/r/<name>.md`.
+ * command, the libraries it and the items it uses (`others`) are built on, `meta.preview` page
+ * and code, served as `/r/<name>.md`.
  */
 async function writeBlockItems(
   blocksDir: string,
   outDir: string,
   libTargets: Readonly<Record<string, LibTarget>>,
   docs: ReadonlyMap<string, string>,
+  others: ReadonlyMap<string, ItemPackages>,
+  majors: Readonly<Record<string, string>>,
 ): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
   try {
@@ -290,6 +302,11 @@ async function writeBlockItems(
     // The block's own file comes first in its Markdown, then the files it imports.
     installed.sort((a, b) => Number(isMain(b.name, name)) - Number(isMain(a.name, name)));
     const preview = typeof item.meta?.preview === "string" ? item.meta.preview : undefined;
+    const libraries = librariesFor(
+      packagesThroughUses(name, new Map([...others, [name, item]])),
+      majors,
+      name,
+    );
     const docsFile = await writeDocs(
       outDir,
       name,
@@ -300,6 +317,7 @@ async function writeBlockItems(
           summary: item.summary,
           uses: item.uses ? [...item.uses].sort() : undefined,
           packages: item.packages ? [...item.packages].sort() : undefined,
+          libraries,
           preview,
           files: installed,
         }),

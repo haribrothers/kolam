@@ -1,8 +1,9 @@
 import type { ComponentDoc } from "./component-docs.ts";
+import { builtOnMarkdown, joinWords } from "./libraries.ts";
 
 /**
- * The Markdown of a component page: summary, install command, examples, props, motion moments and
- * accessibility.
+ * The Markdown of a component page: summary, install command and the libraries it is built on,
+ * examples, props, motion moments and accessibility.
  * The registry serves it as `/r/<name>.md` and the page's "Copy as Markdown" copies the same text.
  */
 
@@ -11,11 +12,6 @@ export function installNote(doc: Pick<ComponentDoc, "files" | "uses">, code = (s
   const files = joinWords(doc.files.map(code));
   const uses = doc.uses.length > 0 ? ` and, if missing, ${joinWords(doc.uses.map(code))}` : "";
   return `Adds ${files}${uses}.`;
-}
-
-function joinWords(words: string[]): string {
-  if (words.length <= 1) return words.join("");
-  return `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
 }
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\n/g, " ");
@@ -49,6 +45,7 @@ export function componentMarkdown(doc: ComponentDoc): string {
     "",
     installNote(doc, tick),
     "",
+    ...(doc.libraries.length > 0 ? [builtOnMarkdown(doc.libraries), ""] : []),
     ...(doc.family
       ? ["## Reduced motion", "", doc.reducedMotion ?? "", ""]
       : ["## Examples", "", ...doc.examples.map((example) => `- ${example.title}`), ""]),

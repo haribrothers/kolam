@@ -10,7 +10,9 @@
   "exports": {
     "./component-docs": "./src/component-docs.ts",
     "./component-markdown": "./src/component-markdown.ts",
-    "./effect-items": "./src/effect-items.ts"
+    "./effect-items": "./src/effect-items.ts",
+    "./libraries": "./src/libraries.ts",
+    "./library-versions": "./src/library-versions.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
