@@ -127,22 +127,22 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await expect(kolamJsonCode(page)).toContainText('"look": "glass"');
   });
 
-  test("the Fonts step offers seven pairings and Other, and writes the chosen fonts", async ({
+  test("the Fonts step offers seven pairings by their ids and Other, and writes the chosen fonts", async ({
     page,
   }) => {
     await demo(page).focus();
     for (let i = 0; i < 3; i++) await page.keyboard.press("Enter");
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Fonts");
-    await expect(demo(page)).toContainText("? Which fonts should the theme use?");
-    const options = demo(page).getByRole("list", { name: "Which fonts should the theme use?" });
+    await expect(demo(page)).toContainText("? Fonts for headings, body and code");
+    const options = demo(page).getByRole("list", { name: "Fonts for headings, body and code" });
     await expect(options.getByRole("listitem")).toHaveText([
-      /Kolam\s*Geist \/ Geist \/ Geist Mono/,
-      /Editorial\s*Fraunces \/ Inter \/ JetBrains Mono/,
-      /Plex\s*IBM Plex Serif \/ IBM Plex Sans \/ IBM Plex Mono/,
-      /Source\s*Source Serif 4 \/ Source Sans 3 \/ Source Code Pro/,
-      /Product\s*Manrope \/ Manrope \/ JetBrains Mono/,
-      /Devanagari\s*Noto Serif Devanagari \/ Mukta \/ JetBrains Mono/,
-      /Tamil\s*Anek Tamil \/ Hind Madurai \/ Geist Mono/,
+      /Kolam\s*geist\/geist\/geist-mono/,
+      /Editorial\s*fraunces\/inter\/jetbrains-mono/,
+      /Plex\s*ibm-plex-serif\/ibm-plex-sans\/ibm-plex-mono/,
+      /Source\s*source-serif-4\/source-sans-3\/source-code-pro/,
+      /Product\s*manrope\/manrope\/jetbrains-mono/,
+      /Devanagari\s*noto-serif-devanagari\/mukta\/jetbrains-mono/,
+      /Tamil\s*anek-tamil\/hind-madurai\/geist-mono/,
       /Other\s*pick on kolamui\.com\/type, then pass --font/,
     ]);
     await expect(options.locator('li[aria-current="true"]')).toContainText("Kolam");
@@ -151,7 +151,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(rail(page).locator('[aria-current="step"]')).toContainText("Icons");
-    await expect(demo(page)).toContainText("✔ Which fonts should the theme use? · Editorial");
+    await expect(demo(page)).toContainText("✔ Fonts for headings, body and code · Editorial");
     const json = JSON.parse((await kolamJsonCode(page).textContent()) ?? "");
     expect(json.theme).toBe("local:custom");
     expect(json.themeSeed.font).toEqual({
@@ -197,6 +197,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
       ["--primitives radix", "Skip the primitives prompt"],
       ["--look glass", "Use the glass look"],
       ["--layout inset", "Use the inset layout style"],
+      ["--font fraunces/inter/jetbrains-mono", "Skip the fonts prompt"],
       ["--no-ai", "Skip AGENTS.md and .mcp.json"],
     ];
     await expect(rows).toHaveCount(expected.length);
