@@ -2,8 +2,10 @@
 // as `kolam add` installs them, so a gallery card's Code view shows the same code the CLI writes,
 // and the third-party libraries of every block, counting every item it uses, for its "Built on"
 // note. Reads the staging registry, which holds every item, internal ones included. Runs after the
-// registry build, before Next.js.
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+// registry build, before Next.js. Each example's files also go to `public/gallery-code/<name>.json`,
+// which a gallery card fetches when its code is first opened or copied, so the page itself doesn't
+// carry the code.
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -20,6 +22,7 @@ const siteRoot = fileURLToPath(new URL("../", import.meta.url));
 const uiRoot = path.resolve(siteRoot, "../../packages/ui");
 
 export const galleryDataFile = path.join(siteRoot, ".generated/gallery.json");
+export const galleryCodeFolder = path.join(siteRoot, "public/gallery-code");
 
 interface BuiltItem {
   name: string;
@@ -101,5 +104,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   }
   await mkdir(path.dirname(galleryDataFile), { recursive: true });
   await writeFile(galleryDataFile, `${JSON.stringify({ blocks, libraries })}\n`);
+  await rm(galleryCodeFolder, { recursive: true, force: true });
+  await mkdir(galleryCodeFolder, { recursive: true });
+  for (const block of blocks) {
+    await writeFile(
+      path.join(galleryCodeFolder, `${block.name}.json`),
+      `${JSON.stringify({ files: block.files })}\n`,
+    );
+  }
   console.log(`✔ ${blocks.length} gallery examples recorded with their code and libraries`);
 }

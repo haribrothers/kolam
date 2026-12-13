@@ -14,7 +14,8 @@
         "public/r/**",
         "public/r-staging/**",
         "public/playground/**",
-        "public/type-fonts/**"
+        "public/type-fonts/**",
+        "public/gallery-code/**"
       ]
     },
     "typecheck": {
