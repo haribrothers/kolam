@@ -127,7 +127,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await expect(kolamJsonCode(page)).toContainText('"look": "glass"');
   });
 
-  test("the Fonts step offers seven pairings by their ids and Other, and writes the chosen fonts", async ({
+  test("the Fonts step offers seven pairings by their ids, three with a note, and Other, and writes the chosen fonts", async ({
     page,
   }) => {
     await demo(page).focus();
@@ -136,16 +136,23 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
     await expect(demo(page)).toContainText("? Fonts for headings, body and code");
     const options = demo(page).getByRole("list", { name: "Fonts for headings, body and code" });
     await expect(options.getByRole("listitem")).toHaveText([
-      /Kolam\s*geist\/geist\/geist-mono/,
-      /Editorial\s*fraunces\/inter\/jetbrains-mono/,
+      /Kolam\s*geist\/geist\/geist-mono\s*default · neutral, compact$/,
+      /Editorial\s*fraunces\/inter\/jetbrains-mono$/,
       /Plex\s*ibm-plex-serif\/ibm-plex-sans\/ibm-plex-mono/,
       /Source\s*source-serif-4\/source-sans-3\/source-code-pro/,
-      /Product\s*manrope\/manrope\/jetbrains-mono/,
-      /Devanagari\s*noto-serif-devanagari\/mukta\/jetbrains-mono/,
-      /Tamil\s*anek-tamil\/hind-madurai\/geist-mono/,
+      /Product\s*manrope\/manrope\/jetbrains-mono$/,
+      /Devanagari\s*noto-serif-devanagari\/mukta\/jetbrains-mono\s*Hindi, Marathi$/,
+      /Tamil\s*anek-tamil\/hind-madurai\/geist-mono\s*Tamil$/,
       /Other\s*pick on kolamui\.com\/type, then pass --font/,
     ]);
     await expect(options.locator('li[aria-current="true"]')).toContainText("Kolam");
+    // The notes line up in a column of their own after the ids.
+    const notes = options.locator("[data-slot=option-note]");
+    await expect(notes).toHaveText(["default · neutral, compact", "Hindi, Marathi", "Tamil"]);
+    const noteLefts = await notes.evaluateAll((notes) =>
+      notes.map((note) => Math.round(note.getBoundingClientRect().left)),
+    );
+    expect(new Set(noteLefts).size).toBe(1);
     await expect(await kolamJson(page)).not.toContainText('"themeSeed"');
     await demo(page).focus();
     await page.keyboard.press("ArrowDown");

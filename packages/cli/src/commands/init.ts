@@ -87,6 +87,12 @@ const lookChoices: { value: (typeof builtInLookIds)[number]; hint: string }[] = 
 const promptPairings = ["kolam", "editorial", "plex", "source", "product", "devanagari", "tamil"]
   .map((id) => fontPairings.find((pairing) => pairing.id === id))
   .filter((pairing): pairing is FontPairing => pairing !== undefined);
+/** The dim note after a pairing's ids in the Fonts prompt; the others have none. */
+const pairingNotes: Readonly<Record<string, string>> = {
+  kolam: "default · neutral, compact",
+  devanagari: "Hindi, Marathi",
+  tamil: "Tamil",
+};
 /** The Fonts prompt's last option: any other fonts, picked on the Type page and passed as --font. */
 const OTHER_FONTS = "other";
 /** Where to pick other fonts. */
@@ -206,6 +212,7 @@ export function initPromptSteps(): Step[] {
           value: pairing.id,
           label: pairing.name,
           hint: pairingSpec(pairing),
+          ...(pairingNotes[pairing.id] ? { note: pairingNotes[pairing.id] } : {}),
         })),
         { value: OTHER_FONTS, label: "Other", hint: `pick on ${typePage}, then pass --font` },
       ],

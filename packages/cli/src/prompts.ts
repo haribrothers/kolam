@@ -1,4 +1,5 @@
 import { emitKeypressEvents } from "node:readline";
+import { styleText } from "node:util";
 import { isCancel, multiselect, select } from "@clack/prompts";
 import { KolamError } from "@kolamui/registry";
 
@@ -6,6 +7,8 @@ export interface Choice<T extends string> {
   value: T;
   label: string;
   hint?: string;
+  /** A dim note after the hint, such as "Hindi, Marathi". */
+  note?: string;
 }
 
 /** A question in a series: a single choice or several. */
@@ -18,6 +21,25 @@ export type Step =
       options: Choice<string>[];
       initial: string[];
     };
+
+/**
+ * The options as the prompt library takes them. When any option carries a note, every row shows
+ * its label, hint and dim note in aligned columns, since the library shows a hint only on the
+ * focused row; otherwise the options pass through as they are.
+ */
+export function promptOptions(options: Choice<string>[]): Choice<string>[] {
+  if (!options.some((option) => option.note)) return options;
+  const labelWidth = Math.max(...options.map((option) => option.label.length));
+  const hintWidth = Math.max(...options.map((option) => option.hint?.length ?? 0));
+  return options.map(({ value, label, hint, note }) => {
+    const columns = note
+      ? `${label.padEnd(labelWidth)}  ${(hint ?? "").padEnd(hintWidth)}  ${styleText("dim", note)}`
+      : hint
+        ? `${label.padEnd(labelWidth)}  ${hint}`
+        : label;
+    return { value, label: columns };
+  });
+}
 
 /** Thrown when the person presses Ctrl-C: the command exits 1 and writes nothing. */
 export class Cancelled extends KolamError {
@@ -46,7 +68,7 @@ export async function askAll(steps: Step[]): Promise<Record<string, string | str
         step.kind === "select"
           ? await select({
               message: step.message,
-              options: step.options,
+              options: promptOptions(step.options),
               initialValue: (answers[step.key] as string | undefined) ?? step.initial,
             })
           : await multiselect({

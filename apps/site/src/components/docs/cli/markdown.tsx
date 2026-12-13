@@ -37,7 +37,7 @@ async function InitReplay() {
       const options = prompt.options
         .map((option) => {
           const chosen = prompt.initial.includes(option.value) ? " (default)" : "";
-          return `  - ${option.label}${option.hint ? `: ${option.hint}` : ""}${chosen}`;
+          return `  - ${option.label}${option.hint ? `: ${option.hint}` : ""}${option.note ? ` · ${option.note}` : ""}${chosen}`;
         })
         .join("\n");
       const flag = prompt.flag ? ` (\`${prompt.flag}\`)` : "";

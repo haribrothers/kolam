@@ -15,7 +15,7 @@ import { Kbd } from "@internal/ui/components/kbd";
 import { Stepper } from "@internal/ui/components/stepper";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
 import Link from "next/link";
-import { type KeyboardEvent, useEffect, useMemo, useState } from "react";
+import { type CSSProperties, type KeyboardEvent, useEffect, useMemo, useState } from "react";
 import { proseLink } from "@/components/site/styles";
 import type { InitFile } from "@/lib/init-run";
 import { CodeBlock } from "../code-block";
@@ -29,7 +29,8 @@ export interface InitPrompt {
   /** The flag that answers this prompt, shown under the step's name, such as "--look glass". */
   flag?: string;
   message: string;
-  options: { value: string; label: string; hint?: string }[];
+  /** Each option; a note is a dim aside after the hint, as on the Fonts prompt. */
+  options: { value: string; label: string; hint?: string; note?: string }[];
   initial: string[];
   multiple?: boolean;
 }
@@ -181,6 +182,20 @@ function CheckMark() {
       <path d="M5 12.5l4.5 4.5L19 7.5" />
     </svg>
   );
+}
+
+/**
+ * A prompt whose options carry notes lines up its labels and hints in columns, as the CLI does, so
+ * the notes sit in a column of their own; other prompts leave both widths auto.
+ */
+function promptColumns(prompt: InitPrompt): CSSProperties | undefined {
+  if (!prompt.options.some((option) => option.note)) return undefined;
+  const widest = (texts: (string | undefined)[]) =>
+    `${Math.max(...texts.map((text) => text?.length ?? 0))}ch`;
+  return {
+    "--label-width": widest(prompt.options.map((option) => option.label)),
+    "--hint-width": widest(prompt.options.map((option) => option.hint)),
+  } as CSSProperties;
 }
 
 /**
@@ -353,7 +368,7 @@ export function InitReplayDemo({
               <TypedLine key={`${i}-${line}`} line={line} animate={typed && i === step - 1} />
             ))}
             {prompt ? (
-              <div aria-live="polite">
+              <div aria-live="polite" style={promptColumns(prompt)}>
                 <TerminalLine line={`? ${prompt.message}`} />
                 <ul aria-label={prompt.message}>
                   {prompt.options.map((option, i) => {
@@ -370,15 +385,24 @@ export function InitReplayDemo({
                           {active ? "❯" : " "}
                         </span>
                         {prompt.multiple ? <span aria-hidden="true">{on ? "◼" : "◻"}</span> : null}
-                        <span className={on ? "font-semibold text-code-text" : "text-code-text"}>
+                        <span
+                          className={`w-(--label-width) shrink-0 ${on ? "font-semibold text-code-text" : "text-code-text"}`}
+                        >
                           {option.label}
                         </span>
                         {prompt.multiple ? (
                           <span className="sr-only">{on ? ", on" : ", off"}</span>
                         ) : null}
                         {option.hint ? (
-                          <span className={active ? "text-code-text" : "text-code-comment"}>
+                          <span
+                            className={`w-(--hint-width) shrink-0 ${active ? "text-code-text" : "text-code-comment"}`}
+                          >
                             {option.hint}
+                          </span>
+                        ) : null}
+                        {option.note ? (
+                          <span data-slot="option-note" className="text-code-comment">
+                            {option.note}
                           </span>
                         ) : null}
                       </li>

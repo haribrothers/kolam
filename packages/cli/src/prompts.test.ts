@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const cancel = Symbol("cancel");
@@ -15,7 +16,7 @@ vi.mock("@clack/prompts", () => {
   return { select: next, multiselect: next, isCancel: (value: unknown) => value === cancel };
 });
 
-const { askAll, Cancelled } = await import("./prompts");
+const { askAll, Cancelled, promptOptions } = await import("./prompts");
 
 const steps = [
   {
@@ -70,5 +71,25 @@ describe("askAll", () => {
     answers.push(cancel);
     keys.push("escape");
     await expect(askAll(steps)).rejects.toThrow("Cancelled. Nothing was written.");
+  });
+});
+
+describe("promptOptions", () => {
+  it("passes options without notes through as they are", () => {
+    const options = [{ value: "flat", label: "flat", hint: "Solid surfaces" }];
+    expect(promptOptions(options)).toBe(options);
+  });
+
+  it("lines up every row's label, hint and dim note when any option has a note", () => {
+    const rows = promptOptions([
+      { value: "kolam", label: "Kolam", hint: "geist/geist/geist-mono", note: "default" },
+      { value: "plex", label: "Plex", hint: "ibm-plex-serif/ibm-plex-sans/ibm-plex-mono" },
+      { value: "tamil", label: "Tamil", hint: "anek-tamil/hind-madurai/geist-mono", note: "Tamil" },
+    ]);
+    expect(rows.map((row) => [row.value, stripVTControlCharacters(row.label), row.hint])).toEqual([
+      ["kolam", "Kolam  geist/geist/geist-mono                      default", undefined],
+      ["plex", "Plex   ibm-plex-serif/ibm-plex-sans/ibm-plex-mono", undefined],
+      ["tamil", "Tamil  anek-tamil/hind-madurai/geist-mono          Tamil", undefined],
+    ]);
   });
 });

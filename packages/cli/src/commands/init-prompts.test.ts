@@ -30,22 +30,22 @@ describe("US-CLI-02 kolam init prompts", () => {
     ]);
   });
 
-  it("offers seven pairings by name with their ids as heading/body/code, Kolam selected, then Other", () => {
+  it("offers seven pairings by name with their ids as heading/body/code and three notes, Kolam selected, then Other", () => {
     const font = initPromptSteps().find((step) => step.key === "font");
     expect(font).toMatchObject({
       kind: "select",
       message: "Fonts for headings, body and code",
       initial: "kolam",
     });
-    expect(font?.options.map((option) => [option.label, option.hint])).toEqual([
-      ["Kolam", "geist/geist/geist-mono"],
-      ["Editorial", "fraunces/inter/jetbrains-mono"],
-      ["Plex", "ibm-plex-serif/ibm-plex-sans/ibm-plex-mono"],
-      ["Source", "source-serif-4/source-sans-3/source-code-pro"],
-      ["Product", "manrope/manrope/jetbrains-mono"],
-      ["Devanagari", "noto-serif-devanagari/mukta/jetbrains-mono"],
-      ["Tamil", "anek-tamil/hind-madurai/geist-mono"],
-      ["Other", "pick on kolamui.com/type, then pass --font"],
+    expect(font?.options.map((option) => [option.label, option.hint, option.note])).toEqual([
+      ["Kolam", "geist/geist/geist-mono", "default · neutral, compact"],
+      ["Editorial", "fraunces/inter/jetbrains-mono", undefined],
+      ["Plex", "ibm-plex-serif/ibm-plex-sans/ibm-plex-mono", undefined],
+      ["Source", "source-serif-4/source-sans-3/source-code-pro", undefined],
+      ["Product", "manrope/manrope/jetbrains-mono", undefined],
+      ["Devanagari", "noto-serif-devanagari/mukta/jetbrains-mono", "Hindi, Marathi"],
+      ["Tamil", "anek-tamil/hind-madurai/geist-mono", "Tamil"],
+      ["Other", "pick on kolamui.com/type, then pass --font", undefined],
     ]);
   });
 });
