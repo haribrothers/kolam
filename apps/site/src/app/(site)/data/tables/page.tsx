@@ -2,8 +2,7 @@ import { Button } from "@internal/ui/components/button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Gallery } from "@/components/data-galleries/gallery";
-import { tablePreviews } from "@/components/data-galleries/table-previews";
+import { TablesGallery } from "@/components/data-galleries/tables-gallery";
 import { InlineCode } from "@/components/site-pages/page-heading";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
@@ -39,7 +38,7 @@ export default function TablesPage() {
       }
       current="/data/tables"
     >
-      <Gallery groups={groups} previews={tablePreviews} label="Table examples" />
+      <TablesGallery groups={groups} />
     </SitePage>
   );
 }

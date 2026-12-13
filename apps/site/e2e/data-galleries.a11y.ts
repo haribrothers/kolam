@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { example, openTables, preview } from "./support/tables-gallery";
+import { example, livePreview, openTables, preview } from "./support/tables-gallery";
 
 // Axe over the Tables gallery in light and dark, at desktop and phone widths, with a card's Code
 // view, a column menu, an open detail panel and a cell editor showing.
@@ -35,14 +35,14 @@ for (const scheme of ["light", "dark"] as const) {
     await preview(page, "table-expandable-rows")
       .getByRole("button", { name: "Show details for Hannah Becker" })
       .click();
-    const editing = preview(page, "table-inline-editing");
+    const editing = await livePreview(page, "table-inline-editing");
     await editing.locator("td", { hasText: "₹1,499" }).dblclick();
     await editing.getByRole("textbox").fill("x");
     await editing.getByRole("textbox").press("Enter");
     await expect(editing.getByText("Enter a number")).toBeVisible();
     expect(await axe(page)).toEqual([]);
     await editing.getByRole("textbox").press("Escape");
-    await preview(page, "table-pinned-columns")
+    await (await livePreview(page, "table-pinned-columns"))
       .getByRole("button", { name: "Country column menu" })
       .click();
     await expect(page.getByRole("menu")).toBeVisible();

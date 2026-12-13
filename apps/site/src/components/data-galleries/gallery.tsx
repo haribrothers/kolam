@@ -5,10 +5,11 @@ import { Button } from "@internal/ui/components/button";
 import { Input } from "@internal/ui/components/input";
 import { Select, SelectGroup, SelectItem } from "@internal/ui/components/select";
 import { focusRing } from "@internal/ui/system/control";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ComponentType, useEffect, useMemo, useState } from "react";
 import { FilterChips } from "@/components/site-pages/filter-chips";
 import { type GalleryChipId, type GalleryGroup, galleryChips, shownGroups } from "@/lib/gallery";
 import { ExampleCard } from "./example-card";
+import type { BlockLoader } from "./lazy-preview";
 
 function SearchIcon() {
   return (
@@ -60,6 +61,9 @@ function useInView(names: readonly string[]): string | undefined {
   return current;
 }
 
+/** Stands in for a block the gallery doesn't have, and fails loudly when it is needed. */
+const missingBlock: BlockLoader = () => Promise.reject(new Error("The gallery has no such block."));
+
 /** Scrolls to an example and puts its name in the address, as a link to it would. */
 function goTo(name: string) {
   const element = document.getElementById(name);
@@ -72,15 +76,20 @@ function goTo(name: string) {
 /**
  * A data gallery: chips for each group and the new examples, a filter field, a rail of every
  * example on a wide screen (a Jump to select below 1024 px) and the example cards by group.
- * `previews` holds each example's live block by name.
+ * `blocks` loads each example's live block by name; the first `serverRendered` examples are served
+ * with their block as a static preview, the rest with `placeholder` until they near the window.
  */
 export function Gallery({
   groups,
-  previews,
+  blocks,
+  serverRendered,
+  placeholder,
   label,
 }: {
   groups: GalleryGroup[];
-  previews: Readonly<Record<string, ReactNode>>;
+  blocks: Readonly<Record<string, BlockLoader>>;
+  serverRendered: number;
+  placeholder: ComponentType<{ name: string }>;
   /** What the examples are, for the chips' and rail's names: "Table examples". */
   label: string;
 }) {
@@ -93,7 +102,16 @@ export function Gallery({
     [shown],
   );
   const current = useInView(names);
-  // Marks the gallery once it has hydrated, so checks wait for live previews, not the HTML.
+  const served = useMemo(
+    () =>
+      new Set(
+        groups
+          .flatMap((group) => group.examples.map((example) => example.name))
+          .slice(0, serverRendered),
+      ),
+    [groups, serverRendered],
+  );
+  // Marks the gallery once it has hydrated; each preview marks itself live once its block has.
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
 
@@ -216,7 +234,9 @@ export function Gallery({
                   <ExampleCard
                     key={example.name}
                     example={example}
-                    preview={previews[example.name]}
+                    load={blocks[example.name] ?? missingBlock}
+                    serverRendered={served.has(example.name)}
+                    placeholder={placeholder}
                   />
                 ))}
               </section>

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { example, openTables } from "./support/tables-gallery";
+import { example, livePreview, openTables } from "./support/tables-gallery";
 
 const order = [
   "table-basic",
@@ -133,7 +133,7 @@ test.describe("US-DATA-26 Browse table examples on the Tables gallery", () => {
       "aria-selected",
       "true",
     );
-    await expect(card.getByRole("tabpanel").getByRole("table")).toBeVisible();
+    await expect((await livePreview(page, "table-row-selection")).getByRole("table")).toBeVisible();
 
     await card.getByRole("button", { name: "Copy npx kolamui add table-row-selection" }).click();
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(

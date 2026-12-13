@@ -27,8 +27,13 @@ export interface GalleryBlock {
   files: GalleryFile[];
 }
 
-/** An example on a gallery page. */
-export interface GalleryExample extends GalleryBlock {
+/**
+ * An example on a gallery page. Its files are named only: their code loads when the card's code is
+ * first opened or copied, so the page doesn't carry it.
+ */
+export interface GalleryExample extends Omit<GalleryBlock, "files"> {
+  /** Its files' paths, its own file first. */
+  files: string[];
   /** The short name in the rail and the Jump to select. */
   label: string;
   /** Built in the latest round; marked "New". */
@@ -64,7 +69,12 @@ export function galleryGroups(plan: GalleryPlan, blocks: readonly GalleryBlock[]
     examples: group.examples.map((example) => {
       const block = blocks.find((entry) => entry.name === example.name);
       if (!block) throw new Error(`The registry has no block named ${example.name}.`);
-      return { ...block, label: example.label, isNew: example.isNew ?? false };
+      return {
+        ...block,
+        files: block.files.map((file) => file.path),
+        label: example.label,
+        isNew: example.isNew ?? false,
+      };
     }),
   }));
 }
@@ -130,6 +140,9 @@ export function usesLine(example: Pick<GalleryBlock, "uses" | "libraries">): str
   const adds = packages.length > 0 ? `adds ${packages.join(", ")}` : "";
   return [uses, adds].filter(Boolean).join(" · ");
 }
+
+/** Where a gallery example's files are served, as `{ files: GalleryFile[] }`. */
+export const galleryCodePath = (name: string) => `/gallery-code/${name}.json`;
 
 /** The code fence language of a file, for syntax colours. */
 export function fileLanguage(path: string): string {
