@@ -13,7 +13,8 @@
         ".open-next/**",
         "public/r/**",
         "public/r-staging/**",
-        "public/playground/**"
+        "public/playground/**",
+        "public/type-fonts/**"
       ]
     },
     "typecheck": {
