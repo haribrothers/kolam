@@ -44,10 +44,29 @@ type HeaderEntry = NavLink | NavGroup;
 
 const isGroup = (entry: HeaderEntry): entry is NavGroup => "pages" in entry;
 
-/** The header, in order: two links, four menus, then Studio and Pricing (D-196). */
+/** The header, in order: two links, five menus, then Studio and Pricing. */
 const headerEntries: readonly HeaderEntry[] = [
   { label: "Docs", href: "/docs" },
   { label: "Components", href: "/docs/components" },
+  {
+    label: "Data",
+    pages: [
+      {
+        label: "Tables",
+        href: "/data/tables",
+        flag: "data",
+        icon: "rows",
+        description: "Live data table examples: sort, filter, pin, group and edit.",
+      },
+      {
+        label: "Charts",
+        href: "/data/charts",
+        flag: "data",
+        icon: "chart-bar",
+        description: "Area, bar, line, donut, radar and radial charts by type.",
+      },
+    ],
+  },
   {
     label: "Animation",
     pages: [
@@ -140,8 +159,8 @@ const headerPages = (): NavLink[] =>
 
 /**
  * The sections that open only once their phase ships and that a build for `environment` doesn't
- * show yet, each with why. Staging shows the motion, effects and looks pages before their phase
- * ships.
+ * show yet, each with why. Staging shows the motion, effects, looks, icon and data pages before
+ * their phase ships.
  */
 export function heldBackSections(
   context?: PhaseContext,
@@ -171,8 +190,8 @@ const shown = (link: NavLink, context?: PhaseContext, environment?: SiteEnvironm
 
 /**
  * The header's items, in order, without the pages a build for `environment` doesn't show yet:
- * those whose phase hasn't shipped, except Motion, Effects, Looks and the icon pages, which
- * staging shows first. A menu with no page shown is left out, and a menu with one page shown is a
+ * those whose phase hasn't shipped, except Motion, Effects, Looks, the icon pages, Tables and
+ * Charts, which staging shows first. A menu with no page shown is left out, and a menu with one page shown is a
  * plain link named after that page.
  */
 export function headerNav(

@@ -99,7 +99,7 @@ function MenuPanel({ pages, current }: { pages: readonly NavPage[]; current?: st
 }
 
 /**
- * The sticky site header: logo, the Preview chip, Docs, Components, the Animation, Styling,
+ * The sticky site header: logo, the Preview chip, Docs, Components, the Data, Animation, Styling,
  * Graphics and Patterns menus, Studio and Pricing, docs search, GitHub, the theme toggle and Open
  * Studio. From 768 to 1023 px search shrinks to an icon and the items that don't fit move into the
  * menu button; below 768 px the row keeps only the logo, a search button and the menu button.

@@ -16,6 +16,8 @@ test.describe("US-SITE-10 phone menu", () => {
     await expect(nav.getByRole("link")).toHaveText([
       "Docs",
       "Components",
+      "Tables",
+      "Charts",
       "Motion",
       "Effects",
       "Themes",
@@ -24,8 +26,9 @@ test.describe("US-SITE-10 phone menu", () => {
       "Illustrations",
       "Avatars",
     ]);
-    // Staging shows Animation, Styling and Graphics; Patterns waits for its phase.
+    // Staging shows Data, Animation, Styling and Graphics; Patterns waits for its phase.
     await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
+      "Data",
       "Animation",
       "Styling",
       "Graphics",
@@ -40,6 +43,8 @@ test.describe("US-SITE-10 phone menu", () => {
       "page",
     );
     for (const [name, href] of [
+      ["Tables", "/data/tables"],
+      ["Charts", "/data/charts"],
       ["Motion", "/motion"],
       ["Effects", "/effects"],
       ["Looks", "/looks"],
@@ -63,6 +68,7 @@ test.describe("US-SITE-10 phone menu", () => {
 
   test("marks the current page under its group", async ({ page }) => {
     for (const [path, name] of [
+      ["/data/tables", "Tables"],
       ["/motion", "Motion"],
       ["/effects/marquee", "Effects"],
       ["/looks", "Looks"],

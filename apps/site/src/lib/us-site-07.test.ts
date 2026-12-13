@@ -29,10 +29,11 @@ const link = (items: HeaderItem[], label: string) =>
   headerLinks(items).find((entry) => entry.label === label);
 
 describe("US-SITE-07 site header and theme toggle", () => {
-  it("has seven items once every phase has shipped: Docs, Components, four menus, Studio and Pricing", () => {
+  it("has nine items once every phase has shipped: Docs, Components, five menus, Studio and Pricing", () => {
     expect(header(6)).toEqual([
       "Docs",
       "Components",
+      "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
       "Styling (Themes, Looks)",
       "Graphics (Icons, Illustrations, Avatars)",
@@ -68,6 +69,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(header(3)).toEqual([
       "Docs",
       "Components",
+      "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
       "Styling (Themes, Looks)",
       "Graphics (Icons, Illustrations, Avatars)",
@@ -79,10 +81,11 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(header(6)).toContain("Pricing");
   });
 
-  it("shows the motion, effects, looks and icon pages on staging before phase 3 ships, and nothing else early", () => {
+  it("shows the data, motion, effects, looks and icon pages on staging before phase 3 ships, and nothing else early", () => {
     const early = [
       "Docs",
       "Components",
+      "Data (Tables, Charts)",
       "Animation (Motion, Effects)",
       "Styling (Themes, Looks)",
       "Graphics (Icons, Illustrations, Avatars)",
@@ -90,6 +93,42 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(header(1, "staging")).toEqual(early);
     expect(header(2, "staging")).toEqual(early);
     expect(header(6, "staging")).toEqual(header(6, "production"));
+  });
+
+  it("puts Data after Components, with Tables and Charts described and linked to their galleries", () => {
+    const nav = headerNav({ shippedPhase: 3 });
+    const data = nav.find((item) => item.label === "Data");
+    expect(nav.indexOf(data as HeaderItem)).toBe(2);
+    expect(
+      data?.kind === "menu" && data.pages.map((page) => [page.label, page.href, page.icon]),
+    ).toEqual([
+      ["Tables", "/data/tables", "rows"],
+      ["Charts", "/data/charts", "chart-bar"],
+    ]);
+    expect(data?.kind === "menu" && data.pages.map((page) => page.description)).toEqual([
+      "Live data table examples: sort, filter, pin, group and edit.",
+      "Area, bar, line, donut, radar and radial charts by type.",
+    ]);
+    // Type joins Styling only once its page ships.
+    const styling = nav.find((item) => item.label === "Styling");
+    expect(styling?.kind === "menu" && styling.pages.map((page) => page.label)).toEqual([
+      "Themes",
+      "Looks",
+    ]);
+  });
+
+  it("marks Data on the Tables and Charts galleries, with tabs between them", () => {
+    for (const nav of [headerNav({ shippedPhase: 1 }, "staging"), headerNav({ shippedPhase: 3 })]) {
+      expect(currentGroup("/data/tables", nav)).toBe("Data");
+      expect(currentGroup("/data/charts", nav)).toBe("Data");
+      expect(currentSection("/data/tables", nav)).toBe("/data/tables");
+      expect(currentSection("/data/charts", nav)).toBe("/data/charts");
+    }
+    expect(
+      sectionTabs("/data/tables", { shippedPhase: 3 })?.pages.map((page) => page.label),
+    ).toEqual(["Tables", "Charts"]);
+    expect(sectionTabs("/data/tables", { shippedPhase: 2 })).toBeUndefined();
+    expect(sectionTabs("/data/tables", { shippedPhase: 2 }, "staging")?.label).toBe("Data");
   });
 
   it("links Motion to the preset gallery and Effects to the effects gallery", () => {

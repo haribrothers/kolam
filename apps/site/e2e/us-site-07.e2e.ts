@@ -22,10 +22,11 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Animation, Styling and Graphics before phase 3 ships; Patterns, Studio and
-    // Pricing wait for their phases.
+    // Staging shows Data, Animation, Styling and Graphics before phase 3 ships; Patterns, Studio
+    // and Pricing wait for their phases.
     await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
     await expect(mainNav(page).getByRole("button")).toHaveText([
+      "Data",
       "Animation",
       "Styling",
       "Graphics",
@@ -54,6 +55,26 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       await expect(link).toContainText(description);
       await expect(link.locator("svg")).toBeVisible();
     }
+  });
+
+  test("opens the Data menu after Components with Tables and Charts, each described", async ({
+    page,
+  }) => {
+    await page.goto("/docs/installation");
+    await mainNav(page).getByRole("button", { name: "Data" }).click();
+    for (const [name, description, href] of [
+      ["Tables", "Live data table examples: sort, filter, pin, group and edit.", "/data/tables"],
+      ["Charts", "Area, bar, line, donut, radar and radial charts by type.", "/data/charts"],
+    ] as const) {
+      const link = page.getByRole("link", { name: new RegExp(`^${name}`) });
+      await expect(link).toHaveAttribute("href", href);
+      await expect(link).toContainText(description);
+      await expect(link.locator("svg")).toBeVisible();
+    }
+    // Type joins Styling once its page ships.
+    await page.keyboard.press("Escape");
+    await mainNav(page).getByRole("button", { name: "Styling" }).click();
+    await expect(page.getByRole("link", { name: /^Type/ })).toHaveCount(0);
   });
 
   test("opens a menu with Enter, moves through it with the arrow keys and closes it with Esc", async ({
@@ -105,6 +126,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     page,
   }) => {
     for (const [path, group] of [
+      ["/data/tables", "Data"],
       ["/motion", "Animation"],
       ["/motion/fade-up", "Animation"],
       ["/effects", "Animation"],
@@ -241,10 +263,11 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto("/docs/installation");
       await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
-      await expect(mainNav(page).getByRole("button")).toHaveText([
+      // Five items fit the row; Graphics moves into the menu button.
+      await expect(mainNav(page).getByRole("button").filter({ visible: true })).toHaveText([
+        "Data",
         "Animation",
         "Styling",
-        "Graphics",
       ]);
       await expect(header(page).getByRole("link", { name: /^Preview/ })).toBeVisible();
       // Search shrinks to an icon; GitHub and the theme toggle move into the menu button.

@@ -182,9 +182,11 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
       ["/marketplace", "ships in phase 11"],
     ]);
     expect(heldBackSections({ shippedPhase: 12 }).size).toBe(0);
-    // Production holds the motion, effects, looks and icon pages back until phase 3, in header
-    // order; staging shows them.
-    expect([...heldBackSections({ shippedPhase: 2 }, "production")].slice(0, 5)).toEqual([
+    // Production holds the data, motion, effects, looks and icon pages back until phase 3, in
+    // header order; staging shows them.
+    expect([...heldBackSections({ shippedPhase: 2 }, "production")].slice(0, 7)).toEqual([
+      ["/data/tables", "ships in phase 3"],
+      ["/data/charts", "ships in phase 3"],
       ["/motion", "ships in phase 3"],
       ["/effects", "ships in phase 3"],
       ["/looks", "ships in phase 3"],

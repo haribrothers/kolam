@@ -120,7 +120,7 @@ export const phaseFlags = {
   data: {
     phase: 3,
     description:
-      "The data table and charts block pages (data-table-01 and charts-01) in production",
+      "Data (Tables and Charts) in the site header, and the data galleries and block pages in production",
   },
   blocks: { phase: 4, description: "Blocks in the site header, footer, 404 page and search" },
   templates: { phase: 4, description: "Templates in the site header" },
