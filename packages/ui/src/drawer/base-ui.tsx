@@ -6,11 +6,14 @@ import { Button } from "../button";
 import {
   type DrawerContentProps,
   DrawerContext,
+  DrawerDragContext,
+  type DrawerHeaderProps,
   type DrawerProps,
   type DrawerSectionProps,
   type DrawerTextProps,
   type DrawerTriggerProps,
   drawerStyles,
+  useDragArea,
   useDrawer,
   useDrawerGesture,
   useOpenState,
@@ -30,11 +33,12 @@ export function Drawer({
   snapPoints,
   modal = true,
   container,
+  onSnapChange,
   children,
 }: DrawerProps) {
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
   return (
-    <DrawerContext value={{ open: isOpen, setOpen, snapPoints, modal, container }}>
+    <DrawerContext value={{ open: isOpen, setOpen, snapPoints, modal, container, onSnapChange }}>
       <BaseDialog.Root
         open={isOpen}
         modal={modal && !container}
@@ -80,9 +84,20 @@ export function DrawerContent({
   className,
   children,
   "aria-label": ariaLabel,
+  id,
+  initialFocus,
+  finalFocus,
+  handleLabels,
 }: DrawerContentProps) {
-  const { open, setOpen, snapPoints, modal, container } = useDrawer("DrawerContent");
-  const gesture = useDrawerGesture({ open, snapPoints, container, close: () => setOpen(false) });
+  const { open, setOpen, snapPoints, modal, container, onSnapChange } = useDrawer("DrawerContent");
+  const gesture = useDrawerGesture({
+    open,
+    snapPoints,
+    container,
+    close: () => setOpen(false),
+    onSnapChange,
+    handleLabels,
+  });
   const parts = drawerStyles({ contained: Boolean(container) });
   return (
     <BaseDialog.Portal container={container ?? undefined}>
@@ -92,21 +107,32 @@ export function DrawerContent({
       <BaseDialog.Popup
         ref={gesture.popupRef}
         data-slot="drawer-content"
+        id={id}
         aria-label={ariaLabel}
         className={parts.popup({ className })}
+        {...(initialFocus ? { initialFocus } : {})}
+        {...(finalFocus ? { finalFocus } : {})}
         {...gesture.popupProps}
       >
         <div className={styles.handle()} {...gesture.handleProps}>
           <span className={styles.handleBar()} />
         </div>
-        {children}
+        <DrawerDragContext value={gesture.dragProps}>{children}</DrawerDragContext>
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   );
 }
 
-export function DrawerHeader({ className, ...props }: DrawerSectionProps) {
-  return <div data-slot="drawer-header" className={styles.header({ className })} {...props} />;
+export function DrawerHeader({ className, dragArea, ...props }: DrawerHeaderProps) {
+  const drag = useDragArea(dragArea);
+  return (
+    <div
+      data-slot="drawer-header"
+      className={styles.header({ className: [dragArea ? styles.dragArea() : "", className] })}
+      {...props}
+      {...drag}
+    />
+  );
 }
 
 /** The drawer's name, read out when it opens. */

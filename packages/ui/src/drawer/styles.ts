@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
+  type RefObject,
   useCallback,
   useContext,
   useEffect,
@@ -46,6 +47,8 @@ export const drawerStyles = tv({
     ],
     handleBar: "h-1 w-10 rounded-full bg-border",
     header: "flex shrink-0 flex-col gap-1 px-4 pt-2 pb-3",
+    // A header that drags the panel like the handle; its buttons, tabs and fields still press.
+    dragArea: "cursor-grab touch-none select-none data-dragging:cursor-grabbing",
     title: "font-semibold text-base text-foreground",
     description: "text-muted-foreground text-sm",
     body: "min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-3",
@@ -79,6 +82,8 @@ export interface DrawerProps {
   modal?: boolean;
   /** Where the drawer renders. Defaults to the end of the document body. */
   container?: HTMLElement | null;
+  /** Called with the index of the snap point the open drawer settles at, smallest first. */
+  onSnapChange?: (index: number) => void;
   children?: ReactNode;
 }
 
@@ -97,9 +102,22 @@ export interface DrawerContentProps {
   children?: ReactNode;
   /** Names the drawer when it has no DrawerTitle. */
   "aria-label"?: string;
+  /** The panel's id, for a control outside it that names it in `aria-controls`. */
+  id?: string;
+  /** The element focused when the drawer opens; by default its first focusable element. */
+  initialFocus?: RefObject<HTMLElement | null>;
+  /** The element focused when the drawer closes; by default the trigger. */
+  finalFocus?: RefObject<HTMLElement | null>;
+  /** The snap handle's names, for a drawer with more than one snap point. */
+  handleLabels?: { expand: string; collapse: string };
 }
 
 export type DrawerSectionProps = ComponentProps<"div">;
+
+export interface DrawerHeaderProps extends DrawerSectionProps {
+  /** Lets the header drag the panel, like the handle, from anywhere but its controls. */
+  dragArea?: boolean;
+}
 
 export interface DrawerTextProps {
   className?: string;
@@ -112,6 +130,7 @@ export interface DrawerState {
   snapPoints: (number | string)[] | undefined;
   modal: boolean;
   container: HTMLElement | null | undefined;
+  onSnapChange: ((index: number) => void) | undefined;
 }
 
 export const DrawerContext = createContext<DrawerState | null>(null);
@@ -120,6 +139,34 @@ export function useDrawer(part: string): DrawerState {
   const state = useContext(DrawerContext);
   if (!state) throw new Error(`${part} must be inside a Drawer.`);
   return state;
+}
+
+type DragProps = Pick<
+  ComponentProps<"div">,
+  "onPointerDown" | "onPointerMove" | "onPointerUp" | "onPointerCancel"
+> & { "data-dragging"?: string };
+
+/** The panel's drag handlers, for a header that drags it too. */
+export const DrawerDragContext = createContext<DragProps | null>(null);
+
+/** Controls inside a drag area that press rather than drag. */
+const pressable =
+  "button, a, input, select, textarea, label, [role=button], [role=tab], [role=switch], [role=combobox], [tabindex]";
+
+/** The props that make a header a drag area, when it asks to be one. */
+export function useDragArea(dragArea: boolean | undefined) {
+  const drag = useContext(DrawerDragContext);
+  if (!dragArea || !drag) return {};
+  return {
+    ...drag,
+    "data-drag-area": "",
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      const control = (event.target as Element).closest(pressable);
+      if (control && control !== event.currentTarget && event.currentTarget.contains(control))
+        return;
+      drag.onPointerDown?.(event);
+    },
+  };
 }
 
 /** Lets a description tell its panel that it is there, so the panel can point at it. */
@@ -214,6 +261,8 @@ export function settle(heights: readonly number[], visible: number, velocity: nu
 }
 
 interface Drag {
+  /** Whether the drag started on the handle rather than on a header that drags. */
+  fromHandle: boolean;
   pointerId: number;
   startY: number;
   base: number;
@@ -239,11 +288,15 @@ export function useDrawerGesture({
   snapPoints,
   container,
   close,
+  onSnapChange,
+  handleLabels = { expand: "Expand drawer", collapse: "Collapse drawer" },
 }: {
   open: boolean;
   snapPoints: readonly (number | string)[] | undefined;
   container: HTMLElement | null | undefined;
   close: () => void;
+  onSnapChange?: ((index: number) => void) | undefined;
+  handleLabels?: { expand: string; collapse: string } | undefined;
 }) {
   const popupRef = useRef<HTMLDivElement | null>(null);
   const [viewport, setViewport] = useState(0);
@@ -276,10 +329,18 @@ export function useDrawerGesture({
       : panelHeight - (heights[Math.min(index, heights.length - 1)] ?? 0);
   const offset = dragOffset ?? closingOffset ?? restOffset;
 
-  const onPointerDown = (event: PointerEvent<HTMLElement>) => {
+  const settledIndex = heights.length > 0 ? Math.min(index, heights.length - 1) : undefined;
+  const reportSnap = useRef(onSnapChange);
+  reportSnap.current = onSnapChange;
+  useEffect(() => {
+    if (open && settledIndex !== undefined) reportSnap.current?.(settledIndex);
+  }, [open, settledIndex]);
+
+  const startDrag = (event: PointerEvent<HTMLElement>, fromHandle: boolean) => {
     if (event.button !== 0 || !popupRef.current) return;
     event.currentTarget.setPointerCapture?.(event.pointerId);
     drag.current = {
+      fromHandle,
       pointerId: event.pointerId,
       startY: event.clientY,
       base: restOffset,
@@ -291,6 +352,7 @@ export function useDrawerGesture({
     };
     setDragOffset(restOffset);
   };
+  const onPointerDown = (event: PointerEvent<HTMLElement>) => startDrag(event, true);
 
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const current = drag.current;
@@ -311,7 +373,8 @@ export function useDrawerGesture({
     const current = drag.current;
     if (!current || current.pointerId !== event.pointerId) return;
     drag.current = null;
-    justDragged.current = current.moved;
+    // Only the handle is also a button, whose click after a drag is ignored.
+    if (current.fromHandle) justDragged.current = current.moved;
     // A pause before letting go is not a flick.
     const velocity = event.timeStamp - current.lastTime > 100 ? 0 : current.velocity;
     const moved = Math.max(0, current.base + event.clientY - current.startY);
@@ -357,8 +420,16 @@ export function useDrawerGesture({
   const snaps = heights.length > 1;
 
   const dragging = dragOffset !== null;
+  const dragProps: DragProps = {
+    "data-dragging": dragging ? "" : undefined,
+    onPointerDown: (event) => startDrag(event, false),
+    onPointerMove,
+    onPointerUp,
+    onPointerCancel,
+  };
   return {
     popupRef,
+    dragProps,
     snapIndex: heights.length > 0 ? index : undefined,
     popupProps: {
       "data-dragging": dragging ? "" : undefined,
@@ -375,7 +446,7 @@ export function useDrawerGesture({
         ? {
             role: "button",
             tabIndex: 0,
-            "aria-label": index >= last ? "Collapse drawer" : "Expand drawer",
+            "aria-label": index >= last ? handleLabels.collapse : handleLabels.expand,
             onClick,
             onKeyDown,
           }
