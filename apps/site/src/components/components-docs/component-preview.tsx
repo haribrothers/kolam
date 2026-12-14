@@ -3,6 +3,7 @@
 import type { ComponentProp } from "@internal/registry-build/component-docs";
 import { Button } from "@internal/ui/components/button";
 import { CopyButton } from "@internal/ui/components/copy-button";
+import { Drawer, DrawerBody, DrawerContent, DrawerHeader } from "@internal/ui/components/drawer";
 import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown-menu";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
@@ -11,24 +12,29 @@ import { Toggle } from "@internal/ui/components/toggle";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { exampleControls } from "@internal/ui/controls";
 import { playgrounds } from "@internal/ui/playgrounds";
-import { fieldSurface, focusRing } from "@internal/ui/system/control";
+import { fieldSurface } from "@internal/ui/system/control";
 import {
   type ReactNode,
+  type RefObject,
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
 import { Control } from "@/components/live-playground/customise-panel";
 import {
+  CloseIcon,
   CodeIcon,
   MonitorIcon,
   PanelRightIcon,
   PhoneIcon,
   PreviewIcon,
+  SlidersIcon,
   TabletIcon,
 } from "@/components/site/icons";
 import {
@@ -93,6 +99,41 @@ const deviceWidth: Record<PreviewDevice, string> = {
   tablet: `${deviceFrames.tablet.width} px`,
   phone: `${deviceFrames.phone.width} px`,
 };
+
+/** The sticky site header's height: the stage sits just under it while the phone sheet is open. */
+const headerHeight = 64;
+
+/** The phone sheet's heights, as shares of the visible screen, half first. */
+const sheetShares = [0.45, 0.85];
+
+/** The least height the stage keeps above the phone sheet. */
+const minStageHeight = 200;
+
+/** The bottom safe-area inset (the home indicator), in pixels. */
+function safeAreaBottom(): number {
+  const probe = document.createElement("div");
+  probe.style.cssText =
+    "position:fixed;visibility:hidden;pointer-events:none;padding-bottom:env(safe-area-inset-bottom)";
+  document.body.append(probe);
+  const inset = Number.parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+  probe.remove();
+  return inset;
+}
+
+/**
+ * The phone sheet's half and full heights, in pixels: shares of the visible screen plus the bottom
+ * safe-area inset. Measured when the sheet opens, so a keyboard that comes up later, shrinking the
+ * visible screen, leaves the sheet at its height.
+ */
+function measureSheet(): number[] {
+  const screen = window.visualViewport?.height ?? window.innerHeight;
+  const inset = safeAreaBottom();
+  return sheetShares.map((share) => Math.round(screen * share + inset));
+}
+
+/** Elements Tab can reach. */
+const tabbable =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /** Whether the window is at least 640 px wide, where the rail sits beside the stage. */
 function useWide(): boolean {
@@ -253,8 +294,9 @@ function PrimitivesSwitch({
  * the stage shows the chosen example as written. Its Props tab swaps the stage to one instance of
  * the component with every prop a control can set, written as JSX under the stage; those props
  * start from the defaults on every page and for every example. The rail folds to a strip at the
- * right edge; the Code tab hides it. Under 640 px the rail folds into a Customise row under the
- * stage, without Device.
+ * right edge; the Code tab hides it. Under 640 px a Customise button in the toolbar opens the same
+ * tabs, without Device, in a non-modal sheet from the bottom: the stage stays in view and usable
+ * above it, and the sheet stays open until the reader closes it.
  */
 export function ComponentPreview({
   name,
@@ -270,13 +312,30 @@ export function ComponentPreview({
   const { settings, update, ready } = usePreviewSettings();
   const wide = useWide();
   const [tab, setTab] = useState("preview");
-  const [customiseOpen, setCustomiseOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetHeights, setSheetHeights] = useState<number[]>([]);
+  const [sheetSnap, setSheetSnap] = useState(0);
+  const customiseButton = useRef<HTMLButtonElement>(null);
+  const sheetHeader = useRef<HTMLDivElement>(null);
+  const previewArea = useRef<HTMLDivElement>(null);
+  const sheetId = useId();
+  // The sheet opens with focus on the selected tab.
+  const selectedTab = useMemo<RefObject<HTMLElement | null>>(
+    () => ({
+      get current() {
+        return (
+          sheetHeader.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ??
+          null
+        );
+      },
+    }),
+    [],
+  );
   const [announcement, setAnnouncement] = useState("");
   const [scrolled, setScrolled] = useState(false);
   // The phone menu renders inside the page's main landmark rather than at the end of the body.
   const [menuContainer, setMenuContainer] = useState<HTMLDivElement | null>(null);
   const headingId = useId();
-  const railBodyId = useId();
   const modeLabel = useId();
   const deviceLabel = useId();
   const primitivesLabel = useId();
@@ -341,6 +400,81 @@ export function ComponentPreview({
   const railId = useId();
   const codeTab = tab === "code";
   const single = railTab === "props";
+  // The phone sheet: open until the reader closes it, never on the Code tab or from 640 px.
+  const phoneSheet = sheetOpen && !wide && !codeTab;
+  const halfSheet = sheetHeights[0];
+  const sheetHeight = phoneSheet ? (sheetHeights[sheetSnap] ?? halfSheet) : undefined;
+
+  const toggleSheet = () => {
+    if (sheetOpen) {
+      setSheetOpen(false);
+      return;
+    }
+    setSheetHeights(measureSheet());
+    setSheetSnap(0);
+    setSheetOpen(true);
+  };
+
+  // While the sheet is open the page gets room at the bottom, so anything can scroll clear of it.
+  useLayoutEffect(() => {
+    if (sheetHeight === undefined) return;
+    const body = document.body;
+    const before = body.style.paddingBottom;
+    body.style.paddingBottom = `${sheetHeight}px`;
+    return () => {
+      body.style.paddingBottom = before;
+    };
+  }, [sheetHeight]);
+
+  // Opening the sheet brings the stage up to just under the header.
+  useLayoutEffect(() => {
+    if (!phoneSheet || !previewArea.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({
+      top: previewArea.current.getBoundingClientRect().top + window.scrollY - headerHeight,
+      behavior: reduce ? "instant" : "smooth",
+    });
+  }, [phoneSheet]);
+
+  // Turning the phone measures the sheet again; a keyboard, which changes only the height, doesn't.
+  useEffect(() => {
+    if (!sheetOpen) return;
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      setSheetHeights(measureSheet());
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [sheetOpen]);
+
+  // The sheet sits at the end of the page, so Tab past its last control goes back to the
+  // Customise button, and the next Tab on to More.
+  useEffect(() => {
+    if (!phoneSheet) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || event.shiftKey) return;
+      const panel = document.getElementById(sheetId);
+      if (!panel || !(document.activeElement instanceof HTMLElement)) return;
+      const focusable = [...panel.querySelectorAll<HTMLElement>(tabbable)].filter(
+        (element) => element.tabIndex >= 0 && element.getClientRects().length > 0,
+      );
+      if (focusable.at(-1) !== document.activeElement) return;
+      event.preventDefault();
+      customiseButton.current?.focus({ preventScroll: true });
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [phoneSheet, sheetId]);
+
+  // From 640 px the sheet gives way to the rail beside the stage, open on the same tab.
+  useEffect(() => {
+    if (!wide || !sheetOpen) return;
+    setSheetOpen(false);
+    if (sheet) setSheetRail(true);
+    else update({ rail: "open" });
+  }, [wide, sheetOpen, sheet, update]);
 
   const openRailTab = useCallback(
     (next: PreviewRailTab) => {
@@ -534,14 +668,23 @@ export function ComponentPreview({
       </div>
     );
 
+  const propsCount = (testId = "props-count") =>
+    changedCount > 0 ? (
+      <span
+        data-testid={testId}
+        className="rounded-full bg-accent-subtle px-1.5 font-medium text-accent-text text-xs tabular-nums"
+      >
+        <span className="sr-only">, </span>
+        {changedCount}
+        <span className="sr-only"> changed</span>
+      </span>
+    ) : null;
+
   const rail = (
     <section
       aria-labelledby={headingId}
       data-testid="customise-panel"
-      data-open={customiseOpen ? "" : undefined}
-      className={`flex min-h-0 flex-1 flex-col border-border border-t sm:border-t-0 sm:border-s ${
-        railOpen ? "" : "sm:hidden"
-      }`}
+      className={`flex min-h-0 flex-1 flex-col border-border border-s ${railOpen ? "" : "hidden"}`}
     >
       <Tabs
         value={railTab}
@@ -549,62 +692,25 @@ export function ComponentPreview({
         className="flex min-h-0 flex-1 flex-col gap-0"
       >
         <div
-          className={`relative z-10 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 sm:flex-nowrap max-sm:py-3 sm:h-11.25 sm:border-border sm:border-b ${
+          className={`relative z-10 flex h-11.25 items-center gap-3 border-border border-b px-4 ${
             scrolled ? "shadow-segment" : ""
           }`}
         >
-          <h2 id={headingId} className="font-semibold text-foreground text-sm sm:sr-only">
-            {/* On a phone the heading opens and closes the rail; from 640 px it is always open. */}
-            <button
-              type="button"
-              aria-expanded={customiseOpen}
-              aria-controls={railBodyId}
-              onClick={() => setCustomiseOpen((current) => !current)}
-              className={`inline-flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-touch-min sm:hidden ${focusRing}`}
-            >
-              Customise
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                focusable={false}
-                className={`size-4 fill-none stroke-current transition-transform duration-(--duration-fast) ${customiseOpen ? "rotate-180" : ""}`}
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="m6 9 6 6 6-6" />
-              </svg>
-            </button>
-            <span className="max-sm:hidden">Customise</span>
+          <h2 id={headingId} className="sr-only">
+            Customise
           </h2>
           <TabsList
             aria-label="Customise"
-            className={`self-stretch border-b-0 max-sm:order-last max-sm:w-full ${
-              customiseOpen ? "" : "max-sm:hidden"
-            } [&_[role=tab]]:h-11.25`}
+            className="self-stretch border-b-0 [&_[role=tab]]:h-11.25"
           >
             <TabsTab value="style">Style</TabsTab>
             <TabsTab value="props" className="gap-1.5">
               Props
-              {changedCount > 0 ? (
-                <span
-                  data-testid="props-count"
-                  className="rounded-full bg-accent-subtle px-1.5 font-medium text-accent-text text-xs tabular-nums"
-                >
-                  <span className="sr-only">, </span>
-                  {changedCount}
-                  <span className="sr-only"> changed</span>
-                </span>
-              ) : null}
+              {propsCount()}
             </TabsTab>
           </TabsList>
           <div className="ms-auto flex items-center gap-1">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={reset}
-              className={customiseOpen ? "" : "max-sm:hidden"}
-            >
+            <Button variant="ghost" size="sm" onClick={reset}>
               Reset
             </Button>
             <Button
@@ -614,23 +720,92 @@ export function ComponentPreview({
               aria-expanded={true}
               aria-controls={railId}
               onClick={() => setRail(false)}
-              className="size-8 max-sm:hidden"
+              className="size-8"
             >
               <PanelRightIcon className="size-4" />
             </Button>
           </div>
         </div>
         <div
-          id={railBodyId}
           data-testid="rail-scroll"
           onScroll={(event) => setScrolled(event.currentTarget.scrollTop > 0)}
-          className={`min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-5 ${customiseOpen ? "" : "max-sm:hidden"}`}
+          className="min-h-0 flex-1 overflow-y-auto px-4 pt-4 pb-5"
         >
           <TabsPanel value="style">{styleTab}</TabsPanel>
           <TabsPanel value="props">{propsTab}</TabsPanel>
         </div>
       </Tabs>
     </section>
+  );
+
+  // Under 640 px: the same tabs in a non-modal sheet. It has no scrim, so the stage above stays
+  // usable, and it closes only from its close button, Esc, a drag down, Customise or the Code tab.
+  const phoneCustomise = wide ? null : (
+    <Drawer
+      open={phoneSheet}
+      onOpenChange={(next) => {
+        if (!next) setSheetOpen(false);
+      }}
+      modal={false}
+      snapPoints={sheetHeights.length > 0 ? sheetHeights : sheetShares}
+      onSnapChange={setSheetSnap}
+    >
+      <DrawerContent
+        id={sheetId}
+        aria-label="Customise"
+        initialFocus={selectedTab}
+        finalFocus={customiseButton}
+        handleLabels={{ expand: "Expand customise panel", collapse: "Shrink customise panel" }}
+      >
+        <div data-testid="customise-sheet" className="flex min-h-0 flex-1 flex-col">
+          <Tabs
+            value={railTab}
+            onValueChange={(value) => openRailTab(value === "props" ? "props" : "style")}
+            className="flex min-h-0 flex-1 flex-col gap-0"
+          >
+            <DrawerHeader
+              ref={sheetHeader}
+              dragArea
+              className="h-12 flex-row items-stretch gap-1 border-border border-b py-0 ps-4 pe-2"
+            >
+              <TabsList
+                aria-label="Customise"
+                className="self-stretch border-b-0 [&_[role=tab]]:h-12 [&_[role=tab]]:text-base"
+              >
+                <TabsTab value="style">Style</TabsTab>
+                <TabsTab value="props" className="gap-1.5">
+                  Props
+                  {propsCount()}
+                </TabsTab>
+              </TabsList>
+              <div className="ms-auto flex items-center gap-0.5">
+                <Button variant="ghost" size="sm" onClick={reset}>
+                  Reset
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Close customise panel"
+                  onClick={() => setSheetOpen(false)}
+                  className="size-10"
+                >
+                  <CloseIcon className="size-4.5" />
+                </Button>
+              </div>
+            </DrawerHeader>
+            {/* The panel is as tall as its full height; at half, the part below the screen is
+                padding, so the last control can still scroll into view. */}
+            <DrawerBody
+              data-testid="sheet-scroll"
+              className="pt-4 pb-[calc(var(--drawer-offset,0px)+1.25rem)]"
+            >
+              <TabsPanel value="style">{styleTab}</TabsPanel>
+              <TabsPanel value="props">{propsTab}</TabsPanel>
+            </DrawerBody>
+          </Tabs>
+        </div>
+      </DrawerContent>
+    </Drawer>
   );
 
   return (
@@ -640,7 +815,16 @@ export function ComponentPreview({
         aria-label={`${title} preview`}
         className="mt-8 scroll-mt-22 overflow-hidden rounded-card border border-border"
       >
-        <Tabs value={tab} onValueChange={setTab} variant="pill" size="sm" className="gap-0">
+        <Tabs
+          value={tab}
+          onValueChange={(value) => {
+            setTab(value);
+            if (value === "code") setSheetOpen(false);
+          }}
+          variant="pill"
+          size="sm"
+          className="gap-0"
+        >
           <div className="flex flex-wrap items-center gap-2 border-border border-b p-2">
             {/* On phones the two tabs share the full width. */}
             <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
@@ -673,11 +857,28 @@ export function ComponentPreview({
                 </Select>
               </div>
             ) : null}
+            {/* On phones Customise opens the sheet; the Code tab has nothing to customise. */}
+            <Button
+              ref={customiseButton}
+              variant="outline"
+              size="sm"
+              aria-expanded={phoneSheet}
+              aria-controls={sheetId}
+              onClick={toggleSheet}
+              data-testid="customise-button"
+              className={`gap-1.5 aria-expanded:bg-muted aria-expanded:ring-1 aria-expanded:ring-foreground sm:hidden ${
+                codeTab ? "hidden" : ""
+              }`}
+            >
+              <SlidersIcon className="size-3.5" />
+              Customise
+              {propsCount("customise-count")}
+            </Button>
             <div className="ms-auto hidden items-center gap-2 sm:flex">
               <CopyButton value={prompt} label="Copy prompt" />
               <CopyButton value={markdown} label="Copy as Markdown" />
             </div>
-            <div className="ms-auto sm:hidden">
+            <div className={`sm:hidden ${examples.length > 1 ? "" : "ms-auto"}`}>
               <DropdownMenu
                 align="end"
                 container={menuContainer}
@@ -706,7 +907,18 @@ export function ComponentPreview({
                   : "sm:grid-cols-[minmax(0,1fr)_2.5rem]"
             }`}
           >
-            <div className="flex min-h-0 min-w-0 flex-col">
+            <div
+              ref={previewArea}
+              className="flex min-h-0 min-w-0 flex-col"
+              // With the sheet open the stage and its caption fill the gap between header and sheet.
+              style={
+                phoneSheet && halfSheet !== undefined
+                  ? {
+                      height: `max(${minStageHeight}px, calc(100dvh - ${headerHeight + halfSheet}px))`,
+                    }
+                  : undefined
+              }
+            >
               <TabsPanel value="preview" className="flex min-h-0 flex-1 flex-col">
                 {ready && example ? (
                   <PreviewStage
@@ -725,6 +937,7 @@ export function ComponentPreview({
                     device={device}
                     zoom={settings.zoom}
                     onZoom={(zoom) => update({ zoom })}
+                    fill={phoneSheet}
                   />
                 ) : (
                   <div className="min-h-0 flex-1 bg-backdrop-sample" />
@@ -785,12 +998,12 @@ export function ComponentPreview({
                 />
               </TabsPanel>
             </div>
-            {codeTab ? null : (
+            {codeTab || !wide ? null : (
               <div
                 id={railId}
                 data-testid="customise-rail"
                 data-rail={railOpen ? "open" : "closed"}
-                className="flex min-h-0 min-w-0 flex-col"
+                className="flex min-h-0 min-w-0 flex-col max-sm:hidden"
               >
                 {railOpen ? null : (
                   // Folded, the rail is a strip at the right edge holding the button that opens it.
@@ -818,6 +1031,7 @@ export function ComponentPreview({
         </p>
       </section>
       <div ref={setMenuContainer} />
+      {phoneCustomise}
     </>
   );
 }

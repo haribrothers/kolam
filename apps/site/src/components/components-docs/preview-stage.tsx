@@ -78,6 +78,7 @@ export function PreviewStage({
   device,
   zoom,
   onZoom,
+  fill = false,
 }: {
   name: string;
   title: string;
@@ -88,6 +89,8 @@ export function PreviewStage({
   device: PreviewDevice;
   zoom: PreviewZoom;
   onZoom: (zoom: PreviewZoom) => void;
+  /** Fills the height it is given on a phone too, instead of its own 448 px. */
+  fill?: boolean;
 }) {
   const key = `${example}|${primitives}`;
   const nextId = useRef(1);
@@ -194,7 +197,9 @@ export function PreviewStage({
       ref={stageRef}
       data-testid="preview-stage"
       data-device={device}
-      className="relative min-h-0 flex-1 overflow-hidden bg-backdrop-sample max-sm:h-112 max-sm:flex-none"
+      className={`relative min-h-0 flex-1 overflow-hidden bg-backdrop-sample ${
+        fill ? "" : "max-sm:h-112 max-sm:flex-none"
+      }`}
     >
       {framed ? (
         <div className="absolute inset-x-0 top-0 z-20 flex h-10 items-center justify-between gap-3 px-3">
