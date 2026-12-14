@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Every core component adds at most 6 kB (minified and gzipped) to an app on its own. Only its own
-// code counts: React, the primitive libraries, the runtime packages kolam init installs in every
-// project (clsx, tailwind-merge, tailwind-variants), other Kolam items it imports and other npm
+// Every core component adds at most 6 kB (minified and gzipped) to an app on its own, and chart and
+// data-table at most 8 kB (NFR-PERF-01). Only its own code counts: React, the primitive libraries,
+// the runtime packages kolam init installs in every project (clsx, tailwind-merge,
+// tailwind-variants), other Kolam items it imports and other npm
 // packages it declares are left out. The font packages init installs for the theme are loaded by
 // the project's CSS, never imported by a component, so they never reach a measured bundle.
 // Measures each built item file and each Radix variant from the staging registry with size-limit,
@@ -16,6 +17,9 @@ import sizeLimit from "size-limit";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const registryDir = path.join(root, "apps/site/public/r-staging");
 const limit = 6 * 1024;
+// The data components bundle sorting, filtering, virtualisation or chart layout, so they get 8 kB.
+const dataComponentLimit = 8 * 1024;
+const dataComponents = new Set(["chart", "data-table"]);
 const external = [
   "react",
   "react-dom",
@@ -85,6 +89,7 @@ try {
         files: [file],
         ignore: [...external, ...declared],
         gzip: true,
+        ...(dataComponents.has(entry.name) ? { budget: dataComponentLimit } : {}),
       });
     }
   }
@@ -106,7 +111,9 @@ try {
     console.error(`✖ Over budget:\n${over.map((o) => `  ${o}`).join("\n")}`);
     process.exitCode = 1;
   } else {
-    console.log(`✔ ${componentCount} component files are within 6 kB each`);
+    console.log(
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table)`,
+    );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
 } finally {
