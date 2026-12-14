@@ -1,0 +1,129 @@
+{
+  "name": "@kolamui/icons",
+  "version": "0.0.0",
+  "description": "Kolam icons: one set of icon names for every pack (Lucide by default, Phosphor, Tabler, Heroicons, Remix Icon, Hugeicons or your own SVGs), and seeded avatar art.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://github.com/haribrothers/kolam#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/haribrothers/kolam.git",
+    "directory": "packages/icons"
+  },
+  "bugs": {
+    "url": "https://github.com/haribrothers/kolam/issues"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./data": {
+      "types": "./dist/data.d.ts",
+      "default": "./dist/data.js"
+    },
+    "./avatar": {
+      "types": "./dist/avatar.d.ts",
+      "default": "./dist/avatar.js"
+    },
+    "./lucide": {
+      "types": "./dist/lucide.d.ts",
+      "default": "./dist/lucide.js"
+    },
+    "./phosphor": {
+      "types": "./dist/phosphor.d.ts",
+      "default": "./dist/phosphor.js"
+    },
+    "./tabler": {
+      "types": "./dist/tabler.d.ts",
+      "default": "./dist/tabler.js"
+    },
+    "./heroicons": {
+      "types": "./dist/heroicons.d.ts",
+      "default": "./dist/heroicons.js"
+    },
+    "./remix": {
+      "types": "./dist/remix.d.ts",
+      "default": "./dist/remix.js"
+    },
+    "./hugeicons": {
+      "types": "./dist/hugeicons.d.ts",
+      "default": "./dist/hugeicons.js"
+    },
+    "./names.json": "./dist/names.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsdown && node scripts/write-names-json.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lucide-react": "~1.89.0"
+  },
+  "peerDependencies": {
+    "@heroicons/react": "^2",
+    "@hugeicons/core-free-icons": "^4",
+    "@hugeicons/react": "^1",
+    "@phosphor-icons/react": "^2",
+    "@remixicon/react": "^4",
+    "@tabler/icons-react": "^3",
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "peerDependenciesMeta": {
+    "@heroicons/react": {
+      "optional": true
+    },
+    "@hugeicons/core-free-icons": {
+      "optional": true
+    },
+    "@hugeicons/react": {
+      "optional": true
+    },
+    "@phosphor-icons/react": {
+      "optional": true
+    },
+    "@remixicon/react": {
+      "optional": true
+    },
+    "@tabler/icons-react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@heroicons/react": "~2.2.0",
+    "@hugeicons/core-free-icons": "~4.4.0",
+    "@hugeicons/react": "~1.1.10",
+    "@internal/config": "workspace:*",
+    "@phosphor-icons/react": "~2.1.10",
+    "@remixicon/react": "~4.9.0",
+    "@tabler/icons-react": "~3.57.0",
+    "@testing-library/jest-dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/node": "~24.19.4",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "esbuild": "~0.28.2",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "~5.9.3",
+    "vitest": "~5.1.2"
+  }
+}

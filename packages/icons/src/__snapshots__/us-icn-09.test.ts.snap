@@ -1,0 +1,22 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`US-ICN-09 > keeps the art of known seeds from release to release 1`] = `
+{
+  "Asha Kumar": {
+    "geometric": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="var(--chart-4)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14L47.6 23V41L32 50L16.4 41V23Z" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="7"/></g></svg>",
+    "kolam": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="32" fill="var(--chart-4)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="19" width="26" height="26" rx="8" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6.5"/><circle cx="32" cy="32" r="1.9" fill="#fff" stroke="none"/></g></svg>",
+  },
+  "Meera Iyer": {
+    "geometric": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="var(--chart-3)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14L47.6 23V41L32 50L16.4 41V23Z" transform="rotate(135 32 32)"/><path d="M22 38L32 26L42 38" transform="rotate(135 32 32)"/></g></svg>",
+    "kolam": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="32" fill="var(--chart-3)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 32C25.5 25 25.5 17 32 13.5C38.5 17 38.5 25 32 32" transform="rotate(135 32 32)"/><path d="M32 32C25.5 25 25.5 17 32 13.5C38.5 17 38.5 25 32 32" transform="rotate(225 32 32)"/><path d="M32 32C25.5 25 25.5 17 32 13.5C38.5 17 38.5 25 32 32" transform="rotate(315 32 32)"/><path d="M32 32C25.5 25 25.5 17 32 13.5C38.5 17 38.5 25 32 32" transform="rotate(405 32 32)"/><circle cx="32" cy="32" r="1.9" fill="#fff" stroke="none"/></g></svg>",
+  },
+  "Vikram Rao": {
+    "geometric": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="var(--chart-1)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14L50 45H14Z" transform="rotate(0 32 32)"/><path d="M25 32H39M32 25V39" transform="rotate(0 32 32)"/></g></svg>",
+    "kolam": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="32" fill="var(--chart-1)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="19" y="19" width="26" height="26" rx="8" transform="rotate(45 32 32)"/><circle cx="32" cy="32" r="6.5"/><circle cx="32" cy="18" r="1.9" fill="#fff" stroke="none"/><circle cx="46" cy="32" r="1.9" fill="#fff" stroke="none"/><circle cx="32" cy="46" r="1.9" fill="#fff" stroke="none"/><circle cx="18" cy="32" r="1.9" fill="#fff" stroke="none"/></g></svg>",
+  },
+  "user_42": {
+    "geometric": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="12" fill="var(--chart-5)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 14L50 45H14Z" transform="rotate(0 32 32)"/><circle cx="32" cy="32" r="1.9" fill="#fff" stroke="none"/><circle cx="24" cy="32" r="1.9" fill="#fff" stroke="none"/><circle cx="40" cy="32" r="1.9" fill="#fff" stroke="none"/></g></svg>",
+    "kolam": "<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none"><rect width="64" height="64" rx="32" fill="var(--chart-5)"/><g stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="17" y="17" width="17" height="17" rx="5.5" transform="rotate(0 32 32)"/><rect x="30" y="30" width="17" height="17" rx="5.5" transform="rotate(0 32 32)"/><circle cx="25.5" cy="25.5" r="1.9" fill="#fff" stroke="none"/><circle cx="38.5" cy="38.5" r="1.9" fill="#fff" stroke="none"/></g></svg>",
+  },
+}
+`;
