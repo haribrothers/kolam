@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/motion",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Kolam motion: CSS presets on the motion tokens, the Motion and MotionList wrappers and one reduced-motion rule.",
   "type": "module",
   "license": "MIT",

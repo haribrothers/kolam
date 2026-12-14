@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/schema",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Zod schemas and JSON Schemas for kolam.json, kolam.lock, registry manifests and built registry items.",
   "type": "module",
   "license": "MIT",

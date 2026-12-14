@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/registry",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Resolve, fetch, verify and install Kolam registry items.",
   "type": "module",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/tokens",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Kolam design tokens and their generators: CSS variables for every theme, mode, density and radius setting.",
   "type": "module",
   "license": "MIT",
