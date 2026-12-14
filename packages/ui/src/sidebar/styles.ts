@@ -101,7 +101,8 @@ export const sidebarStyles = tv({
       },
       floating: {
         root: "p-2",
-        panel: "rounded-overlay border border-border shadow-overlay",
+        panel:
+          "rounded-[var(--overlay-radius,var(--radius-overlay))] border-[length:var(--overlay-border-width,var(--border-width-surface,1px))] border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))]",
       },
       inset: { panel: "border-0 bg-inset-ground" },
     },

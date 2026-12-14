@@ -9,6 +9,7 @@ import {
   ItemDescription,
   ItemGroup,
   ItemMedia,
+  type ItemProps,
   ItemTitle,
 } from ".";
 
@@ -34,14 +35,14 @@ const members = [
   { id: "dm", initials: "DM", name: "Divya Menon", email: "divya@acme.dev", role: "Member" },
 ];
 
-export function ItemDemo() {
+export function ItemDemo(preview: Partial<ItemProps>) {
   const [chosen, setChosen] = useState("ak");
   return (
     <div className="flex max-w-xl flex-col gap-8">
       <section className="flex flex-col gap-2">
         <h2 className="font-medium text-sm">Invoices</h2>
         <ItemGroup aria-label="Invoices">
-          <Item render={<a href="#inv-1042" />}>
+          <Item render={<a href="#inv-1042" />} {...preview}>
             <ItemContent>
               <ItemTitle>INV-1042 · Saffron Cafe</ItemTitle>
               <ItemDescription>Paid · $1,240.00</ItemDescription>

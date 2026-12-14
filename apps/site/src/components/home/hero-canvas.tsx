@@ -1,12 +1,4 @@
-"use client";
-
-import { Avatar, AvatarGroup } from "@internal/ui/components/avatar";
-import { Badge } from "@internal/ui/components/badge";
-import { Switch } from "@internal/ui/components/switch";
-import { Toast } from "@internal/ui/components/toast";
-import type { CSSProperties, ReactNode } from "react";
-import { floating } from "./content";
-import { plainToast } from "./styles";
+import type { CSSProperties } from "react";
 
 // The kolam on a 3 × 3 pulli grid, dots 80 apart: an outer loop, a four-petal line through the
 // centre, a ring round the middle dot and one round each corner dot. Drawn in this order.
@@ -29,7 +21,7 @@ const dots = [140, 220, 300].flatMap((y) => [140, 220, 300].map((x) => ({ x, y }
  * Still, it shows all of that finished. The phone drawing is cropped to the kolam, without the
  * grid and the guides.
  */
-function KolamDrawing({ compact, className }: { compact: boolean; className: string }) {
+export function KolamDrawing({ compact, className }: { compact: boolean; className: string }) {
   return (
     <svg
       aria-hidden="true"
@@ -135,74 +127,5 @@ function KolamDrawing({ compact, className }: { compact: boolean; className: str
         </text>
       </g>
     </svg>
-  );
-}
-
-/** A piece floating beside the drawing. `framed` is false for a component with its own frame. */
-function Chip({
-  pace,
-  framed = true,
-  className,
-  children,
-}: {
-  pace: Record<string, string | number>;
-  framed?: boolean;
-  className: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      data-slot="hero-chip"
-      style={pace as CSSProperties}
-      className={`home-bob absolute z-10 ${framed ? "flex items-center gap-2.5 rounded-card border border-border bg-popover px-3.5 py-2.5 text-foreground text-sm shadow-overlay" : ""} ${className}`}
-    >
-      {children}
-    </div>
-  );
-}
-
-/**
- * The hero's kolam drawing with the pieces that float beside it: four on a wide screen, two on a
- * phone. It is decorative, so assistive technology skips it and nothing inside takes focus.
- */
-export function HeroCanvas() {
-  return (
-    <div
-      data-slot="hero-canvas"
-      aria-hidden="true"
-      inert
-      className="relative mt-3 w-full md:mt-2 md:flex md:h-[30rem] md:max-w-page md:justify-center"
-    >
-      <KolamDrawing compact={false} className="max-md:hidden md:w-[27.5rem]" />
-      <KolamDrawing compact className="md:hidden" />
-
-      <Chip pace={floating(9, 0, -2)} className="start-[8%] top-[7.375rem] max-md:hidden">
-        <Switch size="sm" defaultChecked label="Weekly digest" />
-      </Chip>
-      <Chip
-        framed={false}
-        pace={floating(11, 3, 2)}
-        className="-end-1.5 -top-3.5 md:start-[74%] md:end-auto md:top-24"
-      >
-        <Toast variant="success" title="Changes saved" className={plainToast} />
-      </Chip>
-      <Chip pace={floating(10, 5, 1)} className="start-[12%] top-[20.625rem] max-md:hidden">
-        <AvatarGroup size="sm">
-          <Avatar name="Asha Kumar" seed="AK" />
-          <Avatar name="Ravi Shah" seed="RS" />
-          <Avatar name="Divya Menon" seed="DM" />
-        </AvatarGroup>
-        <span className="text-muted-foreground">3 editing</span>
-      </Chip>
-      <Chip
-        pace={floating(8, 2, -1)}
-        className="-start-1.5 -bottom-3.5 md:start-[76%] md:top-[19.75rem] md:bottom-auto"
-      >
-        <Badge variant="success" className="rounded-full">
-          Paid
-        </Badge>
-        <span className="tabular-nums">$1,240.00</span>
-      </Chip>
-    </div>
   );
 }

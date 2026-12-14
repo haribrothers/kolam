@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Checkbox } from ".";
+import { Checkbox, type CheckboxProps } from ".";
 
 const topics = ["Invoices", "Receipts", "Reminders"] as const;
 
-export function CheckboxDemo() {
+export function CheckboxDemo(preview: Partial<CheckboxProps>) {
   const [ticked, setTicked] = useState<Record<string, boolean>>({
     Invoices: true,
     Receipts: false,
@@ -26,6 +26,7 @@ export function CheckboxDemo() {
           onCheckedChange={(next) =>
             setTicked(Object.fromEntries(topics.map((topic) => [topic, next])))
           }
+          {...preview}
         />
         <div className="flex flex-col gap-3 ps-7">
           {topics.map((topic) => (

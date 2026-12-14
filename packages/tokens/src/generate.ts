@@ -66,6 +66,62 @@ function block(selector: string, declarations: string[], depth = 0): string[] {
   ];
 }
 
+/** The line width formatters use (Biome and Prettier as Kolam sets them). */
+const LINE_WIDTH = 100;
+
+/**
+ * A declaration on one line, or, once it would pass the line width, its comma-separated values on
+ * the lines after the property, filled up to the width, as formatters write a long font stack.
+ */
+function declarationLines(declaration: string, indent: string): string[] {
+  const oneLine = `${indent}${declaration}`;
+  const match = /^(--[\w-]+|[a-z-]+):\s(.+);$/.exec(declaration);
+  if (oneLine.length <= LINE_WIDTH || !match) return [oneLine];
+  const values = splitTopLevel(match[2] as string);
+  if (values.length < 2) return [oneLine];
+  const inner = `${indent}${INDENT}`;
+  const lines: string[] = [];
+  let line = "";
+  values.forEach((value, i) => {
+    const piece = `${value}${i === values.length - 1 ? ";" : ","}`;
+    const next = line ? `${line} ${piece}` : piece;
+    if (line && inner.length + next.length > LINE_WIDTH) {
+      lines.push(`${inner}${line}`);
+      line = piece;
+    } else {
+      line = next;
+    }
+  });
+  lines.push(`${inner}${line}`);
+  return [`${indent}${match[1]}:`, ...lines];
+}
+
+/** A value list split at its top-level commas: commas inside parentheses or quotes stay. */
+function splitTopLevel(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let current = "";
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) quote = "";
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === "(") {
+      depth++;
+    } else if (char === ")") {
+      depth--;
+    } else if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current.trim());
+  return parts;
+}
+
 function inlineBlock(selector: string, declarations: string[]): string {
   return block(selector, declarations).join("\n");
 }
@@ -197,6 +253,9 @@ function rootEntries(tokens: Tokens, options: CssOptions): RootEntry[] {
     ...statics(motion.easing),
     ...motion.spring.map((t) => ({ raw: springDeclaration(t) })),
     ...statics(motion.stagger),
+    ...statics(motion.depth),
+    // Moment tokens are written as they are, so a project overrides one by its own name.
+    ...motion.moments.tokens.map((t) => ({ raw: decl(t.name, t.value) })),
     ...statics(tokens.zIndex.tokens),
     ...statics(tokens.opacity.tokens),
     ...Object.entries(tokens.type.families).map(([family, stack]) =>
@@ -282,14 +341,63 @@ function typeRules(tokens: Tokens): string[] {
   );
 }
 
+/** The languages written in Devanagari (Hindi, Marathi) or Tamil. */
+const indicLangs = ":lang(hi), :lang(mr), :lang(ta)";
+/** The least line height Devanagari and Tamil text gets, for their marks above and below. */
+const INDIC_MIN_LINE_HEIGHT = 1.4;
+
+/** A type style's line height as a multiple of its font size, or undefined when it can't be read. */
+function lineHeightRatio(style: TypeStyle): number | undefined {
+  if (typeof style.lineHeight === "number") return style.lineHeight;
+  const size = Number.parseFloat(style.fontSize);
+  const px = /^([\d.]+)px$/.exec(style.lineHeight);
+  if (px && size > 0) return Number(px[1]) / size;
+  const plain = Number(style.lineHeight);
+  return Number.isFinite(plain) ? plain : undefined;
+}
+
 /**
- * Thin themed scrollbars on every scrolling box, the page included, so the browser's default never
- * shows: a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer, on a track
- * that only shows then. Browsers without the scrollbar pseudo-elements get the thin standard one.
+ * Devanagari and Tamil text in Hindi, Marathi or Tamil: no letter-spacing (tracking breaks the
+ * joined letters apart) and a line height of at least 1.4 at every size, so the marks above and
+ * below the line don't collide. Tracking a parent sets is reset too.
+ */
+function indicRules(tokens: Tokens): string[] {
+  const rules = [inlineBlock(`:where(${indicLangs})`, ["letter-spacing: 0;"])];
+  for (const group of tokens.type.groups) {
+    for (const style of group.styles) {
+      const declarations: string[] = [];
+      if (style.letterSpacing !== undefined && Number.parseFloat(style.letterSpacing) !== 0) {
+        declarations.push("letter-spacing: 0;");
+      }
+      const ratio = lineHeightRatio(style);
+      if (ratio !== undefined && ratio < INDIC_MIN_LINE_HEIGHT) {
+        declarations.push(`line-height: ${INDIC_MIN_LINE_HEIGHT};`);
+      }
+      if (declarations.length > 0) {
+        rules.push(inlineBlock(`.${style.name}:is(${indicLangs})`, declarations));
+      }
+    }
+  }
+  return rules;
+}
+
+/**
+ * Thin scrollbars on every scrolling box, the page included, so the browser's default never shows:
+ * a 6 px rounded thumb 2 px from the edge that grows to 10 px under the pointer. The thumb reads the
+ * `scrollbar-thumb` token at rest and `scrollbar-thumb-hover` under the pointer and while dragged;
+ * the track is transparent at rest and takes `scrollbar-track` only under the pointer. Surfaces
+ * dark in both modes (code blocks, the terminal) set those three tokens to their own text colour,
+ * so a dark panel in light mode keeps a light thumb. Browsers without the scrollbar
+ * pseudo-elements get the thin standard one in the thumb colour on a transparent track.
  */
 function scrollbarRules(): string[] {
+  const thumb = `var(${cssVar("scrollbar-thumb")})`;
+  const thumbHover = `var(${cssVar("scrollbar-thumb-hover")})`;
+  const track = `var(${cssVar("scrollbar-track")})`;
   return [
-    comment("Scrollbars: thin and themed everywhere, so the browser's default never shows."),
+    comment(
+      "Scrollbars: thin and in the scrollbar tokens everywhere, so the browser's default never shows.",
+    ),
     "@supports selector(::-webkit-scrollbar) {",
     ...block("::-webkit-scrollbar", ["width: 10px;", "height: 10px;"], 1),
     ...block(
@@ -297,11 +405,7 @@ function scrollbarRules(): string[] {
       ["background: transparent;"],
       1,
     ),
-    ...block(
-      "::-webkit-scrollbar-track:hover",
-      ["background: var(--scrollbar-track);", "border-radius: 9999px;"],
-      1,
-    ),
+    ...block("::-webkit-scrollbar-track:hover", [`background: ${track};`], 1),
     ...block(
       "::-webkit-scrollbar-thumb",
       [
@@ -309,22 +413,19 @@ function scrollbarRules(): string[] {
         "min-height: 24px;",
         "border: 2px solid transparent;",
         "border-radius: 9999px;",
-        "background: var(--scrollbar-thumb) padding-box;",
+        `background: ${thumb} padding-box;`,
       ],
       1,
     ),
+    // Dragging keeps the hover colour, so the thumb never fades while it is held.
     ...block(
       "::-webkit-scrollbar-thumb:hover, ::-webkit-scrollbar-thumb:active",
-      ["border-width: 0;", "background: var(--scrollbar-thumb-hover);"],
+      ["border-width: 0;", `background: ${thumbHover};`],
       1,
     ),
     "}",
     "@supports not selector(::-webkit-scrollbar) {",
-    ...block(
-      "*",
-      ["scrollbar-width: thin;", "scrollbar-color: var(--scrollbar-thumb) transparent;"],
-      1,
-    ),
+    ...block("*", ["scrollbar-width: thin;", `scrollbar-color: ${thumb} transparent;`], 1),
     "}",
   ];
 }
@@ -385,6 +486,12 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     ...(options.radiusPreviews === false ? [] : radiusRules(tokens)),
     ...scrollbarRules(),
     ...typeRules(tokens),
+    ...indicRules(tokens),
   ];
-  return lowerHex(`${lines.join("\n")}\n`);
+  // kolam.css is installed as it is, so a long declaration wraps as a formatter would wrap it.
+  const wrapped = lines.flatMap((line) => {
+    const [, indent = "", declaration = ""] = /^(\s+)(\S.*)$/.exec(line) ?? [];
+    return declaration ? declarationLines(declaration, indent) : [line];
+  });
+  return lowerHex(`${wrapped.join("\n")}\n`);
 }

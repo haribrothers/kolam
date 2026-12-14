@@ -7,15 +7,19 @@ import { AccordionDemo } from "./accordion/accordion.demo";
 import { AlertDemo } from "./alert/alert.demo";
 import { AlertDialogDemo } from "./alert-dialog/alert-dialog.demo";
 import { AspectRatioDemo } from "./aspect-ratio/aspect-ratio.demo";
+import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
+import { BarListDemo } from "./bar-list/bar-list.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
+import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
+import { ChartDemo } from "./chart/chart.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
@@ -24,6 +28,7 @@ import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
@@ -34,22 +39,34 @@ import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
+import { IconDemo } from "./icon/icon.demo";
+import { IllustrationDemo } from "./illustration/illustration.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
+import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
+import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
+import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { LabelDemo } from "./label/label.demo";
+import { MarkerDemo } from "./marker/marker.demo";
+import { MarqueeDemo } from "./marquee/marquee.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
+import { MessageDemo } from "./message/message.demo";
+import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
+import { NumberTickerDemo } from "./number-ticker/number-ticker.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
 import { ProgressDemo } from "./progress/progress.demo";
+import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
+import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
@@ -64,11 +81,14 @@ import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { SpotlightCardDemo } from "./spotlight-card/spotlight-card.demo";
+import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
+import { TextShimmerDemo } from "./text-shimmer/text-shimmer.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { TimePickerDemo } from "./time-picker/time-picker.demo";
@@ -78,7 +98,9 @@ import { ToggleDemo } from "./toggle/toggle.demo";
 import { ToggleGroupDemo } from "./toggle-group/toggle-group.demo";
 import { ToolbarDemo } from "./toolbar/toolbar.demo";
 import { TooltipDemo } from "./tooltip/tooltip.demo";
+import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
+import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
@@ -87,15 +109,19 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   alert: AlertDemo,
   "alert-dialog": AlertDialogDemo,
   "aspect-ratio": AspectRatioDemo,
+  attachment: AttachmentDemo,
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
+  "bar-list": BarListDemo,
   breadcrumb: BreadcrumbDemo,
+  bubble: BubbleDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
   calendar: CalendarDemo,
   card: CardDemo,
   carousel: CarouselDemo,
+  chart: ChartDemo,
   checkbox: CheckboxDemo,
   "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
@@ -104,6 +130,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
   "copy-button": CopyButtonDemo,
+  "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
   "date-range-picker": DateRangePickerDemo,
   dialog: DialogDemo,
@@ -114,22 +141,34 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   "hover-card": HoverCardDemo,
+  icon: IconDemo,
+  illustration: IllustrationDemo,
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
   item: ItemDemo,
   kbd: KbdDemo,
+  "kolam-check": KolamCheckDemo,
+  "kolam-pattern": KolamPatternDemo,
+  "kolam-spinner": KolamSpinnerDemo,
   label: LabelDemo,
+  marker: MarkerDemo,
+  marquee: MarqueeDemo,
   menubar: MenubarDemo,
+  message: MessageDemo,
+  "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
+  "number-ticker": NumberTickerDemo,
   pagination: PaginationDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
   progress: ProgressDemo,
+  "prompt-input": PromptInputDemo,
+  "pulli-field": PulliFieldDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "recurrence-editor": RecurrenceEditorDemo,
@@ -144,11 +183,14 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spinner: SpinnerDemo,
+  "spotlight-card": SpotlightCardDemo,
+  "stat-card": StatCardDemo,
   stepper: StepperDemo,
   switch: SwitchDemo,
   table: TableDemo,
   tabs: TabsDemo,
   "tags-input": TagsInputDemo,
+  "text-shimmer": TextShimmerDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
   "time-picker": TimePickerDemo,
@@ -158,6 +200,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "toggle-group": ToggleGroupDemo,
   toolbar: ToolbarDemo,
   tooltip: TooltipDemo,
+  trace: TraceDemo,
   "tree-view": TreeViewDemo,
+  typewriter: TypewriterDemo,
   typography: TypographyDemo,
 };

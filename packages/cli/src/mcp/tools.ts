@@ -141,6 +141,7 @@ export async function getThemeTool(
     style: ((raw.style as LayoutStyle | undefined) ?? "flat") as LayoutStyle,
     ...(typeof raw.density === "string" ? { density: config.density } : {}),
     ...(typeof raw.radius === "string" ? { radius: config.radius } : {}),
+    ...(config.motion.scheme !== "standard" ? { motion: config.motion.scheme } : {}),
   };
   if (input.themeId && input.themeId !== config.theme) {
     if (input.themeId.startsWith("studio:")) throw studioNotYet();

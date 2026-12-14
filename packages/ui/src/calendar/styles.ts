@@ -12,7 +12,8 @@ export const calendarStyles = tv({
       "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground",
       touchHitArea,
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground",
-      "[&_svg]:size-icon-sm rtl:[&_svg]:-scale-x-100",
+      // The chevron icons turn round themselves in right-to-left text.
+      "[&_svg]:size-icon-sm",
       focusRing,
     ],
     spacer: "size-7 shrink-0",

@@ -127,7 +127,9 @@ Defined in `src/components/docs/mdx-components.tsx`:
   `<UntilShipped phase={n}>` is the opposite, for wording a later phase replaces.
 - `<Callout tone="accent|info|warning" title="…">`: a note; see below.
 - `<Columns>` puts two blocks side by side from 768 px; `<Labelled label="…">` gives a block in it
-  a small heading.
+  a small heading, and `<Column>` stacks several blocks in one column.
+- The Looks page's sections, generated from the look data in `@kolamui/tokens`: `<LooksIntro />`,
+  `<LookCards />`, `<LookTokens />`, `<GlassEffects />` and `<LooksBand />`.
 - Markdown tables render as the library's `Table`.
 
 The CLI and registry pages have their own components in `src/components/docs/cli/` (`mdx.tsx`
@@ -135,7 +137,8 @@ lists them, `markdown.tsx` holds their Markdown forms). They read the CLI's own 
 `kolamui/reference.json`, which the CLI build writes, so commands, flags, prompts, MCP tools and
 agent setups are never hand-copied:
 
-- `<InitReplay>` with `<InitFlags>`, `<InitFlag flag>` and `<InitNote>`: the `kolam init` replay.
+- `<InitReplay />`, then `<InitFlags>` with `<InitFlag flag example>` rows and `<InitNote>`: the
+  `kolam init` replay and its All flags table.
 - `<KolamJsonExample />`, `<KolamJsonOptions />`: the `kolam.json` page, from the schema.
 - `<GeneratedCliReference />`, `<GeneratedShadcnMap table="variables|components" />`: expanded
   into headings and tables when the page compiles (`src/lib/remark-generated.ts`).
@@ -162,8 +165,11 @@ agent setups are never hand-copied:
 Add a component there when a page needs one, built from `packages/ui` and the tokens, and give it a
 Markdown form in `src/components/docs/markdown-components.tsx` (see below).
 
-Fenced code blocks get a copy button. In a terminal block, only the lines starting with `$ ` are
-copied, without the prompt.
+Every code sample and command goes through the docs code block (`src/components/docs/code-block.tsx`),
+with Copy inside the block: give each fence its language. A `bash`, `sh` or `shell` fence is a
+terminal block: each command line gets the `$ ` prompt, and Copy copies only those lines, without
+the prompt. Never draw a `<pre>` or a copy button of your own; `us-site-11-sweep` fails when a docs
+page does.
 
 `full: true` in the frontmatter makes a page full width with no outline column, for wide tables
 such as the token reference. `wide: true` keeps the outline and widens the text column, for pages

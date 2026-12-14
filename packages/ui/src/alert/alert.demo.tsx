@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Alert } from ".";
+import { Alert, type AlertProps } from ".";
 
-export function AlertDemo() {
+export function AlertDemo(preview: Partial<AlertProps>) {
   const [showFailure, setShowFailure] = useState(true);
   return (
     <div className="flex max-w-xl flex-col gap-4">
-      <Alert variant="info" title="New version available">
+      <Alert variant="info" title="New version available" {...preview}>
         Kolam 1.4 adds the Gantt chart.
       </Alert>
       <Alert variant="success" title="Theme published">

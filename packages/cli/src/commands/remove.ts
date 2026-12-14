@@ -1,9 +1,10 @@
-import { readdir, readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
 import { integrity, KolamError } from "@kolamui/registry";
 import type { Context } from "../context";
 import { deleteWithBackup } from "../install";
+import { hasImport, importSpecifier, removeImport } from "../motion/css-import";
 import { readLock, requireConfig, writeLock } from "../project/config";
 
 export interface RemoveOptions {
@@ -53,7 +54,7 @@ export async function remove(
   ids: string[],
 ): Promise<unknown> {
   const { cwd, out } = ctx;
-  await requireConfig(cwd);
+  const { config } = await requireConfig(cwd);
   const lock = await readLock(cwd);
   for (const id of ids) {
     if (!lock.items[id])
@@ -102,11 +103,26 @@ export async function remove(
     if (isCancel(yes) || !yes) return { removed: [] };
   }
 
+  // A CSS file the project's CSS file imports (a motion preset's) loses its import with it, so
+  // the CSS still builds. The CSS file is backed up with the deleted files.
+  const cssPath = config.tailwind.css;
+  const css = await readFile(path.join(cwd, cssPath), "utf8").catch(() => null);
+  const imported =
+    css === null
+      ? []
+      : files
+          .filter((file) => file.path.endsWith(".css"))
+          .map((file) => importSpecifier(cssPath, file.path))
+          .filter((specifier) => hasImport(css, specifier));
   const backup = await deleteWithBackup(
     ctx,
     lock,
     files.map((f) => f.path),
+    imported.length > 0 ? [cssPath] : [],
   );
+  if (css !== null && imported.length > 0) {
+    await writeFile(path.join(cwd, cssPath), imported.reduce(removeImport, css));
+  }
   const released = new Set(ids.flatMap((id) => lock.items[id]?.packages ?? []));
   for (const id of ids) delete lock.items[id];
   for (const locked of Object.values(lock.items))

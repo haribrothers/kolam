@@ -2,6 +2,7 @@
 
 import { NavigationMenu as RadixNavigationMenu } from "radix-ui";
 import { useContext, useState } from "react";
+import { Icon } from "../icon";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,
@@ -23,6 +24,7 @@ export function NavigationMenu({
   "aria-label": ariaLabel = "Main",
   sheetTitle = "Navigation",
   container,
+  chevrons = false,
   className,
 }: NavigationMenuProps) {
   const [value, setValue] = useState(defaultValue ?? "");
@@ -36,11 +38,16 @@ export function NavigationMenu({
     >
       <RadixNavigationMenu.List className={styles.list()}>
         {items.map((item) => (
-          <RadixNavigationMenu.Item key={item.label} value={item.label} className={styles.item()}>
+          <RadixNavigationMenu.Item
+            key={item.label}
+            value={item.label}
+            className={styles.item({ className: item.className })}
+          >
             {item.content != null ? (
               <>
                 <RadixNavigationMenu.Trigger
                   data-slot="navigation-menu-trigger"
+                  data-current={item.active ? "" : undefined}
                   className={styles.trigger()}
                   onKeyDown={(event) => {
                     // Radix opens a panel with Enter or Space only; Down opens it too.
@@ -51,6 +58,7 @@ export function NavigationMenu({
                   }}
                 >
                   {item.label}
+                  {chevrons ? <Chevron /> : null}
                 </RadixNavigationMenu.Trigger>
                 <RadixNavigationMenu.Content
                   data-slot="navigation-menu-panel"
@@ -60,7 +68,11 @@ export function NavigationMenu({
                 </RadixNavigationMenu.Content>
               </>
             ) : (
-              <RadixNavigationMenu.Link href={item.href} className={styles.trigger()}>
+              <RadixNavigationMenu.Link
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={styles.trigger()}
+              >
                 {item.label}
               </RadixNavigationMenu.Link>
             )}
@@ -156,7 +168,11 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
               <div className={styles.sheetGroup()}>{item.content}</div>
             </>
           ) : (
-            <a href={item.href} className={styles.sheetLink()}>
+            <a
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={styles.sheetLink()}
+            >
               {item.label}
             </a>
           )}
@@ -166,17 +182,14 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
   );
 }
 
-function MenuIcon() {
+function Chevron() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
+    <span aria-hidden="true" className={styles.chevron()}>
+      <Icon name="chevron-down" size={12} />
+    </span>
   );
+}
+
+function MenuIcon() {
+  return <Icon name="menu" />;
 }

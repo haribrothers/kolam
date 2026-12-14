@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Time picker",
   "summary": "Picks a time by typing in hour, minute and AM/PM segments, or from a list of times. Follows the locale for 12 or 24 hours.",
-  "uses": ["popover"],
+  "uses": ["icon", "popover"],
   "packages": ["tailwind-variants", "temporal-polyfill"],
   "meta": {
     "category": "date-time",
@@ -17,5 +17,16 @@
     "Typing digits fills a segment and moves focus on, and Backspace clears it.",
     "An out-of-range entry marks the segment aria-invalid, links the message to it and keeps focus there.",
     "In the list variant, the Show times button opens a list named Times with focus on the selected time, and Enter picks one."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
   ]
 }

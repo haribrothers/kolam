@@ -1,9 +1,12 @@
-import { readFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
-import { KolamError, selectPackages } from "@kolamui/registry";
+import { KolamError, passToThemeProvider, selectPackages } from "@kolamui/registry";
 import type { KolamJson, KolamLock } from "@kolamui/schema";
+import { missingIconsFor, warnMissingIcon } from "./commands/icons";
 import type { Context } from "./context";
+import { iconNamesIn } from "./icons/scan";
+import { iconPackPackages, isIconFile } from "./icons/settings";
 import {
   commitInstall,
   type FilePlan,
@@ -14,6 +17,7 @@ import {
   unresolvedError,
 } from "./install";
 import { askConflicts, runMergeView } from "./merge-view/run";
+import { addImport, hasImport, importSpecifier } from "./motion/css-import";
 import { detectProject } from "./project/detect";
 import { addCommand, installPackages } from "./project/package-manager";
 
@@ -28,6 +32,38 @@ export interface RunInstallOptions {
   configFor?: (entry: Resolved) => KolamJson;
   /** Other files the run changes afterwards, backed up with it (migrate's kolam.json). */
   extraModified?: string[];
+}
+
+/** The kinds whose CSS file the project's CSS file imports: it styles nothing until then. */
+const importedCss = new Set(["motion-preset", "effect"]);
+
+/**
+ * The CSS files of the run's motion presets and effects that the project's CSS file doesn't
+ * import yet, as import specifiers. A preset's CSS only plays, and an effect's only draws, once
+ * that file imports it.
+ */
+async function presetImports(
+  cwd: string,
+  config: KolamJson,
+  plans: FilePlan[],
+): Promise<{ entry: Resolved; specifier: string }[]> {
+  const presets = plans.filter(
+    (plan) => importedCss.has(plan.entry.item.kind) && plan.path.endsWith(".css"),
+  );
+  if (presets.length === 0) return [];
+  const css = await readFile(path.join(cwd, config.tailwind.css), "utf8").catch(() => null);
+  if (css === null) {
+    throw new KolamError(
+      "E_VALIDATION",
+      `Couldn't read ${config.tailwind.css}. Set tailwind.css in kolam.json to the CSS file that imports Tailwind.`,
+    );
+  }
+  return presets
+    .map((plan) => ({
+      entry: plan.entry,
+      specifier: importSpecifier(config.tailwind.css, plan.path),
+    }))
+    .filter(({ specifier }) => !hasImport(css, specifier));
 }
 
 function result(plans: FilePlan[], packages: string[], backup?: string) {
@@ -108,7 +144,13 @@ export async function runInstall(
     Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
   const packages = new Set<string>();
   for (const entry of resolved) {
-    const wanted = selectPackages(entry.item, configFor(entry)).filter((name) => !present(name));
+    // The icon file draws with the project's pack, so that pack's package comes with it.
+    const iconPack = entry.item.files.some((file) => isIconFile(file.content))
+      ? iconPackPackages(configFor(entry))
+      : [];
+    const wanted = [...new Set([...selectPackages(entry.item, configFor(entry)), ...iconPack])]
+      .sort()
+      .filter((name) => !present(name));
     if (wanted.length === 0) continue;
     if (entry.source.registry !== "kolam" && !options.allowPackages) {
       const message = `${entry.source.id} wants to install npm packages: ${wanted.join(", ")}.`;
@@ -134,6 +176,8 @@ export async function runInstall(
     for (const name of wanted) packages.add(name);
   }
 
+  const imports = await presetImports(cwd, config, plans);
+
   if (options.dryRun) {
     out.line("Dry run. Nothing was written.");
     for (const plan of plans) {
@@ -145,8 +189,17 @@ export async function runInstall(
             : plan.status;
       out.line(`  ${plan.path}  ${label}`);
     }
+    for (const { specifier } of imports) {
+      out.line(`  ${config.tailwind.css}  would import ${specifier}`);
+    }
     if (packages.size > 0) out.line(`  npm packages: ${[...packages].join(", ")}`);
-    return { dryRun: true, ...result(plans, [...packages]) };
+    return {
+      dryRun: true,
+      ...result(plans, [...packages]),
+      ...(imports.length > 0
+        ? { css: { path: config.tailwind.css, imports: imports.map((i) => i.specifier) } }
+        : {}),
+    };
   }
 
   const conflicts = unresolved(plans);
@@ -169,15 +222,52 @@ export async function runInstall(
     }
   }
 
-  const committed = await commitInstall(ctx, lock, plans, configFor, options.extraModified);
+  const committed = await commitInstall(ctx, lock, plans, configFor, [
+    ...(options.extraModified ?? []),
+    ...(imports.length > 0 ? [config.tailwind.css] : []),
+  ]);
   const written = new Set(committed.complete);
+  // A preset whose files were written is imported by the project's CSS file, once.
+  const toImport = imports.filter(({ entry }) => written.has(entry));
+  if (toImport.length > 0) {
+    const cssFile = path.join(cwd, config.tailwind.css);
+    let css = await readFile(cssFile, "utf8");
+    for (const { specifier } of toImport) css = addImport(css, specifier);
+    await writeFile(cssFile, css);
+  }
   options.report(plans, written);
+  // An item that asks for an icon the project's pack lacks gets one warning per name.
+  const iconsUsed = new Set<string>();
+  for (const plan of plans) {
+    if (!written.has(plan.entry) || !/\.[cm]?[jt]sx?$/.test(plan.path)) continue;
+    for (const name of iconNamesIn(plan.theirs.toString("utf8"))) iconsUsed.add(name);
+  }
+  if (iconsUsed.size > 0) {
+    for (const missing of await missingIconsFor(cwd, config, iconsUsed)) {
+      warnMissingIcon(ctx, missing);
+    }
+  }
+  for (const { specifier } of toImport) {
+    out.ok(`${config.tailwind.css} imports ${specifier}`);
+  }
   if (committed.backup && plans.some((p) => p.yours && committed.written.includes(p))) {
     out.line(`Your file is backed up to ${committed.backup}`);
   }
 
+  // An effect runs once it is passed to ThemeProvider: each one asked for says how.
+  const effects = resolved
+    .filter((entry) => entry.requested && entry.item.kind === "effect" && written.has(entry))
+    .map((entry) => ({ name: entry.source.id, next: passToThemeProvider(entry.item.name) }));
+  for (const effect of effects) out.line(effect.next);
+
   const left = unresolved(plans);
-  const summary = result(plans, [...packages], committed.backup);
+  const summary = {
+    ...result(plans, [...packages], committed.backup),
+    ...(toImport.length > 0
+      ? { css: { path: config.tailwind.css, imports: toImport.map((i) => i.specifier) } }
+      : {}),
+    ...(effects.length > 0 ? { effects } : {}),
+  };
   if (left > 0) throw unresolvedError(left, summary);
 
   if (!(await installPackages(cwd, project.packageManager, [...packages]))) {

@@ -1,5 +1,6 @@
 import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { tv } from "tailwind-variants";
+import { overlayEnter } from "../../system/motion";
 
 /**
  * The keys of a shortcut: split at "+" when it has one ("Mod+K"), otherwise one key per symbol
@@ -13,15 +14,11 @@ export function shortcutKeys(shortcut: string): string[] {
 export const tooltipStyles = tv({
   slots: {
     positioner: "z-(--z-tooltip)",
-    // Enters with a fade and a 4 px slide away from the trigger.
+    // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
+    // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
       "z-(--z-tooltip) flex max-w-60 items-center gap-2 rounded-badge bg-primary px-2 py-1 font-medium text-primary-foreground text-xs",
-      "transition-[opacity,translate] duration-(--duration-base) ease-enter",
-      "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
-      "motion-safe:data-[side=bottom]:starting:-translate-y-1 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1",
-      "motion-safe:data-[side=top]:starting:translate-y-1 motion-safe:data-[side=top]:data-starting-style:translate-y-1",
-      "motion-safe:data-[side=left]:starting:translate-x-1 motion-safe:data-[side=left]:data-starting-style:translate-x-1",
-      "motion-safe:data-[side=right]:starting:-translate-x-1 motion-safe:data-[side=right]:data-starting-style:-translate-x-1",
+      overlayEnter,
     ],
     // The keys read as quiet text on the tooltip's fill ("Search ⌘K"), not as boxed key caps.
     shortcut: [

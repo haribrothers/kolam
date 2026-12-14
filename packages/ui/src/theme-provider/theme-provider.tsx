@@ -7,6 +7,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from "react";
 
@@ -53,7 +54,12 @@ export interface ThemeContextValue {
   resolvedMode: "light" | "dark";
   setTheme: (theme: string | undefined) => void;
   setMode: (mode: Mode) => void;
+  /** The transparency the provider was given: `reduce` makes see-through surfaces solid. */
+  transparency: Transparency;
 }
+
+/** `system` follows the OS setting; `reduce` makes see-through surfaces solid on this page. */
+export type Transparency = "system" | "reduce";
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
@@ -80,20 +86,81 @@ function store(key: string, value: string | undefined) {
   }
 }
 
+/**
+ * A component effect, such as `ripple`: behaviour added to every component of a kind from
+ * outside. `defineEffect()` from `@kolamui/motion` makes one; `kolam add ripple` adds one.
+ */
+export interface Effect {
+  /** Its name, such as `ripple`. One effect per id runs at a time. */
+  readonly id: string;
+  /** Starts the effect and returns the function that stops it. */
+  readonly install: () => () => void;
+}
+
+/**
+ * Runs the effects by id: one that joins the list is installed, one that leaves it is cleaned
+ * up, and one that stays is left running, also when a re-render passes a new array. Nothing runs
+ * on the server.
+ */
+function useEffects(effects: readonly Effect[] | undefined) {
+  const running = useRef(new Map<string, () => void>());
+  const latest = useRef(effects);
+  latest.current = effects;
+  const ids = JSON.stringify(effects?.map((effect) => effect.id) ?? []);
+
+  useEffect(() => {
+    const wanted = new Map((latest.current ?? []).map((effect) => [effect.id, effect]));
+    for (const [id, cleanup] of running.current) {
+      if (wanted.has(id)) continue;
+      running.current.delete(id);
+      cleanup();
+    }
+    for (const [id, effect] of wanted) {
+      if (!running.current.has(id)) running.current.set(id, effect.install());
+    }
+  }, [ids]);
+
+  useEffect(() => {
+    const installed = running.current;
+    return () => {
+      for (const cleanup of installed.values()) cleanup();
+      installed.clear();
+    };
+  }, []);
+}
+
 export interface ThemeProviderProps {
   children: ReactNode;
   /** Mode used when nothing is stored yet. */
   defaultMode?: Mode;
+  /**
+   * Component effects to run while the provider is mounted, such as `effects={[ripple]}`. Each
+   * is installed once, and cleaned up when it leaves the list or the provider unmounts.
+   */
+  effects?: readonly Effect[];
+  /**
+   * `reduce` writes `data-transparency="reduce"` on `<html>`, so a see-through look (Glass) uses
+   * solid surfaces, as it does when the OS asks for reduced transparency. `system` (the default)
+   * removes it, and the look turns see-through again without a reload.
+   */
+  transparency?: Transparency;
 }
 
 /**
  * Keeps `data-mode` and `data-theme` on `<html>` in step with the user's choice, follows the OS
- * colour scheme while the mode is "system", and stores the choice for the next visit.
+ * colour scheme while the mode is "system", and stores the choice for the next visit. It also
+ * runs the component effects it is given and writes the transparency setting.
  */
-export function ThemeProvider({ children, defaultMode = "system" }: ThemeProviderProps) {
+export function ThemeProvider({
+  children,
+  defaultMode = "system",
+  effects,
+  transparency = "system",
+}: ThemeProviderProps) {
   const [mode, setModeState] = useState<Mode>(defaultMode);
   const [theme, setThemeState] = useState<string | undefined>(undefined);
   const [system, setSystem] = useState<"light" | "dark">("light");
+  useEffects(effects);
 
   useEffect(() => {
     setModeState(readMode() ?? defaultMode);
@@ -112,6 +179,13 @@ export function ThemeProvider({ children, defaultMode = "system" }: ThemeProvide
     document.documentElement.setAttribute("data-mode", resolvedMode);
   }, [resolvedMode]);
 
+  useEffect(() => {
+    const root = document.documentElement;
+    if (transparency === "reduce") root.setAttribute("data-transparency", "reduce");
+    else root.removeAttribute("data-transparency");
+    return () => root.removeAttribute("data-transparency");
+  }, [transparency]);
+
   const setMode = useCallback((next: Mode) => {
     store(modeStorageKey, next);
     setModeState(next);
@@ -125,8 +199,8 @@ export function ThemeProvider({ children, defaultMode = "system" }: ThemeProvide
   }, []);
 
   const value = useMemo(
-    () => ({ theme, mode, resolvedMode, setTheme, setMode }),
-    [theme, mode, resolvedMode, setTheme, setMode],
+    () => ({ theme, mode, resolvedMode, setTheme, setMode, transparency }),
+    [theme, mode, resolvedMode, setTheme, setMode, transparency],
   );
   return <ThemeContext value={value}>{children}</ThemeContext>;
 }

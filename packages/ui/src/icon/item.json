@@ -1,0 +1,18 @@
+{
+  "name": "icon",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Icon",
+  "summary": "A symbol by Kolam name, drawn by the pack kolam.json names (Lucide by default), with Lucide for any name the pack lacks. Switch packs with kolam icons use and every icon changes.",
+  "packages": ["@kolamui/icons"],
+  "meta": {
+    "category": "data-display",
+    "keywords": ["icons", "symbol", "glyph", "lucide", "phosphor", "tabler", "heroicons", "svg"]
+  },
+  "accessibility": [
+    "It is hidden from screen readers unless it has a label; with one it is an image of that name.",
+    "It is never a Tab stop; the button or link around it is. An icon-only button names itself with aria-label.",
+    "Direction icons, such as arrows and chevrons, flip in right-to-left; other icons don't."
+  ]
+}

@@ -5,12 +5,14 @@ import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
+  type RefObject,
   useCallback,
   useEffect,
   useRef,
   useState,
 } from "react";
 import { Button } from "../button";
+import { Icon } from "../icon";
 import { type CarouselProps, carouselStyles } from "./styles";
 
 /** How long scrolling must be still before a swipe counts as landed on a slide. */
@@ -23,50 +25,39 @@ function ChevronIcon({
   direction: "previous" | "next";
   className: string;
 }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d={direction === "previous" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
-    </svg>
+  return direction === "previous" ? (
+    <Icon name="chevron-left" className={className} />
+  ) : (
+    <Icon name="chevron-right" className={className} />
   );
 }
 
 function PauseIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <rect x="6.5" y="5" width="3.5" height="14" rx="1" />
-      <rect x="14" y="5" width="3.5" height="14" rx="1" />
-    </svg>
-  );
+  return <Icon name="pause" fill="currentColor" />;
 }
 
 function PlayIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" />
-    </svg>
-  );
+  return <Icon name="play" fill="currentColor" />;
 }
 
-/** Whether the person asked for reduced motion; follows changes to the setting. */
-function useReducedMotion(): boolean {
+/**
+ * Whether motion is reduced here: the person's system setting, or data-reduced-motion on an
+ * ancestor ("always" reduces motion whatever the system says, "never" ignores the system setting,
+ * and "always" wins). Follows changes to the system setting.
+ */
+function useReducedMotion(element: RefObject<HTMLElement | null>): boolean {
   const [reduced, setReduced] = useState(false);
   useEffect(() => {
+    const node = element.current;
+    if (node?.closest('[data-reduced-motion="always"]')) return setReduced(true);
+    if (node?.closest('[data-reduced-motion="never"]')) return setReduced(false);
     if (typeof window.matchMedia !== "function") return;
     const query = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReduced(query.matches);
     const onChange = () => setReduced(query.matches);
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
-  }, []);
+  }, [element]);
   return reduced;
 }
 
@@ -100,7 +91,7 @@ export function Carousel({
   const [index, setIndex] = useState(() => Math.min(Math.max(0, defaultIndex), last));
   const viewport = useRef<HTMLDivElement>(null);
   const settleTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useReducedMotion(viewport);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -137,6 +128,21 @@ export function Carousel({
     [vertical],
   );
 
+  // The slide a button, key or autoplay asked for, until the scroll comes to rest on it. A smooth
+  // scroll that stalls or is cut short can snap back to where it started; the slide that was asked
+  // for wins then, not the snap. A swipe, wheel or drag by the person clears it.
+  const asked = useRef<number | null>(null);
+  const moveTo = useCallback(
+    (next: number) => {
+      asked.current = next;
+      scrollToSlide(next);
+    },
+    [scrollToSlide],
+  );
+  const personScrolls = () => {
+    asked.current = null;
+  };
+
   const goTo = (target: number) => {
     let next = target;
     if (next > last) next = loop ? 0 : last;
@@ -145,7 +151,7 @@ export function Carousel({
       setIndex(next);
       onIndexChange?.(next);
     }
-    scrollToSlide(next);
+    moveTo(next);
   };
 
   // The first slide in view at the start.
@@ -177,6 +183,15 @@ export function Carousel({
         }
       });
       const landed = Math.min(nearest, last);
+      const wanted = asked.current;
+      if (wanted !== null) {
+        asked.current = null;
+        // Cut short on the way: go on to the asked slide once more, and keep its index.
+        if (landed !== wanted) {
+          scrollToSlide(wanted);
+          return;
+        }
+      }
       setIndex((current) => {
         if (current !== landed) onIndexChange?.(landed);
         return landed;
@@ -195,10 +210,10 @@ export function Carousel({
       indexRef.current = next;
       setIndex(next);
       onIndexChange?.(next);
-      scrollToSlide(next);
+      moveTo(next);
     }, autoplay);
     return () => clearInterval(timer);
-  }, [running, autoplay, last, scrollToSlide, onIndexChange]);
+  }, [running, autoplay, last, moveTo, onIndexChange]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     onKeyDown?.(event);
@@ -253,10 +268,7 @@ export function Carousel({
             if (!atStart) goTo(index - 1);
           }}
         >
-          <ChevronIcon
-            direction="previous"
-            className={styles.arrow({ className: "rtl:-scale-x-100" })}
-          />
+          <ChevronIcon direction="previous" className={styles.arrow()} />
         </Button>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: hovering the slides pauses autoplay */}
         <div
@@ -266,6 +278,9 @@ export function Carousel({
           tabIndex={0}
           className={styles.viewport()}
           onScroll={onScroll}
+          onPointerDown={personScrolls}
+          onTouchStart={personScrolls}
+          onWheel={personScrolls}
           onMouseEnter={() => setHovered(true)}
           onMouseLeave={() => setHovered(false)}
         >
@@ -299,10 +314,7 @@ export function Carousel({
             if (!atEnd) goTo(index + 1);
           }}
         >
-          <ChevronIcon
-            direction="next"
-            className={styles.arrow({ className: "rtl:-scale-x-100" })}
-          />
+          <ChevronIcon direction="next" className={styles.arrow()} />
         </Button>
       </div>
       <div className={styles.footer()}>

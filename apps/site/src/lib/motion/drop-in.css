@@ -1,0 +1,37 @@
+/*
+ * drop-in: a motion preset of your own. <Motion preset="drop-in"> plays it.
+ * Shape the movement in the keyframes. Keep the tokens, so it follows the motion scheme.
+ */
+@keyframes drop-in {
+  from {
+    opacity: 0;
+    translate: 0 calc(var(--space-4) * -1);
+  }
+}
+
+:is([data-motion="drop-in"], [data-motion-list="drop-in"] > *) {
+  animation-name: drop-in;
+  animation-duration: var(--k-motion-duration, var(--duration-base));
+  animation-timing-function: var(--k-motion-ease, var(--ease-enter));
+}
+
+/* Reduced motion: a short fade instead of the movement. */
+@media (prefers-reduced-motion: reduce) {
+  :is([data-motion="drop-in"], [data-motion-list="drop-in"] > *):not(
+    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+  ) {
+    animation-name: k-fade;
+    animation-duration: var(--duration-fast);
+    animation-timing-function: var(--ease-enter);
+  }
+}
+
+/* The same inside <MotionConfig reducedMotion="always">. */
+:is([data-motion="drop-in"], [data-motion-list="drop-in"] > *):where(
+  [data-reduced-motion="always"],
+  [data-reduced-motion="always"] *
+) {
+  animation-name: k-fade;
+  animation-duration: var(--duration-fast);
+  animation-timing-function: var(--ease-enter);
+}

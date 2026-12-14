@@ -15,7 +15,6 @@ const onRequest = [
   "/preview/button?view=states",
   "/preview/dialog?example=all-variants",
   "/preview/themes",
-  "/preview/dialog-sample",
 ];
 
 const sha256 = (text: string) => `sha256-${createHash("sha256").update(text).digest("base64")}`;

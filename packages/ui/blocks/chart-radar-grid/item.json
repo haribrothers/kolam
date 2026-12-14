@@ -1,0 +1,13 @@
+{
+  "name": "chart-radar-grid",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Radar chart grid styles",
+  "summary": "One radar chart with a switch for its grid (polygon, circle, dots or none) and a dot on each value, with a table view. Ships with fictional sample data.",
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon", "segmented-control"],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-radar-grid"
+  }
+}

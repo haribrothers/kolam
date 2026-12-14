@@ -36,4 +36,34 @@ describe("US-SITE-01 hero install command", () => {
       new RegExp(`href="${homeLinks.studio}"[^>]*>(<[^>]+>)*New(<[^>]+>)*Kolam Studio is here`),
     );
   });
+
+  it("orders the sections hero, name band, components, blocks, Studio, Why Kolam, leaving out hidden ones", () => {
+    const ids = (phase: 2 | 4 | 5) =>
+      [...renderHome(phase).matchAll(/<section[^>]*aria-labelledby="([\w-]+)"/g)].map(
+        (match) => match[1],
+      );
+    expect(ids(5)).toEqual([
+      "home-title",
+      "name-title",
+      "pieces-title",
+      "blocks-title",
+      "studio-title",
+      "why-title",
+    ]);
+    expect(ids(4)).toEqual([
+      "home-title",
+      "name-title",
+      "pieces-title",
+      "blocks-title",
+      "why-title",
+    ]);
+    expect(ids(2)).toEqual(["home-title", "name-title", "pieces-title", "why-title"]);
+  });
+
+  it("renders the phone label Components beside the wide label Browse components", () => {
+    const markup = renderHome(2);
+    expect(markup).toMatch(
+      /max-md:hidden">Browse components<\/span><span class="md:hidden">Components</,
+    );
+  });
 });

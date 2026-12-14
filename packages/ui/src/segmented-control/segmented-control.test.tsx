@@ -99,13 +99,13 @@ describe.each(eachPrimitive(implementations))(
       expect(option("Month")).toHaveAttribute("aria-checked", "true");
     });
 
-    it("slides the highlight at the fast duration, and jumps with reduced motion", () => {
+    it("slides the highlight over --indicator-duration, and jumps with reduced motion", () => {
       const { container } = render(<SegmentedControl aria-label="Range" options={ranges} />);
       const indicator = container.querySelector("[data-slot=segmented-control-indicator]");
       expect(indicator).toHaveAttribute("aria-hidden", "true");
       // Only motion-safe: with reduced motion there is no transition, so it jumps.
       expect(indicator?.className).toMatch(
-        /data-\[animate\]:motion-safe:duration-\(--duration-fast\)/,
+        /data-\[animate\]:motion-safe:duration-\[var\(--indicator-duration,var\(--duration-base\)\)\]/,
       );
       expect(indicator?.className).toMatch(
         /data-\[animate\]:motion-safe:transition-\[translate,width\]/,

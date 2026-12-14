@@ -81,6 +81,8 @@ describe("US-SITE-11 docs shell", () => {
       "installation",
       "kolam-json",
       "theming",
+      "looks",
+      "typography",
       "dark-mode",
       "primitives",
       "motion",

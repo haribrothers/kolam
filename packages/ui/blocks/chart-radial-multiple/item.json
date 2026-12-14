@@ -1,0 +1,13 @@
+{
+  "name": "chart-radial-multiple",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Radial chart with several rings",
+  "summary": "Three quarterly goals as one ring each, outermost first, with a legend naming each goal and its percentage. Ships with fictional sample data.",
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-radial-multiple"
+  }
+}

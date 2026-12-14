@@ -10,9 +10,11 @@ for (const scheme of ["light", "dark"] as const) {
   for (const width of [1440, 390]) {
     test(`the full homepage has no axe violations · ${scheme} · ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
-      await page.emulateMedia({ colorScheme: scheme });
+      // Tiles fade text in and out on their loops; axe reads a fading line as low contrast, so the
+      // scan runs with every tile at rest in its finished state, as the other site pages do.
+      await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await page.goto("/system/home-preview");
-      await page.waitForTimeout(1_500);
+      await page.waitForTimeout(500);
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations).toEqual([]);
     });

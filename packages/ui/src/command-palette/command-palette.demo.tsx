@@ -13,7 +13,7 @@ import {
   UsersIcon,
 } from "../../demo/icons";
 import { Button } from "../button";
-import { CommandGroup, CommandItem, CommandPalette } from ".";
+import { CommandGroup, CommandItem, CommandPalette, type CommandPaletteProps } from ".";
 
 const pages = [
   { label: "Theme editor", icon: <SettingsIcon />, keywords: ["colours", "tokens"] },
@@ -28,7 +28,7 @@ const pages = [
   { label: "Team members", icon: <UsersIcon /> },
 ];
 
-export function CommandPaletteDemo() {
+export function CommandPaletteDemo(preview: Partial<CommandPaletteProps>) {
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<string | null>(null);
 
@@ -43,7 +43,7 @@ export function CommandPaletteDemo() {
       <p className="text-muted-foreground text-sm" aria-live="polite">
         {last ? `Ran: ${last}` : "Press Cmd/Ctrl + K to open the palette."}
       </p>
-      <CommandPalette open={open} onOpenChange={setOpen}>
+      <CommandPalette open={open} onOpenChange={setOpen} {...preview}>
         <CommandGroup heading="Pages">
           {pages.map((page) => (
             <CommandItem

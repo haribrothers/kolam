@@ -1,13 +1,23 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { aliasToDirectory, integrity, KolamError } from "@kolamui/registry";
-import { type AiTool, aiTool, iconLibrary } from "@kolamui/schema";
+import { type AiTool, aiTool, iconLibrary, type KolamJson } from "@kolamui/schema";
 import {
+  builtInLook,
+  builtInLookIds,
   densities,
+  type FontPairing,
   findThemeBlock,
+  fontPairings,
   generateThemeBlock,
+  generateThemeFromSeed,
   layoutStyles,
+  motionSchemes,
+  pairingFonts,
+  pairingSpec,
   radii,
+  type SeedFonts,
+  type ThemeFile,
   themeFile,
   themeFonts,
   tokens,
@@ -22,11 +32,15 @@ import {
 } from "../ai-tools/skill";
 import { aiTools, defaultAiTools } from "../ai-tools/tools";
 import type { Context } from "../context";
+import { iconPackPackages } from "../icons/settings";
 import { readLock, writeLock } from "../project/config";
 import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
+import { parseFontSpec } from "../project/font-spec";
 import { unknownFontNote } from "../project/fonts";
+import { fontLookup } from "../project/google-fonts";
 import { addCommand, installPackages } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
+import { withLookBlock } from "./look";
 import { skillItemName } from "./skill";
 
 export interface InitOptions {
@@ -36,6 +50,12 @@ export interface InitOptions {
   layout?: string;
   density?: string;
   radius?: string;
+  /** The motion scheme; standard when left out. */
+  motion?: string;
+  /** The look; flat when left out. */
+  look?: string;
+  /** The fonts as `<heading>/<body>/<code>`; the Kolam pairing when left out. */
+  font?: string;
   /** Comma-separated tool ids; `false` is --no-ai. */
   ai?: string | boolean;
   template?: string;
@@ -55,6 +75,31 @@ interface PlannedFile {
 
 /** The free built-in themes init offers, in prompt order. Pro themes are not listed. */
 const freeThemes = tokens.themes.builtIn.filter((t) => t.tier === "free");
+/** The looks init offers, in prompt order, with the one-line description each shows. */
+const lookChoices: { value: (typeof builtInLookIds)[number]; hint: string }[] = [
+  { value: "flat", hint: "Solid surfaces, quiet borders" },
+  { value: "glass", hint: "Frosted surfaces over colour" },
+  { value: "brutal", hint: "Hard edges, thick outlines" },
+  { value: "material", hint: "Soft depth and filled fields" },
+  { value: "enterprise", hint: "Dense and square, for data-heavy apps" },
+];
+/** The pairings the Fonts prompt offers, in order; Kolam first and selected. */
+const promptPairings = ["kolam", "editorial", "plex", "source", "product", "devanagari", "tamil"]
+  .map((id) => fontPairings.find((pairing) => pairing.id === id))
+  .filter((pairing): pairing is FontPairing => pairing !== undefined);
+/** The dim note after a pairing's ids in the Fonts prompt; the others have none. */
+const pairingNotes: Readonly<Record<string, string>> = {
+  kolam: "default · neutral, compact",
+  devanagari: "Hindi, Marathi",
+  tamil: "Tamil",
+};
+/** The Fonts prompt's last option: any other fonts, picked on the Type page and passed as --font. */
+const OTHER_FONTS = "other";
+/** Where to pick other fonts. */
+const typePage = "kolamui.com/type";
+/** The theme id of a project whose fonts differ from its theme's. */
+const CUSTOM_THEME = "local:custom";
+
 const runtimePackages = ["clsx", "tailwind-merge", "tailwind-variants"];
 
 const utilsSource = `import { type ClassValue, clsx } from "clsx";
@@ -147,6 +192,33 @@ export function initPromptSteps(): Step[] {
     },
     {
       kind: "select",
+      key: "look",
+      message: "Which look should components have?",
+      initial: "flat",
+      options: lookChoices.map((look) => ({
+        value: look.value,
+        label: look.value,
+        hint: look.hint,
+      })),
+    },
+    {
+      kind: "select",
+      key: "font",
+      message: "Fonts for headings, body and code",
+      initial: "kolam",
+      options: [
+        // Each pairing's ids as heading/body/code: what --font takes.
+        ...promptPairings.map((pairing) => ({
+          value: pairing.id,
+          label: pairing.name,
+          hint: pairingSpec(pairing),
+          ...(pairingNotes[pairing.id] ? { note: pairingNotes[pairing.id] } : {}),
+        })),
+        { value: OTHER_FONTS, label: "Other", hint: `pick on ${typePage}, then pass --font` },
+      ],
+    },
+    {
+      kind: "select",
       key: "icons",
       message: "Icons",
       initial: "lucide",
@@ -177,6 +249,11 @@ export function initPromptSteps(): Step[] {
 interface Answers {
   primitives: "base-ui" | "radix";
   theme: string;
+  look: string;
+  /** The fonts by role: from --font (`-` keeps the theme's), or a pairing from the prompt. */
+  font: Partial<SeedFonts>;
+  /** True when the person chose "Other" at the Fonts prompt. */
+  otherFonts: boolean;
   icons: string;
   layout: "flat" | "inset";
   ai: AiTool[] | false;
@@ -187,6 +264,8 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
   const given = {
     primitives: options.primitives && oneOf("primitives", options.primitives, ["base-ui", "radix"]),
     theme: options.theme && parseTheme(options.theme),
+    look: options.look && oneOf("look", options.look, builtInLookIds),
+    font: options.font && parseFontSpec(options.font, "--font"),
     icons: options.icons && oneOf("icons", options.icons, iconLibrary.options),
     layout: options.layout && oneOf("layout", options.layout, layoutStyles),
     ai: parseAi(options.ai),
@@ -194,6 +273,9 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
   const defaults: Answers = {
     primitives: "base-ui",
     theme: "kolam",
+    look: "flat",
+    font: {},
+    otherFonts: false,
     icons: "lucide",
     layout: "flat",
     ai: defaultAiTools,
@@ -216,10 +298,14 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
     asked = await askAll(steps);
   }
   const pickedAi = asked.ai as string[] | undefined;
+  const pairing = promptPairings.find((p) => p.id === asked.font);
   return {
     primitives:
       given.primitives || (asked.primitives as Answers["primitives"]) || defaults.primitives,
     theme: given.theme || (asked.theme as string) || defaults.theme,
+    look: given.look || (asked.look as string) || defaults.look,
+    font: given.font || (pairing ? pairingFonts(pairing) : {}),
+    otherFonts: asked.font === OTHER_FONTS,
     icons: given.icons || (asked.icons as string) || defaults.icons,
     layout: given.layout || (asked.layout as Answers["layout"]) || defaults.layout,
     ai:
@@ -231,6 +317,32 @@ async function answer(ctx: Context, options: InitOptions): Promise<Answers> {
             : false
           : defaults.ai,
   };
+}
+
+/**
+ * The theme with the fonts init was given, or null when they are the theme's own (a theme with no
+ * heading font sets headings in its body font): each role given replaces the theme's font.
+ */
+function customFonts(answers: Answers, radius: string | undefined): ThemeFile | null {
+  const base = themeFile(answers.theme).seed;
+  const heading = answers.font.heading ?? base.font.heading;
+  const sans = answers.font.sans ?? base.font.sans;
+  const font = {
+    ...(heading ? { heading } : {}),
+    sans,
+    mono: answers.font.mono ?? base.font.mono,
+  };
+  const same =
+    font.sans === base.font.sans &&
+    font.mono === base.font.mono &&
+    (font.heading ?? font.sans) === (base.font.heading ?? base.font.sans);
+  if (same) return null;
+  const seed = { ...base, radius: radius ?? base.radius, font };
+  return generateThemeFromSeed(tokens, seed, {
+    id: CUSTOM_THEME,
+    name: "Custom",
+    fonts: fontLookup,
+  });
 }
 
 function aliases(project: ProjectInfo): { ui: string; lib: string; extra: Record<string, string> } {
@@ -299,18 +411,33 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   const density = options.density ? oneOf("density", options.density, densities) : undefined;
   const radius = options.radius ? oneOf("radius", options.radius, radii) : undefined;
+  const motion = options.motion ? oneOf("motion", options.motion, motionSchemes) : undefined;
   const answers = await answer(ctx, options);
+  // Flat is the default look: it adds nothing to kolam.json or the CSS.
+  const look = answers.look === "flat" ? undefined : answers.look;
   const alias = aliases(project);
+  if (answers.otherFonts && !out.json) {
+    out.line(
+      `Keeping the Kolam fonts. Pick others on ${typePage}, then run npx kolamui theme set font=<heading>/<body>/<code>.`,
+    );
+  }
+  // Fonts other than the theme's make the theme local:custom: the theme's colours with these
+  // fonts, rebuilt from the seed kept in kolam.json, as kolam theme set does.
+  const custom = customFonts(answers, radius);
+  const themeId = custom ? CUSTOM_THEME : answers.theme;
 
   const config: Record<string, unknown> = {
     $schema: "https://kolamui.com/schema.json",
     kolam: ctx.version,
     style: answers.layout,
     primitives: answers.primitives,
-    theme: answers.theme,
+    theme: themeId,
+    ...(custom ? { themeSeed: custom.seed } : {}),
     iconLibrary: answers.icons,
     ...(density ? { density } : {}),
     ...(radius ? { radius } : {}),
+    ...(look ? { look } : {}),
+    ...(motion ? { motion: { scheme: motion } } : {}),
     rsc: project.rsc,
     tailwind: { css: cssPath },
     aliases: { ...alias.extra, ui: alias.ui, lib: alias.lib },
@@ -328,15 +455,26 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   // The theme block goes right after Tailwind's import.
   const css = await readFile(path.join(cwd, cssPath), "utf8");
-  if (findThemeBlock(css)) {
+  // The look block, if any, goes right after the theme block.
+  const lookData = look && look !== "flat" ? builtInLook(tokens, look) : undefined;
+  if (findThemeBlock(css) && lookData) {
+    const next = withLookBlock(css, lookData, answers.theme);
+    files.push({
+      path: cssPath,
+      label: `${lookData.name} look`,
+      status: next === css ? "kept" : "edited",
+      ...(next === css ? {} : { content: next }),
+    });
+  } else if (findThemeBlock(css)) {
     files.push({ path: cssPath, label: "Theme tokens", status: "kept" });
   } else {
     const block = withEol(
       generateThemeBlock(tokens, {
-        theme: answers.theme,
+        ...(custom ? { file: custom, fonts: fontLookup } : { theme: answers.theme }),
         style: answers.layout,
         ...(density ? { density } : {}),
         ...(radius ? { radius } : {}),
+        ...(motion ? { motion } : {}),
       }),
       css,
     );
@@ -344,11 +482,12 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     const at = importLine ? importLine.index + importLine[0].length : 0;
     const before = css.slice(0, at);
     const eol = css.includes("\r\n") ? "\r\n" : "\n";
-    const next = `${before}${before.endsWith("\n") || before === "" ? "" : eol}${block}${css.slice(at)}`;
+    const themed = `${before}${before.endsWith("\n") || before === "" ? "" : eol}${block}${css.slice(at)}`;
+    const next = lookData ? withLookBlock(themed, lookData, answers.theme) : themed;
     const added = next.split("\n").length - css.split("\n").length;
     files.push({
       path: cssPath,
-      label: `Theme tokens, +${added} lines`,
+      label: `${lookData ? `Theme tokens and the ${lookData.name} look` : "Theme tokens"}, +${added} lines`,
       status: "edited",
       content: next,
     });
@@ -381,10 +520,17 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     devDependencies?: Record<string, string>;
   };
   // The theme's fonts are self-hosted from npm packages the theme block imports.
-  const fonts = themeFonts(themeFile(answers.theme).seed);
-  const missing = [...runtimePackages, ...fonts.packages.map((font) => font.package)].filter(
-    (name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name],
-  );
+  const fonts = themeFonts((custom ?? themeFile(answers.theme)).seed, fontLookup);
+  // --icons <pack> sets the project up as `kolam icons use <pack>` does: the pack comes installed.
+  const iconPack =
+    options.icons && answers.icons !== "custom"
+      ? iconPackPackages({ iconLibrary: answers.icons as KolamJson["iconLibrary"] })
+      : [];
+  const missing = [
+    ...runtimePackages,
+    ...fonts.packages.map((font) => font.package),
+    ...iconPack,
+  ].filter((name) => !pkg.dependencies?.[name] && !pkg.devDependencies?.[name]);
   files.push({
     path: "package.json",
     label: `${missing.length} ${missing.length === 1 ? "dependency" : "dependencies"}`,
@@ -510,7 +656,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
       out.line();
     }
   }
-  for (const family of fonts.unknown) out.warn(unknownFontNote(answers.theme, family, cssPath));
+  for (const family of fonts.unknown) out.warn(unknownFontNote(themeId, family, cssPath));
 
   const installed = await installPackages(cwd, project.packageManager, missing);
   if (!installed) {

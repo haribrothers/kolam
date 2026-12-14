@@ -1,0 +1,13 @@
+{
+  "name": "chart-donut-legend",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Donut chart with a value legend",
+  "summary": "Payments in India by method as a donut beside a legend that lists each method's share; hovering or focusing a row picks out its segment. Ships with fictional sample data in rupees.",
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-donut-legend"
+  }
+}

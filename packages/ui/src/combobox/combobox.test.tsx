@@ -2,8 +2,9 @@ import { eachPrimitive } from "@internal/testing/primitives";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { implementations as fieldImplementations } from "../field";
 import { PrimitivesProvider } from "../primitives";
 import { Combobox, implementations } from ".";
 
@@ -198,3 +199,43 @@ describe.each(eachPrimitive(implementations))("US-CMP-09 Combobox (%s)", (primit
     expect(open.violations).toEqual([]);
   });
 });
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "Combobox in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    it("names the input with the floating label and raises it for a chosen chip (D-204)", () => {
+      const items = [
+        { value: "react", label: "React" },
+        { value: "vue", label: "Vue" },
+      ];
+      const { container } = render(
+        wrap(
+          <>
+            <Field label="Framework" labelPlacement="floating">
+              <Combobox items={items} />
+            </Field>
+            <Field label="Frameworks" labelPlacement="floating">
+              <Combobox items={items} multiple defaultValue={["react"]} />
+            </Field>
+          </>,
+        ),
+      );
+      const [single, multiple] = [
+        ...container.querySelectorAll<HTMLElement>("[data-slot=field-float]"),
+      ];
+      const input = screen.getByRole("combobox", { name: "Framework" });
+      expect(single?.querySelector("label")).toHaveAttribute("for", input.id);
+      expect(input).toHaveAttribute("placeholder", " ");
+      // Chips sit below the risen label, and a chip raises it.
+      expect(multiple?.querySelector("[data-slot=combobox-chips]")).not.toBeNull();
+      expect(multiple?.querySelectorAll("[data-slot=combobox-chip]")).toHaveLength(1);
+      expect(multiple?.className).toContain("[&_[data-slot=combobox-chips]]:pt-5");
+      expect(multiple?.querySelector("label")?.className).toContain(
+        "group-has-[[data-slot=combobox-chip]]/float:top-1.5",
+      );
+    });
+  },
+);

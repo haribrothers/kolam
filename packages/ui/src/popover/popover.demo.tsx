@@ -2,7 +2,7 @@
 
 import { BellIcon, CopyIcon, LinkIcon, StarIcon } from "../../demo/icons";
 import { Input } from "../input";
-import { Popover, PopoverContent, PopoverTrigger } from ".";
+import { Popover, PopoverContent, type PopoverProps, PopoverTrigger } from ".";
 
 export function ShareContent() {
   return (
@@ -27,7 +27,7 @@ export function ShareContent() {
   );
 }
 
-export function PopoverDemo() {
+export function PopoverDemo(preview: Partial<PopoverProps>) {
   return (
     <div className="flex max-w-xl flex-col gap-10">
       <div className="flex flex-wrap items-center gap-4 pt-16">
@@ -55,7 +55,7 @@ export function PopoverDemo() {
         Near the bottom of the screen, a popover opens above its trigger.
       </p>
       <div className="flex justify-start">
-        <Popover>
+        <Popover {...preview}>
           <PopoverTrigger>
             <BellIcon />
             Notifications

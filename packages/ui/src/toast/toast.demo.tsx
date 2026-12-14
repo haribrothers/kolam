@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Toast, Toaster, toast } from ".";
+import { Toast, Toaster, type ToastProps, toast } from ".";
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export function ToastDemo() {
+export function ToastDemo(preview: Partial<ToastProps>) {
   const [invited, setInvited] = useState(0);
   return (
     <div className="flex flex-col gap-6">
@@ -77,6 +77,7 @@ export function ToastDemo() {
         description="Your theme is live."
         variant="success"
         className="shadow-none"
+        {...preview}
       />
       <Toaster />
     </div>

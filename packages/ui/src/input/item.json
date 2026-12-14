@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Input",
   "summary": "A single line of text, with start and end content, a Clear button, Esc to clear a search and password reveal.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
@@ -19,6 +20,17 @@
     "The Clear button is named \"Clear\" and puts focus back in the input.",
     "The password button is named \"Show password\" or \"Hide password\" and keeps focus when pressed.",
     "The invalid state sets aria-invalid."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
   ],
   "examples": ["with-adornments", "validation-on-blur", "read-only-and-disabled"]
 }

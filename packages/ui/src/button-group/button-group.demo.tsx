@@ -4,9 +4,9 @@ import { useState } from "react";
 import { AlignCenterIcon, AlignLeftIcon, ListIcon } from "../../demo/icons";
 import { Button } from "../button";
 import { DropdownMenuItem } from "../dropdown-menu";
-import { ButtonGroup, ButtonGroupMenu } from ".";
+import { ButtonGroup, ButtonGroupMenu, type ButtonGroupProps } from ".";
 
-export function ButtonGroupDemo() {
+export function ButtonGroupDemo(preview: Partial<ButtonGroupProps>) {
   const [published, setPublished] = useState<string | null>(null);
   // Base UI items take onClick and Radix items take onSelect; the demo runs under both.
   const run = (name: string) => ({
@@ -16,7 +16,7 @@ export function ButtonGroupDemo() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start gap-6">
-        <ButtonGroup attached aria-label="Message actions">
+        <ButtonGroup attached aria-label="Message actions" {...preview}>
           <Button variant="outline">Archive</Button>
           <Button variant="outline">Snooze</Button>
           <Button variant="outline">Delete</Button>

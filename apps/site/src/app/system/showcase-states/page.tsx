@@ -1,7 +1,9 @@
 import { tokens } from "@kolamui/tokens";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Showcase } from "@/components/site-pages/showcase";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { Showcase, SubmitButton } from "@/components/site-pages/showcase";
+import { SitePage } from "@/components/site-pages/site-page";
 import { siteEnvironment } from "@/lib/build";
 import { sampleShowcaseEntries } from "@/lib/showcase-sample";
 import { samplePicture } from "@/lib/themes-sample";
@@ -33,8 +35,12 @@ export default function ShowcaseStatesPage() {
     };
   });
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-page flex-col bg-background px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage
+      {...pageHeadings.showcase}
+      actions={<SubmitButton />}
+      className="min-h-dvh bg-background"
+    >
       <Showcase entries={entries} />
-    </main>
+    </SitePage>
   );
 }

@@ -13,7 +13,11 @@ import { Temporal } from "temporal-polyfill";
 import {
   controlHeight,
   disabledControl,
+  fieldSurface,
   focusRing,
+  focusRingLayered,
+  overlayRadius,
+  overlaySurface,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -35,17 +39,20 @@ export const datePickerStyles = tv({
     ],
     // The button-only variant: a field-like button that shows the date.
     trigger: [
-      "flex w-full cursor-pointer items-center gap-2 rounded-control border border-input bg-surface px-3 text-start text-foreground text-sm [&>span]:[unicode-bidi:plaintext]",
+      "flex w-full cursor-pointer items-center gap-2 px-3 text-start text-foreground text-sm [&>span]:[unicode-bidi:plaintext]",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       "[&_svg]:size-icon-md [&_svg]:shrink-0 [&_svg]:text-muted-foreground",
-      focusRing,
+      focusRingLayered,
       disabledControl,
       touchTarget,
     ],
     placeholder: "text-placeholder",
     positioner: "z-(--z-modal) outline-none",
     popup: [
-      "relative z-(--z-modal) flex gap-3 rounded-overlay border border-border bg-popover p-3 text-foreground text-sm shadow-overlay outline-none",
+      "relative z-(--z-modal) flex gap-3 p-3 text-foreground text-sm outline-none",
+      overlayRadius,
+      overlaySurface,
       "transition-[opacity,translate] duration-(--duration-base) ease-enter",
       "starting:opacity-0 data-starting-style:opacity-0 data-ending-style:opacity-0",
       "motion-safe:data-[side=bottom]:starting:-translate-y-1 motion-safe:data-[side=bottom]:data-starting-style:-translate-y-1",

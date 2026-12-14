@@ -2,9 +2,13 @@ import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { tv } from "tailwind-variants";
 
 /**
- * A scrolling box with thin themed scrollbars: a 6 px rounded thumb 2 px from the edge that grows
- * to 10 px on a track under the pointer, and never shorter than 24 px. It stays visible so people
- * see there is more. An edge with more content past it fades out, and the viewport takes keyboard
+ * A scrolling box with thin scrollbars: a 6 px rounded thumb 2 px from the edge that grows to 10 px
+ * under the pointer, and never shorter than 24 px. The thumb reads the `scrollbar-thumb` token at
+ * rest and `scrollbar-thumb-hover` under the pointer and while dragged; the track is transparent
+ * at rest and takes `scrollbar-track` only under the pointer. Code panels and terminals set those
+ * tokens to their own text colour, so a dark panel in light mode keeps a light thumb. The thumb
+ * stays visible so people see there is more. An edge with more content past it fades out, and the
+ * viewport takes keyboard
  * focus when it scrolls, so arrows and Page keys work.
  */
 export const scrollAreaStyles = tv({
@@ -18,13 +22,14 @@ export const scrollAreaStyles = tv({
     ],
     scrollbar: [
       "group/scrollbar z-1 flex touch-none select-none rounded-full p-0.5",
-      "transition-[padding,background-color] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
-      "hover:bg-scrollbar-track hover:p-0 data-dragging:p-0",
+      "transition-[padding] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "bg-transparent hover:bg-scrollbar-track hover:p-0 has-active:bg-scrollbar-track has-active:p-0",
       "data-[orientation=vertical]:w-2.5 data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:flex-col",
     ],
     thumb: [
       "relative flex-1 rounded-full bg-scrollbar-thumb",
-      "group-hover/scrollbar:bg-scrollbar-thumb-hover group-data-dragging/scrollbar:bg-scrollbar-thumb-hover",
+      "transition-[background-color] duration-(--duration-fast) ease-standard motion-reduce:transition-none",
+      "group-hover/scrollbar:bg-scrollbar-thumb-hover active:bg-scrollbar-thumb-hover",
       "in-data-[orientation=vertical]:min-h-6 in-data-[orientation=horizontal]:min-w-6",
     ],
     corner: "bg-transparent",

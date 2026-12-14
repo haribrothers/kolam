@@ -1,0 +1,34 @@
+{
+  "name": "chart",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Chart",
+  "summary": "Number-first charts on Recharts: area, line and bar charts (stacked, stepped, horizontal, labelled or negative), a donut or pie, a radar, a radial progress ring or half ring and a sparkline, coloured from the chart tokens, with keyboard exploration, a text alternative naming the highest and lowest values, and a table view of the same data.",
+  "packages": ["recharts", "tailwind-variants"],
+  "uses": ["table"],
+  "meta": {
+    "category": "advanced",
+    "keywords": [
+      "graph",
+      "area chart",
+      "bar chart",
+      "line chart",
+      "donut",
+      "pie chart",
+      "radar chart",
+      "radial chart",
+      "progress ring",
+      "sparkline",
+      "recharts"
+    ]
+  },
+  "accessibility": [
+    "Each chart is an image named by its description; without one its name is the title with the highest and lowest values, and development builds warn about the missing description.",
+    "An area, line or bar chart takes focus: Left and Right move the mark point by point, Home and End jump to the ends, and a polite live region reads the marked point.",
+    "Hovering or focusing a donut segment, by its legend row or with Left and Right on the focused ring, dims the others and shows its name, share and count; the legend lists every share as text, so colour is never the only signal.",
+    "A radar chart takes focus: Left and Right move round the axes and a polite live region reads every series at the marked axis. A radial chart does the same ring by ring, and its legend lists each value as text.",
+    "`view=\"table\"` replaces any chart with a table of the same data, named by the chart's title, numbers right-aligned.",
+    "With reduced motion the marks appear drawn instead of drawing in, and swap at once when the data changes."
+  ]
+}

@@ -55,8 +55,14 @@ export function KolamJsonExample({
   const source = lines.map((line) => line.text).join("\n");
 
   return (
-    <div className="not-prose my-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <div className="min-w-0 overflow-hidden rounded-card bg-code-surface text-code-text">
+    <div className="not-prose my-6 grid gap-4 @2xl:grid-cols-[minmax(0,1fr)_20rem]">
+      {/* The docs' one interactive code block: its key lines are buttons, so it draws its own
+          lines, with the header and Copy of a code block. */}
+      <div
+        data-slot="code-block"
+        data-variant="code"
+        className="min-w-0 overflow-hidden rounded-card bg-code-surface text-code-text"
+      >
         <div className="flex items-center justify-between border-code-text/10 border-b px-4 py-2">
           <span className="font-mono text-code-comment text-xs">kolam.json</span>
           <CopyButton

@@ -1,0 +1,7 @@
+---
+"kolamui": minor
+"@kolamui/registry": minor
+"@kolamui/tokens": minor
+---
+
+Component tokens for borders, depth and surfaces: every core component now reads its border width and colour, shadow, fill, blur, corners, control weight and press feedback from its own token first, then a look-wide token, then today's value, such as `var(--button-shadow, 0 0 #0000)` and `var(--field-border-width, var(--border-width-control, 1px))`. Nothing changes until you set one: set `--border-width-control: 2px` on `:root` for 2 px borders on outline buttons, fields and selects, or `--button-shadow: 4px 4px 0 var(--foreground)` on one element for a hard shadow; the focus ring still shows with it, in the same `box-shadow` list. Input, Textarea, the Select trigger, Combobox, Number field, Time picker, Tags input, Phone input, Input group, Time-zone select and Color picker share one field style read from the `--field-*` tokens, so `--field-border-width: 0 0 1px 0` with `--field-focus-halo: inset 0 -2px 0 0 var(--ring)` turns every field into a bottom line. The solid buttons gain a state layer, the text colour over the fill at `--state-hover-opacity` and `--state-press-opacity` (0 until set). `@kolamui/tokens` lists the look-wide tokens and their defaults under `look`, and adds `--radius-pill`. `kolam check` reports a raw border width, `box-shadow` or `backdrop-filter` in a component, block or template with the file, the line and the token to read instead. Each component's docs list the tokens it reads, and the token reference has a Look tab.

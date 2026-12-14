@@ -1,4 +1,6 @@
 import { accentRamp, contrastRatio, type Family, hexToOklch, tintedFamily } from "@kolamui/color";
+import type { FontCategory } from "./font-catalog";
+import { type FontLookup, fontPackage, indicFallbacksFor, indicOn } from "./fonts";
 import type { BuiltInTheme, ColorToken, ModeValues, Tokens } from "./types";
 
 type Mode = keyof ModeValues;
@@ -20,7 +22,8 @@ export interface ThemeFile {
   families: Record<string, Family>;
   /** The radius scale of the seed's radius setting. */
   radius: Record<string, string>;
-  fonts: { sans: string; mono: string };
+  /** The font stacks by role; `heading` only when the seed names a heading font. */
+  fonts: { heading?: string; sans: string; mono: string };
   /** Every colour token, per mode the theme has. */
   tokens: Record<string, Partial<Record<Mode, ThemeValue>>>;
 }
@@ -68,16 +71,54 @@ const genericFamilies = new Set([
   "fangsong",
 ]);
 
+/** The generic families that end a curated font's stack, by what the font is. */
+const categoryGenerics: Record<FontCategory, string[]> = {
+  sans: ["system-ui", "sans-serif"],
+  serif: ["ui-serif", "serif"],
+  mono: ["ui-monospace", "monospace"],
+};
+
 /**
  * A seed font's stack: the self-hosted variable family first ("X Variable"), then the family
- * itself for a copy the person installed another way, then the generic families of the kolam stack.
+ * itself for a copy the person installed another way, then generic families: those of the font's
+ * kind when Kolam knows it, else those of the kolam stack. A font with no variable package loads
+ * static files under its own name, so its stack has no variable family. `lookup` finds the
+ * package of a family outside the curated fonts.
  */
-export function fontStack(name: string, kolamStack: string): string {
-  const generic = kolamStack
-    .split(",")
-    .map((entry) => entry.trim())
-    .filter((entry) => genericFamilies.has(entry));
-  return [`"${name} Variable"`, `"${name}"`, ...generic].join(", ");
+export function fontStack(name: string, kolamStack: string, lookup?: FontLookup): string {
+  const font = fontPackage(name, lookup);
+  const generic = font?.category
+    ? categoryGenerics[font.category]
+    : kolamStack
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter((entry) => genericFamilies.has(entry));
+  const named = font && !font.variable ? [`"${name}"`] : [`"${name} Variable"`, `"${name}"`];
+  return [...named, ...generic].join(", ");
+}
+
+/**
+ * A stack with the Noto fallbacks `family` needs (one per Indian script it doesn't cover) placed
+ * before its generic families, so Devanagari and Tamil letters draw in a font made for them.
+ */
+export function withIndicFallbacks(stack: string, family: string, lookup?: FontLookup): string {
+  const names = indicFallbacksFor(family, lookup).map((fallback) => `"${fallback.stackName}"`);
+  const entries = stack.split(",").map((entry) => entry.trim());
+  const generic = entries.findIndex((entry) => genericFamilies.has(entry));
+  const at = generic === -1 ? entries.length : generic;
+  const missing = names.filter((name) => !entries.includes(name));
+  return [...entries.slice(0, at), ...missing, ...entries.slice(at)].join(", ");
+}
+
+/** A heading or body font's stack, with the Noto fallbacks unless the seed turns them off. */
+function textStack(
+  family: string,
+  seed: BuiltInTheme["seed"],
+  tokens: Tokens,
+  lookup?: FontLookup,
+): string {
+  const stack = fontStack(family, tokens.type.families.sans ?? "", lookup);
+  return indicOn(seed) ? withIndicFallbacks(stack, family, lookup) : stack;
 }
 
 /** The theme definition for an id from `themes.builtIn`. */
@@ -107,7 +148,16 @@ export const neutralFamilyNames = ["stone", ...Object.keys(neutralFamilies)] as 
 export function generateThemeFromSeed(
   tokens: Tokens,
   seed: BuiltInTheme["seed"],
-  { id = "local:custom", name = "Custom" }: { id?: string; name?: string } = {},
+  {
+    id = "local:custom",
+    name = "Custom",
+    fonts,
+  }: {
+    id?: string;
+    name?: string;
+    /** Finds the packages of fonts outside the curated ones, such as Google Fonts families. */
+    fonts?: FontLookup;
+  } = {},
 ): ThemeFile {
   if (!/^#[0-9a-fA-F]{6}$/.test(seed.accent)) {
     throw new Error(`The accent must be a six-digit hex colour, such as #2F6FB0.`);
@@ -118,18 +168,26 @@ export function generateThemeFromSeed(
   if (seed.primary !== "neutral" && seed.primary !== "accent") {
     throw new Error(`primary must be neutral or accent.`);
   }
-  return expandTheme(tokens, {
-    id,
-    name,
-    tier: "free",
-    modes: "light+dark",
-    seed,
-    description: "",
-  });
+  // A seed with a built-in theme's colours (such as one that only changes the fonts) keeps that
+  // theme's colours and modes exactly.
+  const same = tokens.themes.builtIn.find(
+    (theme) =>
+      theme.seed.accent.toUpperCase() === seed.accent.toUpperCase() &&
+      theme.seed.neutral === seed.neutral &&
+      theme.seed.primary === seed.primary,
+  );
+  if (same) {
+    return { ...expandTheme(tokens, { ...same, seed }, fonts), id, name, tier: "free" };
+  }
+  return expandTheme(
+    tokens,
+    { id, name, tier: "free", modes: "light+dark", seed, description: "" },
+    fonts,
+  );
 }
 
 /** Expands a theme's seed by the theme rule (see generateTheme). */
-function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
+function expandTheme(tokens: Tokens, theme: BuiltInTheme, lookup?: FontLookup): ThemeFile {
   const id = theme.id;
   const families = tokens.color.primitives.families;
   const stone = families.stone as Family;
@@ -145,8 +203,11 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
     seed: theme.seed,
     radius: typeof radiusRow === "object" ? { ...radiusRow } : {},
     fonts: {
-      sans: fontStack(theme.seed.font.sans, tokens.type.families.sans ?? ""),
-      mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? ""),
+      ...(theme.seed.font.heading
+        ? { heading: textStack(theme.seed.font.heading, theme.seed, tokens, lookup) }
+        : {}),
+      sans: textStack(theme.seed.font.sans, theme.seed, tokens, lookup),
+      mono: fontStack(theme.seed.font.mono, tokens.type.families.mono ?? "", lookup),
     },
   };
   const kolamValue = (token: ColorToken, mode: Mode): ThemeValue => {
@@ -307,7 +368,13 @@ function expandTheme(tokens: Tokens, theme: BuiltInTheme): ThemeFile {
 export function themeTokens(tokens: Tokens, theme: ThemeFile): Tokens {
   const view = structuredClone(tokens);
   view.color.primitives.families = { ...view.color.primitives.families, ...theme.families };
-  view.type.families = { ...view.type.families, sans: theme.fonts.sans, mono: theme.fonts.mono };
+  view.type.families = {
+    ...view.type.families,
+    sans: theme.fonts.sans,
+    mono: theme.fonts.mono,
+    // Without a heading font of its own, headings keep following the body font.
+    ...(theme.fonts.heading ? { heading: theme.fonts.heading } : {}),
+  };
   for (const token of view.color.tokens) {
     const entry = theme.tokens[token.name];
     if (!entry) continue;

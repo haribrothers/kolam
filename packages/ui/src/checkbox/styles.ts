@@ -3,7 +3,7 @@ import { tv } from "tailwind-variants";
 import {
   disabledControl,
   focusRing,
-  invalidField,
+  invalidControl,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -17,18 +17,26 @@ export const checkboxStyles = tv({
     ],
     root: [
       "group/checkbox peer relative mt-px inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center",
-      "rounded-xs border border-input bg-surface text-primary-foreground hover:border-input-hover",
+      "rounded-xs border-[length:var(--checkbox-border-width,var(--border-width-control,1px))] border-[color:var(--checkbox-border-color,var(--border-color-control,var(--input)))] bg-surface text-primary-foreground hover:border-input-hover",
       "aria-checked:border-primary aria-checked:bg-primary aria-[checked=mixed]:border-primary aria-[checked=mixed]:bg-primary",
       "transition-colors duration-(--duration-fast) ease-standard",
       focusRing,
-      invalidField,
+      invalidControl,
       disabledControl,
       touchHitArea,
       // Boxes in neighbouring table rows line up, so their touch areas never overlap.
       "pointer-coarse:align-middle",
     ],
     indicator: "flex items-center justify-center [&_svg]:size-3.5",
-    check: "hidden group-aria-checked/checkbox:block",
+    // The tick draws on over --check-draw-duration (--duration-fast; 0ms shows it at once); with
+    // reduced motion it fades in at --duration-fast instead. The dash is 25 units, longer than any
+    // pack's tick on its 24-unit grid, so the whole line draws; filled ticks simply appear.
+    check: [
+      "hidden group-aria-checked/checkbox:block",
+      "[&_path]:[stroke-dasharray:25] [&_path]:transition-[stroke-dashoffset] [&_path]:duration-[var(--check-draw-duration,var(--duration-fast))] [&_path]:ease-enter",
+      "motion-safe:[&_path]:starting:[stroke-dashoffset:25]",
+      "motion-reduce:[&_path]:transition-opacity motion-reduce:[&_path]:duration-(--duration-fast) motion-reduce:[&_path]:starting:opacity-0",
+    ],
     dash: "hidden group-aria-[checked=mixed]/checkbox:block",
     text: "flex min-w-0 flex-col gap-0.5 group-data-disabled/field:opacity-(--opacity-disabled)",
     label: "text-foreground text-sm leading-5",
@@ -41,7 +49,7 @@ export const checkboxStyles = tv({
       default: {},
       card: {
         field: [
-          "flex min-h-touch-min w-full rounded-control border border-border bg-surface p-3",
+          "flex min-h-touch-min w-full rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface p-3",
           "hover:bg-hover has-aria-checked:border-primary has-aria-[checked=mixed]:border-primary",
           "transition-colors duration-(--duration-fast) ease-standard",
         ],

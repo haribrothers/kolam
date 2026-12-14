@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const dialogOf = (page: import("@playwright/test").Page) =>
-  page.getByRole("dialog", { name: "Search docs" });
+  page.getByRole("dialog", { name: "Search Kolam" });
 
 test.describe("US-SITE-15 Open docs search from anywhere", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
@@ -10,9 +10,9 @@ test.describe("US-SITE-15 Open docs search from anywhere", () => {
     for (const path of ["/", "/docs/installation", "/legal/terms"]) {
       await page.goto(path);
       await page.locator("body").press("ControlOrMeta+k");
-      const field = dialogOf(page).getByRole("combobox", { name: "Search docs and components" });
+      const field = dialogOf(page).getByRole("combobox", { name: "Search Kolam" });
       await expect(field).toBeFocused();
-      await expect(field).toHaveAttribute("placeholder", "Search docs and components");
+      await expect(field).toHaveAttribute("placeholder", "Search components, docs, icons, themes…");
       await page.keyboard.press("Escape");
     }
   });
@@ -36,12 +36,12 @@ test.describe("US-SITE-15 Open docs search from anywhere", () => {
     await page.goto("/docs");
     await page
       .getByRole("banner")
-      .getByRole("button", { name: /^Search docs/ })
+      .getByRole("button", { name: /^Search/ })
       .click();
     await expect(dialogOf(page)).toBeVisible();
     await page.keyboard.press("Escape");
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.getByRole("banner").getByRole("button", { name: "Search docs" }).click();
+    await page.getByRole("banner").getByRole("button", { name: "Search", exact: true }).click();
     await expect(dialogOf(page)).toBeVisible();
   });
 
@@ -49,7 +49,7 @@ test.describe("US-SITE-15 Open docs search from anywhere", () => {
     page,
   }) => {
     await page.goto("/docs");
-    const opener = page.getByRole("banner").getByRole("button", { name: /^Search docs/ });
+    const opener = page.getByRole("banner").getByRole("button", { name: /^Search/ });
 
     await opener.click();
     await expect(dialogOf(page)).toBeVisible();
@@ -84,11 +84,24 @@ test.describe("US-SITE-15 Open docs search from anywhere", () => {
   test("fills the screen on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/docs");
-    await page.getByRole("banner").getByRole("button", { name: "Search docs" }).click();
+    await page.getByRole("banner").getByRole("button", { name: "Search", exact: true }).click();
     const dialog = dialogOf(page);
     await expect(dialog).toBeVisible();
     await page.waitForTimeout(300);
     const box = await dialog.boundingBox();
     expect(box).toMatchObject({ x: 0, y: 0, width: 390, height: 844 });
+    // Cancel takes the place of the esc chip.
+    await expect(dialog.getByRole("button", { name: "esc (close search)" })).toBeHidden();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+  });
+
+  test("opens 640 px wide on a desktop", async ({ page }) => {
+    await page.goto("/docs");
+    await page.locator("body").press("ControlOrMeta+k");
+    const dialog = dialogOf(page);
+    await expect(dialog).toBeVisible();
+    await page.waitForTimeout(300);
+    expect((await dialog.boundingBox())?.width).toBe(640);
   });
 });

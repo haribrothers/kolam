@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../icon";
 import { Skeleton } from "../skeleton";
 import {
   type TableBodyProps,
@@ -57,21 +58,9 @@ function countColumns(children: ReactNode): number {
 }
 
 function SortIcon({ sort }: { sort: "ascending" | "descending" | "none" }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      {sort === "ascending" ? <path d="M12 19V5M6 11l6-6 6 6" /> : null}
-      {sort === "descending" ? <path d="M12 5v14M6 13l6 6 6-6" /> : null}
-      {sort === "none" ? <path d="M8 9l4-4 4 4M8 15l4 4 4-4" /> : null}
-    </svg>
-  );
+  if (sort === "ascending") return <Icon name="arrow-up" />;
+  if (sort === "descending") return <Icon name="arrow-down" />;
+  return <Icon name="chevrons-up-down" />;
 }
 
 /** Whether the box's content is wider or taller than the box. */
@@ -203,11 +192,15 @@ export function TableRow({ selected = false, className, ...props }: TableRowProp
   );
 }
 
-/** A column heading. With `onSort` it is a button that sorts by this column. */
+/**
+ * A column heading. With `onSort` it is a button that sorts by this column; `end` sits after it,
+ * outside the button.
+ */
 export function TableHead({
   numeric = false,
   sort,
   onSort,
+  end,
   className,
   children,
   scope,
@@ -216,6 +209,19 @@ export function TableHead({
   const { styles } = useContext(TableContext);
   const section = useContext(SectionContext);
   const sorted = sort === "ascending" || sort === "descending";
+  const heading = onSort ? (
+    <button
+      type="button"
+      data-sorted={sorted || undefined}
+      onClick={onSort}
+      className={styles.sort()}
+    >
+      {children}
+      <SortIcon sort={sort ?? "none"} />
+    </button>
+  ) : (
+    children
+  );
   return (
     <th
       data-slot="table-head"
@@ -224,18 +230,13 @@ export function TableHead({
       {...props}
       className={styles.head({ numeric, className })}
     >
-      {onSort ? (
-        <button
-          type="button"
-          data-sorted={sorted || undefined}
-          onClick={onSort}
-          className={styles.sort()}
-        >
-          {children}
-          <SortIcon sort={sort ?? "none"} />
-        </button>
+      {end ? (
+        <span className={styles.headInner()}>
+          {heading}
+          {end}
+        </span>
       ) : (
-        children
+        heading
       )}
     </th>
   );

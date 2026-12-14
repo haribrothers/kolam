@@ -1,6 +1,6 @@
 "use client";
 
-import { FileUpload } from ".";
+import { FileUpload, type FileUploadProps } from ".";
 
 const MB = 1024 * 1024;
 
@@ -19,10 +19,16 @@ function fakeUpload(_file: File, progress: (pct: number) => void): Promise<void>
   });
 }
 
-export function FileUploadDemo() {
+export function FileUploadDemo(preview: Partial<FileUploadProps>) {
   return (
     <div className="flex max-w-md flex-col gap-8">
-      <FileUpload accept=".png,.jpg,.pdf" maxSize={10 * MB} multiple onUpload={fakeUpload} />
+      <FileUpload
+        accept=".png,.jpg,.pdf"
+        maxSize={10 * MB}
+        multiple
+        onUpload={fakeUpload}
+        {...preview}
+      />
       <FileUpload variant="button" accept=".csv" maxSize={2 * MB} onUpload={fakeUpload}>
         Import contacts
       </FileUpload>

@@ -1,0 +1,20 @@
+{
+  "name": "charts-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Charts dashboard",
+  "summary": "A number-first dashboard with one date range for every card: a Revenue area chart whose headline follows the pointer and keyboard, a glowing Active users card, KPI cards with sparklines, a Plan mix donut and a Traffic sources bar list, each with a table view. Ships with fictional sample data.",
+  "packages": ["@kolamui/motion", "recharts"],
+  "uses": [
+    "bar-list",
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon",
+    "segmented-control",
+    "stat-card",
+    "table"
+  ]
+}

@@ -2,9 +2,10 @@ import { eachPrimitive } from "@internal/testing/primitives";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { Button } from "../button";
+import { implementations as fieldImplementations } from "../field";
 import { PrimitivesProvider } from "../primitives";
 import {
   implementations,
@@ -196,7 +197,7 @@ describe.each(eachPrimitive(implementations))("US-CMP-08 Select (%s)", (primitiv
       ),
     );
     const trigger = screen.getByRole("combobox", { name: "Plan" });
-    expect(trigger.className).toMatch(/border-input/);
+    expect(trigger.className).toMatch(/var\(--border-color-control,var\(--input\)\)/);
     expect(trigger.className).not.toMatch(/h-control\b.*rounded-control/);
     expect(trigger).toHaveTextContent("Choose a plan");
   });
@@ -218,3 +219,44 @@ describe.each(eachPrimitive(implementations))("US-CMP-08 Select (%s)", (primitiv
     expect(open.violations).toEqual([]);
   });
 });
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "Select in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("rests the label with no value, hiding the placeholder, and rises it once one is chosen (D-204)", async () => {
+      const { container } = render(
+        wrap(
+          <Field label="Plan" labelPlacement="floating">
+            <Select placeholder="Choose a plan">
+              <SelectItem value="free">Free</SelectItem>
+              <SelectItem value="pro">Pro</SelectItem>
+            </Select>
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const trigger = screen.getByRole("combobox", { name: "Plan" });
+      expect(box).toContainElement(trigger);
+      expect(trigger).toHaveAttribute("data-placeholder");
+      expect(box.className).toContain(
+        "[&_[data-slot=select-trigger][data-placeholder]:not(:focus)]:text-transparent",
+      );
+      expect(label.className).toContain(
+        "group-has-[[data-slot=select-trigger]:not([data-placeholder])]/float:top-1.5",
+      );
+      await userEvent.click(trigger);
+      await userEvent.click(await screen.findByRole("option", { name: "Pro" }));
+      await waitFor(() => expect(trigger).not.toHaveAttribute("data-placeholder"));
+    });
+  },
+);

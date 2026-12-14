@@ -1,0 +1,16 @@
+{
+  "name": "table-states",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Loading, error and empty",
+  "summary": "The same table loading with skeleton rows, failed with Try again, and empty with a next step.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "empty-state", "segmented-control"],
+  "meta": {
+    "group": "States & scale",
+    "preview": "/data/tables#table-states",
+    "features": ["status: \"loading\" | \"error\"", "empty={…}"],
+    "keywords": ["table", "data table", "loading", "skeleton", "error", "empty state"]
+  }
+}

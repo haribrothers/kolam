@@ -11,6 +11,7 @@ import {
   type TabsProps,
   type TabsTabProps,
   tabsStyles,
+  useIndicatorMove,
   useScrollFade,
 } from "./styles";
 
@@ -55,6 +56,7 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
   const settings = useContext(TabsContext);
   const styles = tabsStyles(settings);
   const [scroller, fade] = useScrollFade();
+  useIndicatorMove(scroller);
   const direction = useDirection();
   return (
     <div
@@ -81,12 +83,22 @@ export function TabsList({ children, className, ...aria }: TabsListProps) {
 }
 
 /** One tab. */
-export function TabsTab({ value, children, count, disabled, className, ...data }: TabsTabProps) {
+export function TabsTab({
+  value,
+  children,
+  count,
+  disabled,
+  className,
+  render,
+  asChild: _,
+  ...data
+}: TabsTabProps) {
   const styles = tabsStyles(useContext(TabsContext));
   return (
     <BaseTabs.Tab
       value={value}
       disabled={disabled}
+      {...(render ? { render, nativeButton: false } : {})}
       data-slot="tabs-tab"
       className={styles.tab({ className })}
       {...data}

@@ -5,15 +5,19 @@ import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
 import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
+import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
+import { BarListStates } from "./bar-list/bar-list.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
+import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
 import { CalendarStates } from "./calendar/calendar.states";
 import { CardStates } from "./card/card.states";
 import { CarouselStates } from "./carousel/carousel.states";
+import { ChartStates } from "./chart/chart.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
 import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
@@ -22,6 +26,7 @@ import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
 import { DialogStates } from "./dialog/dialog.states";
@@ -32,22 +37,34 @@ import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
+import { IconStates } from "./icon/icon.states";
+import { IllustrationStates } from "./illustration/illustration.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
+import { KolamCheckStates } from "./kolam-check/kolam-check.states";
+import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
+import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { LabelStates } from "./label/label.states";
+import { MarkerStates } from "./marker/marker.states";
+import { MarqueeStates } from "./marquee/marquee.states";
 import { MenubarStates } from "./menubar/menubar.states";
+import { MessageStates } from "./message/message.states";
+import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
+import { NumberTickerStates } from "./number-ticker/number-ticker.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
 import { ProgressStates } from "./progress/progress.states";
+import { PromptInputStates } from "./prompt-input/prompt-input.states";
+import { PulliFieldStates } from "./pulli-field/pulli-field.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
@@ -62,11 +79,14 @@ import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpinnerStates } from "./spinner/spinner.states";
+import { SpotlightCardStates } from "./spotlight-card/spotlight-card.states";
+import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
 import { TabsStates } from "./tabs/tabs.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
+import { TextShimmerStates } from "./text-shimmer/text-shimmer.states";
 import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
 import { TimePickerStates } from "./time-picker/time-picker.states";
@@ -76,7 +96,9 @@ import { ToggleStates } from "./toggle/toggle.states";
 import { ToggleGroupStates } from "./toggle-group/toggle-group.states";
 import { ToolbarStates } from "./toolbar/toolbar.states";
 import { TooltipStates } from "./tooltip/tooltip.states";
+import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
+import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
@@ -85,15 +107,19 @@ export const states: Readonly<Record<string, ComponentType>> = {
   alert: AlertStates,
   "alert-dialog": AlertDialogStates,
   "aspect-ratio": AspectRatioStates,
+  attachment: AttachmentStates,
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
+  "bar-list": BarListStates,
   breadcrumb: BreadcrumbStates,
+  bubble: BubbleStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
   calendar: CalendarStates,
   card: CardStates,
   carousel: CarouselStates,
+  chart: ChartStates,
   checkbox: CheckboxStates,
   "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
@@ -102,6 +128,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
   "copy-button": CopyButtonStates,
+  "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
   dialog: DialogStates,
@@ -112,22 +139,34 @@ export const states: Readonly<Record<string, ComponentType>> = {
   field: FieldStates,
   "file-upload": FileUploadStates,
   "hover-card": HoverCardStates,
+  icon: IconStates,
+  illustration: IllustrationStates,
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
   item: ItemStates,
   kbd: KbdStates,
+  "kolam-check": KolamCheckStates,
+  "kolam-pattern": KolamPatternStates,
+  "kolam-spinner": KolamSpinnerStates,
   label: LabelStates,
+  marker: MarkerStates,
+  marquee: MarqueeStates,
   menubar: MenubarStates,
+  message: MessageStates,
+  "message-scroller": MessageScrollerStates,
   meter: MeterStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
+  "number-ticker": NumberTickerStates,
   pagination: PaginationStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
   progress: ProgressStates,
+  "prompt-input": PromptInputStates,
+  "pulli-field": PulliFieldStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "recurrence-editor": RecurrenceEditorStates,
@@ -142,11 +181,14 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spinner: SpinnerStates,
+  "spotlight-card": SpotlightCardStates,
+  "stat-card": StatCardStates,
   stepper: StepperStates,
   switch: SwitchStates,
   table: TableStates,
   tabs: TabsStates,
   "tags-input": TagsInputStates,
+  "text-shimmer": TextShimmerStates,
   textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
   "time-picker": TimePickerStates,
@@ -156,6 +198,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "toggle-group": ToggleGroupStates,
   toolbar: ToolbarStates,
   tooltip: TooltipStates,
+  trace: TraceStates,
   "tree-view": TreeViewStates,
+  typewriter: TypewriterStates,
   typography: TypographyStates,
 };

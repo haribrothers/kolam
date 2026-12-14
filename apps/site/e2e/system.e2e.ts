@@ -2,6 +2,7 @@ import {
   controlHeight,
   disabledControl,
   fieldFocus,
+  fieldSurface,
   focusRing,
   invalidField,
   touchTarget,
@@ -13,8 +14,8 @@ const controls = `
   <button id="sm" class="${controlHeight.sm} ${touchTarget} ${focusRing}">sm</button>
   <button id="md" class="${controlHeight.md} ${touchTarget} ${focusRing}">md</button>
   <button id="lg" class="${controlHeight.lg} ${touchTarget} ${focusRing}">lg</button>
-  <input id="field" aria-label="Field" class="border border-input ${fieldFocus} ${invalidField}" />
-  <input id="bad" aria-label="Bad" aria-invalid="true" class="border border-input ${fieldFocus} ${invalidField}" />
+  <input id="field" aria-label="Field" class="${fieldSurface} ${fieldFocus} ${invalidField}" />
+  <input id="bad" aria-label="Bad" aria-invalid="true" class="${fieldSurface} ${fieldFocus} ${invalidField}" />
   <button id="off" disabled class="${disabledControl}">Off</button>
 `;
 
@@ -37,7 +38,8 @@ test.describe("the shared control system", () => {
   }) => {
     await showPage(page, controls);
     await page.locator("#field").click();
-    expect(await style(page, "#field", "box-shadow")).toContain("inset");
+    // The halo sits in the ring slot of the field's box-shadow list.
+    await expect.poll(() => style(page, "#field", "box-shadow")).toContain("inset");
     expect(await style(page, "#bad", "box-shadow")).toContain("0px 0px 0px 3px");
   });
 

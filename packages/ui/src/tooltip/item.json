@@ -22,5 +22,9 @@
     "It is a hint, so an icon button still needs its own aria-label for its name.",
     "With reduced motion on, it fades in with no slide."
   ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
   "examples": ["toolbar-shortcuts", "disabled-button"]
 }

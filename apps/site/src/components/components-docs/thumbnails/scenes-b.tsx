@@ -448,6 +448,52 @@ export const dataDisplay: Record<string, () => ReactNode> = {
       ))}
     </Panel>
   ),
+  icon: () => (
+    <Panel className="start-5 top-11 -end-6 flex items-center gap-1 p-2">
+      {[SearchIcon, FolderIcon, FileIcon, CopyIcon, AlertIcon].map((Glyph, index) => (
+        <span
+          key={index}
+          className={`${index === 2 ? anim : ""} flex size-9 items-center justify-center rounded-control text-muted-foreground ${index === 2 ? "thumb-on:bg-accent-subtle thumb-on:text-accent-text" : ""}`}
+        >
+          <Glyph className="size-4.5" />
+        </span>
+      ))}
+    </Panel>
+  ),
+  illustration: () => (
+    <span className="absolute start-1/2 top-7 -translate-x-1/2">
+      <svg
+        viewBox="0 0 120 96"
+        fill="none"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        className="h-24 w-30"
+      >
+        <rect
+          x="14"
+          y="30"
+          width="76"
+          height="54"
+          rx="8"
+          className="fill-surface stroke-foreground"
+          strokeWidth="2"
+        />
+        <path d="M14 42h76" className="stroke-foreground" strokeWidth="2" />
+        <path d="M26 56h40M26 66h28" className="stroke-faint-foreground" strokeWidth="2" />
+        <g className={`${anim} thumb-on:-translate-y-1.5`}>
+          <circle
+            cx="92"
+            cy="30"
+            r="14"
+            className="fill-accent stroke-foreground"
+            strokeWidth="2"
+          />
+          <path d="m86 30 4 4 8-8" className="stroke-accent-foreground" strokeWidth="2.5" />
+        </g>
+      </svg>
+    </span>
+  ),
   kbd: () => (
     <span className="absolute start-6 top-15 flex items-center gap-2 text-muted-foreground text-xs">
       Search
@@ -460,6 +506,45 @@ export const dataDisplay: Record<string, () => ReactNode> = {
         </kbd>
       ))}
     </span>
+  ),
+  chart: () => (
+    <Panel className="start-5 top-5 -end-6 -bottom-6 flex flex-col gap-2 p-3">
+      <span className="text-[0.6875rem] text-muted-foreground">Revenue</span>
+      <span className="font-semibold text-lg tabular-nums">$52,480</span>
+      <span className="flex h-14 items-end gap-1">
+        {[30, 42, 38, 55, 48, 62, 70, 66, 82].map((height, i) => (
+          <span
+            key={height}
+            style={{ height: `${height}%` }}
+            className={`${anim} w-3 rounded-t-xs ${i === 8 ? "bg-(--chart-1)" : "bg-(--chart-1)/30 thumb-on:bg-(--chart-1)/50"}`}
+          />
+        ))}
+      </span>
+    </Panel>
+  ),
+  "data-table": () => (
+    <Panel className="start-4 top-4 -end-12 -bottom-6 overflow-hidden text-xs">
+      <span className="flex h-8 items-center gap-2 border-border border-b px-3">
+        <span className="h-5 w-24 rounded-badge border border-border" />
+        <span className="h-5 rounded-full border border-input border-dashed px-2 leading-5 text-muted-foreground">
+          + Status
+        </span>
+      </span>
+      {[
+        { name: "Meera Iyer", mrr: "$4,810", ticks: true },
+        { name: "Priya Nair", mrr: "$3,150" },
+        { name: "Ananya Rao", mrr: "$1,240" },
+      ].map((row) => (
+        <span
+          key={row.name}
+          className={`${anim} flex h-9 items-center gap-3 border-border border-b px-3 ${row.ticks ? "thumb-on:bg-accent-subtle" : ""}`}
+        >
+          <Box ticks={row.ticks} />
+          <span className="w-24 font-medium">{row.name}</span>
+          <span className="ms-auto font-mono tabular-nums">{row.mrr}</span>
+        </span>
+      ))}
+    </Panel>
   ),
   table: () => (
     <Panel className="start-4 top-4 -end-12 -bottom-6 overflow-hidden text-xs">

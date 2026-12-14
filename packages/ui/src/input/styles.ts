@@ -4,6 +4,7 @@ import {
   controlHeight,
   disabledControl,
   fieldFocus,
+  fieldSurface,
   focusRing,
   invalidField,
   touchHitArea,
@@ -14,7 +15,8 @@ export const inputStyles = tv({
   slots: {
     root: "relative flex w-full items-center",
     input: [
-      "peer w-full min-w-0 rounded-control border border-input bg-surface px-3 text-foreground text-sm",
+      "peer w-full min-w-0 px-3 text-foreground text-sm",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       "placeholder:text-placeholder hover:border-input-hover",
       "disabled:cursor-not-allowed disabled:bg-muted",

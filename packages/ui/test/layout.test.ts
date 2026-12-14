@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { exampleControls } from "../src/controls";
 import { demos } from "../src/demos";
 import { examples } from "../src/examples";
 import { componentNames } from "../src/names";
@@ -30,6 +31,28 @@ it("lists every extra example file in examples.ts", async () => {
     Object.keys(own).map((example) => `${name}/${example}`),
   );
   expect(listed.sort()).toEqual(files.sort());
+});
+
+it("lists every demo that exports preview controls in controls.ts, with a caption", async () => {
+  const files: string[] = [];
+  for (const name of components) {
+    for (const file of await readdir(path.join(src, name))) {
+      const match = new RegExp(`^${name}\\.(?:([a-z0-9-]+)\\.)?demo\\.tsx$`).exec(file);
+      if (!match) continue;
+      const source = await readFile(path.join(src, name, file), "utf8");
+      if (/^export const controls\b/m.test(source)) files.push(`${name}/${match[1] ?? "default"}`);
+    }
+  }
+  const listed = Object.entries(exampleControls).flatMap(([name, own]) =>
+    Object.keys(own).map((example) => `${name}/${example}`),
+  );
+  expect(listed.sort()).toEqual(files.sort());
+  for (const own of Object.values(exampleControls)) {
+    for (const { controls, caption } of Object.values(own)) {
+      expect(caption).toMatch(/^<[A-Z][A-Za-z]*(?: [^>]*)?>$/);
+      expect(new Set(controls.map((control) => control.prop)).size).toBe(controls.length);
+    }
+  }
 });
 
 describe.each(components)("component folder %s", (name) => {

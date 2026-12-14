@@ -1,15 +1,15 @@
 "use client";
 
 import { useState } from "react";
-import { Pagination } from ".";
+import { Pagination, type PaginationProps } from ".";
 
-export function PaginationDemo() {
+export function PaginationDemo(preview: Partial<PaginationProps>) {
   const [page, setPage] = useState(2);
   const [compactPage, setCompactPage] = useState(2);
   const [pageSize, setPageSize] = useState(25);
   return (
     <div className="flex flex-col gap-8">
-      <Pagination page={page} pageCount={10} onPageChange={setPage} />
+      <Pagination page={page} pageCount={10} onPageChange={setPage} {...preview} />
       <Pagination
         aria-label="Pagination, links"
         page={5}

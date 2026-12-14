@@ -22,6 +22,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { Icon } from "../icon";
 import { type PhoneInputProps, phoneInputStyles } from "./styles";
 
 interface Country {
@@ -176,70 +177,19 @@ function parseValue(
 }
 
 function ChevronIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className={className}
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+  return <Icon name="chevron-down" className={className} />;
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      className="size-icon-sm"
-    >
-      <path d="M5 12l5 5L20 7" />
-    </svg>
-  );
+  return <Icon name="check" className="size-icon-sm" />;
 }
 
 function SearchIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-      className="size-icon-sm shrink-0"
-    >
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.5-3.5" />
-    </svg>
-  );
+  return <Icon name="search" className="size-icon-sm shrink-0" />;
 }
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /** A country select and a number field that formats as the person types and stores E.164. */
@@ -290,6 +240,8 @@ export function PhoneInput({
   }, [open]);
   const errorId = useId();
   const countryNameId = useId();
+  const triggerNameId = useId();
+  const searchNameId = useId();
 
   // A controlled value that changes from outside replaces what the field shows.
   useEffect(() => {
@@ -392,8 +344,12 @@ export function PhoneInput({
           >
             <Combobox.Trigger
               className={styles.trigger()}
-              aria-label={current ? `Country: ${current.name} +${current.dial}` : "Country"}
+              // Named by its own text: inside a Field, the field's label names the number input.
+              aria-labelledby={triggerNameId}
             >
+              <span id={triggerNameId} hidden>
+                {current ? `Country: ${current.name} +${current.dial}` : "Country"}
+              </span>
               <span className={styles.code()}>{current?.code}</span>
               <span className={styles.dial()}>+{current?.dial}</span>
               <ChevronIcon className={styles.chevron()} />
@@ -403,10 +359,13 @@ export function PhoneInput({
                 <Combobox.Popup className={styles.popup()} aria-label="Countries">
                   <div className={styles.searchRow()}>
                     <SearchIcon />
+                    <span id={searchNameId} hidden>
+                      Search countries
+                    </span>
                     <Combobox.Input
                       className={styles.search()}
                       placeholder="Search"
-                      aria-label="Search countries"
+                      aria-labelledby={searchNameId}
                     />
                   </div>
                   <Combobox.Empty className={styles.empty()}>No countries found</Combobox.Empty>

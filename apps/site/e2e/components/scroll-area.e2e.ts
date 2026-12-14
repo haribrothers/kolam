@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 const scrollTop = (page: Page) =>
   page.getByTestId("releases").evaluate((el) => (el as HTMLElement).scrollTop);
@@ -99,5 +99,110 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(categories).toHaveAttribute("data-fade-right", "");
       await expect(categories).not.toHaveAttribute("data-fade-left");
     });
+
+    /** The light-mode scroll area, its vertical scrollbar and thumb. */
+    async function lightArea(page: Page) {
+      await page.emulateMedia({ colorScheme: "light" });
+      await page.reload();
+      await expect(page.locator("main[data-ready]")).toBeVisible();
+      const area = page.getByTestId("releases").locator("xpath=..");
+      const scrollbar = area.locator(
+        "[data-slot=scroll-area-scrollbar][data-orientation=vertical]",
+      );
+      const thumb = scrollbar.locator(":scope > *").first();
+      return { area, scrollbar, thumb };
+    }
+
+    /** Presses the thumb and drags it a little, leaving the button down. */
+    async function dragThumb(page: Page, thumb: Locator) {
+      const box = await thumb.boundingBox();
+      if (!box) throw new Error("The thumb is not shown");
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 20, { steps: 4 });
+    }
+
+    test("the thumb and track read the theme's scrollbar tokens on the page's surface", async ({
+      page,
+    }) => {
+      const { scrollbar, thumb } = await lightArea(page);
+      const is = (target: Locator, token: `--${string}`) => async () =>
+        (await painted(target)).join() === (await paintedToken(target, token)).join();
+
+      await expect.poll(is(thumb, "--scrollbar-thumb")).toBe(true);
+      // The track is transparent at rest.
+      expect((await painted(scrollbar))[3]).toBe(0);
+
+      await scrollbar.hover();
+      await expect.poll(is(thumb, "--scrollbar-thumb-hover")).toBe(true);
+      await expect.poll(is(scrollbar, "--scrollbar-track")).toBe(true);
+      expect((await painted(scrollbar))[3]).toBeGreaterThan(0);
+
+      // Dragging keeps the hover colour, never lighter.
+      await dragThumb(page, thumb);
+      await expect.poll(is(thumb, "--scrollbar-thumb-hover")).toBe(true);
+      await page.mouse.up();
+    });
+
+    test("on a code panel the thumb is the text colour at 35 and 55% on a transparent track, in light mode", async ({
+      page,
+    }) => {
+      const { area, scrollbar, thumb } = await lightArea(page);
+      // A code panel: dark in both modes, light text.
+      await area.evaluate((el) => {
+        el.classList.add("bg-code-surface", "text-code-text");
+      });
+      const textAt = (percent: number) => async () => {
+        const [red = 0, green = 0, blue = 0, alpha = 0] = await painted(thumb);
+        const [textRed = 0, textGreen = 0, textBlue = 0] = await paintedText(area);
+        return (
+          Math.abs(red - textRed) <= 2 &&
+          Math.abs(green - textGreen) <= 2 &&
+          Math.abs(blue - textBlue) <= 2 &&
+          Math.min(red, green, blue) >= 200 &&
+          Math.abs(alpha - Math.round((255 * percent) / 100)) <= 2
+        );
+      };
+
+      await expect.poll(textAt(35)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+
+      await scrollbar.hover();
+      await expect.poll(textAt(55)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+
+      await dragThumb(page, thumb);
+      await expect.poll(textAt(55)).toBe(true);
+      expect((await painted(scrollbar))[3]).toBe(0);
+      await page.mouse.up();
+    });
   });
 }
+
+/**
+ * A colour as the browser paints it, as red, green, blue and alpha bytes: an element's background,
+ * its text colour, or a token as it resolves on the element.
+ */
+const paintedColour = (target: Locator, what: "background" | "text" | `--${string}`) =>
+  target.evaluate((el, what) => {
+    let colour = getComputedStyle(el).backgroundColor;
+    if (what === "text") colour = getComputedStyle(el).color;
+    else if (what !== "background") {
+      const probe = document.createElement("span");
+      probe.style.background = `var(${what})`;
+      el.appendChild(probe);
+      colour = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+    }
+    const canvas = document.createElement("canvas");
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext("2d") as CanvasRenderingContext2D;
+    context.fillStyle = colour;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data);
+  }, what);
+
+const painted = (target: Locator) => paintedColour(target, "background");
+const paintedText = (target: Locator) => paintedColour(target, "text");
+const paintedToken = (target: Locator, token: `--${string}`) => paintedColour(target, token);

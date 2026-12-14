@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Changelog } from "@/components/site-pages/changelog";
+import { Changelog, ChangelogActions } from "@/components/site-pages/changelog";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { SitePage } from "@/components/site-pages/site-page";
 import { siteUrl } from "@/lib/build";
 import { changelogFeedPath } from "@/lib/changelog";
 import { changelogReleases } from "@/lib/site-pages";
@@ -19,8 +21,8 @@ export const metadata: Metadata = {
 /** Every release, newest first, filtered by area. */
 export default function ChangelogPage() {
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage {...pageHeadings.changelog} actions={<ChangelogActions />}>
       <Changelog releases={changelogReleases()} />
-    </main>
+    </SitePage>
   );
 }

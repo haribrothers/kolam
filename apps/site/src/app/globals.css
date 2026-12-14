@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "@kolamui/tokens/kolam.css";
 @import "@kolamui/tokens/theme.css";
+/* Every look, scoped to elements marked data-look: the site itself stays Flat. */
+@import "@kolamui/tokens/looks.css";
+/* The ripple effect's ink, for its page and its gallery card. */
+@import "@internal/ui/effects/ripple.css";
+/* The specular effect's light, for its page, the liquid glass page and their gallery cards. */
+@import "@internal/ui/effects/specular.css";
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */
 @custom-variant inset (&:where([data-layout-style="inset"] *));
@@ -59,6 +65,7 @@
 /* Component source lives in the workspace UI package; the theme demo fixture uses it. */
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";
+@source "../../../../packages/ui/blocks";
 @source "../../../../packages/ui/demo";
 @source "../../../../packages/testing/fixtures/theme-demo.tsx";
 
@@ -88,10 +95,99 @@
   --font-mono: "Geist Mono Variable", "Geist Mono", "Geist Mono Fallback", ui-monospace, monospace;
 }
 
+/*
+ * The Type page's stage: Devanagari and Tamil never take negative tracking, and tight headings open
+ * up to a line height of 1.4, so matras and the headline bar aren't cut off.
+ */
+[data-type-stage] :is(:lang(hi), :lang(mr), :lang(ta)) {
+  letter-spacing: 0;
+}
+[data-type-stage] [data-tight]:is(:lang(hi), :lang(mr), :lang(ta)) {
+  line-height: 1.4;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+}
+
+/*
+ * Code panels and terminals stay dark in both modes, so their scrollbars take the panel's own text
+ * colour instead of the theme's scrollbar tokens: a light thumb on a transparent track.
+ */
+.bg-code-surface,
+.kolam-prose :where(pre):not(:where(.not-prose *)) {
+  --scrollbar-thumb: color-mix(in srgb, currentColor 35%, transparent);
+  --scrollbar-thumb-hover: color-mix(in srgb, currentColor 55%, transparent);
+  --scrollbar-track: transparent;
+}
+
+/*
+ * The effects gallery's pricing scene: where the drawn pointer is over the chosen plan, as a share
+ * of the card. The card's glow follows the same point. Registered, so the point glides between
+ * the stops of one pass, which starts and ends where the pointer rests.
+ */
+@property --scene-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 64%;
+}
+@property --scene-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 34%;
+}
+@keyframes scene-pointer {
+  0%,
+  100% {
+    --scene-x: 64%;
+    --scene-y: 34%;
+  }
+  30% {
+    --scene-x: 26%;
+    --scene-y: 24%;
+  }
+  65% {
+    --scene-x: 38%;
+    --scene-y: 70%;
+  }
+}
+
+/*
+ * The motion docs' page-change demo, timed like the kolam wipe: the panel crosses from the start
+ * edge, rests over the middle and leaves past the end edge; the old page shows until halfway, or,
+ * with reduced motion, fades out.
+ */
+@keyframes docs-wipe-pass {
+  0% {
+    translate: -101% 0;
+  }
+  45%,
+  55% {
+    translate: 0 0;
+  }
+  100% {
+    translate: 101% 0;
+  }
+}
+@keyframes docs-wipe-leave {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  50.1%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes docs-wipe-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 
 /* Docs and legal page content written in MDX. Blocks marked .not-prose keep their own styles. */

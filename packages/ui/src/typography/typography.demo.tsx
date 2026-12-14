@@ -1,11 +1,11 @@
 "use client";
 
-import { Typography } from ".";
+import { Typography, type TypographyProps } from ".";
 
-export function TypographyDemo() {
+export function TypographyDemo(preview: Partial<TypographyProps>) {
   return (
     <div className="flex flex-col gap-12">
-      <Typography data-testid="scale">
+      <Typography data-testid="scale" {...preview}>
         <h1>Heading 1</h1>
         <h2>Heading 2</h2>
         <h3>Heading 3</h3>

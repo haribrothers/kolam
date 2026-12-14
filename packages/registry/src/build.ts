@@ -2,16 +2,25 @@ import { glob, lstat, readFile } from "node:fs/promises";
 import path from "node:path";
 import {
   type BuiltFile,
+  isMotionLibraryMeta,
+  isThemeTokens,
   type ManifestFile,
   type ManifestItem,
+  motionLibraryMeta,
   type RegistryIndex,
   type RegistryItem,
   type RegistryManifest,
   registryManifest,
 } from "@kolamui/schema";
 import semver from "semver";
+import { checkEffect } from "./effect";
 import { type FieldError, KolamError } from "./errors";
 import { integrity } from "./integrity";
+import {
+  checkMotionPreset,
+  type MotionPresetDuration,
+  type MotionPresetFile,
+} from "./motion-preset";
 import { type AnyRawValue, findRawValues } from "./raw-values";
 
 export interface BuildOptions {
@@ -94,6 +103,11 @@ export interface CheckResult {
   readonly problems: BuildProblem[];
   readonly warnings: BuildProblem[];
   readonly rawValues: ItemRawValue[];
+  /**
+   * Hard-coded durations in `motion-preset` items, by source file. They are warnings, and are
+   * left out of `rawValues`, so a caller can name the nearest duration token for each.
+   */
+  readonly presetDurations: MotionPresetDuration[];
   /** Bare `uses` names that aren't items of this registry. */
   readonly externalUses: { item: string; name: string }[];
   /** Source path of each built file, by item name and built path, for line references. */
@@ -118,6 +132,9 @@ const SECRET_CONTENT = [
   /\bkol_[a-z]+_[A-Za-z0-9]{16,}\b/,
 ];
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|css)$/;
+
+/** Item kinds whose source must read border widths, shadows and backdrop filters from tokens. */
+const SURFACE_KINDS: readonly string[] = ["component", "block", "template"];
 
 /**
  * Builds a registry from its source manifest: validates the manifest, reads and hashes every
@@ -147,7 +164,13 @@ export async function buildRegistry(
     items: result.items,
     index: result.index,
     skipped: result.skipped,
-    warnings: result.warnings.map((warning) => warning.message),
+    warnings: [
+      ...result.warnings.map((warning) => warning.message),
+      ...result.presetDurations.map(
+        (found) =>
+          `${path.posix.basename(found.file)}:${found.line} uses ${found.text}. Use a duration token, such as --duration-base.`,
+      ),
+    ],
   };
 }
 
@@ -168,6 +191,7 @@ export async function checkRegistry(
   const problems: BuildProblem[] = [];
   const warnings: BuildProblem[] = [];
   const rawValues: ItemRawValue[] = [];
+  const presetDurations: MotionPresetDuration[] = [];
   const externalUses: { item: string; name: string }[] = [];
   const sources = new Map<string, Map<string, string>>();
   const empty = (): CheckResult => ({
@@ -177,6 +201,7 @@ export async function checkRegistry(
     problems,
     warnings,
     rawValues,
+    presetDurations,
     externalUses,
     sources,
   });
@@ -285,6 +310,8 @@ export async function checkRegistry(
         );
       }
     }
+    for (const problem of motionLibraryProblems(item))
+      add(problems, "schema", problem.at, problem.message);
     if (options.only && !options.only.includes(item.name)) continue;
 
     const itemSources = new Map<string, string>();
@@ -303,11 +330,97 @@ export async function checkRegistry(
     }
     const allFiles = tagged.map((entry) => entry.file);
     checkAssets(allFiles, problems, item.name, at);
+    // Components, blocks and templates read borders, shadows and filters from tokens so a look
+    // restyles them; effects and motion presets draw and animate their own.
+    const surfaces = SURFACE_KINDS.includes(item.kind);
     for (const { file, key } of tagged) {
       if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
       const from = itemSources.get(key) ?? file.path;
-      for (const value of findRawValues(file.content, { sizes: true })) {
+      for (const value of findRawValues(file.content, { sizes: true, surfaces })) {
+        // A preset's durations are reported by its own check, with the nearest token.
+        if (item.kind === "motion-preset" && value.kind === "duration") continue;
         rawValues.push({ ...value, item: item.name, file: from });
+      }
+    }
+    if (item.kind === "motion-preset") {
+      const source = (extension: string): MotionPresetFile | undefined => {
+        const found = tagged.find(({ file }) => file.path === `${item.name}${extension}`);
+        return found
+          ? { file: itemSources.get(found.key) ?? found.file.path, content: found.file.content }
+          : undefined;
+      };
+      const css = source(".css");
+      const module = source(".ts");
+      if (!css && !module) {
+        add(
+          problems,
+          "files",
+          "files",
+          `${item.name} is a motion preset, so its files are ${item.name}.css and ${item.name}.ts.`,
+        );
+      } else {
+        const report = checkMotionPreset({
+          name: item.name,
+          ...(css ? { css } : {}),
+          ...(module ? { module } : {}),
+          declared: item.reduced ?? null,
+        });
+        for (const message of report.errors) {
+          add(problems, message.includes("built-in") ? "names" : "schema", "reduced", message);
+        }
+        presetDurations.push(...report.durations);
+      }
+    }
+    if (item.kind === "look" && item.tokens) {
+      // Only tokens the look sets can be reset; shapes never are, so nothing moves.
+      const set = { ...item.tokens, ...(item.darkTokens ?? {}) };
+      for (const name of item.solid ?? []) {
+        if (!(name in set)) {
+          add(
+            problems,
+            "schema",
+            "solid",
+            `${item.name} lists ${name} as solid but doesn't set it.`,
+          );
+        } else if (/-(width|radius|press-x|press-y|size)$/.test(name)) {
+          add(
+            problems,
+            "schema",
+            "solid",
+            `${item.name} lists the shape token ${name} as solid; shapes never reset.`,
+          );
+        }
+      }
+    }
+    if (item.kind === "effect") {
+      const found = tagged.find(({ file }) => file.path === `${item.name}.ts`);
+      if (!found) {
+        add(
+          problems,
+          "files",
+          "files",
+          `${item.name} is an effect, so its files are ${item.name}.ts and, when it draws something, ${item.name}.css.`,
+        );
+      } else {
+        const report = checkEffect({
+          name: item.name,
+          module: {
+            file: itemSources.get(found.key) ?? found.file.path,
+            content: found.file.content,
+          },
+          declared: {
+            reducedMotion: item.reducedMotion ?? null,
+            targets: item.targets ?? null,
+          },
+        });
+        for (const message of report.errors) {
+          add(
+            problems,
+            "schema",
+            message.includes("targets") ? "targets" : "reducedMotion",
+            message,
+          );
+        }
       }
     }
     if (options.imports) checkImports(item, tagged, names, problems, at, itemSources);
@@ -329,10 +442,41 @@ export async function checkRegistry(
     problems,
     warnings,
     rawValues,
+    presetDurations,
     externalUses,
     sources,
     manifest,
   };
+}
+
+/** The fields every motion-library item carries in `meta`. */
+const motionLibraryFields = ["family", "tags", "reducedMotion", "controls"] as const;
+
+/**
+ * Problems with a motion-library item's `meta`: one with a family, a reduced-motion form or
+ * controls must carry all of them, and its controls must be well formed, with colour controls
+ * that take theme token names only.
+ */
+export function motionLibraryProblems(
+  item: Pick<ManifestItem, "name" | "meta">,
+): { at: string; message: string }[] {
+  if (!isMotionLibraryMeta(item.meta)) return [];
+  const meta = item.meta ?? {};
+  const missing = motionLibraryFields.filter((field) => meta[field] === undefined);
+  if (missing.length > 0) {
+    return [
+      {
+        at: "meta",
+        message: `${item.name} is a motion-library item but has no ${missing.map((field) => `meta.${field}`).join(", ")}. Add its family, tags, reduced-motion form and controls.`,
+      },
+    ];
+  }
+  const parsed = motionLibraryMeta.safeParse(meta);
+  if (parsed.success) return [];
+  return parsed.error.issues.map((issue) => {
+    const at = ["meta", ...issue.path].join(".");
+    return { at, message: `${item.name} ${at}: ${issue.message}` };
+  });
 }
 
 function toBuiltItem(
@@ -361,6 +505,13 @@ function toBuiltItem(
   if (item.tokens) built.tokens = item.tokens;
   if (item.modes) built.modes = item.modes;
   if (item.seed) built.seed = item.seed;
+  if (item.reduced) built.reduced = item.reduced;
+  if (item.targets) built.targets = item.targets;
+  if (item.reducedMotion) built.reducedMotion = item.reducedMotion;
+  if (item.engines) built.engines = item.engines;
+  if (item.darkTokens) built.darkTokens = item.darkTokens;
+  if (item.solid) built.solid = item.solid;
+  if (item.suggests) built.suggests = item.suggests;
   if (docs !== undefined) built.docs = docs;
   if (item.meta) built.meta = item.meta;
   if (item.builder) built.builder = item.builder;
@@ -390,6 +541,7 @@ function toIndex(manifest: RegistryManifest, items: RegistryItem[]): RegistryInd
 export function themeTokenCount(item: Pick<RegistryItem, "tokens">): number {
   const tokens = item.tokens;
   if (!tokens) return 0;
+  if (!isThemeTokens(tokens)) return Object.keys(tokens).length;
   return new Set([
     ...Object.keys(tokens.light),
     ...Object.keys(tokens.dark ?? {}),
@@ -408,6 +560,9 @@ export function defaultTarget(kind: ManifestItem["kind"], sourcePath: string): s
     case "hook":
       return "hooks";
     case "lib":
+    // A preset's two files go to the motion folder inside lib, and an effect's to the effects one.
+    case "motion-preset":
+    case "effect":
       return "lib";
     default:
       return "components";

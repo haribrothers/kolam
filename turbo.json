@@ -13,7 +13,9 @@
         ".open-next/**",
         "public/r/**",
         "public/r-staging/**",
-        "public/playground/**"
+        "public/playground/**",
+        "public/type-fonts/**",
+        "public/gallery-code/**"
       ]
     },
     "typecheck": {
@@ -24,6 +26,11 @@
       "outputs": ["coverage/**"]
     },
     "test:e2e": {
+      "dependsOn": ["build", "^build"],
+      "env": ["KOLAM_REGISTRY_TOKEN"],
+      "outputs": ["test-results/**", "playwright-report/**"]
+    },
+    "test:perf": {
       "dependsOn": ["build", "^build"],
       "env": ["KOLAM_REGISTRY_TOKEN"],
       "outputs": ["test-results/**", "playwright-report/**"]

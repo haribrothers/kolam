@@ -102,6 +102,15 @@ export const optionNotes: Readonly<Record<string, OptionNote>> = {
     snippet: '"themeSeed": { "accent": "#2F6FB0", "neutral": "slate" }',
     link: { label: "Theming", href: "/docs/theming" },
   },
+  look: {
+    description:
+      "How surfaces are drawn: borders, depth, blur, field style and press feedback. flat, glass, brutal, material (Material-style) or enterprise (Enterprise-sharp), or an installed look item. kolam theme set look=<id> writes the look block after the theme block; a look never changes your colours or your radius.",
+    flag: "--look",
+    usedBy: "CLI, Studio",
+    snippet: '"look": "glass"',
+    link: { label: "Looks", href: "/docs/theming#set-six-things" },
+    phase: 3,
+  },
   radius: {
     description: "The corner radius scale every component reads from the radius tokens.",
     flag: "--radius",
@@ -139,12 +148,28 @@ export const optionNotes: Readonly<Record<string, OptionNote>> = {
     usedBy: "CLI",
     snippet: '"iconStyle": "outline"',
   },
+  illustrationPacks: {
+    description:
+      "Your own illustration packs from kolam illustrations add-pack: each pack's name, the folder of SVGs it is built from, and whether it keeps the colours as drawn.",
+    usedBy: "CLI",
+    snippet:
+      '"illustrationPacks": [{ "name": "brand", "dir": "./brand-art", "keepColours": false }]',
+  },
   "motion.reducedMotion": {
     description:
       "How components animate: user follows the visitor's reduced motion setting, always reduces motion, never ignores the setting.",
     usedBy: "CLI, Studio",
     snippet: '"motion": { "reducedMotion": "always" }',
     link: { label: "Motion", href: "/docs/motion" },
+  },
+  "motion.scheme": {
+    description:
+      "How all motion feels: standard, expressive, calm, snappy or productive. Sets the duration, easing and spring tokens in the theme block together; kolam theme set motion=<scheme> changes it.",
+    flag: "--motion",
+    usedBy: "CLI",
+    snippet: '"motion": { "scheme": "expressive" }',
+    link: { label: "Motion schemes", href: "/docs/motion#motion-schemes" },
+    phase: 3,
   },
   aliases: {
     description:

@@ -1,7 +1,7 @@
 import { eachPrimitive } from "@internal/testing/primitives";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ReactNode } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { PrimitivesProvider } from "../primitives";
@@ -193,7 +193,9 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Drawer (%s)", (primitiv
     renderIn(<SortBy defaultOpen />);
     const classes = (await screen.findByRole("dialog")).className.split(" ");
     expect(classes).toContain("duration-(--duration-slow)");
-    expect(classes).toContain("motion-safe:starting:translate-y-full");
+    expect(classes).toContain(
+      "motion-safe:starting:translate-y-[var(--sheet-enter-distance,100%)]",
+    );
     expect(classes).toContain("motion-reduce:duration-(--duration-fast)");
     expect(classes).toContain("motion-reduce:starting:opacity-0");
   });
@@ -228,6 +230,103 @@ describe.each(eachPrimitive(implementations))("US-CMP-13 Drawer (%s)", (primitiv
     await user.click(outside);
     expect(onPage).toHaveBeenCalledOnce();
     expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("reports the snap point it settles at, and names its handle as asked", async () => {
+    vi.stubGlobal("innerHeight", 800);
+    const user = userEvent.setup();
+    const onSnapChange = vi.fn();
+    renderIn(
+      <Drawer defaultOpen snapPoints={[0.5, 1]} onSnapChange={onSnapChange}>
+        <DrawerContent
+          aria-label="Filters"
+          handleLabels={{ expand: "Expand filters", collapse: "Shrink filters" }}
+        >
+          <DrawerBody>Filters</DrawerBody>
+        </DrawerContent>
+      </Drawer>,
+    );
+    await waitFor(() => expect(onSnapChange).toHaveBeenLastCalledWith(0));
+    await user.click(screen.getByRole("button", { name: "Expand filters" }));
+    expect(onSnapChange).toHaveBeenLastCalledWith(1);
+    expect(screen.getByRole("button", { name: "Shrink filters" })).toBeInTheDocument();
+    vi.unstubAllGlobals();
+  });
+
+  it("drags from a header marked as a drag area, but not from its buttons", async () => {
+    vi.stubGlobal("innerHeight", 800);
+    renderIn(
+      <Drawer defaultOpen snapPoints={[0.5, 1]}>
+        <DrawerContent aria-label="Filters">
+          <DrawerHeader dragArea>
+            <button type="button">Reset</button>
+          </DrawerHeader>
+          <DrawerBody>Filters</DrawerBody>
+        </DrawerContent>
+      </Drawer>,
+    );
+    const drawer = await screen.findByRole("dialog");
+    await waitFor(() => expect(drawer.style.height).toBe("720px"));
+    const header = drawer.querySelector("[data-slot=drawer-header]") as HTMLElement;
+    expect(header).toHaveAttribute("data-drag-area");
+    act(() => {
+      fireEvent.pointerDown(screen.getByRole("button", { name: "Reset" }), {
+        pointerId: 1,
+        button: 0,
+        clientY: 400,
+      });
+    });
+    expect(drawer).not.toHaveAttribute("data-dragging");
+    act(() => {
+      fireEvent.pointerDown(header, { pointerId: 2, button: 0, clientY: 400 });
+      fireEvent.pointerMove(header, { pointerId: 2, clientY: 200 });
+      fireEvent.pointerUp(header, { pointerId: 2, clientY: 200 });
+    });
+    expect(drawer).toHaveAttribute("data-snap-index", "1");
+    // A drag from the header doesn't swallow the handle's next click.
+    act(() => {
+      (drawer.querySelector("[data-slot=drawer-handle]") as HTMLElement).click();
+    });
+    expect(drawer).toHaveAttribute("data-snap-index", "0");
+    vi.unstubAllGlobals();
+  });
+
+  it("focuses the given elements when it opens and closes", async () => {
+    const user = userEvent.setup();
+    function Panel() {
+      const [open, setOpen] = useState(false);
+      const toggle = useRef<HTMLButtonElement>(null);
+      const second = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button type="button" ref={toggle} onClick={() => setOpen(!open)}>
+            Filters
+          </button>
+          <Drawer open={open} onOpenChange={setOpen} modal={false}>
+            <DrawerContent
+              id="filters-panel"
+              aria-label="Filters"
+              initialFocus={second}
+              finalFocus={toggle}
+            >
+              <DrawerBody>
+                <button type="button">First</button>
+                <button type="button" ref={second}>
+                  Second
+                </button>
+              </DrawerBody>
+            </DrawerContent>
+          </Drawer>
+        </>
+      );
+    }
+    renderIn(<Panel />);
+    await user.click(screen.getByRole("button", { name: "Filters" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Second" })).toHaveFocus());
+    expect(screen.getByRole("dialog", { name: "Filters" })).toHaveAttribute("id", "filters-panel");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Filters" })).toHaveFocus());
   });
 
   it("has no axe violations, closed and open", async () => {

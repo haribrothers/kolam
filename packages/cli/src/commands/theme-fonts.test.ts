@@ -53,6 +53,9 @@ const { init } = await import("./init");
 
 const css = "src/app/globals.css";
 const geist = ["@fontsource-variable/geist", "@fontsource-variable/geist-mono"];
+// Every theme's heading and body stacks end with these, so a project made by init has them.
+const noto = ["@fontsource-variable/noto-sans-devanagari", "@fontsource-variable/noto-sans-tamil"];
+const notoStack = '"Noto Sans Devanagari Variable", "Noto Sans Tamil Variable"';
 let dir: string;
 let printed: string;
 
@@ -95,21 +98,25 @@ afterEach(async () => {
 
 describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
   it("imports the new theme's fonts in place of the old ones", async () => {
-    await setUp("kolam", geist);
+    await setUp("kolam", [...geist, ...noto]);
     await themeAdd(context(), {}, ["turmeric"]);
     const after = await readFile(path.join(dir, css), "utf8");
-    expect(after.split("\n").slice(0, 4)).toEqual([
+    expect(after.split("\n").slice(0, 6)).toEqual([
       '@import "tailwindcss";',
       "/* kolam:theme turmeric */",
       '@import "@fontsource-variable/inter";',
       '@import "@fontsource-variable/jetbrains-mono";',
+      ...noto.map((name) => `@import "${name}";`),
     ]);
     expect(after).not.toContain("@fontsource-variable/geist");
-    expect(after).toContain('"Inter Variable", "Inter", system-ui, sans-serif');
+    // Long font stacks wrap as a formatter wraps them; compare them on one line.
+    expect(after.replace(/,\n\s+/g, ", ")).toContain(
+      `"Inter Variable", "Inter", ${notoStack}, system-ui, sans-serif`,
+    );
   });
 
   it("installs the new fonts and names the old ones it leaves installed", async () => {
-    await setUp("kolam", geist);
+    await setUp("kolam", [...geist, ...noto]);
     const result = await themeAdd(context(), {}, ["turmeric"]);
     expect(installs).toEqual([
       ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"],
@@ -130,14 +137,14 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
   });
 
   it("names only the old packages the project has and the new theme doesn't use", async () => {
-    await setUp("turmeric", ["@fontsource-variable/inter", ...geist]);
+    await setUp("turmeric", ["@fontsource-variable/inter", ...geist, ...noto]);
     const result = await themeAdd(context(true), {}, ["kolam"]);
     expect(installs).toEqual([]);
     expect(result).toMatchObject({ packages: [], unusedPackages: ["@fontsource-variable/inter"] });
   });
 
   it("notes a font Kolam can't install instead of failing", async () => {
-    await setUp("kolam", geist);
+    await setUp("kolam", [...geist, ...noto]);
     const result = await themeAdd(context(), {}, ["indigo"]);
     expect(printed).toContain(
       `! indigo uses the font Papyrus, which Kolam can't install. Install it and load it in ${css} yourself.`,
@@ -153,7 +160,7 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
   });
 
   it("asks before replacing a block whose font imports were edited", async () => {
-    await setUp("kolam", geist);
+    await setUp("kolam", [...geist, ...noto]);
     const file = path.join(dir, css);
     const edited = (await readFile(file, "utf8")).replace(
       '@import "@fontsource-variable/geist";\n',
@@ -168,7 +175,7 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
   });
 
   it("names the fonts a scoped theme needs and installs nothing", async () => {
-    await setUp("kolam", geist);
+    await setUp("kolam", [...geist, ...noto]);
     const result = await themeAdd(context(), { scoped: true }, ["turmeric"]);
     expect(installs).toEqual([]);
     expect(printed).toContain(
@@ -213,12 +220,13 @@ describe("US-CLI-03 kolam init with a theme that uses other fonts", () => {
       packages: string[];
     };
     const after = await readFile(path.join(dir, css), "utf8");
-    expect(after.split("\n").slice(1, 4)).toEqual([
+    expect(after.split("\n").slice(1, 6)).toEqual([
       "/* kolam:theme turmeric */",
       '@import "@fontsource-variable/inter";',
       '@import "@fontsource-variable/jetbrains-mono";',
+      ...noto.map((name) => `@import "${name}";`),
     ]);
-    const fonts = ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono"];
+    const fonts = ["@fontsource-variable/inter", "@fontsource-variable/jetbrains-mono", ...noto];
     expect(installs).toEqual([["clsx", "tailwind-merge", "tailwind-variants", ...fonts]]);
     expect(result.packages).toEqual(["clsx", "tailwind-merge", "tailwind-variants", ...fonts]);
   });

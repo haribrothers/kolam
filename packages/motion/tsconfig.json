@@ -1,0 +1,7 @@
+{
+  "extends": "@internal/config/tsconfig/react.json",
+  "compilerOptions": {
+    "types": ["node", "@testing-library/jest-dom/vitest"]
+  },
+  "include": ["src", "e2e", "*.ts"]
+}

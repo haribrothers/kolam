@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 const tags = (page: Page, field: string) =>
   page
@@ -62,4 +63,14 @@ test.describe("US-CMP-09 TagsInput", () => {
     expect(await height("Small")).toBe(32);
     expect(await height("Labels")).toBe(38);
   });
+});
+
+floatingLabelTests({
+  item: "tags-input",
+  surface: "[data-slot=tags-input-group]",
+  rest: async (field, page) => {
+    const remove = field.locator("[data-slot=tag-remove]");
+    while ((await remove.count()) > 0) await remove.first().click();
+    await leave(page);
+  },
 });

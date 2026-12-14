@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { RadioGroup, RadioGroupItem } from ".";
+import { RadioGroup, RadioGroupItem, type RadioGroupProps } from ".";
 
-export function RadioGroupDemo() {
+export function RadioGroupDemo(preview: Partial<RadioGroupProps>) {
   const [billing, setBilling] = useState("monthly");
   return (
     <div className="flex max-w-xl flex-col gap-6">
@@ -11,7 +11,12 @@ export function RadioGroupDemo() {
         <p id="billing-label" className="font-medium text-sm">
           Billing
         </p>
-        <RadioGroup aria-labelledby="billing-label" value={billing} onValueChange={setBilling}>
+        <RadioGroup
+          aria-labelledby="billing-label"
+          value={billing}
+          onValueChange={setBilling}
+          {...preview}
+        >
           <RadioGroupItem value="monthly" label="Monthly" />
           <RadioGroupItem value="yearly" label="Yearly" description="Two months free" />
         </RadioGroup>

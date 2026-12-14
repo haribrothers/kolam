@@ -23,7 +23,7 @@ function AfterBlur({ children }: { children: ReactNode }) {
   return <div ref={ref}>{children}</div>;
 }
 
-/** Every state on the Field sheet: with description, invalid, disabled, horizontal, with counter. */
+/** Every state on the Field sheet: with description, invalid, disabled, side, floating, with counter. */
 export function FieldStates() {
   return (
     <div className="grid max-w-3xl grid-cols-2 gap-4">
@@ -44,10 +44,27 @@ export function FieldStates() {
           <Input defaultValue="acme-7c1" disabled />
         </Field>
       </Panel>
-      <Panel label="horizontal">
-        <Field label="Name" orientation="horizontal">
+      <Panel label="side">
+        <Field label="Name" labelPlacement="side">
           <Input defaultValue="Maya Iyer" />
         </Field>
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Email" labelPlacement="floating">
+          <Input type="email" />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled and invalid">
+        <AfterBlur>
+          <Field
+            label="Work email"
+            labelPlacement="floating"
+            required
+            error="Enter a full email address"
+          >
+            <Input defaultValue="maya@" />
+          </Field>
+        </AfterBlur>
       </Panel>
       <Panel label="with counter">
         <Field label="Username" description="Letters, numbers and dashes.">

@@ -107,13 +107,16 @@ describe.each(eachPrimitive(implementations))("US-CMP-14 Popover (%s)", (primiti
     expect(plain.querySelector("[data-slot=popover-arrow]")).toBeNull();
   });
 
-  it("is 200 to 360 px wide and enters with a fade and a 4 px slide", async () => {
+  it("is 200 to 360 px wide and enters with a fade, a 94 % scale and a 4 px slide", async () => {
     renderIn(<Share defaultOpen />);
     const classes = (await screen.findByRole("dialog")).className.split(" ");
     expect(classes).toContain("min-w-50");
     expect(classes).toContain("max-w-90");
     expect(classes).toContain("starting:opacity-0");
-    expect(classes).toContain("motion-safe:data-[side=bottom]:starting:-translate-y-1");
+    expect(classes).toContain(
+      "motion-safe:data-[side=bottom]:starting:[translate:0_calc(-1*var(--overlay-enter-y,4px))]",
+    );
+    expect(classes).toContain("motion-safe:starting:[scale:var(--overlay-enter-scale,0.94)]");
     expect(classes).toContain("duration-(--duration-base)");
   });
 

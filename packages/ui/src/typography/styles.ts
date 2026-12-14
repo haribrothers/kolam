@@ -18,7 +18,7 @@ export const typographyStyles = tv({
     "[&_:where(small)]:text-[0.8125rem] [&_:where(small)]:leading-[1.45]",
     "[&_:where(a)]:text-accent-text [&_:where(a)]:underline [&_:where(a)]:underline-offset-4 [&_:where(a:hover)]:no-underline",
     "[&_:where(a)]:rounded-badge [&_:where(a)]:outline-none [&_:where(a:focus-visible)]:shadow-focus-ring",
-    "[&_:where(blockquote)]:border-border [&_:where(blockquote)]:border-s-2 [&_:where(blockquote)]:ps-3 [&_:where(blockquote)]:text-muted-foreground",
+    "[&_:where(blockquote)]:border-border [&_:where(blockquote)]:border-s-[length:var(--typography-blockquote-border-width,2px)] [&_:where(blockquote)]:ps-3 [&_:where(blockquote)]:text-muted-foreground",
     "[&_:where(ul)]:list-disc [&_:where(ol)]:list-decimal [&_:where(ul,ol)]:ps-5 [&_:where(li+li)]:mt-1",
     "[&_:where(:not(pre)>code)]:rounded-badge [&_:where(:not(pre)>code)]:bg-muted [&_:where(:not(pre)>code)]:px-1 [&_:where(:not(pre)>code)]:py-0.5 [&_:where(:not(pre)>code)]:font-mono [&_:where(:not(pre)>code)]:text-[0.8125rem]",
   ],

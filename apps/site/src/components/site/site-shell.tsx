@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { phaseContext } from "@/lib/build";
+import { phaseContext, siteEnvironment } from "@/lib/build";
 import { searchDialogProps } from "@/lib/site-content";
 import {
   footerColumns,
@@ -25,7 +25,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
           Skip to content
         </a>
         <Header
-          nav={headerNav(phaseContext)}
+          nav={headerNav(phaseContext, siteEnvironment)}
           openStudio={showsOpenStudio(phaseContext)}
           previewChip={showsPreviewChip(phaseContext)}
         />

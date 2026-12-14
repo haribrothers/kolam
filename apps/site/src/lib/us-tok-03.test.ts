@@ -25,12 +25,14 @@ function allTokenNames(source: Tokens): string[] {
     ...source.radius.tokens.map((t) => t.name),
     ...source.shadow.tokens.map((t) => t.name),
     ...source.focus.tokens.map((t) => t.name),
+    ...source.look.tokens.map((t) => t.name),
     ...source.layout.tokens.map((t) => t.name),
     ...source.zIndex.tokens.map((t) => t.name),
     ...source.motion.duration.map((t) => t.name),
     ...source.motion.easing.map((t) => t.name),
     ...source.motion.spring.map((t) => t.name),
     ...source.motion.stagger.map((t) => t.name),
+    ...source.motion.depth.map((t) => t.name),
     ...source.aliases.tokens.map((t) => t.name),
   ];
 }
@@ -56,13 +58,14 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
     ]);
   });
 
-  it("has the tabs Colour · Type · Space & size · Radius · Shadow · Layout · Motion", () => {
+  it("has the tabs Colour · Type · Space & size · Radius · Shadow · Look · Layout · Motion", () => {
     expect(tokenTabs.map((tab) => tokenTabLabels[tab])).toEqual([
       "Colour",
       "Type",
       "Space & size",
       "Radius",
       "Shadow",
+      "Look",
       "Layout",
       "Motion",
     ]);
@@ -173,7 +176,7 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
     );
   });
 
-  it("describes the five theme settings from the token package", () => {
+  it("describes the six theme settings from the token package", () => {
     const settings = themeSettings(tokens);
     expect(settings.map((setting) => setting.key)).toEqual([
       "accent",
@@ -181,6 +184,7 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
       "primary",
       "radius",
       "fonts",
+      "look",
     ]);
     expect(settings[0]?.current).toBe("#E0502A");
     expect(settings[1]?.options.map((option) => option.label)).toEqual([
@@ -197,5 +201,9 @@ describe("US-TOK-03 Look up any token on the reference page", () => {
       "full",
     ]);
     for (const setting of settings) expect(setting.command).toMatch(/^kolam theme set /);
+    // US-TOK-26: the fonts tile sets all three roles and offers the 40 curated fonts.
+    expect(settings[4]?.command).toBe("kolam theme set font=fraunces/inter/jetbrains-mono");
+    expect(settings[4]?.current).toBe("Geist · Geist · Geist Mono");
+    expect(settings[4]?.options).toHaveLength(40);
   });
 });

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Changelog } from "@/components/site-pages/changelog";
+import { Changelog, ChangelogActions } from "@/components/site-pages/changelog";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { SitePage } from "@/components/site-pages/site-page";
 import { siteEnvironment } from "@/lib/build";
 import { sampleReleases } from "@/lib/changelog-sample";
 
@@ -16,8 +18,12 @@ export const metadata: Metadata = {
 export default function ChangelogStatesPage() {
   if (siteEnvironment === "production") notFound();
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-4xl flex-col bg-background px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage
+      {...pageHeadings.changelog}
+      actions={<ChangelogActions />}
+      className="min-h-dvh bg-background"
+    >
       <Changelog releases={sampleReleases} />
-    </main>
+    </SitePage>
   );
 }

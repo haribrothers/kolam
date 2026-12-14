@@ -1,12 +1,14 @@
 import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
+import { componentPage } from "@/lib/components/catalog";
 import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
+import { previewLooks, propParamPrefix } from "@/lib/components/preview-settings";
 import { PreviewFrame } from "./preview-frame";
 
 const modes = ["light", "dark"] as const;
 const primitives = ["base-ui", "radix"] as const;
-const views = ["demo", "states"] as const;
+const views = ["demo", "example", "single", "states"] as const;
 const themeIds = previewThemes.map((theme) => theme.id);
 
 type Search = Record<string, string | string[] | undefined>;
@@ -22,10 +24,10 @@ function pick<T extends string>(
 }
 
 // Themes that kolam.css doesn't carry come in as scoped blocks, as `kolam theme add --scoped`
-// writes them, so the preview picks its theme with data-theme alone.
-const scopedCss: Readonly<Record<string, string>> = Object.fromEntries(
-  scopedPreviewThemes.map((id) => [id, generateScopedThemeBlock(tokens, id)]),
-);
+// writes them, so the preview picks its theme with data-theme alone. Every free theme comes in up
+// front, since the page switches themes in place by message, without going back to the server.
+const scopedCss = scopedPreviewThemes.map((id) => generateScopedThemeBlock(tokens, id)).join("\n");
+const otherThemes = themeIds.filter((id) => id !== "kolam");
 
 export function generateStaticParams() {
   return componentNames.map((item) => ({ item }));
@@ -34,7 +36,13 @@ export function generateStaticParams() {
 /**
  * Renders one component's demos for previews and accessibility checks:
  * `?mode=light|dark`, `?theme=<free theme id>` (high contrast is light only),
- * `?primitives=base-ui|radix` and `?example=<name>` for one of the docs page's extra examples.
+ * `?primitives=base-ui|radix`, `?look=<built-in look>` (flat when missing) and `?example=<name>`
+ * for one of the docs page's extra examples. `?view=single` renders the component's playground,
+ * one instance, instead of the example, and `?p.<prop>=<value>` then sets a prop the Props tab
+ * has a control for; any other is ignored, as is a value its control doesn't take: text is
+ * plain, one line and length-capped, a number stays in its range, and an icon is a name from a
+ * short list. Inside the docs page the frame loads once per example and primitives; theme, mode,
+ * look, view and props then come by message and are checked the same way.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
  */
 export default async function PreviewPage({
@@ -50,16 +58,31 @@ export default async function PreviewPage({
   const chosen = pick(search.theme, themeIds, "kolam");
   const theme = chosen === "kolam" ? undefined : chosen;
   const example = typeof search.example === "string" ? search.example : undefined;
+  // The props travel as strings; the frame keeps the ones the Props tab has a control for.
+  const props = Object.fromEntries(
+    Object.entries(search).filter(
+      (entry): entry is [string, string] =>
+        entry[0].startsWith(propParamPrefix) && typeof entry[1] === "string",
+    ),
+  );
+  // Props with no view set show the one instance they apply to, as the Props tab does.
+  const view = pick(search.view, views, Object.keys(props).length > 0 ? "single" : "demo");
+  // The component's typed props, which the Props tab's generated controls come from.
+  const docs = componentPage(item);
   return (
     <>
-      {theme && scopedCss[theme] ? <style>{scopedCss[theme]}</style> : null}
+      <style>{scopedCss}</style>
       <PreviewFrame
         item={item}
         mode={theme === "high-contrast" ? "light" : pick(search.mode, modes, "light")}
         theme={theme}
+        themes={otherThemes}
         primitives={pick(search.primitives, primitives, "base-ui")}
-        view={pick(search.view, views, "demo")}
+        view={view === "example" ? "demo" : view}
         example={example}
+        look={pick(search.look, previewLooks, "flat")}
+        props={props}
+        typedProps={docs?.props}
       />
     </>
   );

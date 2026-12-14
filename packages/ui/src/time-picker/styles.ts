@@ -1,17 +1,25 @@
 import type { ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import type { Temporal } from "temporal-polyfill";
-import { controlHeight, fieldFocusWithin, touchHitArea, touchTarget } from "../../system/control";
+import {
+  controlHeight,
+  fieldFocusWithin,
+  fieldSurface,
+  invalidFieldWithin,
+  touchHitArea,
+  touchTarget,
+} from "../../system/control";
 
 export const timePickerStyles = tv({
   slots: {
     root: "inline-flex min-w-0 flex-col gap-1.5",
     // The group draws the field, so the focus halo follows focus into any segment.
     field: [
-      "inline-flex w-fit min-w-36 items-center gap-2 rounded-control border border-input bg-surface ps-3 pe-1.5 text-foreground tabular-nums",
+      "inline-flex w-fit min-w-36 items-center gap-2 ps-3 pe-1.5 text-foreground tabular-nums",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       fieldFocusWithin,
-      "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
+      invalidFieldWithin,
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       touchTarget,
     ],

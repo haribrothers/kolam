@@ -3,7 +3,9 @@ import { tv } from "tailwind-variants";
 import {
   controlHeight,
   fieldFocusWithin,
+  fieldSurface,
   focusRing,
+  invalidFieldWithin,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -14,10 +16,11 @@ export const numberFieldStyles = tv({
     label: "w-fit font-medium text-foreground text-sm",
     scrub: "w-fit cursor-ew-resize select-none",
     group: [
-      "flex w-full min-w-0 items-center gap-1 rounded-control border border-input bg-surface pe-1.5 text-foreground text-sm",
+      "flex w-full min-w-0 items-center gap-1 pe-1.5 text-foreground text-sm",
+      fieldSurface,
       "hover:border-input-hover",
       fieldFocusWithin,
-      "has-aria-invalid:border-danger has-aria-invalid:shadow-invalid-halo",
+      invalidFieldWithin,
       "data-disabled:pointer-events-none data-disabled:opacity-(--opacity-disabled)",
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard",
       touchTarget,

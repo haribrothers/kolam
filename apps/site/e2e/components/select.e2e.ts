@@ -1,10 +1,15 @@
 import { expect, type Page, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
+// Measured once it has finished growing in.
 const box = (page: Page, selector: string) =>
   page
     .locator(selector)
     .first()
-    .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    .evaluate(async (el) => {
+      await Promise.all(el.getAnimations().map((animation) => animation.finished));
+      return el.getBoundingClientRect().toJSON() as DOMRect;
+    });
 
 for (const primitives of ["base-ui", "radix"] as const) {
   test.describe(`US-CMP-08 Select (${primitives})`, () => {
@@ -131,3 +136,13 @@ for (const primitives of ["base-ui", "radix"] as const) {
     });
   });
 }
+
+floatingLabelTests({
+  item: "select",
+  surface: "[data-slot=select-trigger]",
+  rise: async (field, page) => {
+    await field.locator("[data-slot=select-trigger]").click();
+    await page.getByRole("option", { name: "Pro" }).click();
+    await leave(page);
+  },
+});

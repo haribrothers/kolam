@@ -1,13 +1,13 @@
 "use client";
 
-import { Separator } from ".";
+import { Separator, type SeparatorProps } from ".";
 
-export function SeparatorDemo() {
+export function SeparatorDemo(preview: Partial<SeparatorProps>) {
   return (
     <div className="flex max-w-sm flex-col gap-8">
       <div className="flex flex-col gap-3 text-sm" data-testid="horizontal">
         <span>Account</span>
-        <Separator />
+        <Separator {...preview} />
         <span>Billing</span>
       </div>
       <nav

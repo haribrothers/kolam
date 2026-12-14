@@ -1,0 +1,20 @@
+{
+  "name": "kolam-pattern",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kolam pattern",
+  "summary": "Lotus, sikku and wave kolam patterns on their pulli dots, drawn as one line in your accent colour. They trace once, or stop a quarter of the way for an empty state.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "The pattern shows already drawn, or stopped a quarter of the way, with no trace.",
+    "keywords": ["empty state", "illustration", "kolam", "rangoli", "line art", "pattern", "effect"]
+  },
+  "accessibility": [
+    "The pattern is decorative and always hidden from screen readers; the words beside it carry the meaning.",
+    "Only the first animated pattern on a page traces; later ones render already drawn, so a page never fills with moving lines.",
+    "With reduced motion on it shows its final frame at once."
+  ]
+}

@@ -1,15 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { fontImports, fontPackage, fontPackages, fontStack, themeFonts, tokens } from "./index";
+import {
+  curatedFont,
+  curatedFonts,
+  fontImports,
+  fontPackage,
+  fontPackages,
+  fontPairings,
+  fontStack,
+  themeFonts,
+  tokens,
+} from "./index";
 
 describe("font table", () => {
   it("self-hosts Geist and Geist Mono from their variable packages", () => {
-    expect(fontPackage("Geist")).toEqual({
+    expect(fontPackage("Geist")).toMatchObject({
       family: "Geist",
       package: "@fontsource-variable/geist",
       imports: ["@fontsource-variable/geist"],
       variable: true,
     });
-    expect(fontPackage("Geist Mono")).toEqual({
+    expect(fontPackage("Geist Mono")).toMatchObject({
       family: "Geist Mono",
       package: "@fontsource-variable/geist-mono",
       imports: ["@fontsource-variable/geist-mono"],
@@ -17,19 +27,44 @@ describe("font table", () => {
     });
   });
 
-  it("covers every body, heading and code font a theme can pick", () => {
-    expect(Object.fromEntries(fontPackages.map((f) => [f.family, f.package]))).toEqual({
+  it("covers the 40 curated fonts, each with its Fontsource package", () => {
+    expect(fontPackages).toHaveLength(40);
+    expect(new Set(fontPackages.map((f) => f.family)).size).toBe(40);
+    for (const font of curatedFonts) {
+      const prefix = font.variable ? "@fontsource-variable/" : "@fontsource/";
+      expect(fontPackage(font.family)?.package, font.family).toBe(`${prefix}${font.id}`);
+    }
+    expect(Object.fromEntries(fontPackages.slice(0, 2).map((f) => [f.family, f.package]))).toEqual({
       Geist: "@fontsource-variable/geist",
-      "Geist Mono": "@fontsource-variable/geist-mono",
       Inter: "@fontsource-variable/inter",
-      "IBM Plex Sans": "@fontsource-variable/ibm-plex-sans",
-      "DM Sans": "@fontsource-variable/dm-sans",
-      Hind: "@fontsource/hind",
-      Fraunces: "@fontsource-variable/fraunces",
-      "Source Serif 4": "@fontsource-variable/source-serif-4",
-      "JetBrains Mono": "@fontsource-variable/jetbrains-mono",
-      "IBM Plex Mono": "@fontsource/ibm-plex-mono",
     });
+    expect(fontPackage("Hind")?.package).toBe("@fontsource/hind");
+    expect(fontPackage("IBM Plex Mono")?.package).toBe("@fontsource/ibm-plex-mono");
+  });
+
+  it("names 12 pairings whose fonts are all curated, Kolam first", () => {
+    expect(fontPairings.map((p) => p.id)).toEqual([
+      "kolam",
+      "editorial",
+      "plex",
+      "source",
+      "gazette",
+      "newsroom",
+      "grotesk",
+      "product",
+      "reader",
+      "friendly",
+      "devanagari",
+      "tamil",
+    ]);
+    for (const pairing of fontPairings) {
+      for (const id of [pairing.heading, pairing.body, pairing.code]) {
+        expect(curatedFont(id), `${pairing.id}: ${id}`).toBeDefined();
+      }
+      expect(curatedFont(pairing.code)?.category, pairing.id).toBe("mono");
+    }
+    expect(curatedFonts.filter((f) => f.category === "mono" && !f.indic)).toHaveLength(7);
+    expect(curatedFonts.filter((f) => f.indic)).toHaveLength(12);
   });
 
   it("loads each weight of the type scale for a family with no variable package", () => {
@@ -55,14 +90,15 @@ describe("font table", () => {
 
 describe("themeFonts", () => {
   it("lists each package once, body first, and the families no package covers", () => {
-    expect(themeFonts({ font: { sans: "Geist", mono: "Geist Mono" } })).toEqual({
+    const off = "off" as const;
+    expect(themeFonts({ font: { sans: "Geist", mono: "Geist Mono" }, indic: off })).toEqual({
       packages: [fontPackage("Geist"), fontPackage("Geist Mono")],
       unknown: [],
     });
-    expect(themeFonts({ font: { sans: "Inter", mono: "Inter" } }).packages).toEqual([
+    expect(themeFonts({ font: { sans: "Inter", mono: "Inter" }, indic: off }).packages).toEqual([
       fontPackage("Inter"),
     ]);
-    expect(themeFonts({ font: { sans: "Papyrus", mono: "JetBrains Mono" } })).toEqual({
+    expect(themeFonts({ font: { sans: "Papyrus", mono: "JetBrains Mono" }, indic: off })).toEqual({
       packages: [fontPackage("JetBrains Mono")],
       unknown: ["Papyrus"],
     });
@@ -75,17 +111,23 @@ describe("themeFonts", () => {
       '@import "@fontsource/hind/600.css";',
       '@import "@fontsource/hind/700.css";',
       '@import "@fontsource-variable/geist-mono";',
+      // Hind has Devanagari letters, so only the Tamil fallback is added.
+      '@import "@fontsource-variable/noto-sans-tamil";',
     ]);
   });
 });
 
 describe("fontStack", () => {
   it("names the variable family, then the family, then the generic fallbacks", () => {
-    expect(tokens.type.families.sans).toBe('"Geist Variable", "Geist", system-ui, sans-serif');
+    expect(tokens.type.families.sans).toBe(
+      '"Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif',
+    );
     expect(tokens.type.families.mono).toBe(
       '"Geist Mono Variable", "Geist Mono", ui-monospace, monospace',
     );
-    expect(fontStack("Geist", tokens.type.families.sans as string)).toBe(tokens.type.families.sans);
+    expect(fontStack("Geist", tokens.type.families.sans as string)).toBe(
+      '"Geist Variable", "Geist", system-ui, sans-serif',
+    );
     expect(fontStack("Inter", tokens.type.families.sans as string)).toBe(
       '"Inter Variable", "Inter", system-ui, sans-serif',
     );

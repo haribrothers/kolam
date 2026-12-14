@@ -1,9 +1,12 @@
 import { eachPrimitive } from "@internal/testing/primitives";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import type { ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { implementations } from ".";
+import { implementations as fieldImplementations } from "../field";
+import { PrimitivesProvider } from "../primitives";
+import { implementations, NumberField } from ".";
 
 describe.each(eachPrimitive(implementations))(
   "US-CMP-05 NumberField (%s)",
@@ -95,6 +98,36 @@ describe.each(eachPrimitive(implementations))(
         </>,
       );
       expect((await axe(container)).violations).toEqual([]);
+    });
+  },
+);
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "NumberField in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("floats the label inside the number field and keeps it up with a number (D-204)", () => {
+      const { container } = render(
+        wrap(
+          <Field label="Seats" labelPlacement="floating">
+            <NumberField defaultValue={4} min={1} />
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const input = screen.getByRole("textbox", { name: "Seats" });
+      expect(box).toContainElement(input);
+      expect(label).toHaveAttribute("for", input.id);
+      expect(box).toHaveAttribute("data-filled");
     });
   },
 );

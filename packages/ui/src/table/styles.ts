@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, MouseEvent, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing, touchHitArea } from "../../system/control";
 
@@ -21,6 +21,7 @@ export const tableStyles = tv({
       "data-selected:bg-nav-active",
     ],
     head: "h-table-row whitespace-nowrap px-3 text-start align-middle font-medium text-muted-foreground text-xs pointer-coarse:h-touch-min",
+    headInner: "inline-flex items-center gap-1 align-middle",
     cell: "px-3 py-0 align-middle",
     sort: [
       "relative -mx-1 inline-flex cursor-pointer items-center gap-1 rounded-badge px-1 font-medium",
@@ -86,8 +87,13 @@ export interface TableHeadProps extends ComponentProps<"th"> {
   numeric?: boolean;
   /** The column's sort order. With `onSort`, the heading is a button and sets aria-sort. */
   sort?: "ascending" | "descending" | "none";
-  /** Runs when the person asks to sort by this column. The table never reorders rows itself. */
-  onSort?: () => void;
+  /**
+   * Runs when the person asks to sort by this column, with the click (Enter and Space click the
+   * button too), so Shift can add the column to a sort. The table never reorders rows itself.
+   */
+  onSort?: (event: MouseEvent) => void;
+  /** Content after the heading and outside its sort button, such as a column menu button. */
+  end?: ReactNode;
 }
 
 export interface TableCellProps extends ComponentProps<"td"> {

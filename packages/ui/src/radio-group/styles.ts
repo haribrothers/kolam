@@ -3,7 +3,7 @@ import { tv } from "tailwind-variants";
 import {
   disabledControl,
   focusRing,
-  invalidField,
+  invalidControl,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -33,11 +33,11 @@ export const radioItemStyles = tv({
     ],
     root: [
       "group/radio relative mt-px inline-flex size-4.5 shrink-0 cursor-pointer items-center justify-center",
-      "rounded-full border border-input bg-surface hover:border-input-hover",
+      "rounded-full border-[length:var(--radio-group-border-width,var(--border-width-control,1px))] border-[color:var(--radio-group-border-color,var(--border-color-control,var(--input)))] bg-surface hover:border-input-hover",
       "aria-checked:border-primary aria-checked:bg-primary",
       "transition-colors duration-(--duration-fast) ease-standard",
       focusRing,
-      invalidField,
+      invalidControl,
       disabledControl,
       touchHitArea,
     ],
@@ -51,8 +51,8 @@ export const radioItemStyles = tv({
       default: {},
       cards: {
         field: [
-          "flex min-h-touch-min min-w-48 flex-1 rounded-control border border-border bg-surface p-3",
-          "hover:bg-hover has-aria-checked:border-primary has-aria-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
+          "flex min-h-touch-min min-w-48 flex-1 rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface p-3",
+          "hover:bg-hover has-aria-checked:border-primary has-aria-checked:shadow-[shadow:var(--radio-group-checked-shadow,inset_0_0_0_1px_var(--primary))]",
           "transition-colors duration-(--duration-fast) ease-standard",
         ],
         label: "font-medium",

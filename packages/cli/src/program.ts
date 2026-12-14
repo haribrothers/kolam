@@ -6,10 +6,13 @@ import { dev } from "./commands/dev";
 import { diff } from "./commands/diff";
 import { docs } from "./commands/docs";
 import { doctor } from "./commands/doctor";
+import { iconsAddPack, iconsCheck, iconsUse } from "./commands/icons";
+import { illustrationsAddPack } from "./commands/illustrations";
 import { init } from "./commands/init";
 import { list } from "./commands/list";
 import { migratePrimitives } from "./commands/migrate";
 import type { MigrateShadcnOptions } from "./commands/migrate-shadcn";
+import { motionNew } from "./commands/motion";
 import { registryInit } from "./commands/registry-init";
 import { remove } from "./commands/remove";
 import { restore } from "./commands/restore";
@@ -90,6 +93,12 @@ export function createProgram(version = cliVersion()): Command {
     .option("--layout <style>", "flat or inset.")
     .option("--density <density>", "compact, default or comfortable.")
     .option("--radius <radius>", "none, sm, md, lg or full.")
+    .option("--look <look>", "flat, glass, brutal, material or enterprise.")
+    .option(
+      "--font <fonts>",
+      "Heading, body and code fonts as <heading>/<body>/<code>, such as fraunces/inter/jetbrains-mono.",
+    )
+    .option("--motion <scheme>", "standard, expressive, calm, snappy or productive.")
     .option("--ai <tools>", "Comma-separated AI tool ids.")
     .option("--no-ai", "Write no AI tool files.")
     .option("-t, --template <name>", "Start from a template.")
@@ -213,10 +222,63 @@ export function createProgram(version = cliVersion()): Command {
   theme
     .command("set")
     .description(
-      "Change the theme's accent, neutral, primary, radius or fonts; every colour is rebuilt from them.",
+      "Change the theme's accent, neutral, primary, radius or fonts (font=<heading>/<body>/<code>); every colour is rebuilt from them. indic=off drops the Noto Devanagari and Tamil fallbacks, indic=on adds them back. motion=<scheme> sets the motion scheme and look=<id> the look.",
     )
     .argument("<settings...>", "key=value pairs, such as accent=#2F6FB0 neutral=slate.")
+    .option(
+      "--scoped",
+      'With look=<id>, add a [data-look="<id>"] block instead of changing the look.',
+    )
     .action(action("theme set", themeSet));
+
+  const icons = program
+    .command("icons")
+    .description("Choose the project's icon pack, check the icons it uses, or add your own SVGs.");
+  icons
+    .command("use")
+    .description(
+      "Draw every icon with another pack: sets iconLibrary in kolam.json and installs the pack.",
+    )
+    .argument("<pack>", "lucide, phosphor, tabler, heroicons, remix or hugeicons.")
+    .action(action("icons use", iconsUse));
+  icons
+    .command("check")
+    .description(
+      "Count the icon names your source uses and warn about each one the pack doesn't have.",
+    )
+    .action(action("icons check", iconsCheck));
+  icons
+    .command("add-pack")
+    .description(
+      "Turn a folder of 24 × 24 SVGs into an icon pack: one icon per file, named after it, in currentColor.",
+    )
+    .argument("<dir>", "The folder of SVG files.")
+    .requiredOption("--name <name>", "The pack's name, such as brand.")
+    .option("--fallback <pack>", "The pack for names yours doesn't have (default lucide).")
+    .action(action("icons add-pack", iconsAddPack));
+
+  const illustrations = program
+    .command("illustrations")
+    .description("Draw your own SVGs through the Illustration component.");
+  illustrations
+    .command("add-pack")
+    .description(
+      "Turn a folder of SVGs into illustrations named <pack>/<file>, cleaned, with colours mapped to foreground, accent and faint-foreground.",
+    )
+    .argument("<dir>", "The folder of SVG files.")
+    .requiredOption("--name <name>", "The pack's name, such as brand.")
+    .option("--keep-colours", "Keep the colours as drawn instead of mapping them to the theme.")
+    .action(action("illustrations add-pack", illustrationsAddPack));
+
+  const motion = program.command("motion").description("Add motion presets of your own.");
+  motion
+    .command("new")
+    .description(
+      "Scaffold a motion preset: its CSS on the motion tokens with a reduced-motion form, and the file that names it.",
+    )
+    .argument("<name>", "The preset's name, such as drop-in.")
+    .option("--dry-run", "Show what would be written without writing.")
+    .action(action("motion new", motionNew));
 
   // Registry authoring: start a registry, preview, document, check and build it.
   const registry = program.command("registry").description("Start and manage your own registry.");
@@ -236,7 +298,9 @@ export function createProgram(version = cliVersion()): Command {
     .action(action("docs", docs));
   program
     .command("check")
-    .description("Check registry items for accessibility, tokens, primitives and secrets.")
+    .description(
+      "Check registry items for accessibility, tokens, primitives and secrets, or an app's own motion presets and effects.",
+    )
     .option("--strict-status", "Every item needs an explicit status.")
     .action(action("check", check));
   program

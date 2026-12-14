@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Field } from "../field";
 import { Textarea } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -37,6 +38,16 @@ export function TextareaStates() {
           autoGrow
           defaultValue={"Line one\nLine two\nLine three\nLine four\nLine five"}
         />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Message" labelPlacement="floating">
+          <Textarea />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Message" labelPlacement="floating">
+          <Textarea defaultValue="Can we move the launch to Friday?" />
+        </Field>
       </Panel>
     </div>
   );

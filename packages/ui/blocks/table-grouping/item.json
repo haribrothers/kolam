@@ -1,0 +1,16 @@
+{
+  "name": "table-grouping",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Grouping",
+  "summary": "Group rows by a column. Each group row shows its count and the column totals; open a group to see its rows.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "data-table"],
+  "meta": {
+    "group": "Rows",
+    "preview": "/data/tables#table-grouping",
+    "features": ["grouping={[\"plan\"]}", "aggregationFn: \"sum\""],
+    "keywords": ["table", "data table", "group", "aggregate", "totals"]
+  }
+}

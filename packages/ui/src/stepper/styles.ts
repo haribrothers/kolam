@@ -41,7 +41,8 @@ export const stepperStyles = tv({
         title: "text-foreground",
       },
       current: {
-        indicator: "border-2 border-primary bg-surface text-foreground",
+        indicator:
+          "border-[length:var(--stepper-indicator-border-width,2px)] border-primary bg-surface text-foreground",
         title: "font-semibold text-foreground",
       },
       upcoming: {

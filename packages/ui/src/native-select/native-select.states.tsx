@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Field } from "../field";
 import { NativeSelect } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -44,6 +45,16 @@ export function NativeSelectStates() {
         <NativeSelect aria-label="Country" defaultValue="in" disabled>
           {options}
         </NativeSelect>
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Country" labelPlacement="floating">
+          <NativeSelect defaultValue="">{options}</NativeSelect>
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Country" labelPlacement="floating">
+          <NativeSelect defaultValue="in">{options}</NativeSelect>
+        </Field>
       </Panel>
     </div>
   );

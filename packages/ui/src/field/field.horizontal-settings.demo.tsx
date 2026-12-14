@@ -11,17 +11,17 @@ export function FieldHorizontalSettingsDemo() {
       onSubmit={(event) => event.preventDefault()}
     >
       {/* Labels sit beside their controls from 640 px and stack above them on phones. */}
-      <Field label="Workspace name" orientation="horizontal">
+      <Field label="Workspace name" labelPlacement="side">
         <Input defaultValue="Acme" />
       </Field>
       <Field
         label="Web address"
-        orientation="horizontal"
+        labelPlacement="side"
         description="Lowercase letters, numbers and dashes."
       >
         <Input defaultValue="acme-shop" maxLength={24} />
       </Field>
-      <Field label="Owner" orientation="horizontal" description="Only the owner can change this.">
+      <Field label="Owner" labelPlacement="side" description="Only the owner can change this.">
         <Input defaultValue="vikram@acme.example" disabled />
       </Field>
       <div className="flex justify-end">

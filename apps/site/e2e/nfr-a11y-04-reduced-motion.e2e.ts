@@ -160,7 +160,7 @@ for (const name of names) {
 }
 
 // Essential motion slows down rather than stopping.
-for (const name of ["spinner", "progress"]) {
+for (const name of ["spinner", "progress", "kolam-spinner"]) {
   test(`NFR-A11Y-04 ${name}'s essential motion keeps moving, slower, with reduced motion`, async ({
     page,
   }) => {
@@ -175,13 +175,18 @@ for (const name of ["spinner", "progress"]) {
             .map((a) => Number(a.effect?.getComputedTiming().duration) || 0),
         ),
       );
+    // A spinner that waits before it shows has nothing running until then.
+    await expect.poll(async () => (await durations()).length).toBeGreaterThan(0);
     const reduced = await durations();
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    const full = await durations();
-    expect(reduced.length).toBeGreaterThan(0);
-    expect(reduced).toHaveLength(full.length);
-    reduced.forEach((duration, index) => {
-      expect(duration).toBeGreaterThan(full[index] ?? Number.POSITIVE_INFINITY);
-    });
+    // A component that follows the setting in script speeds up once it has re-rendered.
+    const faster = async () => {
+      const full = await durations();
+      return (
+        full.length === reduced.length &&
+        reduced.every((duration, index) => duration > (full[index] ?? Number.POSITIVE_INFINITY))
+      );
+    };
+    await expect.poll(faster).toBe(true);
   });
 }

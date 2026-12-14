@@ -1,10 +1,12 @@
 import type { KeyboardEvent, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing } from "../../system/control";
+import { expandDuration } from "../../system/motion";
 
 /**
  * Triggers are 40 px tall (48 on touch) with a chevron that turns when open. Content height and
- * opacity animate at --duration-base, and change at once with reduced motion. Base UI animates
+ * opacity animate over --expand-duration (--duration-base); with reduced motion the height
+ * changes at once and the content fades in at --duration-fast. Base UI animates
  * the measured panel height; Radix keeps the content mounted and animates a one-row grid from
  * 0fr to 1fr inside it (Radix measures the content element itself, which would cut a transition
  * there short), so both look the same.
@@ -22,18 +24,23 @@ export const accordionStyles = tv({
     ],
     chevron: [
       "flex size-icon-md shrink-0 text-muted-foreground [&_svg]:size-full",
-      "transition-transform duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-transform ease-standard motion-reduce:transition-none",
+      expandDuration,
       "group-aria-expanded/trigger:rotate-180 group-disabled/trigger:text-faint-foreground",
     ],
     panel: [
       "h-(--accordion-panel-height) overflow-hidden text-muted-foreground text-sm",
-      "transition-[height,opacity] duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-[height,opacity] ease-standard",
+      expandDuration,
+      "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "data-ending-style:h-0 data-starting-style:h-0 data-ending-style:opacity-0 data-starting-style:opacity-0",
     ],
     content: "group/content text-muted-foreground text-sm",
     motion: [
       "grid grid-rows-[1fr]",
-      "transition-[grid-template-rows,opacity,visibility] duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      "transition-[grid-template-rows,opacity,visibility] ease-standard",
+      expandDuration,
+      "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast)",
       "group-data-[state=closed]/content:invisible group-data-[state=closed]/content:grid-rows-[0fr] group-data-[state=closed]/content:opacity-0",
     ],
     body: "min-h-0 overflow-hidden",

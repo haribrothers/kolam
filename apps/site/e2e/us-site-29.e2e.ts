@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { starterApp } from "../src/lib/playground/sandbox";
 import {
   editor,
   editorText,
@@ -66,7 +67,9 @@ test.describe("US-SITE-29 Edit code and see a live preview in the playground", (
       (window as unknown as { untouched: boolean }).untouched = true;
     });
 
-    await replaceCode(page, app("Hello, Vikram"));
+    // The edit keeps the starter's components, so it needs the same npm packages: the bundler
+    // reloads the frame when a run stops using a package the last one loaded.
+    await replaceCode(page, starterApp.replace("Join the waitlist", "Hello, Vikram"));
     // Nothing runs while typing has only just paused.
     await expect(preview(page).getByText("Join the waitlist", { exact: true })).toBeVisible();
     await previewShows(page, "Hello, Vikram");

@@ -19,5 +19,16 @@
     "Enter and Space switch it.",
     "It is named by its text, or by aria-label when it shows only an icon.",
     "When disabled it can't be switched."
+  ],
+  "moments": {
+    "press": ["--press-scale", "--duration-fast", "--ease-standard"]
+  },
+  "tokens": [
+    "--toggle-weight",
+    "--weight-control",
+    "--toggle-border-width",
+    "--border-width-control",
+    "--toggle-border-color",
+    "--border-color-control"
   ]
 }

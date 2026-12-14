@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 test.describe("US-CMP-05 Textarea", () => {
   test.beforeEach(async ({ page }) => {
@@ -48,4 +49,14 @@ test.describe("US-CMP-05 Textarea", () => {
       "0px 0px 0px 3px",
     );
   });
+});
+
+floatingLabelTests({
+  item: "textarea",
+  surface: "textarea",
+  restsOn: "first-line",
+  rise: async (field, page) => {
+    await field.locator("textarea").fill("Can we move the launch to Friday?");
+    await leave(page);
+  },
 });

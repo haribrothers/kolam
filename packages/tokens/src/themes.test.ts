@@ -127,12 +127,17 @@ describe("generateTheme", () => {
   });
 });
 
+/** The CSS with each long declaration back on one line, as it reads before a formatter wraps it. */
+const unwrapped = (css: string) => css.replace(/:\n\s+/g, ": ").replace(/,\n\s+/g, ", ");
+
 describe("theme blocks", () => {
   it("writes a theme's values on :root so no data-theme is needed", () => {
     const block = generateThemeBlock(tokens, { theme: "turmeric" });
     expect(block.startsWith("/* kolam:theme turmeric */\n")).toBe(true);
     expect(block).toContain("--font-sans: var(--k-font-sans);");
-    expect(block).toContain('--k-font-sans: "Geist Variable", "Geist", system-ui, sans-serif;');
+    expect(unwrapped(block)).toContain(
+      '--k-font-sans: "Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;',
+    );
     expect(block).toContain("--k-accent-500: #e8a317;");
     expect(block).toContain("--accent: var(--k-accent-500);");
     expect(block).not.toContain('[data-theme="high-contrast"]');
@@ -148,10 +153,12 @@ describe("theme blocks", () => {
   it("US-TOK-05 starts by importing the packages that load the theme's fonts", () => {
     for (const id of freeThemeIds()) {
       const lines = generateThemeBlock(tokens, { theme: id }).split("\n");
-      expect(lines.slice(0, 4), id).toEqual([
+      expect(lines.slice(0, 6), id).toEqual([
         `/* kolam:theme ${id} */`,
         '@import "@fontsource-variable/geist";',
         '@import "@fontsource-variable/geist-mono";',
+        '@import "@fontsource-variable/noto-sans-devanagari";',
+        '@import "@fontsource-variable/noto-sans-tamil";',
         expect.not.stringMatching(/@import/),
       ]);
     }
@@ -163,16 +170,19 @@ describe("theme blocks", () => {
     if (!seed) throw new Error("peacock has no seed");
     seed.font = { sans: "Hind", mono: "JetBrains Mono" };
     const block = generateThemeBlock(custom, { file: generateTheme(custom, "peacock") });
-    expect(block.split("\n").slice(0, 6)).toEqual([
+    expect(block.split("\n").slice(0, 7)).toEqual([
       "/* kolam:theme peacock */",
       '@import "@fontsource/hind/400.css";',
       '@import "@fontsource/hind/500.css";',
       '@import "@fontsource/hind/600.css";',
       '@import "@fontsource/hind/700.css";',
       '@import "@fontsource-variable/jetbrains-mono";',
+      '@import "@fontsource-variable/noto-sans-tamil";',
     ]);
     expect(block).not.toContain("@fontsource-variable/geist");
-    expect(block).toContain('--k-font-sans: "Hind Variable", "Hind", system-ui, sans-serif;');
+    expect(block).toContain(
+      '--k-font-sans: "Hind", "Noto Sans Tamil Variable", system-ui, sans-serif;',
+    );
     expect(block).toContain(
       '--k-font-mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;',
     );
@@ -183,6 +193,7 @@ describe("theme blocks", () => {
     const seed = custom.themes.builtIn.find((t) => t.id === "indigo")?.seed;
     if (!seed) throw new Error("indigo has no seed");
     seed.font = { sans: "Inter", mono: "Inter" };
+    seed.indic = "off";
     const imports = (block: string) => block.split("\n").filter((l) => l.startsWith("@import"));
     expect(imports(generateThemeBlock(custom, { file: generateTheme(custom, "indigo") }))).toEqual([
       '@import "@fontsource-variable/inter";',

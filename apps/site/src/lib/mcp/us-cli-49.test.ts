@@ -41,6 +41,28 @@ const dataCard = builtItem(
   { uses: ["badge"], docs },
 );
 const badge = builtItem("badge", "export function Badge() {\n  return null;\n}\n");
+const marqueeControls = [
+  {
+    prop: "speed",
+    label: "Speed",
+    control: "select",
+    default: "normal",
+    options: [
+      { value: "slow", label: "Slow" },
+      { value: "normal", label: "Normal" },
+      { value: "fast", label: "Fast" },
+    ],
+  },
+  { prop: "reverse", label: "Reverse", control: "toggle", default: false },
+];
+const marquee = builtItem("marquee", "export function Marquee() {\n  return null;\n}\n", {
+  meta: {
+    family: "carousels",
+    tags: [],
+    reducedMotion: "The items stand still.",
+    controls: marqueeControls,
+  },
+});
 
 /** Kolam's public registry as /r/index.json and /r/<name>.json serve it. */
 const files: Record<string, unknown> = {
@@ -85,6 +107,7 @@ const files: Record<string, unknown> = {
   }),
   [`${base}/data-card.json`]: dataCard,
   [`${base}/badge.json`]: badge,
+  [`${base}/marquee.json`]: marquee,
 };
 
 function fakeRegistry() {
@@ -200,6 +223,7 @@ describe("US-CLI-49", () => {
         "docs",
         "usage",
         "accessibility",
+        "controls",
         "install",
       ].sort(),
     );
@@ -211,11 +235,22 @@ describe("US-CLI-49", () => {
       packages: ["tailwind-variants"],
       usage: '<DataCard label="Active members" value={1284} />',
       accessibility: "- The value is announced with its label.",
+      controls: null,
       install: "npx kolamui add data-card",
     });
     expect(body.files).toEqual([
       { path: "components/ui/data-card.tsx", content: dataCard.files[0]?.content },
     ]);
+  });
+
+  it("returns an effect's playground controls from meta.controls (US-MOT-41)", async () => {
+    const { client } = await connected();
+    const result = await client.callTool({
+      name: "kolam_get_item",
+      arguments: { name: "marquee" },
+    });
+    expect(result.isError).toBeFalsy();
+    expect(structured(result).controls).toEqual(marqueeControls);
   });
 
   it("returns Pro items as metadata only, with no files", async () => {

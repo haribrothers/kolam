@@ -17,6 +17,20 @@ export function isSecureRegistryUrl(value: string): boolean {
   );
 }
 
+/** The motion schemes `kolam theme set motion=<scheme>` and `kolam init --motion` accept. */
+export const motionScheme = z.enum(["standard", "expressive", "calm", "snappy", "productive"]);
+
+/** The built-in looks `kolam theme set look=<id>` and `kolam init --look` accept. */
+export const builtInLookId = z.enum(["flat", "glass", "brutal", "material", "enterprise"]);
+
+/** A look: a built-in one, an installed look item (`name` or `@scope/name`), or `custom`. */
+export const lookId = z
+  .string()
+  .regex(
+    /^(?:@[a-z0-9]+(?:-[a-z0-9]+)*\/)?[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Use a built-in look (flat, glass, brutal, material, enterprise) or an installed look item.",
+  );
+
 const httpsOnly = "Use an https URL (http is allowed only for localhost).";
 
 const registryUrlTemplate = z
@@ -85,20 +99,53 @@ export const kolamJson = z.object({
       accent: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Use a six-digit hex colour, such as #2F6FB0."),
       neutral: z.enum(["stone", "zinc", "slate", "tinted"]),
       primary: z.enum(["neutral", "accent"]),
-      font: z.object({ sans: z.string(), mono: z.string() }),
+      font: z.object({ heading: z.string().optional(), sans: z.string(), mono: z.string() }),
+      /** The Noto Devanagari and Tamil fallbacks in the heading and body stacks; on by default. */
+      indic: z.enum(["on", "off"]).optional(),
     })
     .optional(),
+  /**
+   * The look: how surfaces are drawn (borders, depth, blur, field style, press feedback). A
+   * built-in look, an installed look item, or `custom` for a Studio theme's edited look.
+   */
+  look: lookId.default("flat"),
   radius: z.enum(["none", "sm", "md", "lg", "full"]).default("md"),
   density: z.enum(["compact", "default", "comfortable"]).default("default"),
   iconLibrary: iconLibrary.default("lucide"),
   iconMap: z.record(z.string(), z.string()).optional(),
   customIconPack: z
-    .object({ name: z.string(), dir: z.string(), fallback: z.string().optional() })
+    .object({
+      name: z
+        .string()
+        .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case pack name, such as brand."),
+      dir: z.string().min(1),
+      fallback: iconLibrary.exclude(["custom"]).optional(),
+    })
     .optional(),
   iconStyle: z.string().optional(),
+  /**
+   * The project's own illustration packs, written by `kolam illustrations add-pack`: each turns a
+   * folder of SVGs into drawings named `<name>/<file>`. `keepColours` keeps the colours as drawn
+   * instead of mapping them to the theme's foreground, accent and faint-foreground.
+   */
+  illustrationPacks: z
+    .array(
+      z.object({
+        name: z
+          .string()
+          .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a kebab-case pack name, such as brand."),
+        dir: z.string().min(1),
+        keepColours: z.boolean().default(false),
+      }),
+    )
+    .optional(),
   motion: z
-    .object({ reducedMotion: z.enum(["user", "always", "never"]).default("user") })
-    .default({ reducedMotion: "user" }),
+    .object({
+      reducedMotion: z.enum(["user", "always", "never"]).default("user"),
+      /** Sets the duration, easing and spring tokens of the theme block together. */
+      scheme: motionScheme.default("standard"),
+    })
+    .default({ reducedMotion: "user", scheme: "standard" }),
   aliases: z
     .object({
       components: z.string().default("@/components"),

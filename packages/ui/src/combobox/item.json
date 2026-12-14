@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Combobox",
   "summary": "A select you can type into to filter. Single, multiple with chips, or creatable.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
@@ -19,6 +20,29 @@
     "A polite live region announces the number of results as you type.",
     "Each chip is named by its label, and Backspace in the empty input removes the last chip.",
     "The invalid state sets aria-invalid, and a disabled combobox can't be focused."
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
+  "tokens": [
+    "--field-focus-halo",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-invalid-halo",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ],
   "examples": ["controlled", "create-new-labels", "custom-filter"]
 }

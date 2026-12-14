@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Sheet",
   "summary": "A panel that slides in from any side at 360, 480 or 640 px, keeping the page visible as context.",
-  "uses": ["button"],
+  "uses": ["button", "icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
@@ -21,6 +21,19 @@
     "The title is the sheet's accessible name and the description is its accessible description.",
     "The corner button is named Close.",
     "With reduced motion on, it fades in quickly instead of sliding."
+  ],
+  "moments": {
+    "enter": ["--sheet-enter-distance", "--duration-slow", "--ease-enter"],
+    "exit": ["--sheet-enter-distance", "--duration-slow"]
+  },
+  "tokens": [
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-border-width",
+    "--border-width-surface"
   ],
   "examples": ["edit-form", "navigation", "filters"]
 }

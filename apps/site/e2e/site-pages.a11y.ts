@@ -2,18 +2,28 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
-// Axe over the changelog, the roadmap, the themes gallery and the showcase, and over their states
-// sheets (sample releases, paid themes with the Studio buttons, sample sites), in light and dark,
-// at desktop and phone widths.
+// Axe over the changelog, the roadmap, the themes gallery, the showcase, the motion preset gallery,
+// a motion preset page, the icon browser, the illustrations gallery and the avatar generator, and
+// over their states sheets (sample releases, paid themes with the Studio buttons, sample sites), in
+// light and dark, at desktop and phone widths.
 const pages = [
   "/changelog",
   "/roadmap",
   "/themes",
   "/showcase",
+  "/motion",
+  "/motion/fade-up",
+  "/icons",
+  "/illustrations",
+  "/avatars",
   "/system/changelog-states",
   "/system/themes-states",
   "/system/showcase-states",
 ];
+
+// Pages whose previews keep moving, so axe runs over them in their own tests; here they are
+// checked for holding still under reduced motion and for touch targets.
+const livePages = ["/effects"];
 
 /** Hydrated, and nothing still fading or sliding: axe reads colours as they end up. */
 async function settled(page: Page) {
@@ -69,7 +79,7 @@ for (const scheme of ["light", "dark"] as const) {
 
 test("the pages hold still under reduced motion", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of pages) {
+  for (const path of [...pages, ...livePages]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
@@ -90,7 +100,7 @@ test("the pages hold still under reduced motion", async ({ page }) => {
 test.describe("site pages touch targets", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-  for (const path of pages) {
+  for (const path of [...pages, ...livePages]) {
     test(`${path} has 44 × 44 px touch targets at 390 px under a coarse pointer`, async ({
       page,
     }) => {

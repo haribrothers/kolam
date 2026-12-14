@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { themeScript } from "@/components/site/theme-script";
 // Geist and Geist Mono as self-hosted variable fonts: the page loads no font from another site.
@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   title: { default: "Kolam", template: "%s · Kolam" },
   description: "An open-source React UI kit you copy into your app, theme and own.",
 };
+
+// The page reaches under the home indicator, and sheets keep clear of it with the safe-area insets.
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

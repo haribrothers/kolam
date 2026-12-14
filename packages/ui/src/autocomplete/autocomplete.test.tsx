@@ -2,8 +2,9 @@ import { eachPrimitive } from "@internal/testing/primitives";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { implementations as fieldImplementations } from "../field";
 import { PrimitivesProvider } from "../primitives";
 import { Autocomplete, implementations } from ".";
 
@@ -138,3 +139,65 @@ describe.each(eachPrimitive(implementations))("US-CMP-09 Autocomplete (%s)", (pr
     expect(open.violations).toEqual([]);
   });
 });
+
+/**
+ * Lays a floating field out as a browser would: the box 320 px wide, the control's text entry
+ * starting `start` px in, with `padding` px of its own padding.
+ */
+function layOutFloating(start: number, padding = 0) {
+  const style = window.getComputedStyle;
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const computed = style(element, pseudo);
+    if (!(element as Element).matches("input, textarea, select")) return computed;
+    Object.defineProperty(computed, "paddingLeft", { value: `${padding}px` });
+    return computed;
+  });
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const left = this.matches("input, textarea, select") ? start : 0;
+    return {
+      left,
+      right: 320,
+      top: 0,
+      bottom: 54,
+      width: 320 - left,
+      height: 54,
+      x: left,
+      y: 0,
+    } as DOMRect;
+  });
+}
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "Autocomplete in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("starts the label after the search icon and raises it once there is text (D-204)", async () => {
+      layOutFloating(0, 36);
+      const { container } = render(
+        wrap(
+          <Field label="Meeting place" labelPlacement="floating">
+            <Autocomplete getSuggestions={() => []} />
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      const input = screen.getByRole("combobox", { name: "Meeting place" });
+      expect(label).toHaveAttribute("for", input.id);
+      expect(box.style.getPropertyValue("--field-float-start")).toBe("36px");
+      expect(input).toHaveAttribute("placeholder", " ");
+      await userEvent.type(input, "Kochi");
+      expect(box).toHaveAttribute("data-filled");
+    });
+  },
+);

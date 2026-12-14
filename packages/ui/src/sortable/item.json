@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Sortable",
   "summary": "A list people reorder by dragging or with the keyboard, as a list, row or grid. Each pick-up and move is announced.",
+  "uses": ["icon"],
   "packages": ["@dnd-kit/core", "@dnd-kit/sortable", "tailwind-variants"],
   "meta": {
     "category": "layout",
@@ -16,5 +17,6 @@
     "An assertive live region announces each pick-up, move and drop with the new position.",
     "Items can also be moved with two clicks, so dragging is never required.",
     "With reduced motion on, items move into place with no slide or drop animation."
-  ]
+  ],
+  "tokens": ["--border-width-surface", "--border-color-surface", "--overlay-shadow"]
 }

@@ -1,0 +1,140 @@
+---
+title: Motion
+description: "@kolamui/motion gives every component the same timing and feel. Simple transitions run in CSS with no JavaScript. Springs, gestures and layout moves load Motion only when a component needs them."
+release: internal
+---
+
+```bash
+npx kolamui add motion
+```
+
+This writes `components/motion.tsx` (`Motion`, `MotionList`, `MotionConfig`, `useReducedMotion`)
+and installs `@kolamui/motion`. The motion tokens already came with your theme.
+
+## Principles
+
+<Cards columns={4}>
+  <Card title="Show what changed">
+    Motion explains cause and effect. Never decoration on its own.
+  </Card>
+  <Card title="Quick by default">Most UI motion is 120–320 ms. Nothing blocks input.</Card>
+  <Card title="Interruptible">Closing a menu mid-animation reverses from where it is.</Card>
+  <Card title="Respects reduced motion">
+    Movement becomes a fade. Loops stop on the final frame.
+  </Card>
+</Cards>
+
+## Use a preset
+
+<UsePreset />
+
+Pass an exit preset to `exit` and wrap the element in `MotionPresence`, from
+`@kolamui/motion/presence`, to animate it out. Exits take 25% less time than the matching enter and
+use `--ease-exit`.
+
+## Motion tokens
+
+<MotionTokens />
+
+## Motion schemes
+
+A scheme sets the duration, easing and spring tokens together, so the whole app can move in a
+quicker or calmer way with one setting. Page, trace, loop and stagger timings and reduced motion
+stay the same in every scheme. Press Play to open the same dialog in each one.
+
+<MotionSchemes />
+
+```bash
+npx kolamui theme set motion=expressive
+```
+
+The scheme is saved as `motion.scheme` in `kolam.json`, and `kolamui init --motion <scheme>` picks
+one for a new project. Springs in `@kolamui/motion` read the same tokens, so they follow the scheme
+too.
+
+## Motion moments
+
+Each animated component reads how it enters, exits, responds to a press, moves an indicator and
+expands from these tokens. Set one in your CSS to change every Dialog or Button without editing its
+file, or set it on one element to change only that one; durations and easings still come from the
+scheme. With reduced motion, any moment that moves or scales becomes a fade.
+
+<MotionMoments />
+
+## Play on scroll
+
+```tsx
+<Motion preset="fade-up" trigger="in-view">
+  <Card>…</Card>
+</Motion>
+```
+
+With `trigger="in-view"` the preset plays once a quarter of the element has scrolled into view
+(`amount`, 0 to 1). A `MotionList` staggers its items in then. It plays once, or each time it comes
+back with `once={false}`; an element already in view plays straight away. Content is hidden only
+after the page has hydrated, so a page without JavaScript shows everything.
+
+## Reduced motion
+
+When the system asks for reduced motion, every preset swaps movement for a short fade at
+`--duration-fast`, looping animations stop on their last frame, and springs become instant. `shake`
+and `wiggle` play nothing, so the element stays where it is, and `highlight` keeps its colour flash.
+Force a setting for a part of the page with `MotionConfig`:
+
+```tsx
+<MotionConfig reducedMotion="always">…</MotionConfig>
+```
+
+`always` reduces motion whatever the system says and wins over `never`, which ignores the system
+setting (for kiosks and demos only).
+
+## Make your own preset
+
+Add a named preset that works like the built-in ones: it uses the motion tokens, follows the motion
+scheme, has a reduced-motion form and is offered when you type `preset="`.
+
+<OwnPreset />
+
+## Page changes
+
+Wrap your layout in `KolamWipe`, from `@kolamui/motion/transition`, and following a link to another
+page slides a panel in your foreground colour across the page with the kolam line on it, then
+uncovers the next page, in 640 ms (`--duration-page`). With reduced motion the pages cross-fade in
+120 ms instead. Hover or focus the demo to play it.
+
+<PageChanges />
+
+The wipe uses the View Transitions API, which holds the old page on screen until the new one is
+ready. In a browser without it, the panel covers the new page as it arrives and slides away. Pass
+the current path as `routeKey` so the wipe knows when the new page shows; a page that takes longer
+than 3 seconds skips the wipe, so it never adds to a wait.
+
+In the Next.js App Router, `usePathname()` needs a client component, which the layout in the demo's
+code wraps round its pages:
+
+```tsx
+// app/page-wipe.tsx
+"use client"
+import { KolamWipe } from "@kolamui/motion/transition"
+import { usePathname } from "next/navigation"
+
+export function PageWipe({ children }: { children: React.ReactNode }) {
+  const path = usePathname()
+  return <KolamWipe routeKey={path}>{children}</KolamWipe>
+}
+```
+
+In React Router, wrap the layout route's outlet:
+
+```tsx
+import { KolamWipe } from "@kolamui/motion/transition"
+import { Outlet, useLocation } from "react-router"
+
+export default function Layout() {
+  return (
+    <KolamWipe routeKey={useLocation().pathname}>
+      <Outlet />
+    </KolamWipe>
+  )
+}
+```

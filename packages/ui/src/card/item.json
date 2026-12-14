@@ -15,5 +15,15 @@
     "Buttons inside a linked card stay separate Tab stops.",
     "A card without a link adds no role or Tab stop of its own."
   ],
+  "tokens": [
+    "--card-radius",
+    "--card-border-width",
+    "--border-width-surface",
+    "--card-border-color",
+    "--border-color-surface",
+    "--card-bg",
+    "--card-shadow",
+    "--card-filter"
+  ],
   "examples": ["stat-cards", "with-a-form", "list-with-actions", "linked-cards"]
 }

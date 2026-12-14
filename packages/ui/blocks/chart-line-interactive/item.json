@@ -1,0 +1,13 @@
+{
+  "name": "chart-line-interactive",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Interactive line chart",
+  "summary": "API response time over 30 days with the measure (p50 or p95) picked in the header, each showing its average, and a tooltip for the day with any incident that day. Ships with fictional sample data.",
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-line-interactive"
+  }
+}

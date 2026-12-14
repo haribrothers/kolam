@@ -8,6 +8,7 @@ import {
   removeRecent,
   type SearchEntry,
   searchFieldLabel,
+  searchPlaceholder,
 } from "./search";
 
 const entry = (n: number): SearchEntry => ({
@@ -18,9 +19,9 @@ const entry = (n: number): SearchEntry => ({
 });
 
 describe("US-SITE-15 Open docs search from anywhere", () => {
-  it("names the field after what it searches; blocks only once they are listed", () => {
-    expect(searchFieldLabel(true)).toBe("Search docs, components and blocks");
-    expect(searchFieldLabel(false)).toBe("Search docs and components");
+  it("labels the field Search Kolam, whatever the build lists", () => {
+    expect(searchFieldLabel).toBe("Search Kolam");
+    expect(searchPlaceholder).toBe("Search components, docs, icons, themes…");
   });
 });
 
@@ -71,5 +72,50 @@ describe("US-SITE-18 Show recent searches and a clear no-results state", () => {
     expect(parseRecent("not json")).toEqual([]);
     expect(parseRecent('[{"url":1}]')).toEqual([]);
     expect(parseRecent(JSON.stringify([entry(1)]))).toEqual([entry(1)]);
+  });
+
+  it("keeps each recent result's kind and picture, for every group", () => {
+    const theme: SearchEntry = {
+      url: "/themes?theme=peacock",
+      title: "Peacock",
+      group: "styling",
+      kind: "theme",
+      path: "Themes · Teal and blue",
+      visual: "peacock",
+      swatch: ["#FFFFFF", "#0F172A", "#1F8F8C"],
+    };
+    const icon: SearchEntry = {
+      url: "/icons?icon=calendar",
+      title: "calendar",
+      group: "icons",
+      path: "Icons / Kolam",
+      visual: "calendar",
+    };
+    const font: SearchEntry = {
+      url: "/type?font=fraunces",
+      title: "Fraunces",
+      group: "styling",
+      kind: "font",
+      path: "Fonts / Serif",
+      visual: "fraunces",
+      family: "Fraunces Variable",
+    };
+    const page: SearchEntry = {
+      url: "/data/tables",
+      title: "Tables",
+      group: "pages",
+      path: "Pages / Data",
+      visual: "rows",
+      aka: ["grid"],
+    };
+    let recent: SearchEntry[] = [];
+    for (const each of [page, font, icon, theme]) recent = addRecent(recent, each);
+    // The words a page is known by are for matching only; history doesn't keep them.
+    const { aka: _, ...pageKept } = page;
+    expect(recent).toEqual([theme, icon, font, pageKept]);
+    expect(parseRecent(JSON.stringify(recent))).toEqual(recent);
+    expect(parseRecent(JSON.stringify([{ ...theme, kind: "zebra" }]))).toEqual([]);
+    expect(parseRecent(JSON.stringify([{ ...theme, swatch: ["#fff"] }]))).toEqual([]);
+    expect(parseRecent(JSON.stringify([{ ...icon, group: "zebras" }]))).toEqual([]);
   });
 });

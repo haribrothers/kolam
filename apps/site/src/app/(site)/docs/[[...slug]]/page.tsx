@@ -52,7 +52,7 @@ export default async function DocsPage({ params }: DocsPageProps) {
               <TocCollapsible toc={toc} />
             </div>
           )}
-          <article className="kolam-prose mt-2">
+          <article className="kolam-prose @container mt-2">
             <Body components={mdxComponents} />
           </article>
           <Pager {...neighbours(tree, page.url)} />

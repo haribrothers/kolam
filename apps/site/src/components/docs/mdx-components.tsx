@@ -13,6 +13,8 @@ import { AiDocsFiles, CopyPromptSample } from "./ai-docs";
 import { cliMdxComponents } from "./cli/mdx";
 import { CodeBlock } from "./code-block";
 import { Framework } from "./framework-tabs";
+import { GlassSurfaces } from "./glass-surfaces";
+import { IconPackChooser } from "./icon-packs";
 import {
   Callout,
   ComponentsFolder,
@@ -21,16 +23,21 @@ import {
   ManualSetup,
   UseIt,
 } from "./install-guide";
+import { Column, GlassEffects, LookCards, LooksBand, LooksIntro, LookTokens } from "./looks-docs";
+import { MotionMoments, MotionSchemes, MotionTokens, OwnPreset, UsePreset } from "./motion-docs";
+import { PageChanges } from "./page-changes";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
+import { TypeBand, TypeScaleTable } from "./typography-docs";
 
 const cardColumns = {
-  2: "sm:grid-cols-2",
-  3: "sm:grid-cols-2 lg:grid-cols-3",
+  2: "@xl:grid-cols-2",
+  3: "@xl:grid-cols-2 @3xl:grid-cols-3",
+  4: "@xl:grid-cols-2 @4xl:grid-cols-4",
 } as const;
 
 /** A grid of cards, such as the Introduction page's next steps. */
-function Cards({ columns = 2, children }: { columns?: 2 | 3; children: ReactNode }) {
+function Cards({ columns = 2, children }: { columns?: 2 | 3 | 4; children: ReactNode }) {
   return <div className={`not-prose my-6 grid gap-4 ${cardColumns[columns]}`}>{children}</div>;
 }
 
@@ -108,22 +115,40 @@ function Anchor({ href = "", children, ...props }: ComponentProps<"a">) {
   );
 }
 
+/** Fence languages that hold commands to run, shown in the terminal variant. */
+const shellLanguages = new Set(["bash", "sh", "shell", "zsh", "console"]);
+
 /**
- * A fenced code block: Kolam's code block, coloured by the fence's language. A plain `text`
- * block, such as the licence, is read in full, so it never folds behind "Show more lines".
+ * A shell fence as terminal lines: each command gets the `$` prompt (so Copy copies just the
+ * commands), while comments, blank lines and lines that already have one stay as they are.
+ */
+function asTerminal(code: string): string {
+  return code
+    .split("\n")
+    .map((line) => (line.trim() === "" || /^(\$ |# )/.test(line) ? line : `$ ${line}`))
+    .join("\n");
+}
+
+/**
+ * A fenced code block: Kolam's code block, coloured by the fence's language; a shell fence is a
+ * terminal. A plain `text` block, such as the licence, is read in full, so it never folds behind
+ * "Show more lines".
  */
 function Pre({ children }: ComponentProps<"pre">) {
   const fence = isValidElement<{ className?: string }>(children)
     ? children.props.className
     : undefined;
   const language = /language-([\w-]+)/.exec(fence ?? "")?.[1];
-  const code = nodeText(children).replace(/\n$/, "");
+  const text = nodeText(children).replace(/\n$/, "");
+  const shell = language !== undefined && shellLanguages.has(language);
+  const code = shell ? asTerminal(text) : text;
   // A block only a few lines over the fold isn't worth folding.
   const short = code.split("\n").length <= 20;
   return (
     <CodeBlock
       code={code}
       language={language}
+      variant={shell ? "terminal" : undefined}
       collapseAfter={language === "text" || short ? false : undefined}
     />
   );
@@ -146,7 +171,23 @@ export const mdxComponents: MDXComponents = {
   ManualSetup,
   Callout,
   TokenReference,
+  MotionTokens,
+  MotionSchemes,
+  MotionMoments,
+  UsePreset,
+  OwnPreset,
+  PageChanges,
   ThemeSettings,
+  GlassSurfaces,
+  IconPackChooser,
+  LooksIntro,
+  LookCards,
+  LookTokens,
+  Column,
+  GlassEffects,
+  LooksBand,
+  TypeScaleTable,
+  TypeBand,
   ThemeBlockCode,
   AiDocsFiles,
   CopyPromptSample,

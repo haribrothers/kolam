@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ColorPicker } from ".";
+import { ColorPicker, type ColorPickerProps } from ".";
 
 // Sample brand colours a person might pick. They are user data shown by the picker, not styling.
 const brand = ["1C1917", "E0502A", "E8A317", "2F7A5B", "2F6FB0", "A3306E"].map(
@@ -9,7 +9,7 @@ const brand = ["1C1917", "E0502A", "E8A317", "2F7A5B", "2F6FB0", "A3306E"].map(
 );
 const white = `#${"FFFFFF"}`;
 
-export function ColorPickerDemo() {
+export function ColorPickerDemo(preview: Partial<ColorPickerProps>) {
   const [accent, setAccent] = useState(brand[1] as string);
   return (
     <div className="flex flex-col gap-8">
@@ -23,6 +23,7 @@ export function ColorPickerDemo() {
           onValueChange={setAccent}
           swatches={brand}
           contrastAgainst={white}
+          {...preview}
         />
       </div>
       <ColorPicker

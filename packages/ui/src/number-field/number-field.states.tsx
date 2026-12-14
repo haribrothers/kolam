@@ -1,4 +1,5 @@
 import { type ReactNode, useEffect, useRef } from "react";
+import { Field } from "../field";
 import { NumberField } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -47,6 +48,16 @@ export function NumberFieldStates() {
       </Panel>
       <Panel label="scrub">
         <NumberField label="Opacity" defaultValue={80} unit="%" scrub />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Seats" labelPlacement="floating">
+          <NumberField min={1} />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Seats" labelPlacement="floating">
+          <NumberField defaultValue={4} min={1} />
+        </Field>
       </Panel>
     </div>
   );

@@ -22,11 +22,3 @@ export function ArrowRightIcon({ className = "", ...props }: IconProps) {
     </svg>
   );
 }
-
-export function CheckIcon(props: IconProps) {
-  return (
-    <svg aria-hidden="true" {...stroke} {...props}>
-      <path d="M5 12.5l4.5 4.5L19 7.5" />
-    </svg>
-  );
-}

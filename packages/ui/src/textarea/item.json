@@ -16,5 +16,16 @@
     "The visible character count is hidden from screen readers, and a polite live region reads the count once the text reaches 90% of the limit.",
     "The invalid prop marks it aria-invalid."
   ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
+  ],
   "examples": ["auto-grow-reply", "character-limit", "feedback-form"]
 }

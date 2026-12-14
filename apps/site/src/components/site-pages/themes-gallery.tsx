@@ -8,6 +8,7 @@ import { CopyButton } from "@internal/ui/components/copy-button";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { Input } from "@internal/ui/components/input";
 import { Switch } from "@internal/ui/components/switch";
+import { Toggle } from "@internal/ui/components/toggle";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -20,9 +21,10 @@ import {
   type ThemeChip,
   type ThemeChipId,
   themeCommand,
+  themeFromQuery,
 } from "@/lib/themes";
+import { AddressNotice } from "./address-notice";
 import { FilterChips } from "./filter-chips";
-import { PageHeading } from "./page-heading";
 
 /** The four colours under a sample: ground, text, primary and accent. */
 const swatchTokens = ["bg-background", "bg-foreground", "bg-primary", "bg-accent"] as const;
@@ -112,15 +114,26 @@ function PicturedSample({
   );
 }
 
-function ThemeCard({ theme, studio }: { theme: GalleryTheme; studio: boolean }) {
+function ThemeCard({
+  theme,
+  studio,
+  applied,
+  onApply,
+}: {
+  theme: GalleryTheme;
+  studio: boolean;
+  applied: boolean;
+  onApply: () => void;
+}) {
   const command = themeCommand(theme.id);
   const titleId = `theme-${theme.id}`;
   return (
     <Card
-      render={<li aria-labelledby={titleId} />}
+      render={<li aria-labelledby={titleId} aria-current={applied ? "true" : undefined} />}
       data-testid="theme-card"
       data-theme-id={theme.id}
-      className="gap-0 overflow-hidden p-0"
+      data-applied={applied ? "" : undefined}
+      className="gap-0 overflow-hidden p-0 data-applied:ring-2 data-applied:ring-primary"
     >
       {theme.sample.kind === "image" ? (
         <PicturedSample theme={theme} sample={theme.sample} />
@@ -158,6 +171,18 @@ function ThemeCard({ theme, studio }: { theme: GalleryTheme; studio: boolean }) 
               <span className="sr-only"> with {theme.name}</span>
             </Button>
           ) : null}
+          {theme.sample.kind === "live" ? (
+            <Toggle
+              size="sm"
+              variant="outline"
+              pressed={applied}
+              onPressedChange={onApply}
+              aria-describedby={titleId}
+              className="w-full"
+            >
+              Apply to page
+            </Toggle>
+          ) : null}
         </div>
       </div>
     </Card>
@@ -179,36 +204,70 @@ export interface ThemesGalleryProps {
  */
 export function ThemesGallery({ themes, chips, studio, samplesCss }: ThemesGalleryProps) {
   const [chip, setChip] = useState<ThemeChipId>("all");
+  const [applied, setApplied] = useState<string>();
+  const [notice, setNotice] = useState<string>();
 
+  // The address picks the chip (`?filter=`) and the applied theme (`?theme=`); a theme the
+  // gallery doesn't list opens the page as it is, with a notice.
   useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("filter");
-    const known = chips.find((item) => item.id === wanted);
+    const params = new URLSearchParams(window.location.search);
+    const known = chips.find((item) => item.id === params.get("filter"));
     if (known) setChip(known.id);
-  }, [chips]);
+    const { id, unknown } = themeFromQuery(window.location.search, themes);
+    if (id) {
+      setApplied(id);
+      requestAnimationFrame(() =>
+        document
+          .querySelector(`[data-testid=theme-card][data-theme-id="${CSS.escape(id)}"]`)
+          ?.scrollIntoView?.({ block: "center" }),
+      );
+    }
+    if (unknown) setNotice(`Couldn't find the theme "${unknown}", so this shows every theme.`);
+  }, [chips, themes]);
 
   const shown = useMemo(() => filterThemes(themes, chip), [themes, chip]);
 
-  const pickChip = (next: ThemeChipId) => {
-    setChip(next);
-    const query = next === "all" ? "" : `?filter=${next}`;
-    window.history.replaceState(null, "", `${window.location.pathname}${query}`);
+  /** Writes the chip and the applied theme into the address, without a history entry. */
+  const writeAddress = (nextChip: ThemeChipId, nextTheme: string | undefined) => {
+    const params = new URLSearchParams(window.location.search);
+    params.delete("filter");
+    params.delete("theme");
+    if (nextChip !== "all") params.set("filter", nextChip);
+    if (nextTheme) params.set("theme", nextTheme);
+    const query = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${query ? `?${query}` : ""}`);
   };
 
-  return (
-    <div className="flex flex-col gap-8">
-      <style>{samplesCss}</style>
-      <PageHeading
-        title="Themes"
-        lead="Ready-made themes with light and dark modes. Add one with the CLI, or open it in Studio and make it yours."
-        actions={
-          studio ? (
-            <Button render={<Link href={studioThemeUrl()} prefetch={false} />}>
-              Create a theme in Studio
-            </Button>
-          ) : null
-        }
-      />
+  const pickChip = (next: ThemeChipId) => {
+    setChip(next);
+    writeAddress(next, applied);
+  };
 
+  const apply = (id: string) => {
+    const next = applied === id ? undefined : id;
+    setApplied(next);
+    setNotice(undefined);
+    writeAddress(chip, next);
+  };
+
+  const appliedTheme = themes.find((theme) => theme.id === applied);
+  const live = appliedTheme?.sample.kind === "live" ? appliedTheme : undefined;
+
+  return (
+    <div
+      data-testid="themes-gallery"
+      data-applied-theme={applied}
+      {...(live
+        ? {
+            [sampleAttribute]: live.id,
+            "data-mode": live.modes === "light+dark" ? undefined : live.modes,
+            "data-theme": live.id === "high-contrast" ? live.id : undefined,
+          }
+        : {})}
+      className={`flex flex-col gap-8 ${live ? "-m-4 rounded-card bg-background p-4 text-foreground" : ""}`}
+    >
+      <style>{samplesCss}</style>
+      {notice ? <AddressNotice text={notice} onDismiss={() => setNotice(undefined)} /> : null}
       <FilterChips label="Filter themes" chips={chips} value={chip} onChange={pickChip} />
 
       {themes.length === 0 ? (
@@ -223,11 +282,26 @@ export function ThemesGallery({ themes, chips, studio, samplesCss }: ThemesGalle
           </p>
           <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {shown.map((theme) => (
-              <ThemeCard key={theme.id} theme={theme} studio={studio} />
+              <ThemeCard
+                key={theme.id}
+                theme={theme}
+                studio={studio}
+                applied={theme.id === applied}
+                onApply={() => apply(theme.id)}
+              />
             ))}
           </ul>
         </>
       )}
     </div>
   );
+}
+
+/** The buttons beside the page heading. */
+export function ThemesActions({ studio }: { studio: boolean }) {
+  return studio ? (
+    <Button render={<Link href={studioThemeUrl()} prefetch={false} />}>
+      Create a theme in Studio
+    </Button>
+  ) : null;
 }

@@ -63,7 +63,7 @@ export function McpClientTabs({ clients, hosted }: { clients: ClientTab[]; hoste
         const quick = client.quickest;
         return (
           <TabsPanel key={client.id} value={client.id} focusable={false} className="mt-4">
-            <div className="grid gap-6 md:grid-cols-2">
+            <div className="grid gap-6 @xl:grid-cols-2">
               <div className="flex min-w-0 flex-col gap-2" data-quickest={client.id}>
                 <p className="font-medium text-foreground text-sm">Quickest</p>
                 {quick.kind === "command" ? (
@@ -117,7 +117,7 @@ export function McpToolCards({ tools }: { tools: ToolCard[] }) {
   return (
     <ul
       aria-label="MCP tools"
-      className="not-prose my-4 grid list-none gap-3 ps-0 sm:grid-cols-2 lg:grid-cols-3"
+      className="not-prose my-4 grid list-none gap-3 ps-0 @xl:grid-cols-2 @3xl:grid-cols-3"
     >
       {tools.map((tool) => {
         const off = on && !tool.readOnly;
@@ -199,7 +199,7 @@ export function ToolStep({
         <span className="shrink-0 font-mono text-muted-foreground text-xs">{timing}</span>
       </CollapsibleTrigger>
       <CollapsibleContent>
-        <div className="grid gap-4 border-border border-t p-4 sm:grid-cols-2">
+        <div className="grid gap-4 border-border border-t p-4 @xl:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-2">
             <p className="font-medium text-muted-foreground text-xs uppercase tracking-wide">
               Input

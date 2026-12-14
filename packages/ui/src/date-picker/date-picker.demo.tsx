@@ -3,12 +3,12 @@
 import { useState } from "react";
 import type { Temporal } from "temporal-polyfill";
 import { useToday } from "../calendar";
-import { DatePicker, datePresets } from ".";
+import { DatePicker, type DatePickerProps, datePresets } from ".";
 
 /** No check-ins on Sundays. */
 const closed = (date: Temporal.PlainDate) => date.dayOfWeek === 7;
 
-export function DatePickerDemo() {
+export function DatePickerDemo(preview: Partial<DatePickerProps>) {
   const today = useToday();
   const [checkIn, setCheckIn] = useState<Temporal.PlainDate | null>(null);
   return (
@@ -23,6 +23,7 @@ export function DatePickerDemo() {
           onValueChange={setCheckIn}
           disabled={closed}
           presets={today ? datePresets(today) : undefined}
+          {...preview}
         />
         <p className="text-muted-foreground text-xs">Type a date, like "tomorrow", or pick one.</p>
       </div>

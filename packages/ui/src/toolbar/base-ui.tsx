@@ -5,6 +5,7 @@ import { ToggleGroup } from "@base-ui/react/toggle-group";
 import { Toolbar as ToolbarPrimitive } from "@base-ui/react/toolbar";
 import { useContext, useState } from "react";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem } from "../dropdown-menu";
+import { Icon } from "../icon";
 import { Separator } from "../separator";
 import {
   focusEnd,
@@ -48,6 +49,7 @@ export function Toolbar({
       <ToolbarPrimitive.Root
         ref={rootRef}
         data-slot="toolbar"
+        data-float={variant === "floating" ? "" : undefined}
         aria-label={ariaLabel}
         orientation={orientation}
         onKeyDown={(event) => {
@@ -188,11 +190,5 @@ export function ToolbarSeparator({ className }: ToolbarSeparatorProps) {
 }
 
 function MoreIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="12" r="1.5" />
-      <circle cx="12" cy="12" r="1.5" />
-      <circle cx="19" cy="12" r="1.5" />
-    </svg>
-  );
+  return <Icon name="more-horizontal" />;
 }

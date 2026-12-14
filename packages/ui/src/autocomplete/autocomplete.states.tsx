@@ -2,6 +2,7 @@
 
 import { type ReactNode, useState } from "react";
 import { GlobeIcon } from "../../demo/icons";
+import { Field } from "../field";
 import { Autocomplete } from ".";
 
 function Panel({ label, wide, children }: { label: string; wide?: boolean; children: ReactNode }) {
@@ -76,6 +77,16 @@ export function AutocompleteStates() {
           defaultValue="Studio 4, Indiranagar"
         />
         <p className="caption text-muted-foreground">Not in the list. That's fine.</p>
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Meeting place" labelPlacement="floating">
+          <Autocomplete getSuggestions={suggest} />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Meeting place" labelPlacement="floating">
+          <Autocomplete getSuggestions={suggest} defaultValue="Kochi, Kerala" />
+        </Field>
       </Panel>
     </div>
   );

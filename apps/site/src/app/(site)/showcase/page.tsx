@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Showcase } from "@/components/site-pages/showcase";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { Showcase, SubmitButton } from "@/components/site-pages/showcase";
+import { SitePage } from "@/components/site-pages/site-page";
 import { showcaseEntries } from "@/lib/site-pages";
 
 export const metadata: Metadata = {
@@ -11,8 +13,8 @@ export const metadata: Metadata = {
 /** The approved sites, by category. */
 export default function ShowcasePage() {
   return (
-    <main className="mx-auto flex w-full max-w-page flex-col px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage {...pageHeadings.showcase} actions={<SubmitButton />}>
       <Showcase entries={showcaseEntries()} />
-    </main>
+    </SitePage>
   );
 }

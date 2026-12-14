@@ -46,9 +46,9 @@ const doc = (name: string) => {
 };
 
 describe("US-CMP-39 Browse and filter the component index", () => {
-  it("counts the items with an index category in the registry the build serves: 75 on staging", () => {
-    expect(staging).toHaveLength(75);
-    expect(countLabel(staging.length)).toBe("75 components");
+  it("counts the items with an index category in the registry the build serves: 86 on staging", () => {
+    expect(staging).toHaveLength(86);
+    expect(countLabel(staging.length)).toBe("86 components");
     expect(countLabel(1)).toBe("1 component");
   });
 
@@ -80,9 +80,21 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       "Layout",
       "Date & time",
       "Media",
+      "AI & chat",
+      "Advanced",
     ]);
     const one = indexEntries([{ ...doc("dialog"), isNew: false }]);
     expect(visibleChips(one).map((chip) => chip.label)).toEqual(["All", "Overlays"]);
+  });
+
+  it("gives a card one chip per third-party library it is built on, by name (D-207)", () => {
+    const libraries = (name: string) => staging.find((entry) => entry.name === name)?.libraries;
+    expect(libraries("data-table")).toEqual(["TanStack Table", "TanStack Virtual"]);
+    expect(libraries("chart")).toEqual(["Recharts"]);
+    expect(libraries("code-block")).toEqual(["Shiki"]);
+    expect(libraries("phone-input")).toEqual(["libphonenumber-js"]);
+    expect(libraries("calendar")).toEqual(["temporal-polyfill"]);
+    expect(libraries("button")).toEqual([]);
   });
 
   it("puts each core item under its index category", () => {
@@ -115,6 +127,7 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       keywords: ["auto update", "side panel"],
       radix: true,
       isNew: false,
+      libraries: [],
       preview: false,
     };
     expect(matchesQuery(entry, "panel")).toBe(true);
@@ -187,6 +200,11 @@ describe("US-CMP-39 Browse and filter the component index", () => {
       theme: "kolam",
       mode: "light",
       primitives: "radix",
+      look: "flat",
+      rail: "open",
+      device: "desktop",
+      zoom: "fit",
+      railTab: "style",
     });
     expect(parsePreviewSettings("not json").primitives).toBe("base-ui");
     expect(previewUrl("dialog", { primitives: "radix" })).toBe("/preview/dialog?primitives=radix");
@@ -226,10 +244,16 @@ describe("US-CMP-40 Cover every shadcn/ui component and more", () => {
     expect(rows.find((row) => row.shadcn === "Chart")).toEqual({
       shadcn: "Chart",
       kolam: "chart",
+      title: "Chart",
       renamed: false,
-      plannedPhase: 3,
     });
-    expect(coverageLead(rows, entries.length)).not.toMatch(/^Every/);
+    const planned = coverageRows(
+      [{ shadcn: "Map", kolam: "map", planned: true, phase: 11 }],
+      docs,
+      "staging",
+    );
+    expect(planned).toEqual([{ shadcn: "Map", kolam: "map", renamed: false, plannedPhase: 11 }]);
+    expect(coverageLead(planned, 1)).not.toMatch(/^Every/);
   });
 
   it("names no unreleased item on the production coverage page", () => {

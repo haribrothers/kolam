@@ -1,6 +1,9 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import { tokens } from "@kolamui/tokens";
 import ts from "typescript";
+import { type BuiltOnLibrary, librariesFor } from "./libraries.ts";
+import { readPackageMajors } from "./library-versions.ts";
 
 /**
  * Reads everything a component's docs page shows from its folder in the UI package: the item
@@ -41,19 +44,111 @@ export interface ComponentDoc {
   status: "internal" | "preview" | "stable" | "deprecated";
   /** The component index category; items without one get a page but no index card. */
   category?: string;
+  /**
+   * The effect family (text, backgrounds, cards, carousels). An item with one is an effect: its
+   * page sits with the effects, not the components.
+   */
+  family?: string;
+  /** For an effect: its tags, such as `3d` or `pointer`. */
+  tags?: string[];
+  /** For an effect: what it shows with reduced motion, as one sentence. */
+  reducedMotion?: string;
   keywords: string[];
   primitives: Primitive[];
   /** Other items installed with it when missing. */
   uses: string[];
   /** Files it writes into a project, such as `components/ui/dialog.tsx`. */
   files: string[];
+  /**
+   * The third-party libraries it installs (not `tailwind-variants`, the primitives or
+   * `@kolamui/*`), from its own packages, with their versions and licences.
+   */
+  libraries: BuiltOnLibrary[];
   props: ComponentProp[];
   examples: ComponentExample[];
   accessibility: string[];
+  /**
+   * How it moves: each motion moment (enter, exit, press, indicator, expand) and the tokens it
+   * reads, so a project can change it without editing the file.
+   */
+  moments?: ComponentMoment[];
+  /**
+   * The tokens its borders, depth and surface read, such as `--button-shadow`, so a project or a
+   * look can change them without editing the file.
+   */
+  tokens?: string[];
   /** The primitive's own API docs, per primitives, for items built on one. */
   primitiveDocs: Partial<Record<Primitive, string>>;
   /** For kit items: the full demo the index card and page link to. */
   demo?: string;
+}
+
+export interface ComponentMoment {
+  /** enter, exit, press, indicator or expand. */
+  moment: string;
+  /** The CSS variables it reads, such as `--dialog-enter-scale`. */
+  tokens: string[];
+}
+
+/** Every motion token a moment may name: the moment tokens, durations, easings and springs. */
+const motionTokenNames = new Set(
+  [
+    ...tokens.motion.moments.tokens,
+    ...tokens.motion.duration,
+    ...tokens.motion.easing,
+    ...tokens.motion.spring,
+  ].map((token) => `--${token.name}`),
+);
+
+const momentNames = ["enter", "exit", "press", "indicator", "expand"];
+
+/** The moments an item.json lists, naming each token or moment that isn't one. */
+function readMoments(
+  name: string,
+  moments: Record<string, string[]> | undefined,
+  problems: string[],
+): ComponentMoment[] | undefined {
+  if (!moments) return undefined;
+  return Object.entries(moments).map(([moment, names]) => {
+    if (!momentNames.includes(moment)) {
+      problems.push(`${name}: "${moment}" is not a motion moment (${momentNames.join(", ")})`);
+    }
+    for (const token of names) {
+      if (!motionTokenNames.has(token)) {
+        problems.push(`${name}: moment "${moment}" reads ${token}, which is not a motion token`);
+      }
+    }
+    return { moment, tokens: names };
+  });
+}
+
+/** Look-wide tokens and the component token groups (button, field, card, overlay …). */
+const lookTokenNames = new Set([
+  ...tokens.look.tokens.map((token) => `--${token.name}`),
+  ...Object.entries(tokens.look.componentTokens).flatMap(([group, entries]) =>
+    group === "note" ? [] : Object.keys(entries as Record<string, string>).map((key) => `--${key}`),
+  ),
+]);
+const tokenGroups = Object.keys(tokens.look.componentTokens).filter((group) => group !== "note");
+
+/**
+ * The surface tokens an item.json lists. Each must be a look token, a component token, or one of
+ * the component's own (`--<name>-…`) or of a shared group (`--field-…`, `--overlay-…`).
+ */
+function readTokens(name: string, list: string[] | undefined, problems: string[]) {
+  if (!list) return undefined;
+  const seen = new Set<string>();
+  for (const token of list) {
+    if (seen.has(token)) problems.push(`${name}: lists ${token} twice in tokens`);
+    seen.add(token);
+    const own = [name, ...tokenGroups].some((prefix) => token.startsWith(`--${prefix}-`));
+    if (!/^--[a-z][a-z0-9-]*$/.test(token) || !(lookTokenNames.has(token) || own)) {
+      problems.push(
+        `${name}: tokens lists ${token}, which is not a look token or one of ${name}'s own`,
+      );
+    }
+  }
+  return list;
 }
 
 interface ItemJson {
@@ -63,9 +158,22 @@ interface ItemJson {
   status?: ComponentDoc["status"];
   title: string;
   summary?: string;
+  packages?: string[];
+  primitivePackages?: Partial<Record<Primitive, string[]>>;
   uses?: string[];
-  meta?: { category?: string; keywords?: string[]; demo?: string };
+  meta?: {
+    category?: string;
+    family?: string;
+    tags?: string[];
+    reducedMotion?: string;
+    keywords?: string[];
+    demo?: string;
+  };
   accessibility?: string[];
+  /** Motion moments and the tokens each reads, such as `{ "press": ["--press-scale"] }`. */
+  moments?: Record<string, string[]>;
+  /** The tokens its borders, depth and surface read, such as `["--button-shadow"]`. */
+  tokens?: string[];
   /** The order of the extra examples, by slug; examples not listed follow alphabetically. */
   examples?: string[];
 }
@@ -140,6 +248,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
   );
   const program = createProgram(path.dirname(uiSrc), sources);
   const uiRoot = path.resolve(uiSrc, "..");
+  const majors = await readPackageMajors(uiRoot);
 
   const problems: string[] = [];
   const docs: ComponentDoc[] = [];
@@ -167,6 +276,11 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       primitives,
       uses: [...(item.uses ?? [])].sort(),
       files: [`components/ui/${name}.tsx`],
+      libraries: librariesFor(
+        [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()],
+        majors,
+        name,
+      ),
       props: readProps(program, uiRoot, name, item.title, dir, files),
       examples: examples.map((example) => ({
         ...example,
@@ -176,7 +290,14 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       primitiveDocs: await readPrimitiveDocs(name, dir, files),
     };
     if (item.meta?.category) doc.category = item.meta.category;
+    if (item.meta?.family) doc.family = item.meta.family;
+    if (item.meta?.tags) doc.tags = item.meta.tags;
+    if (item.meta?.reducedMotion) doc.reducedMotion = item.meta.reducedMotion;
     if (item.meta?.demo) doc.demo = item.meta.demo;
+    const moments = readMoments(name, item.moments, problems);
+    if (moments) doc.moments = moments;
+    const surfaceTokens = readTokens(name, item.tokens, problems);
+    if (surfaceTokens) doc.tokens = surfaceTokens;
     docs.push(doc);
   }
   if (problems.length > 0) {
@@ -222,7 +343,7 @@ async function readExamples(
   const examples = slugs.map((slug) => ({
     slug,
     title: exampleTitle(slug),
-    raw: found.get(slug) ?? "",
+    raw: withoutPreviewControls(found.get(slug) ?? ""),
   }));
   // The states sheet is the last example: every variant, size and state side by side.
   const sheet = `${name}.states.tsx`;
@@ -231,6 +352,61 @@ async function readExamples(
     examples.push({ slug: allVariants, title: exampleTitle(allVariants), raw });
   }
   return examples;
+}
+
+/**
+ * A demo's source without what only the docs preview reads: the `controls` its Customise rail
+ * tunes and the `caption` it writes them into, each with the doc comment above it. A project
+ * copying the example doesn't need them.
+ */
+export function withoutPreviewControls(source: string): string {
+  return withoutPreviewProps(
+    source
+      .replace(
+        /(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const controls = \[[\s\S]*?\n\] as const;\n\n?/,
+        "",
+      )
+      .replace(/(?:\/\*\*(?:(?!\*\/)[\s\S])*\*\/\n)?export const caption = [^\n]*;\n\n?/, ""),
+  );
+}
+
+/**
+ * A default example's source without the props the docs preview passes it: the `preview`
+ * parameter (or the `...preview` rest beside the example's own props, with its `& Partial<…>`
+ * type), its `{...preview}` spread on the root component, and the type imports only they used.
+ * In a project the root component takes its props as written.
+ */
+export function withoutPreviewProps(source: string): string {
+  if (!/\{\.\.\.preview\}/.test(source)) return source;
+  const stripped = source
+    .replace(/\(\s*preview: [^()]*?,?\s*\)(?=\s*\{)/g, "()")
+    // An example that takes its own props as well keeps them: only the rest and its type go.
+    .replace(/\n\s*\.\.\.preview\n/g, "\n")
+    .replace(/\s*&\s*Partial<(?:[^<>]|<[^<>]*>)*>(?=\)\s*\{)/g, "")
+    .replace(/\s*\{\.\.\.preview\}/g, "");
+  // A type imported only for the parameter is no longer used: the imports are the lines above
+  // the code, so a name is still used when it appears after them.
+  const body = stripped.replace(/^(?:import [^;]*;\n|\s*\n|"use client";\n)*/, "");
+  const used = (name: string) => new RegExp(`\\b${name}\\b`).test(body);
+  return stripped
+    .replace(/^import type \{([^}]*)\} from "[^"]+";\n/gm, (line, names: string) => {
+      const kept = names
+        .split(",")
+        .map((part) => part.trim())
+        .filter((part) => part && used(part));
+      return kept.length > 0 ? line.replace(names, ` ${kept.join(", ")} `) : "";
+    })
+    .replace(/^import \{([^}]*)\} from "[^"]+";\n/gm, (line, names: string) => {
+      const parts = names
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean);
+      const kept = parts.filter((part) => !(part.startsWith("type ") && !used(part.slice(5))));
+      if (kept.length === parts.length) return line;
+      return names.includes("\n")
+        ? line.replace(names, `\n${kept.map((part) => `  ${part},`).join("\n")}\n`)
+        : line.replace(names, ` ${kept.join(", ")} `);
+    });
 }
 
 /** The slug of the example made from a component's states sheet. */

@@ -7,7 +7,7 @@ test.describe("US-SITE-09 homepage on a phone", () => {
     await page.goto("/");
     const header = page.getByRole("banner");
     await expect(header.getByRole("link", { name: "kolam", exact: true })).toBeVisible();
-    await expect(header.getByRole("button", { name: "Search docs" })).toBeVisible();
+    await expect(header.getByRole("button", { name: "Search", exact: true })).toBeVisible();
     await expect(header.getByRole("button", { name: "Open menu" })).toBeVisible();
     await expect(header.getByRole("navigation", { name: "Main" })).toBeHidden();
     const visible = await header
@@ -40,24 +40,29 @@ test.describe("US-SITE-09 homepage on a phone", () => {
     );
   });
 
-  test("stacks the feature cards in one column in the desktop order", async ({ page }) => {
+  test("stacks every tile and card in one column in the desktop order, each at the column width", async ({
+    page,
+  }) => {
     await page.goto("/system/home-preview");
-    const cards = page.locator("[data-slot=why-card]");
-    const boxes = await cards.evaluateAll((els) =>
-      els.map((el) => {
-        const rect = el.getBoundingClientRect();
-        return { x: Math.round(rect.x), y: rect.y };
-      }),
-    );
-    expect(boxes).toHaveLength(4);
-    expect(new Set(boxes.map((b) => b.x)).size).toBe(1);
-    expect(boxes.map((b) => b.y)).toEqual([...boxes.map((b) => b.y)].sort((a, b) => a - b));
-    await expect(cards.locator("h3")).toHaveText([
-      "Update without losing your edits",
-      "One theme everywhere",
-      "Apps, not just components",
-      "Accessible by default",
-    ]);
+    for (const selector of [
+      "[data-slot=bento-tile], [data-slot=statement-tile]",
+      "[data-slot=why-cell]",
+    ]) {
+      const boxes = await page.locator(selector).evaluateAll((els) =>
+        els.map((el) => {
+          const rect = el.getBoundingClientRect();
+          return { x: Math.round(rect.x), y: rect.y, width: Math.round(rect.width) };
+        }),
+      );
+      expect(boxes.length, selector).toBeGreaterThanOrEqual(4);
+      expect(new Set(boxes.map((b) => b.x)).size, selector).toBe(1);
+      expect(new Set(boxes.map((b) => b.width)).size, selector).toBe(1);
+      expect(boxes.map((b) => b.y)).toEqual([...boxes.map((b) => b.y)].sort((a, b) => a - b));
+    }
+    const order = await page
+      .locator("[data-slot=bento-tile]")
+      .evaluateAll((els) => els.map((el) => el.getAttribute("data-tile")));
+    expect(order).toEqual(["table", "palette", "date", "chart", "form", "chat"]);
   });
 
   for (const width of [320, 360, 390, 480, 767]) {
@@ -75,16 +80,16 @@ test.describe("US-SITE-09 homepage on a phone", () => {
 
   test("opens the docs search full screen from the search button", async ({ page }) => {
     await page.goto("/");
-    const open = page.getByRole("banner").getByRole("button", { name: "Search docs" });
+    const open = page.getByRole("banner").getByRole("button", { name: "Search", exact: true });
     // The button answers once the page has hydrated.
     await expect(async () => {
       await open.click();
-      await expect(page.getByRole("dialog", { name: "Search docs" })).toBeVisible({
+      await expect(page.getByRole("dialog", { name: "Search Kolam" })).toBeVisible({
         timeout: 1_000,
       });
     }).toPass();
-    const dialog = page.getByRole("dialog", { name: "Search docs" });
-    await expect(dialog.getByRole("combobox", { name: /^Search docs/ })).toBeFocused();
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
+    await expect(dialog.getByRole("combobox", { name: "Search Kolam" })).toBeFocused();
     // Once the opening scale has settled, the dialog covers the whole screen.
     await expect
       .poll(async () => {

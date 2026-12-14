@@ -6,7 +6,7 @@
   "title": "Code block",
   "summary": "Code, terminal output and diffs on the dark code surface, with a file name or tabs, line numbers, highlighted lines and Copy.",
   "packages": ["shiki", "tailwind-variants"],
-  "uses": ["tabs"],
+  "uses": ["icon", "tabs"],
   "meta": {
     "category": "data-display",
     "keywords": ["code", "snippet", "syntax highlighting", "terminal", "diff", "shiki", "pre"]
@@ -18,6 +18,15 @@
     "Tabs move with the arrow keys, and Copy copies the shown tab.",
     "Diff lines keep their + and − signs and terminal lines their ✔ ! ✖ markers, so colour is never the only cue.",
     "Line numbers are hidden from screen readers; \"Show N more lines\" reports its state with aria-expanded."
+  ],
+  "tokens": [
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter"
   ],
   "examples": ["terminal", "diff", "tabs"]
 }

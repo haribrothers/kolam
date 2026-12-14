@@ -6,7 +6,7 @@
   "title": "Tree view",
   "summary": "Nested items that open and close, like files and folders, with full keyboard support, checkboxes and folders that load their children when opened.",
   "packages": ["tailwind-variants"],
-  "uses": ["checkbox"],
+  "uses": ["checkbox", "icon"],
   "meta": {
     "category": "data-display",
     "keywords": ["file explorer", "hierarchy", "nested list", "folder list", "outline"]

@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, AvatarGroup } from ".";
+import { Avatar, AvatarGroup, type AvatarProps } from ".";
 
 /** A small photo inlined as a data URL, so the demo needs no network. */
 export const samplePhoto =
@@ -8,7 +8,7 @@ export const samplePhoto =
 
 const team = ["Asha Kumar", "Ravi Shah", "Divya Menon", "Meera Iyer", "Kiran Rao", "Sana Ali"];
 
-export function AvatarDemo() {
+export function AvatarDemo(preview: Partial<AvatarProps>) {
   return (
     <div className="flex flex-col gap-6">
       <div className="flex items-center gap-3" data-testid="avatar-sizes">
@@ -20,7 +20,7 @@ export function AvatarDemo() {
       </div>
       <div className="flex items-center gap-3">
         <Avatar size="lg" src={samplePhoto} name="Asha Kumar" data-testid="avatar-photo" />
-        <Avatar size="lg" name="Asha Kumar" />
+        <Avatar size="lg" name="Asha Kumar" {...preview} />
         <Avatar size="lg" />
         <Avatar size="lg" src="/missing-avatar.png" name="Meera Iyer" data-testid="avatar-broken" />
         <Avatar size="lg" shape="square" name="Design Team" />

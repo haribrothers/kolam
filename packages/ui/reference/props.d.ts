@@ -88,6 +88,157 @@ export interface CodeBlockProps {
 export declare function CodeBlock(
   props: CodeBlockProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
+export interface BubbleProps {
+  variant?: "default" | "primary" | "outline" | "ghost";
+  align?: "start" | "end" /** place in a run from one sender; corners on the grouped side are 4 */;
+  group?: "single" | "first" | "middle" | "last";
+  reactions?: {
+    id: string;
+    label: string;
+    icon: React.ReactNode;
+    count: number;
+    pressed?: boolean;
+  }[];
+  onReactionChange?: (
+    id: string,
+    pressed: boolean,
+  ) => void /** lines shown before "Show more"; no folding when unset */;
+  collapseAfter?: number;
+}
+export declare function Bubble(
+  props: BubbleProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface MessageProps {
+  role: "user" | "assistant" | "system";
+  /** Markdown; raw HTML is escaped and only http, https and mailto links render */
+  content?: string;
+  name?: string;
+  avatar?: React.ReactNode;
+  /** shown after the name, e.g. "10:42" */
+  time?: string;
+  /** caret after the last word; actions stay hidden */
+  streaming?: boolean;
+  error?: React.ReactNode;
+  attachments?: React.ReactNode;
+  trace?: React.ReactNode;
+  /** shows "Try again" */
+  onRetry?: () => void;
+  /** shows "Good reply" */
+  onFeedback?: (value: "good" | "bad" | null) => void;
+  /** user messages: shows "Edit message" */
+  onEdit?: () => void;
+  /** replaces the default actions */
+  actions?: React.ReactNode;
+  /** remote images render as links unless this returns true */
+  allowImage?: (url: string) => boolean;
+}
+export declare function Message(
+  props: MessageProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface MarkerProps {
+  variant?: "status" | "note" | "separator" | "bordered";
+  label: React.ReactNode;
+  /** status only */
+  state?: "running" | "done";
+  icon?: React.ReactNode;
+  tone?: "default" | "accent";
+  action?: React.ReactNode;
+}
+export declare function Marker(
+  props: MarkerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface AttachmentProps {
+  name: string;
+  /** type and size, such as "PDF · 2.4 MB" */
+  detail?: string;
+  kind?: "file" | "image";
+  src?: string;
+  /** the name, or the picture, becomes a link */
+  href?: string;
+  /** 0–100 while uploading */
+  progress?: number;
+  error?: string;
+  /** without it the attachment is read only */
+  onRemove?: () => void;
+}
+export declare function Attachment(
+  props: AttachmentProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface TraceStep {
+  id: string;
+  title: React.ReactNode;
+  description?: React.ReactNode;
+  icon?: React.ReactNode;
+  status: "pending" | "running" | "done" | "failed" | "skipped";
+  /** such as "1.2 s" */
+  duration?: string;
+  input?: unknown;
+  output?: unknown;
+  detail?: React.ReactNode;
+  /** a subagent's steps */
+  steps?: TraceStep[];
+}
+export interface TraceProps {
+  steps: TraceStep[];
+  variant?: "default" | "compact";
+  open?: string[];
+  onOpenChange?: (ids: string[]) => void;
+  /** default "Steps" */
+  "aria-label"?: string;
+}
+export declare function Trace(
+  props: TraceProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface PromptInputModel {
+  value: string;
+  label: string;
+  description?: string;
+}
+export interface PromptInputProps {
+  value?: string;
+  onValueChange?: (value: string) => void;
+  onSubmit: (message: { text: string; files: File[] }) => void;
+  /** "streaming" turns Send into Stop */
+  status?: "ready" | "streaming";
+  onStop?: () => void;
+  placeholder?: string;
+  attachments?: React.ReactNode;
+  /** the files the app shows as attachments; when set, onSubmit sends exactly these */
+  files?: File[];
+  /** shows "Attach files"; pasted files arrive here too */
+  onAttach?: (files: File[]) => void;
+  /** content of the "Tools" menu */
+  tools?: React.ReactNode;
+  models?: PromptInputModel[];
+  model?: string;
+  onModelChange?: (value: string) => void;
+  disabled?: boolean;
+  note?: React.ReactNode;
+  variant?: "default" | "compact";
+  maxLength?: number;
+}
+export declare function PromptInput(
+  props: PromptInputProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface MessageScrollerProps {
+  /** default true; false keeps the reader's place even at the bottom */
+  followNewest?: boolean;
+  /** messages that arrived while scrolled up; shown on the jump button */
+  newCount?: number;
+  streaming?: boolean;
+  /** announced once when streaming ends; default "Reply ready" */
+  readyAnnouncement?: string;
+  loadingOlder?: boolean;
+  onLoadOlder?: () => void;
+  /** called with true when the reader reaches the bottom (within 32 px) and false when they leave it */
+  onAtBottomChange?: (atBottom: boolean) => void;
+  empty?: React.ReactNode;
+  /** default "Conversation" */
+  "aria-label"?: string;
+}
+export declare function MessageScroller(
+  props: MessageScrollerProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
 export interface InputProps {
   size?: "sm" | "md" | "lg";
   invalid?: boolean;
@@ -389,7 +540,14 @@ export declare function Pagination(
   props: PaginationProps & { children?: React.ReactNode; className?: string },
 ): React.ReactElement;
 export interface NavigationMenuProps {
-  items: { label: string; href?: string; content?: React.ReactNode }[];
+  items: {
+    label: string;
+    href?: string;
+    content?: React.ReactNode;
+    active?: boolean;
+    className?: string;
+  }[];
+  chevrons?: boolean;
 }
 export declare function NavigationMenu(
   props: NavigationMenuProps & { children?: React.ReactNode; className?: string },
@@ -464,6 +622,37 @@ export interface AvatarGroupProps {
 }
 export declare function AvatarGroup(
   props: AvatarGroupProps & { children?: React.ReactNode; className?: string },
+): React.ReactElement;
+export interface IconProps {
+  /** a Kolam icon name (names.json); a name the pack lacks is drawn by Lucide */
+  name: import("@kolamui/icons").IconName;
+  /** sm 14, md 16 (default), lg 20, or px */
+  size?: "sm" | "md" | "lg" | number;
+  /** stroke packs only; 1 to 3, default 2 */
+  strokeWidth?: number;
+  /** without it the icon is hidden from assistive tech */
+  label?: string;
+}
+export declare function Icon(props: IconProps & { className?: string }): React.ReactElement;
+export interface IllustrationProps {
+  /** a built-in drawing, or '<pack>/<name>' from `kolam illustrations add-pack` */
+  name?:
+    | "empty-inbox"
+    | "no-results"
+    | "success"
+    | "not-found"
+    | "offline"
+    | "welcome"
+    | `${string}/${string}`;
+  /** your own art instead of a name: an SVG component or an image URL (US-ICN-11) */
+  src?: React.ComponentType<React.SVGProps<SVGSVGElement>> | string;
+  /** px, default 160; 120 inside EmptyState */
+  size?: number;
+  /** without it the drawing is hidden from assistive tech */
+  title?: string;
+}
+export declare function Illustration(
+  props: IllustrationProps & { className?: string },
 ): React.ReactElement;
 export interface BadgeProps {
   variant?:

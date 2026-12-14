@@ -7,11 +7,14 @@ import {
   DescriptionContext,
   type DrawerContentProps,
   DrawerContext,
+  DrawerDragContext,
+  type DrawerHeaderProps,
   type DrawerProps,
   type DrawerSectionProps,
   type DrawerTextProps,
   type DrawerTriggerProps,
   drawerStyles,
+  useDragArea,
   useDrawer,
   useDrawerGesture,
   useOpenState,
@@ -32,11 +35,12 @@ export function Drawer({
   snapPoints,
   modal = true,
   container,
+  onSnapChange,
   children,
 }: DrawerProps) {
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
   return (
-    <DrawerContext value={{ open: isOpen, setOpen, snapPoints, modal, container }}>
+    <DrawerContext value={{ open: isOpen, setOpen, snapPoints, modal, container, onSnapChange }}>
       <RadixDialog.Root open={isOpen} onOpenChange={setOpen} modal={modal && !container}>
         {children}
       </RadixDialog.Root>
@@ -79,9 +83,20 @@ export function DrawerContent({
   className,
   children,
   "aria-label": ariaLabel,
+  id,
+  initialFocus,
+  finalFocus,
+  handleLabels,
 }: DrawerContentProps) {
-  const { open, setOpen, snapPoints, modal, container } = useDrawer("DrawerContent");
-  const gesture = useDrawerGesture({ open, snapPoints, container, close: () => setOpen(false) });
+  const { open, setOpen, snapPoints, modal, container, onSnapChange } = useDrawer("DrawerContent");
+  const gesture = useDrawerGesture({
+    open,
+    snapPoints,
+    container,
+    close: () => setOpen(false),
+    onSnapChange,
+    handleLabels,
+  });
   const parts = drawerStyles({ contained: Boolean(container) });
   // Radix links the panel to a description; without one the link is left out.
   const [described, setDescribed] = useState(false);
@@ -96,6 +111,7 @@ export function DrawerContent({
       <RadixDialog.Content
         ref={gesture.popupRef}
         data-slot="drawer-content"
+        id={id}
         aria-label={ariaLabel}
         className={parts.popup({ className })}
         {...(described ? {} : { "aria-describedby": undefined })}
@@ -103,19 +119,39 @@ export function DrawerContent({
         onInteractOutside={(event) => {
           if (!modal) event.preventDefault();
         }}
+        onOpenAutoFocus={(event) => {
+          if (!initialFocus?.current) return;
+          event.preventDefault();
+          initialFocus.current.focus();
+        }}
+        onCloseAutoFocus={(event) => {
+          if (!finalFocus?.current) return;
+          event.preventDefault();
+          finalFocus.current.focus({ preventScroll: true });
+        }}
         {...gesture.popupProps}
       >
         <div className={styles.handle()} {...gesture.handleProps}>
           <span className={styles.handleBar()} />
         </div>
-        <DescriptionContext value={setDescribed}>{children}</DescriptionContext>
+        <DrawerDragContext value={gesture.dragProps}>
+          <DescriptionContext value={setDescribed}>{children}</DescriptionContext>
+        </DrawerDragContext>
       </RadixDialog.Content>
     </RadixDialog.Portal>
   );
 }
 
-export function DrawerHeader({ className, ...props }: DrawerSectionProps) {
-  return <div data-slot="drawer-header" className={styles.header({ className })} {...props} />;
+export function DrawerHeader({ className, dragArea, ...props }: DrawerHeaderProps) {
+  const drag = useDragArea(dragArea);
+  return (
+    <div
+      data-slot="drawer-header"
+      className={styles.header({ className: [dragArea ? styles.dragArea() : "", className] })}
+      {...props}
+      {...drag}
+    />
+  );
 }
 
 /** The drawer's name, read out when it opens. */

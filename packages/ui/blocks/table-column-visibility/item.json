@@ -1,0 +1,16 @@
+{
+  "name": "table-column-visibility",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Show and hide columns",
+  "summary": "A View menu to show or hide each column, remembered between visits.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "data-table"],
+  "meta": {
+    "group": "Columns",
+    "preview": "/data/tables#table-column-visibility",
+    "features": ["DataTableViewOptions", "useColumnVisibility"],
+    "keywords": ["table", "data table", "columns", "visibility", "view options"]
+  }
+}

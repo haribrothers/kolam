@@ -44,7 +44,7 @@ export function CopyPromptSample() {
       <div className="overflow-hidden rounded-card border border-border">
         <div className="flex items-center gap-3 border-border border-b bg-background-sunken px-4 py-2">
           <code className="font-mono text-muted-foreground text-xs">{sample.name}</code>
-          <span className="min-w-0 flex-1 truncate text-foreground text-sm">{sample.title}</span>
+          <span className="min-w-0 flex-1 text-foreground text-sm">{sample.title}</span>
           <CopyButton value={sample.prompt} label="Copy prompt" />
         </div>
         <div aria-hidden="true" className="grid grid-cols-3 gap-3 p-4">
@@ -63,7 +63,7 @@ export function CopyPromptSample() {
           ))}
         </div>
       </div>
-      <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-[auto_1fr]">
+      <dl className="grid gap-x-6 gap-y-3 text-sm @md:grid-cols-[auto_1fr]">
         {copyActions.map((action) => (
           <div key={action.label} className="contents">
             <dt className="font-medium text-foreground">{action.label}</dt>

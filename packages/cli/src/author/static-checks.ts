@@ -11,6 +11,7 @@ import {
 } from "@kolamui/registry";
 import type { RegistryItem } from "@kolamui/schema";
 import type { Context } from "../context";
+import { durationWarning } from "../motion/presets";
 import { fetchIndex } from "../registry-index";
 import { runHeaders } from "../resolve";
 import type { RegistryProject } from "./project";
@@ -128,12 +129,17 @@ export async function staticChecks(
   for (const value of result.rawValues) {
     const built = result.items.find((item) => item.name === value.item);
     const line = sourceLine(built, result, value.item, value.file, value.line);
-    const text = `${path.posix.basename(value.file)}:${value.line} uses ${value.text}. ${tokenAdvice(value, line)}`;
+    const text = `${path.posix.basename(value.file)}:${value.line} uses ${value.text}. ${tokenAdvice(value, line, value.item)}`;
     (options.mode === "check" ? errors : warnings).push({
       group: "raw values",
       item: value.item,
       text,
     });
+  }
+
+  // A motion preset's raw durations are warnings in both modes, with the nearest token named.
+  for (const found of result.presetDurations) {
+    warnings.push({ group: "raw values", item: found.preset, text: durationWarning(found) });
   }
 
   if (options.mode === "check") {

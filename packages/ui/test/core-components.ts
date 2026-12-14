@@ -1,6 +1,6 @@
 /**
- * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 74;
- * "Chat & code" grows to 8 as its components land (82 in all). The registry must hold exactly
+ * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 76,
+ * Icon and Illustration among them; "Chat & code" holds 8 (84 in all). The registry must hold exactly
  * these core components: add a name here in the same change that adds a component folder.
  */
 export const coreComponentGroups = {
@@ -56,7 +56,17 @@ export const coreComponentGroups = {
     "stepper",
     "toolbar",
   ],
-  "Data display & media": ["avatar", "badge", "item", "kbd", "table", "tree-view", "carousel"],
+  "Data display & media": [
+    "avatar",
+    "badge",
+    "icon",
+    "illustration",
+    "item",
+    "kbd",
+    "table",
+    "tree-view",
+    "carousel",
+  ],
   Feedback: ["alert", "toast", "progress", "meter", "spinner", "skeleton", "empty-state"],
   Layout: [
     "card",
@@ -78,13 +88,42 @@ export const coreComponentGroups = {
     "time-zone-select",
     "recurrence-editor",
   ],
-  "Chat & code": ["code-block"],
+  "Chat & code": [
+    "code-block",
+    "bubble",
+    "message",
+    "marker",
+    "message-scroller",
+    "attachment",
+    "trace",
+    "prompt-input",
+  ],
 } as const;
 
 export const coreComponents: string[] = Object.values(coreComponentGroups).flat();
 
+/** The free effects for landing pages. */
+export const landingEffects = [
+  "marquee",
+  "number-ticker",
+  "pulli-field",
+  "spotlight-card",
+  "text-shimmer",
+  "typewriter",
+];
+
+/** The kolam line-art effects: loading, success and empty states. */
+export const lineArtEffects = ["kolam-check", "kolam-pattern", "kolam-spinner"];
+
+/** The motion effects: component items that bring a page to life, kept apart from the core set. */
+export const effects = [...lineArtEffects, ...landingEffects].sort();
+
+/** The data components: the data table and the chart cards, Advanced entries outside the core set. */
+export const dataComponents = ["bar-list", "chart", "data-table", "stat-card"];
+
 /**
  * Component items in the UI package that are not core components: the registry build's test item,
- * and the theme provider, which sets the mode for the page rather than drawing a component.
+ * the theme provider, which sets the mode for the page rather than drawing a component, the
+ * motion effects and the data components.
  */
-export const notCoreComponents = ["placeholder", "theme-provider"];
+export const notCoreComponents = ["placeholder", "theme-provider", ...effects, ...dataComponents];

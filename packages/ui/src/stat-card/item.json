@@ -1,0 +1,19 @@
+{
+  "name": "stat-card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Stat card",
+  "summary": "A number first: the label, the value in a large text style that ticks to new values, its change on a green or red pill (a rise in churn is bad), what the change compares with, then a chart. Flat or inset with the layout style, or a dark glow card.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "effect": false,
+  "uses": ["icon"],
+  "meta": {
+    "keywords": ["kpi", "metric", "stat", "number card", "dashboard tile", "delta"]
+  },
+  "accessibility": [
+    "The change says whether it is good or bad in words for screen readers, and has an arrow, so colour is never the only signal.",
+    "The value ticks to a new number over 600 ms and changes at once with reduced motion.",
+    "The glow card is a dark surface in light and dark mode, with text colours from the dark tokens so they keep their contrast."
+  ]
+}

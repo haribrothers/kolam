@@ -19,15 +19,16 @@ function importedNames(statement: string): string[] {
 }
 
 /**
- * The top-level `export const` declarations of a system module, each with the comment right above
- * it, keyed by name in source order.
+ * The top-level `export const` and `export type` declarations of a system module, each with the
+ * comment right above it, keyed by name in source order. Constants lose their `export`; types keep
+ * it, so a project can name the type an installed component's props use.
  */
 function declarations(body: string): Map<string, string> {
   const lines = body.split("\n");
-  const starts: { name: string; line: number }[] = [];
+  const starts: { name: string; line: number; type: boolean }[] = [];
   lines.forEach((line, i) => {
-    const match = /^export const (\w+)/.exec(line);
-    if (match) starts.push({ name: match[1] as string, line: i });
+    const match = /^export (const|type) (\w+)/.exec(line);
+    if (match) starts.push({ name: match[2] as string, line: i, type: match[1] === "type" });
   });
   const isComment = (line: string | undefined) =>
     line !== undefined && /^\s*(?:\/\*\*|\*|\*\/|\/\/)/.test(line);
@@ -37,13 +38,8 @@ function declarations(body: string): Map<string, string> {
     while (from > 0 && isComment(lines[from - 1])) from--;
     let to = n + 1 < starts.length ? (starts[n + 1] as { line: number }).line : lines.length;
     while (to > start.line + 1 && (lines[to - 1]?.trim() === "" || isComment(lines[to - 1]))) to--;
-    found.set(
-      start.name,
-      lines
-        .slice(from, to)
-        .join("\n")
-        .replace(/^export\s+/m, ""),
-    );
+    const code = lines.slice(from, to).join("\n");
+    found.set(start.name, start.type ? code : code.replace(/^export\s+/m, ""));
   });
   return found;
 }
@@ -117,12 +113,27 @@ const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
  */
 const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
 
+/** The folder a lib item installs into when its item.json sets `target`. */
+export type LibTarget = "components" | "hooks" | "ui";
+
+const libTargetFolders: Record<LibTarget, string> = {
+  components: "@/components",
+  hooks: "@/hooks",
+  ui: "@/components/ui",
+};
+
 /**
  * Points imports of other items at their installed folders, which the CLI then rewrites to the
  * project's aliases: components (`../label`) at `@/components/ui/label` and lib modules
- * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`. Every imported item must be in `uses`.
+ * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`, or at the folder their `target`
+ * names (`libTargets`), such as `@/components/ui/icon` for the icon item. Every imported item must
+ * be in `uses`.
  */
-export function linkItemImports(source: string, item: { name: string; uses?: string[] }): string {
+export function linkItemImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  libTargets: Readonly<Record<string, LibTarget>> = {},
+): string {
   const check = (used: string, path: string) => {
     if (!item.uses?.includes(used)) {
       throw new Error(`${item.name} imports ${path}; add "${used}" to uses in its item.json.`);
@@ -131,12 +142,42 @@ export function linkItemImports(source: string, item: { name: string; uses?: str
   return source
     .replace(libImport, (match, keyword: string, quote: string, used: string) => {
       check(used, match.slice(keyword.length + 1, -1));
-      return `${keyword}${quote}@/lib/${used}${quote}`;
+      const target = libTargets[used];
+      const folder = target ? libTargetFolders[target] : "@/lib";
+      return `${keyword}${quote}${folder}/${used}${quote}`;
     })
     .replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
       check(used, `../${used}`);
       return `${keyword}${quote}@/components/ui/${used}${quote}`;
     });
+}
+
+/** An import of a component folder from a block folder, such as `from "../../src/table"`. */
+const blockItemImport = /(\bfrom\s+)(["'])(?:\.\.\/)+src\/([a-z0-9-]+)\2/g;
+
+/**
+ * Points a block's imports at the installed items: components (`../../src/table`) at
+ * `@/components/ui/table` and lib modules (`../../lib/csv/csv`) as `linkItemImports` does. The
+ * block's own files keep their relative imports, since they install side by side. Every imported
+ * item must be in `uses`.
+ */
+export function linkBlockImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  libTargets: Readonly<Record<string, LibTarget>> = {},
+): string {
+  const linked = source.replace(
+    blockItemImport,
+    (_match, keyword: string, quote: string, used: string) => {
+      if (!item.uses?.includes(used)) {
+        throw new Error(
+          `${item.name} imports ../../src/${used}; add "${used}" to uses in its item.json.`,
+        );
+      }
+      return `${keyword}${quote}@/components/ui/${used}${quote}`;
+    },
+  );
+  return linkItemImports(linked, item, libTargets);
 }
 
 export function inlineStyles(component: string, styles: string): string {
@@ -246,9 +287,15 @@ export function naturalCompare(a: string, b: string): number {
   return a.length - b.length;
 }
 
-/** Named imports in that order, `type` left out of the comparison. */
-const bySpecifier = (a: string, b: string) =>
-  naturalCompare(a.replace(/^type\s+/, ""), b.replace(/^type\s+/, ""));
+/** The name a specifier compares by: its local name, so `RadarChart as Chart` sorts as `Chart`. */
+const sortName = (specifier: string) =>
+  specifier
+    .replace(/^type\s+/, "")
+    .split(/\s+as\s+/)
+    .pop() as string;
+
+/** Named imports in that order, `type` left out of the comparison, by the name they bind. */
+const bySpecifier = (a: string, b: string) => naturalCompare(sortName(a), sortName(b));
 
 /** Packages first, then `@/` aliases, then relative paths, as import sorters order them. */
 function importGroup(source: string): number {

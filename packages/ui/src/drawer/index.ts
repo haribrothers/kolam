@@ -43,6 +43,7 @@ export const DrawerClose = pickPrimitive<CustomTrigger>({
 });
 export type {
   DrawerContentProps,
+  DrawerHeaderProps,
   DrawerProps,
   DrawerSectionProps,
   DrawerTextProps,

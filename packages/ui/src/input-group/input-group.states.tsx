@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { SearchIcon } from "../../demo/icons";
 import { Button } from "../button";
+import { Field } from "../field";
 import { InputGroup } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -55,6 +56,16 @@ export function InputGroupStates() {
         <InputGroup aria-label="Small" size="sm" start="@" defaultValue="maya" />
         <InputGroup aria-label="Medium" start="@" defaultValue="maya" />
         <InputGroup aria-label="Large" size="lg" start="@" defaultValue="maya" />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Website" labelPlacement="floating">
+          <InputGroup start="https://" end=".dev" />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Search docs" labelPlacement="floating">
+          <InputGroup type="search" start={<SearchIcon />} defaultValue="Button" />
+        </Field>
       </Panel>
     </div>
   );

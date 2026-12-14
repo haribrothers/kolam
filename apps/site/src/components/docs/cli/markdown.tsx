@@ -29,7 +29,7 @@ function fence(code: string, language = ""): string {
 
 const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\s+/g, " ").trim();
 
-async function InitReplay({ children }: { children?: ReactNode }) {
+async function InitReplay() {
   asMarkdown();
   const run = initRun(await readInitOutputs());
   const prompts = initPrompts()
@@ -37,10 +37,11 @@ async function InitReplay({ children }: { children?: ReactNode }) {
       const options = prompt.options
         .map((option) => {
           const chosen = prompt.initial.includes(option.value) ? " (default)" : "";
-          return `  - ${option.label}${option.hint ? `: ${option.hint}` : ""}${chosen}`;
+          return `  - ${option.label}${option.hint ? `: ${option.hint}` : ""}${option.note ? ` · ${option.note}` : ""}${chosen}`;
         })
         .join("\n");
-      return `- **${prompt.step}**: ${prompt.message}\n${options}`;
+      const flag = prompt.flag ? ` (\`${prompt.flag}\`)` : "";
+      return `- **${prompt.step}**${flag}: ${prompt.message}\n${options}`;
     })
     .join("\n");
   const transcript = [
@@ -50,17 +51,26 @@ async function InitReplay({ children }: { children?: ReactNode }) {
     "",
     ...run.after,
   ].join("\n");
-  return md`${`init checks the project (${run.framework}), then asks:\n\n${prompts}\n\nWith every default it prints:\n\n${fence(transcript, "text")}and writes this \`kolam.json\`:\n\n${fence(run.kolamJson, "json")}`}${children}`;
+  return md`${`init checks the project (${run.framework}), then asks:\n\n${prompts}\n\nWith every default it prints:\n\n${fence(transcript, "text")}and writes this \`kolam.json\`:\n\n${fence(run.kolamJson, "json")}`}`;
 }
 
 function InitFlags({ children }: { children: ReactNode }) {
   asMarkdown();
-  return md`## Flags\n\n${children}\n`;
+  return md`## All flags\n\n| Flag | What it skips | Example |\n| --- | --- | --- |\n${children}\n`;
 }
 
-function InitFlag({ flag, children }: { flag: string; children: ReactNode }) {
+async function InitFlag({
+  flag,
+  example,
+  children,
+}: {
+  flag: string;
+  example: string;
+  children: ReactNode;
+}) {
   asMarkdown();
-  return md`- \`${flag}\`: ${children}\n`;
+  const text = cell(await md`${children}`);
+  return `| \`${cell(flag)}\` | ${text} | \`${cell(example)}\` |\n`;
 }
 
 function InitNote({ children }: { children: ReactNode }) {

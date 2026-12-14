@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 // Autocomplete is Base UI only; with Radix picked, the preview renders the same Base UI file.
 for (const primitives of ["base-ui", "radix"] as const) {
@@ -32,6 +33,10 @@ for (const primitives of ["base-ui", "radix"] as const) {
       const input = page.getByRole("combobox", { name: "Meeting place" });
       await input.pressSequentially("Mar");
       await expect(page.getByRole("listbox")).toBeVisible();
+      // Measured once it has finished growing in.
+      await page
+        .locator("[data-slot=autocomplete-popup]")
+        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}));
       const field = await input.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
       const popup = await page
         .locator("[data-slot=autocomplete-popup]")
@@ -41,3 +46,13 @@ for (const primitives of ["base-ui", "radix"] as const) {
     });
   });
 }
+
+floatingLabelTests({
+  item: "autocomplete",
+  surface: "[data-slot=autocomplete-input]",
+  rise: async (field, page) => {
+    await field.locator("input").first().fill("Kochi");
+    await page.keyboard.press("Escape");
+    await leave(page);
+  },
+});

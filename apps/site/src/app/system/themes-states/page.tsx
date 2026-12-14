@@ -1,7 +1,9 @@
 import { tokens } from "@kolamui/tokens";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ThemesGallery } from "@/components/site-pages/themes-gallery";
+import { pageHeadings } from "@/components/site-pages/page-headings";
+import { SitePage } from "@/components/site-pages/site-page";
+import { ThemesActions, ThemesGallery } from "@/components/site-pages/themes-gallery";
 import { siteEnvironment } from "@/lib/build";
 import { readRegistryThemes } from "@/lib/generated-data";
 import { galleryThemes, themeChips, themeSamplesCss } from "@/lib/themes";
@@ -34,13 +36,17 @@ export default function ThemesStatesPage() {
     phaseContext: everythingShipped,
   });
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-page flex-col bg-background px-4 py-10 lg:px-6 lg:py-14">
+    <SitePage
+      {...pageHeadings.themes}
+      actions={<ThemesActions studio />}
+      className="min-h-dvh bg-background"
+    >
       <ThemesGallery
         themes={themes}
         chips={themeChips(themes, everythingShipped)}
         studio
         samplesCss={themeSamplesCss(records)}
       />
-    </main>
+    </SitePage>
   );
 }

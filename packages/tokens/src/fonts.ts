@@ -1,3 +1,4 @@
+import { curatedFontPackage, curatedFonts, type FontCategory } from "./font-catalog";
 import type { ThemeSeed } from "./types";
 
 /** An npm package that self-hosts a font family a theme can name. */
@@ -13,43 +14,65 @@ export interface FontPackage {
    * "<family> Variable". Families without a variable package load one static file per weight.
    */
   variable: boolean;
+  /** What the font is, when it is a text sans, a serif or a monospace; display faces have none. */
+  category?: FontCategory;
+  /** The scripts the font covers, by name: "Latin", "Devanagari". */
+  scripts?: readonly string[];
 }
 
-const variable = (family: string, name: string): FontPackage => ({
-  family,
-  package: `@fontsource-variable/${name}`,
-  imports: [`@fontsource-variable/${name}`],
-  variable: true,
-});
-
-const statics = (family: string, name: string, weights: number[]): FontPackage => ({
-  family,
-  package: `@fontsource/${name}`,
-  imports: weights.map((weight) => `@fontsource/${name}/${weight}.css`),
-  variable: false,
-});
+/**
+ * Finds the package of a family the curated fonts don't have, such as one from the Google Fonts
+ * list (`googleFontLookup`); undefined when it knows none.
+ */
+export type FontLookup = (family: string) => FontPackage | undefined;
 
 /**
- * The fonts Kolam can install, by family. Body: Geist, Inter, IBM Plex Sans, DM Sans and Hind;
- * headings: Fraunces and Source Serif 4; code: Geist Mono, JetBrains Mono and IBM Plex Mono.
- * Static families load the weights the type scale uses: 400 to 700 for text, 400 and 500 for code.
+ * The fonts Kolam can install, by family: the 40 curated fonts (D-208), each from its Fontsource
+ * package. Static families load the weights the type scale uses.
  */
-export const fontPackages: readonly FontPackage[] = [
-  variable("Geist", "geist"),
-  variable("Geist Mono", "geist-mono"),
-  variable("Inter", "inter"),
-  variable("IBM Plex Sans", "ibm-plex-sans"),
-  variable("DM Sans", "dm-sans"),
-  statics("Hind", "hind", [400, 500, 600, 700]),
-  variable("Fraunces", "fraunces"),
-  variable("Source Serif 4", "source-serif-4"),
-  variable("JetBrains Mono", "jetbrains-mono"),
-  statics("IBM Plex Mono", "ibm-plex-mono", [400, 500]),
-];
+export const fontPackages: readonly FontPackage[] = curatedFonts.map(curatedFontPackage);
 
-/** The package that self-hosts a family, or undefined when Kolam doesn't know one. */
-export function fontPackage(family: string): FontPackage | undefined {
-  return fontPackages.find((font) => font.family === family);
+/**
+ * The package that self-hosts a family: a curated font's, else the one `lookup` finds, else
+ * undefined when Kolam doesn't know one.
+ */
+export function fontPackage(family: string, lookup?: FontLookup): FontPackage | undefined {
+  return fontPackages.find((font) => font.family === family) ?? lookup?.(family);
+}
+
+/** A Noto fallback for an Indian script that heading and body stacks end with. */
+export interface IndicFallback {
+  script: "Devanagari" | "Tamil";
+  /** The package, whose @font-face rules carry a unicode-range, so files load only for its letters. */
+  font: FontPackage;
+  /** The name the stack lists: the variable family's @font-face name. */
+  stackName: string;
+}
+
+/** The Noto fallbacks for Devanagari and Tamil, in the order a stack lists them. */
+export const indicFallbacks: readonly IndicFallback[] = (
+  [
+    ["Devanagari", "Noto Sans Devanagari"],
+    ["Tamil", "Noto Sans Tamil"],
+  ] as const
+).map(([script, family]) => {
+  const font = fontPackage(family);
+  if (!font) throw new Error(`${family} is missing from the curated fonts.`);
+  return { script, font, stackName: `${family} Variable` };
+});
+
+/** True unless the seed turns the Indian script fallbacks off. */
+export function indicOn(seed: Pick<ThemeSeed, "indic">): boolean {
+  return seed.indic !== "off";
+}
+
+/**
+ * The fallbacks a role's font needs: one for each script it doesn't cover. A family Kolam knows
+ * nothing about gets both.
+ */
+export function indicFallbacksFor(family: string, lookup?: FontLookup): IndicFallback[] {
+  const scripts = fontPackage(family, lookup)?.scripts ?? [];
+  return indicFallbacks.filter((fallback) => !scripts.includes(fallback.script));
 }
 
 /** The fonts a theme uses: the packages that load them, and the families no package covers. */
@@ -60,20 +83,40 @@ export interface ThemeFonts {
   unknown: string[];
 }
 
-/** The fonts a theme's seed names (body, then code), each package once. */
-export function themeFonts(seed: Pick<ThemeSeed, "font">): ThemeFonts {
+/**
+ * The fonts a theme's seed names (heading, body, then code), then the Noto fallbacks the heading
+ * and body fonts need unless the seed turns them off, each package once; `lookup` finds the
+ * packages of families outside the curated fonts.
+ */
+export function themeFonts(
+  seed: Pick<ThemeSeed, "font" | "indic">,
+  lookup?: FontLookup,
+): ThemeFonts {
   const packages: FontPackage[] = [];
   const unknown: string[] = [];
-  for (const family of new Set(Object.values(seed.font))) {
-    const font = fontPackage(family);
-    if (!font) unknown.push(family);
-    else if (!packages.includes(font)) packages.push(font);
+  const add = (font: FontPackage) => {
+    if (!packages.some((known) => known.package === font.package)) packages.push(font);
+  };
+  const { heading, sans, mono } = seed.font;
+  for (const family of new Set([heading ?? sans, sans, mono])) {
+    const font = fontPackage(family, lookup);
+    if (font) add(font);
+    else unknown.push(family);
+  }
+  if (indicOn(seed)) {
+    const needed = new Set(
+      [heading ?? sans, sans].flatMap((family) => indicFallbacksFor(family, lookup)),
+    );
+    for (const fallback of indicFallbacks) if (needed.has(fallback)) add(fallback.font);
   }
   return { packages, unknown };
 }
 
 /** The `@import` lines that load a theme's fonts, each stylesheet once. */
-export function fontImports(seed: Pick<ThemeSeed, "font">): string[] {
-  const specifiers = themeFonts(seed).packages.flatMap((font) => font.imports);
+export function fontImports(
+  seed: Pick<ThemeSeed, "font" | "indic">,
+  lookup?: FontLookup,
+): string[] {
+  const specifiers = themeFonts(seed, lookup).packages.flatMap((font) => font.imports);
   return [...new Set(specifiers)].map((specifier) => `@import "${specifier}";`);
 }

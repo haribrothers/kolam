@@ -1,6 +1,35 @@
 "use client";
 
-import { Combobox } from ".";
+import { type FieldDemoOptions, useLeftField } from "../../demo/field";
+import { Field } from "../field";
+import { Combobox, type ComboboxProps } from ".";
+
+/** The Field options the docs preview tunes on this example, beside the control's own props. */
+export const controls = [
+  {
+    prop: "labelPlacement",
+    label: "Label",
+    control: "select",
+    default: "above",
+    options: [
+      { value: "above", label: "Above" },
+      { value: "floating", label: "Floating" },
+      { value: "side", label: "Side" },
+    ],
+  },
+  { prop: "required", label: "Required", control: "toggle", default: false },
+  {
+    prop: "description",
+    label: "Description",
+    control: "toggle",
+    default: true,
+    written: 'description="…"',
+  },
+  { prop: "error", label: "Error", control: "toggle", default: false, written: 'error="…"' },
+] as const;
+
+/** The example's root element, as the preview's caption writes it. */
+export const caption = '<Field label="Country">';
 
 const countries = [
   "Australia",
@@ -27,20 +56,31 @@ const frameworks = ["React", "Tailwind", "Vue", "Svelte", "Solid", "Angular"].ma
 
 const labels = ["bug", "docs", "feature", "question"].map((label) => ({ value: label, label }));
 
-export function ComboboxDemo() {
+export function ComboboxDemo({
+  labelPlacement = "above",
+  required = false,
+  description = true,
+  error = false,
+  ...preview
+}: FieldDemoOptions & Partial<ComboboxProps>) {
+  // With an error, the field shows it as it would once the person has left it.
+  const ref = useLeftField<HTMLDivElement>(error);
   return (
-    <div className="flex max-w-sm flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="combobox-demo-country" className="font-medium text-sm">
-          Country
-        </label>
+    <div ref={ref} className="flex max-w-sm flex-col gap-8">
+      <Field
+        label="Country"
+        labelPlacement={labelPlacement}
+        required={required}
+        description={description ? "Where your company is registered." : undefined}
+        error={error ? "Pick a country" : undefined}
+      >
         <Combobox
-          id="combobox-demo-country"
           items={countries}
           placeholder="Search countries"
           emptyMessage={'No countries match "{query}"'}
+          {...preview}
         />
-      </div>
+      </Field>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="combobox-demo-frameworks" className="font-medium text-sm">

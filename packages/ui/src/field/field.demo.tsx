@@ -1,47 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "../button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../card";
 import { Input } from "../input";
-import { Field } from ".";
+import { Field, type FieldProps } from ".";
 
-const fullEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+/** The props the docs preview tunes on this example, one control each. */
+export const controls = [
+  {
+    prop: "labelPlacement",
+    label: "Label",
+    control: "select",
+    default: "above",
+    options: [
+      { value: "above", label: "Above" },
+      { value: "floating", label: "Floating" },
+      { value: "side", label: "Side" },
+    ],
+  },
+  { prop: "required", label: "Required", control: "toggle", default: false },
+  {
+    prop: "description",
+    label: "Description",
+    control: "toggle",
+    default: true,
+    written: 'description="…"',
+  },
+  { prop: "error", label: "Error", control: "toggle", default: false, written: 'error="…"' },
+] as const;
 
-export function FieldDemo() {
+/** The example's root element, as the preview's caption writes it. */
+export const caption = '<Field label="Email">';
+
+export interface FieldDemoProps {
+  labelPlacement?: FieldProps["labelPlacement"];
+  required?: boolean;
+  description?: boolean;
+  error?: boolean;
+}
+
+export function FieldDemo({
+  labelPlacement = "above",
+  required = false,
+  description = true,
+  error = false,
+}: FieldDemoProps) {
   const [email, setEmail] = useState("");
-  const [username, setUsername] = useState("maya");
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // With an error, the field shows it as it would once the person has left it.
+  useEffect(() => {
+    if (!error) {
+      setEmail((current) => (current === "sam@" ? "" : current));
+      return;
+    }
+    setEmail((current) => current || "sam@");
+    formRef.current
+      ?.querySelector("input")
+      ?.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+  }, [error]);
+
   return (
-    <form className="flex max-w-sm flex-col gap-5" onSubmit={(event) => event.preventDefault()}>
-      <Field label="Display name" description="Shown on your profile and invoices.">
-        <Input defaultValue="Maya Iyer" />
-      </Field>
-      <Field
-        label="Work email"
-        required
-        error={fullEmail.test(email) ? undefined : "Enter a full email address"}
-      >
-        <Input
-          type="email"
-          placeholder="you@company.com"
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </Field>
-      <Field label="Password" description="At least 12 characters.">
-        <Input type="password" />
-      </Field>
-      <Field label="Username" description="Letters, numbers and dashes.">
-        <Input
-          maxLength={20}
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-        />
-      </Field>
-      <Field label="Team ID" description="Set by your admin.">
-        <Input defaultValue="acme-7c1" disabled />
-      </Field>
-      <Field label="Name" orientation="horizontal">
-        <Input defaultValue="Maya Iyer" />
-      </Field>
-    </form>
+    <Card className="mx-auto w-full max-w-sm">
+      <CardHeader>
+        <CardTitle>Create your account</CardTitle>
+        <CardDescription>We'll send a link to confirm it.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form
+          ref={formRef}
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={(event) => event.preventDefault()}
+        >
+          <Field
+            label="Email"
+            labelPlacement={labelPlacement}
+            required={required}
+            description={description ? "We never share it." : undefined}
+            error={error ? "Enter an email address like name@example.com." : undefined}
+          >
+            <Input
+              type="email"
+              autoComplete="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+            />
+          </Field>
+          <Button type="submit">Continue</Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

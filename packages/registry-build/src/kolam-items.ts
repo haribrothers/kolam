@@ -1,7 +1,19 @@
 import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
-import { inlineStyles, inlineSystem, linkItemImports, tidyImports } from "./inline-styles.ts";
+import { blockMarkdown } from "./block-markdown.ts";
+import type { EffectMeta } from "./effect-controls.ts";
+import { writeEffectItems } from "./effect-items.ts";
+import {
+  inlineStyles,
+  inlineSystem,
+  type LibTarget,
+  linkBlockImports,
+  linkItemImports,
+  tidyImports,
+} from "./inline-styles.ts";
+import { type ItemPackages, librariesFor, packagesThroughUses } from "./libraries.ts";
+import { readPackageMajors } from "./library-versions.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -23,16 +35,20 @@ interface ComponentItemJson {
  * Turns Kolam's component folders into a standard registry source project: one file per
  * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
  * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
- * registry publishes inside the item and as `<name>.md`.
- * The result builds with the same checks as any other registry.
+ * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
+ * controls to its `meta`. The component effects beside the components (`packages/ui/effects`)
+ * join them as items of kind `effect`, and the blocks (`packages/ui/blocks`) as items of kind
+ * `block`. The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(
   uiSrc: string,
   outDir: string,
   docs: ReadonlyMap<string, string> = new Map(),
+  effects: EffectMeta = new Map(),
 ): Promise<RegistryManifest> {
   await rm(outDir, { recursive: true, force: true });
   const system = await readSystem(path.join(uiSrc, "..", "system"));
+  const libTargets = await readLibTargets(path.join(uiSrc, "..", "lib"));
   const items: RegistryManifest["items"] = [];
   for (const name of (await readdir(uiSrc)).sort()) {
     const folder = path.join(uiSrc, name);
@@ -46,10 +62,20 @@ export async function writeSourceProject(
     const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
     // A component that uses no primitive is one <name>.tsx file that serves both primitives.
     const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
-    const meta = item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {};
+    const fullMeta = { ...item.meta, ...effects.get(name) };
+    const meta = Object.keys(fullMeta).length > 0 ? { meta: fullMeta } : {};
     const docsFile = await writeDocs(outDir, name, docs.get(name));
     if (
-      await emit(outDir, `registry/ui/${name}.tsx`, folder, `${name}.tsx`, styles, system, item)
+      await emit(
+        outDir,
+        `registry/ui/${name}.tsx`,
+        folder,
+        `${name}.tsx`,
+        styles,
+        system,
+        item,
+        libTargets,
+      )
     ) {
       items.push({
         name: item.name,
@@ -68,7 +94,16 @@ export async function writeSourceProject(
       continue;
     }
     const primitives: ("base-ui" | "radix")[] = ["base-ui"];
-    await emit(outDir, `registry/ui/${name}.tsx`, folder, "base-ui.tsx", styles, system, item);
+    await emit(
+      outDir,
+      `registry/ui/${name}.tsx`,
+      folder,
+      "base-ui.tsx",
+      styles,
+      system,
+      item,
+      libTargets,
+    );
     const hasRadix = await emit(
       outDir,
       `registry/radix/${name}.tsx`,
@@ -77,6 +112,7 @@ export async function writeSourceProject(
       styles,
       system,
       item,
+      libTargets,
     );
     if (hasRadix) primitives.push("radix");
 
@@ -103,7 +139,18 @@ export async function writeSourceProject(
       ...meta,
     });
   }
-  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir)));
+  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
+  items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
+  items.push(
+    ...(await writeBlockItems(
+      path.join(uiSrc, "..", "blocks"),
+      outDir,
+      libTargets,
+      docs,
+      new Map(items.map((entry) => [entry.name, entry])),
+      await readPackageMajors(path.join(uiSrc, "..")),
+    )),
+  );
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
@@ -128,13 +175,38 @@ async function writeDocs(
 
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "lib";
+  /** The alias folder the module installs into instead of `lib`, such as `components`. */
+  target?: LibTarget;
+}
+
+/** The lib items that install outside the lib folder, by name, with the folder they go to. */
+async function readLibTargets(libDir: string): Promise<Record<string, LibTarget>> {
+  const targets: Record<string, LibTarget> = {};
+  let names: string[] = [];
+  try {
+    names = await readdir(libDir);
+  } catch {
+    return targets;
+  }
+  for (const name of names) {
+    const file = path.join(libDir, name, "item.json");
+    if (!(await exists(file))) continue;
+    const item = JSON.parse(await readFile(file, "utf8")) as LibItemJson;
+    if (item.target) targets[item.name] = item.target;
+  }
+  return targets;
 }
 
 /**
- * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`) into lib
- * items: plain modules with no primitive, installed into the project's lib folder.
+ * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`, or
+ * `<name>.tsx` for a module with React components) into lib items: plain modules with no
+ * primitive, installed into the project's lib folder, or the folder `target` names.
  */
-async function writeLibItems(libDir: string, outDir: string): Promise<RegistryManifest["items"]> {
+async function writeLibItems(
+  libDir: string,
+  outDir: string,
+  libTargets: Readonly<Record<string, LibTarget>>,
+): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
   try {
     names = (await readdir(libDir)).sort();
@@ -152,10 +224,14 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
     if (item.kind !== "lib") {
       throw new Error(`${folder}/item.json has kind ${item.kind}; items in lib/ are kind lib.`);
     }
-    const target = `registry/lib/${name}.ts`;
-    const source = await readFile(path.join(folder, `${name}.ts`), "utf8");
+    const file = (await exists(path.join(folder, `${name}.tsx`))) ? `${name}.tsx` : `${name}.ts`;
+    const target = `registry/lib/${file}`;
+    const source = await readFile(path.join(folder, file), "utf8");
     await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
-    await writeFile(path.join(outDir, target), tidyImports(linkItemImports(source, item)));
+    await writeFile(
+      path.join(outDir, target),
+      tidyImports(linkItemImports(source, item, libTargets)),
+    );
     items.push({
       name: item.name,
       kind: "lib",
@@ -165,10 +241,109 @@ async function writeLibItems(libDir: string, outDir: string): Promise<RegistryMa
       ...(item.summary ? { summary: item.summary } : {}),
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
-      files: [target],
+      files: [item.target ? { path: target, target: item.target } : target],
     });
   }
   return items;
+}
+
+interface BlockItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
+  kind: "block";
+}
+
+/**
+ * Turns the block folders (`packages/ui/blocks/<name>/`, holding `item.json` and the block's
+ * files) into block items: every file but the tests, with imports of components and lib modules
+ * pointed at the project's aliases, installed together into `components/blocks/<name>/`. Each
+ * block's docs are its entry in `docs`, or else Markdown made from its description, install
+ * command, the libraries it and the items it uses (`others`) are built on, `meta.preview` page
+ * and code, served as `/r/<name>.md`.
+ */
+async function writeBlockItems(
+  blocksDir: string,
+  outDir: string,
+  libTargets: Readonly<Record<string, LibTarget>>,
+  docs: ReadonlyMap<string, string>,
+  others: ReadonlyMap<string, ItemPackages>,
+  majors: Readonly<Record<string, string>>,
+): Promise<RegistryManifest["items"]> {
+  let names: string[] = [];
+  try {
+    names = (await readdir(blocksDir)).sort();
+  } catch {
+    return [];
+  }
+  const items: RegistryManifest["items"] = [];
+  for (const name of names) {
+    const folder = path.join(blocksDir, name);
+    if (!(await stat(folder)).isDirectory()) continue;
+    const item = JSON.parse(
+      await readFile(path.join(folder, "item.json"), "utf8"),
+    ) as BlockItemJson;
+    if (item.name !== name) {
+      throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
+    }
+    if (item.kind !== "block") {
+      throw new Error(
+        `${folder}/item.json has kind ${item.kind}; items in blocks/ are kind block.`,
+      );
+    }
+    const files = (await readdir(folder))
+      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
+      .sort();
+    await mkdir(path.join(outDir, "registry/blocks", name), { recursive: true });
+    const installed: { name: string; code: string }[] = [];
+    for (const file of files) {
+      const source = await readFile(path.join(folder, file), "utf8");
+      const code = tidyImports(linkBlockImports(source, item, libTargets));
+      await writeFile(path.join(outDir, "registry/blocks", name, file), code);
+      installed.push({ name: file, code });
+    }
+    // The block's own file comes first in its Markdown, then the files it imports.
+    installed.sort((a, b) => Number(isMain(b.name, name)) - Number(isMain(a.name, name)));
+    const preview = typeof item.meta?.preview === "string" ? item.meta.preview : undefined;
+    const libraries = librariesFor(
+      packagesThroughUses(name, new Map([...others, [name, item]])),
+      majors,
+      name,
+    );
+    const docsFile = await writeDocs(
+      outDir,
+      name,
+      docs.get(name) ??
+        blockMarkdown({
+          name,
+          title: item.title,
+          summary: item.summary,
+          uses: item.uses ? [...item.uses].sort() : undefined,
+          packages: item.packages ? [...item.packages].sort() : undefined,
+          libraries,
+          preview,
+          files: installed,
+        }),
+    );
+    items.push({
+      name: item.name,
+      kind: "block",
+      version: item.version,
+      title: item.title,
+      ...(item.status ? { status: item.status } : {}),
+      ...(item.summary ? { summary: item.summary } : {}),
+      ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+      ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
+      files: [`registry/blocks/${name}/*`],
+      ...docsFile,
+      ...(item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {}),
+    });
+  }
+  return items;
+}
+
+async function exists(file: string): Promise<boolean> {
+  return stat(file).then(
+    () => true,
+    () => false,
+  );
 }
 
 /** The shared system modules (`packages/ui/system/*.ts`), by name. */
@@ -196,6 +371,7 @@ async function emit(
   styles: string,
   system: Readonly<Record<string, string>>,
   item: Pick<ComponentItemJson, "name" | "uses">,
+  libTargets: Readonly<Record<string, LibTarget>>,
 ): Promise<boolean> {
   let component: string;
   try {
@@ -206,6 +382,14 @@ async function emit(
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
   const joined = styles ? inlineStyles(component, styles) : component;
-  await writeFile(destination, tidyImports(linkItemImports(inlineSystem(joined, system), item)));
+  await writeFile(
+    destination,
+    tidyImports(linkItemImports(inlineSystem(joined, system), item, libTargets)),
+  );
   return true;
+}
+
+/** Whether a file is the block's own file, `<name>.tsx`, rather than one it imports. */
+function isMain(file: string, name: string): boolean {
+  return file === `${name}.tsx` || file === `${name}.ts`;
 }

@@ -11,7 +11,12 @@ import {
   controlHeight,
   disabledControl,
   fieldFocus,
+  fieldSurface,
   focusRing,
+  invalidField,
+  outlineButtonSurface,
+  overlayRadius,
+  overlaySurface,
   touchHitArea,
   touchTarget,
 } from "../../system/control";
@@ -52,11 +57,12 @@ function contrastRatio(a: string, b: string): number | null {
 export const colorPickerStyles = tv({
   slots: {
     trigger: [
-      "inline-flex w-full cursor-pointer select-none items-center gap-2 rounded-control border border-input bg-surface px-2.5 text-foreground text-sm",
+      "inline-flex w-full cursor-pointer select-none items-center gap-2 px-2.5 text-foreground text-sm",
+      fieldSurface,
       "transition-[border-color,box-shadow] duration-(--duration-fast) ease-standard hover:border-input-hover",
       controlHeight.md,
       touchTarget,
-      "focus-visible:border-ring focus-visible:shadow-focus-halo outline-none",
+      "[--tw-ring-shadow:inset_0_0_#0000] focus-visible:border-ring focus-visible:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))] outline-none",
       "data-popup-open:border-ring data-[state=open]:border-ring",
       disabledControl,
     ],
@@ -65,7 +71,7 @@ export const colorPickerStyles = tv({
     triggerText: "font-mono uppercase [direction:ltr] [unicode-bidi:isolate]",
     // On touch screens the sliders sit 44 px apart, so their thumbs never share a tap.
     panel: "flex w-60 flex-col gap-3 p-3 text-foreground pointer-coarse:gap-8",
-    surface: "rounded-overlay border border-border bg-popover shadow-overlay",
+    surface: [overlayRadius, overlaySurface],
     popup: [
       "z-(--z-modal) origin-(--transform-origin) outline-none",
       // Fades and grows from 95 %; with reduced motion only the fade is left.
@@ -75,7 +81,7 @@ export const colorPickerStyles = tv({
     ],
     area: "relative h-36 w-full cursor-crosshair touch-none select-none rounded-badge",
     thumb: [
-      "absolute size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
+      "absolute size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[length:var(--color-picker-thumb-border-width,2px)] shadow-pop ring-1 ring-foreground/30",
       focusRing,
       touchHitArea,
     ],
@@ -83,22 +89,24 @@ export const colorPickerStyles = tv({
     checker:
       "bg-[repeating-conic-gradient(var(--muted)_0%_25%,var(--surface)_0%_50%)] bg-size-[8px_8px]",
     sliderThumb: [
-      "absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-2 shadow-pop ring-1 ring-foreground/30",
+      "absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 cursor-grab rounded-full border-[length:var(--color-picker-thumb-border-width,2px)] shadow-pop ring-1 ring-foreground/30",
       focusRing,
       touchHitArea,
     ],
     row: "flex items-start gap-2",
     hexField: "flex min-w-0 flex-1 flex-col gap-1",
     hex: [
-      "w-full min-w-0 rounded-control border border-input bg-surface px-2.5 font-mono text-foreground text-sm uppercase [unicode-bidi:plaintext]",
+      "w-full min-w-0 px-2.5 font-mono text-foreground text-sm uppercase [unicode-bidi:plaintext]",
+      fieldSurface,
       controlHeight.md,
       touchTarget,
-      "aria-invalid:border-danger aria-invalid:shadow-invalid-halo",
+      invalidField,
       fieldFocus,
     ],
     hexError: "text-danger-text text-xs",
     iconButton: [
-      "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control border border-input bg-surface text-foreground hover:bg-hover",
+      "inline-flex shrink-0 cursor-pointer items-center justify-center text-foreground hover:bg-hover",
+      outlineButtonSurface,
       controlHeight.md,
       "w-control [&_svg]:size-icon-sm",
       touchTarget,

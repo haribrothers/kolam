@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 test.describe("PhoneInput", () => {
   test.beforeEach(async ({ page }) => {
@@ -51,4 +52,13 @@ test.describe("PhoneInput", () => {
     const box = field.locator("..");
     expect(await box.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe("none");
   });
+});
+
+floatingLabelTests({
+  item: "phone-input",
+  surface: "[data-slot=phone-input] > div",
+  rest: async (field, page) => {
+    await field.getByRole("textbox").fill("");
+    await leave(page);
+  },
 });

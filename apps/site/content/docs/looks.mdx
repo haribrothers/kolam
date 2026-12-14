@@ -1,0 +1,116 @@
+---
+title: Looks
+description: One set of components, five looks. A look changes borders, depth, surfaces, fields and press feedback. Your theme's colours, radius, density and type stay yours.
+release: internal
+phase: 3
+full: true
+---
+
+<LooksIntro />
+
+## The five looks
+
+Every look works with every theme and mode. Each one suggests a motion scheme, and some suggest a
+radius or an effect; `theme set` asks before it applies them.
+
+<LookCards />
+
+## Set a look
+
+A look is a block of tokens in your `tailwind.css`, between `/* kolam:look glass */` and
+`/* kolam:look end */`. The CLI writes it and records the look in `kolam.json`.
+
+<Columns>
+
+```bash
+# the whole project
+npx kolamui theme set look=glass
+
+# a new project
+npx kolamui init --look glass
+
+# one part of a page
+npx kolamui theme set look=brutal --scoped
+```
+
+<Column>
+
+```json
+// kolam.json
+{
+  "look": "glass",
+  "motion": { "scheme": "expressive" }
+}
+```
+
+```html
+<!-- with --scoped -->
+<section data-look="brutal">…</section>
+```
+
+</Column>
+
+</Columns>
+
+## Tokens each look sets
+
+<LookTokens />
+
+## Glass in detail
+
+Glass needs something behind it. It sets `--look-backdrop` to a soft colour field on the page, and
+three attributes tell it how each surface sits over what is behind.
+
+<Cards columns={3}>
+  <Card title="data-chrome">
+    Headers and sidebars. See-through at the top of the page, turning solid as the page scrolls
+    under them.
+  </Card>
+  <Card title="data-float">
+    Controls that float over content: a player, a toolbar, a map's zoom buttons.
+  </Card>
+  <Card title="data-backdrop">
+    On a photo or video: `dark`, `light` or `busy`, so its floating controls stay readable.
+  </Card>
+</Cards>
+
+<Columns>
+
+```html
+<header data-chrome>…</header>
+
+<figure data-backdrop="dark">
+  <img src="aurora.webp" alt="…" />
+  <div data-float><PlayerControls /></div>
+</figure>
+```
+
+| Hint    | Floating controls get                          |
+| ------- | ---------------------------------------------- |
+| `dark`  | A dark tint with fixed light text              |
+| `light` | A light tint with fixed dark text              |
+| `busy`  | A more solid surface in the page's own colours |
+
+</Columns>
+
+Only Glass reacts to the hints; other looks keep their solid surfaces. With reduced transparency
+(the system setting, or `<ThemeProvider transparency="reduce">`) or high contrast, every glass
+surface turns solid.
+
+## Liquid and the moving highlight
+
+Two effects make glass feel like a material. Both draw only in the Glass look, and neither draws in
+high contrast or with reduced transparency.
+
+<GlassEffects />
+
+## Accessibility
+
+- Text on see-through surfaces keeps at least 4.5:1 contrast over the look's own backdrop, in light
+  and dark.
+- Reduced transparency and high contrast reset the see-through tokens, so every surface is solid.
+- Reduced motion stops the moving highlight and every animated background.
+- Focus rings stay visible in every look, including over glass and photos.
+- Over your own photos and video, set `data-backdrop` so floating controls stay readable.
+
+<LooksBand />

@@ -66,6 +66,21 @@ export const componentSystem: Record<string, SystemRow> = {
     ],
   },
   "aspect-ratio": { note: "A frame for media: it takes the corners of what it holds." },
+  attachment: {
+    corners: [
+      [s("attachment-chip"), "control"],
+      [`${s("attachment-thumbnail")} img`, "control"],
+      [`${s("attachment-thumbnail")} ${s("button")}`, "full"],
+      [`${s("attachment")}[data-kind="image"] > img`, "card"],
+    ],
+    focusExceptions: [
+      [
+        `${s("attachment-name")}[href]`,
+        "The name's link covers the whole chip, so its ring is drawn around the chip.",
+      ],
+    ],
+    note: "A 48 px chip in the prompt or a message; only the remove button and the link are controls.",
+  },
   autocomplete: {
     corners: [
       [s("autocomplete-input"), "control"],
@@ -85,6 +100,31 @@ export const componentSystem: Record<string, SystemRow> = {
   button: {
     corners: [[s("button"), "control"]],
     sizes: { sizes: allSizes, part: s("button") },
+  },
+  bubble: {
+    corners: [[s("bubble-reaction"), "full"]],
+    note: "The surface keeps 16 px corners, 4 px where it groups; reactions are 24 px pills.",
+  },
+  marker: {
+    corners: [
+      [`${s("marker")}[data-variant="bordered"]`, "overlay"],
+      [`${s("marker-action")} ${s("button")}`, "control"],
+    ],
+    note: "Lines of text on the thread; only a bordered row has a surface, and its action is a button.",
+  },
+  "message-scroller": {
+    corners: [["[data-scroller-jump]", "full"]],
+    focusExceptions: [
+      [
+        s("message-scroller-viewport"),
+        "A scroll region clips what sits outside it, so its ring is drawn inside the edge.",
+      ],
+    ],
+    note: "The conversation fills its parent; only the jump button is a control, a 32 px pill.",
+  },
+  message: {
+    corners: [[`${s("message-actions")} ${s("button")}`, "control"]],
+    note: "Text on the thread: a user's words sit in a bubble, and the actions are 28 px icon buttons.",
   },
   "button-group": {
     corners: [
@@ -180,6 +220,10 @@ export const componentSystem: Record<string, SystemRow> = {
   field: { note: "Wraps a control, which keeps its own corners and focus." },
   "file-upload": { corners: [[`${s("file-upload")} .border-dashed`, "card"]] },
   "hover-card": { corners: [[s("hover-card-content"), "overlay"]] },
+  icon: { note: "A drawing in the text colour: no corners, focus or sizes of its own." },
+  illustration: {
+    note: "A picture in the theme's colours: no corners, focus or sizes of its own.",
+  },
   input: {
     corners: [[`${s("input")} > input`, "control"]],
     sizes: { sizes: allSizes, part: s("input") },
@@ -225,7 +269,7 @@ export const componentSystem: Record<string, SystemRow> = {
     sizes: { sizes: allSizes, part: s("phone-input") },
     focusExceptions: [
       [
-        "[role=combobox][aria-label='Search countries']",
+        "[aria-label=Countries] [role=combobox]",
         "The search box keeps focus while the arrow keys move the highlight through the list.",
       ],
     ],
@@ -233,6 +277,25 @@ export const componentSystem: Record<string, SystemRow> = {
   placeholder: { note: "A test item for the registry build; it never ships." },
   popover: { corners: [[s("popover-content"), "overlay"]] },
   progress: { corners: [[s("progress-indicator"), "full"]] },
+  "prompt-input": {
+    corners: [
+      [`${s("prompt-input-toolbar")} [data-prompt-send]`, "full"],
+      [`${s("prompt-input-toolbar")} [data-prompt-model]`, "control"],
+    ],
+    focusExceptions: [
+      [
+        `${s("prompt-input")} ${s("textarea")}`,
+        "The text area draws no box: the prompt input around it shows the ring edge and halo.",
+      ],
+    ],
+    disabledExceptions: [
+      [
+        `${s("prompt-input")} ${s("textarea")}`,
+        "The whole prompt input dims to 50%, so the text area inside it does not dim again.",
+      ],
+    ],
+    note: "A field with 16 px corners; its icon buttons are 28 px and Send is a 32 px circle.",
+  },
   questionnaire: { corners: [[s("questionnaire"), "card"]] },
   "radio-group": { corners: [["[role=radio]", "full"]] },
   "recurrence-editor": {
@@ -288,6 +351,12 @@ export const componentSystem: Record<string, SystemRow> = {
   spinner: { note: "A ring that turns." },
   stepper: { corners: [[s("stepper-indicator"), "full"]] },
   switch: { corners: [["[role=switch]", "full"]] },
+  "bar-list": { note: "Bars drawn to scale with full ends; nothing focusable or sized." },
+  chart: { note: "Draws inside the card around it; the chart and its legend rows show the ring." },
+  "data-table": {
+    note: "The table it draws keeps the table's corners; its controls are core items.",
+  },
+  "stat-card": { note: "Follows the layout style: radius-xl when flat, radius-3xl when inset." },
   table: { corners: [[`${s("table-container")}.border`, "card"]] },
   tabs: {
     corners: [[s("tabs-tab"), "badge"]],
@@ -322,12 +391,24 @@ export const componentSystem: Record<string, SystemRow> = {
   },
   "toggle-group": {
     corners: [
-      [`${s("toggle-group")}.border`, "control"],
-      [`${s("toggle-group")}.border > ${s("toggle-group-item")}`, "badge"],
+      [`${s("toggle-group")}[class*="--toggle-group-border-width"]`, "control"],
+      [
+        `${s("toggle-group")}[class*="--toggle-group-border-width"] > ${s("toggle-group-item")}`,
+        "badge",
+      ],
     ],
     sizes: { sizes: allSizes, part: s("toggle-group-item") },
   },
   toolbar: { corners: [[s("toolbar-button"), "badge"]] },
+  trace: {
+    corners: [
+      [s("trace"), "card"],
+      ["button[data-trace-row]", "control"],
+      [s("trace-icon"), "badge"],
+      [s("code-block-copy"), "badge"],
+    ],
+    note: "A card of 36 px rows; a row with detail is a disclosure button, and the detail holds code blocks.",
+  },
   tooltip: {
     corners: [[s("tooltip"), "badge"]],
     note: "A one-line label: it keeps the badge corner, as drawn on the overview sheet.",
@@ -342,4 +423,14 @@ export const componentSystem: Record<string, SystemRow> = {
     ],
   },
   typography: { note: "Text styles." },
+  // The motion effects.
+  marquee: { corners: [[s("marquee"), "control"]] },
+  "number-ticker": { note: "A number in running text." },
+  "pulli-field": { note: "A background; the section it fills sets its corners." },
+  "spotlight-card": { corners: [[s("spotlight-card"), "card"]] },
+  "text-shimmer": { note: "Text." },
+  typewriter: { note: "Text." },
+  "kolam-check": { note: "A line drawing that announces a status." },
+  "kolam-pattern": { note: "A decorative line drawing." },
+  "kolam-spinner": { note: "A line drawing that turns." },
 };

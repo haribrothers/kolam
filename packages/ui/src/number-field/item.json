@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Number field",
   "summary": "A number with step buttons, limits and locale formatting, with an optional unit and a scrubbable label. Base UI only.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
@@ -19,5 +20,16 @@
     "Home and End jump to the minimum and maximum.",
     "The Decrease and Increase buttons are named and turn disabled at the limits.",
     "A unit or error message is linked as the field's description, and an error marks it aria-invalid."
+  ],
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo"
   ]
 }

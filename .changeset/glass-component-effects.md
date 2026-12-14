@@ -1,0 +1,6 @@
+---
+"kolamui": minor
+"@kolamui/tokens": minor
+---
+
+Two component effects for the Glass look. `kolam add liquid-glass` writes `lib/effects/liquid-glass.ts`: the backdrop near the edge of every glass dialog, Select popup, `data-chrome` header and `data-float` toolbar bends towards the middle like the rim of a lens, drawn with an SVG displacement filter inside `backdrop-filter`. It runs in Chromium browsers only; Safari and Firefox keep frosted glass, and the effect attaches nothing there and logs nothing. Layers of the same size share one displacement map, a layer that changes size gets a new map once it settles, and layers larger than the window are skipped. `kolam add specular` writes `lib/effects/specular.ts` and `lib/effects/specular.css`: a soft white light (20%) on glass layers and cards follows the pointer, and with reduced motion it stays still at the top-left edge. Both draw only in the Glass look, and neither draws in high contrast or with reduced transparency: the Glass look now empties `--glass-refraction` and `--glass-liquid-blur` there with the rest of its solid list. `kolam check` now warns about an effect only when no component in the project has any of the `data-slot` names it looks for, so an effect for dialogs and Select popups no longer warns in a project with dialogs but no Select.

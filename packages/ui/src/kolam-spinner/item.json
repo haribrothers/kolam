@@ -1,0 +1,21 @@
+{
+  "name": "kolam-spinner",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kolam spinner",
+  "summary": "A kolam loop that traces round its pulli dots while something loads. It waits 300 ms before it appears, says \"Loading\" to screen readers and keeps turning, slower, with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "It keeps turning at one third of its speed, so the wait still shows.",
+    "keywords": ["loader", "loading", "spinner", "busy", "kolam", "line art", "effect"]
+  },
+  "accessibility": [
+    "It is a status region that announces its label, Loading by default; the drawing is hidden from screen readers.",
+    "It waits 300 ms before it appears, so a quick load never shows or announces it.",
+    "With reduced motion on it keeps turning, three times slower, so the wait is still visible. It is marked as essential motion.",
+    "It stops while off screen or in a hidden tab."
+  ]
+}

@@ -1,6 +1,7 @@
 import coverage from "@internal/ui/shadcn-coverage.json";
 import { markdownComponents } from "@/components/docs/markdown-components";
-import { siteEnvironment, siteUrl } from "./build.ts";
+import { phaseContext, siteEnvironment, siteUrl } from "./build.ts";
+import { componentPage } from "./components/catalog.ts";
 import {
   type CoverageEntry,
   coverageLead,
@@ -10,7 +11,23 @@ import {
 } from "./components/coverage.ts";
 import { registryItemDocs } from "./generated-data.ts";
 import { llmsFull, llmsIndex, markdownUrl, pageMarkdown } from "./llms.ts";
-import { componentItems, componentUrl, type RegistryItem } from "./registry-items.ts";
+import { showsMotionPages } from "./motion-pages.ts";
+import {
+  exitUsageJsx,
+  type PresetPageData,
+  presetCss,
+  presetHref,
+  presetJsx,
+} from "./preset-page.ts";
+import { builtPresetPages } from "./preset-pages.ts";
+import {
+  componentItems,
+  componentUrl,
+  effectItems,
+  isEffect,
+  itemPageUrl,
+  type RegistryItem,
+} from "./registry-items.ts";
 import { docsPagesInOrder, registryItems } from "./site-content.ts";
 import type { DocsPage } from "./source.ts";
 
@@ -42,7 +59,7 @@ export async function componentMarkdown(item: RegistryItem): Promise<string> {
       `npx kolamui add ${item.name}`,
       "```",
       "",
-      `Full page: [${item.title}](${componentUrl(item.name)})`,
+      `Full page: [${item.title}](${itemPageUrl(item)})`,
     ].join("\n"),
     siteUrl,
   });
@@ -67,7 +84,7 @@ export function componentsIndexMarkdown(items: readonly RegistryItem[]): string 
 export async function coverageMarkdown(): Promise<string> {
   const entries = coverage as CoverageEntry[];
   const pages = (await registryItems())
-    .filter((item) => item.kind === "component")
+    .filter((item) => item.kind === "component" && !isEffect(item))
     .map((item) => ({
       name: item.name,
       title: item.title,
@@ -107,18 +124,90 @@ export const coveragePage = { title: "shadcn/ui coverage", url: coverageUrl };
 
 /**
  * The components with a generated page: those without a content page of their own at
- * `/docs/components/<name>`.
+ * `/docs/components/<name>`. Effects are left out: their pages are at `/effects/<name>`.
  */
 export async function componentPageItems(): Promise<RegistryItem[]> {
   const contentUrls = new Set(docsPagesInOrder().map((page) => page.url));
   return componentItems(await registryItems()).filter(
-    (item) => !contentUrls.has(componentUrl(item.name)),
+    (item) => !isEffect(item) && !contentUrls.has(componentUrl(item.name)),
+  );
+}
+
+/**
+ * The effects and component effects with a page at `/effects/<name>`: none where this build
+ * leaves those pages out.
+ */
+export async function effectPageItems(): Promise<RegistryItem[]> {
+  if (!showsMotionPages(siteEnvironment, phaseContext)) return [];
+  const items = await registryItems();
+  return [...componentItems(items).filter(isEffect), ...effectItems(items)].sort((a, b) =>
+    a.title.localeCompare(b.title),
+  );
+}
+
+/** A table cell's text, with no pipe to end the cell early. */
+const cell = (text: string) => text.replace(/\|/g, "\\|");
+
+/** The Markdown of a preset's page: usage, reduced motion, timing and related presets. */
+export function presetMarkdown(page: PresetPageData): string {
+  const defaults = page.code.defaults;
+  const usage = page.exit ? exitUsageJsx(page.code) : presetJsx(page.code, defaults, "card");
+  return pageMarkdown({
+    title: page.name,
+    description: page.lead,
+    body: [
+      `Tags: ${page.tags.join(", ")}. Tune it in the playground on [its page](${presetHref(page.name)}).`,
+      "",
+      "## Usage",
+      "",
+      "```bash",
+      "npx kolamui add motion",
+      "```",
+      "",
+      "Adds `components/motion.tsx` and installs `@kolamui/motion`. Every preset comes with it.",
+      "",
+      "```tsx",
+      usage,
+      "```",
+      "",
+      "```css",
+      presetCss(page.code, defaults, "card"),
+      "```",
+      "",
+      "## Reduced motion",
+      "",
+      page.reducedText,
+      "",
+      "## Timing",
+      "",
+      "| Property | Default | Token | Notes |",
+      "| --- | --- | --- | --- |",
+      ...page.timing.map(
+        (row) =>
+          `| ${cell(row.property)} | ${cell(row.value)} | ${cell(row.token)} | ${cell(row.notes)} |`,
+      ),
+      "",
+      "## Related presets",
+      "",
+      ...page.related.map(
+        (other) =>
+          `- [${other.name}](${markdownUrl(presetHref(other.name))}): ${other.description}`,
+      ),
+    ].join("\n"),
+    siteUrl,
+  });
+}
+
+/** The component and effect pages, by title, as llms.txt and llms-full.txt list them. */
+async function itemPageItems(): Promise<RegistryItem[]> {
+  return [...(await componentPageItems()), ...(await effectPageItems())].sort((a, b) =>
+    a.title.localeCompare(b.title),
   );
 }
 
 /** `/llms.txt` for this build. */
 export async function llmsIndexText(): Promise<string> {
-  const components = await componentPageItems();
+  const components = await itemPageItems();
   return llmsIndex({
     docs: [
       ...docsPagesInOrder().map((page) => ({
@@ -128,23 +217,35 @@ export async function llmsIndexText(): Promise<string> {
       })),
       coveragePage,
     ],
+    // A component's examples follow its line, in the preview's order; an effect's playground
+    // takes the place of examples, so it has none.
     components: components.map((item) => ({
       title: item.title,
-      url: componentUrl(item.name),
+      url: itemPageUrl(item),
       summary: item.summary,
+      examples: componentPage(item.name)?.examples.map((example) => example.title),
+    })),
+    motion: builtPresetPages().map((page) => ({
+      title: page.name,
+      url: presetHref(page.name),
+      summary: page.lead,
     })),
     siteUrl,
   });
 }
 
-/** Every page's Markdown in sidebar order: the content pages, then the component pages. */
+/**
+ * Every page's Markdown in sidebar order: the content pages, then the component pages, then the
+ * motion preset pages.
+ */
 export async function allPagesMarkdown(): Promise<string[]> {
   const docs = await Promise.all(docsPagesInOrder().map(docsPageMarkdown));
-  const components = await componentPageItems();
+  const components = await itemPageItems();
   return [
     ...docs,
     await coverageMarkdown(),
     ...(await Promise.all(components.map(componentMarkdown))),
+    ...builtPresetPages().map(presetMarkdown),
   ];
 }
 

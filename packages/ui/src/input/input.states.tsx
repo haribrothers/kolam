@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { SearchIcon } from "../../demo/icons";
+import { Field } from "../field";
 import { Input } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -65,6 +66,16 @@ export function InputStates() {
         <Input aria-label="Small" size="sm" placeholder="sm 32" />
         <Input aria-label="Medium" placeholder="md 38" />
         <Input aria-label="Large" size="lg" placeholder="lg 44" />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Email" labelPlacement="floating">
+          <Input type="email" />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Email" labelPlacement="floating">
+          <Input type="email" defaultValue="maya@acme.dev" />
+        </Field>
       </Panel>
     </div>
   );

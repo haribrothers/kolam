@@ -72,7 +72,7 @@ function CliSectionLabel({ children }: { children: ReactNode }) {
   );
 }
 
-/** The note under the init page's Flags card. */
+/** The note under the init page's All flags table. */
 function InitNote({ children }: { children: ReactNode }) {
   return (
     <div className="text-muted-foreground text-sm [&_code]:font-mono [&_code]:text-foreground [&_code]:text-xs">

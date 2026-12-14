@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Pagination",
   "summary": "Moves between pages of results, numbered or compact, with real links that work without JavaScript and an optional page size picker.",
-  "uses": ["select"],
+  "uses": ["icon", "select"],
   "packages": ["tailwind-variants"],
   "meta": {
     "category": "navigation",
@@ -17,5 +17,12 @@
     "Every enabled page and arrow control is its own Tab stop, and the arrows are named Previous page and Next page.",
     "Previous page is disabled on the first page and Next page on the last.",
     "In the compact variant the page count is a polite live region, and the ellipses are hidden from screen readers."
+  ],
+  "tokens": [
+    "--button-border-width",
+    "--border-width-control",
+    "--button-border-color",
+    "--border-color-control",
+    "--button-outline-bg"
   ]
 }

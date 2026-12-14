@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Phone input",
   "summary": "A country select and a number field that formats as you type and stores E.164.",
+  "uses": ["icon"],
   "packages": ["libphonenumber-js", "tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
@@ -19,5 +20,24 @@
     "Enter opens the country list with focus in a field named Search countries, and typing filters it.",
     "A length or error message is linked as the field's description and marks it aria-invalid.",
     "With reduced motion on, the country list fades in with no scale."
+  ],
+  "tokens": [
+    "--field-focus-halo",
+    "--field-invalid-halo",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

@@ -10,8 +10,11 @@ import {
   readComponentDocs,
   renderToAsChild,
   withoutForcedStates,
+  withoutPreviewControls,
+  withoutPreviewProps,
 } from "../src/component-docs.ts";
 import { componentMarkdown, componentPrompt, installNote } from "../src/component-markdown.ts";
+import { readEffectMeta } from "../src/effect-controls.ts";
 import { writeSourceProject } from "../src/kolam-items.ts";
 import { writeRegistryFolder } from "../src/write-output.ts";
 
@@ -38,6 +41,7 @@ const doc = (name: string) => {
 async function uiCopy(names: string[]): Promise<string> {
   const root = await mkdtemp(path.join(work, "ui-"));
   await cp(path.join(uiRoot, "tsconfig.json"), path.join(root, "tsconfig.json"));
+  await cp(path.join(uiRoot, "package.json"), path.join(root, "package.json"));
   await cp(path.join(uiRoot, "system"), path.join(root, "system"), { recursive: true });
   await cp(path.join(uiRoot, "demo"), path.join(root, "demo"), { recursive: true });
   await cp(path.join(uiSrc, "primitives.tsx"), path.join(root, "src/primitives.tsx"));
@@ -115,6 +119,53 @@ describe("US-CMP-43 Build every component page from one template", () => {
     expect(withoutForcedStates("<A\n  data-state-focus\n/>")).toBe("<A\n/>");
   });
 
+  it("leaves the preview's controls and caption out of an example's source", () => {
+    const field = doc("field").examples.find((example) => example.slug === "default");
+    const source = field?.source["base-ui"] ?? "";
+    expect(source).toContain("export function FieldDemo(");
+    expect(source).not.toContain("export const controls");
+    expect(source).not.toContain("export const caption");
+    expect(source).not.toContain("The props the docs preview tunes");
+    expect(
+      withoutPreviewControls(
+        'import { A } from ".";\n\n/** Tuned. */\nexport const controls = [\n  { prop: "a" },\n] as const;\n\nexport const caption = "<A>";\n\nexport function ADemo() {}\n',
+      ),
+    ).toBe('import { A } from ".";\n\nexport function ADemo() {}\n');
+  });
+
+  it("leaves the props the preview passes a default example out of its source", () => {
+    const button = doc("button").examples.find((example) => example.slug === "default");
+    const source = button?.source["base-ui"] ?? "";
+    expect(source).toContain("export function ButtonDemo() {");
+    expect(source).toContain("<Button>Default</Button>");
+    expect(source).not.toContain("preview");
+    expect(source).not.toContain("ButtonProps");
+    expect(
+      withoutPreviewControls(
+        'import type { ComponentProps } from "react";\nimport { A, type AProps, type B } from ".";\n\nexport function ADemo(preview: Partial<AProps>) {\n  return <A x="1" {...preview} />;\n}\nconst b: B = 1;\n',
+      ),
+    ).toBe(
+      'import { A, type B } from ".";\n\nexport function ADemo() {\n  return <A x="1" />;\n}\nconst b: B = 1;\n',
+    );
+  });
+
+  it("keeps a form control example's Field options and leaves out the rest the preview passes", () => {
+    const input = doc("input").examples.find((example) => example.slug === "default");
+    const source = input?.source["base-ui"] ?? "";
+    expect(source).toContain('labelPlacement = "above",');
+    expect(source).toContain("}: FieldDemoOptions) {");
+    expect(source).not.toContain("preview");
+    expect(source).not.toContain("InputProps");
+    expect(source).not.toContain("export const controls");
+    expect(
+      withoutPreviewProps(
+        'import { A, type AProps } from ".";\n\nexport function ADemo({\n  size = "md",\n  ...preview\n}: Options & Partial<Omit<AProps, "error">>) {\n  return <A size={size} {...preview} />;\n}\n',
+      ),
+    ).toBe(
+      'import { A } from ".";\n\nexport function ADemo({\n  size = "md",\n}: Options) {\n  return <A size={size} />;\n}\n',
+    );
+  });
+
   it("gives every component a summary, an install command, an example and accessibility notes", () => {
     for (const component of docs) {
       expect(component.summary, component.name).not.toBe("");
@@ -162,12 +213,12 @@ describe("US-CMP-43 Build every component page from one template", () => {
     expect(markdown).toContain(doc("dialog").summary);
     expect(markdown).toContain("npx kolamui add dialog");
     expect(markdown).toContain(
-      "Adds `components/ui/dialog.tsx` and, if missing, `button` and `drawer`.",
+      "Adds `components/ui/dialog.tsx` and, if missing, `button`, `drawer` and `icon`.",
     );
     expect(markdown).toContain('| `adaptive` | `"auto" \\| "dialog" \\| "drawer"` | `"auto"` |');
     for (const note of doc("dialog").accessibility) expect(markdown).toContain(`- ${note}`);
     expect(installNote(doc("dialog"))).toBe(
-      "Adds components/ui/dialog.tsx and, if missing, button and drawer.",
+      "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon.",
     );
     expect(componentPrompt(doc("dialog"))).toContain("npx kolamui add dialog");
   });
@@ -175,7 +226,12 @@ describe("US-CMP-43 Build every component page from one template", () => {
   it("serves the same Markdown as /r/<name>.md and in the built item's docs", async () => {
     const out = path.join(work, "registry");
     const markdown = new Map(docs.map((d) => [d.name, componentMarkdown(d)]));
-    const manifest = await writeSourceProject(uiSrc, path.join(work, "source"), markdown);
+    const manifest = await writeSourceProject(
+      uiSrc,
+      path.join(work, "source"),
+      markdown,
+      await readEffectMeta(uiSrc, docs),
+    );
     const result = await buildRegistry(manifest, {
       root: path.join(work, "source"),
       staging: true,

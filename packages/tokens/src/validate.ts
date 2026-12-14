@@ -1,4 +1,5 @@
 import { colorModes } from "./contrast";
+import { lookProblems } from "./looks";
 import type { Tokens } from "./types";
 
 /** Every token group whose entries need a usage note, as [group, entries]. */
@@ -18,7 +19,10 @@ function notedGroups(tokens: Tokens): [string, { name: string; usage?: string }[
     ["motion.easing", tokens.motion.easing],
     ["motion.spring", tokens.motion.spring],
     ["motion.stagger", tokens.motion.stagger],
+    ["motion.depth", tokens.motion.depth],
+    ["motion.moments", tokens.motion.moments.tokens],
     ["aliases", tokens.aliases.tokens],
+    ["look", tokens.look.tokens],
     ["type", tokens.type.groups.flatMap((g) => g.styles)],
   ];
 }
@@ -57,6 +61,8 @@ export function validateTokens(tokens: Tokens): string[] {
         problems.push(`Token "${token.name}" (${group}) has no usage note.`);
     }
   }
+
+  for (const look of tokens.looks.items) problems.push(...lookProblems(tokens, look));
   return problems;
 }
 

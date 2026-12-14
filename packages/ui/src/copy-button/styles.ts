@@ -18,9 +18,9 @@ export const copyButtonStyles = tv({
     // Over the button and the text before it, so the confirmation never moves the text.
     pill: "pointer-events-none absolute inset-y-0 end-0 flex items-center gap-1 rounded-badge bg-success-subtle px-2 text-success-text",
     message:
-      "absolute end-0 top-full z-(--z-tooltip) mt-1 w-max max-w-64 rounded-badge border border-border bg-popover px-2 py-1.5 text-foreground text-xs shadow-overlay",
+      "absolute end-0 top-full z-(--z-tooltip) mt-1 w-max max-w-64 rounded-badge border-[length:var(--overlay-border-width,var(--border-width-surface,1px))] border-[color:var(--overlay-border-color,var(--border-color-surface,var(--border)))] bg-[var(--overlay-bg,var(--popover))] shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))] backdrop-filter-[var(--overlay-filter,none)] px-2 py-1.5 text-foreground text-xs",
     fallback:
-      "mt-1.5 block w-full rounded-badge border border-input bg-surface px-1.5 py-0.5 font-mono text-xs",
+      "mt-1.5 block w-full rounded-badge border-[length:var(--field-border-width,var(--border-width-control,1px))] border-[color:var(--field-border-color,var(--border-color-control,var(--input)))] bg-[var(--field-bg,var(--surface))] px-1.5 py-0.5 font-mono text-xs",
   },
   variants: {
     variant: {

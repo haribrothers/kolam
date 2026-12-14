@@ -1,5 +1,36 @@
+"use client";
+
+import { type FieldDemoOptions, useLeftField } from "../../demo/field";
 import { Button } from "../button";
-import { NativeSelect } from ".";
+import { Field } from "../field";
+import { NativeSelect, type NativeSelectProps } from ".";
+
+/** The Field options the docs preview tunes on this example, beside the control's own props. */
+export const controls = [
+  {
+    prop: "labelPlacement",
+    label: "Label",
+    control: "select",
+    default: "above",
+    options: [
+      { value: "above", label: "Above" },
+      { value: "floating", label: "Floating" },
+      { value: "side", label: "Side" },
+    ],
+  },
+  { prop: "required", label: "Required", control: "toggle", default: false },
+  {
+    prop: "description",
+    label: "Description",
+    control: "toggle",
+    default: true,
+    written: 'description="…"',
+  },
+  { prop: "error", label: "Error", control: "toggle", default: false, written: 'error="…"' },
+] as const;
+
+/** The example's root element, as the preview's caption writes it. */
+export const caption = '<Field label="Country">';
 
 const countries = [
   ["au", "Australia"],
@@ -23,27 +54,38 @@ const countryOptions = countries.map(([value, label]) => (
 ));
 
 // The form submits with a plain GET, so it works before (or without) JavaScript.
-export function NativeSelectDemo() {
+export function NativeSelectDemo({
+  labelPlacement = "above",
+  required = false,
+  description = true,
+  error = false,
+  ...preview
+}: FieldDemoOptions & Partial<NativeSelectProps>) {
+  // With an error, the field shows it as it would once the person has left it.
+  const ref = useLeftField<HTMLDivElement>(error);
   return (
-    <div className="flex max-w-sm flex-col gap-8">
+    <div ref={ref} className="flex max-w-sm flex-col gap-8">
       <form method="get" className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="native-select-demo-country" className="font-medium text-sm">
-            Country
-          </label>
+        <Field
+          label="Country"
+          labelPlacement={labelPlacement}
+          required={required}
+          description={description ? "Where we send your invoices." : undefined}
+          error={error ? "Pick a country" : undefined}
+        >
           <NativeSelect
-            id="native-select-demo-country"
             name="country"
-            required
+            required={required}
             defaultValue=""
             errorMessage="Pick a country"
+            {...preview}
           >
             <option value="" disabled>
               Choose a country
             </option>
             {countryOptions}
           </NativeSelect>
-        </div>
+        </Field>
         <div>
           <Button type="submit">Save</Button>
         </div>

@@ -20,8 +20,11 @@ function componentCount(): string {
   try {
     const index = JSON.parse(
       readFileSync(new URL(`./public/${registry}/index.json`, import.meta.url), "utf8"),
-    ) as { items?: { kind?: string }[] };
-    return String((index.items ?? []).filter((item) => item.kind === "component").length);
+    ) as { items?: { kind?: string; meta?: { family?: string } }[] };
+    // Effects are component items too, but they have their own gallery and don't count here.
+    return String(
+      (index.items ?? []).filter((item) => item.kind === "component" && !item.meta?.family).length,
+    );
   } catch {
     return "";
   }
@@ -38,10 +41,13 @@ const config: NextConfig = {
     KOLAM_COMPONENT_COUNT: componentCount(),
   },
   async rewrites() {
-    // Every docs page as Markdown: /docs.md and /docs/<slug>.md.
+    // Every docs page as Markdown: /docs.md and /docs/<slug>.md, every effect page as
+    // /effects/<name>.md and every preset page as /motion/<preset>.md.
     return [
       { source: "/docs.md", destination: "/llms.mdx/docs" },
       { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*" },
+      { source: "/effects/:name.md", destination: "/llms.mdx/effects/:name" },
+      { source: "/motion/:preset.md", destination: "/llms.mdx/motion/:preset" },
     ];
   },
   async headers() {

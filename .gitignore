@@ -21,6 +21,8 @@ next-env.d.ts
 apps/site/public/r/
 apps/site/public/r-staging/
 apps/site/public/playground/
+apps/site/public/type-fonts/
+apps/site/public/gallery-code/
 apps/site/public/schema.json
 apps/site/public/registry-schema.json
 # The recorded kolam init output the installation guide shows (apps/site scripts/init-output.ts)
@@ -38,6 +40,9 @@ packages/ui/dist-states/
 packages/ui/.size/
 packages/ui/visual-results/
 packages/ui/visual-report/
+packages/motion/dist-e2e/
+packages/motion/e2e-results/
+packages/motion/.size/
 
 # Fixture copies that must live inside the workspace (Next.js production builds in tests)
 packages/testing/.tmp/

@@ -1,3 +1,9 @@
+import {
+  checkMotionPreset,
+  motionPresetFiles,
+  noReducedForm,
+  passToThemeProvider,
+} from "@kolamui/registry";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { Argument, Command, Option } from "commander";
@@ -14,6 +20,8 @@ import {
 import { initPromptSteps } from "./commands/init";
 import { createKolamServer } from "./mcp/server";
 import { mergeViewSample } from "./merge-view/sample";
+import { missingSlotWarning } from "./motion/effects";
+import { durationWarning } from "./motion/presets";
 import { createProgram } from "./program";
 import type { Step } from "./prompts";
 
@@ -89,6 +97,68 @@ export interface CliReference {
     component: { path: string; content: string };
     /** That component's entry in the starter's kolam-registry.json. */
     manifestEntry: Record<string, unknown>;
+  };
+  /** `kolam motion new drop-in`: the two files it writes, and what `kolam check` says of a bad preset. */
+  motionPreset: {
+    command: string;
+    name: string;
+    /** The files by name (`drop-in.css`, `drop-in.ts`), as written. */
+    files: { name: string; content: string }[];
+    /** The lines `kolam check` prints for a preset with no reduced form and a raw duration. */
+    check: { command: string; preset: string; errors: string[]; warnings: string[] };
+  };
+  /**
+   * `kolam add ripple`: the line it prints, and what `kolam check` says when no component in the
+   * project has the `data-slot` the effect looks for.
+   */
+  effect: {
+    command: string;
+    name: string;
+    /** The files it writes, under the project's lib folder. */
+    files: string[];
+    /** "Pass ripple to ThemeProvider: <ThemeProvider effects={[ripple]}>." */
+    next: string;
+    check: { command: string; warnings: string[] };
+  };
+}
+
+/** What `kolam add ripple` prints, and the warning for a project with no button. */
+function effectReference(): CliReference["effect"] {
+  const name = "ripple";
+  return {
+    command: `npx kolamui add ${name}`,
+    name,
+    files: [`lib/effects/${name}.ts`, `lib/effects/${name}.css`],
+    next: passToThemeProvider(name),
+    check: { command: "npx kolamui check", warnings: [missingSlotWarning(name, "button")] },
+  };
+}
+
+/** The preset `kolam motion new drop-in` writes, and the check lines for one that breaks the rules. */
+function motionPresetReference(): CliReference["motionPreset"] {
+  const name = "drop-in";
+  const files = motionPresetFiles(name);
+  const bad = "slide-down";
+  // The same preset under another name, with its reduced-motion block gone and a raw duration.
+  const written = motionPresetFiles(bad).css.content;
+  const css = written
+    .slice(0, written.indexOf("/* Reduced motion"))
+    .replace("var(--k-motion-duration, var(--duration-base))", "300ms");
+  const report = checkMotionPreset({
+    name: bad,
+    css: { file: `lib/motion/${bad}.css`, content: css },
+    module: { file: `lib/motion/${bad}.ts`, content: motionPresetFiles(bad).module.content },
+  });
+  return {
+    command: `npx kolamui motion new ${name}`,
+    name,
+    files: [files.css, files.module],
+    check: {
+      command: "npx kolamui check",
+      preset: bad,
+      errors: report.errors.filter((line) => line === noReducedForm(bad)),
+      warnings: report.durations.map(durationWarning),
+    },
   };
 }
 
@@ -199,5 +269,7 @@ export async function cliReference(): Promise<CliReference> {
     mergeView: mergeViewSample(),
     skill: { ...skillInstall },
     starter: await starterReference(version),
+    motionPreset: motionPresetReference(),
+    effect: effectReference(),
   };
 }

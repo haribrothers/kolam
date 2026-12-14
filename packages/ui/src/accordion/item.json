@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Accordion",
   "summary": "Stacked sections that open and close, one at a time or several. Up and Down move between triggers; content animates unless motion is reduced.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
@@ -19,5 +20,8 @@
     "Enter and Space open and close the focused section.",
     "Down and Up move focus between triggers and skip disabled items.",
     "With reduced motion on, sections open and close at once with no height or fade animation."
-  ]
+  ],
+  "moments": {
+    "expand": ["--expand-duration", "--ease-standard"]
+  }
 }

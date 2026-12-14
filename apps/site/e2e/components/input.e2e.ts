@@ -1,4 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
+import { floatingLabelTests, leave } from "../support/floating-label";
 
 const tokenColour = (input: Locator, token: string) =>
   input.evaluate((_el, name) => {
@@ -81,3 +82,12 @@ for (const primitives of ["base-ui", "radix"]) {
     });
   });
 }
+
+floatingLabelTests({
+  item: "input",
+  surface: "input",
+  rise: async (field, page) => {
+    await field.locator("input").fill("maya@acme.dev");
+    await leave(page);
+  },
+});

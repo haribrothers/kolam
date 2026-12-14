@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Autocomplete",
   "summary": "A text input that suggests values, sync or async, but accepts anything typed.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"]
@@ -19,5 +20,28 @@
     "The \"Searching…\" row sits in a status region, so screen readers hear when async suggestions load.",
     "The invalid state sets aria-invalid, and a disabled input can't be focused or typed in.",
     "With reduced motion on, the loading spinner stops turning."
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
+  "tokens": [
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ]
 }

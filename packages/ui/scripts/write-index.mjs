@@ -1,6 +1,7 @@
-// Writes src/names.ts, src/demos.ts and src/states.ts from the component folders, so adding a
-// component is only adding its folder. Run with: pnpm --filter @internal/ui index
-import { readdir, stat, writeFile } from "node:fs/promises";
+// Writes src/names.ts, src/demos.ts, src/states.ts, src/examples.ts and src/controls.ts from the
+// component folders, so adding a component is only adding its folder. Run with:
+// pnpm --filter @internal/ui index
+import { readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -79,4 +80,83 @@ await writeFile(
   path.join(src, "examples.ts"),
   `"use client";\n\n${header}\nimport type { ComponentType } from "react";\n${exampleImports}\n\n/** Each component's extra examples, by registry item name and example name. The main demo is in demos.ts. */\nexport const examples: Readonly<Record<string, Readonly<Record<string, ComponentType>>>> = {\n${exampleEntries}\n};\n`,
 );
-console.log(`✔ ${names.length} components, ${examples.length} extra examples`);
+// Preview controls: a demo file that exports `controls` (and the `caption` the preview writes
+// its root element with) gets a Props group in the docs preview's Customise rail.
+const tuned = [];
+for (const n of names) {
+  const files = [
+    { example: "default", file: `${n}.demo` },
+    ...examples.filter((e) => e.item === n).map((e) => ({ example: e.example, file: e.file })),
+  ];
+  for (const { example, file } of files) {
+    let source = "";
+    try {
+      source = await readFile(path.join(src, n, `${file}.tsx`), "utf8");
+    } catch {
+      continue;
+    }
+    if (!/^export const controls\b/m.test(source)) continue;
+    if (!/^export const caption\b/m.test(source)) {
+      throw new Error(`${file}.tsx exports controls but no caption.`);
+    }
+    tuned.push({ item: n, example, file, alias: `${pascal(n)}${pascal(example)}` });
+  }
+}
+const tunedImports = tuned
+  .map(
+    ({ item, file, alias }) =>
+      `import { caption as ${alias}Caption, controls as ${alias}Controls } from "./${item}/${file}";`,
+  )
+  .join("\n");
+const tunedEntries = [...new Set(tuned.map((t) => t.item))]
+  .map((n) => {
+    const own = tuned
+      .filter((t) => t.item === n)
+      .map(
+        (t) =>
+          `    ${key(t.example)}: { controls: ${t.alias}Controls, caption: ${t.alias}Caption },`,
+      )
+      .join("\n");
+    return `  ${key(n)}: {\n${own}\n  },`;
+  })
+  .join("\n");
+await writeFile(
+  path.join(src, "controls.ts"),
+  `"use client";\n\n${header}\nimport type { ExampleControls } from "../system/demo-controls";\n${tunedImports}\n\n/** The props each example lets the docs preview tune, by registry item name and example name (\`default\` for the main demo). */\nexport const exampleControls: Readonly<Record<string, Readonly<Record<string, ExampleControls>>>> = {\n${tunedEntries}\n};\n`,
+);
+// Playgrounds: `<name>.playground.tsx` exports `<Name>Playground`, the one instance the docs
+// preview swaps to once a prop changes, and the `defaults` it starts from. A component whose
+// default example is already one instance has none.
+const played = [];
+for (const n of names) {
+  let source = "";
+  try {
+    source = await readFile(path.join(src, n, `${n}.playground.tsx`), "utf8");
+  } catch {
+    continue;
+  }
+  if (!new RegExp(`^export function ${pascal(n)}Playground\\b`, "m").test(source)) {
+    throw new Error(`${n}.playground.tsx exports no ${pascal(n)}Playground.`);
+  }
+  played.push({ item: n, defaults: /^export const defaults\b/m.test(source) });
+}
+const playImports = played
+  .map(({ item, defaults }) => {
+    const alias = pascal(item);
+    const parts = [`${alias}Playground`, ...(defaults ? [`defaults as ${alias}Defaults`] : [])];
+    return `import { ${parts.join(", ")} } from "./${item}/${item}.playground";`;
+  })
+  .join("\n");
+const playEntries = played
+  .map(({ item, defaults }) => {
+    const alias = pascal(item);
+    return `  ${key(item)}: { Playground: ${alias}Playground, defaults: ${defaults ? `${alias}Defaults` : "{}"} },`;
+  })
+  .join("\n");
+await writeFile(
+  path.join(src, "playgrounds.ts"),
+  `"use client";\n\n${header}\nimport type { ComponentType } from "react";\nimport type { PlaygroundDefaults } from "../system/demo-controls";\n${playImports}\n\n/** Each component's single-instance playground and the values it starts from, by registry item name. */\nexport const playgrounds: Readonly<\n  Record<string, { Playground: ComponentType; defaults: PlaygroundDefaults }>\n> = {\n${playEntries}\n};\n`,
+);
+console.log(
+  `✔ ${names.length} components, ${examples.length} extra examples, ${tuned.length} tuned ${tuned.length === 1 ? "example" : "examples"}, ${played.length} playgrounds`,
+);

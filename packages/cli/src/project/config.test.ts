@@ -18,7 +18,7 @@ describe("kolam.json validation", () => {
       density: "default",
       radius: "md",
       theme: "kolam",
-      motion: { reducedMotion: "user" },
+      motion: { reducedMotion: "user", scheme: "standard" },
       registries: {},
       allowPreview: true,
     });

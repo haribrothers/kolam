@@ -1,0 +1,32 @@
+{
+  "name": "data-table-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Customers table",
+  "summary": "A customer list for a CRM on TanStack Table: search, Status and Plan facets, sorting, pages, row selection with Export and Delete, a column picker, row actions, CSV export, loading, error and empty states, and cards or a compact table on phones. Ships with 48 fictional customers.",
+  "packages": ["@tanstack/react-table"],
+  "uses": [
+    "alert-dialog",
+    "avatar",
+    "badge",
+    "button",
+    "checkbox",
+    "csv",
+    "data-table",
+    "drawer",
+    "dropdown-menu",
+    "empty-state",
+    "icon",
+    "input",
+    "input-group",
+    "pagination",
+    "popover",
+    "radio-group",
+    "segmented-control",
+    "select",
+    "skeleton",
+    "table",
+    "toast"
+  ]
+}

@@ -1,10 +1,13 @@
 import { eachPrimitive } from "@internal/testing/primitives";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { implementations } from ".";
+import { implementations as fieldImplementations } from "../field";
+import { PrimitivesProvider } from "../primitives";
+import { Input, implementations } from ".";
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -33,9 +36,13 @@ describe.each(eachPrimitive(implementations))("Input (%s)", (_name, Input) => {
     const input = screen.getByRole("textbox");
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input.className).toMatch(/focus:border-ring/);
-    expect(input.className).toMatch(/focus:shadow-focus-halo/);
+    expect(input.className).toContain(
+      "focus:[--tw-ring-shadow:var(--field-focus-halo,var(--focus-halo))]",
+    );
     expect(input.className).toMatch(/aria-invalid:border-danger/);
-    expect(input.className).toMatch(/aria-invalid:shadow-invalid-halo/);
+    expect(input.className).toContain(
+      "aria-invalid:[--tw-ring-shadow:var(--field-invalid-halo,var(--invalid-halo))]",
+    );
   });
 
   it("clears a search field with Esc", async () => {
@@ -150,3 +157,64 @@ describe.each(eachPrimitive(implementations))("Input (%s)", (_name, Input) => {
     expect((await axe(container)).violations).toEqual([]);
   });
 });
+
+/**
+ * Lays a floating field out as a browser would: the box 320 px wide, the control's text entry
+ * starting `start` px in, with `padding` px of its own padding.
+ */
+function layOutFloating(start: number, padding = 0) {
+  const style = window.getComputedStyle;
+  vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+    const computed = style(element, pseudo);
+    if (!(element as Element).matches("input, textarea, select")) return computed;
+    Object.defineProperty(computed, "paddingLeft", { value: `${padding}px` });
+    return computed;
+  });
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const left = this.matches("input, textarea, select") ? start : 0;
+    return {
+      left,
+      right: 320,
+      top: 0,
+      bottom: 54,
+      width: 320 - left,
+      height: 54,
+      x: left,
+      y: 0,
+    } as DOMRect;
+  });
+}
+
+describe.each(eachPrimitive(fieldImplementations))(
+  "Input in a floating-label Field (%s)",
+  (primitive, Field) => {
+    const wrap = (ui: ReactNode) => <PrimitivesProvider value={primitive}>{ui}</PrimitivesProvider>;
+    afterEach(() => vi.restoreAllMocks());
+
+    /** The Field's float box and its label, which must sit inside it as a real label. */
+    const floatOf = (container: HTMLElement) => {
+      const box = container.querySelector("[data-slot=field-float]") as HTMLElement;
+      const label = box.querySelector("label") as HTMLLabelElement;
+      return { box, label };
+    };
+
+    it("starts the label at the control's padding and after a start icon (D-204)", () => {
+      layOutFloating(0, 12);
+      const { container } = render(
+        wrap(
+          <Field label="Email" labelPlacement="floating">
+            <Input type="email" />
+          </Field>,
+        ),
+      );
+      const { box, label } = floatOf(container);
+      expect(label).toHaveAttribute("for", screen.getByRole("textbox", { name: "Email" }).id);
+      expect(box.style.getPropertyValue("--field-float-start")).toBe("");
+      expect(label.className).toContain(
+        "max-w-[calc(100%-var(--field-float-start,0.75rem)-0.75rem)]",
+      );
+    });
+  },
+);

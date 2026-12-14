@@ -1,44 +1,81 @@
 import pagesJson from "@generated/component-docs.json";
+import componentEffectsJson from "@generated/component-effects.json";
+import {
+  type ComponentEffectCard,
+  type ComponentEffectPage,
+  componentEffectCards,
+  componentEffectNavGroup,
+} from "../component-effects.ts";
 import { registryItemDocs } from "../generated-data.ts";
-import { componentCategories } from "../registry-items.ts";
 import type { ComponentPageData } from "./page-data.ts";
+import {
+  categoryNavGroups,
+  familyNavGroups,
+  isEffectPage,
+  type PageNavGroups,
+} from "./page-nav.ts";
 
 /**
- * The component pages this build publishes, recorded before the build (scripts/component-docs.ts)
- * from the components the served registry lists: internal ones on staging, released ones on
- * production.
+ * The component and effect pages this build publishes, recorded before the build
+ * (scripts/component-docs.ts) from the components the served registry lists: internal ones on
+ * staging, released ones on production. Effects have their pages at `/effects/<name>`.
  */
 
-export type { ComponentPageData };
+export type { ComponentPageData, PageNavGroups };
 
 const pages = [...(pagesJson as ComponentPageData[])].sort((a, b) =>
   a.title.localeCompare(b.title),
 );
+const components = pages.filter((page) => !isEffectPage(page));
+const effects = pages.filter(isEffectPage);
 
-/** Every component page of this build, by title. */
+/** Every component page of this build, by title. Effects are left out. */
 export function componentPages(): readonly ComponentPageData[] {
-  return pages;
+  return components;
 }
 
 export function componentPage(name: string): ComponentPageData | undefined {
-  return pages.find((page) => page.name === name);
+  return components.find((page) => page.name === name);
+}
+
+/** Every effect page of this build, by title. */
+export function effectPages(): readonly ComponentPageData[] {
+  return effects;
+}
+
+export function effectPage(name: string): ComponentPageData | undefined {
+  return effects.find((page) => page.name === name);
 }
 
 /** Every component page, grouped by index category in the index's order, each group by title. */
-export function componentNavGroups(): {
-  id: string;
-  label: string;
-  items: { name: string; title: string }[];
-}[] {
-  return Object.entries(componentCategories)
-    .map(([id, label]) => ({
-      id,
-      label,
-      items: pages
-        .filter((page) => page.category === id)
-        .map(({ name, title }) => ({ name, title })),
-    }))
-    .filter((group) => group.items.length > 0);
+export function componentNavGroups(): PageNavGroups {
+  return categoryNavGroups(pages);
+}
+
+const componentEffects = [...(componentEffectsJson as ComponentEffectPage[])].sort((a, b) =>
+  a.title.localeCompare(b.title),
+);
+
+/** Every component effect page of this build (ripple and the like), by title. */
+export function componentEffectPages(): readonly ComponentEffectPage[] {
+  return componentEffects;
+}
+
+export function componentEffectPage(name: string): ComponentEffectPage | undefined {
+  return componentEffects.find((page) => page.name === name);
+}
+
+/** The gallery's "Component effects" cards: the ones that are out, then the ones to come. */
+export function componentEffectGalleryCards(): ComponentEffectCard[] {
+  return componentEffectCards(componentEffects);
+}
+
+/**
+ * Every effect page, grouped by family in the gallery's order, each group by title, then the
+ * component effects, with the ones to come marked.
+ */
+export function effectNavGroups(): PageNavGroups {
+  return [...familyNavGroups(pages), ...componentEffectNavGroup(componentEffectGalleryCards())];
 }
 
 /**

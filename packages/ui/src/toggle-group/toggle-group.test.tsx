@@ -95,11 +95,13 @@ describe.each(eachPrimitive(implementations))("ToggleGroup (%s)", (name) => {
 
   it("uses the bordered group by default and joined outlined items with variant outline", () => {
     const { rerender } = render(<Group />);
-    expect(screen.getByRole("group").className).toMatch(/border-border/);
+    expect(screen.getByRole("group").className).toMatch(
+      /var\(--toggle-group-border-color,var\(--border-color-surface,var\(--border\)\)\)/,
+    );
     expect(screen.getByRole("group").className).toMatch(/\[&>\*\]:rounded-badge/);
     rerender(<Group variant="outline" size="sm" />);
     expect(screen.getByRole("group").className).toMatch(/\[&>\*\]:rounded-none/);
-    expect(item("Bold").className).toMatch(/border-input/);
+    expect(item("Bold").className).toMatch(/var\(--border-color-control,var\(--input\)\)/);
     expect(item("Bold").className).toMatch(/h-control-sm/);
   });
 

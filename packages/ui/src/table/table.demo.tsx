@@ -10,6 +10,7 @@ import {
   TableFooter,
   TableHead,
   TableHeader,
+  type TableProps,
   TableRow,
 } from ".";
 
@@ -32,7 +33,7 @@ function StatusBadge({ status }: { status: Status }) {
   return <span className={`rounded-badge px-2 py-0.5 font-medium text-xs ${tone}`}>{status}</span>;
 }
 
-function SelectableInvoices() {
+function SelectableInvoices(preview: Partial<TableProps>) {
   const [selected, setSelected] = useState<string[]>(["INV-1041"]);
   const [sort, setSort] = useState<"ascending" | "descending">("descending");
   const rows = [...invoices].sort((a, b) =>
@@ -40,7 +41,7 @@ function SelectableInvoices() {
   );
   const all = selected.length === invoices.length;
   return (
-    <Table>
+    <Table {...preview}>
       <TableCaption>Invoices</TableCaption>
       <TableHeader>
         <TableRow>
@@ -106,10 +107,10 @@ const customers = [
   "Tamarind Tech",
 ];
 
-export function TableDemo() {
+export function TableDemo(preview: Partial<TableProps>) {
   return (
     <div className="flex max-w-3xl flex-col gap-10">
-      <SelectableInvoices />
+      <SelectableInvoices {...preview} />
 
       <Table density="compact" striped>
         <TableCaption>Invoices, compact</TableCaption>

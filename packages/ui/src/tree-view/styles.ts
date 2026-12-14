@@ -16,8 +16,8 @@ export const treeViewStyles = tv({
     ],
     expander: [
       "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5",
+      // The chevron icon turns round itself in right-to-left text; open turns it to point down.
       "transition-transform duration-(--duration-fast) ease-standard motion-reduce:transition-none",
-      "rtl:-scale-x-100",
     ],
     open: "rotate-90 rtl:-rotate-90",
     icon: "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",

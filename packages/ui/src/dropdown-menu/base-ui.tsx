@@ -3,6 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { type MouseEvent, useContext } from "react";
+import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
   ariaShortcut,
@@ -35,13 +36,19 @@ export function DropdownMenu({
   align = "start",
   side = "bottom",
   container,
+  modal = true,
   className,
   children,
 }: DropdownMenuProps) {
   // Popups render at the end of the page, so they take the reading direction along.
   const direction = useDirection();
   return (
-    <Menu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
+    <Menu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(next) => onOpenChange?.(next)}
+      modal={modal}
+    >
       <Menu.Trigger render={trigger} data-slot="dropdown-menu-trigger" />
       <Menu.Portal container={container ?? undefined}>
         <Menu.Positioner
@@ -304,19 +311,7 @@ function Shortcut({ keys }: { keys: string[] }) {
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5 9-11" />
-    </svg>
-  );
+  return <Icon name="check" />;
 }
 
 function DotIcon() {
@@ -328,17 +323,5 @@ function DotIcon() {
 }
 
 function ChevronRightIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9 6l6 6-6 6" />
-    </svg>
-  );
+  return <Icon name="chevron-right" />;
 }

@@ -1,7 +1,7 @@
 import { Input } from "../input";
-import { CopyButton } from ".";
+import { CopyButton, type CopyButtonProps } from ".";
 
-export function CopyButtonDemo() {
+export function CopyButtonDemo(preview: Partial<CopyButtonProps>) {
   return (
     <div className="flex max-w-md flex-col items-start gap-6">
       <div
@@ -12,7 +12,7 @@ export function CopyButtonDemo() {
         <CopyButton value="npx kolamui add card" variant="inline" size="sm" />
       </div>
       <div className="flex items-center gap-3">
-        <CopyButton value="npx kolamui add button" />
+        <CopyButton value="npx kolamui add button" {...preview} />
         <CopyButton value="npx kolamui add button" label="Copy" />
       </div>
       <div className="w-full">

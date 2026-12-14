@@ -1,7 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { defaultTarget, directoryFiles, KolamError } from "@kolamui/registry";
-import type { ManifestItem, RegistryManifest } from "@kolamui/schema";
+import { isThemeTokens, type ManifestItem, type RegistryManifest } from "@kolamui/schema";
 import { previewStates } from "../author/preview";
 import { loadRegistryProject, manifestFile } from "../author/project";
 import { type ExportDoc, loadTypeScript, propsTable, readExports } from "../author/props";
@@ -66,8 +66,9 @@ function installBlock(manifest: RegistryManifest, item: ManifestItem): string {
 
 function apiBlock(item: ManifestItem, exports: ExportDoc[]): string {
   if (item.kind === "theme") {
-    const light = item.tokens?.light ?? {};
-    const dark = item.tokens?.dark ?? {};
+    const themed = item.tokens && isThemeTokens(item.tokens) ? item.tokens : undefined;
+    const light = themed?.light ?? {};
+    const dark = themed?.dark ?? {};
     const names = [...new Set([...Object.keys(light), ...Object.keys(dark)])];
     return [
       "| Token | Light | Dark |",
@@ -186,7 +187,7 @@ export async function docs(ctx: Context): Promise<unknown> {
     pages.push({ name: item.name, path: docsPath, props });
     const detail =
       item.kind === "theme"
-        ? `${Object.keys(item.tokens?.light ?? {}).length} tokens`
+        ? `${Object.keys(item.tokens && isThemeTokens(item.tokens) ? item.tokens.light : {}).length} tokens`
         : `${props} ${props === 1 ? "prop" : "props"}`;
     out.ok(`${item.name} → ${docsPath} · ${detail}`);
   }

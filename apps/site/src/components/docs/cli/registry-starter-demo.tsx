@@ -129,7 +129,7 @@ export function RegistryStarterDemo({
   };
 
   return (
-    <div className="not-prose my-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
+    <div className="not-prose my-4 grid gap-4 @3xl:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
       <div className="min-w-0 overflow-hidden rounded-lg bg-code-surface text-code-text">
         <TerminalBar title="~/code — zsh" />
         <div className="overflow-x-auto p-4 font-mono text-[0.8125rem] leading-[1.6]">

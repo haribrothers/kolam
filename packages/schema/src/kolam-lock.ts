@@ -1,9 +1,11 @@
 import { z } from "zod";
-import { itemStatus, primitives, semverVersion, sha256Integrity } from "./common";
+import { itemKind, itemStatus, primitives, semverVersion, sha256Integrity } from "./common";
 
 export const lockedItem = z.object({
   version: semverVersion,
   registry: z.string(),
+  /** Recorded for looks, which write the look block instead of files. */
+  kind: itemKind.optional(),
   status: itemStatus.optional(),
   primitives: primitives.optional(),
   /** A registry override used to install the item. */

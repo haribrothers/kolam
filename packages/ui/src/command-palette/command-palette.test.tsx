@@ -224,6 +224,16 @@ describe.each(eachPrimitive({ "base-ui": CommandPalette, radix: CommandPalette }
       expect(onRun).toHaveBeenCalledWith("Theme editor");
     });
 
+    it("keeps the highlighted result in view without scrolling the page", async () => {
+      const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+      const user = userEvent.setup();
+      renderIn(<Palette variant="inline" />);
+      input().focus();
+      await user.keyboard("{ArrowDown}{ArrowDown}");
+      expect(scrolled).not.toHaveBeenCalled();
+      scrolled.mockRestore();
+    });
+
     it("has no axe violations, with results and with none", async () => {
       const user = userEvent.setup();
       const { container } = renderIn(<Palette variant="inline" defaultQuery="the" />);

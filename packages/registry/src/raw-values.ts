@@ -11,7 +11,16 @@ export interface RawSize extends Omit<RawValue, "kind"> {
   kind: "size";
 }
 
-export type AnyRawValue = RawValue | RawSize;
+/**
+ * A border width, box-shadow or backdrop-filter written as a value instead of read from a token,
+ * reported only when asked for. Components read these from component and look tokens, so a look
+ * restyles them without editing the file.
+ */
+export interface RawSurface extends Omit<RawValue, "kind"> {
+  kind: "border" | "shadow" | "filter";
+}
+
+export type AnyRawValue = RawValue | RawSize | RawSurface;
 
 const palette =
   "slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose";
@@ -42,9 +51,80 @@ const sizeRule: { kind: AnyRawValue["kind"]; pattern: RegExp } = {
   pattern: /\b(?:h|min-h|max-h|size)-\[\s*\d+(?:\.\d+)?px\s*\]/g,
 };
 
+/** A width above zero: `2`, `1.5`, `.5`. */
+const width = String.raw`(?:[1-9][\d.]*|0?\.\d*[1-9]\d*)`;
+const side = "(?:-(?:top|right|bottom|left|inline|block)(?:-(?:start|end))?)?";
+const jsSide = "(?:Top|Right|Bottom|Left|Inline|Block)?(?:Start|End)?";
+/** Values that set no shadow or filter of their own. */
+const keyword = String.raw`(?:var\(|none\b|initial\b|inherit\b|unset\b|revert)`;
+const filters = "blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia";
+
+/**
+ * Border widths, shadows and backdrop filters written as values: Tailwind classes (`border-2`,
+ * `shadow-md`, `shadow-[0_1px_2px_…]`, `backdrop-blur-sm`), arbitrary values that don't start with
+ * `var(`, and the same CSS properties in stylesheets and style objects. `border` and `border-b`
+ * (the 1 px default), zero widths, `shadow-none` and the theme's shadow tokens are fine.
+ */
+const surfaceRules: { kind: AnyRawValue["kind"]; pattern: RegExp }[] = [
+  {
+    kind: "border",
+    pattern: new RegExp(String.raw`(?<![\w-])border(?:-[xytrblse])?-${width}(?![\w.-])`, "g"),
+  },
+  {
+    kind: "border",
+    pattern: new RegExp(
+      String.raw`(?<![\w-])border(?:-[xytrblse])?-\[(?:length:)?\s*${width}(?:px|rem|em)?\s*\]`,
+      "g",
+    ),
+  },
+  { kind: "border", pattern: new RegExp(String.raw`\bborder${side}-width\s*:\s*${width}`, "gi") },
+  {
+    kind: "border",
+    pattern: new RegExp(String.raw`\bborder${side}\s*:\s*${width}(?:px|rem|em)`, "gi"),
+  },
+  {
+    kind: "border",
+    pattern: new RegExp(String.raw`\bborder${jsSide}Width\s*:\s*["'\`]?\s*${width}`, "g"),
+  },
+  {
+    kind: "shadow",
+    pattern: /(?<![\w-])(?:inset-|drop-)?shadow-(?:2xs|xs|sm|md|lg|xl|2xl)(?![\w-])/g,
+  },
+  {
+    kind: "shadow",
+    pattern: /(?<![\w-])(?:inset-|drop-)?shadow-\[(?!(?:shadow:)?var\(|color:)[^\]]*\]/g,
+  },
+  {
+    kind: "shadow",
+    pattern: new RegExp(String.raw`\bbox-shadow\s*:\s*(?!\s|${keyword})[^;\]"'\`]+`, "gi"),
+  },
+  {
+    kind: "shadow",
+    pattern: new RegExp(String.raw`\bboxShadow\s*:\s*["'\`](?!${keyword})[^"'\`]*`, "g"),
+  },
+  {
+    kind: "filter",
+    pattern: new RegExp(
+      String.raw`(?<![\w-])backdrop-(?:${filters})(?:-[\w.]+|-\[[^\]]*\])?(?![\w-])`,
+      "g",
+    ),
+  },
+  { kind: "filter", pattern: /(?<![\w-])backdrop-filter-\[(?!var\()[^\]]*\]/g },
+  {
+    kind: "filter",
+    pattern: new RegExp(String.raw`\bbackdrop-filter\s*:\s*(?!\s|${keyword})[^;\]"'\`]+`, "gi"),
+  },
+  {
+    kind: "filter",
+    pattern: new RegExp(String.raw`\bbackdropFilter\s*:\s*["'\`](?!${keyword})[^"'\`]*`, "g"),
+  },
+];
+
 export interface RawValueOptions {
   /** Also report fixed px heights and sizes (`h-[38px]`). */
   readonly sizes?: boolean;
+  /** Also report raw border widths, box-shadows and backdrop filters (component styles). */
+  readonly surfaces?: boolean;
 }
 
 /** Blanks out comments, keeping every line and column where it was. */
@@ -59,14 +139,19 @@ function withoutComments(source: string): string {
 
 /**
  * Finds raw colours (hex, colour functions, Tailwind palette classes), px corner radii and ms
- * durations in component source. Components use tokens for all three, so each finding is a bug.
+ * durations in component source, and when asked, fixed sizes and raw border widths, shadows and
+ * backdrop filters. Components use tokens for all of them, so each finding is a bug.
  */
 export function findRawValues(source: string): RawValue[];
 export function findRawValues(source: string, options: RawValueOptions): AnyRawValue[];
 export function findRawValues(source: string, options: RawValueOptions = {}): AnyRawValue[] {
   const lines = withoutComments(source).split("\n");
   const found: AnyRawValue[] = [];
-  const active = options.sizes ? [...rules, sizeRule] : rules;
+  const active = [
+    ...rules,
+    ...(options.sizes ? [sizeRule] : []),
+    ...(options.surfaces ? surfaceRules : []),
+  ];
   lines.forEach((text, index) => {
     for (const { kind, pattern } of active) {
       for (const match of text.matchAll(pattern)) {

@@ -161,14 +161,19 @@ for (const primitives of ["base-ui", "radix"] as const) {
   });
 
   test.describe(`US-CMP-24 Toast with reduced motion (${primitives})`, () => {
-    test("appears in place without sliding", async ({ page }) => {
+    test("fades in place without sliding", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(`/preview/toast?primitives=${primitives}`);
       await expect(page.locator("main[data-ready]")).toBeVisible();
       await page.getByRole("button", { name: "Save changes" }).click();
       const saved = toastTitled(page, "Changes saved");
       await expect(saved).toBeVisible();
-      expect(await saved.evaluate((el) => getComputedStyle(el).transitionProperty)).toBe("none");
+      expect(
+        await saved.evaluate((el) => {
+          const s = getComputedStyle(el);
+          return `${s.transitionProperty} ${s.transitionDuration}`;
+        }),
+      ).toBe("opacity 0.12s");
       const frames = await saved.evaluate(async (el) => {
         const tops: number[] = [];
         for (let i = 0; i < 5; i += 1) {

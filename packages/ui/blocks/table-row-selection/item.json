@@ -1,0 +1,16 @@
+{
+  "name": "table-row-selection",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Row selection and bulk actions",
+  "summary": "Tick rows to act on them together. A bar replaces the toolbar with Export, Delete and Clear; selection survives sorting and pages.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["alert-dialog", "avatar", "button", "data-table"],
+  "meta": {
+    "group": "Selection & actions",
+    "preview": "/data/tables#table-row-selection",
+    "features": ["selectColumn()", "bulkActions"],
+    "keywords": ["table", "data table", "select", "checkbox", "bulk actions"]
+  }
+}

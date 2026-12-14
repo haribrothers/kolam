@@ -4,6 +4,7 @@ import {
   controlHeight,
   disabledControl,
   fieldFocus,
+  fieldSurface,
   focusRing,
   touchHitArea,
   touchTarget,
@@ -23,21 +24,23 @@ export const questionnaireStyles = tv({
     description: "-mt-2 text-muted-foreground text-sm",
     options: "flex flex-col gap-2",
     option: [
-      "group flex w-full cursor-pointer items-start gap-3 rounded-control border border-border bg-surface px-3 py-2.5 text-start",
+      "group flex w-full cursor-pointer items-start gap-3 rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface px-3 py-2.5 text-start",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover",
-      "aria-checked:border-primary aria-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
+      "aria-checked:border-primary aria-checked:shadow-[shadow:var(--questionnaire-checked-shadow,inset_0_0_0_1px_var(--primary))]",
       focusRing,
     ],
     indicator:
-      "mt-0.5 flex size-4.5 shrink-0 items-center justify-center border border-input bg-surface text-primary-foreground",
-    radio: "rounded-full group-aria-checked:border-5 group-aria-checked:border-primary",
+      "mt-0.5 flex size-4.5 shrink-0 items-center justify-center border-[length:var(--border-width-control,1px)] border-[color:var(--border-color-control,var(--input))] bg-surface text-primary-foreground",
+    radio:
+      "rounded-full group-aria-checked:border-[length:var(--questionnaire-radio-checked-border-width,5px)] group-aria-checked:border-primary",
     checkbox:
       "rounded-badge group-aria-checked:border-primary group-aria-checked:bg-primary [&_svg]:size-3.5",
     optionText: "flex min-w-0 flex-col",
     optionLabel: "font-medium text-sm",
     optionDetail: "text-muted-foreground text-xs",
     textarea: [
-      "min-h-20 w-full resize-y rounded-control border border-input bg-surface px-3 py-2 text-foreground text-sm",
+      fieldSurface,
+      "min-h-20 w-full resize-y px-3 py-2 text-foreground text-sm",
       "placeholder:text-placeholder",
       fieldFocus,
     ],

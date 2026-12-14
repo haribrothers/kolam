@@ -9,6 +9,9 @@ const descriptions: Readonly<Record<string, string>> = {
   template: "A full page or set of screens",
   lib: "Helpers, copied to lib",
   skill: "Guidance files for coding agents",
+  "motion-preset": "A motion preset: its CSS and its name, copied to lib/motion",
+  effect: "A component effect: behaviour for every component with a slot, copied to lib/effects",
+  look: "A look: tokens for borders, depth and surfaces, written into the global CSS file",
 };
 
 export interface ItemType {

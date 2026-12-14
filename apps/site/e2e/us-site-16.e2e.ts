@@ -3,7 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 async function openSearch(page: Page) {
   await page.goto("/docs");
   await page.locator("body").press("ControlOrMeta+k");
-  const dialog = page.getByRole("dialog", { name: "Search docs" });
+  const dialog = page.getByRole("dialog", { name: "Search Kolam" });
   await expect(dialog).toBeVisible();
   return dialog;
 }
@@ -16,7 +16,7 @@ test.describe("US-SITE-16 See grouped results as I type", () => {
   }) => {
     const dialog = await openSearch(page);
     await dialog.getByRole("combobox").fill("date");
-    const groups = dialog.getByRole("group");
+    const groups = dialog.getByRole("listbox").getByRole("group");
     await expect(groups.first()).toHaveAccessibleName("Components");
     const components = groups.first().getByRole("option");
     await expect(components.nth(0)).toContainText("Date picker");

@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
-import { componentNames } from "./items";
+import { pagePaths } from "./items";
 
 test.describe("US-CMP-43 Build every component page from one template", () => {
   test("gives every component a page and every one with a category an index card", async ({
     page,
     request,
   }) => {
-    const names = await componentNames();
-    for (const name of names) {
-      const response = await request.get(`/docs/components/${name}`);
-      expect(response.status(), name).toBe(200);
+    // Effects have their own pages at /effects/<name>.
+    for (const path of await pagePaths()) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
     }
     await page.goto("/docs/components");
-    await expect(page.getByTestId("component-card")).toHaveCount(75);
+    await expect(page.getByTestId("component-card")).toHaveCount(86);
   });
 
   test("renders each extra demo file as an example on the preview route", async ({ page }) => {
@@ -70,6 +70,8 @@ test.describe("US-CMP-43 Build every component page from one template", () => {
     await page.getByRole("button", { name: "Copy prompt" }).click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     expect(copied).toContain("npx kolamui add dialog");
-    expect(copied).toContain("Adds components/ui/dialog.tsx and, if missing, button and drawer.");
+    expect(copied).toContain(
+      "Adds components/ui/dialog.tsx and, if missing, button, drawer and icon.",
+    );
   });
 });

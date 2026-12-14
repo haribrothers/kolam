@@ -8,14 +8,14 @@ import { expect, test } from "@playwright/test";
 import { execa } from "execa";
 import { stagingToken } from "../playwright.config";
 
-// Every component in the staging registry installs into both fixture apps with both primitives,
-// and the apps still type-check: what `kolam build` calls "both primitives compile". The lib items
-// the components import are installed with them.
+// Every component and block in the staging registry installs into both fixture apps with both
+// primitives, and the apps still type-check: what `kolam build` calls "both primitives compile".
+// The lib items the components import are installed with them.
 const index = JSON.parse(
   await readFile(fileURLToPath(new URL("../public/r-staging/index.json", import.meta.url)), "utf8"),
 ) as { items: { name: string; kind: string }[] };
 const components = index.items
-  .filter((item) => item.kind === "component" || item.kind === "lib")
+  .filter((item) => item.kind === "component" || item.kind === "lib" || item.kind === "block")
   .map((item) => item.name);
 
 const cases: { fixture: FixtureName; css: string; rsc: boolean }[] = [
@@ -25,7 +25,7 @@ const cases: { fixture: FixtureName; css: string; rsc: boolean }[] = [
 
 for (const { fixture, css, rsc } of cases) {
   for (const primitives of ["base-ui", "radix"] as const) {
-    test(`every component installs into ${fixture} with ${primitives} and type-checks`, async ({
+    test(`every component and block installs into ${fixture} with ${primitives} and type-checks`, async ({
       baseURL,
     }) => {
       test.setTimeout(180_000);
@@ -38,7 +38,11 @@ for (const { fixture, css, rsc } of cases) {
         for (const name of components) {
           await writeItemFiles(await fetchItem(registry, name), app.dir, config);
         }
-        const result = await execa("pnpm", ["exec", "tsc", "--noEmit", "-p", "."], {
+        // The fixture's own TypeScript, run by Node: through pnpm, a copy outside the workspace
+        // can set off pnpm's install-before-run check, which fails on the fixture's catalog
+        // versions and prints a warning.
+        const tsc = path.join(app.dir, "node_modules", "typescript", "bin", "tsc");
+        const result = await execa(process.execPath, [tsc, "--noEmit", "-p", "."], {
           cwd: app.dir,
           reject: false,
         });

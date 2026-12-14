@@ -6,7 +6,8 @@ export const toggleGroupStyles = tv({
   variants: {
     variant: {
       // Items sit 2 px inside the border, so their corners are one step smaller than the group's.
-      default: "gap-0.5 rounded-control border border-border bg-surface p-0.5 [&>*]:rounded-badge",
+      default:
+        "gap-0.5 rounded-control border-[length:var(--toggle-group-border-width,var(--border-width-control,1px))] border-[color:var(--toggle-group-border-color,var(--border-color-surface,var(--border)))] bg-surface p-0.5 [&>*]:rounded-badge",
       outline: "",
     },
     orientation: {

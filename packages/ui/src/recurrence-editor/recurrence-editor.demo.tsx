@@ -2,11 +2,11 @@
 
 import { useState } from "react";
 import { Temporal } from "temporal-polyfill";
-import { RecurrenceEditor } from ".";
+import { RecurrenceEditor, type RecurrenceEditorProps } from ".";
 
 const start = Temporal.PlainDate.from("2026-11-30");
 
-export function RecurrenceEditorDemo() {
+export function RecurrenceEditorDemo(preview: Partial<RecurrenceEditorProps>) {
   const [rule, setRule] = useState("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR;COUNT=10");
   return (
     <div className="flex flex-col gap-6">
@@ -17,6 +17,7 @@ export function RecurrenceEditorDemo() {
           start={start}
           value={rule}
           onValueChange={setRule}
+          {...preview}
         />
         <code className="text-muted-foreground text-xs">{rule}</code>
       </div>

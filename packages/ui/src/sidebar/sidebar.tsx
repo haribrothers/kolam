@@ -3,6 +3,7 @@
 import { type MouseEvent, useContext, useEffect, useId, useState } from "react";
 import { Badge } from "../badge";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
+import { Icon } from "../icon";
 import { Sheet, SheetContent, SheetTitle } from "../sheet";
 import { Tooltip } from "../tooltip";
 import {
@@ -89,7 +90,7 @@ export function Sidebar({
       className={root({ className })}
     >
       <SidebarPanelContext value={panelState}>
-        <nav aria-label={ariaLabel} data-slot="sidebar-panel" className={panel()}>
+        <nav aria-label={ariaLabel} data-slot="sidebar-panel" data-chrome="" className={panel()}>
           {children}
         </nav>
       </SidebarPanelContext>
@@ -324,18 +325,5 @@ export function SidebarInset({ className, ...props }: SidebarSectionProps) {
 }
 
 function PanelIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3" y="4" width="18" height="16" rx="2" />
-      <path d="M9 4v16" />
-    </svg>
-  );
+  return <Icon name="panel-left" />;
 }

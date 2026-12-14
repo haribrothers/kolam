@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useState } from "react";
+import { Field } from "../field";
 import { PhoneInput } from ".";
 
 function Panel({ label, children }: { label: string; children: ReactNode }) {
@@ -63,6 +64,16 @@ export function PhoneInputStates() {
           defaultValue="+919876543210"
           disabled
         />
+      </Panel>
+      <Panel label="floating, empty">
+        <Field label="Mobile number" labelPlacement="floating">
+          <PhoneInput defaultCountry="IN" />
+        </Field>
+      </Panel>
+      <Panel label="floating, filled">
+        <Field label="Mobile number" labelPlacement="floating">
+          <PhoneInput defaultCountry="IN" defaultValue="+919876543210" />
+        </Field>
       </Panel>
     </div>
   );

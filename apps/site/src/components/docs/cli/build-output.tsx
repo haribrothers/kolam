@@ -19,7 +19,7 @@ export function BuildOutputExplorer({
   const item = items.find((candidate) => candidate.name === selected) ?? items[0];
 
   return (
-    <div className="not-prose my-4 grid gap-4 lg:grid-cols-2">
+    <div className="not-prose my-4 grid gap-4 @2xl:grid-cols-2">
       <div className="h-fit min-w-0 overflow-hidden rounded-lg bg-code-surface text-code-text">
         <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling region must be reachable by keyboard.

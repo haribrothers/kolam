@@ -30,7 +30,7 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(page.getByText("Cache size, request timeout and retry count.")).toBeVisible();
     });
 
-    test("animates at --duration-base, and at once with reduced motion", async ({ page }) => {
+    test("animates at --duration-base, and only fades with reduced motion", async ({ page }) => {
       // The element that animates: the Base UI panel, or the grid inside the Radix content.
       const content = page
         .locator("[data-slot=collapsible-content]")
@@ -46,7 +46,7 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await page.getByRole("button", { name: "3 starred repos" }).click();
       expect(await transition()).toMatch(/opacity.* 0\.2s/);
       await page.emulateMedia({ reducedMotion: "reduce" });
-      expect(await transition()).toMatch(/^none /);
+      expect(await transition()).toBe("opacity 0.12s");
     });
   });
 }

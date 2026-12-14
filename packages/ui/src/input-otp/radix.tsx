@@ -2,22 +2,17 @@
 
 import { unstable_OneTimePasswordField as OneTimePasswordField } from "radix-ui";
 import { Fragment, useId, useRef, useState } from "react";
-import { type InputOtpProps, inputOtpStyles, patternTypes, separatorAfter } from "./styles";
+import { Icon } from "../icon";
+import {
+  type InputOtpProps,
+  inputOtpStyles,
+  patternTypes,
+  separatorAfter,
+  useCharacterEnter,
+} from "./styles";
 
 function ErrorIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9 9l6 6M15 9l-6 6" />
-    </svg>
-  );
+  return <Icon name="circle-x" />;
 }
 
 /**
@@ -52,6 +47,7 @@ export function InputOtp({
   const isInvalid = invalid || Boolean(error);
   const descriptions = [describedBy, error ? errorId : undefined].filter(Boolean).join(" ");
   const split = separatorAfter(length);
+  const enterRef = useCharacterEnter(current);
 
   const change = (next: string) => {
     setUncontrolled(next);
@@ -65,7 +61,7 @@ export function InputOtp({
   };
 
   return (
-    <div className={styles.wrapper({ className })}>
+    <div ref={enterRef} className={styles.wrapper({ className })}>
       <OneTimePasswordField.Root
         {...props}
         value={current}

@@ -10,13 +10,13 @@ import {
   ListIcon,
   UnderlineIcon,
 } from "../../demo/icons";
-import { ToggleGroup, ToggleGroupItem } from ".";
+import { ToggleGroup, ToggleGroupItem, type ToggleGroupProps } from ".";
 
-export function ToggleGroupDemo() {
+export function ToggleGroupDemo(preview: Partial<ToggleGroupProps>) {
   const [align, setAlign] = useState<string | string[]>("left");
   return (
     <div className="flex flex-wrap items-start gap-6">
-      <ToggleGroup type="multiple" defaultValue={["bold"]} aria-label="Text style">
+      <ToggleGroup type="multiple" defaultValue={["bold"]} aria-label="Text style" {...preview}>
         <ToggleGroupItem value="bold" aria-label="Bold">
           <BoldIcon />
         </ToggleGroupItem>

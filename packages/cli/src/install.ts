@@ -17,9 +17,11 @@ import {
 } from "@kolamui/registry";
 import type { KolamJson, KolamLock, RegistryItem } from "@kolamui/schema";
 import type { Context } from "./context";
+import { applyIconSettings } from "./icons/settings";
+import { applyIllustrationSettings } from "./illustrations/art";
 import { createBackup } from "./project/backup";
 import { writeLock } from "./project/config";
-import { applyUseClient } from "./project/transforms";
+import { applyReducedMotion, applyUseClient } from "./project/transforms";
 import { loadItem } from "./resolve";
 
 /** Where an item comes from and what it is called there. */
@@ -80,7 +82,15 @@ export async function transformedFiles(
     return {
       path: file.path,
       content: /\.[cm]?[jt]sx?$/.test(file.path)
-        ? Buffer.from(applyUseClient(raw.toString("utf8"), config))
+        ? Buffer.from(
+            applyIllustrationSettings(
+              applyIconSettings(
+                applyReducedMotion(applyUseClient(raw.toString("utf8"), config), config),
+                config,
+              ),
+              config,
+            ),
+          )
         : raw,
     };
   });
@@ -299,15 +309,16 @@ export async function commitInstall(
   return { ...(backup ? { backup } : {}), complete, written: toWrite };
 }
 
-/** Deletes files, backing them up first (remove). */
+/** Deletes files, backing them up first (remove), with any file the run then edits. */
 export async function deleteWithBackup(
   ctx: Context,
   lock: KolamLock,
   files: string[],
+  modified: string[] = [],
 ): Promise<string> {
   const backup = await createBackup(ctx.cwd, {
     created: [],
-    modified: [],
+    modified,
     deleted: files,
     lockBefore: structuredClone(lock),
   });

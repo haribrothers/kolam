@@ -10,13 +10,16 @@ export const paginationStyles = tv({
       "inline-flex h-control-sm min-w-control-sm shrink-0 cursor-pointer select-none items-center justify-center rounded-control px-2 text-foreground text-sm tabular-nums no-underline",
       "transition-colors duration-(--duration-fast) ease-standard hover:bg-hover",
       "pointer-coarse:min-h-touch-min pointer-coarse:min-w-touch-min",
-      // Previous and next chevrons point along the reading direction, so they flip right to left.
-      "[&_svg]:size-icon-sm [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100",
+      // Previous and next chevrons point along the reading direction; the chevron icons turn round
+      // themselves in right-to-left text.
+      "[&_svg]:size-icon-sm [&_svg]:shrink-0",
       focusRing,
       disabledControl,
     ],
-    current: "border border-input bg-surface font-medium hover:bg-surface",
-    outlined: "border border-input bg-surface hover:bg-hover",
+    current:
+      "border-[length:var(--button-border-width,var(--border-width-control,1px))] border-[color:var(--button-border-color,var(--border-color-control,var(--input)))] bg-[var(--button-outline-bg,var(--surface))] font-medium hover:bg-[var(--button-outline-bg,var(--surface))]",
+    outlined:
+      "border-[length:var(--button-border-width,var(--border-width-control,1px))] border-[color:var(--button-border-color,var(--border-color-control,var(--input)))] bg-[var(--button-outline-bg,var(--surface))] hover:bg-hover",
     ellipsis:
       "inline-flex h-control-sm min-w-control-sm items-center justify-center text-muted-foreground text-sm",
     status: "px-2 text-foreground text-sm tabular-nums",

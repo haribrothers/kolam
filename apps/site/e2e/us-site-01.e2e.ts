@@ -42,19 +42,39 @@ test.describe("US-SITE-01 hero install command", () => {
       await page.goto("/");
       await ready(page);
       const button = copyButton(page);
-      if (how === "click") await button.click();
-      else {
-        await button.focus();
-        await page.keyboard.press(how);
-      }
-      await expect(button).toHaveText("Copied");
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
-      // Announced politely, once.
+      // Timestamps of the label's changes, taken in the page so a slow runner can't stretch them.
+      await button.evaluate((el) => {
+        const marks: { text: string; at: number }[] = [];
+        (window as unknown as { copyMarks: typeof marks }).copyMarks = marks;
+        new MutationObserver(() =>
+          marks.push({ text: el.textContent ?? "", at: performance.now() }),
+        ).observe(el, { childList: true, subtree: true, characterData: true });
+      });
+      // The page's hydration signal can come from a section lower down, so press again until the
+      // hero's own button has hydrated and answers.
       const status = hero(page).locator("[data-slot=install-command] [role=status]");
-      await expect(status).toHaveText("Copied");
-      await page.waitForTimeout(1_500);
-      await expect(button).toHaveText("Copied");
-      await expect(button).toHaveText("Copy", { timeout: 1_500 });
+      await expect(async () => {
+        if (how === "click") await button.click();
+        else {
+          await button.focus();
+          await page.keyboard.press(how);
+        }
+        await expect(button).toHaveText("Copied", { timeout: 1_000 });
+        // Announced politely, with the label.
+        await expect(status).toHaveText("Copied", { timeout: 1_000 });
+      }).toPass({ timeout: 15_000 });
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(command);
+      await expect(button).toHaveText("Copy", { timeout: 5_000 });
+      // "Copied" showed for about 2 seconds, measured from its last start to its end.
+      const shown = await page.evaluate(() => {
+        const marks = (window as unknown as { copyMarks: { text: string; at: number }[] })
+          .copyMarks;
+        const end = marks.findLast((m) => m.text === "Copy");
+        const start = marks.findLast((m) => m.text === "Copied" && m.at < (end?.at ?? 0));
+        return (end?.at ?? 0) - (start?.at ?? 0);
+      });
+      expect(shown).toBeGreaterThan(1_800);
+      expect(shown).toBeLessThan(2_600);
     });
   }
 
@@ -68,10 +88,13 @@ test.describe("US-SITE-01 hero install command", () => {
     });
     await page.goto("/");
     await ready(page);
-    await copyButton(page).click();
-    await expect(hero(page).locator("[data-slot=install-command] [role=status]")).toContainText(
-      "Couldn't copy",
-    );
+    await expect(async () => {
+      await copyButton(page).click();
+      await expect(hero(page).locator("[data-slot=install-command] [role=status]")).toContainText(
+        "Couldn't copy",
+        { timeout: 1_000 },
+      );
+    }).toPass({ timeout: 15_000 });
     expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(command);
   });
 

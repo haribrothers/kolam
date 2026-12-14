@@ -1,6 +1,6 @@
 "use client";
 
-import { ScrollArea } from ".";
+import { ScrollArea, type ScrollAreaProps } from ".";
 
 const releases = Array.from({ length: 24 }, (_, i) => `v1.${23 - i}.0`);
 const tags = [
@@ -17,13 +17,14 @@ const tags = [
   "Templates",
 ];
 
-export function ScrollAreaDemo() {
+export function ScrollAreaDemo(preview: Partial<ScrollAreaProps>) {
   return (
     <div className="flex flex-wrap items-start gap-8">
       <ScrollArea
         aria-label="Releases"
         data-testid="releases"
         className="h-56 w-48 rounded-control border border-border bg-surface"
+        {...preview}
       >
         <ul className="flex flex-col">
           {releases.map((release) => (

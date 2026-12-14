@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Questionnaire, type QuestionnaireQuestion } from ".";
+import { Questionnaire, type QuestionnaireProps, type QuestionnaireQuestion } from ".";
 
 const onboardingQuestions: QuestionnaireQuestion[] = [
   {
@@ -32,7 +32,7 @@ const onboardingQuestions: QuestionnaireQuestion[] = [
   },
 ];
 
-export function QuestionnaireDemo() {
+export function QuestionnaireDemo(preview: Partial<QuestionnaireProps>) {
   const [answers, setAnswers] = useState<Record<string, unknown> | null>(null);
   return (
     <div className="flex flex-col gap-4">
@@ -40,6 +40,7 @@ export function QuestionnaireDemo() {
         aria-label="Getting started"
         questions={onboardingQuestions}
         onComplete={setAnswers}
+        {...preview}
       >
         <p className="font-semibold text-lg">Thanks, you are all set.</p>
         <pre className="overflow-auto rounded-control bg-muted p-3 font-mono text-xs">

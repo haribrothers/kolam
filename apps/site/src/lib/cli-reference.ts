@@ -1,6 +1,6 @@
 import { hasPhaseShipped, type Phase, type PhaseContext } from "@internal/config/flags";
 import { exitCodes } from "@kolamui/registry";
-import { iconLibrary, itemKind, kolamJson, primitives } from "@kolamui/schema";
+import { iconLibrary, itemKind, kolamJson, motionScheme, primitives } from "@kolamui/schema";
 import type { SiteEnvironment } from "./release.ts";
 
 // The CLI reference page is built from the CLI's own command definitions (`kolamui/reference.json`,
@@ -84,11 +84,15 @@ export const commandSections: readonly { title: string; commands: readonly strin
   { title: "Set up", commands: ["init", "doctor"] },
   {
     title: "Items",
-    commands: ["add", "update", "diff", "remove", "restore", "list", "search"],
+    commands: ["add", "update", "diff", "remove", "restore", "list", "search", "motion new"],
   },
   {
     title: "Themes and migration",
     commands: ["theme add", "theme list", "theme set", "migrate primitives", "migrate from-shadcn"],
+  },
+  {
+    title: "Icons and illustrations",
+    commands: ["icons use", "icons check", "icons add-pack", "illustrations add-pack"],
   },
   { title: "Registry authors", commands: ["registry init", "dev", "docs", "check", "build"] },
   { title: "AI and privacy", commands: ["mcp", "telemetry"] },
@@ -97,6 +101,7 @@ export const commandSections: readonly { title: string; commands: readonly strin
 /** Commands and flags left out until the phase that ships them. */
 export const heldBack: Readonly<Record<string, Phase>> = {
   "init --template": 4,
+  "init --motion": 3,
   publish: 6,
   "registry create": 6,
   yank: 6,
@@ -125,6 +130,7 @@ export const flagNotes: Readonly<Record<string, { type?: string; default?: strin
   "init --layout": { type: quoted(enumOf(kolamJson.shape.style)), default: '"flat"' },
   "init --density": { type: quoted(enumOf(kolamJson.shape.density)), default: '"default"' },
   "init --radius": { type: quoted(enumOf(kolamJson.shape.radius)), default: '"md"' },
+  "init --motion": { type: quoted(motionScheme.options), default: '"standard"' },
   "init --ai": { type: "comma-separated ids" },
   "init --template": { type: "template name" },
   "add --ai": { type: "comma-separated ids", default: "ai.tools" },
@@ -134,6 +140,12 @@ export const flagNotes: Readonly<Record<string, { type?: string; default?: strin
   "migrate from-shadcn --replace": { type: "comma-separated names" },
   "migrate from-shadcn --keep": { type: "comma-separated names" },
   "theme add --scoped": {},
+  "icons add-pack --name": { type: "kebab-case name" },
+  "illustrations add-pack --name": { type: "kebab-case name" },
+  "icons add-pack --fallback": {
+    type: quoted(iconLibrary.options.filter((id) => id !== "custom")),
+    default: '"lucide"',
+  },
   "registry init --namespace": { type: "@scope", default: "@<folder>" },
   "dev --port": { type: "number", default: "4400" },
   "build --out": { type: "folder", default: "public/r" },

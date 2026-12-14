@@ -4,9 +4,12 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildRegistry } from "@kolamui/registry";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { readComponentDocs } from "../src/component-docs.ts";
+import { type EffectMeta, readEffectMeta } from "../src/effect-controls.ts";
 import {
   inlineStyles,
   inlineSystem,
+  linkBlockImports,
   linkItemImports,
   naturalCompare,
   tidyImports,
@@ -16,9 +19,11 @@ import { addSkillItem } from "../src/skill-item.ts";
 
 const uiSrc = fileURLToPath(new URL("../../ui/src/", import.meta.url));
 let out: string;
+let effects: EffectMeta;
 beforeAll(async () => {
   out = await mkdtemp(path.join(tmpdir(), "kolam-registry-build-"));
-});
+  effects = await readEffectMeta(uiSrc, await readComponentDocs(uiSrc));
+}, 60_000);
 afterAll(async () => {
   await rm(out, { recursive: true, force: true });
 });
@@ -169,11 +174,114 @@ describe("linkItemImports", () => {
       }),
     ).toThrow(/editor imports \.\.\/\.\.\/lib\/recurrence\/recurrence; add "recurrence"/);
   });
+
+  it("points a lib import at the folder the lib item's target names", () => {
+    const source = 'import { Icon } from "../../lib/icon/icon";';
+    expect(linkItemImports(source, { name: "dialog", uses: ["icon"] }, { icon: "ui" })).toBe(
+      'import { Icon } from "@/components/ui/icon";',
+    );
+    expect(
+      linkItemImports(
+        'import { Motion } from "../../lib/motion/motion";',
+        { name: "card", uses: ["motion"] },
+        { motion: "components" },
+      ),
+    ).toBe('import { Motion } from "@/components/motion";');
+  });
+});
+
+describe("linkBlockImports", () => {
+  it("points a block's component and lib imports at the project aliases", () => {
+    const source = [
+      'import { Button } from "../../src/button";',
+      'import { toCsv } from "../../lib/csv/csv";',
+      'import { customers } from "./sample-data";',
+    ].join("\n");
+    expect(linkBlockImports(source, { name: "data-table-01", uses: ["button", "csv"] }, {})).toBe(
+      [
+        'import { Button } from "@/components/ui/button";',
+        'import { toCsv } from "@/lib/csv";',
+        'import { customers } from "./sample-data";',
+      ].join("\n"),
+    );
+  });
+
+  it("refuses a component import missing from uses", () => {
+    expect(() =>
+      linkBlockImports('import { Button } from "../../src/button";', { name: "charts-01" }, {}),
+    ).toThrow(/charts-01/);
+  });
+});
+
+describe("US-DATA-01 and US-DATA-09 block items", () => {
+  it("turns each block folder into a block item with its files, packages and uses", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const table = manifest.items.find((item) => item.name === "data-table-01");
+    expect(table).toMatchObject({
+      kind: "block",
+      files: ["registry/blocks/data-table-01/*"],
+      packages: ["@tanstack/react-table"],
+    });
+    expect(table?.uses).toEqual(expect.arrayContaining(["data-table", "csv", "drawer"]));
+    const charts = manifest.items.find((item) => item.name === "charts-01");
+    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts"] });
+    const source = await readFile(
+      path.join(out, "registry/blocks/data-table-01/data-table-01.tsx"),
+      "utf8",
+    );
+    expect(source).toMatch(/from "@\/components\/ui\/data-table";/);
+    expect(source).toMatch(/from "@\/lib\/csv";/);
+    expect(source).not.toMatch(/from "\.\.\//);
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    expect(
+      staging.items
+        .find((item) => item.name === "data-table-01")
+        ?.files.map((file) => file.path)
+        .sort(),
+    ).toEqual(["data-table-01.tsx", "sample-data-large.ts", "sample-data.ts"]);
+  });
+});
+
+describe("US-DATA-31 table example items", () => {
+  it("makes each table example a block with its files, a gallery link and Markdown docs", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const examples = manifest.items.filter((item) => item.name.startsWith("table-"));
+    expect(examples).toHaveLength(16);
+    for (const item of examples) {
+      expect(item).toMatchObject({
+        kind: "block",
+        files: [`registry/blocks/${item.name}/*`],
+        docs: `docs/${item.name}.md`,
+        meta: { preview: `/data/tables#${item.name}` },
+      });
+      expect(item.uses).toContain("data-table");
+    }
+    const markdown = await readFile(path.join(out, "docs/table-pinned-columns.md"), "utf8");
+    expect(markdown).toMatch(/^# Pinned columns\n\nKeep the customer on the left/);
+    expect(markdown).toContain("npx kolamui add table-pinned-columns");
+    expect(markdown).toContain("See it live: https://kolamui.com/data/tables#table-pinned-columns");
+    // The example's own file comes before its data, as it installs.
+    expect(markdown.indexOf("### table-pinned-columns.tsx")).toBeLessThan(
+      markdown.indexOf("### data.ts"),
+    );
+    expect(markdown).toContain('from "@/components/ui/data-table";');
+    expect(markdown).not.toContain("../../src/");
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    const built = staging.items.find((item) => item.name === "table-grouping");
+    expect(built?.files.map((file) => file.path).sort()).toEqual(["data.ts", "table-grouping.tsx"]);
+  });
+
+  it("gives every block Markdown, the dashboards included", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    for (const item of manifest.items.filter((entry) => entry.kind === "block")) {
+      expect(item.docs).toBe(`docs/${item.name}.md`);
+    }
+  });
 });
 
 describe("Kolam registry build", () => {
   it("turns each component folder into one item with a radix variant", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const placeholder = manifest.items.find((item) => item.name === "placeholder");
     expect(placeholder).toMatchObject({
       kind: "component",
@@ -197,7 +305,7 @@ describe("Kolam registry build", () => {
   });
 
   it("emits a primitive-free component as one file that serves both primitives", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const provider = manifest.items.find((item) => item.name === "theme-provider");
     expect(provider).toMatchObject({
       kind: "component",
@@ -212,8 +320,8 @@ describe("Kolam registry build", () => {
   });
 
   it("points imports of other items at the ui folder and lists them in uses", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
-    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["label"]);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    expect(manifest.items.find((item) => item.name === "field")?.uses).toEqual(["icon", "label"]);
     expect(manifest.items.find((item) => item.name === "toggle-group")?.uses).toEqual(["toggle"]);
     for (const file of ["registry/ui/field.tsx", "registry/radix/field.tsx"]) {
       const source = await readFile(path.join(out, file), "utf8");
@@ -223,7 +331,7 @@ describe("Kolam registry build", () => {
   });
 
   it("turns each lib folder into a lib item that installs into the lib folder", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const recurrence = manifest.items.find((item) => item.name === "recurrence");
     expect(recurrence).toEqual({
       name: "recurrence",
@@ -246,7 +354,7 @@ describe("Kolam registry build", () => {
   });
 
   it("links a component to the lib items it uses", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const editor = manifest.items.find((item) => item.name === "recurrence-editor");
     expect(editor?.uses).toContain("recurrence");
     const source = await readFile(path.join(out, "registry/ui/recurrence-editor.tsx"), "utf8");
@@ -254,8 +362,20 @@ describe("Kolam registry build", () => {
     expect(source).not.toMatch(/from "\.\.\//);
   });
 
+  it("links components to the icon item in the ui folder, so they draw with the project's pack", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    expect(manifest.items.find((item) => item.name === "dialog")?.uses).toContain("icon");
+    for (const file of ["registry/ui/dialog.tsx", "registry/radix/dialog.tsx"]) {
+      const source = await readFile(path.join(out, file), "utf8");
+      expect(source).toMatch(/import \{ Icon \} from "@\/components\/ui\/icon";/);
+      expect(source).not.toMatch(/<svg/);
+    }
+    const staging = await buildRegistry(manifest, { root: out, staging: true });
+    expect(staging.items.find((item) => item.name === "icon")?.files[0]?.target).toBe("ui");
+  });
+
   it("keeps internal items out of the public build and in the staging build", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const pub = await buildRegistry(manifest, { root: out });
     const staging = await buildRegistry(manifest, { root: out, staging: true });
     expect(pub.items.map((item) => item.name)).not.toContain("placeholder");
@@ -268,7 +388,7 @@ describe("Kolam registry build", () => {
 
 describe("skill item", () => {
   it("publishes the agent skill at the CLI's version, with its reference files", async () => {
-    const manifest = await writeSourceProject(uiSrc, out);
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
     const repo = fileURLToPath(new URL("../../../", import.meta.url));
     await addSkillItem(
       manifest,
@@ -297,11 +417,11 @@ describe("theme items", () => {
     const { builtInThemeFiles } = await import("@kolamui/tokens");
     const turmeric = themeItem(builtInThemeFiles.turmeric as never);
     expect(turmeric).toMatchObject({ name: "turmeric", kind: "theme", modes: "light+dark" });
-    expect(turmeric.tokens?.light.accent).toBe("#E8A317");
-    expect(turmeric.tokens?.dark).toBeDefined();
+    expect(turmeric.tokens).toMatchObject({ light: { accent: "#E8A317" } });
+    expect(turmeric.tokens).toHaveProperty("dark");
     const highContrast = themeItem(builtInThemeFiles["high-contrast"] as never);
     expect(highContrast.modes).toBe("light");
-    expect(highContrast.tokens?.dark).toBeUndefined();
+    expect(highContrast.tokens).not.toHaveProperty("dark");
   });
 });
 
@@ -385,5 +505,27 @@ describe("tidyImports", () => {
       "cloneElement",
       "createContext",
     ]);
+  });
+});
+
+describe("US-DATA-31 chart example items", () => {
+  it("makes each chart example a block with its files, a gallery link and Markdown docs", async () => {
+    const manifest = await writeSourceProject(uiSrc, out, new Map(), effects);
+    const examples = manifest.items.filter((item) => item.name.startsWith("chart-"));
+    expect(examples).toHaveLength(31);
+    for (const item of examples) {
+      expect(item).toMatchObject({
+        kind: "block",
+        files: [`registry/blocks/${item.name}/*`],
+        docs: `docs/${item.name}.md`,
+        meta: { preview: `/data/charts#${item.name}` },
+      });
+    }
+    const markdown = await readFile(path.join(out, "docs/chart-radar-default.md"), "utf8");
+    expect(markdown).toContain("npx kolamui add chart-radar-default");
+    expect(markdown).toContain("See it live: https://kolamui.com/data/charts#chart-radar-default");
+    expect(markdown.indexOf("### chart-radar-default.tsx")).toBeLessThan(
+      markdown.indexOf("### data.ts"),
+    );
   });
 });

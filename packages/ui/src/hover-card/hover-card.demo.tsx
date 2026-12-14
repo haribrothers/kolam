@@ -1,6 +1,6 @@
 "use client";
 
-import { HoverCard, HoverCardContent, HoverCardTrigger } from ".";
+import { HoverCard, HoverCardContent, type HoverCardProps, HoverCardTrigger } from ".";
 
 export function AshaCard() {
   return (
@@ -22,12 +22,12 @@ export function AshaCard() {
   );
 }
 
-export function HoverCardDemo() {
+export function HoverCardDemo(preview: Partial<HoverCardProps>) {
   return (
     <div className="flex max-w-xl flex-col gap-4 text-sm">
       <p>
         Assigned to{" "}
-        <HoverCard>
+        <HoverCard {...preview}>
           <HoverCardTrigger href="#asha">@asha</HoverCardTrigger>
           <HoverCardContent>
             <AshaCard />

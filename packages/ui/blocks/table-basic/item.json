@@ -1,0 +1,16 @@
+{
+  "name": "table-basic",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Basic table",
+  "summary": "Columns, a sort on MRR and pages. The starting point for every other example.",
+  "packages": ["@tanstack/react-table"],
+  "uses": ["avatar", "button", "data-table", "icon"],
+  "meta": {
+    "group": "Basics",
+    "preview": "/data/tables#table-basic",
+    "features": ["getSortedRowModel", "pageSize: 5"],
+    "keywords": ["table", "data table", "pagination", "pages", "sort"]
+  }
+}

@@ -3,7 +3,15 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     projects: [
-      { test: { name: "unit", include: ["src/**/*.test.ts"], environment: "node" } },
+      {
+        test: {
+          name: "unit",
+          include: ["src/**/*.test.ts"],
+          environment: "node",
+          // The theme commands write several files, which can take over 5 s on a Windows runner.
+          testTimeout: 30_000,
+        },
+      },
       {
         test: {
           name: "e2e",

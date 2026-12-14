@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { Button } from "../button";
-import { Skeleton, SkeletonRegion } from ".";
+import { Skeleton, type SkeletonProps, SkeletonRegion } from ".";
 
 const members = [
   { name: "Asha Kumar", email: "asha@acme.dev" },
   { name: "Ravi Shah", email: "ravi@acme.dev" },
 ];
 
-export function SkeletonDemo() {
+export function SkeletonDemo(preview: Partial<SkeletonProps>) {
   const [loading, setLoading] = useState(true);
   return (
     <div className="flex max-w-md flex-col gap-6">
@@ -24,7 +24,7 @@ export function SkeletonDemo() {
               <div key={member.email} className="flex items-center gap-3">
                 <Skeleton shape="circle" width={40} height={40} />
                 <div className="flex flex-1 flex-col gap-2">
-                  <Skeleton width="60%" />
+                  <Skeleton width="60%" {...preview} />
                   <Skeleton width="40%" />
                 </div>
               </div>

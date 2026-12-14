@@ -5,6 +5,7 @@
   "status": "internal",
   "title": "Select",
   "summary": "Picks one option from a list in a popup, with groups and descriptions. Opens as a bottom drawer on phones.",
+  "uses": ["icon"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
@@ -20,6 +21,30 @@
     "The trigger is named by its label or aria-label, and an error message is linked as its description.",
     "The selected option shows a check as well as aria-selected.",
     "When a required select is submitted empty, focus moves to it and its message shows."
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
+  "tokens": [
+    "--overlay-scrim-shadow",
+    "--field-radius",
+    "--field-border-width",
+    "--border-width-control",
+    "--field-border-color",
+    "--border-color-control",
+    "--field-bg",
+    "--field-shadow",
+    "--field-focus-halo",
+    "--field-invalid-halo",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ],
   "examples": ["grouped-options", "in-a-form", "controlled"]
 }

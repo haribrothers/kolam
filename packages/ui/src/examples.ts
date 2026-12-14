@@ -6,12 +6,15 @@ import type { ComponentType } from "react";
 import { AlertDialogAsyncActionDemo } from "./alert-dialog/alert-dialog.async-action.demo";
 import { AlertDialogConfirmPublishDemo } from "./alert-dialog/alert-dialog.confirm-publish.demo";
 import { AlertDialogDiscardChangesDemo } from "./alert-dialog/alert-dialog.discard-changes.demo";
+import { AttachmentInAMessageDemo } from "./attachment/attachment.in-a-message.demo";
 import { AvatarGroupWithOverflowDemo } from "./avatar/avatar.group-with-overflow.demo";
 import { AvatarMemberListDemo } from "./avatar/avatar.member-list.demo";
 import { AvatarTeamsAndPeopleDemo } from "./avatar/avatar.teams-and-people.demo";
 import { BadgeNotificationCountsDemo } from "./badge/badge.notification-counts.demo";
 import { BadgeRemovableFiltersDemo } from "./badge/badge.removable-filters.demo";
 import { BadgeStatusInAListDemo } from "./badge/badge.status-in-a-list.demo";
+import { BubbleLongTextDemo } from "./bubble/bubble.long-text.demo";
+import { BubbleReactionsDemo } from "./bubble/bubble.reactions.demo";
 import { ButtonAsALinkDemo } from "./button/button.as-a-link.demo";
 import { ButtonIconToolbarDemo } from "./button/button.icon-toolbar.demo";
 import { ButtonLoadingOnSubmitDemo } from "./button/button.loading-on-submit.demo";
@@ -20,6 +23,8 @@ import { CardLinkedCardsDemo } from "./card/card.linked-cards.demo";
 import { CardListWithActionsDemo } from "./card/card.list-with-actions.demo";
 import { CardStatCardsDemo } from "./card/card.stat-cards.demo";
 import { CardWithAFormDemo } from "./card/card.with-a-form.demo";
+import { ChartRadarDemo } from "./chart/chart.radar.demo";
+import { ChartRadialDemo } from "./chart/chart.radial.demo";
 import { CheckboxCardOptionsDemo } from "./checkbox/checkbox.card-options.demo";
 import { CheckboxSelectAllDemo } from "./checkbox/checkbox.select-all.demo";
 import { CheckboxWithDescriptionsDemo } from "./checkbox/checkbox.with-descriptions.demo";
@@ -29,6 +34,10 @@ import { CodeBlockTerminalDemo } from "./code-block/code-block.terminal.demo";
 import { ComboboxControlledDemo } from "./combobox/combobox.controlled.demo";
 import { ComboboxCreateNewLabelsDemo } from "./combobox/combobox.create-new-labels.demo";
 import { ComboboxCustomFilterDemo } from "./combobox/combobox.custom-filter.demo";
+import { DataTableExpandableRowsDemo } from "./data-table/data-table.expandable-rows.demo";
+import { DataTableGroupingDemo } from "./data-table/data-table.grouping.demo";
+import { DataTableInlineEditingDemo } from "./data-table/data-table.inline-editing.demo";
+import { DataTablePinnedColumnsDemo } from "./data-table/data-table.pinned-columns.demo";
 import { DialogDestructiveConfirmationDemo } from "./dialog/dialog.destructive-confirmation.demo";
 import { DialogDrawerOnPhonesDemo } from "./dialog/dialog.drawer-on-phones.demo";
 import { DialogNestedDialogDemo } from "./dialog/dialog.nested-dialog.demo";
@@ -38,13 +47,21 @@ import { DropdownMenuAccountMenuDemo } from "./dropdown-menu/dropdown-menu.accou
 import { DropdownMenuRowActionsDemo } from "./dropdown-menu/dropdown-menu.row-actions.demo";
 import { DropdownMenuViewOptionsDemo } from "./dropdown-menu/dropdown-menu.view-options.demo";
 import { FieldCharacterCountDemo } from "./field/field.character-count.demo";
+import { FieldFloatingLabelDemo } from "./field/field.floating-label.demo";
 import { FieldHorizontalSettingsDemo } from "./field/field.horizontal-settings.demo";
 import { FieldSignUpFormDemo } from "./field/field.sign-up-form.demo";
 import { InputReadOnlyAndDisabledDemo } from "./input/input.read-only-and-disabled.demo";
 import { InputValidationOnBlurDemo } from "./input/input.validation-on-blur.demo";
 import { InputWithAdornmentsDemo } from "./input/input.with-adornments.demo";
+import { MarkerThreadDemo } from "./marker/marker.thread.demo";
+import { MessageConversationDemo } from "./message/message.conversation.demo";
+import { MessageMarkdownDemo } from "./message/message.markdown.demo";
+import { MessageStreamingDemo } from "./message/message.streaming.demo";
+import { MessageScrollerHistoryDemo } from "./message-scroller/message-scroller.history.demo";
+import { MessageScrollerLongConversationDemo } from "./message-scroller/message-scroller.long-conversation.demo";
 import { PopoverFieldHelpDemo } from "./popover/popover.field-help.demo";
 import { PopoverWithAFormDemo } from "./popover/popover.with-a-form.demo";
+import { PromptInputCompactDemo } from "./prompt-input/prompt-input.compact.demo";
 import { RadioGroupInAFormDemo } from "./radio-group/radio-group.in-a-form.demo";
 import { RadioGroupOptionCardsDemo } from "./radio-group/radio-group.option-cards.demo";
 import { RadioGroupWithDescriptionsDemo } from "./radio-group/radio-group.with-descriptions.demo";
@@ -71,6 +88,8 @@ import { ToastErrorWithRetryDemo } from "./toast/toast.error-with-retry.demo";
 import { ToastUndoActionDemo } from "./toast/toast.undo-action.demo";
 import { TooltipDisabledButtonDemo } from "./tooltip/tooltip.disabled-button.demo";
 import { TooltipToolbarShortcutsDemo } from "./tooltip/tooltip.toolbar-shortcuts.demo";
+import { TraceAgentDemo } from "./trace/trace.agent.demo";
+import { TraceCompactDemo } from "./trace/trace.compact.demo";
 
 /** Each component's extra examples, by registry item name and example name. The main demo is in demos.ts. */
 export const examples: Readonly<Record<string, Readonly<Record<string, ComponentType>>>> = {
@@ -78,6 +97,9 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "async-action": AlertDialogAsyncActionDemo,
     "confirm-publish": AlertDialogConfirmPublishDemo,
     "discard-changes": AlertDialogDiscardChangesDemo,
+  },
+  attachment: {
+    "in-a-message": AttachmentInAMessageDemo,
   },
   avatar: {
     "group-with-overflow": AvatarGroupWithOverflowDemo,
@@ -88,6 +110,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "notification-counts": BadgeNotificationCountsDemo,
     "removable-filters": BadgeRemovableFiltersDemo,
     "status-in-a-list": BadgeStatusInAListDemo,
+  },
+  bubble: {
+    "long-text": BubbleLongTextDemo,
+    reactions: BubbleReactionsDemo,
   },
   button: {
     "as-a-link": ButtonAsALinkDemo,
@@ -100,6 +126,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "list-with-actions": CardListWithActionsDemo,
     "stat-cards": CardStatCardsDemo,
     "with-a-form": CardWithAFormDemo,
+  },
+  chart: {
+    radar: ChartRadarDemo,
+    radial: ChartRadialDemo,
   },
   checkbox: {
     "card-options": CheckboxCardOptionsDemo,
@@ -116,6 +146,12 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "create-new-labels": ComboboxCreateNewLabelsDemo,
     "custom-filter": ComboboxCustomFilterDemo,
   },
+  "data-table": {
+    "expandable-rows": DataTableExpandableRowsDemo,
+    grouping: DataTableGroupingDemo,
+    "inline-editing": DataTableInlineEditingDemo,
+    "pinned-columns": DataTablePinnedColumnsDemo,
+  },
   dialog: {
     "destructive-confirmation": DialogDestructiveConfirmationDemo,
     "drawer-on-phones": DialogDrawerOnPhonesDemo,
@@ -130,6 +166,7 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
   },
   field: {
     "character-count": FieldCharacterCountDemo,
+    "floating-label": FieldFloatingLabelDemo,
     "horizontal-settings": FieldHorizontalSettingsDemo,
     "sign-up-form": FieldSignUpFormDemo,
   },
@@ -138,9 +175,24 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "validation-on-blur": InputValidationOnBlurDemo,
     "with-adornments": InputWithAdornmentsDemo,
   },
+  marker: {
+    thread: MarkerThreadDemo,
+  },
+  message: {
+    conversation: MessageConversationDemo,
+    markdown: MessageMarkdownDemo,
+    streaming: MessageStreamingDemo,
+  },
+  "message-scroller": {
+    history: MessageScrollerHistoryDemo,
+    "long-conversation": MessageScrollerLongConversationDemo,
+  },
   popover: {
     "field-help": PopoverFieldHelpDemo,
     "with-a-form": PopoverWithAFormDemo,
+  },
+  "prompt-input": {
+    compact: PromptInputCompactDemo,
   },
   "radio-group": {
     "in-a-form": RadioGroupInAFormDemo,
@@ -185,5 +237,9 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
   tooltip: {
     "disabled-button": TooltipDisabledButtonDemo,
     "toolbar-shortcuts": TooltipToolbarShortcutsDemo,
+  },
+  trace: {
+    agent: TraceAgentDemo,
+    compact: TraceCompactDemo,
   },
 };

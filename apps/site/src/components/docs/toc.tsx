@@ -6,8 +6,8 @@ import {
   CollapsibleTrigger,
 } from "@internal/ui/components/collapsible";
 import { focusRing, touchTarget } from "@internal/ui/system/control";
-import { AnchorProvider, TOCItem, type TOCItemType } from "fumadocs-core/toc";
-import { type ReactNode, useState } from "react";
+import { AnchorProvider, TOCItem, type TOCItemType, useActiveAnchors } from "fumadocs-core/toc";
+import type { ReactNode } from "react";
 
 /** Tracks which heading is in view, for every outline on the page. */
 export function TocProvider({ toc, children }: { toc: TOCItemType[]; children: ReactNode }) {
@@ -19,12 +19,13 @@ export function TocProvider({ toc, children }: { toc: TOCItemType[]; children: R
 }
 
 function OutlineItem({ item }: { item: TOCItemType }) {
-  const [active, setActive] = useState(false);
+  // Read from the shared anchor store. TOCItem's onActiveChange runs while it renders, so setting
+  // state from it updates this component mid-render, which React reports as an error.
+  const active = useActiveAnchors().includes(item.url.slice(1));
   return (
     <li>
       <TOCItem
         href={item.url}
-        onActiveChange={setActive}
         aria-current={active ? "location" : undefined}
         className={[
           "-ms-px flex min-h-7 items-center border-transparent border-s-2 py-1 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard",

@@ -39,6 +39,21 @@ describe("kolam.json", () => {
     expect(kolamJson.safeParse({ ...base, theme: "Studio Theme" }).success).toBe(false);
   });
 
+  it("US-TOK-26 keeps a seed's heading font and its Indian script fallbacks setting", () => {
+    const seed = {
+      accent: "#E0502A",
+      neutral: "stone",
+      primary: "neutral",
+      radius: "md",
+      font: { heading: "Fraunces", sans: "Inter", mono: "JetBrains Mono" },
+      indic: "off",
+    };
+    const base = { tailwind: { css: "a.css" }, theme: "local:custom" };
+    expect(kolamJson.parse({ ...base, themeSeed: seed }).themeSeed).toEqual(seed);
+    const maybe = { ...base, themeSeed: { ...seed, indic: "maybe" } };
+    expect(kolamJson.safeParse(maybe).success).toBe(false);
+  });
+
   it("needs an index for a registry template with {version}", () => {
     const base = { tailwind: { css: "a.css" } };
     const withoutIndex = kolamJson.safeParse({
@@ -65,6 +80,25 @@ describe("kolam.json", () => {
     expect(kolamJson.safeParse({ ...base, ai: false }).success).toBe(true);
     expect(kolamJson.safeParse({ ...base, ai: { tools: ["cursor", "zed"] } }).success).toBe(true);
     expect(kolamJson.safeParse({ ...base, ai: { tools: ["unknown"] } }).success).toBe(false);
+  });
+});
+
+describe("US-MOT-15 kolam.json motion.scheme", () => {
+  const base = { tailwind: { css: "a.css" } };
+
+  it("defaults to standard and keeps reducedMotion's default", () => {
+    expect(kolamJson.parse(base).motion).toEqual({ reducedMotion: "user", scheme: "standard" });
+    expect(kolamJson.parse({ ...base, motion: { reducedMotion: "never" } }).motion).toEqual({
+      reducedMotion: "never",
+      scheme: "standard",
+    });
+  });
+
+  it("accepts the five schemes and nothing else", () => {
+    for (const scheme of ["standard", "expressive", "calm", "snappy", "productive"]) {
+      expect(kolamJson.safeParse({ ...base, motion: { scheme } }).success, scheme).toBe(true);
+    }
+    expect(kolamJson.safeParse({ ...base, motion: { scheme: "wild" } }).success).toBe(false);
   });
 });
 
@@ -220,6 +254,47 @@ describe("US-CLI-45", () => {
       ],
     });
     expect(parsed.items[0]?.deprecatedBy).toBe("calendar-02");
+  });
+});
+
+describe("US-MOT-17 items of kind effect", () => {
+  const effect = {
+    name: "ripple",
+    kind: "effect",
+    version: "0.1.0",
+    title: "Ripple",
+    targets: ["button"],
+    reducedMotion: "No ripple plays.",
+  };
+
+  it("accepts an effect with its targets, reduced-motion form and engines in a manifest", () => {
+    const manifest = registryManifest.parse({
+      name: "acme",
+      items: [{ ...effect, engines: ["chromium"], files: ["registry/effects/ripple.ts"] }],
+    });
+    expect(manifest.items[0]).toMatchObject({
+      kind: "effect",
+      targets: ["button"],
+      reducedMotion: "No ripple plays.",
+      engines: ["chromium"],
+    });
+  });
+
+  it("keeps the fields on a built item", () => {
+    const file = { path: "ripple.ts", target: "lib", content: "export {}", sha256: hash };
+    const parsed = registryItem.parse({ ...effect, files: [file] });
+    expect(parsed).toMatchObject({ targets: ["button"], reducedMotion: "No ripple plays." });
+  });
+
+  it("refuses a target that is not a data-slot name, an empty sentence and an unknown engine", () => {
+    const files = ["registry/effects/ripple.ts"];
+    const parse = (extra: Record<string, unknown>) =>
+      registryManifest.safeParse({ name: "acme", items: [{ ...effect, files, ...extra }] }).success;
+    expect(parse({})).toBe(true);
+    expect(parse({ targets: ['[data-slot="button"]'] })).toBe(false);
+    expect(parse({ targets: [] })).toBe(false);
+    expect(parse({ reducedMotion: "  " })).toBe(false);
+    expect(parse({ engines: ["blink"] })).toBe(false);
   });
 });
 

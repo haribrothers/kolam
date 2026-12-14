@@ -2,6 +2,7 @@
 
 import { NavigationMenu as BaseNavigationMenu } from "@base-ui/react/navigation-menu";
 import { useContext } from "react";
+import { Icon } from "../icon";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "../sheet";
 import {
   type NavigationMenuItem,
@@ -23,6 +24,7 @@ export function NavigationMenu({
   "aria-label": ariaLabel = "Main",
   sheetTitle = "Navigation",
   container,
+  chevrons = false,
   className,
 }: NavigationMenuProps) {
   return (
@@ -34,14 +36,20 @@ export function NavigationMenu({
     >
       <BaseNavigationMenu.List className={styles.list()}>
         {items.map((item) => (
-          <BaseNavigationMenu.Item key={item.label} value={item.label} className={styles.item()}>
+          <BaseNavigationMenu.Item
+            key={item.label}
+            value={item.label}
+            className={styles.item({ className: item.className })}
+          >
             {item.content != null ? (
               <>
                 <BaseNavigationMenu.Trigger
                   data-slot="navigation-menu-trigger"
+                  data-current={item.active ? "" : undefined}
                   className={styles.trigger()}
                 >
                   {item.label}
+                  {chevrons ? <Chevron /> : null}
                 </BaseNavigationMenu.Trigger>
                 <BaseNavigationMenu.Content
                   data-slot="navigation-menu-panel"
@@ -51,7 +59,11 @@ export function NavigationMenu({
                 </BaseNavigationMenu.Content>
               </>
             ) : (
-              <BaseNavigationMenu.Link href={item.href} className={styles.trigger()}>
+              <BaseNavigationMenu.Link
+                href={item.href}
+                aria-current={item.active ? "page" : undefined}
+                className={styles.trigger()}
+              >
                 {item.label}
               </BaseNavigationMenu.Link>
             )}
@@ -162,7 +174,11 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
               <div className={styles.sheetGroup()}>{item.content}</div>
             </>
           ) : (
-            <a href={item.href} className={styles.sheetLink()}>
+            <a
+              href={item.href}
+              aria-current={item.active ? "page" : undefined}
+              className={styles.sheetLink()}
+            >
               {item.label}
             </a>
           )}
@@ -172,17 +188,14 @@ function SheetLinks({ items }: { items: NavigationMenuItem[] }) {
   );
 }
 
-function MenuIcon() {
+function Chevron() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M4 7h16M4 12h16M4 17h16" />
-    </svg>
+    <span aria-hidden="true" className={styles.chevron()}>
+      <Icon name="chevron-down" size={12} />
+    </span>
   );
+}
+
+function MenuIcon() {
+  return <Icon name="menu" />;
 }

@@ -5,7 +5,8 @@
   "status": "internal",
   "title": "Avatar",
   "summary": "A person or team as a photo, initials or an icon, with a status dot, and AvatarGroup for overlapping avatars with a \"+N\" count.",
-  "packages": ["tailwind-variants"],
+  "uses": ["icon"],
+  "packages": ["@kolamui/icons", "tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
     "radix": ["radix-ui"]
@@ -20,5 +21,6 @@
     "An avatar with no name shows an icon and is hidden from screen readers.",
     "It isn't focusable on its own; wrap it in a link to make it a Tab stop."
   ],
+  "tokens": ["--avatar-status-border-width"],
   "examples": ["member-list", "group-with-overflow", "teams-and-people"]
 }

@@ -58,7 +58,7 @@ export function McpTools() {
 export function AgentSkillInstall() {
   const { command, output, note } = reference.skill;
   return (
-    <div className="not-prose my-4 grid gap-6 md:grid-cols-2">
+    <div className="not-prose my-4 grid gap-6 @xl:grid-cols-2">
       <div className="flex min-w-0 flex-col gap-2">
         <CodeBlock code={`$ ${command}\n✔ ${output}`} variant="terminal" wrap />
         <p className="text-muted-foreground text-sm">{note}</p>

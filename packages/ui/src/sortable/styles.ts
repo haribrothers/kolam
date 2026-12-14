@@ -14,11 +14,11 @@ export const sortableStyles = tv({
     list: "",
     item: "relative min-w-0 list-none",
     box: [
-      "flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control border border-border bg-surface px-2.5 py-1.5 text-foreground text-sm",
+      "flex min-h-9 w-full min-w-0 items-center gap-2 rounded-control border-[length:var(--border-width-surface,1px)] border-[color:var(--border-color-surface,var(--border))] bg-surface px-2.5 py-1.5 text-foreground text-sm",
       "pointer-coarse:min-h-touch-min",
       "group-data-placeholder/item:border-dashed group-data-placeholder/item:bg-muted",
-      "group-data-keyboard/item:shadow-overlay",
-      "group-data-picked/item:border-primary group-data-picked/item:shadow-overlay",
+      "group-data-keyboard/item:shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))]",
+      "group-data-picked/item:border-primary group-data-picked/item:shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))]",
     ],
     whole: ["cursor-grab touch-none select-none", focusRing],
     handle: [
@@ -28,7 +28,8 @@ export const sortableStyles = tv({
     ],
     grip: "flex size-icon-sm shrink-0 text-muted-foreground group-data-placeholder/item:invisible [&_svg]:size-full",
     content: "min-w-0 flex-1 group-data-placeholder/item:invisible",
-    overlay: "-rotate-1 cursor-grabbing border-primary shadow-overlay",
+    overlay:
+      "-rotate-1 cursor-grabbing border-primary shadow-[shadow:var(--overlay-shadow,var(--shadow-overlay))]",
     status: "caption min-h-4 text-muted-foreground",
   },
   variants: {

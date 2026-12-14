@@ -7,10 +7,23 @@
   "exports": {
     "./demos": "./src/demos.ts",
     "./examples": "./src/examples.ts",
+    "./controls": "./src/controls.ts",
+    "./playgrounds": "./src/playgrounds.ts",
     "./primitives": "./src/primitives.tsx",
     "./names": "./src/names.ts",
     "./components/*": "./src/*/index.ts",
+    "./effects/ripple": "./effects/ripple/ripple.ts",
+    "./effects/ripple.css": "./effects/ripple/ripple.css",
+    "./effects/liquid-glass": "./effects/liquid-glass/liquid-glass.ts",
+    "./effects/specular": "./effects/specular/specular.ts",
+    "./effects/specular.css": "./effects/specular/specular.css",
     "./states": "./src/states.ts",
+    "./blocks/data-table-01": "./blocks/data-table-01/data-table-01.tsx",
+    "./blocks/data-table-01/sample-data-large": "./blocks/data-table-01/sample-data-large.ts",
+    "./blocks/charts-01": "./blocks/charts-01/charts-01.tsx",
+    "./blocks/*": "./blocks/*/*.tsx",
+    "./demo/looks-screen": "./demo/looks-screen.tsx",
+    "./demo/icons": "./demo/icons.tsx",
     "./system/*": "./system/*.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
@@ -19,18 +32,25 @@
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
     "test:visual": "playwright test",
-    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts"
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts src/playgrounds.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
     "@dnd-kit/core": "catalog:",
     "@dnd-kit/sortable": "catalog:",
+    "@kolamui/icons": "workspace:*",
+    "@kolamui/motion": "workspace:*",
+    "@tanstack/react-table": "catalog:",
+    "@tanstack/react-virtual": "catalog:",
     "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "tailwind-variants": "catalog:",
+    "react-markdown": "catalog:",
+    "recharts": "catalog:",
+    "remark-gfm": "catalog:",
     "shiki": "catalog:",
+    "tailwind-variants": "catalog:",
     "temporal-polyfill": "catalog:"
   },
   "devDependencies": {
@@ -52,6 +72,7 @@
     "typescript": "~5.9.3",
     "vite": "catalog:",
     "vitest": "~5.1.2",
-    "vitest-axe": "catalog:"
+    "vitest-axe": "catalog:",
+    "zod": "catalog:"
   }
 }

@@ -9,9 +9,12 @@ const chipClass =
 export interface FilterChipsProps<Id extends string> {
   /** What the chips filter by, for screen readers: "Area", "Category". */
   label: string;
-  chips: readonly { id: Id; label: string }[];
+  /** Each chip's id and label, and how many things it picks when that is worth showing. */
+  chips: readonly { id: Id; label: string; count?: number; dimmed?: boolean }[];
   value: Id;
   onChange: (value: Id) => void;
+  /** Keeps the chips on one line, scrolling sideways, instead of wrapping. */
+  nowrap?: boolean;
 }
 
 /** A row of filter chips where exactly one is chosen. With a single chip there is nothing to pick. */
@@ -20,6 +23,7 @@ export function FilterChips<Id extends string>({
   chips,
   value,
   onChange,
+  nowrap,
 }: FilterChipsProps<Id>) {
   if (chips.length < 2) return null;
   const fallback = chips[0]?.id;
@@ -34,11 +38,21 @@ export function FilterChips<Id extends string>({
         const chosen = chips.find((chip) => chip.id === next)?.id ?? fallback;
         if (chosen !== undefined) onChange(chosen);
       }}
-      className="flex-wrap gap-2 border-0 bg-transparent p-0 [&>*]:rounded-full"
+      className={`gap-2 border-0 bg-transparent p-0 [&>*]:rounded-full ${
+        nowrap ? "flex-nowrap [&>*]:shrink-0" : "flex-wrap"
+      }`}
     >
       {chips.map((chip) => (
-        <ToggleGroupItem key={chip.id} value={chip.id} className={chipClass}>
+        <ToggleGroupItem
+          key={chip.id}
+          value={chip.id}
+          data-dimmed={chip.dimmed ? "" : undefined}
+          className={`${chipClass} data-dimmed:not-aria-pressed:text-muted-foreground`}
+        >
           {chip.label}
+          {chip.count === undefined ? null : (
+            <span className="ms-1.5 text-xs tabular-nums opacity-70">{chip.count}</span>
+          )}
         </ToggleGroupItem>
       ))}
     </ToggleGroup>

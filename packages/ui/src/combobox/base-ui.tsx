@@ -2,6 +2,7 @@
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { type ReactNode, useMemo, useState } from "react";
+import { Icon } from "../icon";
 import { type ComboboxItem, type ComboboxProps, comboboxStyles } from "./styles";
 
 /** An offer to add the typed text, listed after the matches. */
@@ -127,12 +128,13 @@ export function Combobox({
       >
         <BaseCombobox.InputGroup data-slot="combobox-group" className={styles.group()}>
           {multiple ? (
-            <BaseCombobox.Chips className={styles.chips()}>
+            <BaseCombobox.Chips data-slot="combobox-chips" className={styles.chips()}>
               {selected.map((v) => {
                 const item = toItem(v);
                 return (
                   <BaseCombobox.Chip
                     key={item.value}
+                    data-slot="combobox-chip"
                     className={styles.chip()}
                     aria-label={item.label}
                     aria-description="Press Backspace or Delete to remove"
@@ -226,33 +228,9 @@ function Highlight({ text, query }: { text: string; query: string }): ReactNode 
 }
 
 function ChevronIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M6 9l6 6 6-6" />
-    </svg>
-  );
+  return <Icon name="chevron-down" />;
 }
 
 function CheckIcon() {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5 9-11" />
-    </svg>
-  );
+  return <Icon name="check" />;
 }

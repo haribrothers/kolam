@@ -14,6 +14,7 @@
       "!**/public/r",
       "!**/public/r-staging",
       "!**/*.snap.css",
+      "!packages/tokens/google-fonts.json",
       "!.changeset/*.md"
     ]
   },
@@ -34,6 +35,12 @@
     "enabled": true,
     "rules": {
       "preset": "recommended",
+      "a11y": {
+        "useValidAriaRole": {
+          "level": "error",
+          "options": { "ignoreNonDom": true }
+        }
+      },
       "suspicious": {
         "noExplicitAny": "error"
       },

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { type FieldDemoOptions, useLeftField } from "../../demo/field";
 import { Button } from "../button";
 import {
   Dialog,
@@ -10,7 +11,35 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "../dialog";
-import { Select, SelectGroup, SelectItem, SelectSeparator } from ".";
+import { Field } from "../field";
+import { Select, SelectGroup, SelectItem, type SelectProps, SelectSeparator } from ".";
+
+/** The Field options the docs preview tunes on this example, beside the control's own props. */
+export const controls = [
+  {
+    prop: "labelPlacement",
+    label: "Label",
+    control: "select",
+    default: "above",
+    options: [
+      { value: "above", label: "Above" },
+      { value: "floating", label: "Floating" },
+      { value: "side", label: "Side" },
+    ],
+  },
+  { prop: "required", label: "Required", control: "toggle", default: false },
+  {
+    prop: "description",
+    label: "Description",
+    control: "toggle",
+    default: true,
+    written: 'description="…"',
+  },
+  { prop: "error", label: "Error", control: "toggle", default: false, written: 'error="…"' },
+] as const;
+
+/** The example's root element, as the preview's caption writes it. */
+export const caption = '<Field label="Plan">';
 
 // Items are read from the children, so keep them as elements rather than a component.
 const planItems = (
@@ -27,18 +56,29 @@ const planItems = (
   </>
 );
 
-export function SelectDemo() {
+export function SelectDemo({
+  labelPlacement = "above",
+  required = false,
+  description = true,
+  error = false,
+  ...preview
+}: FieldDemoOptions & Partial<SelectProps>) {
   const [saved, setSaved] = useState<string | null>(null);
+  // With an error, the field shows it as it would once the person has left it.
+  const ref = useLeftField<HTMLDivElement>(error);
   return (
-    <div className="flex max-w-sm flex-col gap-8">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="select-demo-plan" className="font-medium text-sm">
-          Plan
-        </label>
-        <Select id="select-demo-plan" placeholder="Choose a plan">
+    <div ref={ref} className="flex max-w-sm flex-col gap-8">
+      <Field
+        label="Plan"
+        labelPlacement={labelPlacement}
+        required={required}
+        description={description ? "You can change it at any time." : undefined}
+        error={error ? "Pick a plan" : undefined}
+      >
+        <Select placeholder="Choose a plan" {...preview}>
           {planItems}
         </Select>
-      </div>
+      </Field>
 
       <div className="flex flex-col gap-2">
         <label htmlFor="select-demo-current" className="font-medium text-sm">

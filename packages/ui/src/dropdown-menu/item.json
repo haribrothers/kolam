@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Dropdown menu",
   "summary": "A list of actions opened from a button, with icons, shortcuts, checkable items and submenus. Opens as a drawer on phones.",
-  "uses": ["kbd"],
+  "uses": ["icon", "kbd"],
   "packages": ["tailwind-variants"],
   "primitivePackages": {
     "base-ui": ["@base-ui/react"],
@@ -20,6 +20,21 @@
     "Up and Down move between items and skip disabled ones, Right opens a submenu and Left closes it, and typing a letter jumps to the matching item.",
     "Choosing an item or pressing Esc closes the menu and returns focus to the trigger.",
     "Checkbox items set aria-checked and keep the menu open, a group is named by its heading, and shortcuts are announced with aria-keyshortcuts."
+  ],
+  "moments": {
+    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "exit": ["--duration-base"]
+  },
+  "tokens": [
+    "--overlay-scrim-shadow",
+    "--overlay-border-width",
+    "--border-width-surface",
+    "--overlay-border-color",
+    "--border-color-surface",
+    "--overlay-bg",
+    "--overlay-shadow",
+    "--overlay-filter",
+    "--overlay-radius"
   ],
   "examples": ["account-menu", "view-options", "row-actions"]
 }

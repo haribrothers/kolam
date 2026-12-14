@@ -1,0 +1,13 @@
+{
+  "name": "chart-line-default",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Line chart",
+  "summary": "The monthly churn rate as a 2 px line on a dashed grid, with a takeaway and a table view. Ships with fictional sample data.",
+  "uses": ["button", "card", "chart", "dropdown-menu", "icon"],
+  "meta": {
+    "category": "chart",
+    "preview": "/data/charts#chart-line-default"
+  }
+}

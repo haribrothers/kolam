@@ -14,15 +14,19 @@ import {
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
+import { overlayRadius, overlaySurface } from "../../system/control";
 
 export const commandPaletteStyles = tv({
   slots: {
     // The dialog's window, 560 px wide and near the top of the screen so results have room to grow
     // downwards. The panel inside draws the surface, so the window itself stays bare.
     popup:
-      "top-[15vh]! max-w-140! translate-y-0! gap-0! border-0! bg-transparent! p-0! shadow-none!",
-    panel:
-      "flex w-full max-w-140 flex-col overflow-hidden rounded-overlay border border-border bg-popover text-foreground text-sm shadow-overlay",
+      "top-[15vh]! max-w-140! translate-y-0! gap-0! border-0! bg-transparent! p-0! shadow-none! backdrop-filter-none!",
+    panel: [
+      "flex w-full max-w-140 flex-col overflow-hidden text-foreground text-sm",
+      overlayRadius,
+      overlaySurface,
+    ],
     inputRow:
       "flex h-12 shrink-0 items-center gap-2 border-border border-b px-3 text-muted-foreground [&_svg]:size-icon-md [&_svg]:shrink-0",
     input:
@@ -282,10 +286,17 @@ export function useListHeight(
     element.style.maxHeight = `${last.offsetTop + last.offsetHeight + padding}px`;
   }, [list, count]);
 
+  // The highlighted result is kept in view by scrolling the list alone, so an inline palette
+  // further down a page never moves the page.
   useEffect(() => {
-    if (!highlightedId) return;
-    document.getElementById(highlightedId)?.scrollIntoView?.({ block: "nearest" });
-  }, [highlightedId]);
+    const element = list.current;
+    const option = highlightedId ? document.getElementById(highlightedId) : null;
+    if (!element || !option || !element.contains(option)) return;
+    const box = element.getBoundingClientRect();
+    const rect = option.getBoundingClientRect();
+    if (rect.top < box.top) element.scrollTop -= box.top - rect.top;
+    else if (rect.bottom > box.bottom) element.scrollTop += rect.bottom - box.bottom;
+  }, [list, highlightedId]);
 }
 
 /** Cmd/Ctrl + K anywhere on the page calls `toggle`. */

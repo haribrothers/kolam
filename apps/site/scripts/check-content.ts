@@ -103,7 +103,7 @@ export async function checkContent(
   // The changelog and the roadmap may link anywhere on the site, so they are checked against
   // every page this build publishes.
   const docsPages = docsPublicPages(pages, { environment, phaseContext, routeUrls: docsRouteUrls });
-  const heldBack = new Map([...docsPages.heldBack, ...heldBackSections(phaseContext)]);
+  const heldBack = new Map([...docsPages.heldBack, ...heldBackSections(phaseContext, environment)]);
   const published = new Set(
     [...docsPages.published, ...legalUrls, ...routeUrls].filter((url) => !heldBack.has(url)),
   );

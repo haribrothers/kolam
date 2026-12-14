@@ -110,9 +110,10 @@ for (const primitives of ["base-ui", "radix"] as const) {
       await expect(page.getByText("Staying 28 Nov – 3 Dec")).toBeVisible();
       const band = stay.getByRole("button", { name: "Tuesday, 1 December 2026" });
       await expect(band).toHaveAttribute("data-in-range", "");
-      expect(await band.evaluate((el) => getComputedStyle(el).backgroundColor)).not.toBe(
-        "rgba(0, 0, 0, 0)",
-      );
+      // The band fades in, so wait for its colour rather than reading it once.
+      await expect
+        .poll(() => band.evaluate((el) => getComputedStyle(el).backgroundColor))
+        .not.toBe("rgba(0, 0, 0, 0)");
     });
   });
 

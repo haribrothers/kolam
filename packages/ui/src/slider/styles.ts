@@ -11,7 +11,7 @@ export const sliderStyles = tv({
     track: "relative h-1 w-full grow rounded-full bg-track",
     range: "absolute h-full rounded-full bg-primary",
     thumb: [
-      "group/thumb block size-4.5 cursor-grab rounded-full border-2 border-primary bg-surface outline-none",
+      "group/thumb block size-4.5 cursor-grab rounded-full border-[length:var(--slider-thumb-border-width,2px)] border-primary bg-surface outline-none",
       "transition-shadow duration-(--duration-fast) ease-standard active:cursor-grabbing",
       "focus-visible:shadow-focus-ring has-focus-visible:shadow-focus-ring",
     ],

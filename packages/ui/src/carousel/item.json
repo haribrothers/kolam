@@ -6,7 +6,7 @@
   "title": "Carousel",
   "summary": "Slides that scroll sideways with arrows, dots, swipe and the arrow keys. One or several per view, and autoplay with a pause button that never runs with reduced motion.",
   "packages": ["tailwind-variants"],
-  "uses": ["button"],
+  "uses": ["button", "icon"],
   "meta": {
     "category": "media",
     "keywords": ["slider", "slideshow", "gallery", "swiper", "slides"]

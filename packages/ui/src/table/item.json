@@ -6,7 +6,7 @@
   "title": "Table",
   "summary": "Rows and columns for comparing records, named by its caption. Default and compact density, striped and bordered, a sticky header and first column, and skeleton rows while loading.",
   "packages": ["tailwind-variants"],
-  "uses": ["skeleton"],
+  "uses": ["icon", "skeleton"],
   "meta": {
     "category": "data-display",
     "keywords": ["grid", "datagrid", "rows and columns", "spreadsheet", "list view"]

@@ -16,6 +16,7 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuGroup,
   DropdownMenuItem,
+  type DropdownMenuProps,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
@@ -24,7 +25,7 @@ import {
 
 const columns = ["Name", "Owner", "Status", "Updated"] as const;
 
-export function DropdownMenuDemo() {
+export function DropdownMenuDemo(preview: Partial<DropdownMenuProps>) {
   const [action, setAction] = useState<string | null>(null);
   const [shown, setShown] = useState<Record<string, boolean>>({
     Name: true,
@@ -76,7 +77,7 @@ export function DropdownMenuDemo() {
           </DropdownMenuItem>
         </DropdownMenu>
 
-        <DropdownMenu trigger={<Button variant="outline">Columns</Button>}>
+        <DropdownMenu trigger={<Button variant="outline">Columns</Button>} {...preview}>
           <DropdownMenuGroup label="Columns">
             {columns.map((column) => (
               <DropdownMenuCheckboxItem

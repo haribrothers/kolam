@@ -1,4 +1,9 @@
-import type { RegistryIndexEntry, RegistryItem } from "@kolamui/schema";
+import {
+  type EffectControl,
+  effectControl,
+  type RegistryIndexEntry,
+  type RegistryItem,
+} from "@kolamui/schema";
 import { KolamError } from "./errors";
 import type { RegistryConfig } from "./registry-config";
 
@@ -117,6 +122,8 @@ export interface ItemResult {
   docs: string | null;
   usage: string | null;
   accessibility: string | null;
+  /** The controls of a motion-library item's playground (`meta.controls`); null for others. */
+  controls: EffectControl[] | null;
   install: string;
 }
 
@@ -147,6 +154,7 @@ export function itemResult(item: RegistryItem, placement: ItemPlacement): ItemRe
     docs: placement.docs,
     usage: usageExample(item, placement.docs),
     accessibility: accessibilityNotes(item, placement.docs),
+    controls: itemControls(item.meta),
     install: installCommand(placement.id),
   };
 }
@@ -172,6 +180,7 @@ export function metadataOnlyResult(entry: RegistryIndexEntry, registry: string):
     docs: null,
     usage: null,
     accessibility: null,
+    controls: itemControls(entry.meta),
     install: installCommand(id),
   };
 }
@@ -232,6 +241,21 @@ export function usageExample(item: RegistryItem, docs: string | null): string | 
   if (!docs) return null;
   const usage = section(docs, /usage|example/i);
   return (usage && firstCodeBlock(usage)) ?? firstCodeBlock(docs);
+}
+
+/**
+ * The playground controls an item declares in `meta.controls`, each checked against the control
+ * schema; null when it declares none. A malformed control is left out.
+ */
+export function itemControls(
+  meta: Readonly<Record<string, unknown>> | undefined,
+): EffectControl[] | null {
+  const list = meta?.controls;
+  if (!Array.isArray(list)) return null;
+  return list.flatMap((control) => {
+    const parsed = effectControl.safeParse(control);
+    return parsed.success ? [parsed.data] : [];
+  });
 }
 
 /** Accessibility notes: `meta.accessibility`, else the docs' Accessibility section. */

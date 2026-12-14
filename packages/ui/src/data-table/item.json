@@ -1,0 +1,46 @@
+{
+  "name": "data-table",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Data table",
+  "summary": "Records on TanStack Table drawn with the Table component: headings that sort, a select column, facet filter chips with counts, a View menu that hides columns and remembers them, columns pinned to either side with a menu on each heading, rows that open a detail panel or their sub-rows, rows grouped by a column with totals, cells edited in place with a save bar, loading, error and empty states, and virtual rows for long lists.",
+  "packages": ["@tanstack/react-table", "@tanstack/react-virtual", "tailwind-variants"],
+  "uses": [
+    "badge",
+    "button",
+    "checkbox",
+    "dropdown-menu",
+    "icon",
+    "input",
+    "popover",
+    "select",
+    "table"
+  ],
+  "meta": {
+    "category": "advanced",
+    "keywords": [
+      "data grid",
+      "datagrid",
+      "editable table",
+      "expandable rows",
+      "filter rows",
+      "group rows",
+      "inline editing",
+      "pinned columns",
+      "sortable table",
+      "sub rows",
+      "tanstack table"
+    ]
+  },
+  "accessibility": [
+    "It is a native table named by its caption. A sortable heading is a button that sorts with a click, Enter or Space, and the heading reports its order with aria-sort.",
+    "Each row checkbox is named after its row, such as \"Select Meera Iyer\", and the header checkbox \"Select all rows\" shows a dash when only some rows are picked.",
+    "Facet chips open a list of checkboxes named by their values, with each value's row count beside it.",
+    "While loading the table is aria-busy and shows skeleton rows under the real header; the skeletons stop shimmering with reduced motion.",
+    "A pinned column keeps its place on its side while the rest scroll under it; each heading's menu button is named after the column, such as \"Country column menu\".",
+    "A row's expand button is named after the row, such as \"Show details for Meera Iyer\", and reports aria-expanded; Enter or Space toggles it, and Right opens and Left closes the row while focus is in it. The detail panel grows open, or appears at once with reduced motion.",
+    "A group's header row opens and closes from a button named by the group's value, with aria-expanded, and reads its count and totals.",
+    "An editable cell takes focus; Enter or a double-click opens its editor with the value selected, Enter keeps it, Esc puts the old value back and Tab moves to the next editable cell. An edited cell shows a dot and reads \"Edited\"; a number editor that doesn't hold a number says \"Enter a number\"."
+  ]
+}

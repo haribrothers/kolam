@@ -20,5 +20,14 @@
     "The arrow keys move focus to the next or previous radio and select it, skipping disabled ones.",
     "Clicking the label, or anywhere on a card, selects the radio."
   ],
+  "tokens": [
+    "--radio-group-border-width",
+    "--border-width-control",
+    "--radio-group-border-color",
+    "--border-color-control",
+    "--border-width-surface",
+    "--border-color-surface",
+    "--radio-group-checked-shadow"
+  ],
   "examples": ["with-descriptions", "option-cards", "in-a-form"]
 }
