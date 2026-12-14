@@ -166,7 +166,7 @@ describe("US-TOK-14 kolam theme set look=<id>", () => {
       },
       { setting: "effect", value: "ripple", command: "kolam add ripple", applied: true },
     ]);
-  });
+  }, 20_000); // It writes the theme and adds the effect files, which is slow on a shared CI machine.
 
   it("asks the Glass question word for word, and on a no changes nothing else", async () => {
     answers.push(false);

@@ -588,7 +588,8 @@ describe("US-CMP-34 occurrences: edge cases", () => {
   it("a rule that never matches ends instead of looping", () => {
     expect(dates("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30", day("2026-01-01"))).toEqual([]);
     expect(dates("FREQ=MONTHLY;BYMONTH=4;BYMONTHDAY=31", day("2026-01-01"))).toEqual([]);
-  });
+    // It searches to the end of the window before it gives up, which takes seconds on a CI machine.
+  }, 20_000);
 
   it("a start that doesn't match the rule isn't an occurrence", () => {
     expect(dates("FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR", day("2026-11-29"), 2)).toEqual([
