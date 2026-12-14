@@ -122,8 +122,8 @@ const item = (name: string, packages?: string[]): ManifestItem => ({
 });
 
 describe("US-MOT-09 the effects and the code playground", () => {
-  it("leaves items that need @kolamui/motion out of Add component, since npm only holds its name", () => {
-    expect(unpublishedPackages).toEqual(["@kolamui/motion"]);
+  it("offers items that need @kolamui/motion in Add component, now that it is on npm", () => {
+    expect(unpublishedPackages).toEqual([]);
     const manifest = buildPlaygroundManifest({
       items: [
         item("button", ["tailwind-variants"]),
@@ -144,6 +144,8 @@ describe("US-MOT-09 the effects and the code playground", () => {
       "dialog",
       "field",
       "input",
+      "marquee",
+      "typewriter",
     ]);
   });
 });
