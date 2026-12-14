@@ -48,6 +48,50 @@ function scales(locator: Locator, ms = 1400) {
   }, ms);
 }
 
+/**
+ * The scale of each element on every frame from the moment it is in the page, for a while. The
+ * recorder is installed before the page loads, so a slow machine can't miss the first frames.
+ */
+async function scalesFromMount(page: Page, url: string, testIds: string[], ms = 1400) {
+  await page.addInitScript(
+    ({ testIds, ms }) => {
+      const seen: Record<string, { start: number; scales: number[] }> = {};
+      (window as unknown as { __scales: typeof seen }).__scales = seen;
+      const tick = () => {
+        for (const id of testIds) {
+          const element = document.querySelector(`[data-testid="${id}"]`);
+          if (!element) continue;
+          seen[id] ??= { start: performance.now(), scales: [] };
+          const record = seen[id];
+          if (performance.now() - record.start < ms) {
+            record.scales.push(new DOMMatrix(getComputedStyle(element).transform).a);
+          }
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
+    { testIds, ms },
+  );
+  await page.goto(url);
+  await page.waitForFunction(
+    ({ testIds, ms }) => {
+      const seen = (window as unknown as { __scales?: Record<string, { start: number }> }).__scales;
+      return testIds.every((id) => seen?.[id] && performance.now() - seen[id].start >= ms);
+    },
+    { testIds, ms },
+  );
+  return page.evaluate(
+    (testIds) =>
+      testIds.map(
+        (id) =>
+          (window as unknown as { __scales: Record<string, { scales: number[] }> }).__scales[id]
+            .scales,
+      ),
+    testIds,
+  );
+}
+
 function scripts(page: Page): string[] {
   const urls: string[] = [];
   page.on("request", (request) => {
@@ -220,10 +264,9 @@ test.describe("US-MOT-14", () => {
   test("a spring preset plays on --spring-bouncy like pop: from its start, past its size, then settled", async ({
     page,
   }) => {
-    await page.goto("/?scene=custom-spring");
-    const [wobble, pop] = await Promise.all([
-      scales(page.getByTestId("wobble")),
-      scales(page.getByTestId("pop")),
+    const [wobble = [], pop = []] = await scalesFromMount(page, "/?scene=custom-spring", [
+      "wobble",
+      "pop",
     ]);
     // It starts from scale 0.9 and has no fade of its own.
     expect(Math.min(...wobble)).toBeGreaterThan(0.89);
