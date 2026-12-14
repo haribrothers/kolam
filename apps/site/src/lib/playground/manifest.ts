@@ -47,7 +47,7 @@ export interface ManifestItem {
  * npm packages a sandbox can't install yet: npm holds only a placeholder under the name, so items
  * that need one are not offered.
  */
-export const unpublishedPackages = ["@kolamui/motion"];
+export const unpublishedPackages: string[] = [];
 
 /**
  * Free, listed and installable: deprecated items, items for paying customers and items that need an
