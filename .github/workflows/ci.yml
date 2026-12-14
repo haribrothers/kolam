@@ -136,7 +136,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       # The motion effects' states sheets import @kolamui/motion.
-      - run: pnpm turbo run build --filter=@kolamui/tokens --filter=@kolamui/motion
+      - run: pnpm turbo run build --filter=@kolamui/tokens --filter=@kolamui/motion --filter=@kolamui/icons
       - run: pnpm test:visual
       - uses: actions/upload-artifact@v7
         id: visual-diffs
