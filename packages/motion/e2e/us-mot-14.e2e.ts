@@ -86,7 +86,7 @@ async function scalesFromMount(page: Page, url: string, testIds: string[], ms = 
       testIds.map(
         (id) =>
           (window as unknown as { __scales: Record<string, { scales: number[] }> }).__scales[id]
-            .scales,
+            ?.scales ?? [],
       ),
     testIds,
   );
