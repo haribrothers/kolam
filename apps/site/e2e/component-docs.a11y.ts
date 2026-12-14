@@ -37,7 +37,7 @@ for (const scheme of ["light", "dark"] as const) {
   }
 }
 
-test("the Customise rail on Style and Props has no axe violations, open on a phone too", async ({
+test("the Customise rail on Style and Props has no axe violations, and the phone sheet too", async ({
   page,
 }) => {
   const frame = page.frameLocator('[data-testid="component-preview"]');
@@ -50,8 +50,13 @@ test("the Customise rail on Style and Props has no axe violations, open on a pho
   await expect(frame.locator("main[data-ready] [data-single-instance]")).toBeAttached();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("button", { name: "Customise" }).click();
-  await expect(page.getByRole("tablist", { name: "Customise" })).toBeVisible();
+  await page.getByTestId("customise-button").click();
+  const sheet = page.getByRole("dialog", { name: "Customise" });
+  await expect(sheet.getByRole("tablist", { name: "Customise" })).toBeVisible();
+  // The sheet slides up; check its colours once it has.
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => animation.playState !== "running"),
+  );
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
