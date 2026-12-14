@@ -940,7 +940,8 @@ export function ComponentPreview({
                     fill={phoneSheet}
                   />
                 ) : (
-                  <div className="min-h-0 flex-1 bg-backdrop-sample" />
+                  // Holds the stage's phone height until it mounts, so the page below doesn't jump.
+                  <div className="min-h-0 flex-1 bg-backdrop-sample max-sm:h-112 max-sm:flex-none" />
                 )}
                 {single && caption ? (
                   // The one instance as JSX, pinned under the stage, with a copy button.
