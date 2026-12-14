@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/icons",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Kolam icons: one set of icon names for every pack (Lucide by default, Phosphor, Tabler, Heroicons, Remix Icon, Hugeicons or your own SVGs), and seeded avatar art.",
   "type": "module",
   "license": "MIT",

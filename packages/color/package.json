@@ -1,6 +1,6 @@
 {
   "name": "@kolamui/color",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Colour maths for Kolam: OKLCH conversion, sRGB gamut mapping, theme ramps and WCAG contrast.",
   "type": "module",
   "license": "MIT",
