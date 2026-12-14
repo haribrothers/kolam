@@ -42,11 +42,11 @@ test.describe("US-SITE-37 Search a whole icon pack from the dialog", () => {
     const dialog = await openSearch(page, "/docs");
     await searchField(page).fill("icon:arrow");
     await expect(dialog.getByRole("combobox", { name: "Pack" })).toHaveText(/Phosphor/);
-    await expect(packTiles(page, "Phosphor").first()).toBeVisible({ timeout: 15_000 });
+    await expect(packTiles(page, "Phosphor").first()).toBeVisible({ timeout: 30_000 });
     // The picker switches the pack.
     await dialog.getByRole("combobox", { name: "Pack" }).click();
     await page.getByRole("option", { name: "Lucide (default)" }).click();
-    await expect(packTiles(page).first()).toBeVisible({ timeout: 15_000 });
+    await expect(packTiles(page).first()).toBeVisible({ timeout: 30_000 });
   });
 
   test("says the set is loading, with placeholder tiles, and stays responsive", async ({

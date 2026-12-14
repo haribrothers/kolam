@@ -21,10 +21,14 @@ export async function openLooksShowcase(page: Page, query = "", { open = true } 
     await expect(stage.locator("[data-slot=dropdown-menu-popup]")).toBeVisible();
   }
   // Scene and Effects start folded so the rail fits a short window; the tests use every control.
+  // A link that sets a background, popup or photo opens Scene itself once the page hydrates, so a
+  // click can land just before that and fold it again: retry until the section stays open.
   const openSection = async (name: "Look" | "Scene" | "Effects") => {
     const trigger = rail.getByRole("button", { name, exact: true });
-    if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
-    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    await expect(async () => {
+      if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();
+      await expect(trigger).toHaveAttribute("aria-expanded", "true", { timeout: 2_000 });
+    }).toPass({ timeout: 15_000 });
   };
   if (open) {
     await openSection("Scene");
