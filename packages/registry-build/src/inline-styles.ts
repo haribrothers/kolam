@@ -287,9 +287,15 @@ export function naturalCompare(a: string, b: string): number {
   return a.length - b.length;
 }
 
-/** Named imports in that order, `type` left out of the comparison. */
-const bySpecifier = (a: string, b: string) =>
-  naturalCompare(a.replace(/^type\s+/, ""), b.replace(/^type\s+/, ""));
+/** The name a specifier compares by: its local name, so `RadarChart as Chart` sorts as `Chart`. */
+const sortName = (specifier: string) =>
+  specifier
+    .replace(/^type\s+/, "")
+    .split(/\s+as\s+/)
+    .pop() as string;
+
+/** Named imports in that order, `type` left out of the comparison, by the name they bind. */
+const bySpecifier = (a: string, b: string) => naturalCompare(sortName(a), sortName(b));
 
 /** Packages first, then `@/` aliases, then relative paths, as import sorters order them. */
 function importGroup(source: string): number {
