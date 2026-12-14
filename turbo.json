@@ -30,6 +30,11 @@
       "env": ["KOLAM_REGISTRY_TOKEN"],
       "outputs": ["test-results/**", "playwright-report/**"]
     },
+    "test:perf": {
+      "dependsOn": ["build", "^build"],
+      "env": ["KOLAM_REGISTRY_TOKEN"],
+      "outputs": ["test-results/**", "playwright-report/**"]
+    },
     "test:a11y": {
       "dependsOn": ["build", "^build"],
       "outputs": ["test-results/**", "playwright-report/**"]

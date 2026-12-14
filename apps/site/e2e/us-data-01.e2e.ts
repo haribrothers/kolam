@@ -79,9 +79,10 @@ test.describe("US-DATA-01 Install the data table with sorting and pages", () => 
     expect(position).toBe("sticky");
   });
 
-  test("scrolls 10,000 rows at 50 frames a second or more, with no more than 40 rows in the DOM", async ({
-    page,
-  }) => {
+  // A frame-rate check: it needs a real machine, so pull requests skip it and the nightly run has it.
+  test("scrolls 10,000 rows at 50 frames a second or more, with no more than 40 rows in the DOM", {
+    tag: "@perf",
+  }, async ({ page }) => {
     const block = await openTable(page, "?state=virtualize");
     const container = block.locator("[data-slot=table-container]");
     await expect(bodyRows(block).first()).toBeVisible();

@@ -14,7 +14,8 @@
     "deploy:production": "node scripts/deploy.ts production",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
-    "test:e2e": "playwright test --project=e2e",
+    "test:e2e": "playwright test --project=e2e --grep-invert @perf",
+    "test:perf": "playwright test --project=e2e --grep @perf",
     "test:staging": "playwright test --project=e2e e2e/staging-registry.e2e.ts",
     "test:a11y": "playwright test --project=a11y",
     "lighthouse": "lhci autorun"

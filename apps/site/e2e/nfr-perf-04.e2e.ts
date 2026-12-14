@@ -90,9 +90,10 @@ test.describe("NFR-PERF-04 Search answers within 100 ms from a small index", () 
     }
   });
 
-  test(`lists the matching Kolam icons within 100 ms in the Icons scope at ${cpuSlowdown}× CPU slowdown`, async ({
-    page,
-  }) => {
+  // Too slow to time on a shared CI runner, so pull requests skip it and the nightly run has it.
+  test(`lists the matching Kolam icons within 100 ms in the Icons scope at ${cpuSlowdown}× CPU slowdown`, {
+    tag: "@perf",
+  }, async ({ page }) => {
     await openSearch(page);
     await searchField(page).fill("icon:");
     await expect(
