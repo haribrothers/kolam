@@ -74,7 +74,8 @@ describe("US-CMP-51 code block", () => {
         if (!span) throw new Error("not highlighted yet");
         return span;
       },
-      { timeout: 10_000 },
+      // The highlighter loads its grammar on first use, which can take seconds on a CI runner.
+      { timeout: 25_000 },
     );
     expect(keyword.style.color).toBe("var(--shiki-token-keyword)");
   });
