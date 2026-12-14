@@ -6,6 +6,8 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     setupFiles: ["./test/setup.ts"],
+    // Nearly 3,000 jsdom tests share a CI runner, where a heavy one can pass 5 s.
+    testTimeout: 30_000,
     include: [
       "src/**/*.test.tsx",
       "lib/**/*.test.ts",
