@@ -21,9 +21,13 @@ async function initialised() {
   return dir;
 }
 
+/** The theme block, with each long declaration back on one line, as it reads before wrapping. */
 const block = async (dir: string) => {
   const text = (await readFile(path.join(dir, css), "utf8")).replace(/\r\n/g, "\n");
-  return text.slice(text.indexOf("/* kolam:theme "), text.indexOf("/* kolam:theme end */"));
+  return text
+    .slice(text.indexOf("/* kolam:theme "), text.indexOf("/* kolam:theme end */"))
+    .replace(/:\n\s+/g, ": ")
+    .replace(/,\n\s+/g, ", ");
 };
 
 /** The block's lines that aren't about fonts or the theme's name. */

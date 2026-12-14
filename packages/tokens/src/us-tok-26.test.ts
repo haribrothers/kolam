@@ -30,6 +30,9 @@ const pairing = (id: string) => {
 /** The Noto fallbacks a heading or body stack ends with, before its generic families. */
 const noto = '"Noto Sans Devanagari Variable", "Noto Sans Tamil Variable"';
 
+/** The CSS with each long declaration back on one line, as it reads before a formatter wraps it. */
+const unwrapped = (css: string) => css.replace(/:\n\s+/g, ": ").replace(/,\n\s+/g, ", ");
+
 const rule = (css: string, selector: string) => {
   const at = css.indexOf(`\n${selector} {`);
   if (at === -1) return "";
@@ -77,10 +80,10 @@ describe("US-TOK-26 a heading font role", () => {
       '@import "@fontsource-variable/noto-sans-devanagari";',
       '@import "@fontsource-variable/noto-sans-tamil";',
     ]);
-    expect(block).toContain(
+    expect(unwrapped(block)).toContain(
       `--k-font-heading: "Fraunces Variable", "Fraunces", ${noto}, ui-serif, serif;`,
     );
-    expect(block).toContain(
+    expect(unwrapped(block)).toContain(
       `--k-font-sans: "Inter Variable", "Inter", ${noto}, system-ui, sans-serif;`,
     );
     expect(block).toContain("--font-heading: var(--k-font-heading);");
@@ -207,7 +210,9 @@ describe("US-TOK-26 Noto fallbacks for Devanagari and Tamil", () => {
     }
     expect(generateTheme(tokens, "kolam").fonts.mono).not.toContain("Noto");
     const block = generateThemeBlock(tokens, { theme: "kolam" });
-    expect(block).toContain(`--k-font-sans: "Geist Variable", "Geist", ${noto}, system-ui`);
+    expect(unwrapped(block)).toContain(
+      `--k-font-sans: "Geist Variable", "Geist", ${noto}, system-ui`,
+    );
     expect(block).toContain('@import "@fontsource-variable/noto-sans-devanagari";');
     expect(block).toContain('@import "@fontsource-variable/noto-sans-tamil";');
   });

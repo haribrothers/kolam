@@ -604,7 +604,9 @@
   --z-tooltip: 140;
   --opacity-disabled: 0.5;
   --opacity-placeholder-bar: 0.32;
-  --font-sans: "Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;
+  --font-sans:
+    "Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable",
+    system-ui, sans-serif;
   --font-heading: var(--font-sans);
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
   --radius-control: var(--radius-md);

@@ -109,7 +109,10 @@ describe("US-TOK-05 kolam theme add swaps the theme's fonts", () => {
       ...noto.map((name) => `@import "${name}";`),
     ]);
     expect(after).not.toContain("@fontsource-variable/geist");
-    expect(after).toContain(`"Inter Variable", "Inter", ${notoStack}, system-ui, sans-serif`);
+    // Long font stacks wrap as a formatter wraps them; compare them on one line.
+    expect(after.replace(/,\n\s+/g, ", ")).toContain(
+      `"Inter Variable", "Inter", ${notoStack}, system-ui, sans-serif`,
+    );
   });
 
   it("installs the new fonts and names the old ones it leaves installed", async () => {

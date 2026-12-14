@@ -66,6 +66,62 @@ function block(selector: string, declarations: string[], depth = 0): string[] {
   ];
 }
 
+/** The line width formatters use (Biome and Prettier as Kolam sets them). */
+const LINE_WIDTH = 100;
+
+/**
+ * A declaration on one line, or, once it would pass the line width, its comma-separated values on
+ * the lines after the property, filled up to the width, as formatters write a long font stack.
+ */
+function declarationLines(declaration: string, indent: string): string[] {
+  const oneLine = `${indent}${declaration}`;
+  const match = /^(--[\w-]+|[a-z-]+):\s(.+);$/.exec(declaration);
+  if (oneLine.length <= LINE_WIDTH || !match) return [oneLine];
+  const values = splitTopLevel(match[2] as string);
+  if (values.length < 2) return [oneLine];
+  const inner = `${indent}${INDENT}`;
+  const lines: string[] = [];
+  let line = "";
+  values.forEach((value, i) => {
+    const piece = `${value}${i === values.length - 1 ? ";" : ","}`;
+    const next = line ? `${line} ${piece}` : piece;
+    if (line && inner.length + next.length > LINE_WIDTH) {
+      lines.push(`${inner}${line}`);
+      line = piece;
+    } else {
+      line = next;
+    }
+  });
+  lines.push(`${inner}${line}`);
+  return [`${indent}${match[1]}:`, ...lines];
+}
+
+/** A value list split at its top-level commas: commas inside parentheses or quotes stay. */
+function splitTopLevel(value: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let quote = "";
+  let current = "";
+  for (const char of value) {
+    if (quote) {
+      if (char === quote) quote = "";
+    } else if (char === '"' || char === "'") {
+      quote = char;
+    } else if (char === "(") {
+      depth++;
+    } else if (char === ")") {
+      depth--;
+    } else if (char === "," && depth === 0) {
+      parts.push(current.trim());
+      current = "";
+      continue;
+    }
+    current += char;
+  }
+  parts.push(current.trim());
+  return parts;
+}
+
 function inlineBlock(selector: string, declarations: string[]): string {
   return block(selector, declarations).join("\n");
 }
@@ -432,5 +488,10 @@ export function generateCss(tokens: Tokens, options: CssOptions = {}): string {
     ...typeRules(tokens),
     ...indicRules(tokens),
   ];
-  return lowerHex(`${lines.join("\n")}\n`);
+  // kolam.css is installed as it is, so a long declaration wraps as a formatter would wrap it.
+  const wrapped = lines.flatMap((line) => {
+    const [, indent = "", declaration = ""] = /^(\s+)(\S.*)$/.exec(line) ?? [];
+    return declaration ? declarationLines(declaration, indent) : [line];
+  });
+  return lowerHex(`${wrapped.join("\n")}\n`);
 }

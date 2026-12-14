@@ -127,12 +127,15 @@ describe("generateTheme", () => {
   });
 });
 
+/** The CSS with each long declaration back on one line, as it reads before a formatter wraps it. */
+const unwrapped = (css: string) => css.replace(/:\n\s+/g, ": ").replace(/,\n\s+/g, ", ");
+
 describe("theme blocks", () => {
   it("writes a theme's values on :root so no data-theme is needed", () => {
     const block = generateThemeBlock(tokens, { theme: "turmeric" });
     expect(block.startsWith("/* kolam:theme turmeric */\n")).toBe(true);
     expect(block).toContain("--font-sans: var(--k-font-sans);");
-    expect(block).toContain(
+    expect(unwrapped(block)).toContain(
       '--k-font-sans: "Geist Variable", "Geist", "Noto Sans Devanagari Variable", "Noto Sans Tamil Variable", system-ui, sans-serif;',
     );
     expect(block).toContain("--k-accent-500: #e8a317;");
