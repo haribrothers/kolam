@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { warmHighlighter } from "../../test/highlighter";
 import { CodeBlock } from ".";
 import { codeBlockStyles } from "./styles";
 
@@ -17,6 +18,7 @@ const thirty = Array.from(
   (_, index) => `const line${index + 1} = ${index + 1};`,
 ).join("\n");
 
+beforeAll(() => warmHighlighter(), 120_000);
 beforeEach(() => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
 });
@@ -74,8 +76,8 @@ describe("US-CMP-51 code block", () => {
         if (!span) throw new Error("not highlighted yet");
         return span;
       },
-      // The highlighter loads its grammar on first use, which can take seconds on a CI runner.
-      { timeout: 25_000 },
+      // The highlighter is already loaded (warmHighlighter), so colouring takes a moment.
+      { timeout: 5_000 },
     );
     expect(keyword.style.color).toBe("var(--shiki-token-keyword)");
   });
