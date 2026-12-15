@@ -19,6 +19,21 @@ if (isMotionScheme(scheme)) {
   }
 }
 
+/**
+ * The element's first animation, started again if it has already finished. A short entrance can
+ * end before a slow runner gets to measure it; a test that pauses it at a point calls this.
+ */
+function runningAnimation(element: Element): Animation | undefined {
+  const [animation] = element.getAnimations();
+  if (animation || !(element instanceof HTMLElement)) return animation;
+  const inline = element.style.animation;
+  element.style.animation = "none";
+  element.getBoundingClientRect();
+  element.style.animation = inline;
+  return element.getAnimations()[0];
+}
+Object.assign(window, { runningAnimation });
+
 const root = document.getElementById("root") as HTMLElement;
 const Scene = scenes[params.get("scene") ?? ""];
 
