@@ -2,8 +2,9 @@ import { eachPrimitive } from "@internal/testing";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { warmHighlighter } from "../../test/highlighter";
 import { PrimitivesProvider } from "../primitives";
 import { Message } from ".";
 import { MessageDemo } from "./message.demo";
@@ -58,6 +59,8 @@ describe("US-CMP-45 Message before the Markdown parser loads", () => {
     }
   });
 });
+
+beforeAll(() => warmHighlighter(), 120_000);
 
 // Message has no primitive of its own; its tooltips and avatar are the installed ones.
 describe.each(eachPrimitive({ "base-ui": Message, radix: Message }))(
@@ -408,8 +411,8 @@ describe.each(eachPrimitive({ "base-ui": Message, radix: Message }))(
           if (!span) throw new Error("not highlighted yet");
           return span;
         },
-        // The highlighter loads its grammar on first use, which can take seconds on a CI runner.
-        { timeout: 25_000 },
+        // The highlighter is already loaded (warmHighlighter), so colouring takes a moment.
+        { timeout: 5_000 },
       );
       expect(keyword.style.color).toBe("var(--shiki-token-keyword)");
       // Inline code stays inline.

@@ -46,7 +46,6 @@ const aliases: Record<string, string> = {
 };
 
 let highlighter: Promise<HighlighterCore> | undefined;
-const loaded = new Set<string>();
 
 /**
  * Colours code with Shiki's JavaScript regex engine (no WASM), using a theme of CSS variables that
@@ -73,9 +72,10 @@ async function highlightCode(code: string, language?: string): Promise<CodeToken
         }),
     );
     const shiki = await highlighter;
-    if (!loaded.has(id)) {
+    // Asked of this highlighter, not kept beside it, so a highlighter made again after a failure
+    // loads the grammar again.
+    if (!shiki.getLoadedLanguages().includes(id)) {
       await shiki.loadLanguage(grammar() as Parameters<HighlighterCore["loadLanguage"]>[0]);
-      loaded.add(id);
     }
     return shiki.codeToTokensBase(code, { lang: id, theme: "kolam" }).map((line) =>
       line.map((token) => ({
