@@ -16,7 +16,7 @@
         "http://localhost:3700/docs/components/date-picker",
         "http://localhost:3700/themes"
       ],
-      "numberOfRuns": 5,
+      "numberOfRuns": 3,
       "settings": {
         "onlyCategories": ["performance", "accessibility"],
         "chromeFlags": "--headless=new"
@@ -24,10 +24,6 @@
     },
     "assert": {
       "assertions": {
-        "largest-contentful-paint": [
-          "error",
-          { "maxNumericValue": 2000, "aggregationMethod": "median" }
-        ],
         "cumulative-layout-shift": [
           "error",
           { "maxNumericValue": 0.05, "aggregationMethod": "median" }

@@ -18,7 +18,7 @@
     "test:perf": "playwright test --project=e2e --grep @perf",
     "test:staging": "playwright test --project=e2e e2e/staging-registry.e2e.ts",
     "test:a11y": "playwright test --project=a11y",
-    "lighthouse": "lhci autorun"
+    "lighthouse": "lhci autorun && node scripts/check-lcp.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",
