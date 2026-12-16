@@ -16,7 +16,7 @@
         "http://localhost:3700/docs/components/date-picker",
         "http://localhost:3700/themes"
       ],
-      "numberOfRuns": 3,
+      "numberOfRuns": 5,
       "settings": {
         "onlyCategories": ["performance", "accessibility"],
         "chromeFlags": "--headless=new"
