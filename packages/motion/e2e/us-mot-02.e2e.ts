@@ -22,7 +22,7 @@ function timing(locator: Locator) {
 /** Where an element is and how visible it is at a point in its animation. */
 function frameAt(locator: Locator, at: "start" | "end") {
   return locator.evaluate((element, at) => {
-    const [animation] = element.getAnimations();
+    const animation = window.runningAnimation(element);
     if (!animation) return null;
     animation.pause();
     const { delay = 0, duration = 0 } = animation.effect?.getComputedTiming() ?? {};

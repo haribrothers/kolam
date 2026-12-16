@@ -26,7 +26,7 @@ function timing(locator: Locator) {
 /** Chosen styles of an element at the first frame of its animation. */
 function firstFrame(locator: Locator, properties: string[]) {
   return locator.evaluate((element, properties) => {
-    const [animation] = element.getAnimations();
+    const animation = window.runningAnimation(element);
     if (!animation) return null;
     animation.pause();
     animation.currentTime = Number(animation.effect?.getComputedTiming().delay ?? 0);

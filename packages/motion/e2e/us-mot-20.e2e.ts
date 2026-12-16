@@ -30,7 +30,7 @@ function timing(locator: Locator) {
 function frames(locator: Locator, at: number[], properties: string[]) {
   return locator.evaluate(
     (element, { at, properties }) => {
-      const [animation] = element.getAnimations();
+      const animation = window.runningAnimation(element);
       if (!animation) return null;
       animation.pause();
       const duration = Number(animation.effect?.getComputedTiming().duration ?? 0);
@@ -55,7 +55,7 @@ function turnedFrom(
 ) {
   return locator.evaluate(
     (element, { at, expected }) => {
-      const [animation] = element.getAnimations();
+      const animation = window.runningAnimation(element);
       animation?.pause();
       if (animation) {
         animation.currentTime = at * Number(animation.effect?.getComputedTiming().duration ?? 0);

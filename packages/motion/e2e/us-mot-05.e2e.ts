@@ -19,7 +19,7 @@ function timing(locator: Locator) {
 /** Chosen styles of an element at the first frame of its animation. */
 function firstFrame(locator: Locator, properties: string[]) {
   return locator.evaluate((element, properties) => {
-    const [animation] = element.getAnimations();
+    const animation = window.runningAnimation(element);
     if (!animation) return null;
     animation.pause();
     animation.currentTime = Number(animation.effect?.getComputedTiming().delay ?? 0);
@@ -124,7 +124,7 @@ test.describe("US-MOT-05", () => {
       ease: standard,
     });
     const heights = await collapse.evaluate((element) => {
-      const [animation] = element.getAnimations();
+      const animation = window.runningAnimation(element);
       animation?.pause();
       if (animation) animation.currentTime = 0;
       const start = element.getBoundingClientRect().height;
@@ -176,7 +176,7 @@ test.describe("US-MOT-05", () => {
     const shake = page.getByTestId("shake");
     expect(await timing(shake)).toEqual({ name: "k-shake", duration: "0.32s", ease: standard });
     const positions = await shake.evaluate((element) => {
-      const [animation] = element.getAnimations();
+      const animation = window.runningAnimation(element);
       animation?.pause();
       return [64, 128, 192, 256].map((time) => {
         if (animation) animation.currentTime = time;
