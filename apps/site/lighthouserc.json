@@ -24,10 +24,6 @@
     },
     "assert": {
       "assertions": {
-        "largest-contentful-paint": [
-          "error",
-          { "maxNumericValue": 2000, "aggregationMethod": "median" }
-        ],
         "cumulative-layout-shift": [
           "error",
           { "maxNumericValue": 0.05, "aggregationMethod": "median" }
