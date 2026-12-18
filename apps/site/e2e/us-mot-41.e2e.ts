@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { fetchItem, itemResult, resolveRegistry } from "@kolamui/registry";
 import { expect, type Page, test } from "@playwright/test";
@@ -58,6 +59,17 @@ const reducedLines: Record<string, string> = {
   "kolam-pattern":
     "Reduced motion: the pattern shows already drawn, or stopped a quarter of the way, with no trace.",
 };
+
+// An item that isn't listed above shows what its registry item says, so a new one needs no entry.
+for (const { name } of galleryEffects) {
+  const file = new URL(`../public/r-staging/${name}.json`, import.meta.url);
+  const { meta } = JSON.parse(readFileSync(file, "utf8")) as {
+    meta: { controls: { label: string }[]; reducedMotion: string };
+  };
+  controlLabels[name] ??= meta.controls.map((control) => control.label);
+  reducedLines[name] ??=
+    `Reduced motion: ${meta.reducedMotion.charAt(0).toLowerCase()}${meta.reducedMotion.slice(1)}`;
+}
 
 const open = openAnimation;
 

@@ -324,7 +324,10 @@ test.describe("US-MOT-67 Use one playground on every animation and component pag
           await expect(page.getByRole("radiogroup", { name: "Mode" })).toBeVisible();
           const style = await new AxeBuilder({ page }).analyze();
           expect(style.violations, path).toEqual([]);
-          if (width === 390) await page.keyboard.press("Escape");
+          if (width === 390) {
+            await page.keyboard.press("Escape");
+            await expect(page.getByTestId("customise-sheet")).toBeHidden();
+          }
           await playgroundFrame(page).getByRole("tab", { name: "Code" }).click();
           const code = await new AxeBuilder({ page }).analyze();
           expect(code.violations, path).toEqual([]);

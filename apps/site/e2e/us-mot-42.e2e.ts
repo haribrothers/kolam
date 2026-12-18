@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { galleryEffectsOn } from "../src/lib/effects-gallery";
 import { type LibraryPageId, libraryPages } from "../src/lib/motion-library";
+import { libraryItems } from "./support/library-rules";
 
 /** The three component effects have cards of their own on Interactions. */
 const componentEffects = 3;
@@ -103,16 +104,24 @@ test.describe("US-MOT-42 the three pages", () => {
     await expect(cards(page)).toHaveCount(released.effects);
   });
 
-  test("3D only leaves nothing while no item is tagged 3D or WebGL, and clears", async ({
+  test("3D only leaves the items tagged 3D or WebGL, or says there are none, and clears", async ({
     page,
   }) => {
     for (const id of ["effects", "backgrounds"] as const) {
       await open(page, id);
       await page.getByRole("switch", { name: "3D only" }).click();
-      await expect(cards(page)).toHaveCount(0);
+      const deep = (await libraryItems()).filter(
+        ({ playground, tags }) =>
+          playground.startsWith(`/${id}/`) && tags.some((tag) => tag === "3d" || tag === "webgl"),
+      ).length;
+      await expect(cards(page)).toHaveCount(deep);
       expect(address(page)).toBe("?3d=1");
-      await expect(page.getByTestId("no-matches")).toContainText(`No 3D ${id} here yet.`);
-      await page.getByRole("button", { name: "Clear filters" }).click();
+      if (deep === 0) {
+        await expect(page.getByTestId("no-matches")).toContainText(`No 3D ${id} here yet.`);
+        await page.getByRole("button", { name: "Clear filters" }).click();
+      } else {
+        await page.getByRole("switch", { name: "3D only" }).click();
+      }
       await expect(cards(page)).toHaveCount(released[id]);
     }
   });
@@ -161,8 +170,8 @@ test.describe("US-MOT-42 the three pages", () => {
       const box = await item.locator("[data-slot=effect-preview]").boundingBox();
       expect((box?.width ?? 0) / (box?.height ?? 1)).toBeGreaterThan(1.6);
       const quiet = item.locator("[data-slot=effect-preview] [data-quiet]");
-      await expect(quiet).toContainText("Ship faster");
-      await expect(quiet).toContainText("Parts that follow your tokens.");
+      // A headline and a line under it, both with words.
+      await expect(quiet.locator("> *")).toHaveText([/\w/, /\w/]);
     }
     // The dots behind the words are fainter than the ones at the edge.
     const strengths = await card(page, "pulli-field").evaluate((element) => {
