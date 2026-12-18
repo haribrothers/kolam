@@ -1,0 +1,29 @@
+{
+  "name": "hero-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Split hero with product shot",
+  "summary": "A two-column hero with a product shot. It stacks on phones, and the screenshot drops below the call to action.",
+  "packages": ["@kolamui/motion"],
+  "uses": ["avatar", "badge", "button", "chart", "icon", "stat-card"],
+  "meta": {
+    "category": "marketing",
+    "group": "hero-sections",
+    "preview": "/preview/hero-02",
+    "thumbnail": "/thumbnails/blocks/hero-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-18",
+    "keywords": [
+      "hero",
+      "landing page",
+      "marketing",
+      "split",
+      "product shot",
+      "screenshot",
+      "stats"
+    ]
+  }
+}
