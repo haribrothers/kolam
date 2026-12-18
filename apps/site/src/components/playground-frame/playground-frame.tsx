@@ -111,11 +111,14 @@ export interface ExpandedFrame {
 export function ExpandLink({
   href,
   iconOnly = false,
+  iconOnPhone = false,
   className,
 }: {
   href: string;
   /** Only the icon, with its name as a tooltip, where the bar has no room for the word. */
   iconOnly?: boolean;
+  /** Under 640 px only the icon shows; the word stays as its name. */
+  iconOnPhone?: boolean;
   className?: string;
 }) {
   return (
@@ -124,11 +127,13 @@ export function ExpandLink({
       size={iconOnly ? "icon" : "sm"}
       aria-label={iconOnly ? "Expand" : undefined}
       title={iconOnly ? "Expand" : undefined}
-      className={`${iconOnly ? "size-control-sm" : "gap-1.5"} ${className ?? ""}`}
+      className={`${iconOnly ? "size-control-sm" : "gap-1.5"} ${
+        iconOnPhone ? "max-sm:w-control-sm max-sm:px-0" : ""
+      } ${className ?? ""}`}
       render={<Link href={href} prefetch={false} onClick={markExpanded} data-testid="expand" />}
     >
       <ExpandIcon className="size-3.5" />
-      {iconOnly ? null : "Expand"}
+      {iconOnly ? null : <span className={iconOnPhone ? "max-sm:sr-only" : undefined}>Expand</span>}
     </Button>
   );
 }

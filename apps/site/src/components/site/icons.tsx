@@ -104,6 +104,15 @@ export function ExpandIcon(props: IconProps) {
   );
 }
 
+/** An arrow down onto a tray, for saving a file. */
+export function DownloadIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="M12 4v11M7 10l5 5 5-5M4 20h16" />
+    </svg>
+  );
+}
+
 /** Three sliders, for a panel of settings. */
 export function SlidersIcon(props: IconProps) {
   return (

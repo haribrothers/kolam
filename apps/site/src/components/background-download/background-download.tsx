@@ -2,6 +2,7 @@
 
 import { Button } from "@internal/ui/components/button";
 import { type ComponentType, useCallback, useEffect, useRef, useState } from "react";
+import { DownloadIcon } from "@/components/site/icons";
 import type { DownloadRequest } from "@/lib/background-download/options";
 import type { Capture } from "@/lib/background-download/render";
 import type { ControlValues } from "@/lib/live-playground/controls";
@@ -124,8 +125,17 @@ export function BackgroundDownload({
         disabled={disabled}
         onClick={press}
         data-testid="background-download"
+        className="gap-1.5"
       >
-        {making.state === "making" && !open ? `Making… ${percent}%` : "Download"}
+        {making.state === "making" && !open ? (
+          `Making… ${percent}%`
+        ) : (
+          <>
+            <DownloadIcon className="size-3.5" />
+            {/* A phone's bar has room for the icon alone. */}
+            <span className="max-sm:sr-only">Download</span>
+          </>
+        )}
       </Button>
       {/* The dialog has a status line of its own; this one speaks while it is closed. */}
       <span role="status" className="sr-only">

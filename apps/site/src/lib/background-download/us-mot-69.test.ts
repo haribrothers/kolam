@@ -106,6 +106,6 @@ describe("US-MOT-69 the files a background downloads as", () => {
     const fixed = [...button.matchAll(/^import (?!type)[^;]+from "([^"]+)"/gm)].map(
       ([, from]) => from,
     );
-    expect(fixed).toEqual(["@internal/ui/components/button", "react"]);
+    expect(fixed).toEqual(["@internal/ui/components/button", "react", "@/components/site/icons"]);
   });
 });

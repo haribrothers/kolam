@@ -179,7 +179,7 @@ export function AnimationPlayground({
       actions={
         <div className="ms-auto flex items-center gap-2">
           {actions?.(tab === "code")}
-          {expanded ? null : <ExpandLink href={expandedHref(path, query)} />}
+          {expanded ? null : <ExpandLink href={expandedHref(path, query)} iconOnPhone />}
           <Button
             variant="outline"
             size="sm"

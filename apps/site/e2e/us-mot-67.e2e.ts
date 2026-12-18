@@ -280,6 +280,22 @@ test.describe("US-MOT-67 Use one playground on every animation and component pag
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
+    test("the bar of a background, with its Download button, takes two rows", async ({ page }) => {
+      await openAnimation(page, "/backgrounds/pulli-field");
+      const bar = page.getByTestId("playground-bar");
+      await expect(bar.getByRole("button", { name: "Download" })).toBeVisible();
+      await expect(bar.getByRole("link", { name: "Expand" })).toBeVisible();
+      const tops = await bar
+        .locator("[role=tablist], button:not([role=tab]), a")
+        .evaluateAll((elements) =>
+          elements
+            .map((element) => element.getBoundingClientRect())
+            .filter((box) => box.width > 0)
+            .map((box) => Math.round(box.top + box.height / 2)),
+        );
+      expect(new Set(tops).size).toBe(2);
+    });
+
     test("Customise opens the component pages' bottom sheet with the stage in view above it", async ({
       page,
     }) => {
