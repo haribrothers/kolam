@@ -26,6 +26,7 @@
     "darkMode": true,
     "rtl": true,
     "updatedAt": "2026-12-18",
+    "related": ["data-table-01"],
     "keywords": ["chart", "dashboard", "analytics", "kpi"]
   }
 }

@@ -5,7 +5,7 @@ import motionJson from "@generated/motion.json";
 import playgroundJson from "@generated/playground.json";
 import registryJson from "@generated/registry.json";
 import { registryIndex } from "@kolamui/schema";
-import type { GalleryBlock } from "./gallery.ts";
+import type { BlockFacts, GalleryBlock } from "./gallery.ts";
 import type { InitOutputs } from "./init-output.ts";
 import type { PlaygroundManifest } from "./playground/manifest.ts";
 import type { PresetFacts } from "./preset-page.ts";
@@ -75,4 +75,9 @@ export function blockLibraries(name: string): GalleryBlock["libraries"] {
       name
     ] ?? []
   );
+}
+
+/** What a gallery block uses, the primitives it works on and its related blocks. */
+export function blockFacts(name: string): BlockFacts | undefined {
+  return (galleryJson as unknown as { facts: Record<string, BlockFacts> }).facts[name];
 }

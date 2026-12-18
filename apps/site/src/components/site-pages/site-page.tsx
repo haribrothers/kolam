@@ -6,7 +6,8 @@ import { SectionTabs } from "./section-tabs";
 
 export interface SitePageProps {
   title: string;
-  lead: ReactNode;
+  /** A sentence or two under the title; left out where the page says it elsewhere. */
+  lead?: ReactNode;
   /** Buttons at the end of the heading row on a wide screen. */
   actions?: ReactNode;
   /** The path to a page inside a section, over its title. */

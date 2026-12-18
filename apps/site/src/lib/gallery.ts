@@ -18,6 +18,17 @@ export interface BlockCode {
   radix?: GalleryFile[];
 }
 
+/** What the page of a gallery block says it uses, as the site build records it. */
+export interface BlockFacts {
+  /** The registry items it installs with it. */
+  uses: string[];
+  /** The npm packages it names itself. */
+  packages: string[];
+  primitives: ("base-ui" | "radix")[];
+  /** The names of related blocks, each of which has a page on staging. */
+  related: string[];
+}
+
 /** A gallery example's registry block, as the site build records it in `.generated/gallery.json`. */
 export interface GalleryBlock {
   name: string;

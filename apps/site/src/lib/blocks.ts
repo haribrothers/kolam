@@ -57,6 +57,8 @@ export interface Block {
   rtl: boolean;
   /** Whether it has a dark version. */
   darkMode: boolean;
+  /** The widths it is drawn for, in px. */
+  breakpoints: number[];
   /** The day it last changed, such as `2026-12-18`. */
   updatedAt: string | undefined;
 }
@@ -107,6 +109,9 @@ export function galleryBlocks(items: readonly RegistryItem[]): Block[] {
         thumbnail: text(item.meta.thumbnail),
         rtl: item.meta.rtl === true,
         darkMode: item.meta.darkMode === true,
+        breakpoints: Array.isArray(item.meta.breakpoints)
+          ? item.meta.breakpoints.filter((width) => typeof width === "number")
+          : [],
         updatedAt: text(item.meta.updatedAt),
       },
     ];
@@ -210,6 +215,30 @@ export function blockSection(
   }
   const category = categories.find((entry) => entry.slug === slug);
   return category ? { kind: "category", category } : undefined;
+}
+
+const primitiveNames = { "base-ui": "Base UI", radix: "Radix" } as const;
+
+const day = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeZone: "UTC" });
+
+/** The facts under "Details" on a block's page, each with its name; one it doesn't have is left out. */
+export function blockDetails(
+  block: Pick<Block, "breakpoints" | "darkMode" | "rtl" | "updatedAt">,
+  primitives: readonly (keyof typeof primitiveNames)[],
+): { name: string; value: string }[] {
+  const updated = block.updatedAt === undefined ? Number.NaN : Date.parse(block.updatedAt);
+  return [
+    { name: "Primitives", value: primitives.map((id) => primitiveNames[id]).join(" · ") },
+    { name: "Breakpoints", value: block.breakpoints.join(" · ") },
+    { name: "Dark mode", value: block.darkMode ? "Yes" : "No" },
+    { name: "RTL", value: block.rtl ? "Yes" : "No" },
+    { name: "Updated", value: Number.isNaN(updated) ? "" : day.format(updated) },
+  ].filter(({ value }) => value !== "");
+}
+
+/** Up to three related blocks this build has a page for, in the order the block names them. */
+export function relatedBlocks(blocks: readonly Block[], names: readonly string[]): Block[] {
+  return names.flatMap((name) => blocks.find((block) => block.name === name) ?? []).slice(0, 3);
 }
 
 /** The orders the gallery can be sorted in; the first is the default. */

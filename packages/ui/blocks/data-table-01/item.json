@@ -38,6 +38,7 @@
     "darkMode": true,
     "rtl": true,
     "updatedAt": "2026-12-18",
+    "related": ["charts-01"],
     "keywords": ["table", "customers", "crm", "list"]
   }
 }

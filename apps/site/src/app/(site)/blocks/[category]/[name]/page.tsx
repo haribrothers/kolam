@@ -1,15 +1,15 @@
 import { Breadcrumb } from "@internal/ui/components/breadcrumb";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { BlockPanel, blockUses } from "@/components/blocks/block-panel";
 import { BlockStage, DeviceToggle, PreviewOnly, ViewToggle } from "@/components/blocks/block-stage";
 import { BlockStatusBadge } from "@/components/blocks/block-status";
 import { BlockThemeProvider, BlockThemeSelect } from "@/components/blocks/block-theme";
 import { CopyInstallButton } from "@/components/blocks/copy-install";
-import { BuiltOnLine } from "@/components/site-pages/built-on";
 import { SitePage } from "@/components/site-pages/site-page";
 import { blockThemeCss, blockThemeOptions } from "@/lib/block-themes";
-import { blockCategoryUrl, blocksPageUrl, galleryBlocks } from "@/lib/blocks";
-import { blockLibraries, readRegistryItems } from "@/lib/generated-data";
+import { blockCategoryUrl, blocksPageUrl, galleryBlocks, relatedBlocks } from "@/lib/blocks";
+import { blockFacts, blockLibraries, readRegistryItems } from "@/lib/generated-data";
 
 interface BlockPageProps {
   params: Promise<{ category: string; name: string }>;
@@ -26,15 +26,14 @@ export async function generateStaticParams() {
 
 async function readBlock(params: BlockPageProps["params"]) {
   const { category, name } = await params;
-  const block = (await readBlocks()).find(
-    (entry) => entry.name === name && entry.category === category,
-  );
+  const blocks = await readBlocks();
+  const block = blocks.find((entry) => entry.name === name && entry.category === category);
   if (!block) notFound();
-  return block;
+  return { block, blocks };
 }
 
 export async function generateMetadata({ params }: BlockPageProps): Promise<Metadata> {
-  const block = await readBlock(params);
+  const { block } = await readBlock(params);
   return {
     title: block.title,
     description: `${block.summary} Install it with npx kolamui add ${block.name}.`,
@@ -43,17 +42,16 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
 
 /**
  * One block, live at a desktop, tablet or phone width and in any free theme, or as its
- * files, with the command that installs it and the third-party libraries of the block and every
- * item it uses.
+ * files, with the command that installs it and, beside the stage, what it is and what it uses.
  */
 export default async function BlockDetailPage({ params }: BlockPageProps) {
-  const block = await readBlock(params);
+  const { block, blocks } = await readBlock(params);
+  const facts = blockFacts(block.name);
   return (
     <BlockThemeProvider options={blockThemeOptions} css={blockThemeCss} darkMode={block.darkMode}>
       <SitePage
         wide
         title={block.title}
-        lead={block.summary}
         breadcrumb={
           <Breadcrumb
             items={[
@@ -75,8 +73,17 @@ export default async function BlockDetailPage({ params }: BlockPageProps) {
           </>
         }
       >
-        <BlockStage name={block.name} title={block.title} />
-        <BuiltOnLine libraries={blockLibraries(block.name)} />
+        <div className="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_18.75rem] xl:gap-6">
+          <BlockStage name={block.name} title={block.title} />
+          <BlockPanel
+            block={block}
+            uses={blockUses(facts?.uses ?? [], await readRegistryItems())}
+            packages={facts?.packages ?? []}
+            primitives={facts?.primitives ?? []}
+            libraries={blockLibraries(block.name)}
+            related={relatedBlocks(blocks, facts?.related ?? [])}
+          />
+        </div>
       </SitePage>
     </BlockThemeProvider>
   );

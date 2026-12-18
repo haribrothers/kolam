@@ -76,7 +76,7 @@ export function BlockGrid({ blocks }: { blocks: readonly Block[] }) {
  * A block's wireframe. It is drawn inline from its file, so its token colours follow the page's
  * light or dark mode. Without one the space stays, empty.
  */
-function Wireframe({ src }: { src: string | undefined }) {
+export function Wireframe({ src }: { src: string | undefined }) {
   return (
     <svg
       viewBox="0 0 320 132"

@@ -1,7 +1,7 @@
 // Records the gallery examples (every registry block with a `meta.preview` page) with their files
 // as `kolam add` installs them, so a gallery card's Code view shows the same code the CLI writes,
 // and the third-party libraries of every block, counting every item it uses, for its "Built on"
-// note. Reads the staging registry, which holds every item, internal ones included. Runs after the
+// note, and what the block gallery's pages say a block uses. Reads the staging registry, which holds every item, internal ones included. Runs after the
 // registry build, before Next.js. Each example's files also go to `public/gallery-code/<name>.json`,
 // which a gallery card fetches when its code is first opened or copied, so the page itself doesn't
 // carry the code. The block gallery's pages read theirs the same way, for the blocks this build
@@ -17,7 +17,7 @@ import {
   packagesThroughUses,
 } from "@internal/registry-build/libraries";
 import { readPackageMajors } from "@internal/registry-build/library-versions";
-import type { BlockCode, GalleryBlock, GalleryFile } from "../src/lib/gallery.ts";
+import type { BlockCode, BlockFacts, GalleryBlock, GalleryFile } from "../src/lib/gallery.ts";
 import { registryFolder } from "../src/lib/registry-items.ts";
 import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
 
@@ -39,6 +39,7 @@ export interface BuiltItem {
   summary?: string;
   uses?: string[];
   packages?: string[];
+  primitives?: string[];
   primitivePackages?: Record<string, string[]>;
   files?: BuiltFile[];
   variants?: { radix?: { files?: BuiltFile[] } };
@@ -70,6 +71,36 @@ export function blockCode(item: BuiltItem): BlockCode {
 /** Whether a block has a page of its own in the block gallery. */
 const hasPage = (item: BuiltItem) =>
   item.kind === "block" && item.meta?.preview === `/preview/${item.name}`;
+
+const bothPrimitives = ["base-ui", "radix"] as const;
+
+/**
+ * What a block's page says about it beyond the registry index. A block that names no primitives of
+ * its own works on those every component it uses works on. A related block that has no page is an
+ * error, so "Related" never leads to a 404.
+ */
+export function blockFacts(item: BuiltItem, items: ReadonlyMap<string, BuiltItem>): BlockFacts {
+  const uses = item.uses ?? [];
+  const lists = item.primitives
+    ? [item.primitives]
+    : uses.flatMap((name) => {
+        const list = items.get(name)?.primitives;
+        return list ? [list] : [];
+      });
+  const related = Array.isArray(item.meta?.related) ? item.meta.related.map(String) : [];
+  for (const name of related) {
+    const other = items.get(name);
+    if (!other || !hasPage(other)) {
+      throw new Error(`${item.name} lists related block ${name}, which doesn't exist.`);
+    }
+  }
+  return {
+    uses,
+    packages: item.packages ?? [],
+    primitives: bothPrimitives.filter((id) => lists.every((list) => list.includes(id))),
+    related: related.filter((name) => name !== item.name),
+  };
+}
 
 /**
  * The third-party libraries a block installs, with every item it uses counted, at any depth, from
@@ -123,14 +154,16 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   const majors = await readPackageMajors(uiRoot);
   const blocks: GalleryBlock[] = [];
   const libraries: Record<string, BuiltOnLibrary[]> = {};
+  const facts: Record<string, BlockFacts> = {};
   for (const item of items.values()) {
     if (item.kind !== "block") continue;
     libraries[item.name] = blockLibraries(item.name, items, majors);
     const block = galleryBlock(item, libraries[item.name]);
     if (block) blocks.push(block);
+    if (hasPage(item)) facts[item.name] = blockFacts(item, items);
   }
   await mkdir(path.dirname(galleryDataFile), { recursive: true });
-  await writeFile(galleryDataFile, `${JSON.stringify({ blocks, libraries })}\n`);
+  await writeFile(galleryDataFile, `${JSON.stringify({ blocks, libraries, facts })}\n`);
   await rm(galleryCodeFolder, { recursive: true, force: true });
   await mkdir(galleryCodeFolder, { recursive: true });
   for (const block of blocks) {

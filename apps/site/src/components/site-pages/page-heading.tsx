@@ -9,7 +9,7 @@ export function PageHeading({
   badge,
 }: {
   title: string;
-  lead: ReactNode;
+  lead?: ReactNode;
   actions?: ReactNode;
   /** The path to the page, over its title. */
   breadcrumb?: ReactNode;
@@ -28,7 +28,9 @@ export function PageHeading({
         ) : (
           <PageTitle>{title}</PageTitle>
         )}
-        <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed">{lead}</p>
+        {lead ? (
+          <p className="max-w-3xl text-lg text-muted-foreground leading-relaxed">{lead}</p>
+        ) : null}
       </div>
       {actions ? <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div> : null}
     </header>
