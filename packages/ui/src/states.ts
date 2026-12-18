@@ -29,6 +29,7 @@ import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
+import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
 import { DrawerStates } from "./drawer/drawer.states";
@@ -63,6 +64,7 @@ import { PaginationStates } from "./pagination/pagination.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
+import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
@@ -131,6 +133,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
+  "dawn-rays": DawnRaysStates,
   dialog: DialogStates,
   direction: DirectionStates,
   drawer: DrawerStates,
@@ -165,6 +168,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
+  "powder-drift": PowderDriftStates,
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,

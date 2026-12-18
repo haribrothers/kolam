@@ -118,16 +118,21 @@ const marqueeSamples: Readonly<
   },
 };
 
+/** What a background's code shows on top of it: a hero marked `data-quiet`. */
+const behindHero = {
+  children: [
+    "<div data-quiet>",
+    `  <h1>${heroSample.title}</h1>`,
+    `  <p>${heroSample.body}</p>`,
+    "</div>",
+  ].join("\n"),
+};
+
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   marquee: marqueeSamples.logos,
-  "pulli-field": {
-    children: [
-      "<div data-quiet>",
-      `  <h1>${heroSample.title}</h1>`,
-      `  <p>${heroSample.body}</p>`,
-      "</div>",
-    ].join("\n"),
-  },
+  "dawn-rays": behindHero,
+  "powder-drift": behindHero,
+  "pulli-field": behindHero,
   "glow-card": {
     children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },

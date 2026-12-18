@@ -160,3 +160,16 @@ await writeFile(
 console.log(
   `✔ ${names.length} components, ${examples.length} extra examples, ${tuned.length} tuned ${tuned.length === 1 ? "example" : "examples"}, ${played.length} playgrounds`,
 );
+
+// Frames: a background's frame.ts draws any moment of it at any size, for the site's downloads.
+// Each loads on its own, only when a download is asked for.
+const frames = [];
+for (const n of names) {
+  if ((await readdir(path.join(src, n))).includes("frame.ts")) frames.push(n);
+}
+await writeFile(
+  path.join(src, "frames.ts"),
+  `${header}\nimport type { CreatePainter } from "../lib/background/background";\n\n// Each background's own settings type stays inside its folder; the values come from its controls.\ntype CreateFrame = CreatePainter<never>;\n\n/** What draws each background for a download, by registry item name, loaded on its own. */\nexport const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {\n${frames
+    .map((n) => `  ${key(n)}: () => import("./${n}/frame").then((module) => module.createFrame),`)
+    .join("\n")}\n};\n`,
+);

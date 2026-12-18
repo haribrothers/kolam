@@ -33,6 +33,20 @@ export const galleryEffects: GalleryEffect[] = [
     group: "dots-grids",
   },
   {
+    name: "dawn-rays",
+    title: "Dawn rays",
+    description: "Soft shafts of light that sway behind a hero and lean to the pointer.",
+    family: "backgrounds",
+    group: "light-colour",
+  },
+  {
+    name: "powder-drift",
+    title: "Powder drift",
+    description: "Specks of powder, petals, stars or beads that drift behind a section.",
+    family: "backgrounds",
+    group: "dots-grids",
+  },
+  {
     name: "marquee",
     title: "Marquee",
     description: "Logos that loop past and pause under the pointer or focus.",

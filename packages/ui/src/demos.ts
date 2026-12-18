@@ -31,6 +31,7 @@ import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
+import { DawnRaysDemo } from "./dawn-rays/dawn-rays.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
@@ -65,6 +66,7 @@ import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
+import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
@@ -133,6 +135,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
   "date-range-picker": DateRangePickerDemo,
+  "dawn-rays": DawnRaysDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,
   drawer: DrawerDemo,
@@ -167,6 +170,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
+  "powder-drift": PowderDriftDemo,
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,

@@ -322,7 +322,7 @@ export const watchQuietZone = (box: HTMLElement, drawing: Element, onChange: () 
   const theme = new MutationObserver(schedule);
   for (let node: Element | null = box; node; node = node.parentElement) {
     theme.observe(node, {
-      attributeFilter: ["class", "style", "data-mode", "data-theme", "data-look"],
+      attributeFilter: ["class", "style", "dir", "data-mode", "data-theme", "data-look"],
     });
   }
   const system =

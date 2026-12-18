@@ -34,6 +34,7 @@ const today = {
   "duration-page": "640ms",
   "duration-trace": "1200ms",
   "duration-loop": "1600ms",
+  "duration-ambient": "12000ms",
   "ease-standard": "cubic-bezier(0.2, 0, 0, 1)",
   "ease-enter": "cubic-bezier(0, 0, 0.2, 1)",
   "ease-exit": "cubic-bezier(0.4, 0, 1, 1)",
@@ -109,6 +110,7 @@ describe("US-MOT-15 motion schemes in the token output", () => {
       "duration-page",
       "duration-trace",
       "duration-loop",
+      "duration-ambient",
       "ease-in-out",
     ] as const) {
       expect(written[name], name).toBe(today[name]);

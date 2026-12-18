@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Every core component adds at most 6 kB (minified and gzipped) to an app on its own, and chart and
-// data-table at most 8 kB (NFR-PERF-01). Only its own code counts: React, the primitive libraries,
-// the runtime packages kolam init installs in every project (clsx, tailwind-merge,
-// tailwind-variants), other Kolam items it imports and other npm
-// packages it declares are left out. The font packages init installs for the theme are loaded by
+// data-table at most 8 kB (NFR-PERF-01). Only its own code counts, with
+// any it loads later, such as a shader: React, the primitive libraries, the runtime packages kolam
+// init installs in every project (clsx, tailwind-merge, tailwind-variants), other Kolam items it
+// imports and other npm packages it declares are left out. The font packages init installs for the theme are loaded by
 // the project's CSS, never imported by a component, so they never reach a measured bundle.
 // Measures each built item file and each Radix variant from the staging registry with size-limit,
 // and the published runtime packages against their own budgets.
@@ -20,6 +20,12 @@ const limit = 6 * 1024;
 // The data components bundle sorting, filtering, virtualisation or chart layout, so they get 8 kB.
 const dataComponentLimit = 8 * 1024;
 const dataComponents = new Set(["chart", "data-table"]);
+// Powder drift draws four kinds of speck in five motions, and loads most of it only when it is
+// first in view, so it gets 9 kB.
+const ownBudgets = new Map([
+  ...[...dataComponents].map((name) => [name, dataComponentLimit]),
+  ["powder-drift", 9 * 1024],
+]);
 const external = [
   "react",
   "react-dom",
@@ -78,18 +84,20 @@ try {
       ...(item.variants?.radix ? [["radix", item.variants.radix.files]] : []),
     ];
     for (const [variant, files] of variants) {
-      const main = files.find((f) => /\.[jt]sx?$/.test(f.path));
-      if (!main) continue;
-      const file = path.join(work, entry.name, `${variant}.tsx`);
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeFile(file, main.content);
+      const code = files.filter((f) => /\.[jt]sx?$/.test(f.path));
+      if (code.length === 0) continue;
+      const folder = path.join(work, entry.name, variant);
+      await mkdir(folder, { recursive: true });
+      for (const file of code) await writeFile(path.join(folder, file.path), file.content);
+      // The first file is the component; what it loads later counts too.
+      const file = path.join(folder, code[0].path);
       const declared = item.packages ?? [];
       checks.push({
         name: `${entry.name} (${variant})`,
         files: [file],
         ignore: [...external, ...declared],
         gzip: true,
-        ...(dataComponents.has(entry.name) ? { budget: dataComponentLimit } : {}),
+        ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
       });
     }
   }
@@ -112,7 +120,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }

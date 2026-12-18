@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
@@ -8,10 +9,11 @@ import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ComponentType, ReactNode } from "react";
 import {
   glowSample,
   heroSample,
@@ -33,30 +35,25 @@ type Sample = (values: ControlValues) => ReactNode;
 type Props<T extends (props: never) => unknown> = Parameters<T>[0];
 const cast = <T,>(value: unknown) => value as T;
 
+/** A background with every setting, behind a hero whose words are marked `data-quiet`. */
+const behindHero =
+  (Background: ComponentType<never>): Sample =>
+  (values) => {
+    const Box = Background as ComponentType<{ className: string; children: ReactNode }>;
+    return (
+      <Box {...values} className="flex h-full min-h-full w-full items-center justify-center p-6">
+        <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
+          <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+          <span className="text-muted-foreground">{heroSample.body}</span>
+        </div>
+      </Box>
+    );
+  };
+
 export const effectSamples: Readonly<Record<string, Sample>> = {
-  "pulli-field": (values) => (
-    <PulliField
-      shape={cast<Props<typeof PulliField>["shape"]>(values.shape)}
-      columns={cast<number>(values.columns)}
-      rows={cast<number>(values.rows)}
-      dotSize={cast<number>(values.dotSize)}
-      dotColor={cast<Props<typeof PulliField>["dotColor"]>(values.dotColor)}
-      effect={cast<Props<typeof PulliField>["effect"]>(values.effect)}
-      waveSpeed={cast<Props<typeof PulliField>["waveSpeed"]>(values.waveSpeed)}
-      crest={cast<Props<typeof PulliField>["crest"]>(values.crest)}
-      clickRipple={cast<boolean>(values.clickRipple)}
-      quietZone={cast<Props<typeof PulliField>["quietZone"]>(values.quietZone)}
-      quietPadding={cast<number>(values.quietPadding)}
-      quietFeather={cast<number>(values.quietFeather)}
-      quietShape={cast<Props<typeof PulliField>["quietShape"]>(values.quietShape)}
-      className="flex h-full min-h-full w-full items-center justify-center p-6"
-    >
-      <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
-        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
-        <span className="text-muted-foreground">{heroSample.body}</span>
-      </div>
-    </PulliField>
-  ),
+  "dawn-rays": behindHero(DawnRays),
+  "powder-drift": behindHero(PowderDrift),
+  "pulli-field": behindHero(PulliField),
   marquee: (values) => (
     <Marquee
       label={values.sample === "images" ? "Photos" : "Customer logos"}

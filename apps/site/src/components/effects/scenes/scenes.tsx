@@ -1,12 +1,14 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -63,13 +65,30 @@ function HeroOverBackground({ title, body }: { title: string; body: string }) {
 /** A landing page's hero on the pulli field. */
 function PulliScene() {
   return (
-    <PulliField
-      columns={22}
-      rows={10}
-      className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-9"
-    >
+    <PulliField columns={22} rows={10} className={heroBox}>
       <HeroOverBackground title={heroSample.title} body={heroSample.body} />
     </PulliField>
+  );
+}
+
+/** A landing page's hero on a background, filling the card. */
+const heroBox = "absolute inset-0 flex flex-col items-center justify-center px-6 pt-9";
+
+/** A landing page's hero in the morning light. */
+function DawnRaysScene() {
+  return (
+    <DawnRays fadeIn={false} className={heroBox}>
+      <HeroOverBackground title="Good morning" body="Your whole week, ready when you are." />
+    </DawnRays>
+  );
+}
+
+/** A landing page's hero under drifting powder. */
+function PowderDriftScene() {
+  return (
+    <PowderDrift intro="none" className={heroBox}>
+      <HeroOverBackground title="Made by hand" body="A new pattern every morning." />
+    </PowderDrift>
   );
 }
 
@@ -436,6 +455,8 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   // A wave crosses the field and every dot is at rest again.
   "pulli-field": { Scene: PulliScene, plays: 3000 },
   // One whole loop of the six wordmarks (--duration-loop each), back where it started.
+  "dawn-rays": { Scene: DawnRaysScene, plays: 6000 },
+  "powder-drift": { Scene: PowderDriftScene, plays: 6000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

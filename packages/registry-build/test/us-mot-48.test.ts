@@ -67,14 +67,19 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
     expect(meta?.controls).toEqual(effects.get("glow-card")?.controls);
   });
 
-  it("installs the presets inside the item's one file", () => {
+  it("installs the presets inside the item's own file, with any engine beside it", () => {
     for (const name of effects.keys()) {
       const files = built.items.find((item) => item.name === name)?.files ?? [];
       const content = files[0]?.content ?? "";
-      expect(files, name).toHaveLength(1);
+      expect(
+        files.slice(1).map((file) => file.path),
+        name,
+      ).toEqual(files.length > 1 ? [`${name}.engine.ts`] : []);
       expect(content, name).toContain("const withPreset");
       expect(content, name).toMatch(/export const \w+Presets = \{/);
+      // Only the engine is fetched by a relative path, when the item is first seen.
       expect(content, name).not.toMatch(/from "\.\//);
+      expect(content.includes(`import("./${name}.engine")`), name).toBe(files.length > 1);
     }
   });
 

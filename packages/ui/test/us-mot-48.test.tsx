@@ -1,25 +1,12 @@
 // @vitest-environment jsdom
+/// <reference types="vite/client" />
 import { cleanup, render } from "@testing-library/react";
 import { createElement, type FunctionComponent } from "react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { GlowCard } from "../src/glow-card";
-import { glowCardPresets } from "../src/glow-card/presets";
-import { KolamCheck } from "../src/kolam-check";
-import { kolamCheckPresets } from "../src/kolam-check/presets";
 import { KolamPattern } from "../src/kolam-pattern";
-import { kolamPatternPresets } from "../src/kolam-pattern/presets";
 import { KolamSpinner } from "../src/kolam-spinner";
-import { kolamSpinnerPresets } from "../src/kolam-spinner/presets";
-import { Marquee } from "../src/marquee";
-import { marqueePresets } from "../src/marquee/presets";
-import { NumberRoll } from "../src/number-roll";
-import { numberRollPresets } from "../src/number-roll/presets";
 import { PulliField } from "../src/pulli-field";
-import { pulliFieldPresets } from "../src/pulli-field/presets";
-import { TextShimmer } from "../src/text-shimmer";
-import { textShimmerPresets } from "../src/text-shimmer/presets";
-import { Typewriter } from "../src/typewriter";
-import { typewriterPresets } from "../src/typewriter/presets";
 import { tokenColor } from "../system/color";
 import { withPreset } from "../system/preset";
 
@@ -34,17 +21,31 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 type Props = Record<string, unknown>;
-const items = [
-  ["glow-card", GlowCard, glowCardPresets, { children: "Card" }],
-  ["kolam-check", KolamCheck, kolamCheckPresets, {}],
-  ["kolam-pattern", KolamPattern, kolamPatternPresets, {}],
-  ["kolam-spinner", KolamSpinner, kolamSpinnerPresets, {}],
-  ["marquee", Marquee, marqueePresets, { children: "Item" }],
-  ["number-roll", NumberRoll, numberRollPresets, { value: 12840 }],
-  ["pulli-field", PulliField, pulliFieldPresets, {}],
-  ["text-shimmer", TextShimmer, textShimmerPresets, { children: "Text" }],
-  ["typewriter", Typewriter, typewriterPresets, { text: "Text" }],
-] as unknown as [string, FunctionComponent<Props>, Record<string, Props>, Props][];
+/** Every motion item, by its folder: an item added later is covered without a line here. */
+const modules = import.meta.glob<Record<string, unknown>>("../src/*/index.ts", { eager: true });
+const presetModules = import.meta.glob<Record<string, Record<string, Props>>>(
+  "../src/*/presets.ts",
+  { eager: true },
+);
+/** The props an item can't render without. */
+const needs: Record<string, Props> = {
+  "glow-card": { children: "Card" },
+  marquee: { children: "Item" },
+  "number-roll": { value: 12840 },
+  "text-shimmer": { children: "Text" },
+  typewriter: { text: "Text" },
+  "beam-lines": { pairs: [] },
+};
+const items = Object.entries(presetModules).map(([file, exported]) => {
+  const name = file.split("/")[2] as string;
+  const component = name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
+  return [
+    name,
+    modules[`../src/${name}/index.ts`]?.[component] as FunctionComponent<Props>,
+    Object.values(exported)[0] as Record<string, Props>,
+    needs[name] ?? {},
+  ] as const;
+});
 
 /** The item's markup, without React's generated ids. */
 const html = (item: FunctionComponent<Props>, props: Props) => {

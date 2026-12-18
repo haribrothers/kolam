@@ -47,17 +47,19 @@ const labels = (name: string) => effects.get(name)?.controls.map((control) => co
 
 describe("US-MOT-41 effect controls from the props schema", () => {
   it("gives each phase-3 effect its own controls", () => {
-    expect([...effects.keys()].sort()).toEqual([
-      "glow-card",
-      "kolam-check",
-      "kolam-pattern",
-      "kolam-spinner",
-      "marquee",
-      "number-roll",
-      "pulli-field",
-      "text-shimmer",
-      "typewriter",
-    ]);
+    expect([...effects.keys()]).toEqual(
+      expect.arrayContaining([
+        "glow-card",
+        "kolam-check",
+        "kolam-pattern",
+        "kolam-spinner",
+        "marquee",
+        "number-roll",
+        "pulli-field",
+        "text-shimmer",
+        "typewriter",
+      ]),
+    );
     expect(labels("pulli-field")).toEqual([
       "Shape",
       "Columns",

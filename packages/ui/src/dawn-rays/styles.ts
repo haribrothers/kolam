@@ -1,0 +1,121 @@
+import type { ComponentProps } from "react";
+import { tv } from "tailwind-variants";
+import type { ColorToken, CssColor } from "../../system/color";
+
+export const dawnRaysStyles = tv({
+  slots: {
+    root: "relative isolate overflow-hidden",
+    layer: "pointer-events-none absolute inset-0 -z-10",
+    canvas: "block size-full",
+    fallback: "absolute inset-0 [container-type:size] rtl:-scale-x-100",
+    light: "absolute inset-0",
+  },
+});
+
+export interface DawnRaysProps extends Omit<ComponentProps<"div">, "color"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "doorway"
+   */
+  preset?:
+    | "doorway"
+    | "window"
+    | "temple-lamp"
+    | "temple-tank"
+    | "courtyard-noon"
+    | "festival-stage"
+    | "dusk";
+  /** Where the light comes from. "corner" and "side" turn round on right-to-left pages. */
+  origin?: "top" | "corner" | "side" | "horizon" | "pillar";
+  /** How wide the rays fan out, in degrees: 4 to 160. */
+  spread?: number;
+  /** How far the rays reach into the box, in box heights. */
+  length?: number;
+  /** Turns the whole fan, in degrees: -45 to 45. */
+  tilt?: number;
+  /** How many rays there are: 1 to 40. */
+  rayCount?: number;
+  /** How wide each ray is, as a share of its natural width. */
+  rayWidth?: number;
+  /** How soft the rays' edges are: 0 crisp, 1 soft. */
+  softness?: number;
+  /** The light's colour: a theme colour, or any CSS colour. */
+  color?: ColorToken | CssColor;
+  /** How many of the three colours the rays mix: 1 to 3. */
+  colors?: number;
+  /** The second colour, used when `colors` is 2 or more. */
+  color2?: ColorToken | CssColor;
+  /** The third colour, used when `colors` is 3. */
+  color3?: ColorToken | CssColor;
+  /** How strong the light is. */
+  strength?: number;
+  /** How bright the bloom is where the light comes in. */
+  glow?: number;
+  /** How much light hangs in the air between the rays. */
+  haze?: number;
+  /** How fast the light thins with distance. */
+  fade?: number;
+  /** How rich the colours are: 0 is grey. */
+  saturation?: number;
+  /** How fast the light moves. */
+  speed?: number;
+  /** How far the rays sway. */
+  sweep?: number;
+  /** The light slowly brightens and dims. */
+  breathing?: boolean;
+  /** Fine grain drifting along the rays. */
+  shimmer?: number;
+  /** Bends the rays, as if through water or warm air. */
+  waver?: number;
+  /** The light leans towards the pointer. */
+  followPointer?: boolean;
+  /** How far it leans. */
+  pointerPull?: number;
+  /** The pointer casts a soft shadow in the light. */
+  pointerShadow?: boolean;
+  /** A click sends a soft ring of light out from the source. */
+  clickPulse?: boolean;
+  /** How far the light is softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected. */
+  quietZone?: "soft" | "clear" | "off";
+  /** How far the quiet zone reaches past the marked content, in px: 0 to 96. */
+  quietPadding?: number;
+  /** How far the light takes to come back to full strength, in px: 0 to 240. */
+  quietFeather?: number;
+  /** The quiet zone's outline. */
+  quietShape?: "ellipse" | "box";
+  /** The light rises when the background first shows. */
+  fadeIn?: boolean;
+}
+
+/** Everything the light looks like and does, with every prop filled in. */
+export type DawnRaysLook = Required<
+  Pick<
+    DawnRaysProps,
+    | "origin"
+    | "spread"
+    | "length"
+    | "tilt"
+    | "rayCount"
+    | "rayWidth"
+    | "softness"
+    | "color"
+    | "colors"
+    | "color2"
+    | "color3"
+    | "strength"
+    | "glow"
+    | "haze"
+    | "fade"
+    | "saturation"
+    | "speed"
+    | "sweep"
+    | "breathing"
+    | "shimmer"
+    | "waver"
+    | "followPointer"
+    | "pointerPull"
+    | "pointerShadow"
+    | "clickPulse"
+    | "fadeIn"
+  >
+>;
