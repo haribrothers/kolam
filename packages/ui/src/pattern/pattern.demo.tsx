@@ -1,0 +1,12 @@
+import { Pattern } from ".";
+
+export function PatternDemo() {
+  return (
+    <Pattern className="flex h-72 max-w-3xl items-center justify-center rounded-card border border-border bg-background p-8 text-center">
+      <div data-quiet="" className="flex flex-col items-center gap-2">
+        <h2 className="font-semibold text-3xl text-foreground">Quietly set</h2>
+        <p className="max-w-sm text-muted-foreground">Texture that stays out of the way.</p>
+      </div>
+    </Pattern>
+  );
+}

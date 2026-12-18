@@ -2,13 +2,17 @@
 
 import { BeamLines } from "@internal/ui/components/beam-lines";
 import { Button } from "@internal/ui/components/button";
+import { ColourWash } from "@internal/ui/components/colour-wash";
+import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { Grain } from "@internal/ui/components/grain";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
@@ -142,6 +146,42 @@ function PowderDriftScene() {
     <PowderDrift intro="none" className={heroBox}>
       <HeroOverBackground title="Made by hand" body="A new pattern every morning." />
     </PowderDrift>
+  );
+}
+
+/** A studio's hero in a wash of colour. */
+function ColourWashScene() {
+  return (
+    <ColourWash className={heroBox}>
+      <HeroOverBackground title="In full colour" body="Three pools of your own theme." />
+    </ColourWash>
+  );
+}
+
+/** A landing page's hero at first light. */
+function DawnGlowScene() {
+  return (
+    <DawnGlow className={heroBox}>
+      <HeroOverBackground title="Up with the sun" body="Your whole day, at first light." />
+    </DawnGlow>
+  );
+}
+
+/** A landing page's hero on a kolam that fades out at the edges. */
+function QuietPatternScene() {
+  return (
+    <Pattern preset="threshold" className={heroBox}>
+      <HeroOverBackground title="Quietly set" body="Texture that stays out of the way." />
+    </Pattern>
+  );
+}
+
+/** A landing page's hero on a grainy gradient. */
+function GrainScene() {
+  return (
+    <Grain opacity={14} className={`${heroBox} bg-linear-to-br from-background to-accent-subtle`}>
+      <HeroOverBackground title="Shot on film" body="A little grain over a smooth colour." />
+    </Grain>
   );
 }
 
@@ -513,6 +553,12 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "beam-lines": { Scene: BeamLinesScene, plays: 6000 },
   "star-streaks": { Scene: StarStreaksScene, plays: 8000 },
   "powder-drift": { Scene: PowderDriftScene, plays: 6000 },
+  // A third of a drift across the box.
+  "colour-wash": { Scene: ColourWashScene, plays: 6000 },
+  "dawn-glow": { Scene: DawnGlowScene, plays: 6000 },
+  // These two never move.
+  pattern: { Scene: QuietPatternScene, plays: 1600 },
+  grain: { Scene: GrainScene, plays: 1600 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

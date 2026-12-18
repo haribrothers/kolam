@@ -8,7 +8,11 @@ type CreateFrame = (canvas: HTMLCanvasElement) => FramePainter<never> | undefine
 /** What draws each background for a download, by registry item name, loaded on its own. */
 export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "beam-lines": () => import("./beam-lines/frame").then((module) => module.createFrame),
+  "colour-wash": () => import("./colour-wash/frame").then((module) => module.createFrame),
+  "dawn-glow": () => import("./dawn-glow/frame").then((module) => module.createFrame),
   "dawn-rays": () => import("./dawn-rays/frame").then((module) => module.createFrame),
+  grain: () => import("./grain/frame").then((module) => module.createFrame),
+  pattern: () => import("./pattern/frame").then((module) => module.createFrame),
   "powder-drift": () => import("./powder-drift/frame").then((module) => module.createFrame),
   "pulli-field": () => import("./pulli-field/frame").then((module) => module.createFrame),
   "star-streaks": () => import("./star-streaks/frame").then((module) => module.createFrame),

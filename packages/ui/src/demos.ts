@@ -25,6 +25,7 @@ import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
+import { ColourWashDemo } from "./colour-wash/colour-wash.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
@@ -32,6 +33,7 @@ import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
+import { DawnGlowDemo } from "./dawn-glow/dawn-glow.demo";
 import { DawnRaysDemo } from "./dawn-rays/dawn-rays.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
@@ -41,6 +43,7 @@ import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
+import { GrainDemo } from "./grain/grain.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
 import { IllustrationDemo } from "./illustration/illustration.demo";
@@ -64,6 +67,7 @@ import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
+import { PatternDemo } from "./pattern/pattern.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
@@ -131,6 +135,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
   "color-picker": ColorPickerDemo,
+  "colour-wash": ColourWashDemo,
   combobox: ComboboxDemo,
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
@@ -138,6 +143,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
   "date-range-picker": DateRangePickerDemo,
+  "dawn-glow": DawnGlowDemo,
   "dawn-rays": DawnRaysDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,
@@ -147,6 +153,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   "glow-card": GlowCardDemo,
+  grain: GrainDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
   illustration: IllustrationDemo,
@@ -170,6 +177,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "number-field": NumberFieldDemo,
   "number-roll": NumberRollDemo,
   pagination: PaginationDemo,
+  pattern: PatternDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,

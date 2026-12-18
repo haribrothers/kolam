@@ -2,14 +2,18 @@
 
 import { BeamLines } from "@internal/ui/components/beam-lines";
 import { Button } from "@internal/ui/components/button";
+import { ColourWash } from "@internal/ui/components/colour-wash";
+import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { Grain } from "@internal/ui/components/grain";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
@@ -39,11 +43,14 @@ const cast = <T,>(value: unknown) => value as T;
 
 /** A background with every setting, behind a hero whose words are marked `data-quiet`. */
 const behindHero =
-  (Background: ComponentType<never>): Sample =>
+  (Background: ComponentType<never>, ground = ""): Sample =>
   (values) => {
     const Box = Background as ComponentType<{ className: string; children: ReactNode }>;
     return (
-      <Box {...values} className="flex h-full min-h-full w-full items-center justify-center p-6">
+      <Box
+        {...values}
+        className={`flex h-full min-h-full w-full items-center justify-center p-6 ${ground}`}
+      >
         <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
           <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
           <span className="text-muted-foreground">{heroSample.body}</span>
@@ -89,7 +96,12 @@ function Joined({ values }: { values: ControlValues }) {
 
 export const effectSamples: Readonly<Record<string, Sample>> = {
   "beam-lines": (values) => <Joined values={values} />,
+  "colour-wash": behindHero(ColourWash),
+  "dawn-glow": behindHero(DawnGlow),
   "dawn-rays": behindHero(DawnRays),
+  // Grain shows on a smooth colour, so its stage has a gradient to sit on.
+  grain: behindHero(Grain, "bg-linear-to-br from-background to-accent-subtle"),
+  pattern: behindHero(Pattern),
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),

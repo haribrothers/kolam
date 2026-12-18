@@ -23,6 +23,7 @@ import { CheckboxStates } from "./checkbox/checkbox.states";
 import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
+import { ColourWashStates } from "./colour-wash/colour-wash.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
@@ -30,6 +31,7 @@ import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
+import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
 import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
@@ -39,6 +41,7 @@ import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
+import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IllustrationStates } from "./illustration/illustration.states";
@@ -62,6 +65,7 @@ import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
+import { PatternStates } from "./pattern/pattern.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
@@ -129,6 +133,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
   "color-picker": ColorPickerStates,
+  "colour-wash": ColourWashStates,
   combobox: ComboboxStates,
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
@@ -136,6 +141,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
+  "dawn-glow": DawnGlowStates,
   "dawn-rays": DawnRaysStates,
   dialog: DialogStates,
   direction: DirectionStates,
@@ -145,6 +151,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   field: FieldStates,
   "file-upload": FileUploadStates,
   "glow-card": GlowCardStates,
+  grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
   illustration: IllustrationStates,
@@ -168,6 +175,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "number-field": NumberFieldStates,
   "number-roll": NumberRollStates,
   pagination: PaginationStates,
+  pattern: PatternStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,

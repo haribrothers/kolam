@@ -174,7 +174,7 @@ export function DawnRays(props: DawnRaysProps) {
     { settings: look, quiet, running: onScreen, still },
   );
   // The shader softens its own light; the still version needs the mask.
-  useQuietMask(own, layer, inUse(look), quiet, failed);
+  useQuietMask(own, layer, inUse(look), quiet, { on: failed });
 
   return (
     <div

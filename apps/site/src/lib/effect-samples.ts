@@ -146,7 +146,11 @@ const joined = {
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   marquee: marqueeSamples.logos,
   "beam-lines": joined,
+  "colour-wash": behindHero,
+  "dawn-glow": behindHero,
   "dawn-rays": behindHero,
+  grain: behindHero,
+  pattern: behindHero,
   "powder-drift": behindHero,
   "pulli-field": behindHero,
   "star-streaks": behindHero,

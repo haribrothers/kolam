@@ -289,25 +289,27 @@ const follow = (host: HTMLElement, layer: Element, onChange: () => void) => {
 
 /**
  * The quiet zone for a background drawn with elements, CSS or SVG: softens `layer` behind the
- * content of `host` marked `data-quiet`. `colors` are the CSS colours the layer draws with.
+ * content of `host` marked `data-quiet`. `colors` are the CSS colours the layer draws with, and
+ * `most` is the most opacity it ever has, for one that is never solid. `on` false leaves it off.
  */
 export const useQuietMask = (
   host: RefObject<HTMLElement | null>,
   layer: RefObject<HTMLElement | null>,
   colors: readonly string[],
   props: QuietProps,
-  on = true,
+  { on = true, most = 1 }: { on?: boolean; most?: number } = {},
 ): void => {
-  const key = JSON.stringify([colors, props, on]);
+  const key = JSON.stringify([colors, props, on, most]);
   useEffect(() => {
     const [box, drawing] = [host.current, layer.current];
-    const [drawn, zone, active] = JSON.parse(key) as [string[], QuietProps, boolean];
+    const [drawn, zone, active, full] = JSON.parse(key) as [string[], QuietProps, boolean, number];
     if (!box || !drawing || !active) return;
     const own = quietProps(zone);
     return follow(box, drawing, () => {
       const rects = own.quietZone === "off" ? [] : quietRects(box, own.quietPadding);
       if (rects.length === 0) return setMask(drawing, rects, own, 1);
-      setMask(drawing, rects, own, keepOf(readPalette(box, drawing, drawn), [], own.quietZone));
+      const keep = keepOf(readPalette(box, drawing, drawn), [], own.quietZone) / full;
+      setMask(drawing, rects, own, Math.min(own.quietZone === "clear" ? quietClearShare : 1, keep));
     });
   }, [host, layer, key]);
 };
