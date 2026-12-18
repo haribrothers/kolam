@@ -39,7 +39,9 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     expect(topLevel).toEqual(
       expect.arrayContaining([
         "avatars/page.tsx",
-        "blocks/[name]/page.tsx",
+        "blocks/[category]/[name]/page.tsx",
+        "blocks/[category]/page.tsx",
+        "blocks/page.tsx",
         "changelog/page.tsx",
         "effects/page.tsx",
         "icons/page.tsx",
@@ -76,11 +78,11 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     }
   });
 
-  it("uses the wide width only on Looks and Type", () => {
+  it("uses the wide width only on Looks, Type and the block gallery", () => {
     for (const file of topLevel) {
       const source = readFileSync(path.join(pages, file), "utf8");
       expect(/<SitePage[^>]*\swide\b/s.test(source), file).toBe(
-        file === "looks/page.tsx" || file === "type/page.tsx",
+        file === "looks/page.tsx" || file === "type/page.tsx" || file.startsWith("blocks/"),
       );
     }
   });

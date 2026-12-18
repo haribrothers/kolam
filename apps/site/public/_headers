@@ -1,0 +1,3 @@
+# Block previews run in a sandbox without an origin, so the site's fonts are open to any.
+/_next/static/media/*
+  Access-Control-Allow-Origin: *

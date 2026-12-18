@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import { blockRedirects } from "./src/lib/block-redirects.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -11,23 +12,33 @@ const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
 const siteEnvironment = siteEnvironmentFromEnv(process.env);
 const { shippedPhase } = phaseContextFromEnv(process.env);
 
+interface RegistryIndexItem {
+  name: string;
+  kind?: string;
+  meta?: { family?: string; group?: string; preview?: string };
+}
+
 /**
- * Components in the registry this build serves (staging or public), from the index the registry
- * build writes just before the site build. Empty when it hasn't been built.
+ * The items of the registry this build serves (staging or public), from the index the registry
+ * build writes just before the site build. Undefined when it hasn't been built.
  */
-function componentCount(): string {
+function registryItems(): RegistryIndexItem[] | undefined {
   const registry = siteEnvironment === "production" ? "r" : "r-staging";
   try {
     const index = JSON.parse(
       readFileSync(new URL(`./public/${registry}/index.json`, import.meta.url), "utf8"),
-    ) as { items?: { kind?: string; meta?: { family?: string } }[] };
-    // Effects are component items too, but they have their own gallery and don't count here.
-    return String(
-      (index.items ?? []).filter((item) => item.kind === "component" && !item.meta?.family).length,
-    );
+    ) as { items?: RegistryIndexItem[] };
+    return index.items ?? [];
   } catch {
-    return "";
+    return undefined;
   }
+}
+
+/** Components in the registry; effects are component items too, but have their own gallery. */
+function componentCount(): string {
+  const items = registryItems();
+  if (!items) return "";
+  return String(items.filter((item) => item.kind === "component" && !item.meta?.family).length);
 }
 
 const config: NextConfig = {
@@ -50,11 +61,20 @@ const config: NextConfig = {
       { source: "/motion/:preset.md", destination: "/llms.mdx/motion/:preset" },
     ];
   },
+  async redirects() {
+    return blockRedirects(registryItems() ?? []);
+  },
   async headers() {
+    // Block previews run in a sandbox without an origin, so the site's fonts are open to any.
+    // Deployed, public/_headers does the same for the files the Worker never sees.
+    const fonts = {
+      source: "/_next/static/media/:path*",
+      headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+    };
     // Staging is never indexed by search engines. The Worker in front of the site adds each
     // page's Content Security Policy.
-    if (siteEnvironment !== "staging") return [];
-    return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
+    if (siteEnvironment !== "staging") return [fonts];
+    return [fonts, { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },
 };
 

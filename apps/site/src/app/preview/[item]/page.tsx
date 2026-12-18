@@ -1,13 +1,17 @@
 import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { notFound } from "next/navigation";
+import { galleryBlocks } from "@/lib/blocks";
 import { componentPage } from "@/lib/components/catalog";
 import { previewThemes, scopedPreviewThemes } from "@/lib/components/preview-options";
 import { previewLooks, propParamPrefix } from "@/lib/components/preview-settings";
+import { readRegistryItems } from "@/lib/generated-data";
+import { BlockPage } from "./block-page";
 import { PreviewFrame } from "./preview-frame";
 
 const modes = ["light", "dark"] as const;
 const primitives = ["base-ui", "radix"] as const;
+const directions = ["ltr", "rtl"] as const;
 const views = ["demo", "example", "single", "states"] as const;
 const themeIds = previewThemes.map((theme) => theme.id);
 
@@ -44,6 +48,9 @@ export function generateStaticParams() {
  * short list. Inside the docs page the frame loads once per example and primitives; theme, mode,
  * look, view and props then come by message and are checked the same way.
  * `?view=states` renders the component's states demo instead, for the cross-component checks.
+ *
+ * A gallery block of the served registry renders on its own, full width, for the gallery's frames:
+ * `?mode=`, `?theme=` and `?dir=rtl` for a block that reads right to left.
  */
 export default async function PreviewPage({
   params,
@@ -54,9 +61,25 @@ export default async function PreviewPage({
 }) {
   const { item } = await params;
   const search = await searchParams;
-  if (!(componentNames as readonly string[]).includes(item)) notFound();
   const chosen = pick(search.theme, themeIds, "kolam");
   const theme = chosen === "kolam" ? undefined : chosen;
+  const mode = theme === "high-contrast" ? "light" : pick(search.mode, modes, "light");
+  if (!(componentNames as readonly string[]).includes(item)) {
+    const block = galleryBlocks(await readRegistryItems()).find((entry) => entry.name === item);
+    if (!block) notFound();
+    return (
+      <>
+        <style>{scopedCss}</style>
+        <BlockPage
+          item={item}
+          title={block.title}
+          mode={mode}
+          theme={theme}
+          dir={block.rtl ? pick(search.dir, directions, "ltr") : "ltr"}
+        />
+      </>
+    );
+  }
   const example = typeof search.example === "string" ? search.example : undefined;
   // The props travel as strings; the frame keeps the ones the Props tab has a control for.
   const props = Object.fromEntries(
@@ -74,7 +97,7 @@ export default async function PreviewPage({
       <style>{scopedCss}</style>
       <PreviewFrame
         item={item}
-        mode={theme === "high-contrast" ? "light" : pick(search.mode, modes, "light")}
+        mode={mode}
         theme={theme}
         themes={otherThemes}
         primitives={pick(search.primitives, primitives, "base-ui")}

@@ -28,5 +28,16 @@
     "skeleton",
     "table",
     "toast"
-  ]
+  ],
+  "meta": {
+    "category": "application",
+    "group": "data-tables",
+    "preview": "/preview/data-table-01",
+    "thumbnail": "/thumbnails/blocks/data-table-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-18",
+    "keywords": ["table", "customers", "crm", "list"]
+  }
 }

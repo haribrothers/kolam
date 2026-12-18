@@ -1,0 +1,83 @@
+"use client";
+
+import { Direction } from "@internal/ui/components/direction";
+import { type MouseEvent, useEffect, useRef, useState } from "react";
+import { blockViews } from "@/components/blocks/block-views";
+import { previewSizeMessage } from "@/lib/blocks";
+
+/**
+ * One block as a page of its own, which the gallery shows in a sandboxed frame. It tells the page
+ * around it how tall it is, whenever that changes.
+ */
+export function BlockPage({
+  item,
+  title,
+  mode,
+  theme,
+  dir,
+}: {
+  item: string;
+  title: string;
+  mode: "light" | "dark";
+  theme: string | undefined;
+  dir: "ltr" | "rtl";
+}) {
+  const page = useRef<HTMLElement>(null);
+  const [ready, setReady] = useState(false);
+
+  // Popups render at the end of <body>, so the mode, theme and direction go on <html> too.
+  useEffect(() => {
+    const html = document.documentElement;
+    html.setAttribute("data-mode", mode);
+    html.setAttribute("dir", dir);
+    if (theme) html.setAttribute("data-theme", theme);
+    else html.removeAttribute("data-theme");
+    setReady(true);
+  }, [mode, theme, dir]);
+
+  useEffect(() => {
+    const main = page.current;
+    if (!main || window.parent === window) return;
+    let told = 0;
+    const tell = () => {
+      const height = main.getBoundingClientRect().height;
+      if (height === 0 || height === told) return;
+      told = height;
+      // The frame has no origin of its own to name, and a height tells nothing private.
+      window.parent.postMessage({ type: previewSizeMessage, item, height }, "*");
+    };
+    // A browser doesn't draw a frame that is out of view, so its observer waits until it is seen.
+    // Measuring now, and once the fonts are in, gives the page the height before that.
+    tell();
+    void document.fonts.ready.then(tell);
+    const observer = new ResizeObserver(tell);
+    observer.observe(main);
+    return () => observer.disconnect();
+  }, [item]);
+
+  // Sample links lead nowhere: a link to another page would load it inside the frame.
+  const keepHere = (event: MouseEvent) => {
+    const link = (event.target as Element).closest("a[href]");
+    if (link && !link.getAttribute("href")?.startsWith("#")) event.preventDefault();
+  };
+
+  const block = blockViews[item];
+  if (!block) return null;
+  const { View, part } = block;
+  return (
+    <Direction dir={dir}>
+      <main
+        ref={page}
+        data-mode={mode}
+        data-theme={theme}
+        data-ready={ready ? "" : undefined}
+        aria-label={`${title} preview`}
+        onClickCapture={keepHere}
+        className={`bg-background text-foreground ${part ? "p-4 sm:p-8" : ""}`}
+      >
+        {part ? <h1 className="sr-only">{title}</h1> : null}
+        <View />
+      </main>
+    </Direction>
+  );
+}

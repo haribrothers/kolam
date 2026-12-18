@@ -1,9 +1,9 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-export const tableUrl = "/blocks/data-table-01";
-export const chartsUrl = "/blocks/charts-01";
+export const tableUrl = "/preview/data-table-01";
+export const chartsUrl = "/preview/charts-01";
 
-/** The customers table on the block page, hydrated. */
+/** The customers table on its preview page, hydrated. */
 export async function openTable(page: Page, query = ""): Promise<Locator> {
   await page.goto(`${tableUrl}${query}`);
   const block = page.locator("[data-slot=data-table-01]");
@@ -12,7 +12,7 @@ export async function openTable(page: Page, query = ""): Promise<Locator> {
   return block;
 }
 
-/** The charts dashboard on the block page, hydrated. */
+/** The charts dashboard on its preview page, hydrated. */
 export async function openCharts(page: Page): Promise<Locator> {
   await page.goto(chartsUrl);
   const block = page.locator("[data-slot=charts-01]");
