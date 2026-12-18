@@ -1,8 +1,8 @@
-import { SpotlightCard } from ".";
+import { GlowCard } from ".";
 
-export function SpotlightCardDemo() {
+export function GlowCardDemo() {
   return (
-    <SpotlightCard className="flex max-w-sm flex-col gap-2 p-6">
+    <GlowCard className="flex max-w-sm flex-col gap-2 p-6">
       <h2 className="font-semibold text-foreground text-lg">Themes that follow you</h2>
       <p className="text-muted-foreground text-sm">
         Every component reads your tokens, so a new accent reaches the whole app at once.
@@ -13,6 +13,6 @@ export function SpotlightCardDemo() {
       >
         Browse themes
       </a>
-    </SpotlightCard>
+    </GlowCard>
   );
 }

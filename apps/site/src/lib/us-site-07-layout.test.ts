@@ -10,7 +10,7 @@ const homePage = "page.tsx";
 
 /**
  * Folders whose pages aren't top-level pages: the documentation, the legal pages and the pages of
- * one preset or effect, which use the documentation layout with its sidebars, and the old
+ * one preset, effect, background or interaction, which use the documentation layout with its sidebars, and the old
  * playground's redirect.
  */
 const notTopLevel = [
@@ -18,6 +18,8 @@ const notTopLevel = [
   "docs",
   "legal",
   "effects/[name]",
+  "backgrounds/[name]",
+  "interactions/[name]",
   "motion/[preset]",
   "motion/playground",
 ];
@@ -39,6 +41,7 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     expect(topLevel).toEqual(
       expect.arrayContaining([
         "avatars/page.tsx",
+        "backgrounds/page.tsx",
         "blocks/[category]/[name]/page.tsx",
         "blocks/[category]/page.tsx",
         "blocks/page.tsx",
@@ -46,6 +49,7 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
         "effects/page.tsx",
         "icons/page.tsx",
         "illustrations/page.tsx",
+        "interactions/page.tsx",
         "looks/page.tsx",
         "motion/page.tsx",
         "roadmap/page.tsx",

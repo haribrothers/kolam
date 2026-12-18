@@ -29,7 +29,7 @@ const reducedMotion = "No ripple plays. The button's normal pressed look still s
 describe("US-MOT-17 what kolam add says of an effect", () => {
   it("names the effect as its file exports it", () => {
     expect(effectExportName("ripple")).toBe("ripple");
-    expect(effectExportName("liquid-glass")).toBe("liquidGlass");
+    expect(effectExportName("glass-refraction")).toBe("glassRefraction");
     expect(effectExportName("focus-glow-2")).toBe("focusGlow2");
   });
 
@@ -37,8 +37,8 @@ describe("US-MOT-17 what kolam add says of an effect", () => {
     expect(passToThemeProvider("ripple")).toBe(
       "Pass ripple to ThemeProvider: <ThemeProvider effects={[ripple]}>.",
     );
-    expect(passToThemeProvider("liquid-glass")).toBe(
-      "Pass liquidGlass to ThemeProvider: <ThemeProvider effects={[liquidGlass]}>.",
+    expect(passToThemeProvider("glass-refraction")).toBe(
+      "Pass glassRefraction to ThemeProvider: <ThemeProvider effects={[glassRefraction]}>.",
     );
   });
 });

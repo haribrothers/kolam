@@ -23,7 +23,7 @@ import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown
 import { Input } from "@internal/ui/components/input";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
-import { liquidGlass } from "@internal/ui/effects/liquid-glass";
+import { glassRefraction } from "@internal/ui/effects/glass-refraction";
 import { specular } from "@internal/ui/effects/specular";
 import { useEffect, useState } from "react";
 import { type GlassBackdrop, glassBackdrops } from "@/components/docs/glass-backdrops";
@@ -46,7 +46,7 @@ const pictures: (
 const noop = () => {};
 
 /** The component effects the sample can run, by name. */
-const effectsByName = { "liquid-glass": liquidGlass, specular } as const;
+const effectsByName = { "glass-refraction": glassRefraction, specular } as const;
 
 /**
  * An app header marked as chrome, a button, an outline button, a focused and an invalid input, a

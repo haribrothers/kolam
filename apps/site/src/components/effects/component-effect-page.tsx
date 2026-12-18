@@ -14,8 +14,8 @@ import {
   componentEffectsId,
   componentEffectTags,
 } from "@/lib/component-effects";
-import { effectNavGroups } from "@/lib/components/catalog";
-import { effectFamilyLabel } from "@/lib/effects-gallery";
+import { libraryNavGroups } from "@/lib/components/catalog";
+import { libraryFamilyLabel, libraryPageOf } from "@/lib/motion-library";
 import type { Release } from "@/lib/release";
 import { source } from "@/lib/source";
 import { ComponentEffectPlayground } from "./component-effect-playgrounds";
@@ -54,22 +54,23 @@ function Prose({ text }: { text: string }) {
 /**
  * A component effect's page: its playground with real components, then installation, how it
  * works, its reduced-motion form, browsers, how to write one and accessibility. It has no props:
- * an effect is passed to `ThemeProvider` whole. The menu beside it is the effects' own.
+ * an effect is passed to `ThemeProvider` whole. The menu beside it is Interactions' own.
  */
 export function ComponentEffectDocPage({ page }: { page: ComponentEffectPage }) {
   const tree = source.getPageTree();
   const releases = Object.fromEntries(
     source.getPages().map((docsPage) => [docsPage.url, docsPage.data.release]),
   );
-  const groups = effectNavGroups();
-  const nav = { section: "effects" as const, groups, current: page.name };
+  const section = libraryPageOf(componentEffectsId);
+  const groups = libraryNavGroups(section.id);
+  const nav = { section: section.id, groups, current: page.name };
   const tags = componentEffectTags(page, isPhaseFlagOn("pricing", phaseContext));
 
   return (
     <div className="mx-auto flex w-full max-w-360 flex-1">
       <div className="hidden w-docs-nav-width shrink-0 border-border border-e lg:block">
         <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto px-4 py-8">
-          <EffectNav groups={groups} current={page.name} />
+          <EffectNav {...nav} />
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -85,8 +86,8 @@ export function ComponentEffectDocPage({ page }: { page: ComponentEffectPage }) 
             >
               <PageHeader
                 breadcrumb={[
-                  { label: "Effects", href: "/effects" },
-                  { label: effectFamilyLabel(componentEffectsId) },
+                  { label: section.title, href: section.href },
+                  { label: libraryFamilyLabel({ family: componentEffectsId }) ?? "" },
                 ]}
                 title={page.title}
                 description={page.summary}

@@ -3,8 +3,8 @@ import type { RegistryItem } from "./registry-items.ts";
 
 /**
  * Component effects: add-ons that attach to every component of a kind through its slot, such as
- * ripple on buttons. Each one the served registry lists gets a page at `/effects/<name>`, a card
- * in the gallery's "Component effects" section and a line in the effect menu. The ones still to
+ * ripple on buttons. Each one the served registry lists gets a page at `/interactions/<name>`, a
+ * card in the "Component effects" section there and a line in its menu. The ones still to
  * come are shown there marked "Soon", with no page.
  */
 
@@ -58,7 +58,7 @@ const cardLines: Readonly<Record<string, Omit<ComponentEffectCard, "name" | "tit
     reducedMotion: "Reduced motion: no ink; the pressed look stays.",
     browsers: "Every modern browser.",
   },
-  "liquid-glass": {
+  "glass-refraction": {
     description: "Glass edges bend what is behind them.",
     reducedMotion: "Reduced motion: unchanged; refraction doesn't move.",
     browsers: "Chromium; other browsers keep frosted glass.",
@@ -74,7 +74,7 @@ const cardLines: Readonly<Record<string, Omit<ComponentEffectCard, "name" | "tit
  * The order the gallery and the menu list component effects in: ripple, then the glass ones. An
  * effect not named here follows them, by title.
  */
-const order = ["ripple", "liquid-glass", "specular"];
+const order = ["ripple", "glass-refraction", "specular"];
 
 /**
  * The component effects still to come, in the order the gallery and the menu list them, marked
@@ -83,7 +83,7 @@ const order = ["ripple", "liquid-glass", "specular"];
 export const soonComponentEffects: readonly ComponentEffectCard[] = [];
 
 /** The component effects that draw only in the Glass look; their pages are tagged "Glass look". */
-export const glassLookEffects: readonly string[] = ["liquid-glass", "specular"];
+export const glassLookEffects: readonly string[] = ["glass-refraction", "specular"];
 
 const firstSentence = (text: string) => text.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? text;
 

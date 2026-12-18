@@ -1,44 +1,14 @@
-import { effectUrl } from "./registry-items.ts";
+import {
+  type EffectFamily,
+  type LibraryPageId,
+  libraryItemUrl,
+  libraryPageOf,
+} from "./motion-library.ts";
 
 /**
- * The effects gallery's cards: each effect's name, the line under it and its family. A card opens
- * the effect's page, which has its install command.
+ * The cards of the Effects, Backgrounds and Interactions pages: each item's name, the line under
+ * it and its family. A card opens the item's page, which has its install command.
  */
-
-export type EffectFamily =
-  | "text"
-  | "backgrounds"
-  | "cards"
-  | "carousels"
-  | "scroll"
-  | "pointer"
-  | "feedback"
-  | "component-effects";
-
-/** Every family, in the order the gallery and the effect menu list them. */
-export const effectFamilyTitles: Record<EffectFamily, string> = {
-  text: "Text",
-  backgrounds: "Backgrounds",
-  cards: "Cards",
-  carousels: "Carousels",
-  scroll: "Scroll",
-  pointer: "Pointer",
-  feedback: "Feedback",
-  "component-effects": "Component effects",
-};
-
-const sentenceCase = (word: string) =>
-  word.replace(/-/g, " ").replace(/^./, (first) => first.toUpperCase());
-
-/** The label of an effect's family (`meta.family`): "Text" for `text`. */
-export function effectFamilyLabel(family: string): string {
-  return (effectFamilyTitles as Readonly<Record<string, string>>)[family] ?? sentenceCase(family);
-}
-
-/** How a tag (`meta.tags`) reads on an effect's page: "3D" for `3d`, "Pointer" for `pointer`. */
-export function effectTagLabel(tag: string): string {
-  return tag === "3d" ? "3D" : sentenceCase(tag);
-}
 
 export interface GalleryEffect {
   /** The registry item: `npx kolamui add <name>`. */
@@ -46,6 +16,8 @@ export interface GalleryEffect {
   title: string;
   description: string;
   family: EffectFamily;
+  /** A background's group. */
+  group?: string;
 }
 
 export const galleryEffects: GalleryEffect[] = [
@@ -54,6 +26,7 @@ export const galleryEffects: GalleryEffect[] = [
     title: "Pulli field",
     description: "A kolam dot grid that ripples in waves behind a section.",
     family: "backgrounds",
+    group: "dots-grids",
   },
   {
     name: "marquee",
@@ -62,8 +35,8 @@ export const galleryEffects: GalleryEffect[] = [
     family: "carousels",
   },
   {
-    name: "spotlight-card",
-    title: "Spotlight card",
+    name: "glow-card",
+    title: "Glow card",
     description: "A soft glow that follows the pointer across a card.",
     family: "cards",
   },
@@ -74,8 +47,8 @@ export const galleryEffects: GalleryEffect[] = [
     family: "text",
   },
   {
-    name: "number-ticker",
-    title: "Number ticker",
+    name: "number-roll",
+    title: "Number roll",
     description: "Digits roll to a new value and announce it once.",
     family: "text",
   },
@@ -106,9 +79,14 @@ export const galleryEffects: GalleryEffect[] = [
   },
 ];
 
-/** Where a card goes: the effect's page, `/effects/<name>`. */
-export function effectHref(name: string): string {
-  return effectUrl(name);
+/** The cards of one page. Component effects have cards of their own on Interactions. */
+export function galleryEffectsOn(page: LibraryPageId): GalleryEffect[] {
+  return galleryEffects.filter((effect) => libraryPageOf(effect.family).id === page);
+}
+
+/** Where a card goes: the item's page. */
+export function effectHref({ name, family }: Pick<GalleryEffect, "name" | "family">): string {
+  return libraryItemUrl(name, family);
 }
 
 /** The most previews that play at once; the rest hold their still frame. */

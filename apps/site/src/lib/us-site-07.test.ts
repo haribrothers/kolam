@@ -35,7 +35,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Docs",
       "Components",
       "Data (Tables, Charts)",
-      "Animation (Motion, Effects)",
+      "Animation (Motion, Effects, Backgrounds, Interactions)",
       "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
       "Patterns (Blocks, Templates)",
@@ -71,7 +71,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Docs",
       "Components",
       "Data (Tables, Charts)",
-      "Animation (Motion, Effects)",
+      "Animation (Motion, Effects, Backgrounds, Interactions)",
       "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
     ]);
@@ -87,7 +87,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Docs",
       "Components",
       "Data (Tables, Charts)",
-      "Animation (Motion, Effects)",
+      "Animation (Motion, Effects, Backgrounds, Interactions)",
       "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
     ];
@@ -162,9 +162,32 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(currentSection("/docsx", nav)).toBeUndefined();
   });
 
+  const animation = [
+    "/motion",
+    "/motion/fade-up",
+    "/effects",
+    "/effects/marquee",
+    "/backgrounds",
+    "/backgrounds/pulli-field",
+    "/interactions",
+    "/interactions/ripple",
+  ];
+
+  it("lists the four motion pages in the Animation menu, each with a one-line description", () => {
+    const menu = headerNav({ shippedPhase: 4 }).find((item) => item.label === "Animation");
+    const pages = menu?.kind === "menu" ? menu.pages : [];
+    expect(pages.map((page) => page.href)).toEqual([
+      "/motion",
+      "/effects",
+      "/backgrounds",
+      "/interactions",
+    ]);
+    for (const page of pages) expect(page.description).toMatch(/^[A-Z][^.]+\.$/);
+  });
+
   it("marks the group holding the current page: Animation, Styling, Graphics and Patterns", () => {
     for (const nav of [headerNav({ shippedPhase: 1 }, "staging"), headerNav({ shippedPhase: 6 })]) {
-      for (const path of ["/motion", "/motion/fade-up", "/effects", "/effects/marquee"]) {
+      for (const path of animation) {
         expect(currentGroup(path, nav), path).toBe("Animation");
       }
       for (const path of ["/themes", "/looks"])
@@ -174,6 +197,8 @@ describe("US-SITE-07 site header and theme toggle", () => {
       }
       expect(currentSection("/motion/fade-up", nav)).toBe("/motion");
       expect(currentSection("/effects/marquee", nav)).toBe("/effects");
+      expect(currentSection("/backgrounds/pulli-field", nav)).toBe("/backgrounds");
+      expect(currentSection("/interactions/ripple", nav)).toBe("/interactions");
       expect(currentSection("/illustrations", nav)).toBe("/illustrations");
       // The docs pages stay under Docs.
       for (const path of ["/docs/motion", "/docs/looks", "/docs/icons"]) {

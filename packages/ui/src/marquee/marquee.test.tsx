@@ -1,7 +1,7 @@
 import { MotionConfig } from "@kolamui/motion";
-import { act, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { Marquee } from ".";
@@ -18,7 +18,11 @@ function Logos(props: Partial<Parameters<typeof Marquee>[0]>) {
   );
 }
 
-const tracks = () => [...screen.getByTestId("marquee").querySelectorAll(":scope > div")];
+const tracks = () => [
+  ...screen.getByTestId("marquee").querySelectorAll(":scope > div:first-of-type > div"),
+];
+const strip = () => screen.getByTestId("marquee").querySelector(":scope > div") as HTMLElement;
+const ends = () => [...screen.getByTestId("marquee").querySelectorAll(":scope > [aria-hidden]")];
 
 describe("US-MOT-09 Marquee", () => {
   it("is a named group that Tab reaches, and reads its items once", async () => {
@@ -67,15 +71,6 @@ describe("US-MOT-09 Marquee", () => {
     for (const track of classes()) expect(track).toContain("gap-(--space-12) pe-(--space-12)");
   });
 
-  it("fades its items out at both edges with fadeEdges", () => {
-    const { rerender } = render(<Logos />);
-    expect(screen.getByTestId("marquee").className).not.toContain("mask-image");
-    rerender(<Logos fadeEdges />);
-    expect(screen.getByTestId("marquee").className).toContain(
-      "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]",
-    );
-  });
-
   it("stops off screen and in a hidden tab", () => {
     render(<Logos />);
     const marquee = screen.getByTestId("marquee");
@@ -103,5 +98,119 @@ describe("US-MOT-09 Marquee", () => {
       </MotionConfig>,
     );
     expect(screen.getByTestId("marquee")).toHaveAttribute("data-still");
+  });
+});
+
+const mask = "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]";
+
+describe("US-MOT-47 Marquee edges", () => {
+  it("has hard ends by default", () => {
+    render(<Logos />);
+    expect(screen.getByTestId("marquee").innerHTML).not.toContain("mask-image");
+    expect(ends()).toHaveLength(0);
+  });
+
+  it("fades both ends into the background, leaving the focus ring whole", () => {
+    render(<Logos edges="fade" />);
+    expect(strip().className.split(" ")).toContain(mask);
+    expect(screen.getByTestId("marquee").className).not.toContain("mask-image");
+  });
+
+  it.each(["blur", "glass"] as const)(
+    "puts %s over both ends, or a fade where the browser can't blur",
+    (edges) => {
+      render(<Logos edges={edges} />);
+      expect(ends()).toHaveLength(2);
+      for (const end of ends()) {
+        expect(end.className).toMatch(/(^| )hidden( |$)/);
+        expect(end.className).toContain("supports-[backdrop-filter]:block");
+        expect(end.className).toContain("pointer-events-none");
+      }
+      expect(strip().className.split(" ")).toContain(`not-supports-[backdrop-filter]:${mask}`);
+    },
+  );
+
+  it("draws glass with the look's own floating surface", () => {
+    render(<Logos edges="glass" />);
+    expect(ends()[0]?.className).toContain("var(--float-filter,");
+    expect(ends()[0]?.className).toContain("var(--float-bg,");
+  });
+});
+
+describe("US-MOT-47 Marquee scrollBoost", () => {
+  let top = 0;
+  let now = 0;
+  let frames: FrameRequestCallback[] = [];
+  const animations = new Map<Element, { playbackRate: number }>();
+  const rates = () => tracks().map((track) => animations.get(track)?.playbackRate);
+  /** Runs the frames asked for so far, `ms` later. */
+  const pass = (ms: number) => {
+    now += ms;
+    const due = frames;
+    frames = [];
+    for (const frame of due) frame(now);
+  };
+  const scrollBy = (pixels: number) => {
+    top -= pixels;
+    document.dispatchEvent(new Event("scroll"));
+  };
+  const show = (props: Partial<Parameters<typeof Marquee>[0]>) => {
+    render(<Logos {...props} />);
+    for (const track of tracks()) {
+      const animation = { playbackRate: 1 };
+      animations.set(track, animation);
+      (track as { getAnimations: unknown }).getAnimations = () => [animation];
+    }
+    strip().getBoundingClientRect = () => ({ top }) as DOMRect;
+    strip().style.setProperty("--duration-slow", "300ms");
+    act(() => observeScreen.show(screen.getByTestId("marquee")));
+  };
+  beforeEach(() => {
+    [top, now, frames] = [0, 0, []];
+    vi.spyOn(performance, "now").mockImplementation(() => now);
+    vi.stubGlobal("requestAnimationFrame", (frame: FrameRequestCallback) => frames.push(frame));
+    vi.stubGlobal("cancelAnimationFrame", () => {
+      frames = [];
+    });
+  });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("speeds up with the page's scroll and eases back within --duration-slow", () => {
+    show({ scrollBoost: true });
+    expect(rates()).toEqual([1, 1]);
+    now = 1000;
+    scrollBy(20);
+    pass(0);
+    const fast = rates()[0] as number;
+    expect(fast).toBeGreaterThan(2);
+    expect(rates()[1]).toBe(fast);
+    pass(150);
+    const easing = rates()[0] as number;
+    expect(easing).toBeLessThan(fast);
+    expect(easing).toBeGreaterThan(1);
+    pass(150);
+    expect(rates()).toEqual([1, 1]);
+    expect(frames).toHaveLength(0);
+  });
+
+  it("never runs faster than four times its speed", () => {
+    show({ scrollBoost: true });
+    now = 1000;
+    scrollBy(5000);
+    pass(0);
+    expect(rates()).toEqual([4, 4]);
+  });
+
+  it("ignores scrolling without scrollBoost and with reduced motion", () => {
+    show({});
+    scrollBy(400);
+    pass(16);
+    expect(rates()).toEqual([1, 1]);
+    cleanup();
+    systemReduces(true);
+    show({ scrollBoost: true });
+    scrollBy(400);
+    pass(16);
+    expect(rates()).toEqual([1, 1]);
   });
 });

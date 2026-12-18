@@ -47,7 +47,7 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
   test("the spinner's page: a status that waits 300 ms, and Size, Label and Colour change the stage and the code", async ({
     page,
   }) => {
-    await page.goto("/effects/kolam-spinner");
+    await page.goto("/interactions/kolam-spinner");
     const spinner = stage(page).locator("[data-slot=kolam-spinner]");
     // The status region is there at once, empty, and fills once the wait is over.
     await expect(spinner).toHaveAttribute("role", "status");
@@ -101,7 +101,7 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
   test("the check's page: it draws, announces its label once, and Size and Label change it", async ({
     page,
   }) => {
-    await open(page, "/effects/kolam-check");
+    await open(page, "/interactions/kolam-check");
     const check = stage(page).locator("[data-slot=kolam-check]");
     await expect(check).toHaveAttribute("data-drawn", "");
     const live = check.locator("[aria-live=polite]");
@@ -125,7 +125,7 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
   test("the pattern's page: an empty state, with Pattern, Animate, Unfinished and Line colour changing it", async ({
     page,
   }) => {
-    await open(page, "/effects/kolam-pattern");
+    await open(page, "/interactions/kolam-pattern");
     const empty = stage(page).locator("[data-slot=empty-state]");
     await expect(empty).toContainText("No projects yet");
     await expect(empty).toContainText("Start one and it will show here.");
@@ -171,7 +171,7 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
 
   test("the gallery's Feedback cards hold a poster and play while hovered", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
-    await page.goto("/effects");
+    await page.goto("/interactions");
     for (const name of ["kolam-spinner", "kolam-check", "kolam-pattern"]) {
       await expect(card(page, name).locator("[data-slot=effect-family]")).toHaveText("Feedback");
       await expect(card(page, name)).not.toHaveAttribute("data-playing");
@@ -213,21 +213,21 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     test("the spinner turns three times slower, the check and the pattern show drawn at once", async ({
       page,
     }) => {
-      await page.goto("/effects/kolam-spinner");
+      await page.goto("/interactions/kolam-spinner");
       const spinner = stage(page).locator("[data-slot=kolam-spinner]");
       await expect(spinner).toHaveAttribute("data-shown", "");
       await expect
         .poll(async () => (await running(spinner)).map((animation) => animation.duration))
         .toEqual([4800]);
 
-      await open(page, "/effects/kolam-check");
+      await open(page, "/interactions/kolam-check");
       const check = stage(page).locator("[data-slot=kolam-check]");
       await expect(check).toHaveAttribute("data-still", "");
       await expect(check).toHaveAttribute("data-drawn", "");
       await expect(check.locator("[aria-live=polite]")).toHaveText("Done");
       expect(await running(check)).toEqual([]);
 
-      await open(page, "/effects/kolam-pattern?animate=true");
+      await open(page, "/interactions/kolam-pattern?animate=true");
       const pattern = stage(page).locator("[data-slot=kolam-pattern]");
       await expect(pattern).toHaveAttribute("data-still", "");
       await expect(pattern).not.toHaveAttribute("data-tracing");
@@ -237,7 +237,7 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
 
     test("the gallery's Feedback cards stay at their poster, hovered or not", async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 1600 });
-      await page.goto("/effects");
+      await page.goto("/interactions");
       for (const name of ["kolam-spinner", "kolam-check", "kolam-pattern"]) {
         await card(page, name).hover();
         await page.waitForTimeout(200);
@@ -251,12 +251,12 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     test(`the three pages and the gallery have no axe violations (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       for (const name of ["kolam-spinner", "kolam-check", "kolam-pattern"]) {
-        await open(page, `/effects/${name}`);
+        await open(page, `/interactions/${name}`);
         await page.waitForTimeout(800);
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations, name).toEqual([]);
       }
-      await page.goto("/effects");
+      await page.goto("/interactions");
       const results = await new AxeBuilder({ page }).analyze();
       expect(results.violations, "gallery").toEqual([]);
     });

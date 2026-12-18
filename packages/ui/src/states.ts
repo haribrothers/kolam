@@ -36,6 +36,7 @@ import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
+import { GlowCardStates } from "./glow-card/glow-card.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IllustrationStates } from "./illustration/illustration.states";
@@ -57,7 +58,7 @@ import { MeterStates } from "./meter/meter.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
-import { NumberTickerStates } from "./number-ticker/number-ticker.states";
+import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
@@ -79,7 +80,6 @@ import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpinnerStates } from "./spinner/spinner.states";
-import { SpotlightCardStates } from "./spotlight-card/spotlight-card.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
@@ -138,6 +138,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "empty-state": EmptyStateStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
+  "glow-card": GlowCardStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
   illustration: IllustrationStates,
@@ -159,7 +160,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
-  "number-ticker": NumberTickerStates,
+  "number-roll": NumberRollStates,
   pagination: PaginationStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
@@ -181,7 +182,6 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spinner: SpinnerStates,
-  "spotlight-card": SpotlightCardStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
   switch: SwitchStates,

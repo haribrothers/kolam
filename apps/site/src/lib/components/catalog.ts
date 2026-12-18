@@ -7,6 +7,7 @@ import {
   componentEffectNavGroup,
 } from "../component-effects.ts";
 import { registryItemDocs } from "../generated-data.ts";
+import type { LibraryPageId } from "../motion-library.ts";
 import type { ComponentPageData } from "./page-data.ts";
 import {
   categoryNavGroups,
@@ -18,7 +19,8 @@ import {
 /**
  * The component and effect pages this build publishes, recorded before the build
  * (scripts/component-docs.ts) from the components the served registry lists: internal ones on
- * staging, released ones on production. Effects have their pages at `/effects/<name>`.
+ * staging, released ones on production. Effects have
+ * their pages under Effects, Backgrounds or Interactions, by family.
  */
 
 export type { ComponentPageData, PageNavGroups };
@@ -71,11 +73,14 @@ export function componentEffectGalleryCards(): ComponentEffectCard[] {
 }
 
 /**
- * Every effect page, grouped by family in the gallery's order, each group by title, then the
- * component effects, with the ones to come marked.
+ * The menu of a library page: its items under the page's own families, each by title. On
+ * Interactions the component effects come first, with the ones to come marked.
  */
-export function effectNavGroups(): PageNavGroups {
-  return [...familyNavGroups(pages), ...componentEffectNavGroup(componentEffectGalleryCards())];
+export function libraryNavGroups(page: LibraryPageId): PageNavGroups {
+  return [
+    ...(page === "interactions" ? componentEffectNavGroup(componentEffectGalleryCards()) : []),
+    ...familyNavGroups(pages, page),
+  ];
 }
 
 /**

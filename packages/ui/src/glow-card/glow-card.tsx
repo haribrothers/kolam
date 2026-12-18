@@ -3,7 +3,7 @@
 import { type CSSProperties, type PointerEvent, useRef } from "react";
 import { tokenColor } from "../../system/color";
 import { shareRef, useStill } from "../../system/effect";
-import { glowIntensity, type SpotlightCardProps, spotlightCardStyles } from "./styles";
+import { type GlowCardProps, glowCardStyles, glowIntensity } from "./styles";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 
@@ -12,7 +12,7 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * shows, centred, while focus is inside the card. On touch screens and with reduced motion it
  * stays centred and still.
  */
-export function SpotlightCard({
+export function GlowCard({
   glowSize = 60,
   intensity = 0.2,
   glow = "accent",
@@ -22,7 +22,7 @@ export function SpotlightCard({
   onFocus,
   ref,
   ...props
-}: SpotlightCardProps) {
+}: GlowCardProps) {
   const own = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
   const place = (x: string | null, y: string | null) => {
@@ -47,9 +47,9 @@ export function SpotlightCard({
     <div
       {...props}
       ref={shareRef(own, ref)}
-      data-slot="spotlight-card"
+      data-slot="glow-card"
       data-still={still ? "" : undefined}
-      className={spotlightCardStyles().root({ className })}
+      className={glowCardStyles().root({ className })}
       style={
         {
           "--k-glow": `color-mix(in oklab, ${tokenColor(glow)} ${Math.round(clamp(intensity, glowIntensity.min, glowIntensity.max) * 100)}%, transparent)`,

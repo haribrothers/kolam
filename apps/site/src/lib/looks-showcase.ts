@@ -121,7 +121,7 @@ export function tokenGroups(
 export const effectNames: Record<string, string> = {
   specular: "moving highlight",
   ripple: "ripple",
-  "liquid-glass": "liquid refraction",
+  "glass-refraction": "liquid refraction",
 };
 
 /** A look's suggestion as a sentence and the commands that apply it, or undefined for none. */

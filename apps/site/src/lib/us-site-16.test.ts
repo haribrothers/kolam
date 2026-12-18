@@ -74,7 +74,12 @@ describe("US-SITE-16 See grouped results as I type", () => {
     });
     expect(blocks?.entries[0]?.path).toBe("Blocks / Planning");
     expect(docsGroup?.entries[0]?.path).toBe("Docs / Guides");
-    expect(searchGroupLetters).toEqual({ components: "C", blocks: "B", docs: "D" });
+    expect(searchGroupLetters).toEqual({
+      components: "C",
+      blocks: "B",
+      motion: "M",
+      docs: "D",
+    });
   });
 
   it("shows no block results until phase 4 ships", async () => {

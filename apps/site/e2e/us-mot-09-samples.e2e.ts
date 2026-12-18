@@ -80,7 +80,7 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
   });
 
   test("Dot size and Dot colour change the pulli field's dots and its code", async ({ page }) => {
-    await open(page, "/effects/pulli-field");
+    await open(page, "/backgrounds/pulli-field");
     const field = stage(page).locator("[data-slot=pulli-field]");
     const dot = field.locator("span").first();
     const dotSize = () => dot.evaluate((element) => (element as HTMLElement).offsetWidth);
@@ -130,7 +130,7 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
   test('says "Pick a different crest colour to see the waves." while the dots rest in the crest colour', async ({
     page,
   }) => {
-    await open(page, "/effects/pulli-field");
+    await open(page, "/backgrounds/pulli-field");
     const hint = page.getByTestId("hint-same-colour");
     await expect(hint).toHaveCount(0);
     const dotColour = panel(page).getByRole("radiogroup", { name: "Dot colour" });
@@ -172,7 +172,7 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
       await expect(stage(page).locator("[data-slot=marquee] img").first()).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
-      await open(page, "/effects/pulli-field?dotColor=accent&dotSize=12");
+      await open(page, "/backgrounds/pulli-field?dotColor=accent&dotSize=12");
       await expect(page.getByTestId("hint-same-colour")).toBeVisible();
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 

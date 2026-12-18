@@ -1,4 +1,5 @@
 import type { RegistryIndexEntry } from "@kolamui/schema";
+import { libraryItemUrl } from "./motion-library.ts";
 import type { SiteEnvironment } from "./release.ts";
 
 /**
@@ -14,14 +15,9 @@ export function registryFolder(environment: SiteEnvironment): string {
   return environment === "production" ? "r" : "r-staging";
 }
 
-/** A component's docs page: `/docs/components/<name>`. Effects have theirs at `/effects/<name>`. */
+/** A component's docs page: `/docs/components/<name>`. Effects have pages of their own. */
 export function componentUrl(name: string): string {
   return `/docs/components/${name}`;
-}
-
-/** An effect's page: `/effects/<name>`. */
-export function effectUrl(name: string): string {
-  return `/effects/${name}`;
 }
 
 /** Effects are the components with a family (`meta.family`, such as "text" or "cards"). */
@@ -29,9 +25,14 @@ export function isEffect(item: Pick<RegistryItem, "meta">): boolean {
   return typeof item.meta?.family === "string";
 }
 
-/** An item's page: the effect page for an effect, the component page for any other component. */
+/**
+ * An item's page: for an effect, under Effects, Backgrounds or Interactions by its family; for any
+ * other component, its docs page.
+ */
 export function itemPageUrl(item: Pick<RegistryItem, "name" | "meta">): string {
-  return isEffect(item) ? effectUrl(item.name) : componentUrl(item.name);
+  return isEffect(item)
+    ? libraryItemUrl(item.name, String(item.meta?.family))
+    : componentUrl(item.name);
 }
 
 /** The index categories of components and their labels, in the component index's order. */

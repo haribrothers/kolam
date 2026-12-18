@@ -3,7 +3,7 @@
 import { Button } from "@internal/ui/components/button";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Switch } from "@internal/ui/components/switch";
-import { liquidGlass, refractsHere } from "@internal/ui/effects/liquid-glass";
+import { glassRefraction, refractsHere } from "@internal/ui/effects/glass-refraction";
 import { ripple } from "@internal/ui/effects/ripple";
 import { specular } from "@internal/ui/effects/specular";
 import { type ComponentType, useEffect, useState } from "react";
@@ -99,14 +99,14 @@ function RipplePlayground({ code }: ComponentEffectPlaygroundProps) {
   );
 }
 
-/** What liquid glass shows outside Chromium, above its scene. */
+/** What glass refraction shows outside Chromium, above its scene. */
 export const frostedNotice =
   "Liquid refraction needs a Chromium browser. This shows frosted glass.";
 
 /**
- * The glass effects' playground, shared by liquid glass and specular: the Night bus scene in the
+ * The glass effects' playground, shared by glass refraction and specular: the Night bus scene in the
  * Glass look with a real header, dialog and floating toolbar, and both effects running for real.
- * Each page starts with its own effect on. Outside Chromium the liquid glass page says why its
+ * Each page starts with its own effect on. Outside Chromium the glass refraction page says why its
  * glass stays frosted.
  */
 function GlassPlayground({
@@ -119,7 +119,7 @@ function GlassPlayground({
   // Known once the page runs in the browser: the server can't tell the engine.
   const [refracts, setRefracts] = useState<boolean | undefined>(undefined);
   useEffect(() => setRefracts(refractsHere()), []);
-  useEffectWhile(liquidGlass, liquid);
+  useEffectWhile(glassRefraction, liquid);
   useEffectWhile(specular, highlight);
 
   return (
@@ -135,7 +135,7 @@ function GlassPlayground({
       >
         <Switch
           size="sm"
-          label="Liquid glass on"
+          label="Glass refraction on"
           checked={liquid}
           onCheckedChange={setLiquid}
           className="px-1"
@@ -172,7 +172,7 @@ function GlassPlayground({
   );
 }
 
-function LiquidGlassPlayground({ code }: ComponentEffectPlaygroundProps) {
+function GlassRefractionPlayground({ code }: ComponentEffectPlaygroundProps) {
   return <GlassPlayground code={code} liquidFirst />;
 }
 
@@ -185,7 +185,7 @@ export const componentEffectPlaygrounds: Readonly<
   Record<string, ComponentType<ComponentEffectPlaygroundProps>>
 > = {
   ripple: RipplePlayground,
-  "liquid-glass": LiquidGlassPlayground,
+  "glass-refraction": GlassRefractionPlayground,
   specular: SpecularPlayground,
 };
 

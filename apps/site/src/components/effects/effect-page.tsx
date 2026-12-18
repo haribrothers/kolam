@@ -10,11 +10,11 @@ import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import { phaseContext, siteUrl } from "@/lib/build";
-import { type ComponentPageData, effectNavGroups, effectPages } from "@/lib/components/catalog";
+import { type ComponentPageData, effectPages, libraryNavGroups } from "@/lib/components/catalog";
 import { previewThemes } from "@/lib/components/preview-options";
 import { effectTags, relatedEffects } from "@/lib/effect-page";
 import { effectCodeSource } from "@/lib/effect-samples";
-import { effectFamilyLabel } from "@/lib/effects-gallery";
+import { libraryFamilyLabel, libraryItemUrl, libraryPageOf } from "@/lib/motion-library";
 import type { Release } from "@/lib/release";
 import { source } from "@/lib/source";
 import { EffectNav } from "./effect-nav";
@@ -44,16 +44,19 @@ const themes = previewThemes
   .map(({ id, name }) => ({ id, name }));
 
 /**
- * An effect's page: its playground, then installation, its reduced-motion form, props,
- * accessibility and related effects. The menu beside it lists the effects by family.
+ * An effect's, background's or interaction's page: its playground, then installation, its
+ * reduced-motion form, props, accessibility and related items. The menu beside it lists its
+ * section's items by family.
  */
 export function EffectDocPage({ page }: { page: ComponentPageData }) {
   const tree = source.getPageTree();
   const releases = Object.fromEntries(
     source.getPages().map((docsPage) => [docsPage.url, docsPage.data.release]),
   );
-  const groups = effectNavGroups();
-  const nav = { section: "effects" as const, groups, current: page.name };
+  const section = libraryPageOf(page.family);
+  const family = libraryFamilyLabel(page);
+  const groups = libraryNavGroups(section.id);
+  const nav = { section: section.id, groups, current: page.name };
   const tags = effectTags(page, isPhaseFlagOn("pricing", phaseContext));
   const related = relatedEffects(page, effectPages());
   const command = `npx kolamui add ${page.name}`;
@@ -62,7 +65,7 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
     <div className="mx-auto flex w-full max-w-360 flex-1">
       <div className="hidden w-docs-nav-width shrink-0 border-border border-e lg:block">
         <div className="sticky top-16 max-h-[calc(100dvh-4rem)] overflow-y-auto px-4 py-8">
-          <EffectNav groups={groups} current={page.name} />
+          <EffectNav {...nav} />
         </div>
       </div>
       <div className="flex min-w-0 flex-1 flex-col">
@@ -74,8 +77,8 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
             <main className="flex w-full min-w-0 max-w-3xl flex-col" data-effect-page={page.name}>
               <PageHeader
                 breadcrumb={[
-                  { label: "Effects", href: "/effects" },
-                  ...(page.family ? [{ label: effectFamilyLabel(page.family) }] : []),
+                  { label: section.title, href: section.href },
+                  ...(family ? [{ label: family }] : []),
                 ]}
                 title={page.title}
                 description={page.summary}
@@ -101,6 +104,7 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
                 </h2>
                 <EffectPlayground
                   name={page.name}
+                  path={libraryItemUrl(page.name, page.family)}
                   controls={page.controls ?? []}
                   reducedMotion={page.reducedMotion ?? ""}
                   code={effectCodeSource(page.name, page.props)}
@@ -135,7 +139,7 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
                   {related.map((other) => (
                     <li key={other.name} className="flex">
                       <Link
-                        href={`/effects/${other.name}`}
+                        href={libraryItemUrl(other.name, other.family)}
                         prefetch={false}
                         className={`flex w-full flex-col gap-1 rounded-card border border-border bg-surface p-4 transition-colors duration-(--duration-fast) ease-standard hover:border-input ${focusRing}`}
                       >

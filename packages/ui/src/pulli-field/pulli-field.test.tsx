@@ -1,6 +1,6 @@
 import { MotionConfig } from "@kolamui/motion";
-import { act, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { PulliField } from ".";
@@ -30,8 +30,9 @@ describe("US-MOT-09 PulliField", () => {
     expect(ring(0)).toBe("2");
     const classes = dots[0]?.className ?? "";
     expect(classes).toContain(
-      "[animation-delay:calc(var(--duration-fast)*var(--k-ring)*var(--k-wave,1))]",
+      "[--k-wait:calc(var(--duration-fast)*var(--k-ring)*var(--k-wave,1))]",
     );
+    expect(classes).toContain("[animation-delay:var(--k-wait),");
     expect(classes).toContain("bg-[color:var(--k-dot,var(--faint-foreground))]");
     expect(classes).toContain("motion-reduce:animate-none");
   });
@@ -146,5 +147,136 @@ describe("US-MOT-09 PulliField", () => {
     expect(screen.getByTestId("field")).toHaveAttribute("data-still");
     rerender(inConfig("user"));
     expect(screen.getByTestId("field")).not.toHaveAttribute("data-still");
+  });
+});
+
+const field = () => screen.getByTestId("field");
+const dots = () => [...field().querySelectorAll<HTMLElement>(":scope > [aria-hidden] > span")];
+
+/** jsdom has no layout: lays the dots out 20 px apart, each 6 px wide, in a 300 × 180 px field. */
+function layOut(columns: number) {
+  const place = (read: (index: number) => number) =>
+    function (this: HTMLElement) {
+      return this.dataset.slot || !this.parentElement
+        ? 0
+        : read([...this.parentElement.children].indexOf(this));
+    };
+  const spies = [
+    vi.spyOn(HTMLElement.prototype, "offsetLeft", "get"),
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get"),
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(6),
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(6),
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(columns * 20),
+    vi.spyOn(Element.prototype, "clientHeight", "get").mockReturnValue(180),
+  ];
+  spies[0]?.mockImplementation(place((index) => (index % columns) * 20 + 7));
+  spies[1]?.mockImplementation(place((index) => Math.floor(index / columns) * 20 + 7));
+}
+
+describe("US-MOT-47 PulliField", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each([
+    ["pulli", "rounded-full"],
+    ["line", "w-[max(1px,var(--k-dot-size,6px)/4)]"],
+    ["slat", "w-[min(var(--k-dot-size,6px)*3,100cqw/var(--k-columns)/1.6)]"],
+    ["square", "aspect-square"],
+    ["pixel", "[animation-timing-function:steps(2,end)]"],
+    ["glyph", "bg-clip-text"],
+    ["shapes", "aspect-square"],
+  ] as const)("draws its dots as %s", (shape, drawn) => {
+    render(<PulliField shape={shape} data-testid="field" />);
+    expect(dots()[0]?.className.split(" ")).toContain(drawn);
+    expect(dots()).toHaveLength(135);
+  });
+
+  it("draws one character to a cell with shape glyph, in the dot colour", () => {
+    render(<PulliField shape="glyph" glyphs="க+" columns={5} rows={3} data-testid="field" />);
+    expect(
+      dots()
+        .slice(0, 4)
+        .map((dot) => dot.textContent),
+    ).toEqual(["க", "+", "க", "+"]);
+    expect(dots()[0]?.className).toContain("bg-[color:var(--k-dot,var(--faint-foreground))]");
+    expect(dots()[0]?.className).toContain("text-transparent");
+    expect(field().querySelector("[aria-hidden]")?.textContent).toHaveLength(15);
+  });
+
+  it("takes turns between four forms with shape shapes", () => {
+    render(<PulliField shape="shapes" data-testid="field" />);
+    const forms = new Set(dots().map((dot) => dot.className));
+    expect(forms.size).toBe(4);
+  });
+
+  it("lights each dot at a moment of its own with effect stipple, the same on every render", () => {
+    const { unmount } = render(<PulliField effect="stipple" data-testid="field" />);
+    const moments = () => dots().map((dot) => dot.style.getPropertyValue("--k-moment"));
+    const first = moments();
+    expect(new Set(first).size).toBeGreaterThan(100);
+    expect(first.every((at) => Number(at) >= 0 && Number(at) < 1)).toBe(true);
+    expect(dots()[0]?.className).toContain(
+      "[--k-wait:calc(var(--duration-loop)*-2*var(--k-moment)*var(--k-wave,1))]",
+    );
+    unmount();
+    render(<PulliField effect="stipple" data-testid="field" />);
+    expect(moments()).toEqual(first);
+  });
+
+  it("sends a ring out from a click, and starts it again on the next", () => {
+    layOut(15);
+    render(<PulliField clickRipple data-testid="field" />);
+    fireEvent.click(field(), { clientX: 10, clientY: 10, detail: 1 });
+    expect(field()).toHaveAttribute("data-tap", "a");
+    const taps = dots().map((dot) => Number(dot.style.getPropertyValue("--k-tap")));
+    expect(taps[0]).toBe(0);
+    expect(taps[1]).toBe(1);
+    expect(taps[3]).toBe(3);
+    fireEvent.click(field(), { clientX: 10, clientY: 10, detail: 1 });
+    expect(field()).toHaveAttribute("data-tap", "b");
+  });
+
+  it("leaves clicks alone without clickRipple and with reduced motion", () => {
+    const { unmount } = render(<PulliField data-testid="field" />);
+    fireEvent.click(field());
+    expect(field()).not.toHaveAttribute("data-tap");
+    unmount();
+    systemReduces(true);
+    render(<PulliField clickRipple data-testid="field" />);
+    fireEvent.click(field());
+    expect(field()).not.toHaveAttribute("data-tap");
+  });
+
+  it("softens the dots behind content marked data-quiet, and only there", () => {
+    layOut(15);
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+      this: Element,
+    ) {
+      const box = this.hasAttribute("data-quiet")
+        ? { left: 120, top: 70, width: 60, height: 40 }
+        : { left: 0, top: 0, width: 300, height: 180 };
+      return DOMRect.fromRect?.({ x: box.left, y: box.top, ...box }) ?? (box as DOMRect);
+    });
+    const { rerender } = render(
+      <PulliField data-testid="field">
+        <h2 data-quiet="">Ship faster</h2>
+      </PulliField>,
+    );
+    const quiet = (index: number) =>
+      Number(dots()[index]?.style.getPropertyValue("--k-quiet") || 1);
+    const middle = 4 * 15 + 7;
+    expect(quiet(middle)).toBe(0.2);
+    expect(quiet(0)).toBe(1);
+    rerender(
+      <PulliField quietZone="clear" data-testid="field">
+        <h2 data-quiet="">Ship faster</h2>
+      </PulliField>,
+    );
+    expect(quiet(middle)).toBe(0.08);
+    rerender(
+      <PulliField quietZone="off" data-testid="field">
+        <h2 data-quiet="">Ship faster</h2>
+      </PulliField>,
+    );
+    expect(quiet(middle)).toBe(1);
   });
 });

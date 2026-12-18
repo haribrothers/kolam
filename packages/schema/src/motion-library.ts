@@ -14,10 +14,17 @@ export const effectFamily = z.enum([
   "carousels",
   "scroll",
   "pointer",
+  "navigation",
+  "showpieces",
   "feedback",
+  "controls",
   "component-effects",
 ]);
 export type EffectFamily = z.infer<typeof effectFamily>;
+
+/** The groups backgrounds are sorted in. */
+export const backgroundGroup = z.enum(["dots-grids", "light-colour", "shaders", "kolam-originals"]);
+export type BackgroundGroup = z.infer<typeof backgroundGroup>;
 
 /** A theme colour token name such as `accent` or `chart-1`. Never a raw colour. */
 export const colorTokenName = z
@@ -118,6 +125,8 @@ export type EffectControlKind = EffectControl["control"];
 export const motionLibraryMeta = z
   .object({
     family: effectFamily,
+    /** Which group a background belongs to. Backgrounds only. */
+    group: backgroundGroup.optional(),
     /** Such as `3d`, `pointer`, `scroll` or `webgl`. */
     tags: z.array(kebabTag()),
     /** What the item shows with reduced motion, as one sentence. */
@@ -125,6 +134,20 @@ export const motionLibraryMeta = z
     controls: z.array(effectControl),
   })
   .superRefine((meta, context) => {
+    if (meta.family === "backgrounds" && !meta.group) {
+      context.addIssue({
+        code: "custom",
+        path: ["group"],
+        message: `A background needs a group: ${backgroundGroup.options.join(", ")}.`,
+      });
+    }
+    if (meta.family !== "backgrounds" && meta.group) {
+      context.addIssue({
+        code: "custom",
+        path: ["group"],
+        message: "Only backgrounds have a group.",
+      });
+    }
     const seen = new Set<string>();
     for (const control of meta.controls) {
       if (seen.has(control.prop)) {

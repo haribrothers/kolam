@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
 
-export const numberTickerStyles = tv({
+export const numberRollStyles = tv({
   slots: {
     // Tabular figures, so the digits don't shift sideways while they roll.
     root: "inline-block tabular-nums",
@@ -9,7 +9,7 @@ export const numberTickerStyles = tv({
   },
 });
 
-export interface NumberTickerProps extends Omit<ComponentProps<"span">, "children"> {
+export interface NumberRollProps extends Omit<ComponentProps<"span">, "children"> {
   /** The number to show. A new value rolls to it over --duration-tick. */
   value: number;
   /** The number shown first, which rolls to `value` once it is on screen. */
@@ -29,11 +29,11 @@ export const numberFormats = {
   compact: { notation: "compact", maximumFractionDigits: 1 },
 } as const satisfies Record<string, Intl.NumberFormatOptions>;
 
-/** Writes a number the way the ticker shows it: rounded to the format's digits. */
+/** Writes a number the way the number roll shows it: rounded to the format's digits. */
 export function formatNumber(
   value: number,
   locale?: string,
-  format: NumberTickerProps["format"] = "standard",
+  format: NumberRollProps["format"] = "standard",
 ): string {
   const options = typeof format === "string" ? numberFormats[format] : format;
   return new Intl.NumberFormat(locale, options).format(value);

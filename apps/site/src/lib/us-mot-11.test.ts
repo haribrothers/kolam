@@ -11,7 +11,7 @@ import { searchDocuments } from "./search-index";
 function item(name: string): {
   name: string;
   title: string;
-  meta?: { family?: string; category?: string; keywords?: string[] };
+  meta?: { family?: string; group?: string; category?: string; keywords?: string[] };
 } {
   const file = fileURLToPath(
     new URL(`../../../../packages/ui/src/${name}/item.json`, import.meta.url),
@@ -28,6 +28,7 @@ const pages = [...galleryEffects.map((effect) => effect.name), "button", "dialog
       title: declared.title,
       category: declared.meta?.category,
       family: declared.meta?.family,
+      group: declared.meta?.group,
       keywords: [],
       primitives: ["base-ui"],
     };
@@ -52,9 +53,9 @@ describe("US-MOT-11 the effects gallery", () => {
     expect(galleryEffects.map((effect) => effect.name)).toEqual([
       "pulli-field",
       "marquee",
-      "spotlight-card",
+      "glow-card",
       "text-shimmer",
-      "number-ticker",
+      "number-roll",
       "typewriter",
       "kolam-spinner",
       "kolam-check",
@@ -64,16 +65,25 @@ describe("US-MOT-11 the effects gallery", () => {
       const declared = item(effect.name);
       expect(effect.title).toBe(declared.title);
       expect(effect.family).toBe(declared.meta?.family);
+      expect(effect.group).toBe(declared.meta?.group);
       expect(effect.description).toMatch(/^[A-Z].+\.$/);
     }
   });
 
-  it("opens the effect's own page at /effects/<name>, which has its install command", () => {
-    expect(effectHref("marquee")).toBe("/effects/marquee");
-    for (const effect of galleryEffects) {
-      expect(effectHref(effect.name)).toBe(`/effects/${effect.name}`);
-      expect(itemPageUrl(item(effect.name))).toBe(`/effects/${effect.name}`);
-    }
+  it("opens the item's own page, under Effects, Backgrounds or Interactions by its family", () => {
+    expect(galleryEffects.map(effectHref)).toEqual([
+      "/backgrounds/pulli-field",
+      "/effects/marquee",
+      "/effects/glow-card",
+      "/effects/text-shimmer",
+      "/effects/number-roll",
+      "/effects/typewriter",
+      "/interactions/kolam-spinner",
+      "/interactions/kolam-check",
+      "/interactions/kolam-pattern",
+    ]);
+    for (const effect of galleryEffects)
+      expect(itemPageUrl(item(effect.name))).toBe(effectHref(effect));
     expect(itemPageUrl(item("button"))).toBe("/docs/components/button");
   });
 
@@ -91,19 +101,16 @@ describe("US-MOT-11 the effects gallery", () => {
   });
 
   it("lists the effects, not the components, in an effect page's menu, by family", () => {
-    const groups = familyNavGroups(pages);
-    expect(groups.map((group) => group.label)).toEqual([
-      "Text",
-      "Backgrounds",
-      "Cards",
-      "Carousels",
-      "Feedback",
-    ]);
-    expect(groups.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
+    const groups = familyNavGroups(pages, "effects");
+    expect(groups.map((group) => group.label)).toEqual(["Text", "Cards", "Carousels"]);
+    const everywhere = (["effects", "backgrounds", "interactions"] as const).flatMap((page) =>
+      familyNavGroups(pages, page),
+    );
+    expect(everywhere.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
       galleryEffects.map((effect) => effect.name).sort(),
     );
     expect(groups[0]?.items.map((i) => i.title)).toEqual([
-      "Number ticker",
+      "Number roll",
       "Text shimmer",
       "Typewriter",
     ]);

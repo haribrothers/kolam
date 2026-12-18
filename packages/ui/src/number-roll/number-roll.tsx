@@ -1,16 +1,16 @@
 "use client";
 
-import { useNumberTicker } from "@kolamui/motion";
+import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
-import { formatNumber, type NumberTickerProps, numberTickerStyles } from "./styles";
+import { formatNumber, type NumberRollProps, numberRollStyles } from "./styles";
 
 /**
  * A number whose digits roll to each new value over --duration-tick with --ease-standard, in
  * tabular figures. Screen readers hear only the final number, once. It waits while off screen or
  * in a hidden tab, and jumps straight to the value with reduced motion.
  */
-export function NumberTicker({
+export function NumberRoll({
   value,
   from,
   format = "standard",
@@ -18,21 +18,21 @@ export function NumberTicker({
   className,
   ref,
   ...props
-}: NumberTickerProps) {
+}: NumberRollProps) {
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const shown = useNumberTicker(value, own, {
+  const shown = useNumberRoll(value, own, {
     from,
     paused: !onScreen,
     reducedMotion: still ? "always" : "never",
   });
-  const styles = numberTickerStyles();
+  const styles = numberRollStyles();
   return (
     <span
       {...props}
       ref={shareRef(own, ref)}
-      data-slot="number-ticker"
+      data-slot="number-roll"
       data-still={still ? "" : undefined}
       className={styles.root({ className })}
     >

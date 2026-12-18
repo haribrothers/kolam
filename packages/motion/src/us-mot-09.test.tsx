@@ -1,15 +1,15 @@
 import { act, render, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MotionConfig, type NumberTickerOptions, useNumberTicker } from "./index";
+import { MotionConfig, type NumberRollOptions, useNumberRoll } from "./index";
 
-function Ticker({ value, ...options }: { value: number } & NumberTickerOptions) {
+function Roll({ value, ...options }: { value: number } & NumberRollOptions) {
   const ref = useRef<HTMLSpanElement>(null);
-  const shown = useNumberTicker(value, ref, options);
+  const shown = useNumberRoll(value, ref, options);
   return (
     <span
       ref={ref}
-      data-testid="ticker"
+      data-testid="roll"
       style={
         { "--duration-tick": "600ms", "--ease-standard": "cubic-bezier(.2, 0, 0, 1)" } as never
       }
@@ -19,7 +19,7 @@ function Ticker({ value, ...options }: { value: number } & NumberTickerOptions) 
   );
 }
 
-const shown = () => Number(screen.getByTestId("ticker").textContent);
+const shown = () => Number(screen.getByTestId("roll").textContent);
 
 /** Runs animation frames up to `ms` from the start of the roll. */
 let now = 0;
@@ -48,16 +48,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("US-MOT-09 useNumberTicker", () => {
+describe("US-MOT-09 useNumberRoll", () => {
   it("shows the value on mount without rolling", () => {
-    render(<Ticker value={1284} />);
+    render(<Roll value={1284} />);
     expect(shown()).toBe(1284);
     expect(frames).toHaveLength(0);
   });
 
   it("rolls to a new value over --duration-tick with --ease-standard", () => {
-    const { rerender } = render(<Ticker value={1000} />);
-    rerender(<Ticker value={2000} />);
+    const { rerender } = render(<Roll value={1000} />);
+    rerender(<Roll value={2000} />);
     expect(shown()).toBe(1000);
     advance(300);
     // Halfway through the time, the standard curve is well past halfway.
@@ -69,25 +69,25 @@ describe("US-MOT-09 useNumberTicker", () => {
   });
 
   it("rolls from `from` on mount", () => {
-    render(<Ticker value={100} from={0} />);
+    render(<Roll value={100} from={0} />);
     expect(shown()).toBe(0);
     advance(600);
     expect(shown()).toBe(100);
   });
 
   it("jumps straight to the value with reduced motion", () => {
-    const { rerender } = render(<Ticker value={1} reducedMotion="always" />);
-    rerender(<Ticker value={50} reducedMotion="always" />);
+    const { rerender } = render(<Roll value={1} reducedMotion="always" />);
+    rerender(<Roll value={50} reducedMotion="always" />);
     expect(shown()).toBe(50);
     expect(frames).toHaveLength(0);
   });
 
   it("holds while paused and rolls on once it isn't", () => {
-    const { rerender } = render(<Ticker value={0} from={0} paused />);
-    rerender(<Ticker value={80} paused />);
+    const { rerender } = render(<Roll value={0} from={0} paused />);
+    rerender(<Roll value={80} paused />);
     expect(shown()).toBe(0);
     expect(frames).toHaveLength(0);
-    rerender(<Ticker value={80} />);
+    rerender(<Roll value={80} />);
     advance(600);
     expect(shown()).toBe(80);
   });
@@ -95,23 +95,23 @@ describe("US-MOT-09 useNumberTicker", () => {
   it('jumps inside MotionConfig reducedMotion="always"', () => {
     const { rerender } = render(
       <MotionConfig reducedMotion="always">
-        <Ticker value={1} />
+        <Roll value={1} />
       </MotionConfig>,
     );
     rerender(
       <MotionConfig reducedMotion="always">
-        <Ticker value={9} />
+        <Roll value={9} />
       </MotionConfig>,
     );
     expect(shown()).toBe(9);
   });
 
   it("starts a new roll from the number on show when the value changes mid-roll", () => {
-    const { rerender } = render(<Ticker value={0} />);
-    rerender(<Ticker value={1000} />);
+    const { rerender } = render(<Roll value={0} />);
+    rerender(<Roll value={1000} />);
     advance(300);
     const midway = shown();
-    rerender(<Ticker value={0} />);
+    rerender(<Roll value={0} />);
     expect(shown()).toBe(midway);
     advance(600);
     expect(shown()).toBe(0);

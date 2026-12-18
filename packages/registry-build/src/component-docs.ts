@@ -45,10 +45,12 @@ export interface ComponentDoc {
   /** The component index category; items without one get a page but no index card. */
   category?: string;
   /**
-   * The effect family (text, backgrounds, cards, carousels). An item with one is an effect: its
+   * The effect family, such as `text` or `backgrounds`. An item with one is an effect: its
    * page sits with the effects, not the components.
    */
   family?: string;
+  /** For a background: its group, such as `dots-grids`. */
+  group?: string;
   /** For an effect: its tags, such as `3d` or `pointer`. */
   tags?: string[];
   /** For an effect: what it shows with reduced motion, as one sentence. */
@@ -164,6 +166,7 @@ interface ItemJson {
   meta?: {
     category?: string;
     family?: string;
+    group?: string;
     tags?: string[];
     reducedMotion?: string;
     keywords?: string[];
@@ -291,6 +294,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     };
     if (item.meta?.category) doc.category = item.meta.category;
     if (item.meta?.family) doc.family = item.meta.family;
+    if (item.meta?.group) doc.group = item.meta.group;
     if (item.meta?.tags) doc.tags = item.meta.tags;
     if (item.meta?.reducedMotion) doc.reducedMotion = item.meta.reducedMotion;
     if (item.meta?.demo) doc.demo = item.meta.demo;

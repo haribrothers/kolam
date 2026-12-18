@@ -18,6 +18,7 @@ export {
   type MotionListProps,
   type MotionProps,
 } from "./motion";
+export { type NumberRollOptions, useNumberRoll } from "./number-roll";
 export {
   type BuiltInMotionPreset,
   type CssMotionPresetDefinition,
@@ -34,4 +35,3 @@ export {
   motionPresets,
   type SpringMotionPresetDefinition,
 } from "./presets";
-export { type NumberTickerOptions, useNumberTicker } from "./ticker";

@@ -10,5 +10,6 @@ export const controls = z.object({
     .enum(["sm", "md", "lg"])
     .default("md")
     .meta({ label: "Gap", optionLabels: { sm: "Small", md: "Medium", lg: "Large" } }),
-  fadeEdges: z.boolean().default(false).meta({ label: "Fade edges" }),
+  edges: z.enum(["none", "fade", "blur", "glass"]).default("none").meta({ label: "Edges" }),
+  scrollBoost: z.boolean().default(false).meta({ label: "Scroll boost" }),
 });

@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-// Axe over the liquid glass and specular pages (their scene with each effect on, both on, and
+// Axe over the glass refraction and specular pages (their scene with each effect on, both on, and
 // with reduced motion) in light and dark, at desktop and phone widths.
 
 /**
@@ -30,12 +30,12 @@ for (const scheme of ["light", "dark"] as const) {
     test.describe(`glass component effects · ${scheme} · ${width} px`, () => {
       test.use({ viewport: { width, height: 900 }, colorScheme: scheme });
 
-      for (const name of ["liquid-glass", "specular"] as const) {
-        test(`/effects/${name} has no axe violations`, async ({ page }) => {
-          await page.goto(`/effects/${name}`);
+      for (const name of ["glass-refraction", "specular"] as const) {
+        test(`/interactions/${name} has no axe violations`, async ({ page }) => {
+          await page.goto(`/interactions/${name}`);
           await expect(
             page.locator(
-              `[data-testid=effect-playground][${name === "liquid-glass" ? "data-liquid" : "data-highlight"}]`,
+              `[data-testid=effect-playground][${name === "glass-refraction" ? "data-liquid" : "data-highlight"}]`,
             ),
           ).toBeVisible();
           await settled(page);
@@ -43,10 +43,10 @@ for (const scheme of ["light", "dark"] as const) {
         });
       }
 
-      test("/effects/liquid-glass has none with both effects on, the light moved and reduced motion", async ({
+      test("/interactions/glass-refraction has none with both effects on, the light moved and reduced motion", async ({
         page,
       }) => {
-        await page.goto("/effects/liquid-glass");
+        await page.goto("/interactions/glass-refraction");
         await expect(page.locator("[data-testid=effect-playground][data-liquid]")).toBeVisible();
         await page.getByRole("switch", { name: "Moving highlight" }).click();
         const dialog = page.locator('[data-testid=glass-scene] [data-slot="dialog-content"]');

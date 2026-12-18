@@ -14,14 +14,19 @@ import {
   componentEffectsId,
 } from "@/lib/component-effects";
 import {
-  effectFamilyTitles,
   effectHref,
   type GalleryEffect,
-  galleryEffects,
+  galleryEffectsOn,
   maxPlaying,
   startAt,
 } from "@/lib/effects-gallery";
 import { presetGalleryHref } from "@/lib/motion-docs";
+import {
+  type LibraryPageId,
+  libraryFamilyLabel,
+  libraryItemUrl,
+  libraryPages,
+} from "@/lib/motion-library";
 import { componentEffectScenes } from "./scenes/component-effect-scenes";
 import { type GalleryScene, galleryScenes } from "./scenes/scenes";
 
@@ -86,7 +91,7 @@ function EffectCard({
   return (
     <li className="flex">
       <Link
-        href={effectHref(effect.name)}
+        href={effectHref(effect)}
         prefetch={false}
         data-testid="effect-card"
         data-effect={effect.name}
@@ -115,7 +120,7 @@ function EffectCard({
           <p className="text-muted-foreground text-sm">{effect.description}</p>
           <p className="mt-auto pt-1" data-slot="effect-family">
             <Badge variant="outline" size="sm">
-              {effectFamilyTitles[effect.family]}
+              {libraryFamilyLabel(effect)}
             </Badge>
           </p>
         </div>
@@ -200,7 +205,7 @@ function ComponentEffectGalleryCard({
   return (
     <li className="flex">
       <Link
-        href={effectHref(card.name)}
+        href={libraryItemUrl(card.name, componentEffectsId)}
         prefetch={false}
         data-testid="component-effect-card"
         data-effect={card.name}
@@ -216,18 +221,23 @@ function ComponentEffectGalleryCard({
 }
 
 export interface EffectsGalleryProps {
+  /** Whose items it shows. */
+  page: LibraryPageId;
   /** The "Component effects" section's cards; the section is left out while none is out. */
   componentEffects?: readonly ComponentEffectCard[];
 }
 
 /**
- * The Effects page: every effect in a small product scene, in the site's theme. Each scene shows
+ * The Effects, Backgrounds or Interactions page: every one of its items in a small product scene, in the site's theme. Each scene shows
  * its poster frame until its card is hovered or focused; on a touch screen it plays once as it
  * scrolls into view. With reduced motion every scene holds its poster. At most six play at once.
  * Component effects, which attach to components and are not placed on a page, have a section of
  * their own under the rest.
  */
-export function EffectsGallery({ componentEffects = [] }: EffectsGalleryProps) {
+export function EffectsGallery({ page, componentEffects = [] }: EffectsGalleryProps) {
+  const effects = galleryEffectsOn(page);
+  const { one, many } = libraryPages[page];
+  const count = effects.length + componentEffects.filter((card) => !card.soon).length;
   // The scenes that want to play, in the order they asked.
   const [wanting, setWanting] = useState<string[]>([]);
   const onWants = useCallback((name: string, wants: boolean) => {
@@ -241,10 +251,10 @@ export function EffectsGallery({ componentEffects = [] }: EffectsGalleryProps) {
   return (
     <div className="flex flex-col gap-8">
       <p className="font-mono text-muted-foreground text-sm" data-testid="effect-count">
-        {galleryEffects.length} effects
+        {count} {count === 1 ? one : many}
       </p>
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        {galleryEffects.map((effect) => (
+        {effects.map((effect) => (
           <EffectCard
             key={effect.name}
             effect={effect}

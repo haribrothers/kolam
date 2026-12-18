@@ -23,7 +23,7 @@ const pages = [
 
 // Pages whose previews keep moving, so axe runs over them in their own tests; here they are
 // checked for holding still under reduced motion and for touch targets.
-const livePages = ["/effects"];
+const livePages = ["/effects", "/backgrounds", "/interactions"];
 
 /** Hydrated, and nothing still fading or sliding: axe reads colours as they end up. */
 async function settled(page: Page) {

@@ -8,7 +8,7 @@ const inks = (page: Page) => page.locator('[data-slot="ripple-ink"]');
 const toggle = (page: Page, name: string) => page.getByRole("switch", { name });
 
 async function openRipple(page: Page) {
-  await page.goto("/effects/ripple");
+  await page.goto("/interactions/ripple");
   await expect(playground(page)).toBeVisible();
   // Hydrated: the effect is installed once the playground says it is on.
   await expect(playground(page)).toHaveAttribute("data-effect-on", "");
@@ -91,17 +91,15 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
     await expect(stage(page)).toContainText("Disabled and busy buttons never ripple.");
   });
 
-  test("the effect menu lists Ripple under Component effects, with liquid glass and specular", async ({
+  test("the effect menu lists Ripple under Component effects, with glass refraction and specular", async ({
     page,
   }) => {
     await openRipple(page);
-    const nav = page.getByRole("navigation", { name: "Effects" });
+    const nav = page.getByRole("navigation", { name: "Interactions" });
     await expect(nav.getByRole("link", { name: "Ripple" })).toHaveAttribute("aria-current", "page");
-    await expect(nav.getByRole("link", { name: /^(Ripple|Liquid glass|Specular)$/ })).toHaveText([
-      "Ripple",
-      "Liquid glass",
-      "Specular",
-    ]);
+    await expect(
+      nav.getByRole("link", { name: /^(Ripple|Glass refraction|Specular)$/ }),
+    ).toHaveText(["Ripple", "Glass refraction", "Specular"]);
     await expect(nav.locator("[data-soon]")).toHaveCount(0);
   });
 
@@ -319,13 +317,13 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
   });
 
   test("the page is in search and has a Markdown form", async ({ page }) => {
-    const markdown = await page.request.get("/effects/ripple.md");
+    const markdown = await page.request.get("/interactions/ripple.md");
     expect(markdown.status()).toBe(200);
     const text = await markdown.text();
     expect(text).toContain("# Ripple");
     expect(text).toContain("npx kolamui add ripple");
     expect(text).toContain("## Write your own");
-    expect(await (await page.request.get("/llms.txt")).text()).toContain("/effects/ripple");
+    expect(await (await page.request.get("/llms.txt")).text()).toContain("/interactions/ripple");
   });
 });
 
@@ -337,12 +335,12 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
   const rippleCard = (page: Page) => section(page).locator('[data-effect="ripple"]');
 
   async function openGallery(page: Page) {
-    await page.goto("/effects");
+    await page.goto("/interactions");
     await expect(section(page)).toBeVisible();
     await page.waitForLoadState("networkidle");
   }
 
-  test("lists ripple, liquid glass and specular apart from the other effects, each with its reduced-motion form and browsers", async ({
+  test("lists ripple, glass refraction and specular apart from the other effects, each with its reduced-motion form and browsers", async ({
     page,
   }) => {
     await openGallery(page);
@@ -353,7 +351,7 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
       await cards(page).evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-effect")),
       ),
-    ).toEqual(["ripple", "liquid-glass", "specular"]);
+    ).toEqual(["ripple", "glass-refraction", "specular"]);
     await expect(cards(page).locator('[data-slot="effect-reduced-motion"]')).toHaveText([
       "Reduced motion: no ink; the pressed look stays.",
       "Reduced motion: unchanged; refraction doesn't move.",
@@ -364,9 +362,11 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
       "Chromium; other browsers keep frosted glass.",
       "Every modern browser.",
     ]);
-    // The other effects keep their own grid and count; no component effect is among them.
+    // The other interactions keep their own grid; no component effect is among them.
     const others = page.getByTestId("effect-card");
-    await expect(page.getByTestId("effect-count")).toHaveText(`${await others.count()} effects`);
+    await expect(page.getByTestId("effect-count")).toHaveText(
+      `${(await others.count()) + (await cards(page).count())} interactions`,
+    );
     await expect(page.locator('[data-testid="effect-card"][data-effect="ripple"]')).toHaveCount(0);
   });
 
@@ -374,9 +374,9 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     await openGallery(page);
     await expect(section(page).getByRole("link")).toHaveCount(3);
     await expect(section(page).locator('[data-slot="soon"], [data-soon]')).toHaveCount(0);
-    await expect(rippleCard(page)).toHaveAttribute("href", "/effects/ripple");
+    await expect(rippleCard(page)).toHaveAttribute("href", "/interactions/ripple");
     await rippleCard(page).click();
-    await expect(page).toHaveURL(/\/effects\/ripple$/);
+    await expect(page).toHaveURL(/\/interactions\/ripple$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ripple");
   });
 
@@ -446,7 +446,7 @@ test.describe("US-MOT-17 Component effects: on a touch screen", () => {
   test("ripple's card plays once when half of it has scrolled into view, then is still again", async ({
     page,
   }) => {
-    await page.goto("/effects");
+    await page.goto("/interactions");
     const card = page.locator('[data-testid="component-effect-card"][data-effect="ripple"]');
     await expect(card).not.toHaveAttribute("data-playing");
     await card.locator('[data-slot="effect-preview"]').scrollIntoViewIfNeeded();
@@ -455,11 +455,11 @@ test.describe("US-MOT-17 Component effects: on a touch screen", () => {
     await expect(inks(page)).toHaveCount(0);
   });
 
-  test("the phone menu lists Ripple, Liquid glass and Specular", async ({ page }) => {
-    await page.goto("/effects/ripple");
+  test("the phone menu lists Ripple, Glass refraction and Specular", async ({ page }) => {
+    await page.goto("/interactions/ripple");
     await page.getByRole("button", { name: "Docs menu" }).click();
-    const nav = page.getByRole("dialog").getByRole("navigation", { name: "Effects" });
-    for (const name of ["Ripple", "Liquid glass", "Specular"]) {
+    const nav = page.getByRole("dialog").getByRole("navigation", { name: "Interactions" });
+    for (const name of ["Ripple", "Glass refraction", "Specular"]) {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(nav.locator("[data-soon]")).toHaveCount(0);

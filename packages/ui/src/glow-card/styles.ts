@@ -2,10 +2,10 @@ import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
 import type { ColorToken } from "../../system/color";
 
-export const spotlightCardStyles = tv({
+export const glowCardStyles = tv({
   slots: {
     root: [
-      "group/spotlight relative isolate overflow-hidden rounded-card border border-border bg-surface",
+      "group/glow relative isolate overflow-hidden rounded-card border border-border bg-surface",
       // The glow, centred until the pointer moves it: the glow colour mixed down to its
       // intensity, fading out at the glow size.
       "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:content-['']",
@@ -20,7 +20,7 @@ export const spotlightCardStyles = tv({
 /** The glow's strength is kept to this range, so text on the card keeps 4.5:1. */
 export const glowIntensity = { min: 0.1, max: 0.35 } as const;
 
-export interface SpotlightCardProps extends ComponentProps<"div"> {
+export interface GlowCardProps extends ComponentProps<"div"> {
   /** How far the glow reaches, as a percentage of the card: 30 to 90. */
   glowSize?: number;
   /** How strong the glow is at its centre: 0.1 to 0.35. */

@@ -17,7 +17,7 @@ function ease([x1, y1, x2, y2]: readonly number[], t: number): number {
   return at(y1 as number, y2 as number, (low + high) / 2);
 }
 
-export interface NumberTickerOptions {
+export interface NumberRollOptions {
   /** The number shown before the first roll. Defaults to `value`, so nothing rolls on mount. */
   from?: number;
   /** `user` (default) follows the system setting and `MotionConfig`; `always` never rolls. */
@@ -31,10 +31,10 @@ export interface NumberTickerOptions {
  * `--duration-tick` with `--ease-standard`, read from `element`. With reduced motion or without the
  * tokens it jumps straight to the new value.
  */
-export function useNumberTicker(
+export function useNumberRoll(
   value: number,
   element: RefObject<HTMLElement | null>,
-  { from, reducedMotion, paused = false }: NumberTickerOptions = {},
+  { from, reducedMotion, paused = false }: NumberRollOptions = {},
 ): number {
   const reduced = useReducedMotion(reducedMotion);
   const [shown, setShown] = useState(from ?? value);

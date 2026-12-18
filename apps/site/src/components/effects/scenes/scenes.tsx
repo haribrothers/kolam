@@ -1,12 +1,12 @@
 "use client";
 
+import { GlowCard } from "@internal/ui/components/glow-card";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
-import { NumberTicker } from "@internal/ui/components/number-ticker";
+import { NumberRoll } from "@internal/ui/components/number-roll";
 import { PulliField } from "@internal/ui/components/pulli-field";
-import { SpotlightCard } from "@internal/ui/components/spotlight-card";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
 import type { CSSProperties, ReactNode } from "react";
@@ -67,7 +67,13 @@ function MarqueeScene() {
       <div className="mt-5 flex flex-col gap-3 border-border border-y bg-background py-4">
         <span className="px-4 text-[0.6875rem] text-muted-foreground leading-none">Trusted by</span>
         {/* Out of the tab order: the whole card is the link. */}
-        <Marquee label="Customer logos" tabIndex={-1} gap="sm" fadeEdges className="rounded-none">
+        <Marquee
+          label="Customer logos"
+          tabIndex={-1}
+          gap="sm"
+          edges="fade"
+          className="rounded-none"
+        >
           {sampleLogos.map((logo) => (
             <Wordmark key={logo.id} logo={logo} className="text-muted-foreground text-sm" />
           ))}
@@ -90,9 +96,9 @@ function MarqueeScene() {
 const restingPointer = { "--k-x": "var(--scene-x)", "--k-y": "var(--scene-y)" } as CSSProperties;
 
 /** A pricing page: three plans, the pointer over the middle one and its glow under the pointer. */
-function SpotlightScene({ playing }: SceneProps) {
+function GlowScene({ playing }: SceneProps) {
   const plan = (chosen: boolean, index: number) => (
-    <SpotlightCard
+    <GlowCard
       key={index}
       // The glow shows as if hovered: the drawn pointer is over this card.
       data-state-hover={chosen ? "" : undefined}
@@ -123,7 +129,7 @@ function SpotlightScene({ playing }: SceneProps) {
       {chosen ? (
         <Pointer className="start-(--scene-x) top-(--scene-y) motion-reduce:animate-none" />
       ) : null}
-    </SpotlightCard>
+    </GlowCard>
   );
   return (
     <Browser className="start-5 top-5 -end-10 -bottom-12">
@@ -168,7 +174,7 @@ function ShimmerScene() {
 }
 
 /** Revenue in a dashboard, its total rolling from 1,248 to 1,284. */
-function TickerScene() {
+function RollScene() {
   return (
     <Browser className="start-5 top-5 -end-12 -bottom-10">
       <div className="flex flex-1">
@@ -193,7 +199,7 @@ function TickerScene() {
               <span className="mt-2 flex items-baseline gap-2">
                 <span className="font-semibold text-2xl text-foreground leading-none tracking-tight">
                   <span>$</span>
-                  <NumberTicker value={1284} from={1248} locale="en-US" />
+                  <NumberRoll value={1284} from={1248} locale="en-US" />
                 </span>
                 <span className="font-medium text-[0.6875rem] text-success-text leading-none">
                   ↑ 2.9%
@@ -369,11 +375,11 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   // One whole loop of the six wordmarks (--duration-loop each), back where it started.
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
-  "spotlight-card": { Scene: SpotlightScene, plays: 3000 },
+  "glow-card": { Scene: GlowScene, plays: 3000 },
   // Two sweeps of the sheen.
   "text-shimmer": { Scene: ShimmerScene, plays: 3200 },
   // The roll (--duration-tick) and a moment on the new total.
-  "number-ticker": { Scene: TickerScene, plays: 1600 },
+  "number-roll": { Scene: RollScene, plays: 1600 },
   // The command, typed one character per --duration-fast.
   typewriter: { Scene: TypewriterScene, plays: 3600 },
   // Two turns of the loop (--duration-loop each), ending where the poster holds it.

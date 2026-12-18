@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
-import { liquidGlass } from "@internal/ui/effects/liquid-glass";
+import { glassRefraction } from "@internal/ui/effects/glass-refraction";
 import { ripple } from "@internal/ui/effects/ripple";
 import { specular } from "@internal/ui/effects/specular";
 import { useEffect, useRef } from "react";
@@ -68,11 +68,11 @@ function useEffectWhilePlaying(install: () => () => void, playing: boolean) {
 }
 
 /**
- * A frosted pill over bright stripes, in the Glass look. Playing, the real liquid glass effect
+ * A frosted pill over bright stripes, in the Glass look. Playing, the real glass refraction effect
  * runs, so in Chromium the stripes bend at the pill's rim.
  */
-function LiquidGlassScene({ playing }: SceneProps) {
-  useEffectWhilePlaying(liquidGlass.install, playing);
+function GlassRefractionScene({ playing }: SceneProps) {
+  useEffectWhilePlaying(glassRefraction.install, playing);
   return (
     <div data-look="glass" className="absolute inset-0 flex items-center justify-center">
       <div className="absolute inset-0 flex gap-2 px-1">
@@ -115,7 +115,7 @@ function SpecularScene({ playing }: SceneProps) {
 export const componentEffectScenes: Readonly<Record<string, GalleryScene>> = {
   ripple: { Scene: RippleScene, plays: pressEvery },
   // On a touch screen the pill bends for a moment; refraction itself never moves.
-  "liquid-glass": { Scene: LiquidGlassScene, plays: 1600 },
+  "glass-refraction": { Scene: GlassRefractionScene, plays: 1600 },
   // The light follows a mouse or pen; a touch doesn't move it, so a touch screen shows the poster.
   specular: { Scene: SpecularScene, plays: 0 },
 };

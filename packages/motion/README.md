@@ -136,14 +136,14 @@ Content waits hidden only once the page has hydrated, so server-rendered pages, 
 
 ```tsx
 const ref = useRef<HTMLSpanElement>(null);
-const shown = useNumberTicker(installs, ref);
+const shown = useNumberRoll(installs, ref);
 
 <span ref={ref} className="tabular-nums">
   {Math.round(shown)}
 </span>;
 ```
 
-`useNumberTicker` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-ticker` effect (`npx kolamui add number-ticker`) uses it and has screen readers hear only the final number.
+`useNumberRoll` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-roll` effect (`npx kolamui add number-roll`) uses it and has screen readers hear only the final number.
 
 ## Page changes
 
@@ -229,7 +229,7 @@ import { ripple } from "@/lib/effects/ripple";
 
 `ThemeProvider` installs each effect once, keeps it running across re-renders, and cleans it up when it leaves `effects` or the provider unmounts. Nothing runs on the server.
 
-Two more are made for the Glass look and draw nothing in any other look, in high contrast or with reduced transparency. `npx kolamui add liquid-glass` bends the backdrop at the edge of glass dialogs, Select popups, `data-chrome` headers and `data-float` toolbars, like the rim of a lens; it runs in Chromium browsers, and Safari and Firefox keep frosted glass. `npx kolamui add specular` puts a soft white light on glass layers and cards that follows the pointer, and rests at the top-left edge with reduced motion.
+Two more are made for the Glass look and draw nothing in any other look, in high contrast or with reduced transparency. `npx kolamui add glass-refraction` bends the backdrop at the edge of glass dialogs, Select popups, `data-chrome` headers and `data-float` toolbars, like the rim of a lens; it runs in Chromium browsers, and Safari and Firefox keep frosted glass. `npx kolamui add specular` puts a soft white light on glass layers and cards that follows the pointer, and rests at the top-left edge with reduced motion.
 
 Make your own with `defineEffect()`. `install` starts the effect and returns the function that stops it; find components by their `data-slot`, and listen on the document so components added later are covered too:
 

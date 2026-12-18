@@ -6,9 +6,18 @@ import { focusRing } from "../../system/control";
 export const marqueeKeyframes =
   "@keyframes kolam-marquee{to{transform:translateX(calc(var(--k-direction,-1)*100%))}}";
 
+/** Both ends fade out to whatever is behind the strip. */
+const edgeFade =
+  "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]";
+const edgeFadeFallback =
+  "not-supports-[backdrop-filter]:[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]";
+
 export const marqueeStyles = tv({
   slots: {
-    root: ["group/marquee relative flex overflow-hidden rounded-control", focusRing],
+    root: ["group/marquee relative flex rounded-control", focusRing],
+    // Clips and masks the strip inside the root, so the focus ring around it stays whole.
+    strip: "flex min-w-0 flex-1 overflow-hidden rounded-[inherit]",
+    edge: "pointer-events-none absolute inset-y-0 hidden w-[10%]",
     track: [
       "flex min-w-full shrink-0 items-center justify-around",
       "animate-[kolam-marquee_var(--k-marquee-duration)_linear_infinite] rtl:[--k-direction:1]",
@@ -27,14 +36,50 @@ export const marqueeStyles = tv({
       md: { track: "gap-(--space-8) pe-(--space-8)" },
       lg: { track: "gap-(--space-12) pe-(--space-12)" },
     },
-    // Both edges fade out, so items slide in and out of view softly.
-    fadeEdges: {
-      true: {
-        root: "[mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]",
+    // How the strip ends on both sides. Blur and glass fade instead where the browser can't blur
+    // what is behind an element.
+    edges: {
+      none: {},
+      fade: { strip: edgeFade },
+      blur: {
+        strip: edgeFadeFallback,
+        edge: [
+          "supports-[backdrop-filter]:block",
+          "[-webkit-backdrop-filter:var(--marquee-edge-filter,blur(var(--space-2)))] [backdrop-filter:var(--marquee-edge-filter,blur(var(--space-2)))]",
+        ],
+      },
+      glass: {
+        strip: edgeFadeFallback,
+        edge: [
+          "supports-[backdrop-filter]:block",
+          "border-[color:var(--float-border-color,var(--border))]",
+          "bg-[var(--float-bg,color-mix(in_oklab,var(--background)_40%,transparent))]",
+          "[-webkit-backdrop-filter:var(--float-filter,blur(var(--space-2)))] [backdrop-filter:var(--float-filter,blur(var(--space-2)))]",
+        ],
       },
     },
+    side: {
+      left: { edge: "left-0 rounded-l-[inherit]" },
+      right: { edge: "right-0 rounded-r-[inherit]" },
+    },
   },
-  defaultVariants: { gap: "md" },
+  compoundVariants: [
+    // The blur eases in from the strip, with no line where it starts.
+    {
+      edges: "blur",
+      side: "left",
+      class: { edge: "[mask-image:linear-gradient(to_right,black_40%,transparent)]" },
+    },
+    {
+      edges: "blur",
+      side: "right",
+      class: { edge: "[mask-image:linear-gradient(to_left,black_40%,transparent)]" },
+    },
+    // The pane's own edge catches the light where the items slide under it.
+    { edges: "glass", side: "left", class: { edge: "border-r" } },
+    { edges: "glass", side: "right", class: { edge: "border-l" } },
+  ],
+  defaultVariants: { gap: "md", edges: "none" },
 });
 
 /** How many --duration-loop each item takes to cross: more items take longer. */
@@ -51,8 +96,10 @@ export interface MarqueeProps extends ComponentProps<"div"> {
   reverse?: boolean;
   /** The space between items. */
   gap?: "sm" | "md" | "lg";
-  /** Fades the items out at both edges. */
-  fadeEdges?: boolean;
+  /** How both ends look: hard, faded into the background, blurred or under a pane of glass. Blur and glass fade instead in browsers that can't blur what is behind an element. */
+  edges?: "none" | "fade" | "blur" | "glass";
+  /** Scrolling the page speeds the items up, up to four times; they ease back as it stops. */
+  scrollBoost?: boolean;
   /** Names the marquee for screen readers. */
   label?: string;
 }

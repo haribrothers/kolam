@@ -11,7 +11,7 @@ const nightBus = glassBackdrops.find((backdrop) => backdrop.id === "night-bus");
 /**
  * The glass effects' live scene: the Night bus picture in the Glass look, with a real `data-chrome`
  * app header, the "Delete invoice?" dialog's content shown in place (not opened as a modal, so it
- * never takes focus from the page) and a real floating toolbar. The liquid glass and specular
+ * never takes focus from the page) and a real floating toolbar. The glass refraction and specular
  * effects find these layers the way they find them in an app.
  */
 export function GlassEffectScene({ reduced }: { reduced: boolean }) {

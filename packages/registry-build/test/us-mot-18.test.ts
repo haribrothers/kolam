@@ -23,19 +23,19 @@ const docOf = async (name: string) => {
   return doc;
 };
 
-describe("US-MOT-18 liquid-glass and specular as registry items", () => {
-  it("reads every component effect, liquid glass and specular beside ripple", async () => {
+describe("US-MOT-18 glass-refraction and specular as registry items", () => {
+  it("reads every component effect, glass refraction and specular beside ripple", async () => {
     const docs = await readEffectDocs(effectsDir);
-    expect(docs.map((doc) => doc.name)).toEqual(["liquid-glass", "ripple", "specular"]);
+    expect(docs.map((doc) => doc.name)).toEqual(["glass-refraction", "ripple", "specular"]);
   });
 
-  it("reads liquid-glass: Chromium only, one file, the dialog and Select popup slots", async () => {
-    expect(await docOf("liquid-glass")).toMatchObject({
-      title: "Liquid glass",
+  it("reads glass-refraction: Chromium only, one file, the dialog and Select popup slots", async () => {
+    expect(await docOf("glass-refraction")).toMatchObject({
+      title: "Glass refraction",
       targets: ["dialog-content", "select-popup"],
       engines: ["chromium"],
       packages: ["@kolamui/motion"],
-      files: ["lib/effects/liquid-glass.ts"],
+      files: ["lib/effects/glass-refraction.ts"],
     });
   });
 
@@ -50,7 +50,7 @@ describe("US-MOT-18 liquid-glass and specular as registry items", () => {
     expect(specular.engines).toBeUndefined();
   });
 
-  it.each(["liquid-glass", "specular"])(
+  it.each(["glass-refraction", "specular"])(
     "%s's targets are the slots its code looks for",
     async (name) => {
       const source = await readFile(path.join(effectsDir, name, `${name}.ts`), "utf8");
@@ -65,11 +65,11 @@ describe("US-MOT-18 liquid-glass and specular as registry items", () => {
     );
     expect(items).toEqual([
       expect.objectContaining({
-        name: "liquid-glass",
+        name: "glass-refraction",
         kind: "effect",
         engines: ["chromium"],
-        files: ["registry/effects/liquid-glass.ts"],
-        docs: "docs/liquid-glass.md",
+        files: ["registry/effects/glass-refraction.ts"],
+        docs: "docs/glass-refraction.md",
         meta: expect.objectContaining({ family: "component-effects" }),
       }),
       expect.objectContaining({
@@ -82,19 +82,19 @@ describe("US-MOT-18 liquid-glass and specular as registry items", () => {
     const built = await buildRegistry({ name: "kolam", items }, { root: out, staging: true });
     expect(built.warnings).toEqual([]);
     expect(built.items.map((item) => [item.name, item.engines])).toEqual([
-      ["liquid-glass", ["chromium"]],
+      ["glass-refraction", ["chromium"]],
       ["specular", undefined],
     ]);
   });
 
-  it("writes liquid glass's page: the one file it writes, Chromium, and the look's tokens", async () => {
-    const markdown = effectMarkdown(await docOf("liquid-glass"));
-    expect(markdown).toContain("# Liquid glass\n");
-    expect(markdown).toContain("npx kolamui add liquid-glass");
+  it("writes glass refraction's page: the one file it writes, Chromium, and the look's tokens", async () => {
+    const markdown = effectMarkdown(await docOf("glass-refraction"));
+    expect(markdown).toContain("# Glass refraction\n");
+    expect(markdown).toContain("npx kolamui add glass-refraction");
     expect(markdown).toContain(
-      "Writes `lib/effects/liquid-glass.ts`, then prints the line to add: Pass liquidGlass to ThemeProvider: `<ThemeProvider effects={[liquidGlass]}>`.",
+      "Writes `lib/effects/glass-refraction.ts`, then prints the line to add: Pass glassRefraction to ThemeProvider: `<ThemeProvider effects={[glassRefraction]}>`.",
     );
-    expect(markdown).toContain('import { liquidGlass } from "@/lib/effects/liquid-glass"');
+    expect(markdown).toContain('import { glassRefraction } from "@/lib/effects/glass-refraction"');
     expect(markdown).toContain("`--glass-refraction` (48)");
     expect(markdown).toContain("`--glass-liquid-blur` (3 px)");
     expect(markdown).toContain("Safari and Firefox");

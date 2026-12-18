@@ -42,11 +42,11 @@ describe("US-MOT-17 component effects on the site", () => {
     );
   });
 
-  it("lists ripple, then liquid glass and specular, none of them marked soon", () => {
+  it("lists ripple, then glass refraction and specular, none of them marked soon", () => {
     const cards = componentEffectCards(docs);
     expect(cards.map((card) => [card.name, card.soon])).toEqual([
       ["ripple", false],
-      ["liquid-glass", false],
+      ["glass-refraction", false],
       ["specular", false],
     ]);
     expect(soonComponentEffects).toEqual([]);
@@ -66,7 +66,12 @@ describe("US-MOT-17 component effects on the site", () => {
     const ripple = docs.find((doc) => doc.name === "ripple") as (typeof docs)[number];
     const glow = { ...ripple, name: "glow", title: "Glow" };
     const cards = componentEffectCards([glow, ...docs]);
-    expect(cards.map((card) => card.name)).toEqual(["ripple", "liquid-glass", "specular", "glow"]);
+    expect(cards.map((card) => card.name)).toEqual([
+      "ripple",
+      "glass-refraction",
+      "specular",
+      "glow",
+    ]);
     expect(cards[3]?.description).toBe(
       "Ink spreads from where you press a button, in the button's own text colour.",
     );
@@ -86,7 +91,7 @@ describe("US-MOT-17 component effects on the site", () => {
         label: "Component effects",
         items: [
           { name: "ripple", title: "Ripple" },
-          { name: "liquid-glass", title: "Liquid glass" },
+          { name: "glass-refraction", title: "Glass refraction" },
           { name: "specular", title: "Specular" },
         ],
       },
@@ -145,15 +150,15 @@ describe("US-MOT-17 component effects on the site", () => {
     ]);
   });
 
-  it("finds ripple in search at /effects/ripple where effect pages are built", () => {
+  it("finds ripple in search at /interactions/ripple where effect pages are built", () => {
     expect(effectItems([rippleItem]).map((item) => item.name)).toEqual(["ripple"]);
-    expect(itemPageUrl(rippleItem)).toBe("/effects/ripple");
+    expect(itemPageUrl(rippleItem)).toBe("/interactions/ripple");
     const staging = searchDocuments({ docs: [], items: [rippleItem], environment: "staging" });
     expect(staging).toEqual([
       expect.objectContaining({
-        url: "/effects/ripple",
+        url: "/interactions/ripple",
         title: "Ripple",
-        path: "Effects / Component effects",
+        path: "Interactions / Component effects",
         aliases: ["ripple", "press", "ink"],
       }),
     ]);

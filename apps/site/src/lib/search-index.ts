@@ -1,6 +1,6 @@
 import { isPhaseFlagOn, type PhaseContext } from "@internal/config/flags";
 import type { Index } from "fumadocs-core/search/server";
-import { effectFamilyLabel } from "./effects-gallery.ts";
+import { libraryPath } from "./motion-library.ts";
 import { showsMotionPages } from "./motion-pages.ts";
 import {
   blockItems,
@@ -28,9 +28,18 @@ export interface DocsPageInfo {
   sections?: { title: string; hash: string }[];
 }
 
-/** Where an item lives: its group and, when it has one, its category; an effect, its family. */
+/**
+ * Where an item lives: its group and, when it has one, its category. A motion-library item names
+ * its page and family ("Effects / Carousels").
+ */
 function itemPath(group: string, item: RegistryItem): string {
-  if (isEffect(item)) return `Effects / ${effectFamilyLabel(String(item.meta?.family))}`;
+  if (isEffect(item)) {
+    const { family, group: backgroundGroup } = item.meta ?? {};
+    return libraryPath({
+      family: String(family),
+      ...(typeof backgroundGroup === "string" ? { group: backgroundGroup } : {}),
+    });
+  }
   const category = categoryLabel(item);
   return category ? `${group} / ${category}` : group;
 }
@@ -47,9 +56,8 @@ const presetHeadings = ["Playground", "Usage", "Reduced motion", "Timing", "Rela
 
 /**
  * Everything search can find: the site's pages, examples, icons and styling as `site` gives them,
- * components and effects (from the registry this build serves; effects
- * only where their pages are built), the motion presets where their pages are built, blocks once
- * phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
+ * components (from the registry this build serves), the motion library (presets, effects,
+ * backgrounds and interactions) where its pages are built, blocks once phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
  */
 export function searchDocuments({
   docs,
@@ -71,7 +79,7 @@ export function searchDocuments({
   const showEffects = showsMotionPages(environment, phaseContext);
   const fromItem = (
     item: RegistryItem,
-    group: "components" | "blocks",
+    group: "components" | "blocks" | "motion",
     url: string,
   ): SearchDocument => ({
     url,
@@ -85,16 +93,16 @@ export function searchDocuments({
   return [
     ...siteSearchDocuments(site),
     ...componentItems(items)
-      .filter((item) => showEffects || !isEffect(item))
+      .filter((item) => !isEffect(item))
       .map((item) => fromItem(item, "components", itemPageUrl(item))),
-    ...(showEffects ? effectItems(items) : []).map((item) =>
-      fromItem(item, "components", itemPageUrl(item)),
+    ...(showEffects ? [...componentItems(items).filter(isEffect), ...effectItems(items)] : []).map(
+      (item) => fromItem(item, "motion", itemPageUrl(item)),
     ),
     ...(showEffects ? presets : []).map(
       (preset): SearchDocument => ({
         url: `/motion/${preset.name}`,
         title: preset.name,
-        group: "components",
+        group: "motion",
         path: `Motion / ${preset.groupTitle}`,
         aliases: ["motion preset", "animation"],
         headings: presetHeadings,

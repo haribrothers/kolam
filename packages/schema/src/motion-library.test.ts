@@ -42,6 +42,24 @@ describe("motion-library meta", () => {
     }
   });
 
+  it("accepts the navigation, showpieces and controls families", () => {
+    for (const family of ["navigation", "showpieces", "controls"])
+      expect(motionLibraryMeta.safeParse({ ...meta, family }).success, family).toBe(true);
+  });
+
+  it("needs a group on a background, and only there", () => {
+    const background = { ...meta, family: "backgrounds" };
+    expect(motionLibraryMeta.safeParse(background).error?.issues[0]?.message).toBe(
+      "A background needs a group: dots-grids, light-colour, shaders, kolam-originals.",
+    );
+    for (const group of ["dots-grids", "light-colour", "shaders", "kolam-originals"])
+      expect(motionLibraryMeta.safeParse({ ...background, group }).success, group).toBe(true);
+    expect(motionLibraryMeta.safeParse({ ...background, group: "snow" }).success).toBe(false);
+    expect(
+      motionLibraryMeta.safeParse({ ...meta, group: "shaders" }).error?.issues[0]?.message,
+    ).toBe("Only backgrounds have a group.");
+  });
+
   it("refuses a raw colour in a colour control", () => {
     const hex = {
       ...meta,

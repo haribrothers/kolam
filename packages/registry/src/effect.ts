@@ -8,7 +8,7 @@ import { definitions, property, withoutComments } from "./motion-preset";
 /** The folder inside `aliases.lib` a project's effects live in. */
 export const effectFolder = "effects";
 
-/** The name an effect is exported under: `ripple`, and `liquidGlass` for `liquid-glass`. */
+/** The name an effect is exported under: `ripple`, and `glassRefraction` for `glass-refraction`. */
 export function effectExportName(name: string): string {
   return name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase());
 }

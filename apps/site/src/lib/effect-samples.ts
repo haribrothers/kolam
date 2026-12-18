@@ -48,8 +48,11 @@ export const sampleImages: readonly SampleImage[] = [
   ["aurora", "A cabin under the aurora"],
 ].map(([name, alt]) => ({ src: `/samples/images/${name}.webp`, alt: alt as string }));
 
-/** The spotlight card's sample content. */
-export const spotlightSample = { title: "Launch week", body: "Follows your theme." };
+/** The headline and lead over a background, marked `data-quiet` so they stay readable. */
+export const heroSample = { title: "Ship faster", body: "Parts that follow your tokens." };
+
+/** The glow card's sample content. */
+export const glowSample = { title: "Launch week", body: "Follows your theme." };
 
 /**
  * A choice of sample content on an effect's stage, such as the marquee's Logos or Images. It is
@@ -117,8 +120,16 @@ const marqueeSamples: Readonly<
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   marquee: marqueeSamples.logos,
-  "spotlight-card": {
-    children: `<h3>${spotlightSample.title}</h3>\n<p>${spotlightSample.body}</p>`,
+  "pulli-field": {
+    children: [
+      "<div data-quiet>",
+      `  <h1>${heroSample.title}</h1>`,
+      `  <p>${heroSample.body}</p>`,
+      "</div>",
+    ].join("\n"),
+  },
+  "glow-card": {
+    children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },
 };
 
@@ -153,11 +164,19 @@ export interface ControlHint {
 
 /**
  * Lines an effect's Customise panel shows for its current settings: a pulli field whose dots rest
- * in the crest colour shows no waves, so the panel says so.
+ * in the crest colour shows no waves, and a background without its quiet zone leaves the text on
+ * top unprotected, so the panel says so.
  */
 export function effectHints(name: string, values: ControlValues): ControlHint[] {
+  const hints: ControlHint[] = [];
   if (name === "pulli-field" && values.dotColor !== undefined && values.dotColor === values.crest) {
-    return [{ id: "hint-same-colour", text: "Pick a different crest colour to see the waves." }];
+    hints.push({ id: "hint-same-colour", text: "Pick a different crest colour to see the waves." });
   }
-  return [];
+  if (values.quietZone === "off") {
+    hints.push({
+      id: "hint-unprotected",
+      text: "The quiet zone is off. Text over this background may be hard to read.",
+    });
+  }
+  return hints;
 }

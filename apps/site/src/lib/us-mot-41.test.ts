@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { componentPagesFor } from "./components/page-data";
 import { effectTags, reducedMotionLine, relatedEffects } from "./effect-page";
 import { effectCodeSource } from "./effect-samples";
-import { effectFamilyLabel, effectFamilyTitles, galleryEffects } from "./effects-gallery";
+import { galleryEffects } from "./effects-gallery";
 import {
   componentName,
   jsxProp,
@@ -22,6 +22,7 @@ import {
   valuesFromQuery,
 } from "./live-playground/controls";
 import { defaultView, stageScopes, stageTheme } from "./live-playground/view";
+import { libraryFamilyLabel, libraryPages } from "./motion-library";
 
 const marquee: EffectControl[] = [
   {
@@ -47,7 +48,16 @@ const marquee: EffectControl[] = [
       { value: "lg", label: "Large" },
     ],
   },
-  { prop: "fadeEdges", label: "Fade edges", control: "toggle", default: false },
+  {
+    prop: "edges",
+    label: "Edges",
+    control: "select",
+    default: "none",
+    options: [
+      { value: "none", label: "None" },
+      { value: "fade", label: "Fade" },
+    ],
+  },
 ];
 
 const slider: EffectControl = {
@@ -102,7 +112,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
         speed: "normal",
         reverse: false,
         gap: "md",
-        fadeEdges: false,
+        edges: "none",
       });
     });
 
@@ -129,17 +139,17 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
         marquee,
         new URLSearchParams("speed=warp&gap=lg&reverse=true"),
       );
-      expect(values).toEqual({ speed: "normal", reverse: true, gap: "lg", fadeEdges: false });
+      expect(values).toEqual({ speed: "normal", reverse: true, gap: "lg", edges: "none" });
       expect(invalid).toEqual(["speed"]);
     });
 
     it("writes only the changed controls into the query string, keeping other parameters", () => {
-      const values = { ...defaultValues(marquee), speed: "fast", fadeEdges: true };
+      const values = { ...defaultValues(marquee), speed: "fast", edges: "fade" };
       expect(changedControls(marquee, values).map((control) => control.prop)).toEqual([
         "speed",
-        "fadeEdges",
+        "edges",
       ]);
-      expect(queryFor(marquee, values)).toBe("speed=fast&fadeEdges=true");
+      expect(queryFor(marquee, values)).toBe("speed=fast&edges=fade");
       expect(queryFor(marquee, defaultValues(marquee))).toBe("");
       // An invalid value read on load is dropped: the control is at its default again.
       expect(queryFor(marquee, defaultValues(marquee), new URLSearchParams("speed=warp&x=1"))).toBe(
@@ -164,7 +174,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
     ]);
 
     it("names the component and its import from the item", () => {
-      expect(componentName("spotlight-card")).toBe("SpotlightCard");
+      expect(componentName("glow-card")).toBe("GlowCard");
       expect(source.element).toBe("Marquee");
       expect(source.importFrom).toBe("@/components/ui/marquee");
     });
@@ -173,7 +183,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
       const code = playgroundCode(source, marquee, { ...defaultValues(marquee), speed: "fast" });
       expect(code).toContain('import { Marquee } from "@/components/ui/marquee"');
       expect(code).toContain('<Marquee label="Customer logos" speed="fast">');
-      expect(code).not.toMatch(/reverse|gap=|fadeEdges/);
+      expect(code).not.toMatch(/reverse|gap=|edges=/);
     });
 
     it("shows a bare element after Reset", () => {
@@ -190,7 +200,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
     });
 
     it("always writes a prop with no default of its own, so the copy matches the preview", () => {
-      const ticker = effectCodeSource("number-ticker", [
+      const roll = effectCodeSource("number-roll", [
         { name: "value" },
         { name: "from" },
         { name: "format", default: '"standard"' },
@@ -226,8 +236,8 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
           ],
         },
       ];
-      expect(playgroundCode(ticker, controls, defaultValues(controls))).toContain(
-        "<NumberTicker value={1284} from={0} />",
+      expect(playgroundCode(roll, controls, defaultValues(controls))).toContain(
+        "<NumberRoll value={1284} from={0} />",
       );
     });
 
@@ -281,17 +291,25 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
 
   describe("the effect page", () => {
     it("knows every family, in the menu's order", () => {
-      expect(Object.values(effectFamilyTitles)).toEqual([
+      const labels = (page: keyof typeof libraryPages) =>
+        libraryPages[page].families.map((family) => family.label);
+      expect(labels("effects")).toEqual([
         "Text",
-        "Backgrounds",
         "Cards",
         "Carousels",
         "Scroll",
         "Pointer",
-        "Feedback",
-        "Component effects",
+        "Navigation",
+        "Showpieces",
       ]);
-      expect(effectFamilyLabel("component-effects")).toBe("Component effects");
+      expect(labels("backgrounds")).toEqual([
+        "Dots & grids",
+        "Light & colour",
+        "Flowing shaders",
+        "Kolam originals",
+      ]);
+      expect(labels("interactions")).toEqual(["Component effects", "Feedback", "Controls"]);
+      expect(libraryFamilyLabel({ family: "component-effects" })).toBe("Component effects");
     });
 
     it('tags an effect with its family, "3D" and its input, and "Free" only once pricing ships', () => {
@@ -312,8 +330,8 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
       const related = relatedEffects({ name: "typewriter", family: "text" }, all);
       expect(related.map((effect) => effect.name)).toEqual([
         "text-shimmer",
-        "number-ticker",
-        "pulli-field",
+        "number-roll",
+        "marquee",
       ]);
     });
 

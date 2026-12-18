@@ -17,6 +17,8 @@ import { effectSamples } from "./effect-samples";
 
 export interface EffectPlaygroundProps {
   name: string;
+  /** The address of the page it is on, such as `/backgrounds/pulli-field`. */
+  path: string;
   /** The effect's `meta.controls`. */
   controls: readonly PlaygroundControl[];
   /** The effect's reduced-motion form, in one sentence. */
@@ -37,6 +39,7 @@ const noSample: readonly PlaygroundControl[] = [];
  */
 export function EffectPlayground({
   name,
+  path,
   controls,
   reducedMotion,
   code,
@@ -94,7 +97,7 @@ export function EffectPlayground({
       </div>
       <CodePanel
         code={playgroundCode(withStageSample(name, code, content), controls, state.applied)}
-        shareAddress={shareAddress(siteUrl, `/effects/${name}`, state.query)}
+        shareAddress={shareAddress(siteUrl, path, state.query)}
       />
     </div>
   );

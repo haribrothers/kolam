@@ -2,17 +2,23 @@
 
 import { Button } from "@internal/ui/components/button";
 import { EmptyState } from "@internal/ui/components/empty-state";
+import { GlowCard } from "@internal/ui/components/glow-card";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
-import { NumberTicker } from "@internal/ui/components/number-ticker";
+import { NumberRoll } from "@internal/ui/components/number-roll";
 import { PulliField } from "@internal/ui/components/pulli-field";
-import { SpotlightCard } from "@internal/ui/components/spotlight-card";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
 import type { ComponentProps, ReactNode } from "react";
-import { sampleImageSize, sampleImages, sampleLogos, spotlightSample } from "@/lib/effect-samples";
+import {
+  glowSample,
+  heroSample,
+  sampleImageSize,
+  sampleImages,
+  sampleLogos,
+} from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { Wordmark } from "./wordmarks";
 
@@ -30,14 +36,26 @@ const cast = <T,>(value: unknown) => value as T;
 export const effectSamples: Readonly<Record<string, Sample>> = {
   "pulli-field": (values) => (
     <PulliField
+      shape={cast<Props<typeof PulliField>["shape"]>(values.shape)}
       columns={cast<number>(values.columns)}
       rows={cast<number>(values.rows)}
       dotSize={cast<number>(values.dotSize)}
       dotColor={cast<Props<typeof PulliField>["dotColor"]>(values.dotColor)}
+      effect={cast<Props<typeof PulliField>["effect"]>(values.effect)}
       waveSpeed={cast<Props<typeof PulliField>["waveSpeed"]>(values.waveSpeed)}
       crest={cast<Props<typeof PulliField>["crest"]>(values.crest)}
-      className="h-64 w-full"
-    />
+      clickRipple={cast<boolean>(values.clickRipple)}
+      quietZone={cast<Props<typeof PulliField>["quietZone"]>(values.quietZone)}
+      quietPadding={cast<number>(values.quietPadding)}
+      quietFeather={cast<number>(values.quietFeather)}
+      quietShape={cast<Props<typeof PulliField>["quietShape"]>(values.quietShape)}
+      className="flex h-96 w-full items-center justify-center p-6"
+    >
+      <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
+        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+        <span className="text-muted-foreground">{heroSample.body}</span>
+      </div>
+    </PulliField>
   ),
   marquee: (values) => (
     <Marquee
@@ -45,7 +63,8 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
       speed={cast<Props<typeof Marquee>["speed"]>(values.speed)}
       reverse={cast<boolean>(values.reverse)}
       gap={cast<Props<typeof Marquee>["gap"]>(values.gap)}
-      fadeEdges={cast<boolean>(values.fadeEdges)}
+      edges={cast<Props<typeof Marquee>["edges"]>(values.edges)}
+      scrollBoost={cast<boolean>(values.scrollBoost)}
       className="w-full"
     >
       {values.sample === "images"
@@ -65,16 +84,16 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
           ))}
     </Marquee>
   ),
-  "spotlight-card": (values) => (
-    <SpotlightCard
+  "glow-card": (values) => (
+    <GlowCard
       glowSize={cast<number>(values.glowSize)}
       intensity={cast<number>(values.intensity)}
-      glow={cast<Props<typeof SpotlightCard>["glow"]>(values.glow)}
+      glow={cast<Props<typeof GlowCard>["glow"]>(values.glow)}
       className="flex w-64 flex-col gap-1 p-6"
     >
-      <span className="font-semibold text-foreground">{spotlightSample.title}</span>
-      <span className="text-muted-foreground text-sm">{spotlightSample.body}</span>
-    </SpotlightCard>
+      <span className="font-semibold text-foreground">{glowSample.title}</span>
+      <span className="text-muted-foreground text-sm">{glowSample.body}</span>
+    </GlowCard>
   ),
   "text-shimmer": (values) => (
     <TextShimmer
@@ -85,11 +104,11 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
       {String(values.children)}
     </TextShimmer>
   ),
-  "number-ticker": (values) => (
-    <NumberTicker
+  "number-roll": (values) => (
+    <NumberRoll
       value={cast<number>(values.value)}
       from={cast<number>(values.from)}
-      format={cast<Props<typeof NumberTicker>["format"]>(values.format)}
+      format={cast<Props<typeof NumberRoll>["format"]>(values.format)}
       locale={cast<string>(values.locale)}
       className="font-mono font-semibold text-5xl text-foreground"
     />

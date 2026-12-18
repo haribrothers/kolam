@@ -48,28 +48,35 @@ const labels = (name: string) => effects.get(name)?.controls.map((control) => co
 describe("US-MOT-41 effect controls from the props schema", () => {
   it("gives each phase-3 effect its own controls", () => {
     expect([...effects.keys()].sort()).toEqual([
+      "glow-card",
       "kolam-check",
       "kolam-pattern",
       "kolam-spinner",
       "marquee",
-      "number-ticker",
+      "number-roll",
       "pulli-field",
-      "spotlight-card",
       "text-shimmer",
       "typewriter",
     ]);
     expect(labels("pulli-field")).toEqual([
+      "Shape",
       "Columns",
       "Rows",
       "Dot size",
       "Dot colour",
+      "Effect",
       "Wave speed",
       "Crest colour",
+      "Click ripple",
+      "Quiet zone",
+      "Quiet padding",
+      "Quiet feather",
+      "Quiet shape",
     ]);
-    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Gap", "Fade edges"]);
-    expect(labels("spotlight-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
+    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Gap", "Edges", "Scroll boost"]);
+    expect(labels("glow-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
     expect(labels("text-shimmer")).toEqual(["Text", "Speed", "Element"]);
-    expect(labels("number-ticker")).toEqual(["Value", "Start from", "Format", "Locale"]);
+    expect(labels("number-roll")).toEqual(["Value", "Start from", "Format", "Locale"]);
     expect(labels("typewriter")).toEqual(["Text", "Speed", "Caret", "Element"]);
   });
 
@@ -112,7 +119,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   });
 
   it("matches each control's default to the prop's own default", () => {
-    expect(effects.get("spotlight-card")?.controls[1]).toEqual({
+    expect(effects.get("glow-card")?.controls[1]).toEqual({
       prop: "intensity",
       label: "Intensity",
       control: "slider",

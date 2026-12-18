@@ -9,6 +9,7 @@ import { readRegistryItems } from "./generated-data.ts";
 import { showsIconPages } from "./icon-pages.ts";
 import { showsLooksPage } from "./looks-page.ts";
 import { showcaseLookIds } from "./looks-showcase.ts";
+import { showsMotionPages } from "./motion-pages.ts";
 import { nodeText } from "./node-text.ts";
 import { breadcrumbFor, pagesInOrder } from "./page-tree.ts";
 import { builtPresetPages } from "./preset-pages.ts";
@@ -55,6 +56,7 @@ function searchScopes(): ScopeId[] {
   const held: Partial<Record<ScopeId, boolean>> = {
     blocks: !isPhaseFlagOn("blocks", phaseContext),
     examples: !showsDataPages(siteEnvironment, phaseContext),
+    motion: !showsMotionPages(siteEnvironment, phaseContext),
     icons: !showsIconPages(siteEnvironment, phaseContext),
     looks: !showsLooksPage(siteEnvironment, phaseContext),
     fonts: !showsTypePage(siteEnvironment, phaseContext),

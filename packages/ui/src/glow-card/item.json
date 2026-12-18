@@ -1,16 +1,16 @@
 {
-  "name": "spotlight-card",
+  "name": "glow-card",
   "kind": "component",
   "version": "0.1.0",
   "status": "internal",
-  "title": "Spotlight card",
+  "title": "Glow card",
   "summary": "A card with a soft accent glow that follows the pointer. It shows centred while focus is inside, and stays centred on touch screens and with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "cards",
     "tags": ["pointer"],
     "reducedMotion": "The glow stays centred and doesn't follow the pointer.",
-    "keywords": ["glow card", "hover glow", "pointer light", "card", "effect"]
+    "keywords": ["spotlight", "hover glow", "pointer light", "card", "effect"]
   },
   "accessibility": [
     "The glow is decorative: the card's content reads as usual.",

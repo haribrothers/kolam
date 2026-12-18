@@ -7,7 +7,7 @@ test.describe("US-CMP-43 Build every component page from one template", () => {
     page,
     request,
   }) => {
-    // Effects have their own pages at /effects/<name>.
+    // Motion-library items have pages of their own.
     for (const path of await pagePaths()) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(200);

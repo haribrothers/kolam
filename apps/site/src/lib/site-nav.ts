@@ -82,7 +82,21 @@ const headerEntries: readonly HeaderEntry[] = [
         href: "/effects",
         flag: "motion",
         icon: "sparkles",
-        description: "Text, background and card effects with a still form.",
+        description: "Text, card and carousel effects to place on a page.",
+      },
+      {
+        label: "Backgrounds",
+        href: "/backgrounds",
+        flag: "motion",
+        icon: "circle-dashed",
+        description: "Moving backgrounds that keep your text readable.",
+      },
+      {
+        label: "Interactions",
+        href: "/interactions",
+        flag: "motion",
+        icon: "zap",
+        description: "How your own components press, load and confirm.",
       },
     ],
   },
@@ -272,7 +286,7 @@ export function showsPreviewChip(context?: PhaseContext): boolean {
 /**
  * The header page a path belongs to: the link whose path is the longest prefix of it. So
  * `/docs/components` marks Components, `/docs/installation` marks Docs, `/motion/fade-up`
- * marks Motion and `/effects/marquee` marks Effects. A link's other sections count as its own.
+ * marks Motion and `/backgrounds/pulli-field` marks Backgrounds. A link's other sections count as its own.
  */
 export function currentSection(
   pathname: string,

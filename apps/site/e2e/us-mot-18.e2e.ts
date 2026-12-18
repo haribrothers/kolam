@@ -6,7 +6,7 @@ const scene = (page: Page) => page.getByTestId("glass-scene");
 const toggle = (page: Page, name: string) => page.getByRole("switch", { name });
 const notice = "Liquid refraction needs a Chromium browser. This shows frosted glass.";
 
-/** The filter liquid glass attached to a layer, or "" when it has none. */
+/** The filter glass refraction attached to a layer, or "" when it has none. */
 const filterId = (layer: Locator) =>
   layer.evaluate(
     (node) => /url\("?#([^")]+)"?\)/.exec((node as HTMLElement).style.backdropFilter)?.[1] ?? "",
@@ -33,24 +33,24 @@ const light = (layer: Locator) =>
     image: getComputedStyle(node).backgroundImage,
   }));
 
-async function openEffect(page: Page, name: "liquid-glass" | "specular") {
-  await page.goto(`/effects/${name}`);
+async function openEffect(page: Page, name: "glass-refraction" | "specular") {
+  await page.goto(`/interactions/${name}`);
   await expect(playground(page)).toBeVisible();
   // Hydrated: the page's own effect is installed once its switch says it is on.
   await expect(playground(page)).toHaveAttribute(
-    name === "liquid-glass" ? "data-liquid" : "data-highlight",
+    name === "glass-refraction" ? "data-liquid" : "data-highlight",
     "",
   );
 }
 
-test.describe("US-MOT-18 the liquid glass page", () => {
+test.describe("US-MOT-18 the glass refraction page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
   test("has the playground, its words from the item, Chromium and Glass look tags", async ({
     page,
   }) => {
-    await openEffect(page, "liquid-glass");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Liquid glass");
+    await openEffect(page, "glass-refraction");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Glass refraction");
     await expect(page.getByTestId("effect-tags").getByRole("listitem")).toHaveText([
       "Component effect",
       "Chromium",
@@ -69,15 +69,15 @@ test.describe("US-MOT-18 the liquid glass page", () => {
       "Glass edges bend what is behind them, like the rim of a lens.",
     );
     await expect(page.getByTestId("install-note")).toHaveText(
-      "Writes lib/effects/liquid-glass.ts, then prints the line to add: Pass liquidGlass to ThemeProvider: <ThemeProvider effects={[liquidGlass]}>.",
+      "Writes lib/effects/glass-refraction.ts, then prints the line to add: Pass glassRefraction to ThemeProvider: <ThemeProvider effects={[glassRefraction]}>.",
     );
-    await expect(page.locator("[data-install]")).toContainText("npx kolamui add liquid-glass");
+    await expect(page.locator("[data-install]")).toContainText("npx kolamui add glass-refraction");
     await expect(page.getByTestId("playground-code")).toContainText(
-      'import { liquidGlass } from "@/lib/effects/liquid-glass"',
+      'import { glassRefraction } from "@/lib/effects/glass-refraction"',
     );
     await expect(page.locator("main")).toContainText("Refraction doesn't move, so it stays on.");
     await expect(page.locator("main")).toContainText("Chromium browsers: Chrome, Edge, Arc");
-    await expect(toggle(page, "Liquid glass on")).toBeChecked();
+    await expect(toggle(page, "Glass refraction on")).toBeChecked();
     await expect(toggle(page, "Moving highlight")).not.toBeChecked();
     await expect(toggle(page, "Reduced motion")).not.toBeChecked();
     await expect(playground(page)).toContainText("Move the pointer over the glass");
@@ -88,7 +88,7 @@ test.describe("US-MOT-18 the liquid glass page", () => {
   test("the scene is the Night bus in the Glass look with a real header, dialog and toolbar", async ({
     page,
   }) => {
-    await openEffect(page, "liquid-glass");
+    await openEffect(page, "glass-refraction");
     await expect(scene(page)).toHaveAttribute("data-look", "glass");
     await expect(scene(page).locator("[data-chrome]")).toHaveText("AcmeOverviewInvoicesCustomers");
     const dialog = scene(page).getByRole("region", { name: "Delete invoice?" });
@@ -104,7 +104,7 @@ test.describe("US-MOT-18 the liquid glass page", () => {
   test("bends the scene's header, dialog and toolbar with a displacement filter, and stops when switched off", async ({
     page,
   }) => {
-    await openEffect(page, "liquid-glass");
+    await openEffect(page, "glass-refraction");
     const layers = [
       scene(page).locator("[data-chrome]"),
       scene(page).locator('[data-slot="dialog-content"]'),
@@ -125,16 +125,16 @@ test.describe("US-MOT-18 the liquid glass page", () => {
       expect(filter.map).toBe("data:image/png;base64,");
       expect(filter.scale).toBe("48");
     }
-    await toggle(page, "Liquid glass on").click();
+    await toggle(page, "Glass refraction on").click();
     for (const layer of layers) expect(await filterId(layer)).toBe("");
     expect(
       await layers[1]?.evaluate((node) => getComputedStyle(node).backdropFilter),
     ).not.toContain("url(");
-    await expect(page.locator('[data-slot="liquid-glass-filters"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="glass-refraction-filters"]')).toHaveCount(0);
   });
 
   test("draws a new map for a layer once its size settles", async ({ page }) => {
-    await openEffect(page, "liquid-glass");
+    await openEffect(page, "glass-refraction");
     const chrome = scene(page).locator("[data-chrome]");
     const before = await filterId(chrome);
     await page.setViewportSize({ width: 1200, height: 1000 });
@@ -156,7 +156,7 @@ test.describe("US-MOT-18 the liquid glass page", () => {
     await page.addInitScript(() => {
       Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => undefined });
     });
-    await page.goto("/effects/liquid-glass");
+    await page.goto("/interactions/glass-refraction");
     await expect(page.getByTestId("frosted-notice")).toHaveText(notice);
     // Above the scene.
     const [noticeBox, sceneBox] = [
@@ -164,7 +164,7 @@ test.describe("US-MOT-18 the liquid glass page", () => {
       await scene(page).boundingBox(),
     ];
     expect((noticeBox?.y ?? 0) + (noticeBox?.height ?? 0)).toBeLessThanOrEqual(sceneBox?.y ?? 0);
-    await expect(toggle(page, "Liquid glass on")).toBeChecked();
+    await expect(toggle(page, "Glass refraction on")).toBeChecked();
     await page.waitForTimeout(300);
     for (const selector of ["[data-chrome]", '[data-slot="dialog-content"]', "[data-float]"]) {
       const layer = scene(page).locator(selector);
@@ -174,18 +174,18 @@ test.describe("US-MOT-18 the liquid glass page", () => {
         /^blur\(\d+px\)/,
       );
     }
-    await expect(page.locator('[data-slot="liquid-glass-filters"]')).toHaveCount(0);
+    await expect(page.locator('[data-slot="glass-refraction-filters"]')).toHaveCount(0);
     expect(logged).toEqual([]);
   });
 });
 
-test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
+test.describe("US-MOT-18 glass refraction in an app's glass layers", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test("bends a dialog, a Select popup, a data-chrome header and data-float toolbars", async ({
     page,
   }) => {
-    const sample = await openLooksSample(page, { look: "glass", effects: "liquid-glass" });
+    const sample = await openLooksSample(page, { look: "glass", effects: "glass-refraction" });
     await expect.poll(() => filterId(sample.chrome)).not.toBe("");
     expect(await filterId(sample.dialog)).not.toBe("");
     expect(await filterId(sample.float.none)).not.toBe("");
@@ -196,14 +196,14 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
   });
 
   test("gives same-size layers one map", async ({ page }) => {
-    const sample = await openLooksSample(page, { look: "glass", effects: "liquid-glass" });
+    const sample = await openLooksSample(page, { look: "glass", effects: "glass-refraction" });
     await expect.poll(() => filterId(sample.float.none)).not.toBe("");
     const ids = await Promise.all(
       [sample.float.none, sample.float.dark, sample.float.light, sample.float.busy].map(filterId),
     );
     expect(new Set(ids).size).toBe(1);
     const maps = await page.evaluate(() =>
-      [...document.querySelectorAll('[data-slot="liquid-glass-filters"] feImage')].map((map) =>
+      [...document.querySelectorAll('[data-slot="glass-refraction-filters"] feImage')].map((map) =>
         map.getAttribute("href"),
       ),
     );
@@ -211,7 +211,7 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
   });
 
   test("skips a layer larger than the window", async ({ page }) => {
-    await openLooksSample(page, { look: "glass", effects: "liquid-glass" });
+    await openLooksSample(page, { look: "glass", effects: "glass-refraction" });
     const wide = await page.evaluate(async () => {
       const layer = document.createElement("div");
       layer.setAttribute("data-float", "");
@@ -230,7 +230,10 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
     ["reduced transparency", { look: "glass", transparency: "reduce" }],
   ] as const) {
     test(`draws neither effect in ${what}`, async ({ page }) => {
-      const sample = await openLooksSample(page, { ...query, effects: "liquid-glass,specular" });
+      const sample = await openLooksSample(page, {
+        ...query,
+        effects: "glass-refraction,specular",
+      });
       await page.waitForTimeout(300);
       for (const layer of [sample.chrome, sample.dialog, sample.float.none, sample.card]) {
         expect(await filterId(layer)).toBe("");
@@ -245,7 +248,7 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
   }) => {
     const sample = await openLooksSample(page, {
       look: "glass",
-      effects: "liquid-glass,specular",
+      effects: "glass-refraction,specular",
     });
     await expect.poll(() => filterId(sample.dialog)).not.toBe("");
     await page.evaluate(() => document.documentElement.setAttribute("data-transparency", "reduce"));
@@ -259,7 +262,7 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
     await page.emulateMedia({ contrast: "more" });
     const sample = await openLooksSample(page, {
       look: "glass",
-      effects: "liquid-glass,specular",
+      effects: "glass-refraction,specular",
     });
     await page.waitForTimeout(300);
     expect(await filterId(sample.dialog)).toBe("");
@@ -270,7 +273,7 @@ test.describe("US-MOT-18 liquid glass in an app's glass layers", () => {
 test.describe("US-MOT-18 the specular page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("starts with the moving highlight on and liquid glass off, with no browser notice", async ({
+  test("starts with the moving highlight on and glass refraction off, with no browser notice", async ({
     page,
   }) => {
     await openEffect(page, "specular");
@@ -281,7 +284,7 @@ test.describe("US-MOT-18 the specular page", () => {
       "Glass look",
     ]);
     await expect(toggle(page, "Moving highlight")).toBeChecked();
-    await expect(toggle(page, "Liquid glass on")).not.toBeChecked();
+    await expect(toggle(page, "Glass refraction on")).not.toBeChecked();
     await expect(page.getByTestId("frosted-notice")).toHaveCount(0);
     expect(await filterId(scene(page).locator("[data-chrome]"))).toBe("");
     await expect(page.getByTestId("install-note")).toHaveText(
@@ -350,8 +353,8 @@ test.describe("US-MOT-18 the specular page", () => {
 test.describe("US-MOT-18 on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  for (const name of ["liquid-glass", "specular"] as const) {
-    test(`/effects/${name} fits 390 px with no sideways scroll`, async ({ page }) => {
+  for (const name of ["glass-refraction", "specular"] as const) {
+    test(`/interactions/${name} fits 390 px with no sideways scroll`, async ({ page }) => {
       await openEffect(page, name);
       await scene(page).scrollIntoViewIfNeeded();
       const widths = await page.evaluate(() => ({
@@ -376,25 +379,27 @@ test.describe("US-MOT-18 the gallery and the menu", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
   test("the gallery's cards open both pages, with nothing marked Soon", async ({ page }) => {
-    await page.goto("/effects");
+    await page.goto("/interactions");
     const section = page.getByTestId("component-effects");
     await expect(section.locator("[data-soon], [data-slot=soon]")).toHaveCount(0);
     for (const [name, title] of [
-      ["liquid-glass", "Liquid glass"],
+      ["glass-refraction", "Glass refraction"],
       ["specular", "Specular"],
     ] as const) {
       const card = section.locator(`[data-effect="${name}"]`);
-      await expect(card).toHaveAttribute("href", `/effects/${name}`);
+      await expect(card).toHaveAttribute("href", `/interactions/${name}`);
       await card.click();
-      await expect(page).toHaveURL(new RegExp(`/effects/${name}$`));
+      await expect(page).toHaveURL(new RegExp(`/interactions/${name}$`));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await page.goBack();
     }
   });
 
-  test("liquid glass's card bends its pill while it plays", async ({ page }) => {
-    await page.goto("/effects");
-    const card = page.locator('[data-testid="component-effect-card"][data-effect="liquid-glass"]');
+  test("glass refraction's card bends its pill while it plays", async ({ page }) => {
+    await page.goto("/interactions");
+    const card = page.locator(
+      '[data-testid="component-effect-card"][data-effect="glass-refraction"]',
+    );
     await card.scrollIntoViewIfNeeded();
     const pill = card.locator("[data-float]");
     expect(await filterId(pill)).toBe("");
@@ -405,17 +410,17 @@ test.describe("US-MOT-18 the gallery and the menu", () => {
     await expect.poll(() => filterId(pill)).toBe("");
   });
 
-  test("the effect menu links Ripple, Liquid glass and Specular", async ({ page }) => {
+  test("the effect menu links Ripple, Glass refraction and Specular", async ({ page }) => {
     await openEffect(page, "specular");
-    const nav = page.getByRole("navigation", { name: "Effects" });
+    const nav = page.getByRole("navigation", { name: "Interactions" });
     await expect(nav.getByRole("link", { name: "Specular" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    await nav.getByRole("link", { name: "Liquid glass" }).click();
-    await expect(page).toHaveURL(/\/effects\/liquid-glass$/);
+    await nav.getByRole("link", { name: "Glass refraction" }).click();
+    await expect(page).toHaveURL(/\/interactions\/glass-refraction$/);
     await expect(
-      page.getByRole("navigation", { name: "Effects" }).locator("[data-soon]"),
+      page.getByRole("navigation", { name: "Interactions" }).locator("[data-soon]"),
     ).toHaveCount(0);
   });
 });

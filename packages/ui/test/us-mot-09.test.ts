@@ -34,9 +34,9 @@ describe("US-MOT-09 the free effects", () => {
     expect(withFamily.sort()).toEqual([...effects].sort());
     expect(landingEffects).toEqual([
       "marquee",
-      "number-ticker",
+      "number-roll",
       "pulli-field",
-      "spotlight-card",
+      "glow-card",
       "text-shimmer",
       "typewriter",
     ]);

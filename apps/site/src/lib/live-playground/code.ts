@@ -21,7 +21,7 @@ export interface CodeSource {
   alwaysWrite?: readonly string[];
 }
 
-/** The name of a component from its item name: "spotlight-card" is "SpotlightCard". */
+/** The name of a component from its item name: "glow-card" is "GlowCard". */
 export function componentName(name: string): string {
   return name
     .split("-")

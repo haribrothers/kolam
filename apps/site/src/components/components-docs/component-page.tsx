@@ -92,14 +92,14 @@ const code = "font-mono text-sm";
 
 export interface ComponentPageProps {
   page: ComponentPageData;
-  /** The path above the title: "Components" and the category, or "Effects" and the family. */
+  /** The path above the title: "Components" and the category. */
   breadcrumb: BreadcrumbItem[];
-  /** The menu beside the page: the components, or the effects. */
+  /** The menu beside the page: the components. */
   nav: Omit<ComponentNavProps, "onNavigate">;
 }
 
 /**
- * The template of every component and effect page, generated from its item: the preview with
+ * The template of every component page, generated from its item: the preview with
  * its example select, install, props, motion moments, accessibility.
  */
 export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {

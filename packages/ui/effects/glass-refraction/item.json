@@ -1,9 +1,9 @@
 {
-  "name": "liquid-glass",
+  "name": "glass-refraction",
   "kind": "effect",
   "version": "0.1.0",
   "status": "internal",
-  "title": "Liquid glass",
+  "title": "Glass refraction",
   "summary": "Glass edges bend what is behind them, like the rim of a lens. Install it once and every glass dialog, popup, header and floating toolbar in the Glass look bends. Your component files don't change.",
   "packages": ["@kolamui/motion"],
   "targets": ["dialog-content", "select-popup"],

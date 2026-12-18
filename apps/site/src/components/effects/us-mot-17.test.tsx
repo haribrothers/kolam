@@ -52,7 +52,7 @@ afterEach(() => cleanup());
 
 describe("US-MOT-17 the gallery's Component effects section", () => {
   it("has ripple as a link, and an effect still to come marked Soon and not a link", () => {
-    render(<EffectsGallery componentEffects={cards} />);
+    render(<EffectsGallery page="interactions" componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
     expect(within(section).getByRole("heading", { level: 2 }).textContent).toBe(
       "Component effects",
@@ -62,7 +62,7 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
     expect(shown.map((card) => card.getAttribute("data-effect"))).toEqual(["ripple", "glow"]);
     const [ripple, ...soon] = shown;
     expect(ripple?.tagName).toBe("A");
-    expect(ripple?.getAttribute("href")).toBe("/effects/ripple");
+    expect(ripple?.getAttribute("href")).toBe("/interactions/ripple");
     expect(ripple?.querySelector('[data-slot="soon"]')).toBeNull();
     for (const card of soon) {
       expect(card.tagName).toBe("DIV");
@@ -79,7 +79,7 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
   });
 
   it("shows ripple's card as a still Save changes button, with no ink at rest", () => {
-    render(<EffectsGallery componentEffects={cards} />);
+    render(<EffectsGallery page="interactions" componentEffects={cards} />);
     const ripple = screen
       .getAllByTestId("component-effect-card")
       .find((card) => card.getAttribute("data-effect") === "ripple");
@@ -93,9 +93,9 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
   });
 
   it("keeps the effects count for the effects, and leaves the section out while none is out", () => {
-    render(<EffectsGallery componentEffects={soonCards} />);
+    render(<EffectsGallery page="interactions" componentEffects={soonCards} />);
     expect(screen.queryByTestId("component-effects")).toBeNull();
-    expect(screen.getByTestId("effect-count").textContent).toMatch(/^\d+ effects$/);
+    expect(screen.getByTestId("effect-count").textContent).toMatch(/^\d+ interactions$/);
   });
 });
 
@@ -103,16 +103,16 @@ describe("US-MOT-17 the effect menu's Component effects group", () => {
   it("links ripple and lists the ones to come as text marked Soon", () => {
     render(
       <GroupedNav
-        label="Effects"
+        label="Interactions"
         groups={componentEffectNavGroup(cards)}
-        base="/effects"
+        base="/interactions"
         current="ripple"
-        links={[{ label: "All effects", href: "/effects" }]}
+        links={[{ label: "All interactions", href: "/interactions" }]}
       />,
     );
-    const nav = screen.getByRole("navigation", { name: "Effects" });
+    const nav = screen.getByRole("navigation", { name: "Interactions" });
     const ripple = within(nav).getByRole("link", { name: "Ripple" });
-    expect(ripple.getAttribute("href")).toBe("/effects/ripple");
+    expect(ripple.getAttribute("href")).toBe("/interactions/ripple");
     expect(ripple.getAttribute("aria-current")).toBe("page");
     expect(within(nav).queryByRole("link", { name: /Glow/ })).toBeNull();
     const soon = [...nav.querySelectorAll("[data-soon]")].map((item) => item.textContent);

@@ -18,7 +18,7 @@ import {
   LooksTile,
   looksPopups,
 } from "@internal/ui/demo/looks-screen";
-import { liquidGlass, refractsHere } from "@internal/ui/effects/liquid-glass";
+import { glassRefraction, refractsHere } from "@internal/ui/effects/glass-refraction";
 import { ripple } from "@internal/ui/effects/ripple";
 import { specular } from "@internal/ui/effects/specular";
 import type { MotionScheme } from "@kolamui/tokens";
@@ -303,7 +303,7 @@ function useEffectsRunning(names: string[]) {
   const key = names.join(",");
   useEffect(() => {
     if (!key) return;
-    const all = { ripple, specular, "liquid-glass": liquidGlass } as const;
+    const all = { ripple, specular, "glass-refraction": glassRefraction } as const;
     const stops = key.split(",").map((name) => all[name as keyof typeof all].install());
     return () => {
       for (const stop of stops) stop();
@@ -413,7 +413,7 @@ export function LooksShowcase({ data }: { data: LooksShowcaseData }) {
   useEffectsRunning([
     ...(effects.ripple ? ["ripple"] : []),
     ...(effects.specular || liquid ? ["specular"] : []),
-    ...(liquid ? ["liquid-glass"] : []),
+    ...(liquid ? ["glass-refraction"] : []),
   ]);
 
   if (!look) return null;

@@ -2,7 +2,7 @@
 
 import { Badge } from "@internal/ui/components/badge";
 import { Chart } from "@internal/ui/components/chart";
-import { NumberTicker } from "@internal/ui/components/number-ticker";
+import { NumberRoll } from "@internal/ui/components/number-roll";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { useRef } from "react";
 import type { BentoTile } from "../content";
@@ -53,7 +53,7 @@ export const chartScript: LoopScript<ChartState> = {
 
 /**
  * The chart tile: a revenue card, number first, drawn with the real Chart, Segmented control and
- * Number ticker. Switching the range rolls the headline to the new total.
+ * Number roll. Switching the range rolls the headline to the new total.
  */
 export function ChartTile({ tile }: { tile: BentoTile }) {
   const picture = useRef<HTMLDivElement>(null);
@@ -73,7 +73,7 @@ export function ChartTile({ tile }: { tile: BentoTile }) {
             <p className="font-medium text-[0.8125rem] text-faint-foreground">Revenue</p>
             <p className="mt-1 flex items-baseline font-semibold text-[2.5rem] text-foreground leading-[1.1] tracking-[-0.03em] tabular-nums">
               <span className="me-1.5 font-medium text-[1.625rem] text-faint-foreground">$</span>
-              <NumberTicker value={range.total} />
+              <NumberRoll value={range.total} />
             </p>
             <Badge variant="success" className="mt-1.5 rounded-full">
               {range.change}

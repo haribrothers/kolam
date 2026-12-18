@@ -79,6 +79,15 @@ describe("motion-library items in kolam build", () => {
     ]);
   });
 
+  it("fails a background without a group", async () => {
+    expect(await messages({ ...motionMeta, family: "backgrounds" })).toEqual([
+      "marquee meta.group: A background needs a group: dots-grids, light-colour, shaders, kolam-originals.",
+    ]);
+    expect(await messages({ ...motionMeta, family: "backgrounds", group: "dots-grids" })).toEqual(
+      [],
+    );
+  });
+
   it("fails a colour control that offers a raw colour", async () => {
     const found = await messages({
       ...motionMeta,

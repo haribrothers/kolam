@@ -4,6 +4,7 @@ import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 import { blockRedirects } from "./src/lib/block-redirects.ts";
+import { movedLibraryPages } from "./src/lib/motion-library.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -51,18 +52,26 @@ const config: NextConfig = {
     KOLAM_SHIPPED_PHASE: String(shippedPhase),
     KOLAM_COMPONENT_COUNT: componentCount(),
   },
+  async redirects() {
+    // Pages that moved or took a new name, and their Markdown copies. The query string is kept.
+    const moved = Object.entries(movedLibraryPages).flatMap(([source, destination]) => [
+      { source, destination, permanent: true },
+      { source: `${source}.md`, destination: `${destination}.md`, permanent: true },
+    ]);
+    return [...moved, ...blockRedirects(registryItems() ?? [])];
+  },
   async rewrites() {
-    // Every docs page as Markdown: /docs.md and /docs/<slug>.md, every effect page as
-    // /effects/<name>.md and every preset page as /motion/<preset>.md.
+    // Every docs page as Markdown: /docs.md and /docs/<slug>.md, every effect, background and
+    // interaction page as /effects/<name>.md and so on, and every preset page as
+    // /motion/<preset>.md.
     return [
       { source: "/docs.md", destination: "/llms.mdx/docs" },
       { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*" },
       { source: "/effects/:name.md", destination: "/llms.mdx/effects/:name" },
+      { source: "/backgrounds/:name.md", destination: "/llms.mdx/backgrounds/:name" },
+      { source: "/interactions/:name.md", destination: "/llms.mdx/interactions/:name" },
       { source: "/motion/:preset.md", destination: "/llms.mdx/motion/:preset" },
     ];
-  },
-  async redirects() {
-    return blockRedirects(registryItems() ?? []);
   },
   async headers() {
     // Block previews run in a sandbox without an origin, so the site's fonts are open to any.

@@ -143,17 +143,17 @@ interface Bent {
 let installs = 0;
 
 /**
- * Liquid glass: the backdrop near the edge of each glass layer bends towards the middle, like the
+ * Glass refraction: the backdrop near the edge of each glass layer bends towards the middle, like the
  * rim of a lens. It draws in the Glass look only, in Chromium only; elsewhere, and in high
  * contrast or with reduced transparency, glass stays frosted. Refraction doesn't move, so reduced
  * motion leaves it on.
  *
- * Pass it to ThemeProvider: `<ThemeProvider effects={[liquidGlass]}>`. `--glass-refraction` (48)
+ * Pass it to ThemeProvider: `<ThemeProvider effects={[glassRefraction]}>`. `--glass-refraction` (48)
  * sets how far the rim bends and `--glass-liquid-blur` (3 px) the blur that goes with it.
  */
-export const liquidGlass = defineEffect({
-  id: "liquid-glass",
-  name: "Liquid glass",
+export const glassRefraction = defineEffect({
+  id: "glass-refraction",
+  name: "Glass refraction",
   description: "Glass edges bend what is behind them, like the rim of a lens.",
   reducedMotion: "still",
   engines: ["chromium"],
@@ -162,7 +162,7 @@ export const liquidGlass = defineEffect({
     if (!refractsHere() || typeof document === "undefined") return () => {};
     const prefix = `kolam-liquid-${++installs}`;
     const defs = document.createElementNS(svgNs, "svg");
-    defs.setAttribute("data-slot", "liquid-glass-filters");
+    defs.setAttribute("data-slot", "glass-refraction-filters");
     defs.setAttribute("aria-hidden", "true");
     defs.setAttribute("focusable", "false");
     defs.setAttribute("width", "0");

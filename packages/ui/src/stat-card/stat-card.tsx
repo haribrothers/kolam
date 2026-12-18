@@ -1,6 +1,6 @@
 "use client";
 
-import { useNumberTicker } from "@kolamui/motion";
+import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
 import { Icon } from "../icon";
 import { type StatCardProps, statCardStyles } from "./styles";
@@ -41,7 +41,7 @@ export function StatCard({
   ...props
 }: StatCardProps) {
   const number = useRef<HTMLSpanElement>(null);
-  const shown = useNumberTicker(value, number);
+  const shown = useNumberRoll(value, number);
   const tone = deltaTone(delta, goodDirection);
   const styles = statCardStyles({ size, tone, variant });
   const rising = delta !== undefined && delta > 0;

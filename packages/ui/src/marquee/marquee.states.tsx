@@ -16,7 +16,7 @@ function Logo({ children }: { children: string }) {
   return <span className="font-semibold text-lg text-muted-foreground">{children}</span>;
 }
 
-/** The Marquee's still frame, its focus ring and the reverse direction. */
+/** The Marquee's still frame, its focus ring, the reverse direction and its soft ends. */
 export function MarqueeStates() {
   return (
     <div className="flex max-w-3xl flex-col gap-6">
@@ -41,6 +41,15 @@ export function MarqueeStates() {
           ))}
         </Marquee>
       </Panel>
+      {(["fade", "blur", "glass"] as const).map((edges) => (
+        <Panel key={edges} label={`edges: ${edges}`}>
+          <Marquee label={`Logos, ${edges}`} edges={edges} className="py-2">
+            {logos.map((logo) => (
+              <Logo key={logo}>{logo}</Logo>
+            ))}
+          </Marquee>
+        </Panel>
+      ))}
     </div>
   );
 }

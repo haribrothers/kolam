@@ -5,10 +5,10 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Toolbar, ToolbarButton } from "../../src/toolbar";
 
-type Module = typeof import("./liquid-glass");
+type Module = typeof import("./glass-refraction");
 
 // Read from the package root, where the tests run.
-const item = JSON.parse(readFileSync(path.resolve("effects/liquid-glass/item.json"), "utf8"));
+const item = JSON.parse(readFileSync(path.resolve("effects/glass-refraction/item.json"), "utf8"));
 
 /** The Glass look as a project writes it, cut down to the token the effect reads. */
 const lookCss = `
@@ -36,11 +36,11 @@ function sized<T extends HTMLElement>(element: T, width: number, height: number,
 /** The shape of a fresh page in a browser: a fresh module, so the engine and maps start unknown. */
 async function load(): Promise<Module> {
   vi.resetModules();
-  return import("./liquid-glass");
+  return import("./glass-refraction");
 }
 
 const filters = () => [
-  ...document.querySelectorAll<SVGFilterElement>('[data-slot="liquid-glass-filters"] filter'),
+  ...document.querySelectorAll<SVGFilterElement>('[data-slot="glass-refraction-filters"] filter'),
 ];
 const filterOf = (element: HTMLElement) =>
   /url\(#([^)]+)\)/.exec(element.style.getPropertyValue("backdrop-filter"))?.[1];
@@ -142,17 +142,17 @@ function glassLayers() {
   };
 }
 
-describe("US-MOT-18 liquid glass", () => {
-  it("is an effect named liquid-glass that needs Chromium and stays on with reduced motion", () => {
-    expect(effect.liquidGlass).toMatchObject({
-      id: "liquid-glass",
-      name: "Liquid glass",
+describe("US-MOT-18 glass refraction", () => {
+  it("is an effect named glass-refraction that needs Chromium and stays on with reduced motion", () => {
+    expect(effect.glassRefraction).toMatchObject({
+      id: "glass-refraction",
+      name: "Glass refraction",
       description: "Glass edges bend what is behind them, like the rim of a lens.",
       reducedMotion: "still",
       engines: ["chromium"],
     });
     expect(item).toMatchObject({
-      name: "liquid-glass",
+      name: "glass-refraction",
       kind: "effect",
       engines: ["chromium"],
       targets: ["dialog-content", "select-popup"],
@@ -170,7 +170,7 @@ describe("US-MOT-18 liquid glass", () => {
 
   it("bends a dialog, a Select popup, a data-chrome header and a data-float toolbar in Chromium", () => {
     const layers = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     for (const layer of Object.values(layers)) {
       const id = filterOf(layer);
       expect(id, layer.dataset.testid ?? layer.getAttribute("role") ?? "").toBeTruthy();
@@ -183,7 +183,7 @@ describe("US-MOT-18 liquid glass", () => {
 
   it("draws each filter from a displacement map of the layer's rounded box, at the look's strength", () => {
     const { dialog } = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     const filter = document.getElementById(filterOf(dialog) ?? "");
     expect(filter?.getAttribute("width")).toBe("400");
     expect(filter?.getAttribute("height")).toBe("180");
@@ -198,7 +198,7 @@ describe("US-MOT-18 liquid glass", () => {
     expect(shift?.getAttribute("xChannelSelector")).toBe("R");
     expect(shift?.getAttribute("yChannelSelector")).toBe("G");
     // The filters are hidden from assistive tech and take no space or clicks.
-    const defs = document.querySelector<SVGSVGElement>('[data-slot="liquid-glass-filters"]');
+    const defs = document.querySelector<SVGSVGElement>('[data-slot="glass-refraction-filters"]');
     expect(defs).toHaveAttribute("aria-hidden", "true");
     expect(defs?.style.position).toBe("absolute");
     expect(defs?.style.pointerEvents).toBe("none");
@@ -207,7 +207,7 @@ describe("US-MOT-18 liquid glass", () => {
   it("scales the filter's region and shift to device pixels, and keeps the map in CSS pixels", () => {
     vi.stubGlobal("devicePixelRatio", 2);
     const { dialog } = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     const filter = document.getElementById(filterOf(dialog) ?? "");
     expect(filter?.getAttribute("width")).toBe("800");
     expect(filter?.getAttribute("height")).toBe("360");
@@ -230,7 +230,7 @@ describe("US-MOT-18 liquid glass", () => {
     );
     render(<div data-look="glass" data-float="" data-testid="pill" />);
     sized(screen.getByTestId("pill"), 120, 60);
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     const at = (x: number, y: number) => {
       const index = (y * 120 + x) * 4;
       return [data?.[index], data?.[index + 1]];
@@ -254,7 +254,7 @@ describe("US-MOT-18 liquid glass", () => {
     const a = sized(screen.getByTestId("a"), 160, 44, 22);
     const b = sized(screen.getByTestId("b"), 160, 44, 22);
     sized(screen.getByTestId("c"), 220, 44, 22);
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(drawn).toEqual(["160x44", "220x44"]);
     expect(filters()).toHaveLength(2);
     expect(filterOf(a)).toBe(filterOf(b));
@@ -263,15 +263,15 @@ describe("US-MOT-18 liquid glass", () => {
   it("keeps a map for its size, so a layer that comes back that size draws nothing new", async () => {
     render(<div data-look="glass" data-float="" data-testid="pill" />);
     sized(screen.getByTestId("pill"), 160, 44, 22);
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     stop();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(drawn).toEqual(["160x44"]);
   });
 
   it("draws a new map once a layer's size settles, not on every frame of a resize", async () => {
     const { dialog } = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(observed.has(dialog)).toBe(true);
     const before = filterOf(dialog);
     drawn = [];
@@ -301,7 +301,7 @@ describe("US-MOT-18 liquid glass", () => {
     const wide = sized(screen.getByTestId("wide"), window.innerWidth + 1, 48);
     const tall = sized(screen.getByTestId("tall"), 400, window.innerHeight + 1);
     const tiny = sized(screen.getByTestId("tiny"), 6, 6);
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     for (const layer of [wide, tall, tiny]) {
       expect(layer.style.getPropertyValue("backdrop-filter")).toBe("");
     }
@@ -321,12 +321,12 @@ describe("US-MOT-18 liquid glass", () => {
       vi.spyOn(console, "log"),
     ];
     const layers = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(effect.refractsHere()).toBe(false);
     for (const layer of Object.values(layers)) {
       expect(layer.style.getPropertyValue("backdrop-filter")).toBe("");
     }
-    expect(document.querySelector('[data-slot="liquid-glass-filters"]')).toBeNull();
+    expect(document.querySelector('[data-slot="glass-refraction-filters"]')).toBeNull();
     expect(drawn).toEqual([]);
     for (const spy of logged) expect(spy).not.toHaveBeenCalled();
     stop();
@@ -340,8 +340,8 @@ describe("US-MOT-18 liquid glass", () => {
       },
     });
     effect = await load();
-    effect.liquidGlass.install()();
-    effect.liquidGlass.install()();
+    effect.glassRefraction.install()();
+    effect.glassRefraction.install()();
     expect(effect.refractsHere()).toBe(true);
     expect(read).toHaveBeenCalledTimes(1);
   });
@@ -355,7 +355,7 @@ describe("US-MOT-18 liquid glass", () => {
     );
     sized(screen.getByTestId("chrome"), 800, 48);
     sized(screen.getByTestId("float"), 160, 44);
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(screen.getByTestId("chrome").style.getPropertyValue("backdrop-filter")).toBe("");
     expect(screen.getByTestId("float").style.getPropertyValue("backdrop-filter")).toBe("");
     expect(drawn).toEqual([]);
@@ -368,7 +368,7 @@ describe("US-MOT-18 liquid glass", () => {
     "lets go of every layer in %s, and bends them again when it is turned off",
     async (_, name, value) => {
       const layers = glassLayers();
-      stop = effect.liquidGlass.install();
+      stop = effect.glassRefraction.install();
       expect(filterOf(layers.dialog)).toBeTruthy();
       document.documentElement.setAttribute(name, value);
       await vi.advanceTimersByTimeAsync(0);
@@ -395,7 +395,7 @@ describe("US-MOT-18 liquid glass", () => {
       },
     }));
     const { toolbar } = glassLayers();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect([...listeners.keys()]).toEqual([
       "(prefers-contrast: more)",
       "(prefers-reduced-transparency: reduce)",
@@ -412,7 +412,7 @@ describe("US-MOT-18 liquid glass", () => {
   });
 
   it("bends a layer that opens later, such as a popup", async () => {
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     const view = render(<div data-look="glass" />);
     const popup = document.createElement("div");
     popup.setAttribute("data-slot", "select-popup");
@@ -430,13 +430,13 @@ describe("US-MOT-18 liquid glass", () => {
     chrome.style.setProperty("backdrop-filter", "var(--chrome-filter)");
     // Timers the components keep of their own.
     const theirs = vi.getTimerCount();
-    stop = effect.liquidGlass.install();
+    stop = effect.glassRefraction.install();
     expect(filterOf(chrome)).toBeTruthy();
     stop();
     stop = () => {};
     expect(chrome.style.getPropertyValue("backdrop-filter")).toBe("var(--chrome-filter)");
     expect(dialog.style.getPropertyValue("backdrop-filter")).toBe("");
-    expect(document.querySelector('[data-slot="liquid-glass-filters"]')).toBeNull();
+    expect(document.querySelector('[data-slot="glass-refraction-filters"]')).toBeNull();
     expect(observed.size).toBe(0);
     expect(vi.getTimerCount()).toBe(theirs);
   });

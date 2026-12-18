@@ -35,7 +35,7 @@ const item = (
 const items: RegistryItem[] = [
   item("calendar", "Calendar", "component", "data-display"),
   item("date-picker", "Date picker", "component"),
-  item("liquid-glass", "Liquid glass", "component", "effects"),
+  item("glass-refraction", "Glass refraction", "component", "effects"),
   item("button", "Button", "component"),
 ];
 

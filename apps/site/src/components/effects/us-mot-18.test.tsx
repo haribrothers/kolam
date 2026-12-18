@@ -36,15 +36,15 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 describe("US-MOT-18 the gallery's Component effects section", () => {
-  it("links ripple, liquid glass and specular to their pages, with nothing marked Soon", () => {
-    render(<EffectsGallery componentEffects={cards} />);
+  it("links ripple, glass refraction and specular to their pages, with nothing marked Soon", () => {
+    render(<EffectsGallery page="interactions" componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
     expect(screen.getByTestId("component-effect-count").textContent).toBe("3 effects");
     const shown = within(section).getAllByTestId("component-effect-card");
     expect(shown.map((card) => [card.tagName, card.getAttribute("href")])).toEqual([
-      ["A", "/effects/ripple"],
-      ["A", "/effects/liquid-glass"],
-      ["A", "/effects/specular"],
+      ["A", "/interactions/ripple"],
+      ["A", "/interactions/glass-refraction"],
+      ["A", "/interactions/specular"],
     ]);
     expect(section.querySelector('[data-slot="soon"], [data-soon]')).toBeNull();
     const glass = shown.slice(1).map((card) => ({
@@ -64,12 +64,12 @@ describe("US-MOT-18 the gallery's Component effects section", () => {
   });
 
   it("shows each glass card's picture in the Glass look, with a real glass layer in it", () => {
-    render(<EffectsGallery componentEffects={cards} />);
+    render(<EffectsGallery page="interactions" componentEffects={cards} />);
     const card = (name: string) =>
       screen
         .getAllByTestId("component-effect-card")
         .find((each) => each.getAttribute("data-effect") === name);
-    const liquid = card("liquid-glass")?.querySelector('[data-slot="effect-preview"]');
+    const liquid = card("glass-refraction")?.querySelector('[data-slot="effect-preview"]');
     expect(liquid?.querySelector('[data-look="glass"] [data-float]')).not.toBeNull();
     const specular = card("specular")?.querySelector('[data-slot="effect-preview"]');
     expect(specular?.querySelector('[data-look="glass"] [data-slot="card"]')).not.toBeNull();
@@ -80,21 +80,21 @@ describe("US-MOT-18 the effect menu's Component effects group", () => {
   it("links all three, none marked Soon", () => {
     render(
       <GroupedNav
-        label="Effects"
+        label="Interactions"
         groups={componentEffectNavGroup(cards)}
-        base="/effects"
-        current="liquid-glass"
-        links={[{ label: "All effects", href: "/effects" }]}
+        base="/interactions"
+        current="glass-refraction"
+        links={[{ label: "All interactions", href: "/interactions" }]}
       />,
     );
-    const nav = screen.getByRole("navigation", { name: "Effects" });
-    const links = ["Ripple", "Liquid glass", "Specular"].map((name) =>
+    const nav = screen.getByRole("navigation", { name: "Interactions" });
+    const links = ["Ripple", "Glass refraction", "Specular"].map((name) =>
       within(nav).getByRole("link", { name }),
     );
     expect(links.map((link) => link.getAttribute("href"))).toEqual([
-      "/effects/ripple",
-      "/effects/liquid-glass",
-      "/effects/specular",
+      "/interactions/ripple",
+      "/interactions/glass-refraction",
+      "/interactions/specular",
     ]);
     expect(links[1]?.getAttribute("aria-current")).toBe("page");
     expect(nav.querySelector("[data-soon]")).toBeNull();
@@ -111,20 +111,20 @@ describe("US-MOT-18 the glass effects' playground", () => {
     screen.getByRole("switch", { name }).getAttribute("aria-checked") === "true";
 
   it.each([
-    ["liquid-glass", { liquid: true, highlight: false }],
+    ["glass-refraction", { liquid: true, highlight: false }],
     ["specular", { liquid: false, highlight: true }],
   ])("%s starts with its own effect on, and reduced motion off", (name, on) => {
     const Playground = playground(name);
     render(<Playground code="" />);
-    expect(switchOn("Liquid glass on")).toBe(on.liquid);
+    expect(switchOn("Glass refraction on")).toBe(on.liquid);
     expect(switchOn("Moving highlight")).toBe(on.highlight);
     expect(switchOn("Reduced motion")).toBe(false);
     expect(screen.getByText("Move the pointer over the glass")).toBeDefined();
   });
 
   it("shows one scene for both: a chrome header, the dialog in place and a floating toolbar", () => {
-    const Playground = playground("liquid-glass");
-    render(<Playground code="<ThemeProvider effects={[liquidGlass]}>" />);
+    const Playground = playground("glass-refraction");
+    render(<Playground code="<ThemeProvider effects={[glassRefraction]}>" />);
     const scene = screen.getByTestId("glass-scene");
     expect(scene.getAttribute("data-look")).toBe("glass");
     expect(scene.getAttribute("data-backdrop")).toBe("dark");
@@ -141,12 +141,12 @@ describe("US-MOT-18 the glass effects' playground", () => {
       expect(within(toolbar).getByRole("button", { name })).toBeDefined();
     }
     expect(scene.textContent).toContain("Night bus · dark backdrop");
-    expect(screen.getByTestId("code-panel").textContent).toContain("effects={[liquidGlass]}");
+    expect(screen.getByTestId("code-panel").textContent).toContain("effects={[glassRefraction]}");
   });
 
-  it("says why the glass stays frosted outside Chromium, on the liquid glass page only", () => {
+  it("says why the glass stays frosted outside Chromium, on the glass refraction page only", () => {
     // jsdom names no Chromium brand, like Safari and Firefox.
-    const Liquid = playground("liquid-glass");
+    const Liquid = playground("glass-refraction");
     const view = render(<Liquid code="" />);
     expect(screen.getByTestId("frosted-notice").textContent).toBe(
       "Liquid refraction needs a Chromium browser. This shows frosted glass.",

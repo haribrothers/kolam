@@ -10,13 +10,15 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The Pulli field's still frame behind a heading, and a smaller, denser grid. */
+/** The Pulli field's still frame behind a quiet heading, a smaller grid and the other dot shapes. */
 export function PulliFieldStates() {
   return (
     <div className="grid max-w-4xl grid-cols-2 gap-6">
       <Panel label="behind a heading">
         <PulliField className="flex h-48 items-center justify-center rounded-card border border-border bg-background">
-          <p className="font-semibold text-2xl text-foreground">Ship faster</p>
+          <p data-quiet="" className="font-semibold text-2xl text-foreground">
+            Ship faster
+          </p>
         </PulliField>
       </Panel>
       <Panel label="7 × 5 dots">
@@ -26,6 +28,17 @@ export function PulliFieldStates() {
           className="h-48 rounded-card border border-border bg-surface"
         />
       </Panel>
+      {(["line", "slat", "square", "pixel", "glyph", "shapes"] as const).map((shape) => (
+        <Panel key={shape} label={`shape: ${shape}`}>
+          <PulliField
+            shape={shape}
+            columns={11}
+            rows={5}
+            dotSize={8}
+            className="h-32 rounded-card border border-border bg-background"
+          />
+        </Panel>
+      ))}
     </div>
   );
 }

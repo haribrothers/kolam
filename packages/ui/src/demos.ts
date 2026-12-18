@@ -38,6 +38,7 @@ import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
 import { IllustrationDemo } from "./illustration/illustration.demo";
@@ -59,7 +60,7 @@ import { MeterDemo } from "./meter/meter.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
-import { NumberTickerDemo } from "./number-ticker/number-ticker.demo";
+import { NumberRollDemo } from "./number-roll/number-roll.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
@@ -81,7 +82,6 @@ import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
-import { SpotlightCardDemo } from "./spotlight-card/spotlight-card.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
@@ -140,6 +140,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "empty-state": EmptyStateDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  "glow-card": GlowCardDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
   illustration: IllustrationDemo,
@@ -161,7 +162,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
-  "number-ticker": NumberTickerDemo,
+  "number-roll": NumberRollDemo,
   pagination: PaginationDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
@@ -183,7 +184,6 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spinner: SpinnerDemo,
-  "spotlight-card": SpotlightCardDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,
   switch: SwitchDemo,

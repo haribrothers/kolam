@@ -5,7 +5,7 @@
 @import "@kolamui/tokens/looks.css";
 /* The ripple effect's ink, for its page and its gallery card. */
 @import "@internal/ui/effects/ripple.css";
-/* The specular effect's light, for its page, the liquid glass page and their gallery cards. */
+/* The specular effect's light, for its page, the glass refraction page and their gallery cards. */
 @import "@internal/ui/effects/specular.css";
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */

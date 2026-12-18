@@ -42,7 +42,7 @@ const moving = (page: Page) =>
 
 /** The pointer moves over the card, and the glow stays centred where it shows. */
 async function expectStillGlow(page: Page) {
-  const card = page.locator("[data-slot=spotlight-card]");
+  const card = page.locator("[data-slot=glow-card]");
   await expect(card).toHaveAttribute("data-still", "");
   const box = await card.boundingBox();
   if (!box) throw new Error("no card");
@@ -97,11 +97,9 @@ test.describe("US-MOT-03", () => {
     expect(await moving(page)).toBe(0);
   });
 
-  test("a spotlight card inside MotionConfig always stops following the pointer", async ({
-    page,
-  }) => {
+  test("a glow card inside MotionConfig always stops following the pointer", async ({ page }) => {
     await configure(page, "always");
-    await page.goto("/preview/spotlight-card");
+    await page.goto("/preview/glow-card");
     await expect(page.locator("main[data-ready]")).toBeVisible();
     await expectStillGlow(page);
   });
@@ -119,10 +117,8 @@ test.describe("US-MOT-03", () => {
       expect(await marquee(page).locator("> div").first().boundingBox()).toEqual(before);
     });
 
-    test("a spotlight card stops following the pointer and shows a still frame", async ({
-      page,
-    }) => {
-      await page.goto("/preview/spotlight-card");
+    test("a glow card stops following the pointer and shows a still frame", async ({ page }) => {
+      await page.goto("/preview/glow-card");
       await expect(page.locator("main[data-ready]")).toBeVisible();
       await expectStillGlow(page);
     });

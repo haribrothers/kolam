@@ -105,9 +105,9 @@ export const coreComponents: string[] = Object.values(coreComponentGroups).flat(
 /** The free effects for landing pages. */
 export const landingEffects = [
   "marquee",
-  "number-ticker",
+  "number-roll",
   "pulli-field",
-  "spotlight-card",
+  "glow-card",
   "text-shimmer",
   "typewriter",
 ];

@@ -195,6 +195,7 @@ const scopeIcons: Record<ScopeId, KolamIconName> = {
   components: "grid",
   blocks: "grid",
   examples: "chart-bar",
+  motion: "play",
   icons: "star",
   styling: "palette",
   themes: "palette",

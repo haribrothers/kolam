@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Marquee",
-  "summary": "Items that scroll past in an endless loop, such as customer logos. It pauses under the pointer and while focus is inside, and stops on a still frame with reduced motion.",
+  "summary": "Items that scroll past in an endless loop, such as customer logos, with hard, faded, blurred or glass ends. It pauses under the pointer and while focus is inside, and stops on a still frame with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "meta": {
     "family": "carousels",

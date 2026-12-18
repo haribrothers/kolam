@@ -7,7 +7,7 @@ import { Checkbox } from "@internal/ui/components/checkbox";
 import { DataTable } from "@internal/ui/components/data-table";
 import { Icon } from "@internal/ui/components/icon";
 import { Input } from "@internal/ui/components/input";
-import { NumberTicker } from "@internal/ui/components/number-ticker";
+import { NumberRoll } from "@internal/ui/components/number-roll";
 import {
   type ColumnDef,
   getCoreRowModel,
@@ -152,7 +152,7 @@ function TableBar({ picked }: { picked: number }) {
           className="-mx-2 flex h-9 items-center gap-6 rounded-control bg-primary ps-3 pe-2 text-primary-foreground"
         >
           <span className="whitespace-nowrap font-medium text-[0.8125rem]">
-            <NumberTicker value={picked} /> selected
+            <NumberRoll value={picked} /> selected
           </span>
           <span className="flex gap-1.5">
             <Button size="sm" variant="outline" data-target="export">

@@ -2,15 +2,29 @@ import AxeBuilder from "@axe-core/playwright";
 import { fetchItem, itemResult, resolveRegistry } from "@kolamui/registry";
 import { expect, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
-import { galleryEffects } from "../src/lib/effects-gallery";
+import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
-  "pulli-field": ["Columns", "Rows", "Dot size", "Dot colour", "Wave speed", "Crest colour"],
-  marquee: ["Speed", "Reverse", "Gap", "Fade edges"],
-  "spotlight-card": ["Glow size", "Intensity", "Glow colour"],
+  "pulli-field": [
+    "Shape",
+    "Columns",
+    "Rows",
+    "Dot size",
+    "Dot colour",
+    "Effect",
+    "Wave speed",
+    "Crest colour",
+    "Click ripple",
+    "Quiet zone",
+    "Quiet padding",
+    "Quiet feather",
+    "Quiet shape",
+  ],
+  marquee: ["Speed", "Reverse", "Gap", "Edges", "Scroll boost"],
+  "glow-card": ["Glow size", "Intensity", "Glow colour"],
   "text-shimmer": ["Text", "Speed", "Element"],
-  "number-ticker": ["Value", "Start from", "Format", "Locale"],
+  "number-roll": ["Value", "Start from", "Format", "Locale"],
   typewriter: ["Text", "Speed", "Caret", "Element"],
   "kolam-spinner": ["Size", "Label", "Colour"],
   "kolam-check": ["Size", "Label"],
@@ -21,11 +35,12 @@ const controlLabels: Record<string, string[]> = {
 const spokenLabels = new Set(["kolam-spinner", "kolam-check"]);
 
 const reducedLines: Record<string, string> = {
-  "pulli-field": "Reduced motion: every dot rests in the dot colour and no waves run.",
+  "pulli-field":
+    "Reduced motion: every dot rests in the dot colour and no waves or click ripples run.",
   marquee: "Reduced motion: the items stand still, side by side, and don't scroll.",
-  "spotlight-card": "Reduced motion: the glow stays centred and doesn't follow the pointer.",
+  "glow-card": "Reduced motion: the glow stays centred and doesn't follow the pointer.",
   "text-shimmer": "Reduced motion: the text is plain foreground, with no sheen.",
-  "number-ticker": "Reduced motion: the new value shows at once, without rolling.",
+  "number-roll": "Reduced motion: the new value shows at once, without rolling.",
   typewriter: "Reduced motion: the full text shows at once and the caret holds still.",
   "kolam-spinner":
     "Reduced motion: it keeps turning at one third of its speed, so the wait still shows.",
@@ -63,7 +78,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     page,
   }) => {
     for (const effect of galleryEffects) {
-      await open(page, `/effects/${effect.name}`);
+      await open(page, effectHref(effect));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(effect.title);
       await expect(page.locator("main")).toContainText(`npx kolamui add ${effect.name}`);
       await expect(stage(page)).toBeVisible();
@@ -102,11 +117,12 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await expect(page.getByTestId("share-comment")).toContainText("/effects/marquee?speed=fast");
     expect(query(page)).toBe("?speed=fast");
 
-    await panel(page).getByRole("switch", { name: "Fade edges" }).click();
+    await panel(page).getByRole("combobox", { name: "Edges" }).click();
+    await page.getByRole("option", { name: "Fade" }).click();
     await expect(code(page)).toContainText(
-      '<Marquee label="Customer logos" speed="fast" fadeEdges>',
+      '<Marquee label="Customer logos" speed="fast" edges="fade">',
     );
-    expect(query(page)).toBe("?speed=fast&fadeEdges=true");
+    expect(query(page)).toBe("?speed=fast&edges=fade");
 
     await panel(page).getByRole("button", { name: "Reset" }).click();
     await expect(code(page)).toContainText('<Marquee label="Customer logos">');
@@ -116,17 +132,17 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     expect(query(page)).toBe("");
   });
 
-  test("a slider and a colour swatch update the spotlight's glow and its code", async ({
+  test("a slider and a colour swatch update the glow card's glow and its code", async ({
     page,
   }) => {
-    await open(page, "/effects/spotlight-card");
-    const card = stage(page).locator("[data-slot=spotlight-card]");
+    await open(page, "/effects/glow-card");
+    const card = stage(page).locator("[data-slot=glow-card]");
     await expect(card).toHaveAttribute("style", /--k-glow-size: ?60%/);
     const size = panel(page).getByRole("slider", { name: "Glow size" });
     await size.focus();
     for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
     await expect(card).toHaveAttribute("style", /--k-glow-size: ?72%/);
-    await expect(code(page)).toContainText("<SpotlightCard glowSize={72}>");
+    await expect(code(page)).toContainText("<GlowCard glowSize={72}>");
 
     // Theme tokens only, shown as swatches.
     const swatches = panel(page)
@@ -147,7 +163,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     ]);
     await panel(page).getByRole("radio", { name: "Chart 2" }).check();
     await expect(card).toHaveAttribute("style", /var\(--chart-2\)/);
-    await expect(code(page)).toContainText('<SpotlightCard glowSize={72} glow="chart-2">');
+    await expect(code(page)).toContainText('<GlowCard glowSize={72} glow="chart-2">');
     expect(query(page)).toBe("?glowSize=72&glow=chart-2");
   });
 
@@ -162,15 +178,15 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       '<Marquee label="Customer logos" speed="fast" reverse gap="lg">',
     );
 
-    await open(page, "/effects/marquee?speed=warp&gap=lg&fadeEdges=maybe");
+    await open(page, "/effects/marquee?speed=warp&gap=lg&edges=maybe");
     await expect(panel(page).getByRole("radio", { name: "Normal" })).toBeChecked();
     await expect(panel(page).getByRole("radio", { name: "Large" })).toBeChecked();
     await expect.poll(() => query(page)).toBe("?gap=lg");
     await expect(code(page)).toContainText('<Marquee label="Customer logos" gap="lg">');
 
-    await open(page, "/effects/spotlight-card?glowSize=200&intensity=0.3&glow=%23ff0000");
+    await open(page, "/effects/glow-card?glowSize=200&intensity=0.3&glow=%23ff0000");
     await expect.poll(() => query(page)).toBe("?intensity=0.3");
-    await expect(code(page)).toContainText("<SpotlightCard intensity={0.3}>");
+    await expect(code(page)).toContainText("<GlowCard intensity={0.3}>");
 
     await open(page, "/effects/text-shimmer?children=Launch%20day&as=h2");
     await expect(stage(page).locator("h2[data-slot=text-shimmer]")).toHaveText("Launch day");
@@ -258,9 +274,9 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
   test('lists every family under "EFFECTS" with the current one open, then "All effects"', async ({
     page,
   }) => {
-    await open(page, "/effects/spotlight-card");
+    await open(page, "/effects/glow-card");
     const menu = page.getByRole("navigation", { name: "Effects" });
-    for (const family of ["Text", "Backgrounds", "Cards", "Carousels", "Feedback"]) {
+    for (const family of ["Text", "Cards", "Carousels"]) {
       await expect(menu.getByRole("button", { name: family })).toBeVisible();
     }
     await expect(menu.getByRole("button", { name: "Cards" })).toHaveAttribute(
@@ -271,7 +287,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       "aria-expanded",
       "false",
     );
-    await expect(menu.getByRole("link", { name: "Spotlight card" })).toHaveAttribute(
+    await expect(menu.getByRole("link", { name: "Glow card" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -292,7 +308,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     page,
     request,
   }) => {
-    await open(page, "/effects/spotlight-card");
+    await open(page, "/effects/glow-card");
     await expect(
       page.getByRole("navigation", { name: "Breadcrumb" }).getByRole("listitem"),
     ).toHaveText(["Effects", "Cards"]);
@@ -327,10 +343,10 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await expect(page.getByRole("radio", { name: "Radix" })).toHaveCount(0);
 
     // The page's Markdown copy is still served.
-    const markdown = await request.get("/effects/spotlight-card.md");
+    const markdown = await request.get("/effects/glow-card.md");
     expect(markdown.status()).toBe(200);
     const text = await markdown.text();
-    expect(text).toContain("# Spotlight card");
+    expect(text).toContain("# Glow card");
     expect(text).toContain("## Reduced motion");
   });
 
@@ -389,7 +405,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
         await page.setViewportSize({ width, height: 1000 });
         await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
         for (const effect of galleryEffects) {
-          await open(page, `/effects/${effect.name}`);
+          await open(page, effectHref(effect));
           if (look === "high-contrast") {
             await page
               .getByTestId("playground-toolbar")

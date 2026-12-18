@@ -16,6 +16,7 @@ test.describe("US-SITE-36 Narrow search with scope chips and typed filters", () 
       "All",
       "Components",
       "Examples",
+      "Motion",
       "Icons",
       "Styling",
       "Docs",

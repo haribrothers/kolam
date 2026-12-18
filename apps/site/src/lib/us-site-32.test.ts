@@ -184,11 +184,13 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
     expect(heldBackSections({ shippedPhase: 12 }).size).toBe(0);
     // Production holds the data, motion, effects, looks, type and icon pages back until phase 3,
     // in header order; staging shows them.
-    expect([...heldBackSections({ shippedPhase: 2 }, "production")].slice(0, 8)).toEqual([
+    expect([...heldBackSections({ shippedPhase: 2 }, "production")].slice(0, 10)).toEqual([
       ["/data/tables", "ships in phase 3"],
       ["/data/charts", "ships in phase 3"],
       ["/motion", "ships in phase 3"],
       ["/effects", "ships in phase 3"],
+      ["/backgrounds", "ships in phase 3"],
+      ["/interactions", "ships in phase 3"],
       ["/looks", "ships in phase 3"],
       ["/type", "ships in phase 3"],
       ["/icons", "ships in phase 3"],
@@ -201,7 +203,15 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
     expect(heldBackSections({ shippedPhase: 2 }, "production").get("/avatars")).toBe(
       "ships in phase 3",
     );
-    for (const path of ["/motion", "/motion/playground", "/effects", "/icons", "/illustrations"]) {
+    for (const path of [
+      "/motion",
+      "/motion/playground",
+      "/effects",
+      "/backgrounds",
+      "/interactions",
+      "/icons",
+      "/illustrations",
+    ]) {
       expect(staging.has(path)).toBe(false);
     }
     expect(staging.get("/blocks")).toBe("ships in phase 4");

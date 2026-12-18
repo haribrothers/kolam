@@ -1,28 +1,34 @@
 import type { ComponentPageData } from "./components/page-data.ts";
-import { effectFamilyLabel, effectTagLabel } from "./effects-gallery.ts";
+import { effectTagLabel, libraryFamilyLabel, libraryPageOf } from "./motion-library.ts";
 
-/** Up to three other effects: the same family first, then the rest, in the order given. */
+/**
+ * Up to three other items: the same family first, then the rest of the page, then the rest of the
+ * library, in the order given.
+ */
 export function relatedEffects<T extends Pick<ComponentPageData, "name" | "family">>(
   page: Pick<ComponentPageData, "name" | "family">,
   all: readonly T[],
 ): T[] {
-  const others = all.filter((other) => other.name !== page.name);
-  return [
-    ...others.filter((other) => other.family === page.family),
-    ...others.filter((other) => other.family !== page.family),
-  ].slice(0, 3);
+  const rank = (other: T) => {
+    if (other.family === page.family) return 0;
+    return libraryPageOf(other.family) === libraryPageOf(page.family) ? 1 : 2;
+  };
+  return all
+    .filter((other) => other.name !== page.name)
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, 3);
 }
 
 /**
- * The tags under an effect's lead: its family, then its own tags ("3D", the input such as
+ * The tags under an effect's lead: its family (a background's group), then its own tags ("3D", the input such as
  * "Pointer"). "Free" joins them once pricing ships.
  */
 export function effectTags(
-  page: Pick<ComponentPageData, "family" | "tags">,
+  page: Pick<ComponentPageData, "family" | "group" | "tags">,
   pricingShipped: boolean,
 ): string[] {
   return [
-    ...(page.family ? [effectFamilyLabel(page.family)] : []),
+    ...[libraryFamilyLabel(page) ?? []].flat(),
     ...(page.tags ?? []).map(effectTagLabel),
     ...(pricingShipped ? ["Free"] : []),
   ];

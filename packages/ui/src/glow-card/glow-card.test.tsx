@@ -3,16 +3,16 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
-import { SpotlightCard } from ".";
+import { GlowCard } from ".";
 
 afterEach(() => observeScreen.reset());
 
 function Card() {
   return (
-    <SpotlightCard data-testid="card">
+    <GlowCard data-testid="card">
       <p>Themes that follow you</p>
       <a href="#themes">Browse themes</a>
-    </SpotlightCard>
+    </GlowCard>
   );
 }
 
@@ -25,7 +25,7 @@ function move(x: number, y: number, pointerType = "mouse") {
   fireEvent.pointerMove(card(), { clientX: x, clientY: y, pointerType });
 }
 
-describe("US-MOT-09 SpotlightCard", () => {
+describe("US-MOT-09 GlowCard", () => {
   it("is a card whose glow is decorative", async () => {
     const { container } = render(<Card />);
     expect(card().className).toContain(
@@ -65,7 +65,7 @@ describe("US-MOT-09 SpotlightCard", () => {
   });
 
   it("takes a glow size, an intensity and a theme colour", () => {
-    render(<SpotlightCard data-testid="card" glowSize={80} intensity={0.3} glow="chart-3" />);
+    render(<GlowCard data-testid="card" glowSize={80} intensity={0.3} glow="chart-3" />);
     expect(card().style.getPropertyValue("--k-glow")).toBe(
       "color-mix(in oklab, var(--chart-3) 30%, transparent)",
     );
@@ -73,7 +73,7 @@ describe("US-MOT-09 SpotlightCard", () => {
   });
 
   it("keeps the intensity to 0.1 to 0.35 and the size to 30 to 90, so text stays readable", () => {
-    render(<SpotlightCard data-testid="card" glowSize={150} intensity={0.9} />);
+    render(<GlowCard data-testid="card" glowSize={150} intensity={0.9} />);
     expect(card().style.getPropertyValue("--k-glow")).toContain("var(--accent) 35%");
     expect(card().style.getPropertyValue("--k-glow-size")).toBe("90%");
   });

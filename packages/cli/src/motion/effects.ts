@@ -111,7 +111,7 @@ export async function checkEffects(
   return {
     effects: reports.map((report) => report.name),
     errors: reports.flatMap((report) => report.errors),
-    // An effect that looks for several slots, such as liquid-glass on dialogs and Select popups,
+    // An effect that looks for several slots, such as glass-refraction on dialogs and Select popups,
     // still does something while one of them is in the project, so it warns only when none is.
     warnings: reports.flatMap((report) =>
       report.targets.some((slot) => present.has(slot))
