@@ -7,6 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { blockRedirects } from "./block-redirects.ts";
 import { blockCategories, blockNav, blockSection, galleryBlocks } from "./blocks.ts";
 import type { RegistryItem } from "./registry-items.ts";
+import { searchDocuments, searchEntries } from "./search-index.ts";
 
 const folder = await mkdtemp(path.join(tmpdir(), "kolam-blocks-"));
 await writeFile(path.join(folder, "block.tsx"), "export const Block = () => null;\n");
@@ -78,6 +79,33 @@ describe("US-BLK-04 Hide blocks of kits that have not shipped", () => {
       "Hero sections stable",
       "Calendars internal",
       "Kanban boards internal",
+    ]);
+  });
+
+  it("gives a block's ⌘K result its status, until the block is stable", async () => {
+    const found = async (calendar: Status, environment: "staging" | "production") => {
+      const items = await index({ ...before, calendar }, environment === "staging");
+      const documents = searchDocuments({
+        docs: [],
+        items,
+        environment,
+        phaseContext: { shippedPhase: environment === "staging" ? 1 : 4 },
+      });
+      return searchEntries(documents).map(({ url, status }) => `${url} ${status}`);
+    };
+    expect(await found("internal", "staging")).toEqual([
+      "/blocks/calendars/calendar-01 internal",
+      "/blocks/calendars/calendar-02 internal",
+      "/blocks/hero-sections/hero-01 undefined",
+      "/blocks/kanban-boards/kanban-01 internal",
+    ]);
+    expect(await found("internal", "production")).toEqual([
+      "/blocks/hero-sections/hero-01 undefined",
+    ]);
+    expect(await found("preview", "production")).toEqual([
+      "/blocks/calendars/calendar-01 preview",
+      "/blocks/calendars/calendar-02 preview",
+      "/blocks/hero-sections/hero-01 undefined",
     ]);
   });
 

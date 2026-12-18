@@ -11,9 +11,7 @@ async function openSearch(page: Page) {
 test.describe("US-SITE-16 See grouped results as I type", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
-  test("groups matches by kind, components first, with no blocks before phase 4", async ({
-    page,
-  }) => {
+  test("groups matches by kind, components first and then blocks", async ({ page }) => {
     const dialog = await openSearch(page);
     await dialog.getByRole("combobox").fill("date");
     const groups = dialog.getByRole("listbox").getByRole("group");
@@ -21,7 +19,8 @@ test.describe("US-SITE-16 See grouped results as I type", () => {
     const components = groups.first().getByRole("option");
     await expect(components.nth(0)).toContainText("Date picker");
     await expect(components.nth(1)).toContainText("Date range picker");
-    await expect(dialog.getByRole("group", { name: "Blocks" })).toHaveCount(0);
+    await expect(groups.nth(1)).toHaveAccessibleName("Blocks");
+    await expect(groups.nth(1).getByRole("option")).toContainText(["Customers table"]);
   });
 
   test("shows a letter icon, the title and the path of each result", async ({ page }) => {

@@ -49,6 +49,8 @@ export interface SearchEntry {
   path: string;
   /** A Pro item: shows a "Pro" tag. Only set once Pro items are listed. */
   pro?: boolean;
+  /** A block that isn't stable yet: shows its status as a badge. */
+  status?: "internal" | "preview";
   /** What a Styling result is. */
   kind?: StylingKind;
   /**

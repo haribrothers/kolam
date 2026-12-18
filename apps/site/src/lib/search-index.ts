@@ -1,9 +1,9 @@
 import { isPhaseFlagOn, type PhaseContext } from "@internal/config/flags";
 import type { Index } from "fumadocs-core/search/server";
+import { blockUrl, galleryBlocks } from "./blocks.ts";
 import { libraryPath } from "./motion-library.ts";
-import { showsMotionPages } from "./motion-pages.ts";
+import { isSectionShown, showsMotionPages } from "./motion-pages.ts";
 import {
-  blockItems,
   categoryLabel,
   componentItems,
   effectItems,
@@ -57,7 +57,7 @@ const presetHeadings = ["Playground", "Usage", "Reduced motion", "Timing", "Rela
 /**
  * Everything search can find: the site's pages, examples, icons and styling as `site` gives them,
  * components (from the registry this build serves), the motion library (presets, effects,
- * backgrounds and interactions) where its pages are built, blocks once phase 4 ships, and the docs pages this build publishes. Pro tags show once phase 6 ships.
+ * backgrounds and interactions) where its pages are built, the gallery's blocks where its pages are shown, with the status of one that isn't stable, and the docs pages this build publishes. Pro tags show once phase 6 ships.
  */
 export function searchDocuments({
   docs,
@@ -108,9 +108,19 @@ export function searchDocuments({
         headings: presetHeadings,
       }),
     ),
-    ...(isPhaseFlagOn("blocks", phaseContext)
-      ? blockItems(items).map((item) => fromItem(item, "blocks", `/blocks/${item.name}`))
-      : []),
+    ...(isSectionShown("blocks", environment, phaseContext) ? galleryBlocks(items) : []).flatMap(
+      (block): SearchDocument[] => {
+        const item = items.find((entry) => entry.name === block.name);
+        if (!item) return [];
+        return [
+          {
+            ...fromItem(item, "blocks", blockUrl(block)),
+            path: `${searchGroupLabels.blocks} / ${block.categoryLabel}`,
+            ...(block.status === "stable" ? {} : { status: block.status }),
+          },
+        ];
+      },
+    ),
     ...docs.flatMap((page): SearchDocument[] => {
       const path = page.breadcrumb.join(" / ");
       return [

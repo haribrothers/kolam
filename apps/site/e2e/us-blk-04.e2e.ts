@@ -14,6 +14,35 @@ test.describe("US-BLK-04 Hide blocks of kits that have not shipped", () => {
     );
   });
 
+  test("marks an internal block's ⌘K result, and leaves the hidden kits out of the search", async ({
+    page,
+  }) => {
+    await page.goto("/blocks");
+    const dialog = page.getByRole("dialog", { name: "Search Kolam" });
+    await expect(async () => {
+      await page.locator("body").press("ControlOrMeta+k");
+      await expect(dialog).toBeVisible({ timeout: 500 });
+    }).toPass();
+    await dialog.getByRole("combobox").fill("hero-02");
+    const result = dialog
+      .getByRole("group", { name: "Blocks" })
+      .getByRole("option", { name: /Split hero with product shot/ });
+    await expect(result).toContainText("Blocks / Hero sections");
+    await expect(result.locator("[data-slot=badge]")).toHaveText("Internal");
+    // A component's result has none.
+    await dialog.getByRole("combobox").fill("button");
+    await expect(
+      dialog
+        .getByRole("group", { name: "Components" })
+        .getByRole("option")
+        .first()
+        .locator("[data-slot=badge]"),
+    ).toHaveCount(0);
+    await dialog.getByRole("combobox").fill("hero-02");
+    await result.click();
+    await expect(page).toHaveURL("/blocks/hero-sections/hero-02");
+  });
+
   test("answers 404 for a block or category the registry doesn't list", async ({ page }) => {
     for (const path of [
       "/blocks/calendars",

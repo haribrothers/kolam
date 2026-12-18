@@ -48,6 +48,7 @@ import {
   searchParams,
   searchPlaceholder,
 } from "../../lib/search";
+import { BlockStatusBadge } from "../blocks/block-status";
 import { FilterChips } from "../site-pages/filter-chips";
 import { IconGrid, type IconTile, packTileLimit } from "./search-icon-grid";
 import { ResultPicture } from "./search-pictures";
@@ -756,6 +757,7 @@ function ResultRow({
         </span>
         <span className="truncate text-muted-foreground text-xs">{entry.path}</span>
       </span>
+      <BlockStatusBadge status={entry.status} />
       {entry.pro ? (
         <Badge variant="outline" className="font-mono">
           Pro

@@ -21,7 +21,7 @@ const items: RegistryItem[] = [
     "booking-01",
     "Booking page with date and time slots",
     "block",
-    { category: "planning" },
+    { category: "application", group: "planning", preview: "/preview/booking-01" },
     true,
   ),
 ];

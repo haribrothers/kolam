@@ -1,4 +1,3 @@
-import { isPhaseFlagOn } from "@internal/config/flags";
 import { iconKeywords, iconNames, type KolamIconName } from "@kolamui/icons/data";
 import { curatedFonts, fontPairings, tokens } from "@kolamui/tokens";
 import { phaseContext, siteEnvironment } from "./build.ts";
@@ -9,7 +8,7 @@ import { readRegistryItems } from "./generated-data.ts";
 import { showsIconPages } from "./icon-pages.ts";
 import { showsLooksPage } from "./looks-page.ts";
 import { showcaseLookIds } from "./looks-showcase.ts";
-import { showsMotionPages } from "./motion-pages.ts";
+import { isSectionShown, showsMotionPages } from "./motion-pages.ts";
 import { nodeText } from "./node-text.ts";
 import { breadcrumbFor, pagesInOrder } from "./page-tree.ts";
 import { builtPresetPages } from "./preset-pages.ts";
@@ -54,7 +53,7 @@ export function docsPageInfo(page: DocsPage): DocsPageInfo {
 /** The scopes this build can narrow search to: a kind it doesn't publish has none. */
 function searchScopes(): ScopeId[] {
   const held: Partial<Record<ScopeId, boolean>> = {
-    blocks: !isPhaseFlagOn("blocks", phaseContext),
+    blocks: !isSectionShown("blocks", siteEnvironment, phaseContext),
     examples: !showsDataPages(siteEnvironment, phaseContext),
     motion: !showsMotionPages(siteEnvironment, phaseContext),
     icons: !showsIconPages(siteEnvironment, phaseContext),

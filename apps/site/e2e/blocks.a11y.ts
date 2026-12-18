@@ -9,6 +9,9 @@ const pages = [
   "/blocks/marketing",
   "/blocks/hero-sections",
   "/blocks/hero-sections/hero-02",
+  "/blocks/hero-sections/hero-02?view=code",
+  "/blocks?q=hero",
+  "/blocks?q=refnds",
 ];
 const blocks = ["hero-01", "hero-02"];
 

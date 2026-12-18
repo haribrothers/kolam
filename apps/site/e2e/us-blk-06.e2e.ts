@@ -39,6 +39,14 @@ test.describe("US-BLK-06 Preview a block at desktop, tablet and phone widths", (
     await expect(live(page)).toBeVisible();
   });
 
+  test("opens on Preview, with Code beside it", async ({ page }) => {
+    await page.goto(url);
+    const view = page.getByRole("radiogroup", { name: "View" });
+    await expect(view.getByRole("radio")).toHaveText(["Preview", "Code"]);
+    await expect(view.getByRole("radio", { name: "Preview" })).toBeChecked();
+    await expect(live(page)).toBeVisible();
+  });
+
   test("resizes the preview to 768 and 390 px, centred on the stage", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(url);

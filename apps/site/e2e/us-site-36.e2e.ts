@@ -11,10 +11,10 @@ test.describe("US-SITE-36 Narrow search with scope chips and typed filters", () 
     page,
   }) => {
     const dialog = await openSearch(page);
-    // Blocks waits for phase 4.
     await expect(chips(dialog)).toHaveText([
       "All",
       "Components",
+      "Blocks",
       "Examples",
       "Motion",
       "Icons",
