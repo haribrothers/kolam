@@ -13,9 +13,17 @@ import {
   blockSection,
   blocksPageUrl,
   countBlocks,
+  frameColumns,
   galleryBlocks,
 } from "@/lib/blocks";
 import { readRegistryItems } from "@/lib/generated-data";
+
+// Frames that share a row stack under 1024 px.
+const gridColumns = {
+  1: "grid-cols-1",
+  2: "grid-cols-1 lg:grid-cols-2",
+  3: "grid-cols-1 lg:grid-cols-3",
+} as const;
 
 interface CategoryPageProps {
   params: Promise<{ category: string }>;
@@ -69,7 +77,7 @@ export default async function BlockCategoryPage({ params }: CategoryPageProps) {
     >
       <BlocksLayout groups={blockNav(categories)} current={blockCategoryUrl(slug)}>
         {section.kind === "category" ? (
-          <div className="flex flex-col gap-6">
+          <div className={`grid gap-6 ${gridColumns[frameColumns(slug)]}`}>
             {section.category.blocks.map((block) => (
               <BlockFrame key={block.name} block={block} />
             ))}

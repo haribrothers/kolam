@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { gridOf } from "./support/block-preview";
 
 const frameOf = (page: Page, name: string) => page.locator(`[data-block="${name}"]`);
 const live = (page: Page, name: string) => frameOf(page, name).frameLocator("iframe");
@@ -154,12 +155,36 @@ test.describe("US-BLK-05 Show a category page of live block frames", () => {
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const started = watchPreviews(page);
-    for (const path of ["/blocks/hero-sections", "/blocks/data-tables", "/blocks/charts"]) {
+    for (const path of [
+      "/blocks/hero-sections",
+      "/blocks/features",
+      "/blocks/pricing",
+      "/blocks/cta-faq-footers",
+      "/blocks/authentication",
+      "/blocks/onboarding",
+      "/blocks/data-tables",
+      "/blocks/charts",
+    ]) {
       started.length = 0;
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       expect(started.length, path).toBeGreaterThan(0);
       expect(started.length, path).toBeLessThanOrEqual(6);
+    }
+  });
+
+  test("shows the sign-in forms two to a row, and in one column under 1024 px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/blocks/authentication");
+    const frames = page.locator("[data-block]");
+    await expect(frames).toHaveCount(4);
+    expect(await gridOf(frames)).toEqual({ columns: 2, rows: 2 });
+    for (const width of [1024, 1023, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect((await gridOf(frames)).columns, `${width} px`).toBe(width < 1024 ? 1 : 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   });
 

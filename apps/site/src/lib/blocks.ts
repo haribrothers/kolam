@@ -39,6 +39,17 @@ const categoryLabels: Readonly<Record<string, string>> = {
 };
 const categoryOrder = Object.keys(categoryLabels);
 
+/**
+ * The categories whose blocks are narrow enough to sit beside each other on their page, and in how
+ * many columns. Every other category has one frame per row.
+ */
+const categoryColumns: Readonly<Record<string, 2 | 3>> = { authentication: 2 };
+
+/** How many frames a category's page shows per row from 1024 px. */
+export function frameColumns(slug: string): 1 | 2 | 3 {
+  return categoryColumns[slug] ?? 1;
+}
+
 /** What a block's badge says: nothing once it is stable. */
 export type BlockStatus = "internal" | "preview" | "stable";
 

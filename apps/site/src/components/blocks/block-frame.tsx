@@ -12,7 +12,7 @@ export function BlockFrame({ block }: { block: Block }) {
       data-slot="block-frame"
       data-block={block.name}
       aria-labelledby={`${block.name}-title`}
-      className="@container overflow-hidden rounded-card border border-border bg-surface"
+      className="@container overflow-hidden rounded-card border border-border bg-background"
     >
       <div className="flex items-center gap-2 border-border border-b bg-background-sunken py-1.5 ps-4 pe-2">
         <div className="me-auto flex min-w-0 items-center gap-x-2.5 @max-[35rem]:flex-col @max-[35rem]:items-start">

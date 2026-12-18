@@ -10,15 +10,41 @@ const pages = [
   "/blocks/hero-sections",
   "/blocks/hero-sections/hero-02",
   "/blocks/hero-sections/hero-02?view=code",
+  "/blocks/features",
+  "/blocks/pricing",
+  "/blocks/cta-faq-footers",
+  "/blocks/authentication",
+  "/blocks/onboarding",
   "/blocks?q=hero",
   "/blocks?q=refnds",
 ];
-const blocks = ["hero-01", "hero-02"];
+const blocks = [
+  "hero-01",
+  "hero-02",
+  "features-02",
+  "pricing-02",
+  "testimonials-01",
+  "cta-01",
+  "faq-01",
+  "footer-02",
+  "sign-in-01",
+  "sign-up-01",
+  "otp-01",
+  "reset-01",
+  "onboarding-02",
+];
 
 async function settled(page: Page) {
   await page.waitForLoadState("networkidle");
+  // A preview far below the fold shows its placeholder, which pulses until someone scrolls to it.
   await page.waitForFunction(() =>
-    document.getAnimations().every((animation) => animation.playState !== "running"),
+    document
+      .getAnimations()
+      .every(
+        (animation) =>
+          animation.playState !== "running" ||
+          animation.effect?.getComputedTiming().endTime === Number.POSITIVE_INFINITY,
+      ),
   );
 }
 

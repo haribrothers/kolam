@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { blockRedirects } from "./block-redirects.ts";
-import { blockPreviewUrl, previewHeight } from "./blocks.ts";
+import { blockPreviewUrl, frameColumns, previewHeight } from "./blocks.ts";
 
 const blocks = fileURLToPath(new URL("../../../../packages/ui/blocks/", import.meta.url));
 const site = fileURLToPath(new URL("../../", import.meta.url));
@@ -52,6 +52,14 @@ describe("US-BLK-05 Show a category page of live block frames", () => {
     expect(redirects.get("/blocks/hero-02")).toBe("/blocks/hero-sections/hero-02");
     expect(redirects.get("/blocks/data-table-01")).toBe("/blocks/data-tables/data-table-01");
     expect(redirects.get("/blocks/table-basic")).toBe("/data/tables#table-basic");
+  });
+
+  it("shows the sign-in forms two to a row, and every other category one to a row", () => {
+    expect(frameColumns("authentication")).toBe(2);
+    for (const { name, meta } of gallery) {
+      if (meta?.category === "authentication" || meta?.group === "authentication") continue;
+      expect(frameColumns(meta?.group ?? meta?.category ?? ""), name).toBe(1);
+    }
   });
 
   it("takes a preview's height only from a message of that block, and only a sane one", () => {
