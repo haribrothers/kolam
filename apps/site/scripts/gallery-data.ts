@@ -57,6 +57,8 @@ export function galleryBlock(
   libraries: BuiltOnLibrary[] = [],
 ): GalleryBlock | undefined {
   if (item.kind !== "block" || typeof item.meta?.preview !== "string") return undefined;
+  // A block of the block gallery previews on a page of its own, not on a card here.
+  if (item.meta.preview === `/preview/${item.name}`) return undefined;
   const features = Array.isArray(item.meta.features)
     ? item.meta.features.filter((feature): feature is string => typeof feature === "string")
     : [];

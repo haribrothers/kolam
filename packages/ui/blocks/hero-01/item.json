@@ -1,0 +1,21 @@
+{
+  "name": "hero-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Centered hero with kolam dot grid",
+  "summary": "A centred hero with a navigation bar, an announcement, two actions and a row of customer names. A kolam line traces once over a dot grid behind the headline, and the links move into a sheet on phones.",
+  "packages": ["@kolamui/motion"],
+  "uses": ["badge", "button", "icon", "navigation-menu", "sheet"],
+  "meta": {
+    "category": "marketing",
+    "group": "hero-sections",
+    "preview": "/preview/hero-01",
+    "thumbnail": "/thumbnails/blocks/hero-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-18",
+    "keywords": ["hero", "landing page", "header", "marketing", "dot grid", "headline"]
+  }
+}
