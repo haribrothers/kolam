@@ -4,6 +4,7 @@ import { EffectsGallery, EffectsGalleryActions } from "@/components/effects/effe
 import { pageHeadings } from "@/components/site-pages/page-headings";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
+import { libraryGallery } from "@/lib/components/library-gallery";
 import { showsMotionPages } from "@/lib/motion-pages";
 
 export const metadata: Metadata = {
@@ -17,7 +18,7 @@ export default function EffectsPage() {
   if (!showsMotionPages(siteEnvironment, phaseContext)) notFound();
   return (
     <SitePage {...pageHeadings.effects} actions={<EffectsGalleryActions />} current="/effects">
-      <EffectsGallery page="effects" />
+      <EffectsGallery {...libraryGallery("effects")} />
     </SitePage>
   );
 }

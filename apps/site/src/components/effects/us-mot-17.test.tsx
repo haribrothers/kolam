@@ -2,6 +2,7 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { componentEffectNavGroup } from "../../lib/component-effects";
+import { galleryEffectsOn } from "../../lib/effects-gallery";
 import { GroupedNav } from "../components-docs/grouped-nav";
 import { componentEffectPlaygrounds } from "./component-effect-playgrounds";
 import { EffectsGallery } from "./effects-gallery";
@@ -26,6 +27,7 @@ const cards = [
   },
 ];
 const [, ...soonCards] = cards;
+const effects = galleryEffectsOn("interactions");
 
 beforeAll(() => {
   // jsdom has neither; the gallery only needs them to exist.
@@ -51,8 +53,8 @@ beforeAll(() => {
 afterEach(() => cleanup());
 
 describe("US-MOT-17 the gallery's Component effects section", () => {
-  it("has ripple as a link, and an effect still to come marked Soon and not a link", () => {
-    render(<EffectsGallery page="interactions" componentEffects={cards} />);
+  it("links ripple's page from its card, and marks an effect still to come Soon, with no link", () => {
+    render(<EffectsGallery page="interactions" effects={effects} componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
     expect(within(section).getByRole("heading", { level: 2 }).textContent).toBe(
       "Component effects",
@@ -61,8 +63,8 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
     const shown = within(section).getAllByTestId("component-effect-card");
     expect(shown.map((card) => card.getAttribute("data-effect"))).toEqual(["ripple", "glow"]);
     const [ripple, ...soon] = shown;
-    expect(ripple?.tagName).toBe("A");
-    expect(ripple?.getAttribute("href")).toBe("/interactions/ripple");
+    const link = within(ripple as HTMLElement).getByRole("link", { name: "Ripple" });
+    expect(link.getAttribute("href")).toBe("/interactions/ripple");
     expect(ripple?.querySelector('[data-slot="soon"]')).toBeNull();
     for (const card of soon) {
       expect(card.tagName).toBe("DIV");
@@ -78,22 +80,25 @@ describe("US-MOT-17 the gallery's Component effects section", () => {
     }
   });
 
-  it("shows ripple's card as a still Save changes button, with no ink at rest", () => {
-    render(<EffectsGallery page="interactions" componentEffects={cards} />);
+  it("shows ripple's card as a real Save changes button, with no ink at rest", () => {
+    render(<EffectsGallery page="interactions" effects={effects} componentEffects={cards} />);
     const ripple = screen
       .getAllByTestId("component-effect-card")
       .find((card) => card.getAttribute("data-effect") === "ripple");
     const button = ripple?.querySelector('[data-slot="button"]');
     expect(button?.textContent).toBe("Save changes");
-    // The card is the link, so the button in its picture is not a second control.
-    expect(button?.tagName).toBe("SPAN");
-    expect(ripple?.querySelector('[data-slot="effect-preview"]')?.hasAttribute("inert")).toBe(true);
+    // The card is live: its button takes the pointer and the keyboard, and sits in no link.
+    expect(button?.tagName).toBe("BUTTON");
+    expect(button?.closest("a")).toBeNull();
+    expect(ripple?.querySelector('[data-slot="effect-preview"]')?.hasAttribute("inert")).toBe(
+      false,
+    );
     expect(ripple?.hasAttribute("data-playing")).toBe(false);
     expect(ripple?.querySelector('[data-slot="ripple-ink"]')).toBeNull();
   });
 
   it("keeps the effects count for the effects, and leaves the section out while none is out", () => {
-    render(<EffectsGallery page="interactions" componentEffects={soonCards} />);
+    render(<EffectsGallery page="interactions" effects={effects} componentEffects={soonCards} />);
     expect(screen.queryByTestId("component-effects")).toBeNull();
     expect(screen.getByTestId("effect-count").textContent).toMatch(/^\d+ interactions$/);
   });

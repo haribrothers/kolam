@@ -67,6 +67,24 @@ export function motionMomentRows(tokens: Tokens): MotionMomentRow[] {
   }));
 }
 
+export interface ComponentMomentRow extends MotionMomentRow {
+  /** The components that read it, by title, each with a page. */
+  components: { name: string; title: string }[];
+}
+
+/** Each motion moment with the components whose docs say they read it. */
+export function componentMomentRows(
+  tokens: Tokens,
+  pages: readonly { name: string; title: string; moments?: readonly { tokens: string[] }[] }[],
+): ComponentMomentRow[] {
+  return motionMomentRows(tokens).map((row) => ({
+    ...row,
+    components: pages
+      .filter((page) => page.moments?.some((moment) => moment.tokens.includes(row.token)))
+      .map(({ name, title }) => ({ name, title })),
+  }));
+}
+
 /** The example under Motion moments: a project's own moment values, set once on :root. */
 export const momentsExample = `/* app/globals.css */
 :root {

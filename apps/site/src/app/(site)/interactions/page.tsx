@@ -4,7 +4,7 @@ import { EffectsGallery, EffectsGalleryActions } from "@/components/effects/effe
 import { pageHeadings } from "@/components/site-pages/page-headings";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
-import { componentEffectGalleryCards } from "@/lib/components/catalog";
+import { libraryGallery } from "@/lib/components/library-gallery";
 import { showsMotionPages } from "@/lib/motion-pages";
 
 export const metadata: Metadata = {
@@ -22,7 +22,7 @@ export default function InteractionsPage() {
       actions={<EffectsGalleryActions />}
       current="/interactions"
     >
-      <EffectsGallery page="interactions" componentEffects={componentEffectGalleryCards()} />
+      <EffectsGallery {...libraryGallery("interactions")} />
     </SitePage>
   );
 }

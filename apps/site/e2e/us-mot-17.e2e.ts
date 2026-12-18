@@ -370,17 +370,20 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     await expect(page.locator('[data-testid="effect-card"][data-effect="ripple"]')).toHaveCount(0);
   });
 
-  test("every card is a link with nothing marked Soon; ripple opens its page", async ({ page }) => {
+  test("every card links its page with nothing marked Soon; ripple opens its page", async ({
+    page,
+  }) => {
     await openGallery(page);
     await expect(section(page).getByRole("link")).toHaveCount(3);
     await expect(section(page).locator('[data-slot="soon"], [data-soon]')).toHaveCount(0);
-    await expect(rippleCard(page)).toHaveAttribute("href", "/interactions/ripple");
-    await rippleCard(page).click();
+    const link = rippleCard(page).getByRole("link", { name: "Ripple" });
+    await expect(link).toHaveAttribute("href", "/interactions/ripple");
+    await link.click();
     await expect(page).toHaveURL(/\/interactions\/ripple$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Ripple");
   });
 
-  test("ripple's card is a still Save changes button until it is hovered, then plays a press with ink", async ({
+  test("ripple's card is a still Save changes button until it is hovered, then plays a press with ink and takes real ones", async ({
     page,
   }) => {
     await openGallery(page);
@@ -388,9 +391,8 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     const card = rippleCard(page);
     await card.scrollIntoViewIfNeeded();
     const picture = card.locator('[data-slot="effect-preview"]');
-    await expect(picture.locator('[data-slot="button"]')).toHaveText("Save changes");
-    await expect(picture).toHaveAttribute("inert", "");
-    await expect(picture).toHaveAttribute("aria-hidden", "true");
+    const button = picture.getByRole("button", { name: "Save changes" });
+    await expect(button).toBeVisible();
     // At rest: nothing moves, and there is no ink.
     await expect(card).not.toHaveAttribute("data-playing");
     await page.waitForTimeout(600);
@@ -399,8 +401,12 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
 
     await card.hover();
     await expect(card).toHaveAttribute("data-playing", "");
-    await expect(picture.locator('[data-slot="ripple-ink"]')).not.toHaveCount(0);
+    await expect(picture.locator('[data-slot="ripple-ink"]')).toHaveCount(1);
+    // The button is live: a real press adds ink of its own.
+    await button.click();
+    await expect(picture.locator('[data-slot="ripple-ink"]')).toHaveCount(2);
 
+    await button.blur();
     await page.mouse.move(5, 5);
     await expect(card).not.toHaveAttribute("data-playing");
     await expect(inks(page)).toHaveCount(0);
@@ -410,10 +416,17 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     await openGallery(page);
     await page.addStyleTag({ content: ":root{--ripple-duration:5s}" });
     const card = rippleCard(page);
-    await card.focus();
+    const button = card.getByRole("button", { name: "Save changes" });
+    await button.focus();
     await expect(card).toHaveAttribute("data-playing", "");
-    await expect(card.locator('[data-slot="ripple-ink"]')).not.toHaveCount(0);
-    await card.blur();
+    await expect(card.locator('[data-slot="ripple-ink"]')).toHaveCount(1);
+    await page.keyboard.press("Enter");
+    await expect(card.locator('[data-slot="ripple-ink"]')).toHaveCount(2);
+    // Moving on to the card's own link keeps it playing; leaving the card stops it.
+    await page.keyboard.press("Tab");
+    await expect(card.getByRole("link")).toBeFocused();
+    await expect(card).toHaveAttribute("data-playing", "");
+    await card.getByRole("link").blur();
     await expect(card).not.toHaveAttribute("data-playing");
     await expect(inks(page)).toHaveCount(0);
   });
@@ -425,7 +438,7 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     await openGallery(page);
     const card = rippleCard(page);
     await card.hover();
-    await card.focus();
+    await card.getByRole("button", { name: "Save changes" }).click();
     await page.waitForTimeout(400);
     await expect(card).not.toHaveAttribute("data-playing");
     await expect(inks(page)).toHaveCount(0);

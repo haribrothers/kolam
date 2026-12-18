@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@internal/ui/components/button";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
@@ -9,8 +10,9 @@ import { NumberRoll } from "@internal/ui/components/number-roll";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import type { CSSProperties, ReactNode } from "react";
-import { sampleLogos } from "../../../lib/effect-samples";
+import { MotionConfig } from "@kolamui/motion";
+import { type CSSProperties, type ReactNode, useState } from "react";
+import { heroSample, sampleLogos } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark } from "../wordmarks";
 
@@ -22,35 +24,52 @@ import { Wordmark } from "../wordmarks";
  */
 export interface SceneProps {
   playing: boolean;
+  /**
+   * On a touch screen: the card is in view, so what it attaches to its own buttons should already
+   * be there for the first tap.
+   */
+  ready?: boolean;
 }
 
-/** A landing page whose hero sits on the pulli field, the window running off the foot. */
-function PulliScene() {
+/**
+ * What a background's card puts on top of it: a page's bar, then a headline and its lead marked
+ * `data-quiet`, so the card shows how readable the text stays over that background.
+ */
+function HeroOverBackground({ title, body }: { title: string; body: string }) {
   return (
-    <Browser className="inset-x-5 top-5 -bottom-10">
-      <div className="flex h-8 shrink-0 items-center gap-3 border-border border-b px-3.5">
+    <>
+      <span className="absolute inset-x-0 top-0 flex h-9 items-center gap-2.5 border-border border-b bg-surface px-4">
         <Bar w="w-12" tone="strong" />
-        <span className="ms-auto flex items-center gap-2.5 @max-2xs:hidden">
+        <span className="ms-auto flex items-center gap-2.5">
           <Bar w="w-7" />
           <Bar w="w-9" />
-          <Bar w="w-6" />
         </span>
-        <span className="h-4 w-11 rounded-control bg-primary @max-2xs:ms-auto" />
-      </div>
-      <PulliField
-        columns={15}
-        rows={9}
-        className="flex flex-1 flex-col items-center justify-center gap-2 px-6 pb-10"
-      >
-        <Bar w="w-36" className="h-2.5 bg-muted-foreground" />
-        <Bar w="w-24" className="h-2.5 bg-muted-foreground" />
-        <Bar w="w-40" className="mt-1.5" />
-        <span className="mt-2.5 flex gap-2">
-          <span className="h-5 w-14 rounded-control bg-primary" />
-          <span className="h-5 w-12 rounded-control border border-input bg-surface" />
+        <span className="h-4 w-11 rounded-control bg-primary" />
+      </span>
+      <span data-quiet="" className="flex max-w-full flex-col items-center gap-1.5 text-center">
+        <span className="font-semibold text-2xl text-foreground tracking-tight @md:text-4xl">
+          {title}
         </span>
-      </PulliField>
-    </Browser>
+        <span className="text-muted-foreground text-sm @md:text-base">{body}</span>
+      </span>
+      <span className="mt-4 flex gap-2">
+        <span className="h-6 w-18 rounded-control bg-primary" />
+        <span className="h-6 w-16 rounded-control border border-input bg-surface" />
+      </span>
+    </>
+  );
+}
+
+/** A landing page's hero on the pulli field. */
+function PulliScene() {
+  return (
+    <PulliField
+      columns={22}
+      rows={10}
+      className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-9"
+    >
+      <HeroOverBackground title={heroSample.title} body={heroSample.body} />
+    </PulliField>
   );
 }
 
@@ -308,51 +327,95 @@ function SettingsPage({ children }: { children: ReactNode }) {
 }
 
 /**
- * The theme being published, the spinner turning beside the words. Its turn is essential motion,
- * so it goes on turning (slower) when motion is reduced; the poster holds it paused instead.
+ * The theme being published, the spinner turning beside the words; its button stops and starts
+ * it. The turn is essential motion, so it goes on (slower) when motion is reduced; the poster
+ * holds it paused instead.
  */
 function SpinnerScene({ playing }: SceneProps) {
+  const [busy, setBusy] = useState(true);
   return (
     <SettingsPage>
       <span
         data-poster={playing ? undefined : ""}
-        className="flex data-poster:[&_*]:[animation-play-state:paused]"
+        className="flex h-10 items-center data-poster:[&_*]:[animation-play-state:paused]"
       >
-        <KolamSpinner size={40} delay={0} label="Publishing theme" />
+        {busy ? (
+          <KolamSpinner size={40} delay={0} label="Publishing theme" />
+        ) : (
+          <Bar w="w-16" tone="strong" />
+        )}
       </span>
-      <span className="font-semibold text-foreground text-xs">Publishing theme…</span>
-      <Bar w="w-24" />
-      <span className="mt-1.5 h-5 w-28 rounded-control border border-input bg-surface" />
+      <span className="font-semibold text-foreground text-xs">
+        {busy ? "Publishing theme…" : "Draft saved"}
+      </span>
+      <Button
+        size="sm"
+        variant={busy ? "outline" : "default"}
+        className="mt-1.5"
+        onClick={() => setBusy((on) => !on)}
+      >
+        {busy ? "Cancel" : "Publish theme"}
+      </Button>
     </SettingsPage>
   );
 }
 
-/** The theme published: the loop traces, then the check inside it. */
-function CheckScene() {
+/** The theme published: the loop traces, then the check inside it. Its button draws it again. */
+function CheckScene({ playing }: SceneProps) {
+  const [presses, setPresses] = useState(0);
   return (
     <SettingsPage>
-      <KolamCheck size={40} label="Theme published" />
+      {/* Said aloud only once someone has pressed the button, not as the page loads. */}
+      <span className="flex" aria-hidden={presses === 0 ? "true" : undefined}>
+        <MotionConfig reducedMotion={playing ? "user" : "always"}>
+          <KolamCheck
+            key={`${playing ? "playing" : "poster"} ${presses}`}
+            size={40}
+            label="Theme published"
+          />
+        </MotionConfig>
+      </span>
       <span className="font-semibold text-foreground text-xs">Theme published</span>
-      <Bar w="w-28" />
-      <span className="mt-1.5 h-5 w-20 rounded-control bg-primary" />
+      <Button size="sm" className="mt-1.5" onClick={() => setPresses((count) => count + 1)}>
+        Publish again
+      </Button>
     </SettingsPage>
   );
 }
 
-/** An empty projects page, its pattern traced a quarter of the way round. */
-function PatternScene() {
+/**
+ * An empty projects page, its pattern traced a quarter of the way round. Its button starts a
+ * project, which completes the pattern, and then clears the page again.
+ */
+function PatternScene({ playing }: SceneProps) {
+  const [started, setStarted] = useState(false);
   return (
     <Browser className="start-5 top-5 -end-10 -bottom-10">
       <AppBar />
       <div className="flex flex-1 flex-col items-center justify-center gap-1.5 px-5 pb-10 text-center">
-        <KolamPattern name="lotus" animate unfinished className="size-12" />
-        <span className="mt-2 font-semibold text-foreground text-xs">No projects yet</span>
+        <MotionConfig reducedMotion={playing ? "user" : "always"}>
+          <KolamPattern
+            key={`${playing ? "playing" : "poster"} ${started}`}
+            name="lotus"
+            animate
+            unfinished={!started}
+            className="size-12"
+          />
+        </MotionConfig>
+        <span className="mt-2 font-semibold text-foreground text-xs">
+          {started ? "Your first project" : "No projects yet"}
+        </span>
         <span className="text-[0.6875rem] text-muted-foreground leading-snug">
-          Start one and it will show here.
+          {started ? "The pattern is complete." : "Start one and it will show here."}
         </span>
-        <span className="mt-2 rounded-control bg-primary px-2.5 py-1 font-medium text-[0.6875rem] text-primary-foreground leading-none">
-          New project
-        </span>
+        <Button
+          size="sm"
+          variant={started ? "outline" : "default"}
+          className="mt-2"
+          onClick={() => setStarted((on) => !on)}
+        >
+          {started ? "Clear" : "New project"}
+        </Button>
       </div>
     </Browser>
   );

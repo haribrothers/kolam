@@ -4,6 +4,7 @@ import { EffectsGallery, EffectsGalleryActions } from "@/components/effects/effe
 import { pageHeadings } from "@/components/site-pages/page-headings";
 import { SitePage } from "@/components/site-pages/site-page";
 import { phaseContext, siteEnvironment } from "@/lib/build";
+import { libraryGallery } from "@/lib/components/library-gallery";
 import { showsMotionPages } from "@/lib/motion-pages";
 
 export const metadata: Metadata = {
@@ -21,7 +22,7 @@ export default function BackgroundsPage() {
       actions={<EffectsGalleryActions />}
       current="/backgrounds"
     >
-      <EffectsGallery page="backgrounds" />
+      <EffectsGallery {...libraryGallery("backgrounds")} />
     </SitePage>
   );
 }

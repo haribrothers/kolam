@@ -386,28 +386,28 @@ test.describe("US-MOT-18 the gallery and the menu", () => {
       ["glass-refraction", "Glass refraction"],
       ["specular", "Specular"],
     ] as const) {
-      const card = section.locator(`[data-effect="${name}"]`);
-      await expect(card).toHaveAttribute("href", `/interactions/${name}`);
-      await card.click();
+      const link = section.locator(`[data-effect="${name}"]`).getByRole("link", { name: title });
+      await expect(link).toHaveAttribute("href", `/interactions/${name}`);
+      await link.click();
       await expect(page).toHaveURL(new RegExp(`/interactions/${name}$`));
       await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
       await page.goBack();
     }
   });
 
-  test("glass refraction's card bends its pill while it plays", async ({ page }) => {
+  test("glass refraction's card bends its toolbar while it plays", async ({ page }) => {
     await page.goto("/interactions");
     const card = page.locator(
       '[data-testid="component-effect-card"][data-effect="glass-refraction"]',
     );
     await card.scrollIntoViewIfNeeded();
-    const pill = card.locator("[data-float]");
-    expect(await filterId(pill)).toBe("");
+    const toolbar = card.locator("[data-float]");
+    expect(await filterId(toolbar)).toBe("");
     await card.hover();
     await expect(card).toHaveAttribute("data-playing", "");
-    await expect.poll(() => filterId(pill)).not.toBe("");
+    await expect.poll(() => filterId(toolbar)).not.toBe("");
     await page.mouse.move(5, 5);
-    await expect.poll(() => filterId(pill)).toBe("");
+    await expect.poll(() => filterId(toolbar)).toBe("");
   });
 
   test("the effect menu links Ripple, Glass refraction and Specular", async ({ page }) => {

@@ -37,14 +37,14 @@ afterEach(() => cleanup());
 
 describe("US-MOT-18 the gallery's Component effects section", () => {
   it("links ripple, glass refraction and specular to their pages, with nothing marked Soon", () => {
-    render(<EffectsGallery page="interactions" componentEffects={cards} />);
+    render(<EffectsGallery page="interactions" effects={[]} componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
     expect(screen.getByTestId("component-effect-count").textContent).toBe("3 effects");
     const shown = within(section).getAllByTestId("component-effect-card");
-    expect(shown.map((card) => [card.tagName, card.getAttribute("href")])).toEqual([
-      ["A", "/interactions/ripple"],
-      ["A", "/interactions/glass-refraction"],
-      ["A", "/interactions/specular"],
+    expect(shown.map((card) => within(card).getByRole("link").getAttribute("href"))).toEqual([
+      "/interactions/ripple",
+      "/interactions/glass-refraction",
+      "/interactions/specular",
     ]);
     expect(section.querySelector('[data-slot="soon"], [data-soon]')).toBeNull();
     const glass = shown.slice(1).map((card) => ({
@@ -64,7 +64,7 @@ describe("US-MOT-18 the gallery's Component effects section", () => {
   });
 
   it("shows each glass card's picture in the Glass look, with a real glass layer in it", () => {
-    render(<EffectsGallery page="interactions" componentEffects={cards} />);
+    render(<EffectsGallery page="interactions" effects={[]} componentEffects={cards} />);
     const card = (name: string) =>
       screen
         .getAllByTestId("component-effect-card")

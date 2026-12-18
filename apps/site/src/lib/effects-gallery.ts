@@ -18,6 +18,10 @@ export interface GalleryEffect {
   family: EffectFamily;
   /** A background's group. */
   group?: string;
+  /** The item's tags; a card shows "3D" and "WebGL". */
+  tags?: readonly string[];
+  /** Other words that find it. */
+  keywords?: readonly string[];
 }
 
 export const galleryEffects: GalleryEffect[] = [
@@ -82,6 +86,20 @@ export const galleryEffects: GalleryEffect[] = [
 /** The cards of one page. Component effects have cards of their own on Interactions. */
 export function galleryEffectsOn(page: LibraryPageId): GalleryEffect[] {
   return galleryEffects.filter((effect) => libraryPageOf(effect.family).id === page);
+}
+
+/**
+ * The cards of the items a build has a page for, with the tags and keywords recorded from the
+ * registry: what isn't released there has no card and isn't counted.
+ */
+export function releasedEffects(
+  effects: readonly GalleryEffect[],
+  pages: readonly { name: string; tags?: readonly string[]; keywords?: readonly string[] }[],
+): GalleryEffect[] {
+  return effects.flatMap((effect) => {
+    const page = pages.find(({ name }) => name === effect.name);
+    return page ? [{ ...effect, tags: page.tags ?? [], keywords: page.keywords ?? [] }] : [];
+  });
 }
 
 /** Where a card goes: the item's page. */
