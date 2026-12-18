@@ -52,6 +52,20 @@ function Prose({ text }: { text: string }) {
   );
 }
 
+/** A component effect's playground, with what its page knows about it. */
+export function ComponentEffectPagePlayground({ page }: { page: ComponentEffectPage }) {
+  return (
+    <ComponentEffectPlayground
+      name={page.name}
+      path={libraryItemUrl(page.name, componentEffectsId)}
+      reducedMotion={page.reducedMotion}
+      code={page.usage}
+      siteUrl={siteUrl}
+      themes={playgroundThemes}
+    />
+  );
+}
+
 /**
  * A component effect's page: its playground with real components, then installation, how it
  * works, its reduced-motion form, browsers, how to write one and accessibility. It has no props:
@@ -112,14 +126,7 @@ export function ComponentEffectDocPage({ page }: { page: ComponentEffectPage }) 
                 <h2 id="playground-heading" className="sr-only">
                   {title.playground}
                 </h2>
-                <ComponentEffectPlayground
-                  name={page.name}
-                  path={libraryItemUrl(page.name, componentEffectsId)}
-                  reducedMotion={page.reducedMotion}
-                  code={page.usage}
-                  siteUrl={siteUrl}
-                  themes={playgroundThemes}
-                />
+                <ComponentEffectPagePlayground page={page} />
               </section>
 
               <Section id="installation" title={title.installation}>

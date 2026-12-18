@@ -3,6 +3,7 @@
 import { Button } from "@internal/ui/components/button";
 import { Drawer, DrawerBody, DrawerContent, DrawerHeader } from "@internal/ui/components/drawer";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
+import Link from "next/link";
 import {
   type ReactNode,
   type RefObject,
@@ -17,10 +18,12 @@ import {
 import {
   CloseIcon,
   CodeIcon,
+  ExpandIcon,
   PanelRightIcon,
   PreviewIcon,
   SlidersIcon,
 } from "@/components/site/icons";
+import { markExpanded } from "@/lib/live-playground/expanded";
 
 /** The sticky site header's height: the stage sits just under it while the phone sheet is open. */
 const headerHeight = 64;
@@ -94,6 +97,42 @@ function ChangedCount({ count, testId }: { count: number; testId: string }) {
   );
 }
 
+/** On an expanded page: the item's name in the bar, and the way back to the item's page. */
+export interface ExpandedFrame {
+  title: string;
+  /** The item's page with the current settings in its query string. */
+  closeHref: string;
+}
+
+/**
+ * Opens a playground on its own full-width page, with the current settings in the address. A
+ * link, so it can open in a new tab.
+ */
+export function ExpandLink({
+  href,
+  iconOnly = false,
+  className,
+}: {
+  href: string;
+  /** Only the icon, with its name as a tooltip, where the bar has no room for the word. */
+  iconOnly?: boolean;
+  className?: string;
+}) {
+  return (
+    <Button
+      variant="outline"
+      size={iconOnly ? "icon" : "sm"}
+      aria-label={iconOnly ? "Expand" : undefined}
+      title={iconOnly ? "Expand" : undefined}
+      className={`${iconOnly ? "size-control-sm" : "gap-1.5"} ${className ?? ""}`}
+      render={<Link href={href} prefetch={false} onClick={markExpanded} data-testid="expand" />}
+    >
+      <ExpandIcon className="size-3.5" />
+      {iconOnly ? null : "Expand"}
+    </Button>
+  );
+}
+
 export interface PlaygroundFrameProps<T extends string> {
   /** The name of the playground's region, such as "Button preview". */
   label: string;
@@ -122,6 +161,8 @@ export interface PlaygroundFrameProps<T extends string> {
   onReset: () => void;
   /** Read out politely when it changes. */
   announcement?: string;
+  /** Fills the window, on a page of its own, instead of sitting in an item's page. */
+  expanded?: ExpandedFrame;
 }
 
 /**
@@ -131,6 +172,10 @@ export interface PlaygroundFrameProps<T extends string> {
  * right edge, and the Code tab hides it. Under 640 px a Customise button in the bar opens the same
  * tabs in a non-modal sheet from the bottom: the stage stays in view and usable above it, and the
  * sheet stays open until the reader closes it.
+ *
+ * Expanded, it fills the window: the bar starts with the item's name and ends with Close, the
+ * folded rail leaves the stage the whole width with one button at the edge, and the phone's sheet
+ * opens over the lower part of the stage.
  */
 export function PlaygroundFrame<T extends string>({
   label,
@@ -150,6 +195,7 @@ export function PlaygroundFrame<T extends string>({
   onRailOpenChange,
   onReset,
   announcement = "",
+  expanded,
 }: PlaygroundFrameProps<T>) {
   const wide = useWide();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -159,6 +205,9 @@ export function PlaygroundFrame<T extends string>({
   const customiseButton = useRef<HTMLButtonElement>(null);
   const sheetHeader = useRef<HTMLDivElement>(null);
   const previewArea = useRef<HTMLDivElement>(null);
+  const barElement = useRef<HTMLDivElement>(null);
+  // What stays above the stage while the sheet is open: the site header, or the expanded bar.
+  const [above, setAbove] = useState(headerHeight);
   const sheetId = useId();
   const headingId = useId();
   const railId = useId();
@@ -187,30 +236,33 @@ export function PlaygroundFrame<T extends string>({
       return;
     }
     setSheetHeights(measureSheet());
+    if (expanded) setAbove(barElement.current?.offsetHeight ?? 0);
     setSheetSnap(0);
     setSheetOpen(true);
   };
 
   // While the sheet is open the page gets room at the bottom, so anything can scroll clear of it.
+  // An expanded page never scrolls: its stage shrinks to what is left above the sheet.
+  const fillsWindow = expanded !== undefined;
   useLayoutEffect(() => {
-    if (sheetHeight === undefined) return;
+    if (sheetHeight === undefined || fillsWindow) return;
     const body = document.body;
     const before = body.style.paddingBottom;
     body.style.paddingBottom = `${sheetHeight}px`;
     return () => {
       body.style.paddingBottom = before;
     };
-  }, [sheetHeight]);
+  }, [sheetHeight, fillsWindow]);
 
   // Opening the sheet brings the stage up to just under the header.
   useLayoutEffect(() => {
-    if (!phoneSheet || !previewArea.current) return;
+    if (!phoneSheet || fillsWindow || !previewArea.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     window.scrollTo({
       top: previewArea.current.getBoundingClientRect().top + window.scrollY - headerHeight,
       behavior: reduce ? "instant" : "smooth",
     });
-  }, [phoneSheet]);
+  }, [phoneSheet, fillsWindow]);
 
   // Turning the phone measures the sheet again; a keyboard, which changes only the height, doesn't.
   useEffect(() => {
@@ -392,7 +444,9 @@ export function PlaygroundFrame<T extends string>({
         {...attributes}
         id={id}
         aria-label={label}
-        className={`overflow-hidden rounded-card border border-border ${className ?? ""}`}
+        className={`overflow-hidden ${
+          expanded ? "flex h-dvh flex-col" : "rounded-card border border-border"
+        } ${className ?? ""}`}
       >
         <Tabs
           value={view}
@@ -402,26 +456,49 @@ export function PlaygroundFrame<T extends string>({
           }}
           variant="pill"
           size="sm"
-          className="gap-0"
+          className={expanded ? "min-h-0 flex-1 gap-0" : "gap-0"}
         >
           <div
+            ref={barElement}
             data-testid="playground-bar"
-            className="flex flex-wrap items-center gap-2 border-border border-b p-2"
+            className={`flex shrink-0 flex-wrap items-center gap-2 border-border border-b p-2 ${
+              // The break between the phone's two rows has a gap on either side of it.
+              expanded ? "max-sm:gap-y-1" : ""
+            }`}
           >
+            {expanded ? (
+              // On a phone the name shares the first row with the actions and Close.
+              <h1 className="m-0 min-w-0 truncate ps-2 pe-2 font-semibold text-base text-foreground max-sm:flex-1">
+                {expanded.title}
+              </h1>
+            ) : null}
             {/* On phones the two tabs share the full width. */}
-            <div className="w-full sm:w-max [&_[data-slot=tabs-scroller]]:w-full sm:[&_[data-slot=tabs-scroller]]:w-auto">
+            <div
+              className={`sm:w-max sm:[&_[data-slot=tabs-scroller]]:w-auto ${
+                expanded
+                  ? "max-sm:order-3 max-sm:flex-1"
+                  : "w-full [&_[data-slot=tabs-scroller]]:w-full"
+              }`}
+            >
               <TabsList aria-label="Preview or code" className="w-full sm:w-max">
                 <TabsTab value="preview" className="flex-1 gap-1.5 px-3 sm:flex-none">
-                  <PreviewIcon className="size-3.5" />
+                  <PreviewIcon className="size-3.5 shrink-0" />
                   Preview
                 </TabsTab>
                 <TabsTab value="code" className="flex-1 gap-1.5 px-3 sm:flex-none">
-                  <CodeIcon className="size-3.5" />
+                  <CodeIcon className="size-3.5 shrink-0" />
                   Code
                 </TabsTab>
               </TabsList>
             </div>
-            {bar}
+            {expanded ? (
+              <>
+                <span aria-hidden="true" className="order-2 basis-full sm:hidden" />
+                <div className="contents max-sm:[&>*]:order-4">{bar}</div>
+              </>
+            ) : (
+              bar
+            )}
             {/* On phones Customise opens the sheet; the Code tab has nothing to customise. */}
             <Button
               ref={customiseButton}
@@ -433,22 +510,40 @@ export function PlaygroundFrame<T extends string>({
               data-testid="customise-button"
               className={`gap-1.5 aria-expanded:bg-muted aria-expanded:ring-1 aria-expanded:ring-foreground sm:hidden ${
                 codeTab ? "hidden" : ""
-              }`}
+              } ${expanded ? "max-sm:order-5" : ""}`}
             >
               <SlidersIcon className="size-3.5" />
-              Customise
+              {/* The expanded bar has room for the icon alone. */}
+              <span className={expanded ? "sr-only" : undefined}>Customise</span>
               <ChangedCount count={changed} testId="customise-count" />
             </Button>
-            {actions}
+            {expanded ? (
+              <div className="ms-auto flex items-center gap-2 max-sm:order-1">
+                {actions}
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5"
+                  render={<Link href={expanded.closeHref} data-testid="close-expanded" />}
+                >
+                  <CloseIcon className="size-3.5" />
+                  Close
+                </Button>
+              </div>
+            ) : (
+              actions
+            )}
           </div>
           <div
             data-testid="preview-layout"
-            className={`grid sm:h-140 ${
+            className={`relative grid ${expanded ? "min-h-0 flex-1 grid-rows-1" : "sm:h-140"} ${
               codeTab
                 ? "sm:grid-rows-1"
                 : railOpen
                   ? "sm:grid-cols-[minmax(0,1fr)_17rem]"
-                  : "sm:grid-cols-[minmax(0,1fr)_2.5rem]"
+                  : expanded
+                    ? "sm:grid-cols-[minmax(0,1fr)]"
+                    : "sm:grid-cols-[minmax(0,1fr)_2.5rem]"
             }`}
           >
             <div
@@ -458,13 +553,13 @@ export function PlaygroundFrame<T extends string>({
               style={
                 phoneSheet && halfSheet !== undefined
                   ? {
-                      height: `max(${minStageHeight}px, calc(100dvh - ${headerHeight + halfSheet}px))`,
+                      height: `max(${minStageHeight}px, calc(100dvh - ${above + halfSheet}px))`,
                     }
                   : undefined
               }
             >
               <TabsPanel value="preview" className="flex min-h-0 flex-1 flex-col">
-                {stage({ fill: phoneSheet })}
+                {stage({ fill: phoneSheet || fillsWindow })}
               </TabsPanel>
               <TabsPanel value="code" className="flex min-h-0 flex-1 flex-col">
                 {code}
@@ -475,19 +570,28 @@ export function PlaygroundFrame<T extends string>({
                 id={railId}
                 data-testid="customise-rail"
                 data-rail={railOpen ? "open" : "closed"}
-                className="flex min-h-0 min-w-0 flex-col max-sm:hidden"
+                className={`flex min-h-0 min-w-0 flex-col max-sm:hidden ${
+                  fillsWindow && !railOpen ? "absolute end-0 top-1/2 z-40 -translate-y-1/2" : ""
+                }`}
               >
                 {railOpen ? null : (
-                  // Folded, the rail is a strip at the right edge holding the button that opens it.
-                  <div className="hidden flex-1 justify-center border-border border-s py-2 sm:flex">
+                  // Folded, the rail is a strip at the right edge holding the button that opens
+                  // it; on an expanded page the button alone floats at the edge of the stage.
+                  <div
+                    className={
+                      fillsWindow
+                        ? "hidden sm:flex"
+                        : "hidden flex-1 justify-center border-border border-s py-2 sm:flex"
+                    }
+                  >
                     <Button
-                      variant="ghost"
+                      variant={fillsWindow ? "outline" : "ghost"}
                       size="icon"
                       aria-label="Show customise panel"
                       aria-expanded={false}
                       aria-controls={railId}
                       onClick={() => onRailOpenChange(true)}
-                      className="size-8"
+                      className={fillsWindow ? "me-2 size-9" : "size-8"}
                     >
                       <PanelRightIcon className="size-4" />
                     </Button>

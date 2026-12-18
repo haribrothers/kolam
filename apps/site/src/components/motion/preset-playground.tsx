@@ -14,6 +14,7 @@ import { Loop } from "@/components/docs/motion-tiles";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
+import { useSetupPath } from "@/components/playground-frame/expanded";
 import { shareAddress } from "@/lib/live-playground/code";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { durationMs } from "@/lib/motion-gallery";
@@ -140,6 +141,8 @@ export interface PresetPlaygroundProps {
  * in the query string.
  */
 export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProps) {
+  const path = presetHref(page.name);
+  const setupPath = useSetupPath(path);
   const state = usePlaygroundState({ controls: page.controls, themes });
   const { ready, replayNow } = state;
   const [resting, setResting] = useState(false);
@@ -169,7 +172,8 @@ export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProp
 
   return (
     <AnimationPlayground
-      label={`${page.name} playground`}
+      title={page.name}
+      path={path}
       attributes={{ "data-testid": "preset-playground" }}
       state={state}
       controls={page.controls}
@@ -183,7 +187,7 @@ export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProp
             { label: "JSX", code: presetJsx(page.code, state.applied), language: "tsx" },
             { label: "CSS", code: presetCss(page.code, state.applied), language: "css" },
           ]}
-          shareAddress={shareAddress(siteUrl, presetHref(page.name), state.query)}
+          shareAddress={shareAddress(siteUrl, setupPath, state.query)}
           written="values"
         />
       }

@@ -95,6 +95,15 @@ export function PanelRightIcon(props: IconProps) {
   );
 }
 
+/** Two arrows to opposite corners, for opening something at full size. */
+export function ExpandIcon(props: IconProps) {
+  return (
+    <svg aria-hidden="true" {...stroke} {...props}>
+      <path d="M15 3h6v6M21 3l-7 7M9 21H3v-6M3 21l7-7" />
+    </svg>
+  );
+}
+
 /** Three sliders, for a panel of settings. */
 export function SlidersIcon(props: IconProps) {
   return (

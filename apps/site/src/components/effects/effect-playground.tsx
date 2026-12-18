@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
+import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
 import { effectHints, stageSamples, withStageSample } from "@/lib/effect-samples";
 import { type CodeSource, playgroundCode, shareAddress } from "@/lib/live-playground/code";
@@ -51,6 +52,7 @@ export function EffectPlayground({
   siteUrl,
   themes,
 }: EffectPlaygroundProps) {
+  const setupPath = useSetupPath(path);
   const sample = stageSamples[name];
   const stage = useMemo(() => (sample ? [sample] : noSample), [sample]);
   const state = usePlaygroundState({ controls, presets, stage, themes });
@@ -59,7 +61,8 @@ export function EffectPlayground({
 
   return (
     <AnimationPlayground
-      label={`${title} playground`}
+      title={title}
+      path={path}
       attributes={{ "data-testid": "effect-playground" }}
       state={state}
       controls={controls}
@@ -76,7 +79,7 @@ export function EffectPlayground({
             state.applied,
             state.base,
           )}
-          shareAddress={shareAddress(siteUrl, path, state.query)}
+          shareAddress={shareAddress(siteUrl, setupPath, state.query)}
         />
       }
     >

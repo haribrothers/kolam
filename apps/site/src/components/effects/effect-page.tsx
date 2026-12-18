@@ -41,6 +41,24 @@ const toc: TOCItemType[] = sections.map((section) => ({
   depth: 2,
 }));
 
+/** An item's playground, with what its page knows about it. */
+export function EffectPagePlayground({ page }: { page: ComponentPageData }) {
+  return (
+    <EffectPlayground
+      name={page.name}
+      title={page.title}
+      background={libraryPageOf(page.family).id === "backgrounds"}
+      path={libraryItemUrl(page.name, page.family)}
+      controls={page.controls ?? noControls}
+      presets={page.presets ?? noPresets}
+      reducedMotion={page.reducedMotion ?? ""}
+      code={effectCodeSource(page.name, page.props)}
+      siteUrl={siteUrl}
+      themes={playgroundThemes}
+    />
+  );
+}
+
 /**
  * An effect's, background's or interaction's page: its playground, then installation, its
  * reduced-motion form, props, accessibility and related items. The menu beside it lists its
@@ -100,18 +118,7 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
                 <h2 id="playground-heading" className="sr-only">
                   Playground
                 </h2>
-                <EffectPlayground
-                  name={page.name}
-                  title={page.title}
-                  background={section.id === "backgrounds"}
-                  path={libraryItemUrl(page.name, page.family)}
-                  controls={page.controls ?? noControls}
-                  presets={page.presets ?? noPresets}
-                  reducedMotion={page.reducedMotion ?? ""}
-                  code={effectCodeSource(page.name, page.props)}
-                  siteUrl={siteUrl}
-                  themes={playgroundThemes}
-                />
+                <EffectPagePlayground page={page} />
               </section>
 
               <Section id="installation" title="Installation">

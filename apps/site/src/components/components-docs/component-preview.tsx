@@ -9,10 +9,15 @@ import { Select, SelectItem } from "@internal/ui/components/select";
 import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-group";
 import { exampleControls } from "@internal/ui/controls";
 import { playgrounds } from "@internal/ui/playgrounds";
-import { useCallback, useEffect, useId, useMemo, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { CodeBlock } from "@/components/docs/code-block";
 import { Control } from "@/components/live-playground/controls-panel";
-import { PlaygroundFrame, useWide } from "@/components/playground-frame/playground-frame";
+import { useExpanded } from "@/components/playground-frame/expanded";
+import {
+  ExpandLink,
+  PlaygroundFrame,
+  useWide,
+} from "@/components/playground-frame/playground-frame";
 import { InlineRow, LookTiles, ThemeRow } from "@/components/playground-frame/style-controls";
 import { MonitorIcon, PhoneIcon, TabletIcon } from "@/components/site/icons";
 import {
@@ -26,13 +31,25 @@ import {
 } from "@/lib/components/example-props";
 import { generatedExampleControls, notAdjustable } from "@/lib/components/generated-controls";
 import {
+  isSettingParam,
+  propsFromQuery,
+  settingsFromQuery,
+  settingsQuery,
+} from "@/lib/components/preview-query";
+import {
   defaultPreviewSettings,
   type PreviewDevice,
   type PreviewPrimitives,
   type PreviewRailTab,
 } from "@/lib/components/preview-settings";
 import type { ControlValue, ControlValues } from "@/lib/live-playground/controls";
-import { useExample } from "./examples";
+import {
+  expandedHref,
+  itemHref,
+  keepForBack,
+  restoreFromBack,
+} from "@/lib/live-playground/expanded";
+import { exampleFromUrl, exampleParam, useExample } from "./examples";
 import { deviceFrames, PreviewStage } from "./preview-stage";
 import { usePreviewSettings } from "./use-preview-settings";
 
@@ -138,7 +155,8 @@ function PrimitivesSwitch({
  * mode, device and primitives, kept in the browser so every component page opens with them, and
  * the stage shows the chosen example as written. Its Props tab swaps the stage to one instance of
  * the component with every prop a control can set, written as JSX under the stage; those props
- * start from the defaults on every page and for every example. Phones have no Device row.
+ * start from the defaults on every page and for every example. Phones have no Device row. Expand
+ * opens the same playground on a page of its own, whose address holds every setting.
  */
 export function ComponentPreview({
   name,
@@ -151,7 +169,14 @@ export function ComponentPreview({
   typedProps = noProps,
 }: ComponentPreviewProps) {
   const { selected, select } = useExample();
-  const { settings, update, ready } = usePreviewSettings();
+  const expanded = useExpanded();
+  const { settings, update, ready } = usePreviewSettings(() => {
+    restoreFromBack();
+    return settingsFromQuery(
+      new URLSearchParams(window.location.search),
+      themes.map((entry) => entry.id),
+    );
+  });
   const wide = useWide();
   const [view, setView] = useState<"preview" | "code">("preview");
   const [announcement, setAnnouncement] = useState("");
@@ -173,6 +198,7 @@ export function ComponentPreview({
       : example.source["base-ui"]
     : "";
   const slug = example?.slug ?? "";
+  const first = examples[0]?.slug ?? "";
   const sheet = slug === allVariants;
   const railTab = settings.railTab;
   // "All variants" and a phone-sized window show the stage's own width.
@@ -204,7 +230,51 @@ export function ComponentPreview({
   const values = props.slug === slug ? props.values : {};
   const setProp = (prop: string, value: ControlValue) =>
     setProps({ slug, values: { ...values, [prop]: value } });
+  // The address can set props too: on the expanded page, and on the way back from it.
+  const linkedProps = useRef((query: URLSearchParams) => {
+    const url = new URL(window.location.href);
+    const linkedSlug =
+      exampleFromUrl(
+        url,
+        examples.map((entry) => entry.slug),
+      ) ?? first;
+    const linked = tunedExample(
+      declaredControls(exampleControls[name], linkedSlug),
+      generatedExampleControls(name, typedProps, playground?.defaults),
+    );
+    if (!linked) return;
+    const own = playgroundControls(linked.controls);
+    setProps({ slug: linkedSlug, values: changedProps(own, propsFromQuery(own, query)) });
+  });
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (![...url.searchParams.keys()].some(isSettingParam)) return;
+    linkedProps.current(url.searchParams);
+    if (expanded) return;
+    // The item's page keeps only its example in the address, as it always has.
+    for (const key of [...url.searchParams.keys()]) {
+      if (isSettingParam(key)) url.searchParams.delete(key);
+    }
+    window.history.replaceState(
+      window.history.state,
+      "",
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  }, [expanded]);
   const changed = useMemo(() => changedProps(controls, values), [controls, values]);
+  const path = `/docs/components/${name}`;
+  const query = useMemo(() => {
+    const setup = new URLSearchParams(slug && slug !== first ? { [exampleParam]: slug } : {});
+    for (const [key, value] of settingsQuery(settings, changed)) setup.append(key, value);
+    return setup.toString();
+  }, [slug, first, settings, changed]);
+  useEffect(() => {
+    if (!expanded || !ready) return;
+    keepForBack(path, query);
+    if (window.location.search !== `?${query}`) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}?${query}`);
+    }
+  }, [expanded, ready, path, query]);
   const changedCount = Object.keys(changed).length;
   const caption = tuned ? captionFor(tuned, values) : undefined;
   const captionLine = tuned ? captionText(tuned, values) : "";
@@ -401,7 +471,8 @@ export function ComponentPreview({
       <PlaygroundFrame
         id="preview"
         label={`${title} preview`}
-        className="mt-8 scroll-mt-22"
+        className={expanded ? "" : "mt-8 scroll-mt-22"}
+        expanded={expanded ? { title, closeHref: itemHref(path, query) } : undefined}
         view={view}
         onViewChange={setView}
         bar={
@@ -425,30 +496,34 @@ export function ComponentPreview({
           ) : null
         }
         actions={
-          <>
-            <div className="ms-auto hidden items-center gap-2 sm:flex">
-              <CopyButton value={prompt} label="Copy prompt" />
-              <CopyButton value={markdown} label="Copy as Markdown" />
-            </div>
-            <div className={`sm:hidden ${examples.length > 1 ? "" : "ms-auto"}`}>
-              <DropdownMenu
-                align="end"
-                container={menuContainer}
-                trigger={
-                  <Button variant="outline" size="sm">
-                    More
-                  </Button>
-                }
-              >
-                <DropdownMenuItem onClick={() => copy(prompt)} onSelect={() => copy(prompt)}>
-                  Copy prompt
-                </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => copy(markdown)} onSelect={() => copy(markdown)}>
-                  Copy as Markdown
-                </DropdownMenuItem>
-              </DropdownMenu>
-            </div>
-          </>
+          expanded ? null : (
+            <>
+              <div className="ms-auto hidden items-center gap-2 sm:flex">
+                <CopyButton value={prompt} label="Copy prompt" />
+                <CopyButton value={markdown} label="Copy as Markdown" />
+                <ExpandLink href={expandedHref(path, query)} iconOnly />
+              </div>
+              <div className={`sm:hidden ${examples.length > 1 ? "" : "ms-auto"}`}>
+                <DropdownMenu
+                  align="end"
+                  container={menuContainer}
+                  trigger={
+                    <Button variant="outline" size="sm">
+                      More
+                    </Button>
+                  }
+                >
+                  <DropdownMenuItem onClick={() => copy(prompt)} onSelect={() => copy(prompt)}>
+                    Copy prompt
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => copy(markdown)} onSelect={() => copy(markdown)}>
+                    Copy as Markdown
+                  </DropdownMenuItem>
+                </DropdownMenu>
+              </div>
+              <ExpandLink href={expandedHref(path, query)} iconOnly className="sm:hidden" />
+            </>
+          )
         }
         stage={({ fill }) => (
           <>

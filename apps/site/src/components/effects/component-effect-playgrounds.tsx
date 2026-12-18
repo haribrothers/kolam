@@ -8,6 +8,7 @@ import { type ComponentType, useEffect, useState } from "react";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
+import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
 import { shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
@@ -60,13 +61,15 @@ function RipplePlayground({
   siteUrl,
   themes,
 }: ComponentEffectPlaygroundProps) {
+  const setupPath = useSetupPath(path);
   const state = usePlaygroundState({ controls: rippleControls, themes });
   const on = state.applied.ripple === true;
   useEffectWhile(ripple, on);
 
   return (
     <AnimationPlayground
-      label="Ripple playground"
+      title="Ripple"
+      path={path}
       attributes={{ "data-testid": "effect-playground", "data-effect-on": on ? "" : undefined }}
       state={state}
       controls={rippleControls}
@@ -76,7 +79,7 @@ function RipplePlayground({
       code={
         <CodePanel
           code={code}
-          shareAddress={shareAddress(siteUrl, path, state.query)}
+          shareAddress={shareAddress(siteUrl, setupPath, state.query)}
           written="nothing"
         />
       }
@@ -130,6 +133,7 @@ function GlassPlayground({
   liquidFirst,
 }: ComponentEffectPlaygroundProps & { liquidFirst: boolean }) {
   const controls = liquidFirst ? refractionControls : specularControls;
+  const setupPath = useSetupPath(path);
   const state = usePlaygroundState({ controls, themes, look: "glass" });
   const liquid = state.applied.refraction === true;
   const highlight = state.applied.highlight === true;
@@ -141,7 +145,8 @@ function GlassPlayground({
 
   return (
     <AnimationPlayground
-      label={`${liquidFirst ? "Glass refraction" : "Specular"} playground`}
+      title={liquidFirst ? "Glass refraction" : "Specular"}
+      path={path}
       attributes={{
         "data-testid": "effect-playground",
         "data-liquid": liquid ? "" : undefined,
@@ -171,7 +176,7 @@ function GlassPlayground({
       code={
         <CodePanel
           code={code}
-          shareAddress={shareAddress(siteUrl, path, state.query)}
+          shareAddress={shareAddress(siteUrl, setupPath, state.query)}
           written="nothing"
         />
       }

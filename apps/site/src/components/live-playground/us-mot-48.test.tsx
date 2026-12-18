@@ -45,7 +45,8 @@ function Lamp() {
   const state = usePlaygroundState({ controls, presets, themes });
   return (
     <AnimationPlayground
-      label="Lamp playground"
+      title="Lamp"
+      path="/effects/lamp"
       state={state}
       controls={controls}
       themes={themes}

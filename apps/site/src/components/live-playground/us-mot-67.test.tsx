@@ -24,7 +24,8 @@ function Plain() {
   const state = usePlaygroundState({ controls: none, themes });
   return (
     <AnimationPlayground
-      label="Plain playground"
+      title="Plain"
+      path="/effects/plain"
       state={state}
       controls={none}
       themes={themes}

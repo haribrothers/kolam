@@ -13,6 +13,7 @@ import {
   queryFor,
   valuesFromQuery,
 } from "@/lib/live-playground/controls";
+import { restoreFromBack } from "@/lib/live-playground/expanded";
 import {
   matchPreset,
   type PresetBase,
@@ -111,6 +112,7 @@ export function usePlaygroundState({
   const ready = others !== undefined;
 
   useEffect(() => {
+    restoreFromBack();
     const query = new URLSearchParams(window.location.search);
     const named = presetNamed(presets, query.get(presetParam));
     setStarted(named);

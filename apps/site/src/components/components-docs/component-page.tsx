@@ -98,6 +98,34 @@ export interface ComponentPageProps {
   nav: Omit<ComponentNavProps, "onNavigate">;
 }
 
+/** A component's preview, with what its page knows about it. */
+function PagePreview({ page }: { page: ComponentPageData }) {
+  return (
+    <ComponentPreview
+      name={page.name}
+      title={page.title}
+      examples={page.examples}
+      themes={[...previewThemes]}
+      prompt={page.prompt}
+      markdown={componentPageMarkdown(page.name)}
+      radix={page.primitives.includes("radix")}
+      typedProps={page.props}
+    />
+  );
+}
+
+const exampleOptions = (page: ComponentPageData) =>
+  page.examples.map(({ slug, title }) => ({ slug, title }));
+
+/** A component's preview on a page of its own. */
+export function ComponentPlayground({ page }: { page: ComponentPageData }) {
+  return (
+    <ExampleProvider examples={exampleOptions(page)}>
+      <PagePreview page={page} />
+    </ExampleProvider>
+  );
+}
+
 /**
  * The template of every component page, generated from its item: the preview with
  * its example select, install, props, motion moments, accessibility.
@@ -135,17 +163,8 @@ export function ComponentPage({ page, breadcrumb, nav }: ComponentPageProps) {
                 adaptive={page.props.some((prop) => prop.name === "adaptive")}
                 primitiveDocs={page.primitiveDocs}
               />
-              <ExampleProvider examples={page.examples.map(({ slug, title }) => ({ slug, title }))}>
-                <ComponentPreview
-                  name={page.name}
-                  title={page.title}
-                  examples={page.examples}
-                  themes={[...previewThemes]}
-                  prompt={page.prompt}
-                  markdown={componentPageMarkdown(page.name)}
-                  radix={page.primitives.includes("radix")}
-                  typedProps={page.props}
-                />
+              <ExampleProvider examples={exampleOptions(page)}>
+                <PagePreview page={page} />
                 {page.name === "avatar" &&
                 isSectionShown("icons", siteEnvironment, phaseContext) ? (
                   // The generator is served from the same build as the icon pages, so the link

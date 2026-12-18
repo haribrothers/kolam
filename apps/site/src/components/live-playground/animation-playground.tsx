@@ -3,11 +3,13 @@
 import { Button } from "@internal/ui/components/button";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Switch } from "@internal/ui/components/switch";
-import { type ReactNode, useCallback, useId, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useState } from "react";
 import { usePreviewSettings } from "@/components/components-docs/use-preview-settings";
-import { PlaygroundFrame } from "@/components/playground-frame/playground-frame";
+import { useExpanded } from "@/components/playground-frame/expanded";
+import { ExpandLink, PlaygroundFrame } from "@/components/playground-frame/playground-frame";
 import { InlineRow, LookTiles, ThemeRow } from "@/components/playground-frame/style-controls";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
+import { expandedHref, itemHref, keepForBack } from "@/lib/live-playground/expanded";
 import {
   directionLabels,
   modeLabels,
@@ -81,8 +83,10 @@ function StyleTab({
 }
 
 export interface AnimationPlaygroundProps {
-  /** The name of the playground's region, such as "Marquee playground". */
-  label: string;
+  /** The item's name, such as "Marquee": its region is "Marquee playground". */
+  title: string;
+  /** The address of the item's page, such as `/effects/marquee`. */
+  path: string;
   /** `data-*` attributes of the region, such as its test id. */
   attributes?: Readonly<Record<`data-${string}`, string | undefined>>;
   state: PlaygroundState;
@@ -111,10 +115,12 @@ export interface AnimationPlaygroundProps {
  * The playground of a preset, an effect, a background or an interaction, in the frame the
  * component pages use: Preview and Code tabs, the item's sample switch and Replay in the bar, and
  * a rail that opens on Props, the item's presets and controls, with the stage's theme, look, mode, direction
- * and motion on Style. The settings live in the query string.
+ * and motion on Style. The settings live in the query string. Expand opens the same playground on
+ * a page of its own, which fills the window; Close there comes back with the same settings.
  */
 export function AnimationPlayground({
-  label,
+  title,
+  path,
   attributes,
   state,
   controls,
@@ -130,6 +136,11 @@ export function AnimationPlayground({
   onPlay,
 }: AnimationPlaygroundProps) {
   const { settings, update } = usePreviewSettings();
+  const expanded = useExpanded();
+  const { query, ready } = state;
+  useEffect(() => {
+    if (expanded && ready) keepForBack(path, query);
+  }, [expanded, ready, path, query]);
   const [tab, setTab] = useState<"preview" | "code">("preview");
   const [railTab, setRailTab] = useState<RailTab>("props");
   const setRail = useCallback(
@@ -142,7 +153,8 @@ export function AnimationPlayground({
 
   return (
     <PlaygroundFrame<RailTab>
-      label={label}
+      label={`${title} playground`}
+      expanded={expanded ? { title, closeHref: itemHref(path, query) } : undefined}
       attributes={{ ...attributes, "data-ready": state.ready ? "" : undefined }}
       view={tab}
       onViewChange={setTab}
@@ -163,6 +175,7 @@ export function AnimationPlayground({
       }
       actions={
         <div className="ms-auto flex items-center gap-2">
+          {expanded ? null : <ExpandLink href={expandedHref(path, query)} />}
           <Button
             variant="outline"
             size="sm"
