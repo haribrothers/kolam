@@ -123,8 +123,12 @@ test.describe("US-BLK-06 Preview a block at desktop, tablet and phone widths", (
     await page.reload();
     expect((await transition()).property).toBe("none");
     await expect(live(page)).toBeVisible();
-    await device(page, "Phone").click();
-    expect((await shown(page)).width).toBe(390);
+    // A click before the page is interactive does nothing, so it is repeated until it takes.
+    await expect(async () => {
+      await device(page, "Phone").click();
+      await expect(device(page, "Phone")).toHaveAttribute("aria-pressed", "true", { timeout: 500 });
+    }).toPass();
+    await expect.poll(async () => (await shown(page)).width).toBe(390);
   });
 
   test("renders a preview by theme, mode and reading direction", async ({ page }) => {

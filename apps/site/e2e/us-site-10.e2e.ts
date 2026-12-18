@@ -28,8 +28,9 @@ test.describe("US-SITE-10 phone menu", () => {
       "Icons",
       "Illustrations",
       "Avatars",
+      "Blocks",
     ]);
-    // Staging shows Data, Animation, Styling and Graphics; Patterns waits for its phase.
+    // Blocks is a link of its own until Templates joins it in a Patterns group.
     await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
       "Data",
       "Animation",

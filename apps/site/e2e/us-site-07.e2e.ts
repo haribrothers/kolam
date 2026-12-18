@@ -22,9 +22,9 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Data, Animation, Styling and Graphics before phase 3 ships; Patterns, Studio
-    // and Pricing wait for their phases.
-    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
+    // Staging shows Data, Animation, Styling, Graphics and Blocks before their phases ship. Blocks
+    // is a link until Templates joins it in a Patterns menu; Studio and Pricing wait too.
+    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components", "Blocks"]);
     await expect(mainNav(page).getByRole("button")).toHaveText([
       "Data",
       "Animation",
@@ -100,12 +100,12 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("hides Blocks, Templates, Studio, Pricing and Open Studio until their phases ship", async ({
+  test("hides Templates, Studio, Pricing and Open Studio until their phases ship", async ({
     page,
   }) => {
     for (const path of ["/", "/docs", "/legal/terms"]) {
       await page.goto(path);
-      for (const name of ["Blocks", "Templates", "Studio", "Pricing", "Open Studio"]) {
+      for (const name of ["Templates", "Studio", "Pricing", "Open Studio"]) {
         await expect(header(page).getByRole("link", { name, exact: true })).toHaveCount(0);
       }
     }
