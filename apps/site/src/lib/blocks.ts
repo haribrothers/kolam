@@ -309,9 +309,12 @@ export const previewDevices = [
 
 export type PreviewDevice = (typeof previewDevices)[number]["id"];
 
-/** Reads `?device=`; anything but a known device is the desktop. */
-export function previewDevice(value: string | null | undefined): PreviewDevice {
-  return previewDevices.find((device) => device.id === value)?.id ?? "desktop";
+/** Reads `?device=`; anything but a known device is `fallback`. */
+export function previewDevice(
+  value: string | null | undefined,
+  fallback: PreviewDevice = "desktop",
+): PreviewDevice {
+  return previewDevices.find((device) => device.id === value)?.id ?? fallback;
 }
 
 /** What a block's stage shows. */

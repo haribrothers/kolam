@@ -81,7 +81,7 @@ test.describe("US-BLK-06 Preview a block at desktop, tablet and phone widths", (
   }) => {
     for (const width of [1024, 390]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto(url);
+      await page.goto(`${url}?device=desktop`);
       await expect(live(page)).toBeVisible();
       await expect.poll(async () => (await shown(page)).width).toBe(1280);
       await expect
@@ -92,6 +92,22 @@ test.describe("US-BLK-06 Preview a block at desktop, tablet and phone widths", (
         await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth),
       ).toBe(0);
     }
+  });
+
+  test("starts on Phone on a phone, and keeps Desktop in the address when it is picked", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(url);
+    await expect(device(page, "Phone")).toHaveAttribute("aria-pressed", "true");
+    await expect(live(page)).toBeVisible();
+    await expect.poll(async () => (await shown(page)).width).toBe(390);
+    await expect(page).toHaveURL(url);
+    await expect(async () => {
+      await device(page, "Desktop").click();
+      await expect(page).toHaveURL(`${url}?device=desktop`, { timeout: 500 });
+    }).toPass();
+    await expect.poll(async () => (await shown(page)).width).toBe(1280);
   });
 
   test("keeps the device in the address and restores it", async ({ page }) => {

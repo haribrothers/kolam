@@ -24,5 +24,7 @@ describe("US-BLK-06 Preview a block at desktop, tablet and phone widths", () => 
     expect(previewDevice("tablet")).toBe("tablet");
     expect(previewDevice("watch")).toBe("desktop");
     expect(previewDevice(null)).toBe("desktop");
+    expect(previewDevice(null, "phone")).toBe("phone");
+    expect(previewDevice("desktop", "phone")).toBe("desktop");
   });
 });

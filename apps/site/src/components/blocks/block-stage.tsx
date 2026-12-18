@@ -5,6 +5,7 @@ import { ToggleGroup, ToggleGroupItem } from "@internal/ui/components/toggle-gro
 import { Tooltip } from "@internal/ui/components/tooltip";
 import { usePathname, useSearchParams } from "next/navigation";
 import { type ReactNode, Suspense, useEffect, useRef, useState } from "react";
+import { useWide } from "@/components/playground-frame/playground-frame";
 import { MonitorIcon, PhoneIcon, TabletIcon } from "@/components/site/icons";
 import {
   type BlockView,
@@ -121,12 +122,18 @@ function Devices({
   );
 }
 
+/** The device shown until one is picked: a phone starts on Phone, where the block is readable. */
+function useFirstDevice(): PreviewDevice {
+  return useWide() ? "desktop" : "phone";
+}
+
 function DeviceFromUrl() {
   const [search, change] = useAddress();
+  const first = useFirstDevice();
   return (
     <Devices
-      device={previewDevice(search.get("device"))}
-      onChange={(device) => change("device", device, "desktop")}
+      device={previewDevice(search.get("device"), first)}
+      onChange={(device) => change("device", device, first)}
     />
   );
 }
@@ -188,10 +195,11 @@ function Stage({
 
 function StageFromUrl(props: { name: string; title: string }) {
   const search = useSearchParams();
+  const first = useFirstDevice();
   return (
     <Stage
       {...props}
-      device={previewDevice(search.get("device"))}
+      device={previewDevice(search.get("device"), first)}
       view={blockView(search.get("view"))}
     />
   );
