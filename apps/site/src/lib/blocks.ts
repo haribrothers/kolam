@@ -285,6 +285,14 @@ export function previewDevice(value: string | null | undefined): PreviewDevice {
   return previewDevices.find((device) => device.id === value)?.id ?? "desktop";
 }
 
+/** What a block's stage shows. */
+export type BlockView = "preview" | "code";
+
+/** Reads `?view=`; anything but `code` is the preview. */
+export function blockView(value: string | null | undefined): BlockView {
+  return value === "code" ? "code" : "preview";
+}
+
 /**
  * How a device's preview sits on a stage `room` px wide: at the device's own width, scaled down to
  * fit when the stage is narrower. The desktop fills a stage wider than 1280 px.

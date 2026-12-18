@@ -1,22 +1,27 @@
-import { type GalleryFile, galleryCodePath } from "./gallery";
+import { type BlockCode, type GalleryFile, galleryCodePath } from "./gallery";
 
-const loaded = new Map<string, Promise<GalleryFile[]>>();
+const loaded = new Map<string, Promise<BlockCode>>();
 
 /**
- * A gallery example's files as `kolam add` installs them, fetched once per visit. A failed fetch
- * is forgotten, so the next attempt tries again.
+ * A block's files as `kolam add` installs them, fetched once per visit. A failed fetch is
+ * forgotten, so the next attempt tries again.
  */
-export function loadGalleryCode(name: string): Promise<GalleryFile[]> {
-  let files = loaded.get(name);
-  if (!files) {
-    files = fetch(galleryCodePath(name)).then(async (response) => {
+export function loadBlockCode(name: string): Promise<BlockCode> {
+  let code = loaded.get(name);
+  if (!code) {
+    code = fetch(galleryCodePath(name)).then(async (response) => {
       if (!response.ok) throw new Error(`Couldn't load the code for ${name}.`);
-      return ((await response.json()) as { files: GalleryFile[] }).files;
+      return (await response.json()) as BlockCode;
     });
-    files.catch(() => loaded.delete(name));
-    loaded.set(name, files);
+    code.catch(() => loaded.delete(name));
+    loaded.set(name, code);
   }
-  return files;
+  return code;
+}
+
+/** A gallery example's files. */
+export async function loadGalleryCode(name: string): Promise<GalleryFile[]> {
+  return (await loadBlockCode(name)).files;
 }
 
 /** An example's own file, the one Copy code copies. */

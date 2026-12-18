@@ -4,7 +4,8 @@
 // note. Reads the staging registry, which holds every item, internal ones included. Runs after the
 // registry build, before Next.js. Each example's files also go to `public/gallery-code/<name>.json`,
 // which a gallery card fetches when its code is first opened or copied, so the page itself doesn't
-// carry the code.
+// carry the code. The block gallery's pages read theirs the same way, for the blocks this build
+// serves.
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -16,7 +17,9 @@ import {
   packagesThroughUses,
 } from "@internal/registry-build/libraries";
 import { readPackageMajors } from "@internal/registry-build/library-versions";
-import type { GalleryBlock } from "../src/lib/gallery.ts";
+import type { BlockCode, GalleryBlock, GalleryFile } from "../src/lib/gallery.ts";
+import { registryFolder } from "../src/lib/registry-items.ts";
+import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
 
 const siteRoot = fileURLToPath(new URL("../", import.meta.url));
 const uiRoot = path.resolve(siteRoot, "../../packages/ui");
@@ -24,7 +27,12 @@ const uiRoot = path.resolve(siteRoot, "../../packages/ui");
 export const galleryDataFile = path.join(siteRoot, ".generated/gallery.json");
 export const galleryCodeFolder = path.join(siteRoot, "public/gallery-code");
 
-interface BuiltItem {
+interface BuiltFile {
+  path: string;
+  content?: string;
+}
+
+export interface BuiltItem {
   name: string;
   kind: string;
   title: string;
@@ -32,12 +40,36 @@ interface BuiltItem {
   uses?: string[];
   packages?: string[];
   primitivePackages?: Record<string, string[]>;
-  files?: { path: string; content?: string }[];
+  files?: BuiltFile[];
+  variants?: { radix?: { files?: BuiltFile[] } };
   meta?: Record<string, unknown>;
 }
 
 /** Whether a file is the block's own `<name>.tsx`, which comes first. */
 const isMain = (file: string, name: string) => file === `${name}.tsx` || file === `${name}.ts`;
+
+/** A block's files with their code, its own file first. */
+function codeFiles(files: readonly BuiltFile[], name: string): GalleryFile[] {
+  return files
+    .map((file) => ({ path: file.path, code: file.content ?? "" }))
+    .sort(
+      (a, b) =>
+        Number(isMain(b.path, name)) - Number(isMain(a.path, name)) || a.path.localeCompare(b.path),
+    );
+}
+
+/** A block's code, with its Radix files when it has a variant of its own for them. */
+export function blockCode(item: BuiltItem): BlockCode {
+  const radix = item.variants?.radix?.files;
+  return {
+    files: codeFiles(item.files ?? [], item.name),
+    ...(radix ? { radix: codeFiles(radix, item.name) } : {}),
+  };
+}
+
+/** Whether a block has a page of its own in the block gallery. */
+const hasPage = (item: BuiltItem) =>
+  item.kind === "block" && item.meta?.preview === `/preview/${item.name}`;
 
 /**
  * The third-party libraries a block installs, with every item it uses counted, at any depth, from
@@ -58,17 +90,10 @@ export function galleryBlock(
 ): GalleryBlock | undefined {
   if (item.kind !== "block" || typeof item.meta?.preview !== "string") return undefined;
   // A block of the block gallery previews on a page of its own, not on a card here.
-  if (item.meta.preview === `/preview/${item.name}`) return undefined;
+  if (hasPage(item)) return undefined;
   const features = Array.isArray(item.meta.features)
     ? item.meta.features.filter((feature): feature is string => typeof feature === "string")
     : [];
-  const files = (item.files ?? [])
-    .map((file) => ({ path: file.path, code: file.content ?? "" }))
-    .sort(
-      (a, b) =>
-        Number(isMain(b.path, item.name)) - Number(isMain(a.path, item.name)) ||
-        a.path.localeCompare(b.path),
-    );
   return {
     name: item.name,
     title: item.title,
@@ -77,7 +102,7 @@ export function galleryBlock(
     packages: item.packages ?? [],
     libraries,
     features,
-    files,
+    files: blockCode(item).files,
   };
 }
 
@@ -112,6 +137,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     await writeFile(
       path.join(galleryCodeFolder, `${block.name}.json`),
       `${JSON.stringify({ files: block.files })}\n`,
+    );
+  }
+  // Internal blocks have pages on staging only, so only there is their code served.
+  const served = JSON.parse(
+    await readFile(
+      path.join(
+        siteRoot,
+        "public",
+        registryFolder(siteEnvironmentFromEnv(process.env)),
+        "index.json",
+      ),
+      "utf8",
+    ),
+  ) as { items: { name: string }[] };
+  const names = new Set(served.items.map((item) => item.name));
+  for (const item of [...items.values()].filter((item) => hasPage(item) && names.has(item.name))) {
+    await writeFile(
+      path.join(galleryCodeFolder, `${item.name}.json`),
+      `${JSON.stringify(blockCode(item))}\n`,
     );
   }
   console.log(`✔ ${blocks.length} gallery examples recorded with their code and libraries`);

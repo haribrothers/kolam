@@ -1,7 +1,7 @@
 import { Breadcrumb } from "@internal/ui/components/breadcrumb";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { BlockStage, DeviceToggle } from "@/components/blocks/block-stage";
+import { BlockStage, DeviceToggle, PreviewOnly, ViewToggle } from "@/components/blocks/block-stage";
 import { BlockStatusBadge } from "@/components/blocks/block-status";
 import { BlockThemeProvider, BlockThemeSelect } from "@/components/blocks/block-theme";
 import { CopyInstallButton } from "@/components/blocks/copy-install";
@@ -42,8 +42,9 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
 }
 
 /**
- * One block, live at a desktop, tablet or phone width and in any free theme, with the command that
- * installs it and the third-party libraries of the block and every item it uses.
+ * One block, live at a desktop, tablet or phone width and in any free theme, or as its
+ * files, with the command that installs it and the third-party libraries of the block and every
+ * item it uses.
  */
 export default async function BlockDetailPage({ params }: BlockPageProps) {
   const block = await readBlock(params);
@@ -65,8 +66,11 @@ export default async function BlockDetailPage({ params }: BlockPageProps) {
         badge={block.status === "stable" ? undefined : <BlockStatusBadge status={block.status} />}
         actions={
           <>
-            <DeviceToggle />
-            <BlockThemeSelect />
+            <ViewToggle />
+            <PreviewOnly>
+              <DeviceToggle />
+              <BlockThemeSelect />
+            </PreviewOnly>
             <CopyInstallButton name={block.name} />
           </>
         }
