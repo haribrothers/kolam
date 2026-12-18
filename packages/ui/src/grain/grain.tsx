@@ -3,8 +3,8 @@
 import { useId, useRef } from "react";
 import { useQuietMask } from "../../lib/background/background";
 import { tokenColor } from "../../system/color";
-import { shareRef } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { grainPresets } from "./presets";
 import { type GrainProps, grainContrast, grainShare, grainStyles } from "./styles";
 

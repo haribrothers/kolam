@@ -2,8 +2,9 @@
 
 import { type CSSProperties, type PointerEvent, useRef } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useStill } from "../../system/effect";
+import { useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { glowCardPresets } from "./presets";
 import { type GlowCardProps, glowCardStyles, glowIntensity } from "./styles";
 

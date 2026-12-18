@@ -3,8 +3,9 @@
 import { type CSSProperties, useRef } from "react";
 import { useBackground, useQuietMask } from "../../lib/background/background";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { dawnRaysPresets } from "./presets";
 import { type DawnRaysLook, type DawnRaysProps, dawnRaysStyles } from "./styles";
 

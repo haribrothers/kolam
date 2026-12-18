@@ -2,9 +2,10 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { kolamPatterns, kolamViewBox } from "../../system/kolam";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { kolamSpinnerPresets } from "./presets";
 import {
   KOLAM_SPINNER_DELAY,

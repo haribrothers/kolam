@@ -2,9 +2,10 @@
 
 import { type CSSProperties, useEffect, useRef } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
 import { quietKeep, quietRects, quietShare, watchQuietZone } from "../../system/quiet-zone";
+import { shareRef } from "../../system/share-ref";
 import { pulliFieldPresets } from "./presets";
 import {
   type PulliFieldProps,

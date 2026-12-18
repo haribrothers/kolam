@@ -2,8 +2,9 @@
 
 import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { numberRollPresets } from "./presets";
 import { formatNumber, type NumberRollProps, numberRollStyles } from "./styles";
 

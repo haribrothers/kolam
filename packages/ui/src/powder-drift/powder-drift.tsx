@@ -2,8 +2,9 @@
 
 import { type KeyboardEvent, useRef } from "react";
 import { useBackground } from "../../lib/background/background";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { powderDriftPresets } from "./presets";
 import { type PowderDriftLook, type PowderDriftProps, powderDriftStyles } from "./styles";

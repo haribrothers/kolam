@@ -3,9 +3,10 @@
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useQuietMask } from "../../lib/background/background";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
 import { watchQuietZone } from "../../system/quiet-zone";
+import { shareRef } from "../../system/share-ref";
 import { beamLinesPresets } from "./presets";
 import {
   type Beam,
