@@ -63,8 +63,8 @@ describe("US-BLK-03 Search and sort blocks", () => {
   it("orders the category cards the same way", () => {
     const labels = (sort: "newest" | "name") =>
       sortCategories(categories, sort).map((category) => category.label);
-    expect(labels("newest")).toEqual(["Pricing", "Hero sections", "Data tables"]);
-    expect(labels("name")).toEqual(["Data tables", "Hero sections", "Pricing"]);
+    expect(labels("newest")).toEqual(["Pricing & testimonials", "Hero sections", "Data tables"]);
+    expect(labels("name")).toEqual(["Data tables", "Hero sections", "Pricing & testimonials"]);
   });
 
   it("keeps only what isn't the default in the address", () => {
