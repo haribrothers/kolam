@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
+import { expectCode, onCode } from "./support/animation-playground";
 
 async function open(page: Page, path: string) {
   await page.goto(path);
@@ -7,7 +8,6 @@ async function open(page: Page, path: string) {
 }
 
 const panel = (page: Page) => page.getByTestId("customise-panel");
-const code = (page: Page) => page.getByTestId("playground-code");
 const stage = (page: Page) => page.getByTestId("playground-stage");
 const sample = (page: Page) =>
   page.getByTestId("stage-sample").getByRole("radio", { exact: true, name: "Images" });
@@ -38,9 +38,9 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
     const marquee = stage(page).locator("[data-slot=marquee]");
     await expect(marquee.getByText("Saffron Cafe").first()).toBeVisible();
     await expect(marquee.getByText("Indigo Labs").first()).toBeVisible();
-    await expect(code(page)).toContainText("const logos = [");
-    await expect(code(page)).toContainText("{logos.map((logo) => (");
-    await expect(code(page)).toContainText('<Marquee label="Customer logos">');
+    await expectCode(page, "const logos = [");
+    await expectCode(page, "{logos.map((logo) => (");
+    await expectCode(page, '<Marquee label="Customer logos">');
 
     await sample(page).click();
     expect(query(page)).toBe("?sample=images");
@@ -55,27 +55,27 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
       .poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth))
       .toBe(480);
     await expect(marquee.getByText("Saffron Cafe")).toHaveCount(0);
-    await expect(code(page)).toContainText("const images = [");
-    await expect(code(page)).toContainText("{images.map((image) => (");
-    await expect(code(page)).toContainText('<Marquee label="Photos">');
-    await expect(code(page)).not.toContainText("logos");
+    await expectCode(page, "const images = [");
+    await expectCode(page, "{images.map((image) => (");
+    await expectCode(page, '<Marquee label="Photos">');
+    await onCode(page, (code) => expect(code).not.toContainText("logos"));
 
     // Reset sets the props back and keeps the sample.
     await panel(page).getByRole("radio", { name: "Fast" }).click();
-    await expect(code(page)).toContainText('<Marquee label="Photos" speed="fast">');
+    await expectCode(page, '<Marquee label="Photos" speed="fast">');
     await panel(page).getByRole("button", { name: "Reset" }).click();
-    await expect(code(page)).toContainText('<Marquee label="Photos">');
+    await expectCode(page, '<Marquee label="Photos">');
     await expect(sample(page)).toBeChecked();
 
     await group.getByRole("radio", { name: "Logos" }).click();
     expect(query(page)).toBe("");
-    await expect(code(page)).toContainText("const logos = [");
+    await expectCode(page, "const logos = [");
   });
 
   test("the marquee opens on its sample photos from the query string", async ({ page }) => {
     await open(page, "/effects/marquee?sample=images&speed=slow");
     await expect(sample(page)).toBeChecked();
-    await expect(code(page)).toContainText('<Marquee label="Photos" speed="slow">');
+    await expectCode(page, '<Marquee label="Photos" speed="slow">');
     await expect(stage(page).locator("[data-slot=marquee] img").first()).toBeVisible();
   });
 
@@ -85,14 +85,14 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
     const dot = field.locator("span").first();
     const dotSize = () => dot.evaluate((element) => (element as HTMLElement).offsetWidth);
     await expect.poll(dotSize).toBe(6);
-    await expect(code(page)).not.toContainText("dotSize");
+    await onCode(page, (code) => expect(code).not.toContainText("dotSize"));
 
     const size = panel(page).getByRole("slider", { name: "Dot size" });
     await size.focus();
     for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight");
     await expect(field).toHaveAttribute("style", /--k-dot-size: ?10px/);
     await expect.poll(dotSize).toBe(10);
-    await expect(code(page)).toContainText("<PulliField dotSize={10}");
+    await expectCode(page, "<PulliField dotSize={10}");
 
     const swatches = panel(page).getByRole("radiogroup", { name: "Dot colour" }).getByRole("radio");
     expect(
@@ -116,7 +116,7 @@ test.describe("US-MOT-09 The effects show real sample content and tune their loo
       .getByRole("radio", { name: "Muted foreground" })
       .check();
     await expect(field).toHaveAttribute("style", /--k-dot: ?var\(--muted-foreground\)/);
-    await expect(code(page)).toContainText('dotSize={10} dotColor="muted-foreground"');
+    await expectCode(page, 'dotSize={10} dotColor="muted-foreground"');
     expect(query(page)).toBe("?dotSize=10&dotColor=muted-foreground");
     // The dots rest in the dot colour between waves.
     const muted = await token(page, "--muted-foreground");

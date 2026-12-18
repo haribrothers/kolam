@@ -15,7 +15,7 @@ import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import { siteUrl } from "@/lib/build";
-import { previewThemes } from "@/lib/components/preview-options";
+import { playgroundThemes } from "@/lib/components/preview-options";
 import {
   exitUsageJsx,
   type PresetNavGroup,
@@ -42,11 +42,6 @@ const toc: TOCItemType[] = presetPageSections.map((section) => ({
   url: `#${section.id}`,
   depth: 2,
 }));
-
-/** The Theme select's themes: the free built-in ones. High contrast is a mode of its own. */
-const themes = previewThemes
-  .filter((theme) => theme.id !== "high-contrast")
-  .map(({ id, name }) => ({ id, name }));
 
 const code = "font-mono text-sm";
 
@@ -123,7 +118,7 @@ export function PresetDocPage({
                 <h2 id="playground-heading" className="sr-only">
                   Playground
                 </h2>
-                <PresetPlayground page={page} siteUrl={siteUrl} themes={themes} />
+                <PresetPlayground page={page} siteUrl={siteUrl} themes={playgroundThemes} />
               </section>
 
               <Section id="usage" title="Usage">

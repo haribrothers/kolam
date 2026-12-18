@@ -26,7 +26,8 @@ beforeAll(() => {
     thresholds = [];
   } as unknown as typeof IntersectionObserver;
   window.matchMedia ??= ((query: string) => ({
-    matches: false,
+    // A wide window, where the rail sits beside the stage.
+    matches: query === "(min-width: 640px)",
     media: query,
     addEventListener() {},
     removeEventListener() {},
@@ -107,6 +108,12 @@ describe("US-MOT-18 the glass effects' playground", () => {
     if (!Playground) throw new Error(`${name} has no playground`);
     return Playground;
   };
+  const settings = {
+    path: "/interactions/glass-refraction",
+    siteUrl: "https://kolamui.com",
+    themes: [],
+  };
+  const openTab = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
   const switchOn = (name: string) =>
     screen.getByRole("switch", { name }).getAttribute("aria-checked") === "true";
 
@@ -115,18 +122,19 @@ describe("US-MOT-18 the glass effects' playground", () => {
     ["specular", { liquid: false, highlight: true }],
   ])("%s starts with its own effect on, and reduced motion off", (name, on) => {
     const Playground = playground(name);
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
     expect(switchOn("Glass refraction on")).toBe(on.liquid);
     expect(switchOn("Moving highlight")).toBe(on.highlight);
+    expect(screen.getByText("Move the pointer over the glass.")).toBeDefined();
+    openTab("Style");
     expect(switchOn("Reduced motion")).toBe(false);
-    expect(screen.getByText("Move the pointer over the glass")).toBeDefined();
   });
 
   it("shows one scene for both: a chrome header, the dialog in place and a floating toolbar", () => {
     const Playground = playground("glass-refraction");
-    render(<Playground code="<ThemeProvider effects={[glassRefraction]}>" />);
+    render(<Playground {...settings} code="<ThemeProvider effects={[glassRefraction]}>" />);
     const scene = screen.getByTestId("glass-scene");
-    expect(scene.getAttribute("data-look")).toBe("glass");
+    expect(scene.closest("[data-look]")?.getAttribute("data-look")).toBe("glass");
     expect(scene.getAttribute("data-backdrop")).toBe("dark");
     expect(scene.querySelector("[data-chrome]")?.textContent).toBe("AcmeOverviewInvoicesCustomers");
     const dialog = within(scene).getByRole("region", { name: "Delete invoice?" });
@@ -141,13 +149,14 @@ describe("US-MOT-18 the glass effects' playground", () => {
       expect(within(toolbar).getByRole("button", { name })).toBeDefined();
     }
     expect(scene.textContent).toContain("Night bus · dark backdrop");
+    openTab("Code");
     expect(screen.getByTestId("code-panel").textContent).toContain("effects={[glassRefraction]}");
   });
 
   it("says why the glass stays frosted outside Chromium, on the glass refraction page only", () => {
     // jsdom names no Chromium brand, like Safari and Firefox.
     const Liquid = playground("glass-refraction");
-    const view = render(<Liquid code="" />);
+    const view = render(<Liquid {...settings} code="" />);
     expect(screen.getByTestId("frosted-notice").textContent).toBe(
       "Liquid refraction needs a Chromium browser. This shows frosted glass.",
     );
@@ -156,15 +165,16 @@ describe("US-MOT-18 the glass effects' playground", () => {
     );
     view.unmount();
     const Specular = playground("specular");
-    render(<Specular code="" />);
+    render(<Specular {...settings} code="" />);
     expect(screen.queryByTestId("frosted-notice")).toBeNull();
   });
 
   it("holds the scene in reduced motion with the switch", () => {
     const Playground = playground("specular");
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
     const scene = screen.getByTestId("glass-scene");
     expect(scene.closest('[data-reduced-motion="always"]')).toBeNull();
+    openTab("Style");
     fireEvent.click(screen.getByRole("switch", { name: "Reduced motion" }));
     expect(
       screen.getByTestId("glass-scene").closest('[data-reduced-motion="always"]'),
@@ -174,7 +184,7 @@ describe("US-MOT-18 the glass effects' playground", () => {
   it("runs the moving highlight while it is switched on, and takes it away when it is off", () => {
     // jsdom applies no look CSS, so the scene's glass token is set here as the look would set it.
     const Playground = playground("specular");
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
     const scene = screen.getByTestId("glass-scene");
     scene.style.setProperty("--glass-refraction", "48");
     fireEvent.click(screen.getByRole("switch", { name: "Moving highlight" }));

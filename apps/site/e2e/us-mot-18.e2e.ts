@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openLooksSample } from "./looks-sample";
+import { expectCode, toggleReducedMotion } from "./support/animation-playground";
 
 const playground = (page: Page) => page.getByTestId("effect-playground");
 const scene = (page: Page) => page.getByTestId("glass-scene");
@@ -58,6 +59,7 @@ test.describe("US-MOT-18 the glass refraction page", () => {
     ]);
     await expect(page.locator("main h2")).toHaveText([
       "Playground",
+      "Customise",
       "Installation",
       "How it works",
       "Reduced motion",
@@ -72,14 +74,11 @@ test.describe("US-MOT-18 the glass refraction page", () => {
       "Writes lib/effects/glass-refraction.ts, then prints the line to add: Pass glassRefraction to ThemeProvider: <ThemeProvider effects={[glassRefraction]}>.",
     );
     await expect(page.locator("[data-install]")).toContainText("npx kolamui add glass-refraction");
-    await expect(page.getByTestId("playground-code")).toContainText(
-      'import { glassRefraction } from "@/lib/effects/glass-refraction"',
-    );
+    await expectCode(page, 'import { glassRefraction } from "@/lib/effects/glass-refraction"');
     await expect(page.locator("main")).toContainText("Refraction doesn't move, so it stays on.");
     await expect(page.locator("main")).toContainText("Chromium browsers: Chrome, Edge, Arc");
     await expect(toggle(page, "Glass refraction on")).toBeChecked();
     await expect(toggle(page, "Moving highlight")).not.toBeChecked();
-    await expect(toggle(page, "Reduced motion")).not.toBeChecked();
     await expect(playground(page)).toContainText("Move the pointer over the glass");
     // Chromium refracts, so there is nothing to explain.
     await expect(page.getByTestId("frosted-notice")).toHaveCount(0);
@@ -89,7 +88,7 @@ test.describe("US-MOT-18 the glass refraction page", () => {
     page,
   }) => {
     await openEffect(page, "glass-refraction");
-    await expect(scene(page)).toHaveAttribute("data-look", "glass");
+    await expect(page.getByTestId("playground-stage")).toHaveAttribute("data-look", "glass");
     await expect(scene(page).locator("[data-chrome]")).toHaveText("AcmeOverviewInvoicesCustomers");
     const dialog = scene(page).getByRole("region", { name: "Delete invoice?" });
     await expect(dialog).toHaveAttribute("data-slot", "dialog-content");
@@ -314,7 +313,7 @@ test.describe("US-MOT-18 the specular page", () => {
 
   test("with reduced motion the light stays still at the top-left edge", async ({ page }) => {
     await openEffect(page, "specular");
-    await toggle(page, "Reduced motion").click();
+    await toggleReducedMotion(page);
     const toolbar = scene(page).locator("[data-float]");
     const box = await toolbar.boundingBox();
     if (!box) throw new Error("no toolbar");

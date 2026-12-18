@@ -6,7 +6,7 @@ import { Section } from "@/components/components-docs/component-page";
 import { CodeBlock } from "@/components/docs/code-block";
 import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
-import { phaseContext } from "@/lib/build";
+import { phaseContext, siteUrl } from "@/lib/build";
 import {
   type ComponentEffectPage,
   codeParts,
@@ -15,7 +15,8 @@ import {
   componentEffectTags,
 } from "@/lib/component-effects";
 import { libraryNavGroups } from "@/lib/components/catalog";
-import { libraryFamilyLabel, libraryPageOf } from "@/lib/motion-library";
+import { playgroundThemes } from "@/lib/components/preview-options";
+import { libraryFamilyLabel, libraryItemUrl, libraryPageOf } from "@/lib/motion-library";
 import type { Release } from "@/lib/release";
 import { source } from "@/lib/source";
 import { ComponentEffectPlayground } from "./component-effect-playgrounds";
@@ -111,7 +112,13 @@ export function ComponentEffectDocPage({ page }: { page: ComponentEffectPage }) 
                 <h2 id="playground-heading" className="sr-only">
                   {title.playground}
                 </h2>
-                <ComponentEffectPlayground name={page.name} code={page.usage} />
+                <ComponentEffectPlayground
+                  name={page.name}
+                  path={libraryItemUrl(page.name, componentEffectsId)}
+                  code={page.usage}
+                  siteUrl={siteUrl}
+                  themes={playgroundThemes}
+                />
               </section>
 
               <Section id="installation" title={title.installation}>

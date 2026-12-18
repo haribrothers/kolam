@@ -43,7 +43,8 @@ beforeAll(() => {
     thresholds = [];
   } as unknown as typeof IntersectionObserver;
   window.matchMedia ??= ((query: string) => ({
-    matches: false,
+    // A wide window, where the rail sits beside the stage.
+    matches: query === "(min-width: 640px)",
     media: query,
     addEventListener() {},
     removeEventListener() {},
@@ -129,25 +130,29 @@ describe("US-MOT-17 ripple's playground", () => {
   const Playground = componentEffectPlaygrounds.ripple;
   if (!Playground) throw new Error("ripple has no playground");
   const press = (button: HTMLElement) => fireEvent.keyDown(button, { key: "Enter", bubbles: true });
+  const settings = { path: "/interactions/ripple", siteUrl: "https://kolamui.com", themes: [] };
+  const openTab = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
   const inks = () => document.querySelectorAll('[data-slot="ripple-ink"]').length;
 
-  it("has real buttons, the three switches and the code", () => {
-    render(<Playground code="<ThemeProvider effects={[ripple]}>" />);
+  it("has real buttons, its switch on Props, the stage's settings on Style, and the code", () => {
+    render(<Playground {...settings} code="<ThemeProvider effects={[ripple]}>" />);
     for (const name of ["Save changes", "Cancel", "More options", "Publish", "Delete"]) {
       expect(screen.getByRole("button", { name }).getAttribute("data-slot")).toBe("button");
     }
     expect(screen.getByRole("button", { name: "Delete" })).toHaveProperty("disabled", true);
     expect(screen.getByRole("button", { name: /Saving/ }).getAttribute("aria-busy")).toBe("true");
-    expect(screen.getByRole("radiogroup", { name: "Mode" })).toBeDefined();
-    expect(screen.getByRole("switch", { name: "Reduced motion" })).toBeDefined();
     expect(screen.getByRole("switch", { name: "Ripple on" }).getAttribute("aria-checked")).toBe(
       "true",
     );
+    openTab("Style");
+    expect(screen.getByRole("radiogroup", { name: "Mode" })).toBeDefined();
+    expect(screen.getByRole("switch", { name: "Reduced motion" })).toBeDefined();
+    openTab("Code");
     expect(screen.getByTestId("code-panel").textContent).toContain("effects={[ripple]}");
   });
 
   it("ripples a pressed button, and never the disabled or the busy one", () => {
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
     press(screen.getByRole("button", { name: /Saving/ }));
     expect(inks()).toBe(0);
     press(screen.getByRole("button", { name: "Save changes" }));
@@ -158,7 +163,7 @@ describe("US-MOT-17 ripple's playground", () => {
   });
 
   it("takes the effect and its ink away when Ripple on is switched off", () => {
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
     const save = screen.getByRole("button", { name: "Save changes" });
     press(save);
     expect(inks()).toBe(1);
@@ -173,14 +178,15 @@ describe("US-MOT-17 ripple's playground", () => {
   });
 
   it("shows no ink with Reduced motion on", () => {
-    render(<Playground code="" />);
+    render(<Playground {...settings} code="" />);
+    openTab("Style");
     fireEvent.click(screen.getByRole("switch", { name: "Reduced motion" }));
     press(screen.getByRole("button", { name: "Save changes" }));
     expect(inks()).toBe(0);
   });
 
   it("stops the effect when the page is left", () => {
-    const { unmount } = render(<Playground code="" />);
+    const { unmount } = render(<Playground {...settings} code="" />);
     const save = screen.getByRole("button", { name: "Save changes" });
     document.body.append(save.cloneNode(true));
     unmount();

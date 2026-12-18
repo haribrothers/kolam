@@ -11,7 +11,7 @@ import { PageHeader } from "@/components/docs/page-header";
 import { Toc, TocProvider } from "@/components/docs/toc";
 import { phaseContext, siteUrl } from "@/lib/build";
 import { type ComponentPageData, effectPages, libraryNavGroups } from "@/lib/components/catalog";
-import { previewThemes } from "@/lib/components/preview-options";
+import { playgroundThemes } from "@/lib/components/preview-options";
 import { effectTags, relatedEffects } from "@/lib/effect-page";
 import { effectCodeSource } from "@/lib/effect-samples";
 import { libraryFamilyLabel, libraryItemUrl, libraryPageOf } from "@/lib/motion-library";
@@ -37,11 +37,6 @@ const toc: TOCItemType[] = sections.map((section) => ({
   url: `#${section.id}`,
   depth: 2,
 }));
-
-/** The Theme select's themes: the free built-in ones. High contrast is a mode of its own. */
-const themes = previewThemes
-  .filter((theme) => theme.id !== "high-contrast")
-  .map(({ id, name }) => ({ id, name }));
 
 /**
  * An effect's, background's or interaction's page: its playground, then installation, its
@@ -104,12 +99,14 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
                 </h2>
                 <EffectPlayground
                   name={page.name}
+                  title={page.title}
+                  background={section.id === "backgrounds"}
                   path={libraryItemUrl(page.name, page.family)}
                   controls={page.controls ?? []}
                   reducedMotion={page.reducedMotion ?? ""}
                   code={effectCodeSource(page.name, page.props)}
                   siteUrl={siteUrl}
-                  themes={themes}
+                  themes={playgroundThemes}
                 />
               </section>
 

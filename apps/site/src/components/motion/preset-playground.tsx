@@ -11,12 +11,9 @@ import {
 import { tokens } from "@kolamui/tokens";
 import { useEffect, useRef, useState } from "react";
 import { Loop } from "@/components/docs/motion-tiles";
+import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
-import { CustomisePanel } from "@/components/live-playground/customise-panel";
-import { PlaygroundStage } from "@/components/live-playground/playground-stage";
-import { PlaygroundToolbar } from "@/components/live-playground/playground-toolbar";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
-import { useStageView } from "@/components/live-playground/use-stage-view";
 import { shareAddress } from "@/lib/live-playground/code";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { durationMs } from "@/lib/motion-gallery";
@@ -137,14 +134,14 @@ export interface PresetPlaygroundProps {
 }
 
 /**
- * A preset's playground: the toolbar, the preset playing on the dotted stage, the Customise panel
- * (Duration, the Easing cards, Delay, and From, To or Stagger where the preset has them), and the
- * JSX and CSS with only the changed values. Every change plays the preset again, once; the
- * settings live in the query string.
+ * A preset's playground: the preset playing on the stage, its Duration, Easing cards and Delay,
+ * and From, To or Stagger where the preset has them, on the rail's Props tab, and the JSX or the
+ * CSS with only the changed values. Every change plays the preset again, once; the settings live
+ * in the query string.
  */
 export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProps) {
-  const state = usePlaygroundState(page.controls);
-  const { view, setView, replay, replayNow } = useStageView();
+  const state = usePlaygroundState({ controls: page.controls, themes });
+  const { ready, replayNow } = state;
   const [resting, setResting] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -156,8 +153,8 @@ export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProp
   };
   // Once the query string is read, the preset plays with the settings it gave.
   useEffect(() => {
-    if (state.ready) replayNow();
-  }, [state.ready, replayNow]);
+    if (ready) replayNow();
+  }, [ready, replayNow]);
 
   // An exit plays the toast leaving, then shows it again a moment later.
   const onExitEnd = () => {
@@ -171,56 +168,35 @@ export function PresetPlayground({ page, siteUrl, themes }: PresetPlaygroundProp
   ];
 
   return (
-    <div
-      data-testid="preset-playground"
-      data-ready={state.ready ? "" : undefined}
-      className="overflow-hidden rounded-card border border-border"
-    >
-      <PlaygroundToolbar
-        view={view}
-        themes={themes}
-        onViewChange={(next) => {
-          setView(next);
-          play();
-        }}
-        onReplay={play}
-      />
-      <div className="grid md:grid-cols-[minmax(0,1fr)_17rem]">
-        <PlaygroundStage view={view} replay={replay} className="min-w-0">
-          <div className="flex w-full flex-col items-center gap-5">
-            <Subject page={page} values={state.applied} resting={resting} onExitEnd={onExitEnd} />
-            <p
-              className="rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-muted-foreground text-xs"
-              data-testid="stage-caption"
-            >
-              {stageCaption(page.code, state.applied)}
-            </p>
-          </div>
-        </PlaygroundStage>
-        <CustomisePanel
-          controls={page.controls}
-          values={state.values}
-          onChange={(prop, value) => {
-            state.setValue(prop, value);
-            play();
-          }}
-          onReset={() => {
-            state.reset();
-            play();
-          }}
-          hints={hints}
-          note={page.reducedLine}
-          className="border-border border-t md:border-t-0 md:border-s"
+    <AnimationPlayground
+      label={`${page.name} playground`}
+      attributes={{ "data-testid": "preset-playground" }}
+      state={state}
+      controls={page.controls}
+      themes={themes}
+      hints={hints}
+      note={page.reducedLine}
+      onPlay={play}
+      code={
+        <CodePanel
+          code={[
+            { label: "JSX", code: presetJsx(page.code, state.applied), language: "tsx" },
+            { label: "CSS", code: presetCss(page.code, state.applied), language: "css" },
+          ]}
+          shareAddress={shareAddress(siteUrl, presetHref(page.name), state.query)}
+          written="values"
         />
+      }
+    >
+      <div className="flex w-full flex-col items-center gap-5">
+        <Subject page={page} values={state.applied} resting={resting} onExitEnd={onExitEnd} />
+        <p
+          className="rounded-badge border border-border bg-surface px-2 py-0.5 font-mono text-muted-foreground text-xs"
+          data-testid="stage-caption"
+        >
+          {stageCaption(page.code, state.applied)}
+        </p>
       </div>
-      <CodePanel
-        code={[
-          { code: presetJsx(page.code, state.applied), language: "tsx" },
-          { code: presetCss(page.code, state.applied), language: "css" },
-        ]}
-        shareAddress={shareAddress(siteUrl, presetHref(page.name), state.query)}
-        written="values"
-      />
-    </div>
+    </AnimationPlayground>
   );
 }

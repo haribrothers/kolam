@@ -49,7 +49,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
       quietPadding={cast<number>(values.quietPadding)}
       quietFeather={cast<number>(values.quietFeather)}
       quietShape={cast<Props<typeof PulliField>["quietShape"]>(values.quietShape)}
-      className="flex h-96 w-full items-center justify-center p-6"
+      className="flex h-full min-h-full w-full items-center justify-center p-6"
     >
       <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
         <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>

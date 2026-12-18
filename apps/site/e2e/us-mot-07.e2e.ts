@@ -4,11 +4,15 @@ import { tokens } from "@kolamui/tokens";
 import { expect, type Page, test } from "@playwright/test";
 import { easePath } from "../src/lib/live-playground/controls";
 import { easeCurve } from "../src/lib/preset-page";
+import {
+  onCode,
+  openAnimation,
+  pickStyle,
+  showRail,
+  toggleReducedMotion,
+} from "./support/animation-playground";
 
-async function open(page: Page, path: string) {
-  await page.goto(path);
-  await expect(page.locator("[data-testid=preset-playground][data-ready]")).toBeVisible();
-}
+const open = openAnimation;
 
 const subject = (page: Page) => page.getByTestId("playground-subject");
 const panel = (page: Page) => page.getByTestId("customise-panel");
@@ -67,8 +71,6 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
     await expect(subject(page).getByText("Theme published")).toBeVisible();
     await expect(subject(page).getByText("kolam-turmeric is live on your site.")).toBeVisible();
     await expect(page.getByTestId("stage-caption")).toHaveText("fade-up · 200 ms · enter");
-    // No Look select until the looks are built: the Theme select is the only one.
-    await expect(page.getByTestId("playground-toolbar").getByRole("combobox")).toHaveCount(1);
     for (const heading of ["Usage", "Reduced motion", "Timing", "Related presets"]) {
       await expect(page.getByRole("heading", { level: 2, name: heading })).toBeVisible();
     }
@@ -251,15 +253,16 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
   test("each change replays the preset once, Replay plays it again and Reset brings back the defaults", async ({
     page,
   }) => {
-    await open(page, "/motion/scale-in");
+    // Long enough for each play to be caught while it runs.
+    await open(page, "/motion/scale-in?duration=1000");
     const changes = [
       () => easing(page).getByRole("radio", { name: "exit" }).click(),
       async () => {
         await panel(page).getByRole("slider", { name: "Duration" }).focus();
         await page.keyboard.press("ArrowRight");
       },
-      () => page.getByTestId("playground-toolbar").getByRole("radio", { name: "RTL" }).click(),
-      () => page.getByTestId("playground-toolbar").getByRole("button", { name: "Replay" }).click(),
+      () => pickStyle(page, "RTL"),
+      () => page.getByTestId("playground-bar").getByRole("button", { name: "Replay" }).click(),
     ];
     for (const [index, change] of changes.entries()) {
       await mark(page);
@@ -269,14 +272,16 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
     }
     // Only one toast is ever on the stage.
     await expect(page.getByTestId("playground-stage").getByText("Theme published")).toHaveCount(1);
-    expect(query(page)).toBe("?duration=220&ease=exit");
+    expect(query(page)).toBe("?duration=1020&ease=exit&stage-dir=rtl");
 
     await mark(page);
+    await showRail(page, "Props");
     await panel(page).getByRole("button", { name: "Reset" }).click();
     await expect.poll(() => replaced(page)).toBe(true);
     await expect(easing(page).getByRole("radio", { name: "enter" })).toBeChecked();
     await expect(shownValue(page, "Duration")).toHaveText("200 ms");
-    await expect.poll(() => query(page)).toBe("");
+    // Reset is the open tab's: the direction, picked on Style, stays.
+    await expect.poll(() => query(page)).toBe("?stage-dir=rtl");
   });
 
   test("an exit plays the toast leaving, then shows it again 600 ms later", async ({ page }) => {
@@ -366,17 +371,14 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("wiggle");
   });
 
-  test("the toolbar's Reduced motion switch plays the reduced form and the line says what it is", async ({
+  test("the Style tab's Reduced motion switch plays the reduced form and the line says what it is", async ({
     page,
   }) => {
     await open(page, "/motion/fade-up");
     await expect(page.getByTestId("customise-note")).toHaveText(
       "Reduced motion: plays as a 120 ms fade, with no rise.",
     );
-    await page
-      .getByTestId("playground-toolbar")
-      .getByRole("switch", { name: "Reduced motion" })
-      .click();
+    await toggleReducedMotion(page);
     await expect.poll(async () => (await playing(page))?.name).toBe("k-fade");
     expect((await playing(page))?.duration).toBe("0.12s");
 
@@ -384,10 +386,7 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
     await expect(page.getByTestId("customise-note")).toHaveText(
       "Reduced motion: plays nothing; it stays where it is.",
     );
-    await page
-      .getByTestId("playground-toolbar")
-      .getByRole("switch", { name: "Reduced motion" })
-      .click();
+    await toggleReducedMotion(page);
     await expect.poll(async () => (await playing(page))?.name).toBe("none");
   });
 
@@ -459,41 +458,26 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test("stacks the stage, a collapsed Customise and the code, in that order", async ({
-      page,
-    }) => {
+    test("Customise opens the controls in a sheet, and the share link wraps", async ({ page }) => {
       await open(page, "/motion/fade-up");
-      const top = async (testId: string) =>
-        (await page.getByTestId(testId).boundingBox())?.y ?? Number.NaN;
-      const [stage, customise, codePanel] = [
-        await top("playground-stage"),
-        await top("customise-panel"),
-        await top("code-panel"),
-      ];
-      expect(stage).toBeLessThan(customise);
-      expect(customise).toBeLessThan(codePanel);
-      const toggle = panel(page).getByRole("button", { name: "Customise" });
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      await expect(page.getByTestId("customise-controls")).toBeHidden();
-      await toggle.click();
-      await expect(easing(page)).toBeVisible();
-      await easing(page).getByRole("radio", { name: "standard" }).click();
-      await expect(page.getByTestId("playground-code")).toContainText('ease="standard"');
-      // The share link wraps between its parts, never inside a word.
-      const comment = page.getByTestId("share-comment");
-      await expect(comment).toContainText("/motion/fade-up?ease=standard");
-      expect(await comment.locator("wbr").count()).toBeGreaterThan(0);
+      await page.getByTestId("customise-button").click();
+      const sheet = page.getByTestId("customise-sheet");
+      const cards = sheet.getByRole("radiogroup", { name: "Easing" });
+      await cards.getByRole("radio", { name: "standard" }).click();
+      await sheet.getByRole("button", { name: "Close customise panel" }).click();
+      await onCode(page, async (code) => {
+        await expect(code.getByTestId("playground-code")).toContainText('ease="standard"');
+        // The share link wraps between its parts, never inside a word.
+        const comment = code.getByTestId("share-comment");
+        await expect(comment).toContainText("/motion/fade-up?ease=standard");
+        expect(await comment.locator("wbr").count()).toBeGreaterThan(0);
+      });
     });
   });
 });
 
-const highContrast = async (page: Page) => {
-  await page
-    .getByTestId("playground-toolbar")
-    .getByRole("radio", { name: "High contrast" })
-    .click();
-  await page.evaluate(() => document.documentElement.setAttribute("data-theme", "high-contrast"));
-};
+const highContrast = (page: Page) =>
+  page.evaluate(() => document.documentElement.setAttribute("data-theme", "high-contrast"));
 
 for (const look of ["light", "dark", "high-contrast"] as const) {
   for (const width of [1440, 390]) {
@@ -503,7 +487,8 @@ for (const look of ["light", "dark", "high-contrast"] as const) {
       await page.setViewportSize({ width, height: 1000 });
       await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
       for (const name of ["fade-up", "slide-in", "pop", "stagger-list", "trace"]) {
-        await open(page, `/motion/${name}`);
+        const query = look === "high-contrast" ? "?stage-mode=high-contrast" : "";
+        await open(page, `/motion/${name}${query}`);
         if (look === "high-contrast") await highContrast(page);
         // Read colours once the preset has played.
         await page.waitForFunction(() =>

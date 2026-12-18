@@ -83,9 +83,14 @@ export function playgroundCode(
 
 /**
  * The comment under the code: where to share this setup, the page's address with only the
- * changed controls in its query string. A preset's code says "values", since it writes CSS too.
+ * changed controls in its query string. A preset's code says "values", since it writes CSS too;
+ * code that no control changes says only where to share it.
  */
-export function shareComment(address: string, written: "props" | "values" = "props"): string {
+export function shareComment(
+  address: string,
+  written: "props" | "values" | "nothing" = "props",
+): string {
+  if (written === "nothing") return `// Share this setup: ${address}`;
   return `// Only changed ${written} are written. Share this setup: ${address}`;
 }
 

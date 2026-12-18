@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@internal/ui/components/button";
 import { Input } from "@internal/ui/components/input";
 import { NumberField } from "@internal/ui/components/number-field";
 import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
@@ -8,8 +7,7 @@ import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Slider } from "@internal/ui/components/slider";
 import { Switch } from "@internal/ui/components/switch";
-import { focusRing } from "@internal/ui/system/control";
-import { type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId } from "react";
 import {
   type ControlValue,
   type ControlValues,
@@ -346,212 +344,54 @@ export function Control({
   }
 }
 
-/** A group of settings above the controls, under its own small heading. */
-export interface CustomiseGroup {
-  id: string;
-  title: string;
-  /** Said at the right of the heading, such as "every page". */
-  aside?: string;
-  content: ReactNode;
-}
-
-/** A group's heading: 11 px uppercase, with its aside at the right. */
-function GroupHeading({
-  id,
-  title,
-  aside,
-  level,
-}: {
-  id: string;
-  title: string;
-  aside?: string;
-  level: 3 | 4;
-}) {
-  const Tag = level === 3 ? "h3" : "h4";
-  return (
-    <Tag
-      id={id}
-      className="flex items-baseline justify-between gap-3 font-medium text-[0.6875rem] text-muted-foreground uppercase tracking-wide"
-    >
-      {title}
-      {aside ? <span className="normal-case tracking-normal">{aside}</span> : null}
-    </Tag>
-  );
-}
-
-function Group({
-  id,
-  title,
-  aside,
-  level,
-  children,
-}: {
-  id: string;
-  title: string;
-  aside?: string;
-  level: 3 | 4;
-  children: ReactNode;
-}) {
-  const headingId = useId();
-  return (
-    // biome-ignore lint/a11y/useSemanticElements: a group of settings under a heading, not a form fieldset.
-    <div
-      role="group"
-      aria-labelledby={headingId}
-      data-group={id}
-      className="flex flex-col gap-4 border-border not-first:border-t not-first:pt-5"
-    >
-      <GroupHeading id={headingId} title={title} aside={aside} level={level} />
-      {children}
-    </div>
-  );
-}
-
-export interface CustomisePanelProps {
+export interface ControlsPanelProps {
   /** What to tune: an item's `meta.controls`, or controls written the same way. */
   controls: readonly PlaygroundControl[];
-  /** Groups of settings above the controls, such as a preview's theme and look. */
-  groups?: readonly CustomiseGroup[];
-  /**
-   * Puts the controls in a group of their own under this heading, with a line under them such as
-   * the props no control sets; left out with no controls.
-   */
-  controlsGroup?: { title: string; aside?: string; footer?: ReactNode };
   values: ControlValues;
   onChange: (prop: string, value: ControlValue) => void;
-  /** Every control back to its default. */
-  onReset: () => void;
   /** The line under the controls, such as the item's reduced-motion form. */
   note?: ReactNode;
   /** Short lines above the note, such as why a control is off. Each is found by its id. */
   hints?: readonly { id: string; text: ReactNode }[];
   /** The stage's theme and mode attributes, so colour swatches show the stage's colours. */
   swatchScope?: Record<string, string | undefined>;
-  /** The panel heading's level; its groups' headings sit one below. */
-  headingLevel?: 2 | 3;
-  /** A button at the end of the heading row from 640 px, such as one that folds the panel. */
-  action?: ReactNode;
-  className?: string;
 }
 
-/**
- * The "Customise" panel: one control per entry of a controls description, with Reset. Under
- * 640 px it is collapsed behind its heading until opened.
- */
-export function CustomisePanel({
+/** An item's controls on the Props tab: one per entry of a controls description. */
+export function ControlsPanel({
   controls,
-  groups = [],
-  controlsGroup,
   values,
   onChange,
-  onReset,
   note,
   hints = [],
   swatchScope = {},
-  headingLevel = 3,
-  action,
-  className,
-}: CustomisePanelProps) {
-  const [open, setOpen] = useState(false);
-  const bodyId = useId();
-  const headingId = useId();
-  const Heading = headingLevel === 2 ? "h2" : "h3";
-  const groupLevel = headingLevel === 2 ? 3 : 4;
-  const controlRows = controls.map((control) => (
-    <Control
-      key={control.prop}
-      control={control}
-      value={values[control.prop] ?? control.default}
-      onChange={(value) => onChange(control.prop, value)}
-      swatchScope={swatchScope}
-    />
-  ));
+}: ControlsPanelProps) {
   return (
-    <section
-      aria-labelledby={headingId}
-      data-testid="customise-panel"
-      data-open={open ? "" : undefined}
-      className={`flex flex-col gap-4 p-4 ${className ?? ""}`}
-    >
-      <div className="flex items-center justify-between gap-3">
-        <Heading id={headingId} className="font-semibold text-foreground text-sm">
-          {/* On a phone the heading opens and closes the panel; from 640 px it is always open. */}
-          <button
-            type="button"
-            aria-expanded={open}
-            aria-controls={bodyId}
-            onClick={() => setOpen((current) => !current)}
-            className={`inline-flex min-h-8 items-center gap-2 rounded-control pointer-coarse:min-h-touch-min sm:hidden ${focusRing}`}
-          >
-            Customise
-            <svg
-              viewBox="0 0 24 24"
-              aria-hidden="true"
-              focusable={false}
-              className={`size-4 fill-none stroke-current transition-transform duration-(--duration-fast) ${open ? "rotate-180" : ""}`}
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-          <span className="max-sm:hidden">Customise</span>
-        </Heading>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={onReset}
-            className={open ? "" : "max-sm:hidden"}
-          >
-            Reset
-          </Button>
-          {action ? <div className="max-sm:hidden">{action}</div> : null}
-        </div>
-      </div>
-      <div
-        id={bodyId}
-        data-testid="customise-controls"
-        className={`flex-col gap-5 ${open ? "flex" : "flex max-sm:hidden"}`}
-      >
-        {groups.map((group) => (
-          <Group
-            key={group.id}
-            id={group.id}
-            title={group.title}
-            aside={group.aside}
-            level={groupLevel}
-          >
-            {group.content}
-          </Group>
-        ))}
-        {controlsGroup ? (
-          controls.length > 0 ? (
-            <Group
-              id="controls"
-              title={controlsGroup.title}
-              aside={controlsGroup.aside}
-              level={groupLevel}
-            >
-              {controlRows}
-              {controlsGroup.footer}
-            </Group>
-          ) : null
-        ) : (
-          controlRows
-        )}
-        {hints.map((hint) => (
-          <p key={hint.id} className="text-muted-foreground text-xs" data-testid={hint.id}>
-            {hint.text}
-          </p>
-        ))}
-        {note ? (
-          <p className="text-muted-foreground text-xs leading-relaxed" data-testid="customise-note">
-            {note}
-          </p>
-        ) : null}
-      </div>
-    </section>
+    <div data-testid="customise-controls" className="flex flex-col gap-5">
+      {controls.length === 0 ? (
+        <p className="text-foreground text-sm" data-testid="nothing-to-adjust">
+          Nothing to adjust here
+        </p>
+      ) : null}
+      {controls.map((control) => (
+        <Control
+          key={control.prop}
+          control={control}
+          value={values[control.prop] ?? control.default}
+          onChange={(value) => onChange(control.prop, value)}
+          swatchScope={swatchScope}
+        />
+      ))}
+      {hints.map((hint) => (
+        <p key={hint.id} className="text-muted-foreground text-xs" data-testid={hint.id}>
+          {hint.text}
+        </p>
+      ))}
+      {note ? (
+        <p className="text-muted-foreground text-xs leading-relaxed" data-testid="customise-note">
+          {note}
+        </p>
+      ) : null}
+    </div>
   );
 }

@@ -1,15 +1,15 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
-import { SegmentedControl } from "@internal/ui/components/segmented-control";
-import { Switch } from "@internal/ui/components/switch";
 import { glassRefraction, refractsHere } from "@internal/ui/effects/glass-refraction";
 import { ripple } from "@internal/ui/effects/ripple";
 import { specular } from "@internal/ui/effects/specular";
 import { type ComponentType, useEffect, useState } from "react";
+import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
-import { PlaygroundStage } from "@/components/live-playground/playground-stage";
-import { useStageView } from "@/components/live-playground/use-stage-view";
+import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
+import { shareAddress } from "@/lib/live-playground/code";
+import type { PlaygroundControl } from "@/lib/live-playground/controls";
 import { GlassEffectScene } from "./glass-effect-scene";
 
 /** A component effect, as `ThemeProvider` takes one. */
@@ -27,81 +27,83 @@ function useEffectWhile(effect: RunnableEffect, on: boolean) {
 }
 
 export interface ComponentEffectPlaygroundProps {
-  /** The code that turns the effect on, shown under the stage. */
+  /** The address of the page it is on, such as `/interactions/ripple`. */
+  path: string;
+  /** The code that turns the effect on, shown on the Code tab. */
   code: string;
+  /** The address this build is served from, for the share comment. */
+  siteUrl: string;
+  themes: readonly { id: string; name: string }[];
 }
 
-const modes = [
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
+/** A switch that turns an effect on in its playground; a prop of no component. */
+const effectSwitch = (prop: string, label: string, on: boolean): PlaygroundControl => ({
+  prop,
+  label,
+  control: "toggle",
+  default: on,
+});
+
+const rippleControls = [effectSwitch("ripple", "Ripple on", true)];
 
 /**
  * Ripple's playground: real buttons to press, with the effect running for real. "Ripple on"
- * installs it and cleans it up; "Reduced motion" shows the buttons as they are with motion
- * reduced. The disabled and the busy button never ripple.
+ * installs it and cleans it up. The disabled and the busy button never ripple.
  */
-function RipplePlayground({ code }: ComponentEffectPlaygroundProps) {
-  const { view, setView, replay } = useStageView();
-  const [on, setOn] = useState(true);
+function RipplePlayground({ path, code, siteUrl, themes }: ComponentEffectPlaygroundProps) {
+  const state = usePlaygroundState({ controls: rippleControls, themes });
+  const on = state.applied.ripple === true;
   useEffectWhile(ripple, on);
 
   return (
-    <div
-      data-testid="effect-playground"
-      data-effect-on={on ? "" : undefined}
-      className="overflow-hidden rounded-card border border-border"
+    <AnimationPlayground
+      label="Ripple playground"
+      attributes={{ "data-testid": "effect-playground", "data-effect-on": on ? "" : undefined }}
+      state={state}
+      controls={rippleControls}
+      themes={themes}
+      hints={[{ id: "hint-press", text: "Press any button on the stage." }]}
+      code={
+        <CodePanel
+          code={code}
+          shareAddress={shareAddress(siteUrl, path, state.query)}
+          written="nothing"
+        />
+      }
     >
-      <div
-        data-testid="playground-toolbar"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 border-border border-b p-2"
-      >
-        <SegmentedControl
-          size="sm"
-          aria-label="Mode"
-          value={view.mode === "dark" ? "dark" : "light"}
-          onValueChange={(mode) => setView({ ...view, mode: mode === "dark" ? "dark" : "light" })}
-          options={modes}
-        />
-        <Switch
-          size="sm"
-          label="Reduced motion"
-          checked={view.reduced}
-          onCheckedChange={(reduced) => setView({ ...view, reduced })}
-          className="px-1"
-        />
-        <Switch size="sm" label="Ripple on" checked={on} onCheckedChange={setOn} className="px-1" />
-        <p className="ms-auto px-1 text-muted-foreground text-sm">Press any button</p>
-      </div>
-      <PlaygroundStage view={view} replay={replay}>
-        <div className="flex flex-col items-center gap-5">
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button>Save changes</Button>
-            <Button variant="outline">Cancel</Button>
-            <Button variant="ghost">More options</Button>
-            {/* The accent as a tint under accent text: the pair that reads at this size. */}
-            <Button className="bg-accent-subtle text-accent-text hover:bg-accent-subtle active:bg-accent-subtle">
-              Publish
-            </Button>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Button disabled>Delete</Button>
-            <Button loading>Saving…</Button>
-            <p className="text-muted-foreground text-sm">Disabled and busy buttons never ripple.</p>
-          </div>
-          <p className="text-center text-muted-foreground text-sm">
-            Ink: the button's text colour at 18%, 520 ms, from the press point.
-          </p>
+      <div className="flex flex-col items-center gap-5">
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button>Save changes</Button>
+          <Button variant="outline">Cancel</Button>
+          <Button variant="ghost">More options</Button>
+          {/* The accent as a tint under accent text: the pair that reads at this size. */}
+          <Button className="bg-accent-subtle text-accent-text hover:bg-accent-subtle active:bg-accent-subtle">
+            Publish
+          </Button>
         </div>
-      </PlaygroundStage>
-      <CodePanel code={code} />
-    </div>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Button disabled>Delete</Button>
+          <Button loading>Saving…</Button>
+          <p className="text-muted-foreground text-sm">Disabled and busy buttons never ripple.</p>
+        </div>
+        <p className="text-center text-muted-foreground text-sm">
+          Ink: the button's text colour at 18%, 520 ms, from the press point.
+        </p>
+      </div>
+    </AnimationPlayground>
   );
 }
 
 /** What glass refraction shows outside Chromium, above its scene. */
 export const frostedNotice =
   "Liquid refraction needs a Chromium browser. This shows frosted glass.";
+
+const glassControls = (liquidFirst: boolean) => [
+  effectSwitch("refraction", "Glass refraction on", liquidFirst),
+  effectSwitch("highlight", "Moving highlight", !liquidFirst),
+];
+const refractionControls = glassControls(true);
+const specularControls = glassControls(false);
 
 /**
  * The glass effects' playground, shared by glass refraction and specular: the Night bus scene in the
@@ -110,12 +112,16 @@ export const frostedNotice =
  * glass stays frosted.
  */
 function GlassPlayground({
+  path,
   code,
+  siteUrl,
+  themes,
   liquidFirst,
 }: ComponentEffectPlaygroundProps & { liquidFirst: boolean }) {
-  const [liquid, setLiquid] = useState(liquidFirst);
-  const [highlight, setHighlight] = useState(!liquidFirst);
-  const [reduced, setReduced] = useState(false);
+  const controls = liquidFirst ? refractionControls : specularControls;
+  const state = usePlaygroundState({ controls, themes, look: "glass" });
+  const liquid = state.applied.refraction === true;
+  const highlight = state.applied.highlight === true;
   // Known once the page runs in the browser: the server can't tell the engine.
   const [refracts, setRefracts] = useState<boolean | undefined>(undefined);
   useEffect(() => setRefracts(refractsHere()), []);
@@ -123,61 +129,52 @@ function GlassPlayground({
   useEffectWhile(specular, highlight);
 
   return (
-    <div
-      data-testid="effect-playground"
-      data-liquid={liquid ? "" : undefined}
-      data-highlight={highlight ? "" : undefined}
-      className="overflow-hidden rounded-card border border-border"
+    <AnimationPlayground
+      label={`${liquidFirst ? "Glass refraction" : "Specular"} playground`}
+      attributes={{
+        "data-testid": "effect-playground",
+        "data-liquid": liquid ? "" : undefined,
+        "data-highlight": highlight ? "" : undefined,
+      }}
+      state={state}
+      controls={controls}
+      themes={themes}
+      layout="fill"
+      hints={[
+        { id: "hint-pointer", text: "Move the pointer over the glass." },
+        ...(state.view.look === "glass"
+          ? []
+          : [{ id: "hint-look", text: "Pick the Glass look on Style to see this effect." }]),
+      ]}
+      notice={
+        liquidFirst && refracts === false ? (
+          <p
+            data-testid="frosted-notice"
+            className="border-border border-b bg-background-sunken px-4 py-2.5 text-muted-foreground text-sm"
+          >
+            {frostedNotice}
+          </p>
+        ) : null
+      }
+      code={
+        <CodePanel
+          code={code}
+          shareAddress={shareAddress(siteUrl, path, state.query)}
+          written="nothing"
+        />
+      }
     >
-      <div
-        data-testid="playground-toolbar"
-        className="flex flex-wrap items-center gap-x-3 gap-y-2 border-border border-b p-2"
-      >
-        <Switch
-          size="sm"
-          label="Glass refraction on"
-          checked={liquid}
-          onCheckedChange={setLiquid}
-          className="px-1"
-        />
-        <Switch
-          size="sm"
-          label="Moving highlight"
-          checked={highlight}
-          onCheckedChange={setHighlight}
-          className="px-1"
-        />
-        <Switch
-          size="sm"
-          label="Reduced motion"
-          checked={reduced}
-          onCheckedChange={setReduced}
-          className="px-1"
-        />
-        <p className="ms-auto px-1 text-muted-foreground text-sm">
-          Move the pointer over the glass
-        </p>
-      </div>
-      {liquidFirst && refracts === false ? (
-        <p
-          data-testid="frosted-notice"
-          className="border-border border-b bg-background-sunken px-4 py-2.5 text-muted-foreground text-sm"
-        >
-          {frostedNotice}
-        </p>
-      ) : null}
-      <GlassEffectScene reduced={reduced} />
-      <CodePanel code={code} />
-    </div>
+      <GlassEffectScene />
+    </AnimationPlayground>
   );
 }
 
-function GlassRefractionPlayground({ code }: ComponentEffectPlaygroundProps) {
-  return <GlassPlayground code={code} liquidFirst />;
+function GlassRefractionPlayground(props: ComponentEffectPlaygroundProps) {
+  return <GlassPlayground {...props} liquidFirst />;
 }
 
-function SpecularPlayground({ code }: ComponentEffectPlaygroundProps) {
-  return <GlassPlayground code={code} liquidFirst={false} />;
+function SpecularPlayground(props: ComponentEffectPlaygroundProps) {
+  return <GlassPlayground {...props} liquidFirst={false} />;
 }
 
 /** Each component effect's playground, by the effect's name. */
@@ -192,8 +189,8 @@ export const componentEffectPlaygrounds: Readonly<
 /** The playground of the effect called `name`; nothing for an effect without one. */
 export function ComponentEffectPlayground({
   name,
-  code,
+  ...props
 }: ComponentEffectPlaygroundProps & { name: string }) {
   const Playground = componentEffectPlaygrounds[name];
-  return Playground ? <Playground code={code} /> : null;
+  return Playground ? <Playground {...props} /> : null;
 }

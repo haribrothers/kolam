@@ -46,16 +46,16 @@ for (const scheme of ["light", "dark"] as const) {
       test("/interactions/glass-refraction has none with both effects on, the light moved and reduced motion", async ({
         page,
       }) => {
-        await page.goto("/interactions/glass-refraction");
-        await expect(page.locator("[data-testid=effect-playground][data-liquid]")).toBeVisible();
-        await page.getByRole("switch", { name: "Moving highlight" }).click();
+        await page.goto("/interactions/glass-refraction?highlight=true");
+        await expect(page.locator("[data-testid=effect-playground][data-highlight]")).toBeVisible();
         const dialog = page.locator('[data-testid=glass-scene] [data-slot="dialog-content"]');
         await dialog.scrollIntoViewIfNeeded();
         const box = await dialog.boundingBox();
         if (box) await page.mouse.move(box.x + 40, box.y + 30);
         await settled(page);
         expect(await violations(page)).toEqual([]);
-        await page.getByRole("switch", { name: "Reduced motion" }).click();
+        await page.goto("/interactions/glass-refraction?highlight=true&stage-motion=reduced");
+        await expect(page.locator("[data-testid=playground-stage][data-reduced]")).toBeVisible();
         await settled(page);
         const scene = await new AxeBuilder({ page })
           .include('[data-testid="glass-scene"]')

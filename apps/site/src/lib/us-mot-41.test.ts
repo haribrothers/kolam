@@ -265,6 +265,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
     it("starts in the site's mode with the default theme", () => {
       expect(defaultView(true)).toEqual({
         theme: "kolam",
+        look: "flat",
         mode: "dark",
         dir: "ltr",
         reduced: false,
@@ -272,18 +273,28 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
     });
 
     it("puts the theme on the outer scope and the mode on the inner one", () => {
-      expect(stageScopes({ theme: "peacock", mode: "dark", dir: "rtl", reduced: false })).toEqual({
+      expect(
+        stageScopes({ theme: "peacock", look: "flat", mode: "dark", dir: "rtl", reduced: false }),
+      ).toEqual({
         theme: { "data-theme": "peacock" },
         mode: { "data-mode": "dark", dir: "rtl" },
       });
-      expect(stageScopes({ theme: "kolam", mode: "light", dir: "ltr", reduced: false })).toEqual({
+      expect(
+        stageScopes({ theme: "kolam", look: "flat", mode: "light", dir: "ltr", reduced: false }),
+      ).toEqual({
         theme: {},
         mode: { "data-mode": "light", dir: "ltr" },
       });
     });
 
     it("lets high contrast replace the picked theme, with no mode", () => {
-      const view = { theme: "peacock", mode: "high-contrast", dir: "ltr", reduced: false } as const;
+      const view = {
+        theme: "peacock",
+        look: "flat",
+        mode: "high-contrast",
+        dir: "ltr",
+        reduced: false,
+      } as const;
       expect(stageTheme(view)).toBe("high-contrast");
       expect(stageScopes(view).mode).toEqual({ dir: "ltr" });
     });

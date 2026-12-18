@@ -14,21 +14,26 @@ export interface PlaygroundStageProps {
   replay: number;
   /** The live preview. */
   children: ReactNode;
-  /** A small control in the stage's top corner, such as a choice of sample content. */
-  corner?: ReactNode;
-  className?: string;
+  /**
+   * How the preview sits: in the middle of the plain stage, or filling it from edge to edge, as a
+   * background or a scene with a backdrop of its own does.
+   */
+  layout?: "centre" | "fill";
+  /** Takes the height it is given on a phone too, instead of its own 448 px. */
+  fill?: boolean;
 }
 
 /**
- * The dotted stage a playground's preview plays on, in the toolbar's theme, mode and direction.
- * "Reduced motion" holds the preview in its still form, as the system setting would.
+ * The plain stage a playground's preview plays on, in the Style tab's theme, look, mode and
+ * direction. "Reduced motion" holds the preview in its still form, as the system setting would. A
+ * preview taller than the stage scrolls inside it.
  */
 export function PlaygroundStage({
   view,
   replay,
   children,
-  corner,
-  className,
+  layout = "centre",
+  fill = false,
 }: PlaygroundStageProps) {
   const theme = stageTheme(view);
   const css = useMemo(
@@ -36,19 +41,29 @@ export function PlaygroundStage({
     [theme],
   );
   const scopes = stageScopes(view);
+  const edgeToEdge = layout === "fill";
   return (
-    <div {...scopes.theme} className={className}>
+    <div
+      {...scopes.theme}
+      className={`flex min-h-0 flex-1 flex-col ${fill ? "" : "max-sm:h-112 max-sm:flex-none"}`}
+    >
       {css ? <style>{css}</style> : null}
       <div
         {...scopes.mode}
         data-testid="playground-stage"
+        data-layout={layout}
         data-reduced={view.reduced ? "" : undefined}
-        className={`relative flex h-full min-h-64 items-center justify-center overflow-hidden bg-[radial-gradient(var(--border)_1px,transparent_1px)] bg-background-sunken bg-size-[16px_16px] p-8 text-foreground sm:min-h-80 ${corner ? "pt-16" : ""}`}
+        className={`relative min-h-0 flex-1 overflow-hidden text-foreground ${
+          edgeToEdge ? "bg-background" : "bg-background-sunken"
+        }`}
       >
-        {corner ? <div className="absolute start-3 top-3 z-10">{corner}</div> : null}
         <MotionConfig reducedMotion={view.reduced ? "always" : "user"}>
-          <div key={replay} className="flex w-full items-center justify-center">
-            {children}
+          <div key={replay} data-testid="stage-scroll" className="h-full overflow-auto">
+            {edgeToEdge ? (
+              children
+            ) : (
+              <div className="flex min-h-full items-center justify-center p-8">{children}</div>
+            )}
           </div>
         </MotionConfig>
       </div>

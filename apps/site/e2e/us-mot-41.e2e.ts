@@ -3,6 +3,16 @@ import { fetchItem, itemResult, resolveRegistry } from "@kolamui/registry";
 import { expect, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
+import {
+  expectCode,
+  onCode,
+  openAnimation,
+  pickStyle,
+  pickTheme,
+  showRail,
+  showView,
+  toggleReducedMotion,
+} from "./support/animation-playground";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
@@ -49,13 +59,9 @@ const reducedLines: Record<string, string> = {
     "Reduced motion: the pattern shows already drawn, or stopped a quarter of the way, with no trace.",
 };
 
-async function open(page: Page, path: string) {
-  await page.goto(path);
-  await expect(page.locator("[data-testid=effect-playground][data-ready]")).toBeVisible();
-}
+const open = openAnimation;
 
 const panel = (page: Page) => page.getByTestId("customise-panel");
-const code = (page: Page) => page.getByTestId("playground-code");
 const stage = (page: Page) => page.getByTestId("playground-stage");
 const query = (page: Page) => new URL(page.url()).search;
 
@@ -74,7 +80,7 @@ const shownLabels = (page: Page) =>
 test.describe("US-MOT-41 Tune any effect in its playground and copy the code", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("each effect's page has its install command, a dotted stage, its own controls and a code panel", async ({
+  test("each effect's page has its install command, a plain stage, its own controls and its code", async ({
     page,
   }) => {
     for (const effect of galleryEffects) {
@@ -84,14 +90,13 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       await expect(stage(page)).toBeVisible();
       expect(
         await stage(page).evaluate((element) => getComputedStyle(element).backgroundImage),
-      ).toContain("radial-gradient");
-      await expect(panel(page).getByRole("heading", { name: "Customise" })).toBeVisible();
+      ).toBe("none");
+      await expect(panel(page).getByRole("heading", { name: "Customise" })).toBeAttached();
       expect(await shownLabels(page), effect.name).toEqual(controlLabels[effect.name]);
       await expect(page.getByTestId("customise-note")).toHaveText(
         reducedLines[effect.name] as string,
       );
-      await expect(page.getByTestId("code-panel")).toBeVisible();
-      await expect(code(page)).toContainText(`@/components/ui/${effect.name}`);
+      await expectCode(page, `@/components/ui/${effect.name}`);
       // Accessibility props such as a marquee's label are never controls, except a spoken status.
       if (!spokenLabels.has(effect.name)) {
         await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
@@ -105,28 +110,27 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await open(page, "/effects/marquee");
     const marquee = stage(page).locator("[data-slot=marquee]");
     await expect(marquee).toHaveAttribute("style", /\* 6\)/);
-    await expect(code(page)).toContainText('<Marquee label="Customer logos">');
+    await expectCode(page, '<Marquee label="Customer logos">');
 
     await panel(page).getByRole("radio", { name: "Fast" }).click();
     // Six logos at half the loop time each.
     await expect(marquee).toHaveAttribute("style", /\* 3\)/);
-    await expect(code(page)).toContainText('<Marquee label="Customer logos" speed="fast">');
-    await expect(page.getByTestId("share-comment")).toContainText(
-      "Only changed props are written. Share this setup:",
-    );
-    await expect(page.getByTestId("share-comment")).toContainText("/effects/marquee?speed=fast");
+    await expectCode(page, '<Marquee label="Customer logos" speed="fast">');
+    await onCode(page, async (code) => {
+      const comment = code.getByTestId("share-comment");
+      await expect(comment).toContainText("Only changed props are written. Share this setup:");
+      await expect(comment).toContainText("/effects/marquee?speed=fast");
+    });
     expect(query(page)).toBe("?speed=fast");
 
     await panel(page).getByRole("combobox", { name: "Edges" }).click();
     await page.getByRole("option", { name: "Fade" }).click();
-    await expect(code(page)).toContainText(
-      '<Marquee label="Customer logos" speed="fast" edges="fade">',
-    );
+    await expectCode(page, '<Marquee label="Customer logos" speed="fast" edges="fade">');
     expect(query(page)).toBe("?speed=fast&edges=fade");
 
     await panel(page).getByRole("button", { name: "Reset" }).click();
-    await expect(code(page)).toContainText('<Marquee label="Customer logos">');
-    await expect(code(page)).not.toContainText("speed=");
+    await expectCode(page, '<Marquee label="Customer logos">');
+    await onCode(page, (code) => expect(code).not.toContainText("speed="));
     await expect(marquee).toHaveAttribute("style", /\* 6\)/);
     await expect(panel(page).getByRole("radio", { name: "Normal" })).toBeChecked();
     expect(query(page)).toBe("");
@@ -142,7 +146,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await size.focus();
     for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowRight");
     await expect(card).toHaveAttribute("style", /--k-glow-size: ?72%/);
-    await expect(code(page)).toContainText("<GlowCard glowSize={72}>");
+    await expectCode(page, "<GlowCard glowSize={72}>");
 
     // Theme tokens only, shown as swatches.
     const swatches = panel(page)
@@ -163,7 +167,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     ]);
     await panel(page).getByRole("radio", { name: "Chart 2" }).check();
     await expect(card).toHaveAttribute("style", /var\(--chart-2\)/);
-    await expect(code(page)).toContainText('<GlowCard glowSize={72} glow="chart-2">');
+    await expectCode(page, '<GlowCard glowSize={72} glow="chart-2">');
     expect(query(page)).toBe("?glowSize=72&glow=chart-2");
   });
 
@@ -174,71 +178,65 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await expect(panel(page).getByRole("radio", { name: "Fast" })).toBeChecked();
     await expect(panel(page).getByRole("radio", { name: "Large" })).toBeChecked();
     await expect(panel(page).getByRole("switch", { name: "Reverse" })).toBeChecked();
-    await expect(code(page)).toContainText(
-      '<Marquee label="Customer logos" speed="fast" reverse gap="lg">',
-    );
+    await expectCode(page, '<Marquee label="Customer logos" speed="fast" reverse gap="lg">');
 
     await open(page, "/effects/marquee?speed=warp&gap=lg&edges=maybe");
     await expect(panel(page).getByRole("radio", { name: "Normal" })).toBeChecked();
     await expect(panel(page).getByRole("radio", { name: "Large" })).toBeChecked();
     await expect.poll(() => query(page)).toBe("?gap=lg");
-    await expect(code(page)).toContainText('<Marquee label="Customer logos" gap="lg">');
+    await expectCode(page, '<Marquee label="Customer logos" gap="lg">');
 
     await open(page, "/effects/glow-card?glowSize=200&intensity=0.3&glow=%23ff0000");
     await expect.poll(() => query(page)).toBe("?intensity=0.3");
-    await expect(code(page)).toContainText("<GlowCard intensity={0.3}>");
+    await expectCode(page, "<GlowCard intensity={0.3}>");
 
     await open(page, "/effects/text-shimmer?children=Launch%20day&as=h2");
     await expect(stage(page).locator("h2[data-slot=text-shimmer]")).toHaveText("Launch day");
-    await expect(code(page)).toContainText('<TextShimmer as="h2">');
-    await expect(code(page)).toContainText("Launch day");
+    await expectCode(page, '<TextShimmer as="h2">');
+    await expectCode(page, "Launch day");
   });
 
-  test("the toolbar changes the stage's theme, mode and direction, and holds it still with reduced motion", async ({
+  test("the Style tab changes the stage's theme, look, mode and direction, and holds it still with reduced motion", async ({
     page,
   }) => {
     await page.emulateMedia({ colorScheme: "light" });
     await open(page, "/effects/marquee");
-    const toolbar = page.getByTestId("playground-toolbar");
+    const style = await showRail(page, "Style");
     for (const name of ["Light", "Dark", "High contrast", "LTR", "RTL"]) {
-      await expect(toolbar.getByRole("radio", { name })).toBeVisible();
+      await expect(style.getByRole("radio", { name, exact: true })).toBeVisible();
     }
-    await expect(toolbar.getByRole("button", { name: "Replay" })).toBeVisible();
-    // No Look select until the looks are built.
-    await expect(toolbar.getByRole("combobox")).toHaveCount(1);
     await expect(stage(page)).toHaveAttribute("data-mode", "light");
     const background = () =>
       stage(page).evaluate((element) => getComputedStyle(element).backgroundColor);
     const light = await background();
 
-    await toolbar.getByRole("radio", { name: "Dark" }).click();
+    await pickStyle(page, "Dark");
     await expect(stage(page)).toHaveAttribute("data-mode", "dark");
     await expect.poll(background).not.toBe(light);
     // The page around it keeps the site's mode.
     await expect(page.locator("html")).not.toHaveAttribute("data-mode", "dark");
 
-    await toolbar.getByRole("radio", { name: "High contrast" }).click();
+    await pickStyle(page, "High contrast");
     await expect(
       page.locator("[data-theme=high-contrast] > [data-testid=playground-stage]"),
     ).toBeVisible();
     await expect(stage(page)).not.toHaveAttribute("data-mode");
 
-    await toolbar.getByRole("radio", { name: "Light" }).click();
-    await toolbar.getByRole("combobox", { name: "Theme" }).click();
-    await page.getByRole("option", { name: "Peacock" }).click();
+    await pickStyle(page, "Light");
+    await pickTheme(page, "Peacock");
     await expect(
       page.locator("[data-theme=peacock] > [data-testid=playground-stage]"),
     ).toBeVisible();
     await expect.poll(background).not.toBe(light);
 
-    await toolbar.getByRole("radio", { name: "RTL" }).click();
+    await pickStyle(page, "RTL");
     await expect(stage(page)).toHaveAttribute("dir", "rtl");
 
     const marquee = stage(page).locator("[data-slot=marquee]");
     await expect(marquee).not.toHaveAttribute("data-still");
-    await toolbar.getByRole("switch", { name: "Reduced motion" }).click();
+    await toggleReducedMotion(page);
     await expect(marquee).toHaveAttribute("data-still", "");
-    await toolbar.getByRole("switch", { name: "Reduced motion" }).click();
+    await toggleReducedMotion(page);
     await expect(marquee).not.toHaveAttribute("data-still");
   });
 
@@ -247,7 +245,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     const typed = stage(page).locator("[data-slot=typewriter]");
     await expect(typed).toContainText("Build it once. Theme it forever.");
     const before = await typed.elementHandle();
-    await page.getByTestId("playground-toolbar").getByRole("button", { name: "Replay" }).click();
+    await page.getByTestId("playground-bar").getByRole("button", { name: "Replay" }).click();
     // A fresh element: the typing starts over.
     await expect
       .poll(async () => typed.evaluate((element, old) => element !== old, before))
@@ -260,6 +258,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await open(page, "/effects/marquee?speed=fast");
+    await showView(page, "Code");
     const button = page.getByTestId("code-panel").getByRole("button", { name: "Copy code" });
     await button.click();
     await expect(page.getByTestId("code-panel")).toContainText("Copied");
@@ -375,27 +374,13 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
   test.describe("on a phone", () => {
     test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
-    test("stacks the preview, a collapsed Customise and the code, in that order", async ({
-      page,
-    }) => {
+    test("Customise opens the controls in a sheet, and the code follows them", async ({ page }) => {
       await open(page, "/effects/marquee");
-      const top = async (testId: string) =>
-        (await page.getByTestId(testId).boundingBox())?.y ?? Number.NaN;
-      const [preview, customise, codePanel] = [
-        await top("playground-stage"),
-        await top("customise-panel"),
-        await top("code-panel"),
-      ];
-      expect(preview).toBeLessThan(customise);
-      expect(customise).toBeLessThan(codePanel);
-      const toggle = panel(page).getByRole("button", { name: "Customise" });
-      await expect(toggle).toHaveAttribute("aria-expanded", "false");
-      await expect(page.getByTestId("customise-controls")).toBeHidden();
-      await toggle.click();
-      await expect(toggle).toHaveAttribute("aria-expanded", "true");
-      await expect(panel(page).getByRole("radio", { name: "Fast" })).toBeVisible();
-      await panel(page).getByRole("radio", { name: "Fast" }).click();
-      await expect(code(page)).toContainText('speed="fast"');
+      await page.getByTestId("customise-button").click();
+      const sheet = page.getByTestId("customise-sheet");
+      await sheet.getByRole("radio", { name: "Fast" }).click();
+      await sheet.getByRole("button", { name: "Close customise panel" }).click();
+      await expectCode(page, 'speed="fast"');
     });
   });
 
@@ -405,12 +390,11 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
         await page.setViewportSize({ width, height: 1000 });
         await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
         for (const effect of galleryEffects) {
-          await open(page, effectHref(effect));
+          await open(
+            page,
+            `${effectHref(effect)}${look === "high-contrast" ? "?stage-mode=high-contrast" : ""}`,
+          );
           if (look === "high-contrast") {
-            await page
-              .getByTestId("playground-toolbar")
-              .getByRole("radio", { name: "High contrast" })
-              .click();
             await page.evaluate(() =>
               document.documentElement.setAttribute("data-theme", "high-contrast"),
             );

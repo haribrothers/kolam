@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { movedLibraryPages } from "../src/lib/motion-library";
+import { pickStyle } from "./support/animation-playground";
 
 const stage = (page: Page) => page.getByTestId("playground-stage");
 const panel = (page: Page) => page.getByTestId("customise-panel");
@@ -288,10 +289,7 @@ test.describe("US-MOT-47 Pulli field", () => {
       expect(await worstContrast(page)).toBeGreaterThanOrEqual(4.5);
       const corner = field(page).locator("[aria-hidden] > span").first();
       expect(await corner.evaluate((dot) => getComputedStyle(dot).opacity)).toBe("1");
-      await page
-        .getByTestId("playground-toolbar")
-        .getByRole("radio", { name: scheme === "dark" ? "Light" : "Dark", exact: true })
-        .click();
+      await pickStyle(page, scheme === "dark" ? "Light" : "Dark");
       await expect.poll(() => worstContrast(page)).toBeGreaterThanOrEqual(4.5);
     });
   }

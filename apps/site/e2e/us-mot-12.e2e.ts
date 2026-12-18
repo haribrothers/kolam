@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectCode } from "./support/animation-playground";
 
 /**
  * The kolam spinner, check and pattern: their pages and playgrounds, their gallery cards and
@@ -12,7 +13,6 @@ async function open(page: Page, path: string) {
 }
 
 const panel = (page: Page) => page.getByTestId("customise-panel");
-const code = (page: Page) => page.getByTestId("playground-code");
 const stage = (page: Page) => page.getByTestId("playground-stage");
 const card = (page: Page, name: string) => page.locator(`[data-effect="${name}"]`);
 
@@ -55,25 +55,23 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     await expect(spinner).toHaveAttribute("data-shown", "");
     await expect(spinner.locator(".sr-only")).toHaveText("Loading");
     await expect(stage(page)).toContainText("Publishing theme…");
-    await expect(code(page)).toContainText("<KolamSpinner />");
+    await expectCode(page, "<KolamSpinner />");
     expect(await width(spinner)).toBe(40);
-    expect((await running(spinner)).map((animation) => animation.name)).toEqual([
-      "kolam-spinner-run",
-    ]);
+    await expect
+      .poll(async () => (await running(spinner)).map((animation) => animation.name))
+      .toEqual(["kolam-spinner-run"]);
 
     await panel(page).getByRole("radio", { name: "64 px" }).check();
     await expect.poll(() => width(spinner)).toBe(64);
-    await expect(code(page)).toContainText("<KolamSpinner size={64} />");
+    await expectCode(page, "<KolamSpinner size={64} />");
 
     await panel(page).getByRole("textbox", { name: "Label" }).fill("Publishing theme");
     await expect(spinner.locator(".sr-only")).toHaveText("Publishing theme");
-    await expect(code(page)).toContainText('<KolamSpinner size={64} label="Publishing theme" />');
+    await expectCode(page, '<KolamSpinner size={64} label="Publishing theme" />');
 
     await panel(page).getByRole("radio", { name: "Chart 2" }).check();
     await expect(spinner).toHaveAttribute("style", /var\(--chart-2\)/);
-    await expect(code(page)).toContainText(
-      '<KolamSpinner size={64} label="Publishing theme" color="chart-2" />',
-    );
+    await expectCode(page, '<KolamSpinner size={64} label="Publishing theme" color="chart-2" />');
 
     await panel(page).getByRole("radio", { name: "24 px" }).check();
     await expect.poll(() => width(spinner)).toBe(24);
@@ -107,15 +105,15 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     const live = check.locator("[aria-live=polite]");
     await expect(live).toHaveText("Done");
     await expect(stage(page)).toContainText("Theme published");
-    await expect(code(page)).toContainText("<KolamCheck />");
+    await expectCode(page, "<KolamCheck />");
     expect(await width(check)).toBe(40);
 
     await panel(page).getByRole("radio", { name: "64 px" }).check();
     await expect.poll(() => width(check)).toBe(64);
-    await expect(code(page)).toContainText("<KolamCheck size={64} />");
+    await expectCode(page, "<KolamCheck size={64} />");
 
     await panel(page).getByRole("textbox", { name: "Label" }).fill("Theme published");
-    await expect(code(page)).toContainText('<KolamCheck size={64} label="Theme published" />');
+    await expectCode(page, '<KolamCheck size={64} label="Theme published" />');
     // Drawn again, and the new label said once it is.
     await expect(check).toHaveAttribute("data-drawn", "");
     await expect(check.locator("[aria-live=polite]")).toHaveText("Theme published");
@@ -134,29 +132,29 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     await expect(pattern).toHaveAttribute("aria-hidden", "true");
     await expect(pattern).toHaveAttribute("data-pattern", "lotus");
     await expect(pattern.locator("circle")).toHaveCount(5);
-    await expect(code(page)).toContainText("<KolamPattern />");
+    await expectCode(page, "<KolamPattern />");
     expect(await drawn(pattern)).toBe(1);
 
     await panel(page).getByRole("radio", { name: "Sikku" }).check();
     await expect(pattern).toHaveAttribute("data-pattern", "sikku");
     await expect(pattern.locator("circle")).toHaveCount(4);
-    await expect(code(page)).toContainText('<KolamPattern name="sikku" />');
+    await expectCode(page, '<KolamPattern name="sikku" />');
 
     await panel(page).getByRole("switch", { name: "Unfinished" }).click();
     await expect(pattern).toHaveAttribute("data-unfinished", "");
     await expect.poll(() => drawn(pattern)).toBe(0.25);
-    await expect(code(page)).toContainText('<KolamPattern name="sikku" unfinished />');
+    await expectCode(page, '<KolamPattern name="sikku" unfinished />');
 
     await panel(page).getByRole("switch", { name: "Animate" }).click();
     await expect(pattern).toHaveAttribute("data-tracing", "");
-    await expect(code(page)).toContainText('<KolamPattern name="sikku" animate unfinished />');
+    await expectCode(page, '<KolamPattern name="sikku" animate unfinished />');
     // It traces once, then stays where the trace ends.
     await expect.poll(() => drawn(pattern)).toBe(0.25);
     await expect.poll(async () => (await running(pattern)).length).toBe(0);
 
     await panel(page).getByRole("radio", { name: "Chart 3" }).check();
     await expect(pattern).toHaveAttribute("style", /var\(--chart-3\)/);
-    await expect(code(page)).toContainText('lineColor="chart-3"');
+    await expectCode(page, 'lineColor="chart-3"');
   });
 
   test("only the first animated pattern on a page traces", async ({ page }) => {

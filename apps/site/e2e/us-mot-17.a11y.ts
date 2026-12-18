@@ -40,12 +40,11 @@ for (const scheme of ["light", "dark"] as const) {
       test("/interactions/ripple has none with the stage in the other mode and ink on a button", async ({
         page,
       }) => {
-        await page.goto("/interactions/ripple");
-        await expect(page.locator("[data-testid=effect-playground][data-effect-on]")).toBeVisible();
-        await page
-          .getByRole("radiogroup", { name: "Mode" })
-          .getByRole("radio", { name: scheme === "light" ? "Dark" : "Light" })
-          .click();
+        await page.goto(`/interactions/ripple?stage-mode=${scheme === "light" ? "dark" : "light"}`);
+        await expect(page.getByTestId("playground-stage")).toHaveAttribute(
+          "data-mode",
+          scheme === "light" ? "dark" : "light",
+        );
         await settled(page);
         expect(await violations(page)).toEqual([]);
         // Ink held part way, so the label is checked over it.

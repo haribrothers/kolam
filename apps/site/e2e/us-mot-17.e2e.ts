@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expectCode, pickStyle, toggleReducedMotion } from "./support/animation-playground";
 
 const playground = (page: Page) => page.getByTestId("effect-playground");
 const stage = (page: Page) => page.getByTestId("playground-stage");
@@ -56,6 +57,7 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
     ]);
     await expect(page.locator("main h2")).toHaveText([
       "Playground",
+      "Customise",
       "Installation",
       "How it works",
       "Reduced motion",
@@ -66,9 +68,11 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
     await expect(page.locator("main table")).toHaveCount(0);
     await expect(page.locator("#props")).toHaveCount(0);
 
-    const code = page.getByTestId("playground-code");
-    await expect(code).toContainText('import { ripple } from "@/lib/effects/ripple"');
-    await expect(code).toContainText("<ThemeProvider effects={[ripple]}>");
+    await expectCode(
+      page,
+      'import { ripple } from "@/lib/effects/ripple"',
+      "<ThemeProvider effects={[ripple]}>",
+    );
     await expect(page.locator("[data-install]")).toContainText("npx kolamui add ripple");
     await expect(page.getByTestId("install-note")).toHaveText(
       "Writes lib/effects/ripple.ts and lib/effects/ripple.css, then prints the line to add: Pass ripple to ThemeProvider: <ThemeProvider effects={[ripple]}>.",
@@ -232,7 +236,7 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
   }) => {
     await openRipple(page);
     await slowInk(page);
-    await toggle(page, "Reduced motion").click();
+    await toggleReducedMotion(page);
     await expect(stage(page)).toHaveAttribute("data-reduced", "");
     const cancel = button(page, "Cancel");
     const resting = await cancel.evaluate((node) => getComputedStyle(node).backgroundColor);
@@ -250,7 +254,7 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
     await page.keyboard.press("Enter");
     await expect(inks(page)).toHaveCount(0);
 
-    await toggle(page, "Reduced motion").click();
+    await toggleReducedMotion(page);
     await pressAt(page, cancel, 0.5, 0.5);
     await expect(inks(page)).toHaveCount(1);
   });
@@ -291,8 +295,7 @@ test.describe("US-MOT-17 Component effects: ripple's page", () => {
   }) => {
     await openRipple(page);
     await slowInk(page);
-    const mode = page.getByRole("radiogroup", { name: "Mode" });
-    await mode.getByRole("radio", { name: "Dark" }).click();
+    await pickStyle(page, "Dark");
     await expect(stage(page)).toHaveAttribute("data-mode", "dark");
     await expect(page.locator("html")).not.toHaveAttribute("data-mode", "dark");
     for (const name of ["Save changes", "Cancel"]) {
