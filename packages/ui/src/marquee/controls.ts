@@ -4,12 +4,22 @@
 import { z } from "zod";
 
 export const controls = z.object({
-  speed: z.enum(["slow", "normal", "fast"]).default("normal").meta({ label: "Speed" }),
-  reverse: z.boolean().default(false).meta({ label: "Reverse" }),
+  speed: z
+    .enum(["slow", "normal", "fast"])
+    .default("normal")
+    .meta({ label: "Speed", group: "Movement" }),
+  reverse: z.boolean().default(false).meta({ label: "Reverse", group: "Movement" }),
+  scrollBoost: z.boolean().default(false).meta({ label: "Scroll boost", group: "Movement" }),
   gap: z
     .enum(["sm", "md", "lg"])
     .default("md")
-    .meta({ label: "Gap", optionLabels: { sm: "Small", md: "Medium", lg: "Large" } }),
-  edges: z.enum(["none", "fade", "blur", "glass"]).default("none").meta({ label: "Edges" }),
-  scrollBoost: z.boolean().default(false).meta({ label: "Scroll boost" }),
+    .meta({
+      label: "Gap",
+      group: "Look",
+      optionLabels: { sm: "Small", md: "Medium", lg: "Large" },
+    }),
+  edges: z
+    .enum(["none", "fade", "blur", "glass"])
+    .default("none")
+    .meta({ label: "Edges", group: "Look" }),
 });

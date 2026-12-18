@@ -9,14 +9,18 @@ export const controls = z.object({
     .min(1)
     .max(60)
     .default("Build it once. Theme it forever.")
-    .meta({ label: "Text" }),
-  speed: z.enum(["slow", "normal", "fast"]).default("normal").meta({ label: "Speed" }),
-  caret: z.boolean().default(true).meta({ label: "Caret" }),
+    .meta({ label: "Text", group: "Text" }),
   as: z
     .enum(["span", "p", "h1", "h2", "h3", "h4"])
     .default("span")
     .meta({
       label: "Element",
+      group: "Text",
       optionLabels: { span: "span", p: "p", h1: "h1", h2: "h2", h3: "h3", h4: "h4" },
     }),
+  speed: z
+    .enum(["slow", "normal", "fast"])
+    .default("normal")
+    .meta({ label: "Speed", group: "Movement" }),
+  caret: z.boolean().default(true).meta({ label: "Caret", group: "Movement" }),
 });

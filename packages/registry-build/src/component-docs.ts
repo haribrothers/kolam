@@ -608,25 +608,45 @@ function variantDefaults(files: readonly ts.SourceFile[]): Record<string, string
   return found;
 }
 
-/** Defaults written in the component's own parameter list: `({ adaptive = "auto" })`. */
+/**
+ * Defaults written in the component's own parameter list, `({ adaptive = "auto" })`, or, for an
+ * effect with named presets, where it takes its props apart:
+ * `const { speed = "normal" } = withPreset(props, marqueePresets);`.
+ */
 function destructuredDefaults(
   files: readonly ts.SourceFile[],
   name: string,
 ): Record<string, string> {
   const component = pascal(name);
   const found: Record<string, string> = {};
-  const read = (parameter: ts.ParameterDeclaration | undefined) => {
-    if (!parameter || !ts.isObjectBindingPattern(parameter.name)) return;
-    for (const element of parameter.name.elements) {
+  const read = (parts: ts.BindingName | undefined) => {
+    if (!parts || !ts.isObjectBindingPattern(parts)) return;
+    for (const element of parts.elements) {
       if (!element.initializer) continue;
       const key = (element.propertyName ?? element.name).getText();
       found[key] = element.initializer.getText();
     }
   };
+  const readFunction = (fn: ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression) => {
+    read(fn.parameters[0]?.name);
+    if (!fn.body || !ts.isBlock(fn.body)) return;
+    for (const statement of fn.body.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const { name: parts, initializer } of statement.declarationList.declarations) {
+        if (
+          initializer &&
+          ts.isCallExpression(initializer) &&
+          initializer.expression.getText() === "withPreset"
+        ) {
+          read(parts);
+        }
+      }
+    }
+  };
   for (const file of files) {
     for (const statement of file.statements) {
       if (ts.isFunctionDeclaration(statement) && statement.name?.text === component) {
-        read(statement.parameters[0]);
+        readFunction(statement);
       }
       if (ts.isVariableStatement(statement)) {
         for (const declaration of statement.declarationList.declarations) {
@@ -634,7 +654,7 @@ function destructuredDefaults(
           const init = declaration.initializer;
           const fn = ts.isCallExpression(init) ? init.arguments[0] : init;
           if (fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) {
-            read(fn.parameters[0]);
+            readFunction(fn);
           }
         }
       }

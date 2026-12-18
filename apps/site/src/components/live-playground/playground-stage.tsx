@@ -5,6 +5,8 @@ import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
 import { type ReactNode, useMemo } from "react";
 import { type PlaygroundView, stageScopes, stageTheme } from "@/lib/live-playground/view";
 
+import { FrameRate } from "./frame-rate";
+
 /** Themes kolam.css carries itself, so the stage needs no scoped block for them. */
 const builtIntoCss = new Set(["kolam", "high-contrast"]);
 
@@ -21,12 +23,14 @@ export interface PlaygroundStageProps {
   layout?: "centre" | "fill";
   /** Takes the height it is given on a phone too, instead of its own 448 px. */
   fill?: boolean;
+  /** What the item does with reduced motion, shown on the stage while that is on. */
+  reducedLine?: ReactNode;
 }
 
 /**
  * The plain stage a playground's preview plays on, in the Style tab's theme, look, mode and
- * direction. "Reduced motion" holds the preview in its still form, as the system setting would. A
- * preview taller than the stage scrolls inside it.
+ * direction, with the frame rate in its corner. "Reduced motion" holds the preview in its still
+ * form, as the system setting would, and says so under it. A preview taller than the stage scrolls inside it.
  */
 export function PlaygroundStage({
   view,
@@ -34,6 +38,7 @@ export function PlaygroundStage({
   children,
   layout = "centre",
   fill = false,
+  reducedLine,
 }: PlaygroundStageProps) {
   const theme = stageTheme(view);
   const css = useMemo(
@@ -66,7 +71,16 @@ export function PlaygroundStage({
             )}
           </div>
         </MotionConfig>
+        {view.reduced ? null : <FrameRate />}
       </div>
+      {view.reduced && reducedLine ? (
+        <p
+          data-testid="stage-reduced-line"
+          className="m-0 border-border border-t bg-surface px-4 py-2 text-muted-foreground text-xs"
+        >
+          {reducedLine}
+        </p>
+      ) : null}
     </div>
   );
 }

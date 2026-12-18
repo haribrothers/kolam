@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import type { ColorToken } from "../../system/color";
+import type { ColorToken, CssColor } from "../../system/color";
 
 /** A dot at rest, and a dot lit by a wave: the crest colour, and larger. */
 const restingDot = "{background-color:var(--k-dot,var(--faint-foreground));transform:scale(1)}";
@@ -96,6 +96,11 @@ export const pulliWaveSpeeds: Record<NonNullable<PulliFieldProps["waveSpeed"]>, 
 export const pulliDotSizes = { min: 2, max: 12 } as const;
 
 export interface PulliFieldProps extends ComponentProps<"div"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "courtyard"
+   */
+  preset?: "courtyard" | "festival" | "rainfall" | "chalk-dust";
   /** What each dot is drawn as. "shapes" takes turns between a dot, a square, a diamond and a triangle. */
   shape?: "pulli" | "line" | "slat" | "square" | "pixel" | "glyph" | "shapes";
   /** The characters the "glyph" shape draws, one to a cell, over and over. */
@@ -106,14 +111,14 @@ export interface PulliFieldProps extends ComponentProps<"div"> {
   rows?: number;
   /** How large each resting dot is, in px: 2 to 12. A dot never grows larger than its cell. */
   dotSize?: number;
-  /** The theme colour of the resting dots. */
-  dotColor?: "faint-foreground" | "muted-foreground" | "border" | ColorToken;
+  /** The colour of the resting dots: a theme colour, or any CSS colour. */
+  dotColor?: "faint-foreground" | "muted-foreground" | "border" | ColorToken | CssColor;
   /** Waves that ripple out from the centre, or dots that light up here and there. */
   effect?: "wave" | "stipple";
   /** How fast the waves travel outward. */
   waveSpeed?: "slow" | "normal" | "fast";
-  /** The theme colour the dots light up in as a wave passes. */
-  crest?: ColorToken;
+  /** The colour the dots light up in as a wave passes: a theme colour, or any CSS colour. */
+  crest?: ColorToken | CssColor;
   /** A click sends a ring out from where it lands. */
   clickRipple?: boolean;
   /** How far the dots are softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected. */

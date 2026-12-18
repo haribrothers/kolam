@@ -180,22 +180,28 @@ export function linkBlockImports(
   return linkItemImports(linked, item, libTargets);
 }
 
-export function inlineStyles(component: string, styles: string): string {
+/**
+ * Puts an item's `styles.ts`, then its named presets (`presets.ts`) when it has them, above the
+ * component in one file.
+ */
+export function inlineStyles(component: string, styles: string, presets = ""): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(component);
   const componentRest = directive ? component.slice(directive[0].length) : component;
   const fromComponent = splitImports(componentRest);
   const fromStyles = splitImports(styles);
-  const imports = [
-    ...fromComponent.imports.filter((statement) => !/from\s+["']\.\/styles["']/.test(statement)),
-    ...fromStyles.imports,
-  ];
+  const fromPresets = splitImports(presets);
+  const own = /from\s+["']\.\/(?:styles|presets)["']/;
+  const imports = [...fromComponent.imports, ...fromStyles.imports, ...fromPresets.imports].filter(
+    (statement) => !own.test(statement),
+  );
   const unique = mergeImports(imports);
   return [
     directive ? '"use client";\n' : "",
     unique.join("\n"),
     "\n\n",
-    fromStyles.body.trim(),
-    "\n\n",
+    ...[fromStyles.body.trim(), fromPresets.body.trim()].flatMap((body) =>
+      body ? [body, "\n\n"] : [],
+    ),
     fromComponent.body.trim(),
     "\n",
   ].join("");

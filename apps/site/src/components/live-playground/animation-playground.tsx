@@ -92,8 +92,10 @@ export interface AnimationPlaygroundProps {
   sample?: PlaygroundControl;
   /** Lines under the controls, such as why a control is off. */
   hints?: readonly { id: string; text: ReactNode }[];
-  /** The item's reduced-motion form, in one line. */
+  /** The item's reduced-motion form, in one line: under the controls. */
   note?: ReactNode;
+  /** The same line for the stage while "Reduced motion" is on; left out, it is `note`. */
+  reducedLine?: ReactNode;
   /** The Code tab. */
   code: ReactNode;
   /** The live preview. */
@@ -108,7 +110,7 @@ export interface AnimationPlaygroundProps {
 /**
  * The playground of a preset, an effect, a background or an interaction, in the frame the
  * component pages use: Preview and Code tabs, the item's sample switch and Replay in the bar, and
- * a rail that opens on Props, the item's controls, with the stage's theme, look, mode, direction
+ * a rail that opens on Props, the item's presets and controls, with the stage's theme, look, mode, direction
  * and motion on Style. The settings live in the query string.
  */
 export function AnimationPlayground({
@@ -120,6 +122,7 @@ export function AnimationPlayground({
   sample,
   hints,
   note,
+  reducedLine = note,
   code,
   children,
   layout,
@@ -173,7 +176,13 @@ export function AnimationPlayground({
       stage={({ fill }) => (
         <>
           {notice}
-          <PlaygroundStage view={view} replay={state.replay} layout={layout} fill={fill}>
+          <PlaygroundStage
+            view={view}
+            replay={state.replay}
+            layout={layout}
+            fill={fill}
+            reducedLine={reducedLine}
+          >
             {children}
           </PlaygroundStage>
         </>
@@ -187,6 +196,12 @@ export function AnimationPlayground({
             <ControlsPanel
               controls={controls}
               values={state.values}
+              presets={state.presets}
+              preset={state.preset}
+              onPresetChange={(name) => {
+                state.choosePreset(name);
+                onPlay?.();
+              }}
               onChange={(prop, value) => {
                 state.setValue(prop, value);
                 onPlay?.();

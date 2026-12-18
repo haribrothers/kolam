@@ -1,6 +1,6 @@
-// The theme colours an effect can be told to use. They are token names, never raw colours, so an
-// effect follows the theme, dark mode and high contrast. The registry build inlines what an
-// effect uses.
+// The theme colours an effect can be told to use. Its defaults are token names, never raw colours,
+// so an effect follows the theme, dark mode and high contrast; a project can give a colour of its
+// own instead. The registry build inlines what an effect uses.
 
 /** The theme colour tokens an effect's colour props take. */
 export const colorTokens = [
@@ -16,5 +16,19 @@ export const colorTokens = [
 /** A theme colour token name, such as `accent` or `chart-1`. */
 export type ColorToken = (typeof colorTokens)[number];
 
-/** The CSS value of a colour token: `var(--accent)`. */
-export const tokenColor = (token: ColorToken): string => `var(--${token})`;
+/** The quiet neutrals some effects take too, for what rests in the background. */
+export const neutralTokens = ["faint-foreground", "muted-foreground", "border"] as const;
+
+/** Any CSS colour, such as `"#c2410c"`, for a colour the theme doesn't have. */
+export type CssColor = string & Record<never, never>;
+
+/**
+ * The CSS value of a colour prop: `var(--accent)` for a theme colour token, and any other CSS
+ * colour as it is. A chart colour the theme doesn't set falls back to the accent.
+ */
+export const tokenColor = (color: ColorToken | CssColor): string => {
+  if (/^chart-[1-5]$/.test(color)) return `var(--${color}, var(--accent))`;
+  return ([...colorTokens, ...neutralTokens] as string[]).includes(color)
+    ? `var(--${color})`
+    : color;
+};

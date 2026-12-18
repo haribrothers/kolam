@@ -29,6 +29,9 @@ const sections = [
   { id: "related", title: "Related" },
 ] as const;
 
+const noControls: NonNullable<ComponentPageData["controls"]> = [];
+const noPresets: NonNullable<ComponentPageData["presets"]> = [];
+
 const releaseOf = (status: ComponentPageData["status"]): Release =>
   status === "internal" || status === "preview" ? status : "stable";
 
@@ -102,7 +105,8 @@ export function EffectDocPage({ page }: { page: ComponentPageData }) {
                   title={page.title}
                   background={section.id === "backgrounds"}
                   path={libraryItemUrl(page.name, page.family)}
-                  controls={page.controls ?? []}
+                  controls={page.controls ?? noControls}
+                  presets={page.presets ?? noPresets}
                   reducedMotion={page.reducedMotion ?? ""}
                   code={effectCodeSource(page.name, page.props)}
                   siteUrl={siteUrl}

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import type { ColorToken } from "../../system/color";
+import type { ColorToken, CssColor } from "../../system/color";
 
 /**
  * One lap of the running segment around the kolam line. The line is drawn with pathLength 1, so
@@ -38,12 +38,17 @@ export const kolamSpinnerStyles = tv({
 });
 
 export interface KolamSpinnerProps extends Omit<ComponentProps<"span">, "children" | "color"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "doorstep"
+   */
+  preset?: "doorstep" | "small-loop" | "ink-line";
   /** 24, 40 or 64 px square. */
   size?: 24 | 40 | 64;
   /** What is loading, for screen readers ("Publishing theme"). Default "Loading". */
   label?: string;
-  /** The theme colour of the running line. */
-  color?: ColorToken;
+  /** The colour of the running line: a theme colour, or any CSS colour. */
+  color?: ColorToken | CssColor;
   /** Milliseconds before the spinner appears, so a quick load never shows it. Default 300. */
   delay?: number;
 }

@@ -92,13 +92,16 @@ describe("US-MOT-09 PulliField", () => {
   ] as const)("takes %s as its dot colour", (dotColor) => {
     render(<PulliField dotColor={dotColor} data-testid="field" />);
     expect(screen.getByTestId("field").style.getPropertyValue("--k-dot")).toBe(
-      `var(--${dotColor})`,
+      // A theme without this chart colour shows the accent.
+      dotColor.startsWith("chart-") ? `var(--${dotColor}, var(--accent))` : `var(--${dotColor})`,
     );
   });
 
   it("crests in another theme colour with crest", () => {
     render(<PulliField crest="chart-2" data-testid="field" />);
-    expect(screen.getByTestId("field").style.getPropertyValue("--k-crest")).toBe("var(--chart-2)");
+    expect(screen.getByTestId("field").style.getPropertyValue("--k-crest")).toBe(
+      "var(--chart-2, var(--accent))",
+    );
   });
 
   it("stretches or shortens each wave with waveSpeed", () => {

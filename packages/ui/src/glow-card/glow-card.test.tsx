@@ -67,7 +67,7 @@ describe("US-MOT-09 GlowCard", () => {
   it("takes a glow size, an intensity and a theme colour", () => {
     render(<GlowCard data-testid="card" glowSize={80} intensity={0.3} glow="chart-3" />);
     expect(card().style.getPropertyValue("--k-glow")).toBe(
-      "color-mix(in oklab, var(--chart-3) 30%, transparent)",
+      "color-mix(in oklab, var(--chart-3, var(--accent)) 30%, transparent)",
     );
     expect(card().style.getPropertyValue("--k-glow-size")).toBe("80%");
   });

@@ -2,6 +2,8 @@
 
 import { Children, type CSSProperties, useEffect, useRef } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
+import { marqueePresets } from "./presets";
 import { type MarqueeProps, marqueeKeyframes, marqueeSpeeds, marqueeStyles } from "./styles";
 
 /** The most the items speed up by while the page scrolls, and how fast a scroll gets there. */
@@ -68,19 +70,20 @@ function boostOnScroll(strip: HTMLElement): () => void {
  * tab. Screen readers read the items once: the copy that closes the loop is hidden from them.
  * With reduced motion it stops on its still frame.
  */
-export function Marquee({
-  speed = "normal",
-  reverse = false,
-  gap = "md",
-  edges = "none",
-  scrollBoost = false,
-  label = "Scrolling list",
-  className,
-  style,
-  children,
-  ref,
-  ...props
-}: MarqueeProps) {
+export function Marquee(props: MarqueeProps) {
+  const {
+    speed = "normal",
+    reverse = false,
+    gap = "md",
+    edges = "none",
+    scrollBoost = false,
+    label = "Scrolling list",
+    className,
+    style,
+    children,
+    ref,
+    ...rest
+  } = withPreset(props, marqueePresets);
   const own = useRef<HTMLDivElement | null>(null);
   const strip = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
@@ -98,7 +101,7 @@ export function Marquee({
       aria-label={label}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: focus pauses it, the keyboard's way to stop it
       tabIndex={0}
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       data-slot="marquee"
       data-still={still ? "" : undefined}

@@ -130,7 +130,12 @@ describe("US-MOT-17 ripple's playground", () => {
   const Playground = componentEffectPlaygrounds.ripple;
   if (!Playground) throw new Error("ripple has no playground");
   const press = (button: HTMLElement) => fireEvent.keyDown(button, { key: "Enter", bubbles: true });
-  const settings = { path: "/interactions/ripple", siteUrl: "https://kolamui.com", themes: [] };
+  const settings = {
+    path: "/interactions/ripple",
+    reducedMotion: "It holds still.",
+    siteUrl: "https://kolamui.com",
+    themes: [],
+  };
   const openTab = (name: string) => fireEvent.click(screen.getByRole("tab", { name }));
   const inks = () => document.querySelectorAll('[data-slot="ripple-ink"]').length;
 

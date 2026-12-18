@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import type { ColorToken } from "../../system/color";
+import type { ColorToken, CssColor } from "../../system/color";
 
 export const glowCardStyles = tv({
   slots: {
@@ -21,10 +21,15 @@ export const glowCardStyles = tv({
 export const glowIntensity = { min: 0.1, max: 0.35 } as const;
 
 export interface GlowCardProps extends ComponentProps<"div"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "lamp"
+   */
+  preset?: "lamp" | "ember" | "moonrise";
   /** How far the glow reaches, as a percentage of the card: 30 to 90. */
   glowSize?: number;
   /** How strong the glow is at its centre: 0.1 to 0.35. */
   intensity?: number;
-  /** The theme colour of the glow. */
-  glow?: ColorToken;
+  /** The colour of the glow: a theme colour, or any CSS colour. */
+  glow?: ColorToken | CssColor;
 }

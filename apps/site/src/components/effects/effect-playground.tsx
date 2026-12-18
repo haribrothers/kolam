@@ -1,5 +1,6 @@
 "use client";
 
+import type { EffectPreset } from "@kolamui/schema";
 import { useMemo } from "react";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
@@ -20,6 +21,8 @@ export interface EffectPlaygroundProps {
   background: boolean;
   /** The effect's `meta.controls`. */
   controls: readonly PlaygroundControl[];
+  /** The effect's `meta.presets`, the first of them its defaults. */
+  presets: readonly EffectPreset[];
   /** The effect's reduced-motion form, in one sentence. */
   reducedMotion: string;
   code: CodeSource;
@@ -31,8 +34,8 @@ export interface EffectPlaygroundProps {
 const noSample: readonly PlaygroundControl[] = [];
 
 /**
- * An effect's playground: the live preview, its controls on the rail's Props tab, and the code
- * with only the changed props. A background fills the stage from edge to edge; anything else sits
+ * An effect's playground: the live preview, its presets and controls on the rail's Props tab, and
+ * the code with only the changed props. A background fills the stage from edge to edge; anything else sits
  * in the middle of it. An effect with a choice of sample content, such as the marquee's Logos and
  * Images, has a switch for it in the bar, and the code follows it.
  */
@@ -42,6 +45,7 @@ export function EffectPlayground({
   path,
   background,
   controls,
+  presets,
   reducedMotion,
   code,
   siteUrl,
@@ -49,7 +53,7 @@ export function EffectPlayground({
 }: EffectPlaygroundProps) {
   const sample = stageSamples[name];
   const stage = useMemo(() => (sample ? [sample] : noSample), [sample]);
-  const state = usePlaygroundState({ controls, stage, themes });
+  const state = usePlaygroundState({ controls, presets, stage, themes });
   const Sample = effectSamples[name];
   const content = sample ? state.applied[sample.prop] : undefined;
 
@@ -66,7 +70,12 @@ export function EffectPlayground({
       layout={background ? "fill" : "centre"}
       code={
         <CodePanel
-          code={playgroundCode(withStageSample(name, code, content), controls, state.applied)}
+          code={playgroundCode(
+            withStageSample(name, code, content),
+            controls,
+            state.applied,
+            state.base,
+          )}
           shareAddress={shareAddress(siteUrl, path, state.query)}
         />
       }

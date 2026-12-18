@@ -10,6 +10,11 @@ export const numberRollStyles = tv({
 });
 
 export interface NumberRollProps extends Omit<ComponentProps<"span">, "children"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "ledger"
+   */
+  preset?: "ledger" | "headline";
   /** The number to show. A new value rolls to it over --duration-tick. */
   value: number;
   /** The number shown first, which rolls to `value` once it is on screen. */

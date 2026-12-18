@@ -450,24 +450,28 @@ export async function checkRegistry(
 }
 
 /** The fields every motion-library item carries in `meta`. */
-const motionLibraryFields = ["family", "tags", "reducedMotion", "controls"] as const;
+const motionLibraryFields = ["family", "tags", "reducedMotion", "controls", "presets"] as const;
 
 /**
- * Problems with a motion-library item's `meta`: one with a family, a reduced-motion form or
- * controls must carry all of them, and its controls must be well formed, with colour controls
- * that take theme token names only.
+ * Problems with a motion-library item's `meta`: one with a family, a reduced-motion form, controls
+ * or presets must carry all of them, and its controls and presets must be well formed, with
+ * colours that are theme token names only.
  */
 export function motionLibraryProblems(
   item: Pick<ManifestItem, "name" | "meta">,
 ): { at: string; message: string }[] {
   if (!isMotionLibraryMeta(item.meta)) return [];
   const meta = item.meta ?? {};
-  const missing = motionLibraryFields.filter((field) => meta[field] === undefined);
+  // An item whose playground has nothing to adjust, such as a component effect, needs no presets.
+  const noControls = Array.isArray(meta.controls) && meta.controls.length === 0;
+  const missing = motionLibraryFields.filter(
+    (field) => meta[field] === undefined && !(field === "presets" && noControls),
+  );
   if (missing.length > 0) {
     return [
       {
         at: "meta",
-        message: `${item.name} is a motion-library item but has no ${missing.map((field) => `meta.${field}`).join(", ")}. Add its family, tags, reduced-motion form and controls.`,
+        message: `${item.name} is a motion-library item but has no ${missing.map((field) => `meta.${field}`).join(", ")}. Add its family, tags, reduced-motion form, controls and presets.`,
       },
     ];
   }

@@ -4,6 +4,8 @@ import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { tokenColor } from "../../system/color";
 import { shareRef, useStill } from "../../system/effect";
 import { kolamPatterns, kolamViewBox } from "../../system/kolam";
+import { withPreset } from "../../system/preset";
+import { kolamPatternPresets } from "./presets";
 import {
   type KolamPatternProps,
   kolamPatternKeyframes,
@@ -48,16 +50,17 @@ function usePageTrace(wants: boolean): boolean {
  * draws a quarter of the line and stops there. It is decorative, hidden from screen readers, and
  * shows its final frame at once with reduced motion.
  */
-export function KolamPattern({
-  name = "lotus",
-  animate = false,
-  unfinished = false,
-  lineColor = "accent",
-  className,
-  style,
-  ref,
-  ...props
-}: KolamPatternProps) {
+export function KolamPattern(props: KolamPatternProps) {
+  const {
+    name = "lotus",
+    animate = false,
+    unfinished = false,
+    lineColor = "accent",
+    className,
+    style,
+    ref,
+    ...rest
+  } = withPreset(props, kolamPatternPresets);
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const traces = usePageTrace(animate && !still);
@@ -65,7 +68,7 @@ export function KolamPattern({
   const styles = kolamPatternStyles();
   return (
     <span
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       aria-hidden="true"
       data-slot="kolam-pattern"

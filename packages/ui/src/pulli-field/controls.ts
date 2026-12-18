@@ -11,20 +11,29 @@ export const controls = z.object({
   shape: z
     .enum(["pulli", "line", "slat", "square", "pixel", "glyph", "shapes"])
     .default("pulli")
-    .meta({ label: "Shape" }),
-  columns: z.number().int().min(5).max(31).default(15).meta({ label: "Columns" }),
-  rows: z.number().int().min(3).max(21).default(9).meta({ label: "Rows" }),
-  dotSize: z.number().int().min(2).max(12).default(6).meta({ label: "Dot size", unit: "px" }),
+    .meta({ label: "Shape", group: "Shape" }),
+  columns: z.number().int().min(5).max(31).default(15).meta({ label: "Columns", group: "Shape" }),
+  rows: z.number().int().min(3).max(21).default(9).meta({ label: "Rows", group: "Shape" }),
+  dotSize: z
+    .number()
+    .int()
+    .min(2)
+    .max(12)
+    .default(6)
+    .meta({ label: "Dot size", group: "Shape", unit: "px" }),
   dotColor: z
     .enum(dotColors)
     .default("faint-foreground")
-    .meta({ label: "Dot colour", control: "color-token" }),
-  effect: z.enum(["wave", "stipple"]).default("wave").meta({ label: "Effect" }),
-  waveSpeed: z.enum(["slow", "normal", "fast"]).default("normal").meta({ label: "Wave speed" }),
+    .meta({ label: "Dot colour", group: "Colour", control: "color-token" }),
   crest: z
     .enum(colorTokens)
     .default("accent")
-    .meta({ label: "Crest colour", control: "color-token" }),
-  clickRipple: z.boolean().default(false).meta({ label: "Click ripple" }),
+    .meta({ label: "Crest colour", group: "Colour", control: "color-token" }),
+  effect: z.enum(["wave", "stipple"]).default("wave").meta({ label: "Effect", group: "Movement" }),
+  waveSpeed: z
+    .enum(["slow", "normal", "fast"])
+    .default("normal")
+    .meta({ label: "Wave speed", group: "Movement" }),
+  clickRipple: z.boolean().default(false).meta({ label: "Click ripple", group: "Pointer" }),
   ...quietControls,
 });

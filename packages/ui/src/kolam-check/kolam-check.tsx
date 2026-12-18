@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { shareRef, useStill } from "../../system/effect";
 import { kolamLoop, kolamViewBox } from "../../system/kolam";
+import { withPreset } from "../../system/preset";
+import { kolamCheckPresets } from "./presets";
 import {
   type KolamCheckProps,
   kolamCheckKeyframes,
@@ -27,13 +29,14 @@ function readDuration(element: Element | null, token: { token: string; fallback:
  * success colour. When the check is drawn its label is announced once through a polite live
  * region. With reduced motion it shows its final frame at once.
  */
-export function KolamCheck({
-  size = 40,
-  label = "Done",
-  className,
-  ref,
-  ...props
-}: KolamCheckProps) {
+export function KolamCheck(props: KolamCheckProps) {
+  const {
+    size = 40,
+    label = "Done",
+    className,
+    ref,
+    ...rest
+  } = withPreset(props, kolamCheckPresets);
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const [drawn, setDrawn] = useState(false);
@@ -53,7 +56,7 @@ export function KolamCheck({
   const styles = kolamCheckStyles({ size: String(size) as "24" | "40" | "64" });
   return (
     <span
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       data-slot="kolam-check"
       data-still={still ? "" : undefined}

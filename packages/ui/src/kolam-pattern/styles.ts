@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
-import type { ColorToken } from "../../system/color";
+import type { ColorToken, CssColor } from "../../system/color";
 
 /**
  * The line drawing in, up to its share of the whole: the line is drawn with pathLength 1, so an
@@ -31,6 +31,11 @@ export const kolamPatternStyles = tv({
 export const kolamPatternShares = { finished: 1, unfinished: 0.25 } as const;
 
 export interface KolamPatternProps extends Omit<ComponentProps<"span">, "children"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "lotus-pond"
+   */
+  preset?: "lotus-pond" | "morning-sikku" | "low-tide" | "half-drawn";
   /** The pattern drawn on its pulli dots: a lotus, a sikku or a wave. */
   name?: "lotus" | "sikku" | "wave";
   /**
@@ -40,6 +45,6 @@ export interface KolamPatternProps extends Omit<ComponentProps<"span">, "childre
   animate?: boolean;
   /** Draw a quarter of the line and stop there, as in an empty state. */
   unfinished?: boolean;
-  /** The theme colour of the line. The dots are always in the foreground colour. */
-  lineColor?: ColorToken;
+  /** The colour of the line: a theme colour, or any CSS colour. The dots are always in the foreground colour. */
+  lineColor?: ColorToken | CssColor;
 }

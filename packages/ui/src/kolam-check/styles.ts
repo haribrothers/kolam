@@ -37,6 +37,11 @@ export const kolamCheckStyles = tv({
 });
 
 export interface KolamCheckProps extends Omit<ComponentProps<"span">, "children"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "finished"
+   */
+  preset?: "finished" | "small-tick" | "grand-finish";
   /** 24, 40 or 64 px square. */
   size?: 24 | 40 | 64;
   /** What finished, announced once when the check is drawn ("Theme published"). Default "Done". */

@@ -3,6 +3,8 @@
 import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
+import { numberRollPresets } from "./presets";
 import { formatNumber, type NumberRollProps, numberRollStyles } from "./styles";
 
 /**
@@ -10,15 +12,16 @@ import { formatNumber, type NumberRollProps, numberRollStyles } from "./styles";
  * tabular figures. Screen readers hear only the final number, once. It waits while off screen or
  * in a hidden tab, and jumps straight to the value with reduced motion.
  */
-export function NumberRoll({
-  value,
-  from,
-  format = "standard",
-  locale,
-  className,
-  ref,
-  ...props
-}: NumberRollProps) {
+export function NumberRoll(props: NumberRollProps) {
+  const {
+    value,
+    from,
+    format = "standard",
+    locale,
+    className,
+    ref,
+    ...rest
+  } = withPreset(props, numberRollPresets);
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
@@ -30,7 +33,7 @@ export function NumberRoll({
   const styles = numberRollStyles();
   return (
     <span
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       data-slot="number-roll"
       data-still={still ? "" : undefined}

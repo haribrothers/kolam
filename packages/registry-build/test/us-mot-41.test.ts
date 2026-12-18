@@ -64,20 +64,20 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       "Rows",
       "Dot size",
       "Dot colour",
+      "Crest colour",
       "Effect",
       "Wave speed",
-      "Crest colour",
       "Click ripple",
       "Quiet zone",
       "Quiet padding",
       "Quiet feather",
       "Quiet shape",
     ]);
-    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Gap", "Edges", "Scroll boost"]);
+    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Scroll boost", "Gap", "Edges"]);
     expect(labels("glow-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
-    expect(labels("text-shimmer")).toEqual(["Text", "Speed", "Element"]);
+    expect(labels("text-shimmer")).toEqual(["Text", "Element", "Speed"]);
     expect(labels("number-roll")).toEqual(["Value", "Start from", "Format", "Locale"]);
-    expect(labels("typewriter")).toEqual(["Text", "Speed", "Caret", "Element"]);
+    expect(labels("typewriter")).toEqual(["Text", "Element", "Speed", "Caret"]);
   });
 
   it("never makes an accessibility prop such as label a control, except a spoken status", () => {
@@ -122,6 +122,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(effects.get("glow-card")?.controls[1]).toEqual({
       prop: "intensity",
       label: "Intensity",
+      group: "Look",
       control: "slider",
       default: 0.2,
       min: 0.1,
@@ -140,6 +141,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(pulli.find((control) => control.prop === "dotSize")).toEqual({
       prop: "dotSize",
       label: "Dot size",
+      group: "Shape",
       control: "slider",
       default: 6,
       min: 2,
@@ -177,7 +179,12 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       options: options(values),
     });
     const props = [
-      { name: "dot", type: '"border" | ColorToken', default: '"border"', required: false },
+      {
+        name: "dot",
+        type: '"border" | ColorToken | CssColor',
+        default: '"border"',
+        required: false,
+      },
     ];
     expect(controlProblems([dot(["border", ...colorTokens])], props, colorTokens)).toEqual([]);
     expect(controlProblems([dot(["border", "accent"])], props, colorTokens)).toEqual([
@@ -186,10 +193,12 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(
       controlProblems(
         [dot(["border", ...colorTokens])],
-        [{ ...props[0], type: '"border" | string' } as (typeof props)[number]],
+        [{ ...props[0], type: '"border" | ColorToken' } as (typeof props)[number]],
         colorTokens,
       ),
-    ).toEqual(['dot: a colour control sets a ColorToken prop, not "border" | string.']);
+    ).toEqual([
+      'dot: a colour control sets a ColorToken | CssColor prop, not "border" | ColorToken.',
+    ]);
   });
 
   it("turns numbers, sets of values, booleans, strings and colour tokens into controls", () => {
@@ -256,7 +265,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   it("reports where controls and props drift apart", () => {
     const props = [
       { name: "speed", type: '"slow" | "normal" | "fast"', default: '"normal"', required: false },
-      { name: "glow", type: "ColorToken", default: '"accent"', required: false },
+      { name: "glow", type: "ColorToken | CssColor", default: '"accent"', required: false },
     ];
     const problems = controlProblems(
       [
@@ -281,7 +290,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       'speed: the control\'s default "fast" isn\'t the prop\'s default "normal".',
       'speed: the type "slow" | "normal" | "fast" doesn\'t take turbo.',
       "glow: the control's default 1 isn't the prop's default \"accent\".",
-      "glow: a slider can't set a ColorToken.",
+      "glow: a slider can't set a ColorToken | CssColor.",
       "gone: the component has no such prop.",
     ]);
   });
@@ -312,7 +321,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(isKolamError(error)).toBe(true);
     const messages = isKolamError(error) ? (error.fields ?? []).map((f) => f.message) : [];
     expect(messages).toContain(
-      "marquee is a motion-library item but has no meta.controls. Add its family, tags, reduced-motion form and controls.",
+      "marquee is a motion-library item but has no meta.controls, meta.presets. Add its family, tags, reduced-motion form, controls and presets.",
     );
   }, 60_000);
 

@@ -2,6 +2,8 @@
 
 import { type Ref, useEffect, useRef, useState } from "react";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
+import { typewriterPresets } from "./presets";
 import { caretKeyframes, type TypewriterProps, typewriterSpeeds, typewriterStyles } from "./styles";
 
 /** One character's time: --duration-fast on the element, in ms. */
@@ -17,15 +19,16 @@ function characterTime(element: HTMLElement): number {
  * caret. Screen readers get the full text from the start. Typing waits while off screen or in a
  * hidden tab; with reduced motion the full text shows at once.
  */
-export function Typewriter({
-  text,
-  as: Element = "span",
-  speed = "normal",
-  caret = true,
-  className,
-  ref,
-  ...props
-}: TypewriterProps) {
+export function Typewriter(props: TypewriterProps) {
+  const {
+    text,
+    as: Element = "span",
+    speed = "normal",
+    caret = true,
+    className,
+    ref,
+    ...rest
+  } = withPreset(props, typewriterPresets);
   const own = useRef<HTMLElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
@@ -47,7 +50,7 @@ export function Typewriter({
   const shown = still ? text : text.slice(0, typed);
   return (
     <Element
-      {...props}
+      {...rest}
       ref={shareRef(own, ref as Ref<HTMLElement>)}
       data-slot="typewriter"
       data-still={still ? "" : undefined}

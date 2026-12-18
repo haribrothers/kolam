@@ -7,6 +7,7 @@ export {
   installCommand,
   itemControls,
   itemDocs,
+  itemPresets,
   itemResult,
   metadataOnlyResult,
   qualifiedName,

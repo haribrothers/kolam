@@ -3,7 +3,9 @@
 import { type CSSProperties, useEffect, useRef } from "react";
 import { tokenColor } from "../../system/color";
 import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
 import { quietKeep, quietRects, quietShare, watchQuietZone } from "../../system/quiet-zone";
+import { pulliFieldPresets } from "./presets";
 import {
   type PulliFieldProps,
   pulliDotSizes,
@@ -37,27 +39,28 @@ const middles = (grid: Element) =>
  * Behind content marked `data-quiet` the dots are softened, so text there stays readable. It stops
  * off screen and in a hidden tab; with reduced motion every dot rests.
  */
-export function PulliField({
-  shape = "pulli",
-  glyphs = "+×○",
-  columns = 15,
-  rows = 9,
-  dotSize = 6,
-  dotColor = "faint-foreground",
-  effect = "wave",
-  waveSpeed = "normal",
-  crest = "accent",
-  clickRipple = false,
-  quietZone = "soft",
-  quietPadding = 16,
-  quietFeather = 80,
-  quietShape = "ellipse",
-  className,
-  style,
-  children,
-  ref,
-  ...props
-}: PulliFieldProps) {
+export function PulliField(props: PulliFieldProps) {
+  const {
+    shape = "pulli",
+    glyphs = "+×○",
+    columns = 15,
+    rows = 9,
+    dotSize = 6,
+    dotColor = "faint-foreground",
+    effect = "wave",
+    waveSpeed = "normal",
+    crest = "accent",
+    clickRipple = false,
+    quietZone = "soft",
+    quietPadding = 16,
+    quietFeather = 80,
+    quietShape = "ellipse",
+    className,
+    style,
+    children,
+    ref,
+    ...rest
+  } = withPreset(props, pulliFieldPresets);
   const own = useRef<HTMLDivElement | null>(null);
   const grid = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
@@ -76,7 +79,7 @@ export function PulliField({
     if (!field || !layer) return;
     const padding = clamp(quietPadding, 0, 96);
     const zone = { shape: quietShape, padding, feather: clamp(quietFeather, 0, 240) };
-    const colors = [`var(--${dotColor})`, tokenColor(crest)];
+    const colors = [tokenColor(dotColor), tokenColor(crest)];
     return watchQuietZone(field, layer, () => {
       const rects = quietZone === "off" ? [] : quietRects(field, padding);
       const keep = rects.length > 0 ? quietKeep(field, layer, colors, quietZone) : 1;
@@ -127,7 +130,7 @@ export function PulliField({
 
   return (
     <div
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       data-slot="pulli-field"
       data-still={still ? "" : undefined}
@@ -138,7 +141,7 @@ export function PulliField({
           "--k-columns": columns,
           "--k-rows": rows,
           "--k-dot-size": `${clamp(dotSize, pulliDotSizes.min, pulliDotSizes.max)}px`,
-          "--k-dot": `var(--${dotColor})`,
+          "--k-dot": tokenColor(dotColor),
           "--k-wave": pulliWaveSpeeds[waveSpeed],
           "--k-crest": tokenColor(crest),
           ...style,

@@ -28,15 +28,19 @@ const meta = {
       ],
     },
   ],
+  presets: [
+    { name: "procession", label: "Procession", values: {} },
+    { name: "slow-train", label: "Slow train", values: { speed: "slow" } },
+  ],
 };
 
 describe("motion-library meta", () => {
-  it("accepts a family, tags, a reduced-motion form and controls", () => {
+  it("accepts a family, tags, a reduced-motion form, controls and presets", () => {
     expect(motionLibraryMeta.safeParse(meta).success).toBe(true);
   });
 
   it("needs every field", () => {
-    for (const field of ["family", "tags", "reducedMotion", "controls"]) {
+    for (const field of ["family", "tags", "reducedMotion", "controls", "presets"]) {
       const { [field]: _left, ...rest } = meta as Record<string, unknown>;
       expect(motionLibraryMeta.safeParse(rest).success, field).toBe(false);
     }
@@ -99,7 +103,54 @@ describe("motion-library meta", () => {
   it("marks an item by its family, reduced-motion form or controls", () => {
     expect(isMotionLibraryMeta({ family: "text" })).toBe(true);
     expect(isMotionLibraryMeta({ controls: [] })).toBe(true);
+    expect(isMotionLibraryMeta({ presets: [] })).toBe(true);
     expect(isMotionLibraryMeta({ category: "forms" })).toBe(false);
     expect(isMotionLibraryMeta(undefined)).toBe(false);
+  });
+});
+
+describe("US-MOT-48 named presets and grouped controls in the schema", () => {
+  const withPresets = (presets: unknown) =>
+    motionLibraryMeta.safeParse({ ...meta, presets }).error?.issues.map((issue) => issue.message);
+
+  it("lets a control say which group it sits in", () => {
+    expect(effectControl.parse({ ...meta.controls[0], group: "Movement" }).group).toBe("Movement");
+    expect(effectControl.safeParse({ ...meta.controls[0], group: "" }).success).toBe(false);
+  });
+
+  it("takes presets whose first one is the defaults", () => {
+    expect(withPresets(meta.presets)).toBeUndefined();
+    const none = ["Give it a preset: the first is the item's defaults."];
+    expect(withPresets([])).toEqual(none);
+    expect(withPresets(undefined)).toEqual(none);
+    // An item with nothing to adjust has no presets.
+    const { presets: _presets, ...rest } = meta;
+    expect(motionLibraryMeta.safeParse({ ...rest, controls: [] }).success).toBe(true);
+    expect(withPresets([{ name: "slow", label: "Slow", values: { speed: "slow" } }])).toEqual([
+      "preset slow: the first preset is the item's defaults, so speed can't change.",
+    ]);
+  });
+
+  it("refuses a value no control can show, a raw colour and a name used twice", () => {
+    const first = { name: "first", label: "First", values: {} };
+    expect(
+      withPresets([
+        first,
+        { name: "first", label: "Again", values: { speed: "turbo", spin: true } },
+        { name: "hot", label: "Hot", values: { glow: "#ff6600", reverse: "yes" } },
+      ]),
+    ).toEqual([
+      "preset first: there is more than one.",
+      'preset first: speed can\'t be "turbo".',
+      "preset first: spin has no control.",
+      'preset hot: glow can\'t be "#ff6600".',
+      'preset hot: reverse can\'t be "yes".',
+    ]);
+  });
+
+  it("never lets a preset be named playground, which is each item's full-width page", () => {
+    expect(withPresets([{ name: "playground", label: "Playground", values: {} }])).toEqual([
+      "No preset can be named playground.",
+    ]);
   });
 });

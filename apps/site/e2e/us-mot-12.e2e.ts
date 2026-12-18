@@ -70,8 +70,8 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
     await expectCode(page, '<KolamSpinner size={64} label="Publishing theme" />');
 
     await panel(page).getByRole("radio", { name: "Chart 2" }).check();
-    await expect(spinner).toHaveAttribute("style", /var\(--chart-2\)/);
-    await expectCode(page, '<KolamSpinner size={64} label="Publishing theme" color="chart-2" />');
+    await expect(spinner).toHaveAttribute("style", /var\(--chart-2, /);
+    await expectCode(page, '<KolamSpinner size={64} color="chart-2" label="Publishing theme" />');
 
     await panel(page).getByRole("radio", { name: "24 px" }).check();
     await expect.poll(() => width(spinner)).toBe(24);
@@ -110,10 +110,10 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
 
     await panel(page).getByRole("radio", { name: "64 px" }).check();
     await expect.poll(() => width(check)).toBe(64);
-    await expectCode(page, "<KolamCheck size={64} />");
+    await expectCode(page, '<KolamCheck preset="grand-finish" />');
 
     await panel(page).getByRole("textbox", { name: "Label" }).fill("Theme published");
-    await expectCode(page, '<KolamCheck size={64} label="Theme published" />');
+    await expectCode(page, '<KolamCheck preset="grand-finish" label="Theme published" />');
     // Drawn again, and the new label said once it is.
     await expect(check).toHaveAttribute("data-drawn", "");
     await expect(check.locator("[aria-live=polite]")).toHaveText("Theme published");
@@ -147,13 +147,13 @@ test.describe("US-MOT-12 Kolam line-art effects", () => {
 
     await panel(page).getByRole("switch", { name: "Animate" }).click();
     await expect(pattern).toHaveAttribute("data-tracing", "");
-    await expectCode(page, '<KolamPattern name="sikku" animate unfinished />');
+    await expectCode(page, '<KolamPattern name="sikku" unfinished animate />');
     // It traces once, then stays where the trace ends.
     await expect.poll(() => drawn(pattern)).toBe(0.25);
     await expect.poll(async () => (await running(pattern)).length).toBe(0);
 
     await panel(page).getByRole("radio", { name: "Chart 3" }).check();
-    await expect(pattern).toHaveAttribute("style", /var\(--chart-3\)/);
+    await expect(pattern).toHaveAttribute("style", /var\(--chart-3, /);
     await expectCode(page, 'lineColor="chart-3"');
   });
 

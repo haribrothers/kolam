@@ -4,11 +4,14 @@ import { z } from "zod";
 import { colorTokens } from "../../system/color.ts";
 
 export const controls = z.object({
-  name: z.enum(["lotus", "sikku", "wave"]).default("lotus").meta({ label: "Pattern" }),
-  animate: z.boolean().default(false).meta({ label: "Animate" }),
-  unfinished: z.boolean().default(false).meta({ label: "Unfinished" }),
+  name: z
+    .enum(["lotus", "sikku", "wave"])
+    .default("lotus")
+    .meta({ label: "Pattern", group: "Look" }),
+  unfinished: z.boolean().default(false).meta({ label: "Unfinished", group: "Look" }),
   lineColor: z
     .enum(colorTokens)
     .default("accent")
-    .meta({ label: "Line colour", control: "color-token" }),
+    .meta({ label: "Line colour", group: "Colour", control: "color-token" }),
+  animate: z.boolean().default(false).meta({ label: "Animate", group: "Movement" }),
 });

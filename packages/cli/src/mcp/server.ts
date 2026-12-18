@@ -123,7 +123,7 @@ export function createKolamServer(options: KolamServerOptions): McpServer {
     {
       title: "Read an item",
       description:
-        "Reads an item’s props, examples, dependencies, accessibility notes and, for an effect, its playground controls.",
+        "Reads an item’s props, examples, dependencies, accessibility notes and, for an effect, its playground controls and named presets.",
       inputSchema: {
         name: z.string().min(1).describe("Item name, such as pricing-02 or @acme/data-card."),
         version: z.string().optional().describe("An exact version; the latest when left out."),

@@ -115,6 +115,7 @@ export function ComponentEffectDocPage({ page }: { page: ComponentEffectPage }) 
                 <ComponentEffectPlayground
                   name={page.name}
                   path={libraryItemUrl(page.name, componentEffectsId)}
+                  reducedMotion={page.reducedMotion}
                   code={page.usage}
                   siteUrl={siteUrl}
                   themes={playgroundThemes}

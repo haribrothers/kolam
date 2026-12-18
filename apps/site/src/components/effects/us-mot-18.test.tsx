@@ -110,6 +110,7 @@ describe("US-MOT-18 the glass effects' playground", () => {
   };
   const settings = {
     path: "/interactions/glass-refraction",
+    reducedMotion: "It holds still.",
     siteUrl: "https://kolamui.com",
     themes: [],
   };

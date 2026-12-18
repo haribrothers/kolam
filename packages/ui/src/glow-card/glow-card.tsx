@@ -3,6 +3,8 @@
 import { type CSSProperties, type PointerEvent, useRef } from "react";
 import { tokenColor } from "../../system/color";
 import { shareRef, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
+import { glowCardPresets } from "./presets";
 import { type GlowCardProps, glowCardStyles, glowIntensity } from "./styles";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -12,17 +14,18 @@ const clamp = (value: number, min: number, max: number) => Math.min(max, Math.ma
  * shows, centred, while focus is inside the card. On touch screens and with reduced motion it
  * stays centred and still.
  */
-export function GlowCard({
-  glowSize = 60,
-  intensity = 0.2,
-  glow = "accent",
-  className,
-  style,
-  onPointerMove,
-  onFocus,
-  ref,
-  ...props
-}: GlowCardProps) {
+export function GlowCard(props: GlowCardProps) {
+  const {
+    glowSize = 60,
+    intensity = 0.2,
+    glow = "accent",
+    className,
+    style,
+    onPointerMove,
+    onFocus,
+    ref,
+    ...rest
+  } = withPreset(props, glowCardPresets);
   const own = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
   const place = (x: string | null, y: string | null) => {
@@ -45,7 +48,7 @@ export function GlowCard({
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: the pointer only moves the decorative glow
     <div
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       data-slot="glow-card"
       data-still={still ? "" : undefined}

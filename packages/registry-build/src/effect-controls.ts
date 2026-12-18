@@ -1,15 +1,22 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { type ControlOption, type EffectControl, effectControl } from "@kolamui/schema";
+import {
+  type ControlOption,
+  type EffectControl,
+  type EffectPreset,
+  effectControl,
+  presetProblems,
+} from "@kolamui/schema";
 import { z } from "zod";
 import type { ComponentDoc, ComponentProp } from "./component-docs.ts";
 
 /**
  * The playground controls of Kolam's effects. Each effect folder holds `controls.ts`, a Zod schema
- * of the props its playground tunes, with a label (and a unit or option labels where they help)
- * in each prop's `meta`. The build turns the schema into the item's `meta.controls` and checks it
- * against the props in the component's types, so the controls and the props can't drift.
+ * of the props its playground tunes, with a label and a group (and a unit or option labels where
+ * they help) in each prop's `meta`. The build turns the schema into the item's `meta.controls` and
+ * checks it against the props in the component's types, so the controls and the props can't drift.
+ * `presets.ts` beside it holds the item's named presets, which become `meta.presets`.
  */
 
 /** The package every motion-library item installs. Core components never do. */
@@ -25,7 +32,9 @@ interface PropSchema {
   multipleOf?: number;
   maxLength?: number;
   label?: string;
-  /** `color-token` for a colour that takes theme tokens only. */
+  /** The heading the control sits under, such as "Movement". */
+  group?: string;
+  /** `color-token` for a colour: the theme tokens it offers, with any other CSS colour allowed. */
   control?: string;
   unit?: string;
   /** Labels for some or all of a select's options, by value. */
@@ -65,7 +74,11 @@ export function controlsFromSchema(schema: z.ZodType): EffectControl[] {
       fail("needs a default.");
       continue;
     }
-    const shared = { prop, label: field.label };
+    const shared = {
+      prop,
+      label: field.label,
+      ...(field.group ? { group: field.group } : {}),
+    };
     let control: unknown;
     if (field.control === "color-token") {
       control = {
@@ -169,13 +182,19 @@ export function controlProblems(
     if (!fits) problems.push(`${control.prop}: a ${control.control} can't set a ${type}.`);
     if (control.control === "color-token") {
       const values = control.options.map((option) => String(option.value));
-      // A ColorToken prop, or one that also takes a few named tokens first, such as a dot's
-      // `"faint-foreground" | "border" | ColorToken`.
+      // A prop that takes a theme token or a project's own colour, and perhaps a few named tokens
+      // first, such as a dot's `"faint-foreground" | "border" | ColorToken | CssColor`.
       const parts = type.split("|").map((part) => part.trim());
-      const named = parts.filter((part) => part !== "ColorToken");
+      const named = parts.filter((part) => part !== "ColorToken" && part !== "CssColor");
       const { values: extra, onlyLiterals } = literals(named.join(" | "));
-      if (!parts.includes("ColorToken") || (named.length > 0 && !onlyLiterals)) {
-        problems.push(`${control.prop}: a colour control sets a ColorToken prop, not ${type}.`);
+      if (
+        !parts.includes("ColorToken") ||
+        !parts.includes("CssColor") ||
+        (named.length > 0 && !onlyLiterals)
+      ) {
+        problems.push(
+          `${control.prop}: a colour control sets a ColorToken | CssColor prop, not ${type}.`,
+        );
       } else if (values.join() !== [...extra, ...colorTokens].join()) {
         problems.push(
           extra.length > 0
@@ -198,6 +217,39 @@ export function controlProblems(
   return problems;
 }
 
+/**
+ * An item's presets as `meta.presets` lists them, from the object `presets.ts` exports: each with
+ * the name the `preset` prop takes, its label and the values it changes.
+ */
+export function presetsFromValues(
+  values: Readonly<Record<string, EffectPreset["values"]>>,
+): EffectPreset[] {
+  return Object.entries(values).map(([name, changed]) => ({
+    name,
+    label: optionLabel(name),
+    values: { ...changed },
+  }));
+}
+
+/** Where an item's presets and its `preset` prop disagree: the names, or which comes first. */
+export function presetPropProblems(
+  presets: readonly EffectPreset[],
+  props: readonly ComponentProp[],
+): string[] {
+  const prop = props.find((candidate) => candidate.name === "preset");
+  if (!prop) return ["the component has no preset prop."];
+  const names = presets.map((preset) => preset.name);
+  const { values } = literals(prop.type);
+  const problems: string[] = [];
+  if ([...names].sort().join() !== [...values].sort().join()) {
+    problems.push(`preset: the prop takes ${values.join(", ")}, not ${names.join(", ")}.`);
+  }
+  if (prop.default !== JSON.stringify(names[0])) {
+    problems.push(`preset: the prop's default must be the first preset, "${names[0]}".`);
+  }
+  return problems;
+}
+
 interface EffectItemJson {
   name: string;
   kind: string;
@@ -211,19 +263,23 @@ interface EffectItemJson {
 }
 
 /** The motion-library fields the build adds to an effect's `meta`, by item name. */
-export type EffectMeta = ReadonlyMap<string, { controls: EffectControl[] }>;
+export type EffectMeta = ReadonlyMap<
+  string,
+  { controls: EffectControl[]; presets: EffectPreset[] }
+>;
 
 /**
- * Reads the controls of every effect under `uiSrc` (packages/ui/src): each component folder that
- * installs @kolamui/motion. Fails, naming each item, when an effect is missing its family, tags,
- * reduced-motion form or controls, or when its controls don't match its props.
+ * Reads the controls and presets of every effect under `uiSrc` (packages/ui/src): each component
+ * folder that installs @kolamui/motion. Fails, naming each item, when an effect is missing its
+ * family, tags, reduced-motion form, controls or presets, or when its controls or presets don't
+ * match its props.
  */
 export async function readEffectMeta(
   uiSrc: string,
   docs: readonly Pick<ComponentDoc, "name" | "props">[],
 ): Promise<EffectMeta> {
   const colorTokens = await readColorTokens(path.join(uiSrc, "..", "system", "color.ts"));
-  const found = new Map<string, { controls: EffectControl[] }>();
+  const found = new Map<string, { controls: EffectControl[]; presets: EffectPreset[] }>();
   const problems: string[] = [];
   for (const name of (await readdir(uiSrc)).sort()) {
     const dir = path.join(uiSrc, name);
@@ -243,6 +299,12 @@ export async function readEffectMeta(
       () => false,
     );
     if (!hasSchema) missing.push("meta.controls (controls.ts, the schema of the props it tunes)");
+    const presetsFile = path.join(dir, "presets.ts");
+    const hasPresets = await stat(presetsFile).then(
+      () => true,
+      () => false,
+    );
+    if (!hasPresets) missing.push("meta.presets (presets.ts, its named presets)");
     if (missing.length > 0) {
       problems.push(`${name}: an effect needs ${missing.join(", ")}`);
       continue;
@@ -270,7 +332,27 @@ export async function readEffectMeta(
     for (const line of controlProblems(controls, props, colorTokens)) {
       problems.push(`${name}: ${line}`);
     }
-    found.set(name, { controls });
+    for (const control of controls) {
+      if (!control.group) {
+        problems.push(
+          `${name}: ${control.prop}: needs a group in its meta, such as "Movement", for its heading.`,
+        );
+      }
+    }
+    const exported = Object.entries(
+      (await import(pathToFileURL(presetsFile).href)) as Record<string, unknown>,
+    ).find(([key]) => key.endsWith("Presets"))?.[1];
+    if (typeof exported !== "object" || exported === null) {
+      problems.push(`${name}: presets.ts must export its presets, such as ${name}Presets.`);
+      continue;
+    }
+    const presets = presetsFromValues(exported as Record<string, EffectPreset["values"]>);
+    for (const line of [
+      ...presetProblems(presets, controls),
+      ...presetPropProblems(presets, props),
+    ])
+      problems.push(`${name}: ${line}`);
+    found.set(name, { controls, presets });
   }
   if (problems.length > 0) {
     throw new Error(

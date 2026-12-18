@@ -36,7 +36,7 @@ interface ComponentItemJson {
  * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
  * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
  * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
- * controls to its `meta`. The component effects beside the components (`packages/ui/effects`)
+ * controls and named presets to its `meta`. The component effects beside the components (`packages/ui/effects`)
  * join them as items of kind `effect`, and the blocks (`packages/ui/blocks`) as items of kind
  * `block`. The result builds with the same checks as any other registry.
  */
@@ -59,7 +59,8 @@ export async function writeSourceProject(
     if (item.name !== name) {
       throw new Error(`${folder}/item.json is named ${item.name}; it must match its folder.`);
     }
-    const styles = await readFile(path.join(folder, "styles.ts"), "utf8").catch(() => "");
+    const read = (file: string) => readFile(path.join(folder, file), "utf8").catch(() => "");
+    const shared = { styles: await read("styles.ts"), presets: await read("presets.ts") };
     // A component that uses no primitive is one <name>.tsx file that serves both primitives.
     const uses = item.uses?.length ? { uses: [...item.uses].sort() } : {};
     const fullMeta = { ...item.meta, ...effects.get(name) };
@@ -71,7 +72,7 @@ export async function writeSourceProject(
         `registry/ui/${name}.tsx`,
         folder,
         `${name}.tsx`,
-        styles,
+        shared,
         system,
         item,
         libTargets,
@@ -99,7 +100,7 @@ export async function writeSourceProject(
       `registry/ui/${name}.tsx`,
       folder,
       "base-ui.tsx",
-      styles,
+      shared,
       system,
       item,
       libTargets,
@@ -109,7 +110,7 @@ export async function writeSourceProject(
       `registry/radix/${name}.tsx`,
       folder,
       "radix.tsx",
-      styles,
+      shared,
       system,
       item,
       libTargets,
@@ -368,7 +369,7 @@ async function emit(
   target: string,
   folder: string,
   file: string,
-  styles: string,
+  shared: { styles: string; presets: string },
   system: Readonly<Record<string, string>>,
   item: Pick<ComponentItemJson, "name" | "uses">,
   libTargets: Readonly<Record<string, LibTarget>>,
@@ -381,7 +382,10 @@ async function emit(
   }
   const destination = path.join(outDir, target);
   await mkdir(path.dirname(destination), { recursive: true });
-  const joined = styles ? inlineStyles(component, styles) : component;
+  const joined =
+    shared.styles || shared.presets
+      ? inlineStyles(component, shared.styles, shared.presets)
+      : component;
   await writeFile(
     destination,
     tidyImports(linkItemImports(inlineSystem(joined, system), item, libTargets)),

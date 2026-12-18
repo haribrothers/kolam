@@ -1,8 +1,9 @@
 import { type ControlValues, changedControls, type PlaygroundControl } from "./controls.ts";
+import { type PresetBase, presetParam } from "./presets.ts";
 
 /**
  * The code a playground shows and copies: an import and one JSX element with the props the reader
- * changed. Props left at their defaults are never written.
+ * changed. Props left at their defaults, or at the named preset's values, are never written.
  */
 
 /** What the element looks like apart from its controls. */
@@ -47,14 +48,21 @@ const indent = (lines: string, by = "  ") =>
     .map((line) => (line ? `${by}${line}` : line))
     .join("\n");
 
-/** The import line, any declarations the element uses, and the JSX for a setup. */
+/**
+ * The import line, any declarations the element uses, and the JSX for a setup. `base` is the
+ * preset it started from: its name is written, unless it is the first, with only the props that
+ * differ from it.
+ */
 export function playgroundCode(
   source: CodeSource,
   controls: readonly PlaygroundControl[],
   values: ControlValues,
+  base?: PresetBase,
 ): string {
   const always = new Set(source.alwaysWrite ?? []);
-  const changed = new Set(changedControls(controls, values).map((control) => control.prop));
+  const changed = new Set(
+    changedControls(controls, values, base?.values).map((control) => control.prop),
+  );
   const written = controls.filter(
     (control) =>
       control.prop !== "children" && (changed.has(control.prop) || always.has(control.prop)),
@@ -66,6 +74,7 @@ export function playgroundCode(
       : source.children;
   const props = [
     ...(source.fixed ?? []),
+    ...(base?.name ? [jsxProp(presetParam, base.name)] : []),
     ...written.map((control) => jsxProp(control.prop, values[control.prop] ?? control.default)),
   ];
   const opening = props.length > 0 ? `${source.element} ${props.join(" ")}` : source.element;

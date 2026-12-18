@@ -35,7 +35,7 @@ describe("US-MOT-13 KolamPattern", () => {
 
   it("takes a theme colour for its line", () => {
     render(<KolamPattern lineColor="chart-4" data-testid="pattern" />);
-    expect(pattern().style.getPropertyValue("--k-line")).toBe("var(--chart-4)");
+    expect(pattern().style.getPropertyValue("--k-line")).toBe("var(--chart-4, var(--accent))");
   });
 
   it("is always hidden from screen readers", async () => {

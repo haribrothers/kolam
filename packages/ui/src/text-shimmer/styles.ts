@@ -28,6 +28,11 @@ export const textShimmerSpeeds: Record<NonNullable<TextShimmerProps["speed"]>, n
 };
 
 export interface TextShimmerProps extends ComponentProps<"span"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "silk"
+   */
+  preset?: "silk" | "slow-river" | "quick-glint";
   /** The element it renders: a span by default, or a heading or paragraph. */
   as?: "span" | "p" | "h1" | "h2" | "h3" | "h4";
   /** How fast the sheen sweeps across. */

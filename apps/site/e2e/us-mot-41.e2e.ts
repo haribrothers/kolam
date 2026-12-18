@@ -22,23 +22,23 @@ const controlLabels: Record<string, string[]> = {
     "Rows",
     "Dot size",
     "Dot colour",
+    "Crest colour",
     "Effect",
     "Wave speed",
-    "Crest colour",
     "Click ripple",
     "Quiet zone",
     "Quiet padding",
     "Quiet feather",
     "Quiet shape",
   ],
-  marquee: ["Speed", "Reverse", "Gap", "Edges", "Scroll boost"],
+  marquee: ["Speed", "Reverse", "Scroll boost", "Gap", "Edges"],
   "glow-card": ["Glow size", "Intensity", "Glow colour"],
-  "text-shimmer": ["Text", "Speed", "Element"],
+  "text-shimmer": ["Text", "Element", "Speed"],
   "number-roll": ["Value", "Start from", "Format", "Locale"],
-  typewriter: ["Text", "Speed", "Caret", "Element"],
-  "kolam-spinner": ["Size", "Label", "Colour"],
+  typewriter: ["Text", "Element", "Speed", "Caret"],
+  "kolam-spinner": ["Size", "Colour", "Label"],
   "kolam-check": ["Size", "Label"],
-  "kolam-pattern": ["Pattern", "Animate", "Unfinished", "Line colour"],
+  "kolam-pattern": ["Pattern", "Unfinished", "Line colour", "Animate"],
 };
 
 /** Effects whose label is a control: the status they say aloud. */
@@ -68,7 +68,7 @@ const query = (page: Page) => new URL(page.url()).search;
 /** The label of each control in the Customise panel, in order. */
 const shownLabels = (page: Page) =>
   panel(page)
-    .locator("[data-testid=customise-controls] > *:not([data-testid=customise-note])")
+    .locator("[data-control-row]")
     .evaluateAll((rows) =>
       rows.map((row) => {
         // A switch is its own row; every other control has a labelled first line.
@@ -148,7 +148,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await expect(card).toHaveAttribute("style", /--k-glow-size: ?72%/);
     await expectCode(page, "<GlowCard glowSize={72}>");
 
-    // Theme tokens only, shown as swatches.
+    // Theme tokens, shown as swatches.
     const swatches = panel(page)
       .getByRole("radiogroup", { name: "Glow colour" })
       .getByRole("radio");
@@ -166,7 +166,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       "Chart 5",
     ]);
     await panel(page).getByRole("radio", { name: "Chart 2" }).check();
-    await expect(card).toHaveAttribute("style", /var\(--chart-2\)/);
+    await expect(card).toHaveAttribute("style", /var\(--chart-2, ?var\(--accent\)\)/);
     await expectCode(page, '<GlowCard glowSize={72} glow="chart-2">');
     expect(query(page)).toBe("?glowSize=72&glow=chart-2");
   });
@@ -186,7 +186,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
     await expect.poll(() => query(page)).toBe("?gap=lg");
     await expectCode(page, '<Marquee label="Customer logos" gap="lg">');
 
-    await open(page, "/effects/glow-card?glowSize=200&intensity=0.3&glow=%23ff0000");
+    await open(page, "/effects/glow-card?glowSize=200&intensity=0.3&glow=tomato");
     await expect.poll(() => query(page)).toBe("?intensity=0.3");
     await expectCode(page, "<GlowCard intensity={0.3}>");
 
@@ -378,6 +378,8 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       await open(page, "/effects/marquee");
       await page.getByTestId("customise-button").click();
       const sheet = page.getByTestId("customise-sheet");
+      // The groups start folded on a phone.
+      await sheet.getByRole("button", { name: "Movement" }).click();
       await sheet.getByRole("radio", { name: "Fast" }).click();
       await sheet.getByRole("button", { name: "Close customise panel" }).click();
       await expectCode(page, 'speed="fast"');

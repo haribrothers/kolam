@@ -90,6 +90,11 @@ export const marqueeSpeeds: Record<NonNullable<MarqueeProps["speed"]>, number> =
 };
 
 export interface MarqueeProps extends ComponentProps<"div"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "procession"
+   */
+  preset?: "procession" | "slow-train" | "market-day";
   /** How fast the items cross; each speed is a share of --duration-loop per item. */
   speed?: "slow" | "normal" | "fast";
   /** Moves toward the end edge instead of the start edge. */

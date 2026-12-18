@@ -1,5 +1,12 @@
 "use client";
 
+import { Button } from "@internal/ui/components/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@internal/ui/components/collapsible";
+import { ColorPicker } from "@internal/ui/components/color-picker";
 import { Input } from "@internal/ui/components/input";
 import { NumberField } from "@internal/ui/components/number-field";
 import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
@@ -7,7 +14,10 @@ import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { Select, SelectItem } from "@internal/ui/components/select";
 import { Slider } from "@internal/ui/components/slider";
 import { Switch } from "@internal/ui/components/switch";
-import { type ReactNode, useId } from "react";
+import type { EffectPreset } from "@kolamui/schema";
+import { type ReactNode, useId, useRef, useState } from "react";
+import { useWide } from "@/components/playground-frame/playground-frame";
+import { parseColour, toHex } from "@/lib/live-playground/colour";
 import {
   type ControlValue,
   type ControlValues,
@@ -48,8 +58,8 @@ function Row({
 }
 
 /**
- * Theme colours as round swatches, one radio each, painted in the stage's theme. Arrow keys move
- * between them as in any radio group.
+ * Theme colours as round swatches, one radio each, painted in the stage's theme, then "Custom…"
+ * for a colour of the reader's own. Arrow keys move between the swatches as in any radio group.
  */
 function Swatches({
   control,
@@ -64,6 +74,14 @@ function Swatches({
 }) {
   const labelId = useId();
   const name = useId();
+  const group = useRef<HTMLDivElement>(null);
+  const custom = !control.options.some((option) => option.value === value);
+  // The colour the picker opens with: the one shown now, as hex. Set while it is in use.
+  const [picking, setPicking] = useState<string>();
+  const openPicker = () => {
+    const shown = group.current?.querySelector(`[data-swatch="${value}"]`);
+    setPicking(toHex(shown ? getComputedStyle(shown).backgroundColor : value));
+  };
   return (
     <Row
       label={
@@ -74,6 +92,7 @@ function Swatches({
       value={value}
     >
       <div
+        ref={group}
         role="radiogroup"
         aria-labelledby={labelId}
         className="flex flex-wrap gap-1"
@@ -89,7 +108,10 @@ function Swatches({
               name={name}
               value={option.value}
               checked={value === option.value}
-              onChange={() => onChange(option.value)}
+              onChange={() => {
+                setPicking(undefined);
+                onChange(option.value);
+              }}
               aria-label={option.label}
               className="peer absolute inset-0 cursor-pointer appearance-none rounded-full"
             />
@@ -97,15 +119,41 @@ function Swatches({
             <span
               {...scope}
               aria-hidden="true"
+              data-swatch={option.value}
               className={`pointer-events-none size-5 rounded-full border border-border ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-focus-ring peer-focus-visible:outline-offset-2`}
               style={{ background: `var(--${option.value})` }}
             />
           </label>
         ))}
       </div>
+      {custom || picking !== undefined ? (
+        <ColorPicker
+          // Opened by "Custom…", it is open at once; with a colour from the address it is closed.
+          defaultOpen={picking !== undefined}
+          aria-label={`Custom ${control.label.toLowerCase()}`}
+          className="h-control-sm"
+          value={custom ? pickerHex(value) : picking}
+          onValueChange={(next) => {
+            const colour = parseColour(next);
+            if (colour) onChange(colour);
+          }}
+        />
+      ) : (
+        <Button
+          variant="outline"
+          size="sm"
+          aria-label={`Custom ${control.label.toLowerCase()}…`}
+          onClick={openPicker}
+        >
+          Custom…
+        </Button>
+      )}
     </Row>
   );
 }
+
+/** A custom colour as the six-digit hex the picker takes. */
+const pickerHex = (colour: string) => (/^#[0-9a-f]{6}$/.test(colour) ? colour : toHex(colour));
 
 /** Easing cards: a radio card per easing, with its curve drawn and its name. */
 function EasingCards({
@@ -348,6 +396,11 @@ export interface ControlsPanelProps {
   /** What to tune: an item's `meta.controls`, or controls written the same way. */
   controls: readonly PlaygroundControl[];
   values: ControlValues;
+  /** The item's named presets, the first of them its defaults; none, and there is no select. */
+  presets?: readonly EffectPreset[];
+  /** The preset the values match; undefined reads "Custom". */
+  preset?: string;
+  onPresetChange?: (name: string) => void;
   onChange: (prop: string, value: ControlValue) => void;
   /** The line under the controls, such as the item's reduced-motion form. */
   note?: ReactNode;
@@ -357,15 +410,90 @@ export interface ControlsPanelProps {
   swatchScope?: Record<string, string | undefined>;
 }
 
-/** An item's controls on the Props tab: one per entry of a controls description. */
+/**
+ * The Preset select: the item's presets by name, and "Custom" while the values match none. That is
+ * the empty select's text, not an option: an option that goes away as a preset is picked makes the
+ * select put back the value it started with.
+ */
+function PresetRow({
+  presets,
+  preset,
+  onChange,
+}: {
+  presets: readonly EffectPreset[];
+  preset: string | undefined;
+  onChange: (name: string) => void;
+}) {
+  const id = useId();
+  return (
+    <Row
+      label={
+        <label id={`${id}-label`} htmlFor={id} className="text-foreground">
+          Preset
+        </label>
+      }
+    >
+      <Select
+        id={id}
+        size="sm"
+        aria-labelledby={`${id}-label`}
+        data-control="preset"
+        value={preset ?? ""}
+        placeholder="Custom"
+        onValueChange={(next) => {
+          if (next) onChange(next);
+        }}
+      >
+        {presets.map((entry) => (
+          <SelectItem key={entry.name} value={entry.name}>
+            {entry.label}
+          </SelectItem>
+        ))}
+      </Select>
+    </Row>
+  );
+}
+
+/** Controls side by side in the order given, split where their group changes. */
+function groupsOf(controls: readonly PlaygroundControl[]) {
+  const groups: { group: string | undefined; controls: PlaygroundControl[] }[] = [];
+  for (const control of controls) {
+    const group = "group" in control ? control.group : undefined;
+    const last = groups.at(-1);
+    if (last && last.group === group) last.controls.push(control);
+    else groups.push({ group, controls: [control] });
+  }
+  return groups;
+}
+
+/**
+ * An item's controls on the Props tab: its Preset select, then one control per entry of a controls
+ * description, under their group headings. Each group folds; on a phone all start folded, so the
+ * presets come first.
+ */
 export function ControlsPanel({
   controls,
   values,
+  presets = [],
+  preset,
+  onPresetChange = () => {},
   onChange,
   note,
   hints = [],
   swatchScope = {},
 }: ControlsPanelProps) {
+  const wide = useWide();
+  const rows = (list: readonly PlaygroundControl[]) =>
+    list.map((control) => (
+      <div key={control.prop} data-control-row="" className="flex flex-col">
+        <Control
+          control={control}
+          value={values[control.prop] ?? control.default}
+          onChange={(value) => onChange(control.prop, value)}
+          swatchScope={swatchScope}
+        />
+      </div>
+    ));
   return (
     <div data-testid="customise-controls" className="flex flex-col gap-5">
       {controls.length === 0 ? (
@@ -373,15 +501,23 @@ export function ControlsPanel({
           Nothing to adjust here
         </p>
       ) : null}
-      {controls.map((control) => (
-        <Control
-          key={control.prop}
-          control={control}
-          value={values[control.prop] ?? control.default}
-          onChange={(value) => onChange(control.prop, value)}
-          swatchScope={swatchScope}
-        />
-      ))}
+      {presets.length > 0 ? (
+        <PresetRow presets={presets} preset={preset} onChange={onPresetChange} />
+      ) : null}
+      {groupsOf(controls).map(({ group, controls: list }) =>
+        group === undefined ? (
+          rows(list)
+        ) : (
+          <Collapsible key={group} defaultOpen={wide} className="border-border border-t pt-2">
+            <h3 className="m-0 flex" data-control-group={group}>
+              <CollapsibleTrigger className="-mx-2 flex-1">{group}</CollapsibleTrigger>
+            </h3>
+            <CollapsibleContent>
+              <div className="flex flex-col gap-5 pt-1 pb-2">{rows(list)}</div>
+            </CollapsibleContent>
+          </Collapsible>
+        ),
+      )}
       {hints.map((hint) => (
         <p key={hint.id} className="text-muted-foreground text-xs" data-testid={hint.id}>
           {hint.text}

@@ -224,6 +224,7 @@ describe("US-CLI-49", () => {
         "usage",
         "accessibility",
         "controls",
+        "presets",
         "install",
       ].sort(),
     );

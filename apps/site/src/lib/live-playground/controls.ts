@@ -1,4 +1,5 @@
 import type { EffectControl } from "@kolamui/schema";
+import { parseColour } from "./colour.ts";
 
 /**
  * The rules every playground shares: what each control holds, how its value is read from and
@@ -72,8 +73,8 @@ function onStep(
 
 /**
  * The value a query string gives a control, or undefined when it isn't one the control takes: a
- * number off the slider's range or steps, a choice it doesn't offer, a word other than true or
- * false, or text that is empty or too long.
+ * number off the slider's range or steps, a choice it doesn't offer, something other than a plain
+ * colour, a word other than true or false, or text that is empty or too long.
  */
 export function parseValue(control: PlaygroundControl, raw: string): ControlValue | undefined {
   // A control that is off holds only its default.
@@ -91,8 +92,10 @@ export function parseValue(control: PlaygroundControl, raw: string): ControlValu
       if (value < control.min || value > control.max || !onStep(value, control)) return undefined;
       return value;
     }
-    case "select":
     case "color-token":
+      // One of its theme tokens, or a colour of the reader's own.
+      return control.options.find((option) => option.value === raw)?.value ?? parseColour(raw);
+    case "select":
     case "easing":
       return control.options.find((option) => String(option.value) === raw)?.value;
     case "toggle":
@@ -117,14 +120,15 @@ export function isValidValue(control: PlaygroundControl, value: ControlValue): b
 }
 
 /**
- * The values a query string sets, every other control at its default, and the names of the
- * query values that were ignored because the control doesn't take them.
+ * The values a query string sets, every other control at its default (or its value in `base`),
+ * and the names of the query values that were ignored because the control doesn't take them.
  */
 export function valuesFromQuery(
   controls: readonly PlaygroundControl[],
   query: URLSearchParams,
+  base?: ControlValues,
 ): { values: ControlValues; invalid: string[] } {
-  const values: Record<string, ControlValue> = { ...defaultValues(controls) };
+  const values: Record<string, ControlValue> = { ...defaultValues(controls), ...base };
   const invalid: string[] = [];
   for (const control of controls) {
     const raw = query.get(control.prop);
@@ -136,30 +140,32 @@ export function valuesFromQuery(
   return { values, invalid };
 }
 
-/** The controls whose value differs from their default, in the controls' order. */
+/** The controls whose value differs from their default, or from `base`, in the controls' order. */
 export function changedControls(
   controls: readonly PlaygroundControl[],
   values: ControlValues,
+  base?: ControlValues,
 ): PlaygroundControl[] {
   return controls.filter((control) => {
     const value = values[control.prop];
-    return value !== undefined && value !== control.default;
+    return value !== undefined && value !== (base?.[control.prop] ?? control.default);
   });
 }
 
 /**
- * The query string for a setup: only the controls changed from their defaults, so a default
- * setup has none. `keep` carries other parameters of the page's URL along.
+ * The query string for a setup: only the controls changed from their defaults, or from `base`, so
+ * a default setup has none. `keep` carries other parameters of the page's URL along.
  */
 export function queryFor(
   controls: readonly PlaygroundControl[],
   values: ControlValues,
   keep?: URLSearchParams,
+  base?: ControlValues,
 ): string {
   const query = new URLSearchParams();
   const own = new Set(controls.map((control) => control.prop));
   for (const [key, value] of keep ?? []) if (!own.has(key)) query.append(key, value);
-  for (const control of changedControls(controls, values)) {
+  for (const control of changedControls(controls, values, base)) {
     query.set(control.prop, String(values[control.prop]));
   }
   return query.toString();

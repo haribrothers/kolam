@@ -2,7 +2,14 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { buildRegistry, isKolamError, itemControls, itemResult, type KolamError } from "./index";
+import {
+  buildRegistry,
+  isKolamError,
+  itemControls,
+  itemPresets,
+  itemResult,
+  type KolamError,
+} from "./index";
 
 let dir: string;
 beforeEach(async () => {
@@ -29,11 +36,17 @@ const controls = [
   { prop: "reverse", label: "Reverse", control: "toggle", default: false },
 ];
 
+const presets = [
+  { name: "procession", label: "Procession", values: {} },
+  { name: "slow-train", label: "Slow train", values: { speed: "slow" } },
+];
+
 const motionMeta = {
   family: "carousels",
   tags: [],
   reducedMotion: "It stops on its still frame.",
   controls,
+  presets,
 };
 
 const manifest = (meta: Record<string, unknown>) => ({
@@ -68,14 +81,14 @@ describe("motion-library items in kolam build", () => {
 
   it("fails an effect that has a family but no controls or reduced-motion form", async () => {
     expect(await messages({ family: "carousels", tags: [] })).toEqual([
-      "marquee is a motion-library item but has no meta.reducedMotion, meta.controls. Add its family, tags, reduced-motion form and controls.",
+      "marquee is a motion-library item but has no meta.reducedMotion, meta.controls, meta.presets. Add its family, tags, reduced-motion form, controls and presets.",
     ]);
   });
 
   it("fails an effect with controls but no family", async () => {
     const { family: _family, ...rest } = motionMeta;
     expect(await messages(rest)).toEqual([
-      "marquee is a motion-library item but has no meta.family. Add its family, tags, reduced-motion form and controls.",
+      "marquee is a motion-library item but has no meta.family. Add its family, tags, reduced-motion form, controls and presets.",
     ]);
   });
 
@@ -100,6 +113,7 @@ describe("motion-library items in kolam build", () => {
           options: [{ value: "#ff6600", label: "Orange" }],
         },
       ],
+      presets: [presets[0]],
     });
     expect(found.length).toBeGreaterThan(0);
     expect(found.join("\n")).toContain("never a raw colour");
@@ -128,5 +142,44 @@ describe("kolam_get_item controls", () => {
 
   it("leaves out a malformed control", () => {
     expect(itemControls({ controls: [controls[1], { prop: "x" }] })).toEqual([controls[1]]);
+  });
+});
+
+describe("US-MOT-48 named presets in kolam build and kolam_get_item", () => {
+  it("builds an item with its presets and each control's group", async () => {
+    const grouped = controls.map((control) => ({ ...control, group: "Movement" }));
+    const result = await buildRegistry(manifest({ ...motionMeta, controls: grouped }), {
+      root: dir,
+    });
+    expect(result.items[0]?.meta?.presets).toEqual(presets);
+    expect(result.items[0]?.meta?.controls).toEqual(grouped);
+  });
+
+  it("fails an item without presets, or with one its controls can't show", async () => {
+    const { presets: _presets, ...rest } = motionMeta;
+    expect(await messages(rest)).toEqual([
+      "marquee is a motion-library item but has no meta.presets. Add its family, tags, reduced-motion form, controls and presets.",
+    ]);
+    const turbo = { name: "turbo", label: "Turbo", values: { speed: "turbo" } };
+    expect(await messages({ ...motionMeta, presets: [presets[0], turbo] })).toEqual([
+      'marquee meta.presets: preset turbo: speed can\'t be "turbo".',
+    ]);
+  });
+
+  it("returns an item's presets and groups to agents, and null for other items", () => {
+    const item = {
+      name: "marquee",
+      kind: "component" as const,
+      version: "0.1.0",
+      title: "Marquee",
+      status: "stable" as const,
+      files: [],
+      meta: { ...motionMeta, controls: [{ ...controls[1], group: "Movement" }] },
+    };
+    const placement = { id: "marquee", registry: "kolam", packages: [], files: [], docs: null };
+    expect(itemResult(item, placement).presets).toEqual(presets);
+    expect(itemResult(item, placement).controls?.[0]?.group).toBe("Movement");
+    expect(itemPresets({ category: "forms" })).toBeNull();
+    expect(itemPresets({ presets: [presets[1], { name: "No" }] })).toEqual([presets[1]]);
   });
 });

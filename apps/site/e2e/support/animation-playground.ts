@@ -67,3 +67,10 @@ export async function toggleReducedMotion(page: Page) {
   const rail = await showRail(page, "Style");
   await rail.getByRole("switch", { name: "Reduced motion" }).click();
 }
+
+/** Opens the Preset select and picks a preset. */
+export async function pickPreset(page: Page, name: string) {
+  const rail = await showRail(page, "Props");
+  await rail.getByRole("combobox", { name: "Preset" }).click();
+  await page.getByRole("option", { name, exact: true }).click();
+}

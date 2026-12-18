@@ -131,7 +131,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
       expect(parseValue(text, "  ")).toBeUndefined();
       expect(parseValue(text, "x".repeat(61))).toBeUndefined();
       expect(parseValue(colour, "chart-1")).toBe("chart-1");
-      expect(parseValue(colour, "#ff0000")).toBeUndefined();
+      expect(parseValue(colour, "chart-9")).toBeUndefined();
     });
 
     it("falls back to the default for an invalid query value and names it", () => {

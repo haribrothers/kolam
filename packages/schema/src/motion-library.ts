@@ -1,9 +1,9 @@
 import { z } from "zod";
 
 /**
- * The `meta` fields of a motion-library item: its family, tags, reduced-motion form and the
- * controls its playground offers. The controls are generated from the item's props schema, so
- * they always match the props the item takes.
+ * The `meta` fields of a motion-library item: its family, tags, reduced-motion form, the controls
+ * its playground offers and its named presets. The controls are generated from the item's props
+ * schema, so they always match the props the item takes.
  */
 
 /** The families effects are grouped in. */
@@ -44,7 +44,12 @@ export const controlOption = z.object({
 });
 export type ControlOption = z.infer<typeof controlOption>;
 
-const shared = { prop: propName, label: z.string().min(1) };
+const shared = {
+  prop: propName,
+  label: z.string().min(1),
+  /** The heading the control sits under in the playground, such as "Movement". */
+  group: z.string().min(1).optional(),
+};
 
 const sliderControl = z.object({
   ...shared,
@@ -87,7 +92,8 @@ const colorControl = z.object({
 
 /**
  * One control in an effect's playground: a slider for a number, a select for a set of values, a
- * toggle for a boolean, a text field, or a colour that takes theme tokens only.
+ * toggle for a boolean, a text field, or a colour: the theme tokens it offers, where a playground
+ * may also let people pick a colour of their own.
  */
 export const effectControl = z
   .discriminatedUnion("control", [
@@ -121,6 +127,62 @@ export const effectControl = z
 export type EffectControl = z.infer<typeof effectControl>;
 export type EffectControlKind = EffectControl["control"];
 
+/**
+ * A named preset: ready-made settings the item's `preset` prop takes by name. `values` holds only
+ * the props that differ from the defaults.
+ */
+export const effectPreset = z.object({
+  name: z
+    .string()
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Use a lowercase preset name such as slow-train.")
+    .refine((name) => name !== "playground", "No preset can be named playground."),
+  label: z.string().min(1),
+  values: z.record(propName, z.union([z.string(), z.number(), z.boolean()])),
+});
+export type EffectPreset = z.infer<typeof effectPreset>;
+
+/** Whether a control can be set to a value. A colour takes the theme tokens it offers. */
+function takes(control: EffectControl, value: unknown): boolean {
+  switch (control.control) {
+    case "slider":
+      return typeof value === "number" && value >= control.min && value <= control.max;
+    case "toggle":
+      return typeof value === "boolean";
+    case "text":
+      return typeof value === "string" && value.length <= (control.max ?? Infinity);
+    default:
+      return control.options.some((option) => option.value === value);
+  }
+}
+
+/**
+ * Problems with an item's presets: a name used twice, a first preset that changes anything (it is
+ * the item's defaults), or a value its controls can't show. Colours are theme tokens, never raw.
+ */
+export function presetProblems(
+  presets: readonly EffectPreset[],
+  controls: readonly EffectControl[],
+): string[] {
+  const problems: string[] = [];
+  const names = new Set<string>();
+  presets.forEach((preset, index) => {
+    const at = `preset ${preset.name}`;
+    if (names.has(preset.name)) problems.push(`${at}: there is more than one.`);
+    names.add(preset.name);
+    for (const [prop, value] of Object.entries(preset.values)) {
+      const control = controls.find((candidate) => candidate.prop === prop);
+      if (!control) {
+        problems.push(`${at}: ${prop} has no control.`);
+      } else if (index === 0 && value !== control.default) {
+        problems.push(`${at}: the first preset is the item's defaults, so ${prop} can't change.`);
+      } else if (!takes(control, value)) {
+        problems.push(`${at}: ${prop} can't be ${JSON.stringify(value)}.`);
+      }
+    }
+  });
+  return problems;
+}
+
 /** What every motion-library item carries in `meta`. */
 export const motionLibraryMeta = z
   .object({
@@ -132,6 +194,8 @@ export const motionLibraryMeta = z
     /** What the item shows with reduced motion, as one sentence. */
     reducedMotion: z.string().trim().min(1),
     controls: z.array(effectControl),
+    /** Its named presets, the first of them its defaults. An item with controls needs them. */
+    presets: z.array(effectPreset).optional(),
   })
   .superRefine((meta, context) => {
     if (meta.family === "backgrounds" && !meta.group) {
@@ -159,6 +223,17 @@ export const motionLibraryMeta = z
       }
       seen.add(control.prop);
     }
+    const presets = meta.presets ?? [];
+    if (presets.length === 0 && meta.controls.length > 0) {
+      context.addIssue({
+        code: "custom",
+        path: ["presets"],
+        message: "Give it a preset: the first is the item's defaults.",
+      });
+    }
+    for (const message of presetProblems(presets, meta.controls)) {
+      context.addIssue({ code: "custom", path: ["presets"], message });
+    }
   });
 export type MotionLibraryMeta = z.infer<typeof motionLibraryMeta>;
 
@@ -167,11 +242,12 @@ function kebabTag() {
 }
 
 /** The fields that mark an item as part of the motion library. */
-const markers = ["family", "reducedMotion", "controls"] as const;
+const markers = ["family", "reducedMotion", "controls", "presets"] as const;
 
 /**
  * True when an item's `meta` marks it as a motion-library item: it has a family, a reduced-motion
- * form or controls. Such an item must carry all of them.
+ * form, controls or presets. Such an item must carry all of them, except that one with no
+ * controls needs no presets.
  */
 export function isMotionLibraryMeta(meta: Readonly<Record<string, unknown>> | undefined): boolean {
   return meta !== undefined && markers.some((field) => meta[field] !== undefined);

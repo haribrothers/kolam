@@ -8,6 +8,7 @@ import { type ComponentType, useEffect, useState } from "react";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
+import { reducedMotionLine } from "@/lib/effect-page";
 import { shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
 import { GlassEffectScene } from "./glass-effect-scene";
@@ -29,6 +30,8 @@ function useEffectWhile(effect: RunnableEffect, on: boolean) {
 export interface ComponentEffectPlaygroundProps {
   /** The address of the page it is on, such as `/interactions/ripple`. */
   path: string;
+  /** The effect's reduced-motion form, in a sentence or two. */
+  reducedMotion: string;
   /** The code that turns the effect on, shown on the Code tab. */
   code: string;
   /** The address this build is served from, for the share comment. */
@@ -50,7 +53,13 @@ const rippleControls = [effectSwitch("ripple", "Ripple on", true)];
  * Ripple's playground: real buttons to press, with the effect running for real. "Ripple on"
  * installs it and cleans it up. The disabled and the busy button never ripple.
  */
-function RipplePlayground({ path, code, siteUrl, themes }: ComponentEffectPlaygroundProps) {
+function RipplePlayground({
+  path,
+  reducedMotion,
+  code,
+  siteUrl,
+  themes,
+}: ComponentEffectPlaygroundProps) {
   const state = usePlaygroundState({ controls: rippleControls, themes });
   const on = state.applied.ripple === true;
   useEffectWhile(ripple, on);
@@ -62,6 +71,7 @@ function RipplePlayground({ path, code, siteUrl, themes }: ComponentEffectPlaygr
       state={state}
       controls={rippleControls}
       themes={themes}
+      reducedLine={reducedMotionLine(reducedMotion)}
       hints={[{ id: "hint-press", text: "Press any button on the stage." }]}
       code={
         <CodePanel
@@ -113,6 +123,7 @@ const specularControls = glassControls(false);
  */
 function GlassPlayground({
   path,
+  reducedMotion,
   code,
   siteUrl,
   themes,
@@ -139,6 +150,7 @@ function GlassPlayground({
       state={state}
       controls={controls}
       themes={themes}
+      reducedLine={reducedMotionLine(reducedMotion)}
       layout="fill"
       hints={[
         { id: "hint-pointer", text: "Move the pointer over the glass." },
