@@ -144,7 +144,45 @@ test.describe("US-MOT-69 Download a customised background as an image or a clip"
     expect(sent).toEqual([]);
   });
 
+  test("a GIF keeps the colours of small dots", async ({ page }) => {
+    await openAnimation(page, "/backgrounds/pulli-field");
+    await openDownload(page);
+    // The darkest colour of a picture: its dots.
+    const darkestOf = async (bytes: Buffer, type: string) =>
+      page.evaluate(
+        async ([base64, kind]) => {
+          const data = Uint8Array.from(atob(base64 as string), (c) => c.charCodeAt(0));
+          const image = await createImageBitmap(new Blob([data], { type: kind }));
+          const canvas = new OffscreenCanvas(image.width, image.height);
+          const pen = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
+          pen.drawImage(image, 0, 0);
+          const { data: px } = pen.getImageData(0, 0, image.width, image.height);
+          let darkest = [255, 255, 255];
+          for (let i = 0; i < px.length; i += 4) {
+            const one = [px[i] ?? 0, px[i + 1] ?? 0, px[i + 2] ?? 0];
+            if ((one[1] as number) < (darkest[1] as number)) darkest = one;
+          }
+          return darkest;
+        },
+        [bytes.toString("base64"), type] as const,
+      );
+    await format(page, "PNG").click();
+    await pick(page, "Size", "1920 × 1080");
+    const still = await darkestOf((await made(page)).bytes, "image/png");
+    await format(page, "GIF").click();
+    const moving = await darkestOf((await made(page)).bytes, "image/gif");
+    for (const [index, value] of still.entries())
+      expect(Math.abs(value - (moving[index] ?? 0)), `${still} and ${moving}`).toBeLessThan(40);
+  });
+
   test("shows progress with Cancel while the page stays usable", async ({ page }) => {
+    // A slow writer, so a fast machine doesn't finish the file before the dialog opens again.
+    await page.addInitScript(() => {
+      const post = Worker.prototype.postMessage;
+      Worker.prototype.postMessage = function (this: Worker, ...args: unknown[]) {
+        setTimeout(() => Reflect.apply(post, this, args), 300);
+      } as typeof post;
+    });
     await openAnimation(page, "/backgrounds/powder-drift");
     await openDownload(page);
     await format(page, "GIF").click();
@@ -170,9 +208,11 @@ test.describe("US-MOT-69 Download a customised background as an image or a clip"
     await openDownload(page);
     await format(page, "JPG").click();
     await dialog(page).getByRole("button", { name: "Download", exact: true }).click();
-    await expect(dialog(page).getByRole("status")).toHaveText(
-      "Couldn't make the file. Try a smaller size.",
-    );
+    await expect(
+      dialog(page)
+        .getByRole("status")
+        .filter({ hasText: "Couldn't make the file. Try a smaller size." }),
+    ).toBeVisible();
   });
 
   test("turns MP4 off in a browser that can't write H.264", async ({ page }) => {

@@ -14,25 +14,43 @@ const pixelsOf = (canvas: HTMLCanvasElement) =>
     canvas.height,
   ).data;
 
-/** Small frames across the whole clip, side by side, for a palette that fits all of it. */
+/** How many pixels of each sampled frame go into the palette. */
+const sampled = 16_000;
+
+/**
+ * Evenly spread pixels of a frame, as they are. A smaller copy of the frame would blend a thin
+ * line or a dot into its ground, and the palette would miss its colour.
+ */
+export function spreadPixels(
+  frame: Uint8ClampedArray,
+  width: number,
+  most = sampled,
+): Uint8ClampedArray {
+  const count = frame.length / 4;
+  let step = Math.max(1, Math.floor(count / most));
+  // A step that shares a factor with the width would read the same columns in every row.
+  const shares = (a: number, b: number): number => (b === 0 ? a : shares(b, a % b));
+  while (step > 1 && shares(width, step) > 1) step++;
+  const picked = new Uint8ClampedArray(Math.ceil(count / step) * 4);
+  for (let from = 0, to = 0; from < count; from += step, to += 4)
+    picked.set(frame.subarray(from * 4, from * 4 + 4), to);
+  return picked;
+}
+
+/** Pixels across the whole clip, for a palette that fits all of it. */
 async function sampleColours(
   capture: Capture,
   size: FrameSize,
   seconds: number,
   signal: AbortSignal,
 ) {
-  const scale = Math.min(1, 160 / Math.max(size.width, size.height));
-  const small = {
-    width: Math.max(1, Math.round(size.width * scale)),
-    height: Math.max(1, Math.round(size.height * scale)),
-  };
   const samples: Uint8ClampedArray[] = [];
   await drawClip(
     capture,
-    small,
+    size,
     { seconds, fps: 4 },
     (canvas) => {
-      samples.push(pixelsOf(canvas));
+      samples.push(spreadPixels(pixelsOf(canvas), canvas.width));
     },
     signal,
   );

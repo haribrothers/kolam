@@ -3,13 +3,27 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { pagePolicy } from "../content-security-policy";
-import { gifDelay } from "./gif";
+import { gifDelay, spreadPixels } from "./gif";
 import { fileName, fitSize, formats, lengthsOf, loopPlan, parseSize, sizes } from "./options";
 
 const src = fileURLToPath(new URL("../../", import.meta.url));
 const repo = path.join(src, "../../..");
 
 describe("US-MOT-69 the files a background downloads as", () => {
+  it("samples a GIF's colours as they are, so a small dot keeps its own in the palette", () => {
+    const [width, height] = [1280, 720];
+    const frame = new Uint8ClampedArray(width * height * 4).fill(255);
+    // Grey dots of 6 px, 64 px apart.
+    for (let y = 0; y < height; y++)
+      for (let x = 0; x < width; x++)
+        if (x % 64 < 6 && y % 64 < 6) frame.fill(160, (y * width + x) * 4, (y * width + x) * 4 + 3);
+    const picked = spreadPixels(frame, width);
+    const reds = Array.from({ length: picked.length / 4 }, (_, index) => picked[index * 4]);
+    expect(new Set(reds)).toEqual(new Set([255, 160]));
+    expect(reds.filter((red) => red === 160).length).toBeGreaterThan(50);
+    expect(reds.length).toBeLessThan(20_000);
+  });
+
   it("offers four sizes, and names a file after the item and its size", () => {
     expect(sizes).toEqual(["1920x1080", "2560x1440", "1080x1080", "1080x1920"]);
     expect(fileName("dawn-rays", "mp4", { width: 1080, height: 1920 })).toBe(
