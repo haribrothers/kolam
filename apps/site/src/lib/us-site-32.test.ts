@@ -211,10 +211,14 @@ describe("US-SITE-32 Preview badges and unreleased pages", () => {
       "/interactions",
       "/icons",
       "/illustrations",
+      "/blocks",
     ]) {
       expect(staging.has(path)).toBe(false);
     }
-    expect(staging.get("/blocks")).toBe("ships in phase 4");
+    expect(heldBackSections({ shippedPhase: 2 }, "production").get("/blocks")).toBe(
+      "ships in phase 4",
+    );
+    expect(staging.get("/templates")).toBe("ships in phase 4");
   });
 
   describe("the build check over a content folder", () => {

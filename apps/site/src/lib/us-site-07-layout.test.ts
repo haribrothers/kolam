@@ -10,8 +10,8 @@ const homePage = "page.tsx";
 
 /**
  * Folders whose pages aren't top-level pages: the documentation, the legal pages and the pages of
- * one preset, effect, background or interaction, which use the documentation layout with its sidebars, and the old
- * playground's redirect.
+ * one preset, effect, background or interaction, which use the documentation layout with its
+ * sidebars, and the old playground's redirect.
  */
 const notTopLevel = [
   "(components)",
