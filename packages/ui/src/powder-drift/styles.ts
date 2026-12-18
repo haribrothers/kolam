@@ -7,7 +7,7 @@ export const powderDriftStyles = tv({
     root: "relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
     canvas: "block size-full",
-    bowl: "absolute inset-0 rounded-card outline-focus-ring -outline-offset-4 focus-visible:outline-2",
+    bowl: "absolute inset-1.5 rounded-card outline-none focus-visible:shadow-focus-ring",
     shake: "absolute start-4 bottom-4 z-10",
   },
   variants: {

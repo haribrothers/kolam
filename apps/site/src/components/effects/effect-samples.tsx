@@ -78,8 +78,12 @@ function Joined({ values }: { values: ControlValues }) {
     <BeamLines
       {...values}
       pairs={ends.map((end) => [end, hub] as const)}
-      className="flex h-full min-h-full w-full items-center justify-center p-6"
+      className="flex h-full min-h-full w-full flex-col items-center justify-center gap-12 p-6"
     >
+      <div data-quiet="" className="flex flex-col items-center gap-2 text-center">
+        <p className="font-semibold text-2xl text-foreground">Everything joins up</p>
+        <p className="text-muted-foreground text-sm">Your app, at the middle of your tools.</p>
+      </div>
       <div className="flex w-full max-w-lg items-center justify-between">
         {side(0)}
         <span
