@@ -1,0 +1,21 @@
+{
+  "name": "onboarding-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Getting-started checklist",
+  "summary": "A checklist card with a progress ring, the steps left and how long they take, beside a tip. Each open step has a link that starts it.",
+  "uses": ["button", "card", "checkbox", "icon", "progress"],
+  "meta": {
+    "category": "application",
+    "group": "onboarding",
+    "preview": "/preview/onboarding-02",
+    "thumbnail": "/thumbnails/blocks/onboarding-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["sign-up-01"],
+    "keywords": ["onboarding", "checklist", "getting started", "setup", "progress", "tip"]
+  }
+}

@@ -26,6 +26,7 @@ const categoryLabels: Readonly<Record<string, string>> = {
   pricing: "Pricing & testimonials",
   "cta-faq-footers": "CTA, FAQ & footers",
   authentication: "Authentication",
+  onboarding: "Onboarding",
   "dashboard-shells": "Dashboard shells",
   "data-tables": "Data tables",
   charts: "Charts",
