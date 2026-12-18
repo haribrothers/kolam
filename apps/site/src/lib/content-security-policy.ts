@@ -54,6 +54,8 @@ export function contentSecurityPolicy(options: PolicyOptions): string {
     // React's style attributes and the editor's runtime styles: styles never run code.
     "style-src": ["'self'", "'unsafe-inline'", ...(options.styleSources ?? [])],
     "img-src": ["'self'", "data:", "blob:"],
+    // A clip the reader made here, shown in the page before it is saved.
+    "media-src": ["'self'", "blob:"],
     "font-src": ["'self'", "data:", ...(options.fontSources ?? [])],
     "connect-src": ["'self'"],
     "frame-src": options.frameSources ?? ["'self'"],

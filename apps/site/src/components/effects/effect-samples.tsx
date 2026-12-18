@@ -1,17 +1,25 @@
 "use client";
 
+import { BeamLines } from "@internal/ui/components/beam-lines";
 import { Button } from "@internal/ui/components/button";
+import { ColourWash } from "@internal/ui/components/colour-wash";
+import { DawnGlow } from "@internal/ui/components/dawn-glow";
+import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { Grain } from "@internal/ui/components/grain";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { Pattern } from "@internal/ui/components/pattern";
+import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
   heroSample,
@@ -20,7 +28,7 @@ import {
   sampleLogos,
 } from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
-import { Wordmark } from "./wordmarks";
+import { Wordmark, WordmarkGlyph } from "./wordmarks";
 
 /**
  * Each effect as its playground shows it, with the control values applied. The values were
@@ -33,30 +41,74 @@ type Sample = (values: ControlValues) => ReactNode;
 type Props<T extends (props: never) => unknown> = Parameters<T>[0];
 const cast = <T,>(value: unknown) => value as T;
 
-export const effectSamples: Readonly<Record<string, Sample>> = {
-  "pulli-field": (values) => (
-    <PulliField
-      shape={cast<Props<typeof PulliField>["shape"]>(values.shape)}
-      columns={cast<number>(values.columns)}
-      rows={cast<number>(values.rows)}
-      dotSize={cast<number>(values.dotSize)}
-      dotColor={cast<Props<typeof PulliField>["dotColor"]>(values.dotColor)}
-      effect={cast<Props<typeof PulliField>["effect"]>(values.effect)}
-      waveSpeed={cast<Props<typeof PulliField>["waveSpeed"]>(values.waveSpeed)}
-      crest={cast<Props<typeof PulliField>["crest"]>(values.crest)}
-      clickRipple={cast<boolean>(values.clickRipple)}
-      quietZone={cast<Props<typeof PulliField>["quietZone"]>(values.quietZone)}
-      quietPadding={cast<number>(values.quietPadding)}
-      quietFeather={cast<number>(values.quietFeather)}
-      quietShape={cast<Props<typeof PulliField>["quietShape"]>(values.quietShape)}
-      className="flex h-full min-h-full w-full items-center justify-center p-6"
+/** A background with every setting, behind a hero whose words are marked `data-quiet`. */
+const behindHero =
+  (Background: ComponentType<never>, ground = ""): Sample =>
+  (values) => {
+    const Box = Background as ComponentType<{ className: string; children: ReactNode }>;
+    return (
+      <Box
+        {...values}
+        className={`flex h-full min-h-full w-full items-center justify-center p-6 ${ground}`}
+      >
+        <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
+          <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+          <span className="text-muted-foreground">{heroSample.body}</span>
+        </div>
+      </Box>
+    );
+  };
+
+/** Two made-up companies joined to a product in the middle of the stage. */
+function Joined({ values }: { values: ControlValues }) {
+  const ends = [useRef(null), useRef(null), useRef(null), useRef(null)] as const;
+  const hub = useRef(null);
+  const tile =
+    "grid size-14 place-items-center rounded-card border border-border bg-surface text-foreground text-xl shadow-raised";
+  const side = (first: 0 | 2) => (
+    <div className="flex flex-col gap-14">
+      {([first, first + 1] as (0 | 1 | 2 | 3)[]).map((index) => (
+        <span key={index} ref={ends[index]} className={tile}>
+          <WordmarkGlyph id={(sampleLogos[index] as (typeof sampleLogos)[number]).id} />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <BeamLines
+      {...values}
+      pairs={ends.map((end) => [end, hub] as const)}
+      className="flex h-full min-h-full w-full flex-col items-center justify-center gap-12 p-6"
     >
-      <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
-        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
-        <span className="text-muted-foreground">{heroSample.body}</span>
+      <div data-quiet="" className="flex flex-col items-center gap-2 text-center">
+        <p className="font-semibold text-2xl text-foreground">Everything joins up</p>
+        <p className="text-muted-foreground text-sm">Your app, at the middle of your tools.</p>
       </div>
-    </PulliField>
-  ),
+      <div className="flex w-full max-w-lg items-center justify-between">
+        {side(0)}
+        <span
+          ref={hub}
+          className="rounded-card border border-border bg-surface px-5 py-4 font-semibold text-foreground shadow-raised"
+        >
+          Your app
+        </span>
+        {side(2)}
+      </div>
+    </BeamLines>
+  );
+}
+
+export const effectSamples: Readonly<Record<string, Sample>> = {
+  "beam-lines": (values) => <Joined values={values} />,
+  "colour-wash": behindHero(ColourWash),
+  "dawn-glow": behindHero(DawnGlow),
+  "dawn-rays": behindHero(DawnRays),
+  // Grain shows on a smooth colour, so its stage has a gradient to sit on.
+  grain: behindHero(Grain, "bg-linear-to-br from-background to-accent-subtle"),
+  pattern: behindHero(Pattern),
+  "powder-drift": behindHero(PowderDrift),
+  "pulli-field": behindHero(PulliField),
+  "star-streaks": behindHero(StarStreaks),
   marquee: (values) => (
     <Marquee
       label={values.sample === "images" ? "Photos" : "Customer logos"}

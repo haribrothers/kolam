@@ -183,6 +183,46 @@ export function presetProblems(
   return problems;
 }
 
+/**
+ * The quiet zone every background keeps behind its text: these four props, in this order, with
+ * the values the first must offer.
+ */
+export const quietZoneProps = ["quietZone", "quietPadding", "quietFeather", "quietShape"] as const;
+const quietZoneModes = ["soft", "clear"] as const;
+
+/** What a background's controls and `meta` lack: its quiet zone, or a way to draw any moment. */
+function backgroundProblems(meta: {
+  controls: readonly EffectControl[];
+  drawsMoments?: true | undefined;
+}): { at: string; message: string }[] {
+  const problems: { at: string; message: string }[] = [];
+  const missing = quietZoneProps.filter(
+    (prop) => !meta.controls.some((control) => control.prop === prop),
+  );
+  if (missing.length > 0) {
+    problems.push({
+      at: "controls",
+      message: `A background needs a quiet zone for its text, so add controls for ${missing.join(", ")}.`,
+    });
+  }
+  const zone = meta.controls.find((control) => control.prop === "quietZone");
+  const offered = zone?.control === "select" ? zone.options.map((option) => option.value) : [];
+  if (zone && !quietZoneModes.every((mode) => offered.includes(mode))) {
+    problems.push({
+      at: "controls",
+      message: `quietZone: offer at least ${quietZoneModes.join(" and ")}.`,
+    });
+  }
+  if (!meta.drawsMoments) {
+    problems.push({
+      at: "drawsMoments",
+      message:
+        "A background must be able to draw any moment at any size. Set drawsMoments to true once it can.",
+    });
+  }
+  return problems;
+}
+
 /** What every motion-library item carries in `meta`. */
 export const motionLibraryMeta = z
   .object({
@@ -191,6 +231,8 @@ export const motionLibraryMeta = z
     group: backgroundGroup.optional(),
     /** Such as `3d`, `pointer`, `scroll` or `webgl`. */
     tags: z.array(kebabTag()),
+    /** A background that can draw any moment at any size, which every one must. Backgrounds only. */
+    drawsMoments: z.literal(true).optional(),
     /** What the item shows with reduced motion, as one sentence. */
     reducedMotion: z.string().trim().min(1),
     controls: z.array(effectControl),
@@ -212,8 +254,19 @@ export const motionLibraryMeta = z
         message: "Only backgrounds have a group.",
       });
     }
+    if (meta.family === "backgrounds") {
+      for (const { at, message } of backgroundProblems(meta))
+        context.addIssue({ code: "custom", path: [at], message });
+    }
     const seen = new Set<string>();
     for (const control of meta.controls) {
+      if (!control.group) {
+        context.addIssue({
+          code: "custom",
+          path: ["controls"],
+          message: `${control.prop} needs a group, such as "Movement", for its heading.`,
+        });
+      }
       if (seen.has(control.prop)) {
         context.addIssue({
           code: "custom",

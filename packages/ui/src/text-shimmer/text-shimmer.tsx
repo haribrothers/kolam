@@ -1,8 +1,9 @@
 "use client";
 
 import { type CSSProperties, type Ref, useRef } from "react";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { textShimmerPresets } from "./presets";
 import {
   type TextShimmerProps,

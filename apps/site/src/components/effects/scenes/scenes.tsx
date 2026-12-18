@@ -1,20 +1,28 @@
 "use client";
 
+import { BeamLines } from "@internal/ui/components/beam-lines";
 import { Button } from "@internal/ui/components/button";
+import { ColourWash } from "@internal/ui/components/colour-wash";
+import { DawnGlow } from "@internal/ui/components/dawn-glow";
+import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { Grain } from "@internal/ui/components/grain";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
+import { Pattern } from "@internal/ui/components/pattern";
+import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
 import { MotionConfig } from "@kolamui/motion";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { heroSample, sampleLogos } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
-import { Wordmark } from "../wordmarks";
+import { Wordmark, WordmarkGlyph } from "../wordmarks";
 
 /**
  * Each effect in a small made-up product scene, about 4:3, using the effect's own component. A
@@ -63,13 +71,117 @@ function HeroOverBackground({ title, body }: { title: string; body: string }) {
 /** A landing page's hero on the pulli field. */
 function PulliScene() {
   return (
-    <PulliField
-      columns={22}
-      rows={10}
-      className="absolute inset-0 flex flex-col items-center justify-center px-6 pt-9"
-    >
+    <PulliField columns={22} rows={10} className={heroBox}>
       <HeroOverBackground title={heroSample.title} body={heroSample.body} />
     </PulliField>
+  );
+}
+
+/** A landing page's hero on a background, filling the card. */
+const heroBox = "absolute inset-0 flex flex-col items-center justify-center px-6 pt-9";
+
+/** A landing page's hero in the morning light. */
+function DawnRaysScene() {
+  return (
+    <DawnRays fadeIn={false} className={heroBox}>
+      <HeroOverBackground title="Good morning" body="Your whole week, ready when you are." />
+    </DawnRays>
+  );
+}
+
+/** An integrations section: two tools on each side, joined to the product in the middle. */
+function BeamLinesScene() {
+  const ends = [useRef(null), useRef(null), useRef(null), useRef(null)] as const;
+  const hub = useRef(null);
+  const side = (first: 0 | 2) => (
+    <span className="flex flex-col gap-10">
+      {([first, first + 1] as (0 | 1 | 2 | 3)[]).map((index) => (
+        <span
+          key={index}
+          ref={ends[index]}
+          className="grid size-11 place-items-center rounded-card border border-border bg-surface text-foreground shadow-raised"
+        >
+          <WordmarkGlyph id={(sampleLogos[index] as (typeof sampleLogos)[number]).id} />
+        </span>
+      ))}
+    </span>
+  );
+  return (
+    <BeamLines
+      pairs={ends.map((end) => [end, hub] as const)}
+      className="absolute inset-0 flex flex-col justify-center gap-7 px-8"
+    >
+      <span data-quiet="" className="flex flex-col items-center gap-1 text-center">
+        <span className="font-semibold text-foreground text-xl tracking-tight @md:text-2xl">
+          Works with your tools
+        </span>
+        <span className="text-muted-foreground text-sm">Connect once and stay in step.</span>
+      </span>
+      <span className="flex items-center justify-between">
+        {side(0)}
+        <span
+          ref={hub}
+          className="rounded-card border border-border bg-surface px-4 py-3 font-semibold text-foreground text-sm shadow-raised"
+        >
+          Your app
+        </span>
+        {side(2)}
+      </span>
+    </BeamLines>
+  );
+}
+
+/** A landing page's hero under a clear night sky. */
+function StarStreaksScene() {
+  return (
+    <StarStreaks count={20} className={heroBox}>
+      <HeroOverBackground title="Make a wish" body="Ship it tonight and sleep well." />
+    </StarStreaks>
+  );
+}
+
+/** A landing page's hero under drifting powder. */
+function PowderDriftScene() {
+  return (
+    <PowderDrift intro="none" className={heroBox}>
+      <HeroOverBackground title="Made by hand" body="A new pattern every morning." />
+    </PowderDrift>
+  );
+}
+
+/** A studio's hero in a wash of colour. */
+function ColourWashScene() {
+  return (
+    <ColourWash className={heroBox}>
+      <HeroOverBackground title="In full colour" body="Three pools of your own theme." />
+    </ColourWash>
+  );
+}
+
+/** A landing page's hero at first light. */
+function DawnGlowScene() {
+  return (
+    <DawnGlow className={heroBox}>
+      <HeroOverBackground title="Up with the sun" body="Your whole day, at first light." />
+    </DawnGlow>
+  );
+}
+
+/** A landing page's hero on a kolam that fades out at the edges. */
+function QuietPatternScene() {
+  return (
+    <Pattern preset="threshold" className={heroBox}>
+      <HeroOverBackground title="Quietly set" body="Texture that stays out of the way." />
+    </Pattern>
+  );
+}
+
+/** A landing page's hero on a grainy gradient. */
+function GrainScene() {
+  return (
+    <Grain opacity={14} className={`${heroBox} bg-linear-to-br from-background to-accent-subtle`}>
+      <HeroOverBackground title="Shot on film" body="A little grain over a smooth colour." />
+    </Grain>
   );
 }
 
@@ -436,6 +548,17 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   // A wave crosses the field and every dot is at rest again.
   "pulli-field": { Scene: PulliScene, plays: 3000 },
   // One whole loop of the six wordmarks (--duration-loop each), back where it started.
+  "dawn-rays": { Scene: DawnRaysScene, plays: 6000 },
+  // Two lights along each line.
+  "beam-lines": { Scene: BeamLinesScene, plays: 6000 },
+  "star-streaks": { Scene: StarStreaksScene, plays: 8000 },
+  "powder-drift": { Scene: PowderDriftScene, plays: 6000 },
+  // A third of a drift across the box.
+  "colour-wash": { Scene: ColourWashScene, plays: 6000 },
+  "dawn-glow": { Scene: DawnGlowScene, plays: 6000 },
+  // These two never move.
+  pattern: { Scene: QuietPatternScene, plays: 1600 },
+  grain: { Scene: GrainScene, plays: 1600 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

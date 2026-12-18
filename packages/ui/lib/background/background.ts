@@ -1,0 +1,738 @@
+"use client";
+
+// What Kolam's backgrounds share. A background that draws on a canvas is a painter: it gets its
+// colours, moves on by so many seconds and draws. This module does the rest: it loads the painter
+// when the background first shows, runs the clock, stops it off screen and in a hidden tab, follows
+// the size, the theme, the pointer and the quiet zone, and reports when WebGL2 is missing or lost
+// so the background can show its CSS fallback.
+import { type RefObject, useEffect, useRef, useState } from "react";
+import {
+  type QuietRect,
+  type QuietZoneMode,
+  type QuietZoneShape,
+  quietClearShare,
+  quietGround,
+  quietRects,
+  quietStrength,
+  quietTextRatio,
+  readQuietColors,
+  watchQuietZone,
+} from "../../system/quiet-zone";
+
+/** Red, green and blue from 0 to 255. */
+export type Rgb = [number, number, number];
+
+/** The four quiet zone props every background takes. */
+export interface QuietProps {
+  quietZone: QuietZoneMode;
+  quietPadding: number;
+  quietFeather: number;
+  quietShape: QuietZoneShape;
+}
+
+/** The theme's colours where a background sits. */
+export interface BackgroundPalette {
+  /** The colour behind the background. */
+  ground: Rgb;
+  text: Rgb;
+  muted: Rgb;
+  /** Whether the ground is dark, so light on it can brighten. */
+  dark: boolean;
+  /** The colours the painter asked for, in its order. */
+  colors: Rgb[];
+}
+
+/** What a painter draws into, and what is going on around it. */
+export interface BackgroundScene<S> {
+  settings: S;
+  palette: BackgroundPalette;
+  /** The box in CSS pixels, and the canvas pixels each one gets. */
+  width: number;
+  height: number;
+  ratio: number;
+  /** The box reads from right to left. */
+  rtl: boolean;
+  /** One frame at rest: no entrance, no pointer. */
+  still: boolean;
+  /** A touch screen, which gets fewer particles. */
+  coarse: boolean;
+  /** Where the pointer is, in CSS pixels from the top left corner, and how fast it moves. */
+  pointer: { x: number; y: number; vx: number; vy: number; inside: boolean };
+  /** The quiet zone, for a painter that softens its own drawing. */
+  quiet: { props: QuietProps; rects: QuietRect[] };
+}
+
+/**
+ * One background's drawing. Everything it shows comes from the scene and the seconds it has moved
+ * on, never from the wall clock, so any moment can be drawn at any size.
+ */
+export interface BackgroundPainter<S> {
+  /** Every CSS colour it draws with. */
+  colors(settings: S): string[];
+  /** Runs before the first frame and when the settings, the colours or the size change. */
+  prepare?(scene: BackgroundScene<S>): void;
+  /** Moves on by `seconds`, however many. */
+  advance(seconds: number, scene: BackgroundScene<S>): void;
+  /** Draws the moment it is at on a cleared canvas. */
+  draw(scene: BackgroundScene<S>): void;
+  /** Other colours it mixes from the palette's, for the quiet zone to count. */
+  tints?(palette: BackgroundPalette, settings: S): Rgb[];
+  /** Softens the quiet zone in its own drawing; left out, a mask does it. */
+  ownQuiet?: boolean;
+  /** A press at a place in the box. Returns true to hold on until it is let go. */
+  press?(x: number, y: number, scene: BackgroundScene<S>): boolean;
+  letGo?(scene: BackgroundScene<S>): void;
+  /** Does something a button or a key asks for, such as "shake". */
+  act?(name: string, scene: BackgroundScene<S>): void;
+  /** The moment it is at, for another painter to start from. */
+  save(): unknown;
+  restore(moment: unknown, scene: BackgroundScene<S>): void;
+  /** Seconds until it repeats itself exactly, for one that does. */
+  period?(settings: S): number | undefined;
+  release?(): void;
+}
+
+/** Starts a painter on a canvas, or nothing where the browser can't draw it. */
+export type CreatePainter<S> = (canvas: HTMLCanvasElement) => BackgroundPainter<S> | undefined;
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+/** The quiet zone's corner radius for a padding, in CSS pixels. */
+export const quietCorner = (padding: number): number => Math.max(12, padding * 3);
+
+const linear = (channel: number) => {
+  const value = channel / 255;
+  return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+};
+
+/** A colour's relative luminance, 0 to 1. */
+export const luminance = ([r, g, b]: Readonly<Rgb>): number =>
+  0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
+
+export const mixRgb = (a: Readonly<Rgb>, b: Readonly<Rgb>, share: number): Rgb => [
+  a[0] + (b[0] - a[0]) * share,
+  a[1] + (b[1] - a[1]) * share,
+  a[2] + (b[2] - a[2]) * share,
+];
+
+/** A seeded random number source, so a scatter is the same every time it is drawn. */
+export const seeded = (seed: number): (() => number) => {
+  let state = seed >>> 0 || 1;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 4294967296;
+  };
+};
+
+/** The canvas pixels each CSS pixel gets: at most two, and less on touch screens. */
+export const pixelRatio = (): number =>
+  Math.min(window.devicePixelRatio || 1, isCoarse() ? 1.5 : 2);
+
+export const isCoarse = (): boolean =>
+  typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
+
+/** Reads the theme's colours where `host` sits. `layer` is the background's own, unseen layer. */
+export const readPalette = (
+  host: HTMLElement,
+  layer: Element,
+  colors: readonly string[],
+): BackgroundPalette => {
+  const read = readQuietColors(layer, [
+    quietGround(host),
+    "var(--foreground)",
+    "var(--muted-foreground)",
+    ...colors,
+  ])?.map(([r, g, b]): Rgb => [r, g, b]);
+  const [ground = [255, 255, 255], text = [0, 0, 0], muted = text, ...rest] = read ?? [];
+  return {
+    ground: ground as Rgb,
+    text: text as Rgb,
+    muted: muted as Rgb,
+    dark: luminance(ground as Rgb) < 0.2,
+    colors: read ? rest : colors.map((): Rgb => [128, 128, 128]),
+  };
+};
+
+// The quiet zone as a mask, for everything that isn't a shader.
+
+/** The steps of a smooth fade, from 1 down to 0. */
+const fadeSteps = [0, 0.15, 0.3, 0.5, 0.7, 0.85, 1].map(
+  (at) => [at, 1 - at * at * (3 - 2 * at)] as const,
+);
+
+/** A mask's colour at an opacity, 0 to 1. */
+const maskShade = (alpha: number) =>
+  alpha >= 1 ? "black" : `color-mix(in srgb, black ${(alpha * 100).toFixed(2)}%, transparent)`;
+
+/** A quiet rectangle as whole pixels with round corners, grown to the shape asked for. */
+const quietOutline = (rect: QuietRect, shape: QuietZoneShape, padding: number) => {
+  const [wide, high] = [(rect.right - rect.left) / 2, (rect.bottom - rect.top) / 2];
+  const ellipse = shape === "ellipse";
+  // The ellipse is a rounded one that passes outside the rectangle's corners.
+  const [growX, growY] = ellipse ? [wide * 0.19, high * 0.19] : [0, 0];
+  const corner = ellipse ? growX + growY + Math.sqrt(2 * growX * growY) : quietCorner(padding);
+  return {
+    left: Math.floor(rect.left - growX),
+    top: Math.floor(rect.top - growY),
+    right: Math.ceil(rect.right + growX),
+    bottom: Math.ceil(rect.bottom + growY),
+    corner: Math.floor(Math.min(corner, wide + growX, high + growY)),
+  };
+};
+
+/**
+ * The CSS mask that keeps `keep` of a layer's strength inside the quiet rectangles and eases back
+ * to all of it across the feather. Every part of it is a gradient, so it needs no image to load.
+ */
+export const quietMask = (
+  rects: readonly QuietRect[],
+  { quietFeather, quietPadding, quietShape }: Omit<QuietProps, "quietZone">,
+  keep: number,
+): Record<
+  "mask-image" | "mask-position" | "mask-size" | "mask-repeat" | "mask-composite",
+  string
+> => {
+  const feather = Math.round(clamp(quietFeather, 1, 240));
+  const layers: [
+    image: string,
+    x: number | string,
+    y: number | string,
+    size: string,
+    op: string,
+  ][] = [];
+  const solid = (alpha: number) => {
+    const shade = maskShade(alpha);
+    return `linear-gradient(${shade}, ${shade})`;
+  };
+  // What is kept everywhere, over the whole layer less the zone.
+  layers.push([solid(keep), 0, 0, "100% 100%", "add"]);
+  layers.push([solid(1), 0, 0, "100% 100%", "subtract"]);
+  for (const rect of rects) {
+    const { left, top, right, bottom, corner } = quietOutline(rect, quietShape, quietPadding);
+    const reach = corner + feather;
+    const stops = [
+      "black 0",
+      ...fadeSteps.map(
+        ([at, share]) => `${maskShade(share)} ${(corner + at * feather).toFixed(1)}px`,
+      ),
+    ].join(", ");
+    const [x1, x2, y1, y2] = [left + corner, right - corner, top + corner, bottom - corner];
+    const [width, height] = [Math.max(0, x2 - x1), Math.max(0, y2 - y1)];
+    const tile = (image: string, x: number, y: number, w: number, h: number) => {
+      if (w > 0 && h > 0) layers.push([image, `${x}px`, `${y}px`, `${w}px ${h}px`, "add"]);
+    };
+    tile(solid(1), x1, y1, width, height);
+    tile(`linear-gradient(to top, ${stops})`, x1, y1 - reach, width, reach);
+    tile(`linear-gradient(to bottom, ${stops})`, x1, y2, width, reach);
+    tile(`linear-gradient(to left, ${stops})`, x1 - reach, y1, reach, height);
+    tile(`linear-gradient(to right, ${stops})`, x2, y1, reach, height);
+    for (const [at, x, y] of [
+      ["100% 100%", x1 - reach, y1 - reach],
+      ["0 100%", x2, y1 - reach],
+      ["100% 0", x1 - reach, y2],
+      ["0 0", x2, y2],
+    ] as const) {
+      tile(`radial-gradient(circle ${reach}px at ${at}, ${stops})`, x, y, reach, reach);
+    }
+  }
+  const list = (pick: (layer: (typeof layers)[number]) => string) => layers.map(pick).join(", ");
+  return {
+    "mask-image": list(([image]) => image),
+    "mask-position": list(([, x, y]) => `${x} ${y}`),
+    "mask-size": list(([, , , size]) => size),
+    "mask-repeat": list(() => "no-repeat"),
+    "mask-composite": list(([, , , , op]) => op),
+  };
+};
+
+/** The opacity a layer drawn in `colors` keeps in the quiet zone. */
+const keepOf = (palette: BackgroundPalette, tints: readonly Rgb[], mode: QuietZoneMode) =>
+  mode === "off"
+    ? 1
+    : quietStrength(palette.ground, [...palette.colors, ...tints], [palette.text, palette.muted]) *
+      (mode === "clear" ? quietClearShare : 1);
+
+const quietProps = (props: QuietProps): QuietProps => ({
+  ...props,
+  quietPadding: clamp(props.quietPadding, 0, 96),
+  quietFeather: clamp(props.quietFeather, 0, 240),
+});
+
+/** Puts the quiet zone's mask on a layer, or takes it off when nothing needs it. */
+const setMask = (
+  layer: HTMLElement,
+  rects: readonly QuietRect[],
+  props: QuietProps,
+  keep: number,
+) => {
+  const mask = quietMask(rects, props, keep);
+  for (const [name, value] of Object.entries(mask)) {
+    if (props.quietZone !== "off" && rects.length > 0 && keep < 1) {
+      if (layer.style.getPropertyValue(name) !== value) layer.style.setProperty(name, value);
+    } else layer.style.removeProperty(name);
+  }
+};
+
+/** Runs `onChange` as `watchQuietZone` does, and once more when the page's colour change settles. */
+const follow = (host: HTMLElement, layer: Element, onChange: () => void) => {
+  let settle = 0;
+  const stop = watchQuietZone(host, layer, () => {
+    onChange();
+    window.clearTimeout(settle);
+    settle = window.setTimeout(onChange, 400);
+  });
+  return () => {
+    window.clearTimeout(settle);
+    stop();
+  };
+};
+
+/**
+ * The quiet zone for a background drawn with elements, CSS or SVG: softens `layer` behind the
+ * content of `host` marked `data-quiet`. `colors` are the CSS colours the layer draws with, and
+ * `most` is the most opacity it ever has, for one that is never solid. `on` false leaves it off.
+ */
+export const useQuietMask = (
+  host: RefObject<HTMLElement | null>,
+  layer: RefObject<HTMLElement | null>,
+  colors: readonly string[],
+  props: QuietProps,
+  { on = true, most = 1 }: { on?: boolean; most?: number } = {},
+): void => {
+  const key = JSON.stringify([colors, props, on, most]);
+  useEffect(() => {
+    const [box, drawing] = [host.current, layer.current];
+    const [drawn, zone, active, full] = JSON.parse(key) as [string[], QuietProps, boolean, number];
+    if (!box || !drawing || !active) return;
+    const own = quietProps(zone);
+    return follow(box, drawing, () => {
+      const rects = own.quietZone === "off" ? [] : quietRects(box, own.quietPadding);
+      if (rects.length === 0) return setMask(drawing, rects, own, 1);
+      const keep = keepOf(readPalette(box, drawing, drawn), [], own.quietZone) / full;
+      setMask(drawing, rects, own, Math.min(own.quietZone === "clear" ? quietClearShare : 1, keep));
+    });
+  }, [host, layer, key]);
+};
+
+// The clock and the canvas.
+
+/** The moment each mounted background is at, by its box. */
+const moments = new WeakMap<Element, () => unknown>();
+
+/** The moment the painter inside `host` is at, for another painter to draw or start from. */
+export const backgroundMoment = (host: Element): unknown => moments.get(host)?.();
+
+interface Running<S> {
+  update(settings: S, quiet: QuietProps): void;
+  /** `running` draws every frame; `still` draws one frame at rest. */
+  mode(running: boolean, still: boolean): void;
+  act(name: string): void;
+  stop(): void;
+}
+
+function runPainter<S>(
+  host: HTMLElement,
+  canvas: HTMLCanvasElement,
+  painter: BackgroundPainter<S>,
+  first: { settings: S; quiet: QuietProps; still: boolean },
+): Running<S> {
+  const pointer = { x: 0, y: 0, vx: 0, vy: 0, inside: false };
+  const scene: BackgroundScene<S> = {
+    settings: first.settings,
+    palette: { ground: [0, 0, 0], text: [0, 0, 0], muted: [0, 0, 0], dark: false, colors: [] },
+    width: 0,
+    height: 0,
+    ratio: 1,
+    rtl: false,
+    still: first.still,
+    coarse: isCoarse(),
+    pointer,
+    quiet: { props: quietProps(first.quiet), rects: [] },
+  };
+  let running = false;
+  let frame = 0;
+  let last = 0;
+  let movedAt = 0;
+  let held = false;
+  let seen = "";
+
+  const paint = () => painter.draw(scene);
+
+  /** Reads the size, the colours and the quiet zone again, then draws. */
+  const look = () => {
+    const box = host.getBoundingClientRect();
+    const { settings, quiet } = scene;
+    const ratio = pixelRatio();
+    const [width, height] = [Math.max(1, box.width), Math.max(1, box.height)];
+    const rtl = getComputedStyle(host).direction === "rtl";
+    const palette = readPalette(host, canvas.parentElement ?? canvas, painter.colors(settings));
+    const now = JSON.stringify([width, height, ratio, rtl, scene.still, palette, settings]);
+    Object.assign(scene, { width, height, ratio, rtl, palette });
+    const [w, h] = [Math.round(width * ratio), Math.round(height * ratio)];
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    if (now !== seen) {
+      seen = now;
+      painter.prepare?.(scene);
+    }
+    quiet.rects = quiet.props.quietZone === "off" ? [] : quietRects(host, quiet.props.quietPadding);
+    if (!painter.ownQuiet) {
+      const tints = painter.tints?.(palette, settings) ?? [];
+      const keep = quiet.rects.length > 0 ? keepOf(palette, tints, quiet.props.quietZone) : 1;
+      setMask(canvas, quiet.rects, quiet.props, keep);
+    }
+    paint();
+  };
+
+  const tick = (now: number) => {
+    const seconds = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    // The pointer's speed eases off when it stops moving.
+    if (now - movedAt > 60) {
+      pointer.vx *= 0.8;
+      pointer.vy *= 0.8;
+    }
+    painter.advance(seconds, scene);
+    paint();
+    frame = requestAnimationFrame(tick);
+  };
+
+  const place = (event: PointerEvent) => {
+    const box = host.getBoundingClientRect();
+    const [x, y] = [event.clientX - box.left, event.clientY - box.top];
+    const now = performance.now();
+    const gap = Math.max(8, now - movedAt);
+    if (pointer.inside && gap < 120) {
+      pointer.vx = pointer.vx / 2 + ((x - pointer.x) / gap) * 500;
+      pointer.vy = pointer.vy / 2 + ((y - pointer.y) / gap) * 500;
+    }
+    Object.assign(pointer, { x, y, inside: true });
+    movedAt = now;
+  };
+  const leave = () => {
+    if (!held) pointer.inside = false;
+  };
+  const press = (event: PointerEvent) => {
+    place(event);
+    if (!running) return;
+    // A press on one of the content's own controls is the control's.
+    if ((event.target as Element).closest("a, button, input, select, textarea, label")) return;
+    held = painter.press?.(pointer.x, pointer.y, scene) ?? false;
+    if (held) host.setPointerCapture(event.pointerId);
+  };
+  const release = (event: PointerEvent) => {
+    if (!held) return;
+    held = false;
+    painter.letGo?.(scene);
+    const box = host.getBoundingClientRect();
+    pointer.inside =
+      event.clientX >= box.left &&
+      event.clientX <= box.right &&
+      event.clientY >= box.top &&
+      event.clientY <= box.bottom;
+  };
+  const listeners = [
+    ["pointermove", place],
+    ["pointerdown", press],
+    ["pointerup", release],
+    ["pointercancel", release],
+    ["pointerleave", leave],
+  ] as const;
+  for (const [type, listener] of listeners) host.addEventListener(type, listener);
+
+  moments.set(host, () => painter.save());
+  const unfollow = follow(host, canvas.parentElement ?? canvas, look);
+
+  return {
+    update(settings, quiet) {
+      scene.settings = settings;
+      scene.quiet.props = quietProps(quiet);
+      look();
+    },
+    mode(nextRunning, still) {
+      const changed = scene.still !== still;
+      running = nextRunning && !still;
+      scene.still = still;
+      cancelAnimationFrame(frame);
+      frame = 0;
+      last = 0;
+      if (changed) look();
+      if (running) frame = requestAnimationFrame(tick);
+    },
+    act(name) {
+      if (running) painter.act?.(name, scene);
+    },
+    stop() {
+      cancelAnimationFrame(frame);
+      unfollow();
+      for (const [type, listener] of listeners) host.removeEventListener(type, listener);
+      moments.delete(host);
+      painter.release?.();
+    },
+  };
+}
+
+/**
+ * Runs a background's painter on the canvas it returns a ref for. `load` fetches the painter's code
+ * the first time the background shows. `failed` turns true when the browser can't draw it, or when
+ * the drawing context is lost: show a still CSS version then.
+ */
+export function useBackground<S extends object>(
+  host: RefObject<HTMLElement | null>,
+  load: () => Promise<CreatePainter<S>>,
+  {
+    settings,
+    quiet,
+    running,
+    still,
+  }: { settings: S; quiet: QuietProps; running: boolean; still: boolean },
+): {
+  canvas: RefObject<HTMLCanvasElement | null>;
+  failed: boolean;
+  /** Asks the painter for something, such as "shake". Nothing happens while it rests. */
+  act: (name: string) => void;
+} {
+  const canvas = useRef<HTMLCanvasElement | null>(null);
+  const engine = useRef<Running<S> | null>(null);
+  const latest = useRef({ settings, quiet, running, still, load });
+  const [failed, setFailed] = useState(false);
+  const [shown, setShown] = useState(false);
+  if (running && !shown) setShown(true);
+  const key = JSON.stringify([settings, quiet]);
+
+  useEffect(() => {
+    latest.current = { settings, quiet, running, still, load };
+  });
+
+  useEffect(() => {
+    const [box, surface] = [host.current, canvas.current];
+    if (!shown || failed || !box || !surface) return;
+    let stopped = false;
+    const fail = () => {
+      if (!stopped) setFailed(true);
+    };
+    const lost = (event: Event) => {
+      event.preventDefault();
+      fail();
+    };
+    surface.addEventListener("webglcontextlost", lost);
+    latest.current.load().then((create) => {
+      if (stopped) return;
+      const made = create(surface);
+      if (!made) return fail();
+      const now = latest.current;
+      engine.current = runPainter(box, surface, made, now);
+      engine.current.mode(now.running, now.still);
+    }, fail);
+    return () => {
+      stopped = true;
+      surface.removeEventListener("webglcontextlost", lost);
+      engine.current?.stop();
+      engine.current = null;
+    };
+  }, [host, shown, failed]);
+
+  // One key for every setting, so the painter hears of a change once per render that has one.
+  useEffect(() => {
+    if (key) engine.current?.update(latest.current.settings, latest.current.quiet);
+  }, [key]);
+
+  useEffect(() => {
+    engine.current?.mode(running, still);
+  }, [running, still]);
+
+  return { canvas, failed, act: (name) => engine.current?.act(name) };
+}
+
+// WebGL2.
+
+type ShaderValue = number | readonly number[];
+
+export interface ShaderSurface {
+  /** Sets uniforms by name. */
+  set(values: Readonly<Record<string, ShaderValue>>): void;
+  /** Draws one triangle over the whole canvas. */
+  draw(): void;
+  release(): void;
+}
+
+/** One triangle twice the canvas's size, so it covers every pixel with no seam. */
+const vertexShader = `#version 300 es
+void main() {
+  gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
+}`;
+
+/**
+ * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
+ * doesn't run there. Nothing is logged, since the background shows its fallback instead.
+ */
+export const shaderSurface = (
+  canvas: HTMLCanvasElement,
+  fragmentShader: string,
+): ShaderSurface | undefined => {
+  const gl = canvas.getContext("webgl2", {
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  const program = gl?.createProgram();
+  if (!gl || !program) return undefined;
+  for (const [type, source] of [
+    [gl.VERTEX_SHADER, vertexShader],
+    [gl.FRAGMENT_SHADER, fragmentShader],
+  ] as const) {
+    const shader = gl.createShader(type);
+    if (!shader) return undefined;
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    gl.attachShader(program, shader);
+    // It goes with the program.
+    gl.deleteShader(shader);
+  }
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
+  gl.useProgram(program);
+  const setters = new Map<string, (value: ShaderValue) => void>();
+  for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
+    const info = gl.getActiveUniform(program, i);
+    if (!info) continue;
+    const at = gl.getUniformLocation(program, info.name);
+    const list = (value: ShaderValue) => (typeof value === "number" ? [value] : value);
+    const set = {
+      [gl.INT]: (v: ShaderValue) => gl.uniform1iv(at, list(v)),
+      [gl.FLOAT]: (v: ShaderValue) => gl.uniform1fv(at, list(v)),
+      [gl.FLOAT_VEC2]: (v: ShaderValue) => gl.uniform2fv(at, list(v)),
+      [gl.FLOAT_VEC3]: (v: ShaderValue) => gl.uniform3fv(at, list(v)),
+      [gl.FLOAT_VEC4]: (v: ShaderValue) => gl.uniform4fv(at, list(v)),
+    }[info.type];
+    if (set) setters.set(info.name.replace("[0]", ""), set);
+  }
+  return {
+    set(values) {
+      for (const [name, value] of Object.entries(values)) setters.get(name)?.(value);
+    },
+    draw() {
+      if (gl.isContextLost()) return;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    },
+    release() {
+      gl.deleteProgram(program);
+      // A canvas that stays in the page may get a new painter straight away, so only one that has
+      // left the page gives its context back.
+      queueMicrotask(() => {
+        if (!canvas.isConnected) gl.getExtension("WEBGL_lose_context")?.loseContext();
+      });
+    },
+  };
+};
+
+/** Contrast added to the quiet zone's aim, for the blending and rounding after the shader. */
+const shaderHeadroom = 0.12;
+
+/**
+ * The start of a background's shader: its version, precision and the uniforms below, and
+ * `quietened(hue, alpha)`, the opacity a pixel of that colour may have where it is. In the zone
+ * the mixed colour's luminance is eased towards the limit the text sets rather than cut at it, so
+ * the drawing keeps its lights and darks there. Set its uniforms with `shaderUniforms`.
+ */
+export const shaderHead = `#version 300 es
+precision highp float;
+out vec4 outColor;
+uniform vec2 uResolution;
+uniform float uPx, uMirror, uFeather, uEllipse, uCorner;
+uniform vec3 uGround;
+uniform vec2 uLimits;
+uniform vec4 uQuiet[4];
+uniform int uQuietCount;
+float luminance(vec3 c) {
+  c = clamp(c, 0.0, 1.0);
+  return dot(mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)),
+    vec3(0.2126, 0.7152, 0.0722));
+}
+float quietDistance(vec2 p, vec4 rect) {
+  vec2 extent = max(0.5 * (rect.zw - rect.xy), vec2(1.0));
+  vec2 q = abs(p - 0.5 * (rect.xy + rect.zw));
+  if (uEllipse > 0.5) {
+    vec2 axes = extent * 1.1892;
+    vec2 u = q / axes;
+    vec2 u2 = u * u;
+    float k = sqrt(sqrt(u2.x * u2.x + u2.y * u2.y));
+    return (k - 1.0) / max(length(u2 * u / max(k * k * k, 1e-4) / axes), 1e-5);
+  }
+  float corner = min(uCorner, min(extent.x, extent.y));
+  vec2 d = q - extent + corner;
+  return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - corner;
+}
+float quietened(vec3 c, float a) {
+  float quiet = 0.0;
+  for (int i = 0; i < uQuietCount; i++)
+    quiet = max(quiet, 1.0 - smoothstep(0.0, uFeather, quietDistance(gl_FragCoord.xy / uPx, uQuiet[i])));
+  if (quiet <= 0.0) return a;
+  float ground = luminance(uGround);
+  float l = luminance(mix(uGround, c, a));
+  float limit = l < ground ? uLimits.x : uLimits.y;
+  if (limit <= 0.0 || limit >= 1.0) return a;
+  float room = limit - ground;
+  room = sign(room) * max(abs(room), 1e-4);
+  float target = room * tanh((l - ground) / room);
+  float low = 0.0;
+  float high = a;
+  for (int i = 0; i < 9; i++) {
+    float middle = 0.5 * (low + high);
+    if (abs(luminance(mix(uGround, c, middle)) - ground) <= abs(target)) low = middle;
+    else high = middle;
+  }
+  return mix(a, low, quiet);
+}
+`;
+
+/**
+ * The range of luminance the colour under the text may take: light text caps how bright it gets
+ * and dark text how dark. A text colour that isn't readable on the bare ground is left out.
+ */
+const textLimits = ({ ground, text, muted }: BackgroundPalette): [low: number, high: number] => {
+  const bare = luminance(ground) + 0.05;
+  const target = quietTextRatio + shaderHeadroom;
+  let [low, high] = [0, 1];
+  for (const one of [text, muted]) {
+    const ink = luminance(one) + 0.05;
+    if (Math.max(ink, bare) / Math.min(ink, bare) < 4.5) continue;
+    if (ink > bare) high = Math.min(high, ink / target - 0.05);
+    else low = Math.max(low, target * ink - 0.05);
+  }
+  return [low, high];
+};
+
+/** The uniforms `shaderHead` declares, for a scene. Colours go from 0 to 1 in a shader. */
+export const shaderUniforms = (scene: BackgroundScene<unknown>): Record<string, ShaderValue> => {
+  const { palette, quiet, width, height, ratio } = scene;
+  const bare = luminance(palette.ground);
+  // The clear zone keeps only part of the room the text allows, so what is there is fainter.
+  const share = quiet.props.quietZone === "clear" ? quietClearShare : 1;
+  const [low, high] = textLimits(palette);
+  return {
+    uResolution: [Math.round(width * ratio), Math.round(height * ratio)],
+    uPx: ratio,
+    uMirror: scene.rtl ? 1 : 0,
+    uGround: palette.ground.map((channel) => channel / 255),
+    uLimits: [
+      low > 0 ? bare + (low - bare) * share : 0,
+      high < 1 ? bare + (high - bare) * share : 1,
+    ],
+    // A shader counts up from the bottom of the box.
+    uQuiet: [0, 1, 2, 3].flatMap((i) => {
+      const rect = quiet.rects[i];
+      return rect ? [rect.left, height - rect.bottom, rect.right, height - rect.top] : [0, 0, 0, 0];
+    }),
+    uQuietCount: quiet.rects.length,
+    uFeather: Math.max(1, quiet.props.quietFeather),
+    uEllipse: quiet.props.quietShape === "ellipse" ? 1 : 0,
+    uCorner: quietCorner(quiet.props.quietPadding),
+  };
+};

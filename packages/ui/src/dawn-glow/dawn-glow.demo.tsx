@@ -1,0 +1,12 @@
+import { DawnGlow } from ".";
+
+export function DawnGlowDemo() {
+  return (
+    <DawnGlow className="flex h-72 max-w-3xl items-center justify-center rounded-card border border-border bg-background p-8 text-center">
+      <div data-quiet="" className="flex flex-col items-center gap-2">
+        <h2 className="font-semibold text-3xl text-foreground">Up with the sun</h2>
+        <p className="max-w-sm text-muted-foreground">Your whole day, at first light.</p>
+      </div>
+    </DawnGlow>
+  );
+}

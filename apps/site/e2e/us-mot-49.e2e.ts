@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { onCode, openAnimation, pickPreset } from "./support/animation-playground";
+import { textContrast } from "./support/quiet";
 
 const field = (page: Page) =>
   page.getByTestId("playground-stage").locator("[data-slot=pulli-field]");
@@ -130,5 +131,34 @@ test.describe("US-MOT-49 Keep text readable over a background with a quiet zone"
     await openAnimation(page, background);
     await expect(field(page)).toHaveAttribute("data-still", "");
     expect((await dots(page)).map((dot) => dot.strength)).toEqual(moving);
+  });
+
+  test("keeps the same zone on a shader's CSS fallback, and logs no error", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      const open = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, ...args) {
+        return args[0] === "webgl2" ? null : Reflect.apply(open, this, args);
+      } as typeof open;
+    });
+    for (const scheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme: scheme });
+      await openAnimation(page, "/backgrounds/dawn-rays");
+      const rays = page.getByTestId("playground-stage").locator("[data-slot=dawn-rays]");
+      await expect(rays.locator("[data-fallback]")).toBeVisible();
+      await expect
+        .poll(() =>
+          rays
+            .locator(":scope > [aria-hidden]")
+            .evaluate((layer) => getComputedStyle(layer).maskImage),
+        )
+        .toContain("gradient");
+      expect(await textContrast(rays), scheme).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(errors).toEqual([]);
   });
 });

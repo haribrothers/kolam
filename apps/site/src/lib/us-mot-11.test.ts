@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { indexEntries } from "./components/index-model";
@@ -6,6 +6,8 @@ import { categoryNavGroups, familyNavGroups, isEffectPage } from "./components/p
 import { effectHref, galleryEffects, maxPlaying, startAt } from "./effects-gallery";
 import { isEffect, itemPageUrl, type RegistryItem } from "./registry-items";
 import { searchDocuments } from "./search-index";
+
+const uiSrc = fileURLToPath(new URL("../../../../packages/ui/src/", import.meta.url));
 
 /** An item as the ui package declares it. */
 function item(name: string): {
@@ -50,17 +52,11 @@ const registryItem = (name: string): RegistryItem => {
 
 describe("US-MOT-11 the effects gallery", () => {
   it("has a card for each effect, named and grouped as its registry item", () => {
-    expect(galleryEffects.map((effect) => effect.name)).toEqual([
-      "pulli-field",
-      "marquee",
-      "glow-card",
-      "text-shimmer",
-      "number-roll",
-      "typewriter",
-      "kolam-spinner",
-      "kolam-check",
-      "kolam-pattern",
-    ]);
+    expect(galleryEffects.map((effect) => effect.name).sort()).toEqual(
+      readdirSync(uiSrc, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && item(entry.name).meta?.family !== undefined)
+        .map((entry) => entry.name),
+    );
     for (const effect of galleryEffects) {
       const declared = item(effect.name);
       expect(effect.title).toBe(declared.title);
@@ -71,17 +67,19 @@ describe("US-MOT-11 the effects gallery", () => {
   });
 
   it("opens the item's own page, under Effects, Backgrounds or Interactions by its family", () => {
-    expect(galleryEffects.map(effectHref)).toEqual([
-      "/backgrounds/pulli-field",
-      "/effects/marquee",
-      "/effects/glow-card",
-      "/effects/text-shimmer",
-      "/effects/number-roll",
-      "/effects/typewriter",
-      "/interactions/kolam-spinner",
-      "/interactions/kolam-check",
-      "/interactions/kolam-pattern",
-    ]);
+    expect(galleryEffects.map(effectHref)).toEqual(
+      expect.arrayContaining([
+        "/backgrounds/pulli-field",
+        "/effects/marquee",
+        "/effects/glow-card",
+        "/effects/text-shimmer",
+        "/effects/number-roll",
+        "/effects/typewriter",
+        "/interactions/kolam-spinner",
+        "/interactions/kolam-check",
+        "/interactions/kolam-pattern",
+      ]),
+    );
     for (const effect of galleryEffects)
       expect(itemPageUrl(item(effect.name))).toBe(effectHref(effect));
     expect(itemPageUrl(item("button"))).toBe("/docs/components/button");

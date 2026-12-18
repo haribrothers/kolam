@@ -190,7 +190,10 @@ export function exampleTitle(slug: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Props every component takes that the table leaves out. */
+/**
+ * Props every component takes that the table leaves out. A `style` of a component's own, such as
+ * `"powder" | "petals"`, is in it.
+ */
 const omittedProps = new Set(["children", "className", "style", "ref", "key"]);
 
 /**
@@ -278,7 +281,10 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       keywords: item.meta?.keywords ?? [],
       primitives,
       uses: [...(item.uses ?? [])].sort(),
-      files: [`components/ui/${name}.tsx`],
+      files: [
+        `components/ui/${name}.tsx`,
+        ...(files.includes(`${name}.engine.ts`) ? [`components/ui/${name}.engine.ts`] : []),
+      ],
       libraries: librariesFor(
         [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()],
         majors,
@@ -556,9 +562,13 @@ function readProps(
   const type = checker.getTypeAtLocation(declaration.name);
   const props: ComponentProp[] = [];
   for (const symbol of checker.getPropertiesOfType(type)) {
-    if (omittedProps.has(symbol.name)) continue;
     const member = symbol.declarations?.[0];
     if (!member) continue;
+    const ownStyle =
+      symbol.name === "style" &&
+      ts.isPropertySignature(member) &&
+      !/CSSProperties/.test(member.type?.getText() ?? "");
+    if (omittedProps.has(symbol.name) && !ownStyle) continue;
     const file = member.getSourceFile().fileName;
     if (!path.resolve(file).startsWith(uiRoot) || file.includes("node_modules")) continue;
     const typeText =

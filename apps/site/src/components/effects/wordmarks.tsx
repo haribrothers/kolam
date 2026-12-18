@@ -63,6 +63,25 @@ const lettering: Record<SampleLogo["id"], string> = {
   "indigo-labs": "font-mono font-medium tracking-tight",
 };
 
+/** A made-up company's glyph on its own, a little taller than the text around it. */
+export function WordmarkGlyph({ id }: { id: SampleLogo["id"] }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable={false}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-[1.35em] shrink-0"
+    >
+      {glyphs[id]}
+    </svg>
+  );
+}
+
 /**
  * One made-up company's wordmark. `className` sizes it: the glyph is as tall as the name's
  * capitals and a little over.
@@ -73,19 +92,7 @@ export function Wordmark({ logo, className }: { logo: SampleLogo; className?: st
       data-slot="wordmark"
       className={`inline-flex shrink-0 items-center gap-[0.4em] whitespace-nowrap leading-none ${className ?? ""}`}
     >
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-        focusable={false}
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        className="size-[1.35em] shrink-0"
-      >
-        {glyphs[logo.id]}
-      </svg>
+      <WordmarkGlyph id={logo.id} />
       <span className={lettering[logo.id]}>{logo.name}</span>
     </span>
   );

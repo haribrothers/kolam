@@ -47,17 +47,19 @@ const labels = (name: string) => effects.get(name)?.controls.map((control) => co
 
 describe("US-MOT-41 effect controls from the props schema", () => {
   it("gives each phase-3 effect its own controls", () => {
-    expect([...effects.keys()].sort()).toEqual([
-      "glow-card",
-      "kolam-check",
-      "kolam-pattern",
-      "kolam-spinner",
-      "marquee",
-      "number-roll",
-      "pulli-field",
-      "text-shimmer",
-      "typewriter",
-    ]);
+    expect([...effects.keys()]).toEqual(
+      expect.arrayContaining([
+        "glow-card",
+        "kolam-check",
+        "kolam-pattern",
+        "kolam-spinner",
+        "marquee",
+        "number-roll",
+        "pulli-field",
+        "text-shimmer",
+        "typewriter",
+      ]),
+    );
     expect(labels("pulli-field")).toEqual([
       "Shape",
       "Columns",
@@ -98,13 +100,13 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         if (control.control !== "color-token") continue;
-        // A resting dot also takes the quiet neutrals, before the theme colour tokens.
-        const neutrals =
-          control.prop === "dotColor" ? ["faint-foreground", "muted-foreground", "border"] : [];
-        expect(
-          control.options.map((option) => option.value),
-          name,
-        ).toEqual([...neutrals, ...colorTokens]);
+        // What rests in the background may also take a quiet neutral, before the theme colours.
+        const values = control.options.map((option) => option.value);
+        const neutrals = values.slice(0, -colorTokens.length);
+        expect(values.slice(neutrals.length), name).toEqual([...colorTokens]);
+        for (const neutral of neutrals) {
+          expect(["border", "faint-foreground", "muted-foreground"], name).toContain(neutral);
+        }
         expect(control.options.map((option) => option.label).slice(neutrals.length)).toEqual([
           "Accent",
           "Foreground",

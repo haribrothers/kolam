@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 /**
  * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 76,
  * Icon and Illustration among them; "Chat & code" holds 8 (84 in all). The registry must hold exactly
@@ -115,8 +118,25 @@ export const landingEffects = [
 /** The kolam line-art effects: loading, success and empty states. */
 export const lineArtEffects = ["kolam-check", "kolam-pattern", "kolam-spinner"];
 
-/** The motion effects: component items that bring a page to life, kept apart from the core set. */
-export const effects = [...lineArtEffects, ...landingEffects].sort();
+const src = fileURLToPath(new URL("../src/", import.meta.url));
+
+/** The `meta` of each motion item, by name: every component item that names its family. */
+export const effectMeta: Readonly<Record<string, { family: string; group?: string }>> =
+  Object.fromEntries(
+    readdirSync(src, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map(({ name }) => [
+        name,
+        JSON.parse(readFileSync(`${src}${name}/item.json`, "utf8")).meta ?? {},
+      ])
+      .filter(([, meta]) => typeof meta.family === "string"),
+  );
+
+/** The motion items: component items that bring a page to life, kept apart from the core set. */
+export const effects = Object.keys(effectMeta).sort();
+
+/** The backgrounds among them. */
+export const backgrounds = effects.filter((name) => effectMeta[name]?.family === "backgrounds");
 
 /** The data components: the data table and the chart cards, Advanced entries outside the core set. */
 export const dataComponents = ["bar-list", "chart", "data-table", "stat-card"];

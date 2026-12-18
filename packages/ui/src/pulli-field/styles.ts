@@ -73,6 +73,8 @@ export const pulliFieldStyles = tv({
         dot: "[--k-wait:calc(var(--duration-loop)*-2*var(--k-moment)*var(--k-wave,1))]",
       },
     },
+    // A touch screen leaves out every second dot, as on a draughtboard, so it draws half.
+    spare: { true: { dot: "pointer-coarse:invisible pointer-coarse:animate-none" } },
   },
   defaultVariants: { shape: "pulli", effect: "wave" },
 });
@@ -94,6 +96,19 @@ export const pulliWaveSpeeds: Record<NonNullable<PulliFieldProps["waveSpeed"]>, 
 
 /** The sizes a resting dot takes, in px. */
 export const pulliDotSizes = { min: 2, max: 12 } as const;
+
+/** How many rings out from the middle a dot is: a wave reaches it that much later. */
+export const pulliRing = (index: number, columns: number, rows: number): number =>
+  Math.round(
+    Math.hypot((index % columns) - (columns - 1) / 2, Math.floor(index / columns) - (rows - 1) / 2),
+  );
+
+/** A dot's own moment in the cycle, 0 to 1: scattered, and the same on every render. */
+export const pulliMoment = (index: number): number => {
+  let hash = Math.imul(index + 1, 0x9e3779b1);
+  hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
+  return (((hash ^ (hash >>> 13)) >>> 0) % 1000) / 1000;
+};
 
 export interface PulliFieldProps extends ComponentProps<"div"> {
   /**

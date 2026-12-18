@@ -1,0 +1,24 @@
+{
+  "name": "colour-wash",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Colour wash",
+  "summary": "Three soft pools of your theme's colours drifting behind a hero. Let them flow together where they meet, look at them through vertical slats, or add a film grain. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "grain"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": [],
+    "reducedMotion": "The pools rest where they start, and nothing drifts.",
+    "keywords": ["background", "gradient", "blobs", "mesh gradient", "lava lamp", "blinds", "hero"]
+  },
+  "accessibility": [
+    "The colours are decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the colour behind it is softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "The pools take several seconds to cross the box, and never flash.",
+    "They stop while the box is off screen or the tab is hidden.",
+    "With reduced motion on, they rest."
+  ]
+}

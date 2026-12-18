@@ -9,6 +9,7 @@ const meta = {
     {
       prop: "speed",
       label: "Speed",
+      group: "Movement",
       control: "select",
       default: "normal",
       options: [
@@ -16,10 +17,11 @@ const meta = {
         { value: "normal", label: "Normal" },
       ],
     },
-    { prop: "reverse", label: "Reverse", control: "toggle", default: false },
+    { prop: "reverse", label: "Reverse", group: "Movement", control: "toggle", default: false },
     {
       prop: "glow",
       label: "Glow colour",
+      group: "Colour",
       control: "color-token",
       default: "accent",
       options: [
@@ -33,6 +35,36 @@ const meta = {
     { name: "slow-train", label: "Slow train", values: { speed: "slow" } },
   ],
 };
+
+const number = { control: "slider", default: 16, min: 0, max: 96, step: 4, group: "Text" };
+/** The four controls of a background's quiet zone. */
+const quietZone = [
+  {
+    prop: "quietZone",
+    label: "Quiet zone",
+    group: "Text",
+    control: "select",
+    default: "soft",
+    options: [
+      { value: "soft", label: "Soft" },
+      { value: "clear", label: "Clear" },
+      { value: "off", label: "Off" },
+    ],
+  },
+  { ...number, prop: "quietPadding", label: "Quiet padding" },
+  { ...number, prop: "quietFeather", label: "Quiet feather" },
+  {
+    prop: "quietShape",
+    label: "Quiet shape",
+    group: "Text",
+    control: "select",
+    default: "ellipse",
+    options: [
+      { value: "ellipse", label: "Ellipse" },
+      { value: "box", label: "Box" },
+    ],
+  },
+];
 
 describe("motion-library meta", () => {
   it("accepts a family, tags, a reduced-motion form, controls and presets", () => {
@@ -52,7 +84,12 @@ describe("motion-library meta", () => {
   });
 
   it("needs a group on a background, and only there", () => {
-    const background = { ...meta, family: "backgrounds" };
+    const background = {
+      ...meta,
+      family: "backgrounds",
+      controls: [...meta.controls, ...quietZone],
+      drawsMoments: true,
+    };
     expect(motionLibraryMeta.safeParse(background).error?.issues[0]?.message).toBe(
       "A background needs a group: dots-grids, light-colour, shaders, kolam-originals.",
     );
@@ -151,6 +188,52 @@ describe("US-MOT-48 named presets and grouped controls in the schema", () => {
   it("never lets a preset be named playground, which is each item's full-width page", () => {
     expect(withPresets([{ name: "playground", label: "Playground", values: {} }])).toEqual([
       "No preset can be named playground.",
+    ]);
+  });
+});
+
+describe("US-MOT-43 the rules every motion-library item keeps", () => {
+  const messages = (value: unknown) =>
+    motionLibraryMeta.safeParse(value).error?.issues.map((issue) => issue.message) ?? [];
+  const background = {
+    ...meta,
+    family: "backgrounds",
+    group: "dots-grids",
+    controls: [...meta.controls, ...quietZone],
+    drawsMoments: true,
+  };
+
+  it("needs a group for every control", () => {
+    const { group: _group, ...alone } = meta.controls[1] as Record<string, unknown>;
+    expect(messages({ ...meta, controls: [meta.controls[0], alone] })).toEqual([
+      'reverse needs a group, such as "Movement", for its heading.',
+    ]);
+  });
+
+  it("needs the four quiet zone controls on a background, with soft and clear to pick from", () => {
+    expect(messages(background)).toEqual([]);
+    expect(messages({ ...background, controls: meta.controls })).toEqual([
+      "A background needs a quiet zone for its text, so add controls for quietZone, quietPadding, quietFeather, quietShape.",
+    ]);
+    expect(messages({ ...background, controls: background.controls.slice(0, -1) })).toEqual([
+      "A background needs a quiet zone for its text, so add controls for quietShape.",
+    ]);
+    const softOnly = {
+      ...quietZone[0],
+      options: [
+        { value: "soft", label: "Soft" },
+        { value: "off", label: "Off" },
+      ],
+    };
+    expect(
+      messages({ ...background, controls: [...meta.controls, softOnly, ...quietZone.slice(1)] }),
+    ).toEqual(["quietZone: offer at least soft and clear."]);
+  });
+
+  it("needs a background to draw any moment at any size", () => {
+    const { drawsMoments: _draws, ...still } = background;
+    expect(messages(still)).toEqual([
+      "A background must be able to draw any moment at any size. Set drawsMoments to true once it can.",
     ]);
   });
 });

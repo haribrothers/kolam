@@ -1,0 +1,24 @@
+{
+  "name": "dawn-glow",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Dawn glow",
+  "summary": "Slow bands of light in your theme's chart colours drifting behind a hero, like the sky at dawn. Let it come from the top or the horizon, at full or half strength, and mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": [],
+    "reducedMotion": "One still frame of the sky, and nothing drifts.",
+    "keywords": ["background", "aurora", "northern lights", "gradient", "sunrise", "hero"]
+  },
+  "accessibility": [
+    "The light is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the light behind it is softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "The bands take several seconds to cross the box, and never flash.",
+    "They stop while the box is off screen or the tab is hidden.",
+    "With reduced motion on, the sky holds still."
+  ]
+}

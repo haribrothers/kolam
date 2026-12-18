@@ -10,6 +10,7 @@ import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
 import { BarListStates } from "./bar-list/bar-list.states";
+import { BeamLinesStates } from "./beam-lines/beam-lines.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
@@ -22,6 +23,7 @@ import { CheckboxStates } from "./checkbox/checkbox.states";
 import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
+import { ColourWashStates } from "./colour-wash/colour-wash.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
@@ -29,6 +31,8 @@ import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
+import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
+import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
 import { DrawerStates } from "./drawer/drawer.states";
@@ -37,6 +41,7 @@ import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
+import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IllustrationStates } from "./illustration/illustration.states";
@@ -60,9 +65,11 @@ import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
+import { PatternStates } from "./pattern/pattern.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
+import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
@@ -80,6 +87,7 @@ import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpinnerStates } from "./spinner/spinner.states";
+import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
@@ -112,6 +120,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   avatar: AvatarStates,
   badge: BadgeStates,
   "bar-list": BarListStates,
+  "beam-lines": BeamLinesStates,
   breadcrumb: BreadcrumbStates,
   bubble: BubbleStates,
   button: ButtonStates,
@@ -124,6 +133,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
   "color-picker": ColorPickerStates,
+  "colour-wash": ColourWashStates,
   combobox: ComboboxStates,
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
@@ -131,6 +141,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
+  "dawn-glow": DawnGlowStates,
+  "dawn-rays": DawnRaysStates,
   dialog: DialogStates,
   direction: DirectionStates,
   drawer: DrawerStates,
@@ -139,6 +151,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   field: FieldStates,
   "file-upload": FileUploadStates,
   "glow-card": GlowCardStates,
+  grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
   illustration: IllustrationStates,
@@ -162,9 +175,11 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "number-field": NumberFieldStates,
   "number-roll": NumberRollStates,
   pagination: PaginationStates,
+  pattern: PatternStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
+  "powder-drift": PowderDriftStates,
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
@@ -182,6 +197,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spinner: SpinnerStates,
+  "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
   switch: SwitchStates,

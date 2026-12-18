@@ -78,6 +78,7 @@ export async function writeSourceProject(
         libTargets,
       )
     ) {
+      const engine = await emitEngine(outDir, folder, item, system, libTargets);
       items.push({
         name: item.name,
         kind: item.kind,
@@ -88,7 +89,7 @@ export async function writeSourceProject(
         primitives: ["base-ui", "radix"],
         ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
         ...uses,
-        files: [`registry/ui/${name}.tsx`],
+        files: [`registry/ui/${name}.tsx`, ...engine],
         ...docsFile,
         ...meta,
       });
@@ -140,7 +141,7 @@ export async function writeSourceProject(
       ...meta,
     });
   }
-  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, libTargets)));
+  items.push(...(await writeLibItems(path.join(uiSrc, "..", "lib"), outDir, system, libTargets)));
   items.push(...(await writeEffectItems(path.join(uiSrc, "..", "effects"), outDir)));
   items.push(
     ...(await writeBlockItems(
@@ -201,11 +202,13 @@ async function readLibTargets(libDir: string): Promise<Record<string, LibTarget>
 /**
  * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`, or
  * `<name>.tsx` for a module with React components) into lib items: plain modules with no
- * primitive, installed into the project's lib folder, or the folder `target` names.
+ * primitive, installed into the project's lib folder, or the folder `target` names. What they
+ * import from the shared system is put into the file, as it is for a component.
  */
 async function writeLibItems(
   libDir: string,
   outDir: string,
+  system: Readonly<Record<string, string>>,
   libTargets: Readonly<Record<string, LibTarget>>,
 ): Promise<RegistryManifest["items"]> {
   let names: string[] = [];
@@ -231,7 +234,7 @@ async function writeLibItems(
     await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
     await writeFile(
       path.join(outDir, target),
-      tidyImports(linkItemImports(source, item, libTargets)),
+      tidyImports(linkItemImports(inlineSystem(source, system), item, libTargets)),
     );
     items.push({
       name: item.name,
@@ -391,6 +394,32 @@ async function emit(
     tidyImports(linkItemImports(inlineSystem(joined, system), item, libTargets)),
   );
   return true;
+}
+
+/**
+ * Writes an item's `<name>.engine.ts`, the code its component loads only when it is first needed,
+ * such as a background's shader. It installs beside the component, which imports it by that name.
+ * It may take types from the item's `styles.ts`, which the component's file holds once installed.
+ */
+async function emitEngine(
+  outDir: string,
+  folder: string,
+  item: Pick<ComponentItemJson, "name" | "uses">,
+  system: Readonly<Record<string, string>>,
+  libTargets: Readonly<Record<string, LibTarget>>,
+): Promise<string[]> {
+  const file = `${item.name}.engine.ts`;
+  if (!(await exists(path.join(folder, file)))) return [];
+  const source = await readFile(path.join(folder, file), "utf8");
+  if (/^import (?!type\b)[^;]*["']\.\/(?:styles|presets)["']/m.test(source)) {
+    throw new Error(`${item.name}: ${file} may only import types from ./styles.`);
+  }
+  const linked = source.replace(/(["'])\.\/styles\1/g, `$1./${item.name}$1`);
+  await writeFile(
+    path.join(outDir, "registry/ui", file),
+    tidyImports(linkItemImports(inlineSystem(linked, system), item, libTargets)),
+  );
+  return [`registry/ui/${file}`];
 }
 
 /** Whether a file is the block's own file, `<name>.tsx`, rather than one it imports. */

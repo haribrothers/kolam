@@ -2,9 +2,10 @@
 
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useStill } from "../../system/effect";
+import { useStill } from "../../system/effect";
 import { kolamPatterns, kolamViewBox } from "../../system/kolam";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { kolamPatternPresets } from "./presets";
 import {
   type KolamPatternProps,

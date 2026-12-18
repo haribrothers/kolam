@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { shareRef, useStill } from "../../system/effect";
+import { useStill } from "../../system/effect";
 import { kolamLoop, kolamViewBox } from "../../system/kolam";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { kolamCheckPresets } from "./presets";
 import {
   type KolamCheckProps,

@@ -1,0 +1,23 @@
+{
+  "name": "grain",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Grain",
+  "summary": "A fine film grain over a colour or a gradient, under your content. It takes the edge off smooth gradients, follows your theme's colours and never catches the pointer.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "dots-grids",
+    "tags": [],
+    "reducedMotion": "It is always still.",
+    "keywords": ["background", "noise", "film grain", "texture", "paper"]
+  },
+  "accessibility": [
+    "The grain is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the grain behind it is softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It never catches the pointer or the focus.",
+    "It never moves, so reduced motion changes nothing."
+  ]
+}

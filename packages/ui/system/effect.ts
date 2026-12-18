@@ -1,16 +1,7 @@
 // What the motion effects share: when to hold still and when to stop. The registry build inlines
 // what an effect uses, so each installed file stays self-contained.
 import { useReducedMotion } from "@kolamui/motion";
-import { type Ref, type RefObject, useEffect, useState } from "react";
-
-/** A ref callback that points the effect's own ref and the one it was given at the same element. */
-export const shareRef =
-  <T extends HTMLElement>(own: RefObject<T | null>, ref: Ref<T> | undefined) =>
-  (node: T | null) => {
-    own.current = node;
-    if (typeof ref === "function") ref(node);
-    else if (ref) ref.current = node;
-  };
+import { type RefObject, useEffect, useState } from "react";
 
 /**
  * True when an effect should show its still frame: with reduced motion from the system or a

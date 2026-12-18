@@ -2,9 +2,10 @@
 
 import { type CSSProperties, useEffect, useRef } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
 import { quietKeep, quietRects, quietShare, watchQuietZone } from "../../system/quiet-zone";
+import { shareRef } from "../../system/share-ref";
 import { pulliFieldPresets } from "./presets";
 import {
   type PulliFieldProps,
@@ -12,17 +13,12 @@ import {
   pulliFieldStyles,
   pulliForms,
   pulliKeyframes,
+  pulliMoment,
+  pulliRing,
   pulliWaveSpeeds,
 } from "./styles";
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-
-/** A dot's own moment in the cycle, 0 to 1: scattered, and the same on every render. */
-const moment = (index: number) => {
-  let hash = Math.imul(index + 1, 0x9e3779b1);
-  hash = Math.imul(hash ^ (hash >>> 15), 0x85ebca6b);
-  return (((hash ^ (hash >>> 13)) >>> 0) % 1000) / 1000;
-};
 
 /** Each dot's middle, in px from the grid's corner, and how far it reaches at the crest. */
 const middles = (grid: Element) =>
@@ -66,13 +62,10 @@ export function PulliField(props: PulliFieldProps) {
   const still = useStill(own);
   const onScreen = useOnScreen(own);
   const styles = pulliFieldStyles({ shape, effect });
-  const middle = [(columns - 1) / 2, (rows - 1) / 2] as const;
   const characters = [...(glyphs.trim() || "+")];
-  const dots = Array.from({ length: columns * rows }, (_, index) => {
-    const x = (index % columns) - middle[0];
-    const y = Math.floor(index / columns) - middle[1];
-    return Math.round(Math.hypot(x, y));
-  });
+  const dots = Array.from({ length: columns * rows }, (_, index) =>
+    pulliRing(index, columns, rows),
+  );
 
   useEffect(() => {
     const [field, layer] = [own.current, grid.current];
@@ -158,8 +151,9 @@ export function PulliField(props: PulliFieldProps) {
             key={index}
             className={styles.dot({
               className: shape === "shapes" ? pulliForms[index % pulliForms.length] : undefined,
+              spare: ((index % columns) + Math.floor(index / columns)) % 2 === 1,
             })}
-            style={{ "--k-ring": ring, "--k-moment": moment(index) } as CSSProperties}
+            style={{ "--k-ring": ring, "--k-moment": pulliMoment(index) } as CSSProperties}
           >
             {shape === "glyph" ? characters[index % characters.length] : null}
           </span>

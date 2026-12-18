@@ -26,6 +26,8 @@
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./demo/icons": "./demo/icons.tsx",
     "./system/*": "./system/*.ts",
+    "./lib/background": "./lib/background/background.ts",
+    "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
   "scripts": {
@@ -33,7 +35,7 @@
     "test": "vitest run",
     "states": "vite --config states/vite.config.ts",
     "test:visual": "playwright test",
-    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts src/playgrounds.ts"
+    "index": "node scripts/write-index.mjs && biome format --write src/names.ts src/demos.ts src/states.ts src/examples.ts src/controls.ts src/playgrounds.ts src/frames.ts"
   },
   "dependencies": {
     "@base-ui/react": "catalog:",

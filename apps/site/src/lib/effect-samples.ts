@@ -118,16 +118,42 @@ const marqueeSamples: Readonly<
   },
 };
 
+/** What a background's code shows on top of it: a hero marked `data-quiet`. */
+const behindHero = {
+  children: [
+    "<div data-quiet>",
+    `  <h1>${heroSample.title}</h1>`,
+    `  <p>${heroSample.body}</p>`,
+    "</div>",
+  ].join("\n"),
+};
+
+/** Beam lines join elements by their refs, so its code holds the elements and the pairs. */
+const joined = {
+  declarations: [
+    "const hub = useRef(null)",
+    "const first = useRef(null)",
+    "const second = useRef(null)",
+  ].join("\n"),
+  fixed: ["pairs={[[first, hub], [second, hub]]}"],
+  children: [
+    "<div ref={first}>Monsoon</div>",
+    "<div ref={second}>Banyan</div>",
+    "<div ref={hub}>Your app</div>",
+  ].join("\n"),
+};
+
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   marquee: marqueeSamples.logos,
-  "pulli-field": {
-    children: [
-      "<div data-quiet>",
-      `  <h1>${heroSample.title}</h1>`,
-      `  <p>${heroSample.body}</p>`,
-      "</div>",
-    ].join("\n"),
-  },
+  "beam-lines": joined,
+  "colour-wash": behindHero,
+  "dawn-glow": behindHero,
+  "dawn-rays": behindHero,
+  grain: behindHero,
+  pattern: behindHero,
+  "powder-drift": behindHero,
+  "pulli-field": behindHero,
+  "star-streaks": behindHero,
   "glow-card": {
     children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },

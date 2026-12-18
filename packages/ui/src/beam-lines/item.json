@@ -1,0 +1,33 @@
+{
+  "name": "beam-lines",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Beam lines",
+  "summary": "Light running along lines between two elements, such as your product and the tools it connects to. Pass pairs of refs: the lines follow their ends as they move. Pick soft light, a thin laser or jumping arcs. It rests off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": [],
+    "reducedMotion": "Each line holds its light part of the way along, and an arc holds one form.",
+    "keywords": [
+      "background",
+      "beam",
+      "connector",
+      "integrations",
+      "laser",
+      "electric",
+      "line",
+      "svg"
+    ]
+  },
+  "accessibility": [
+    "The lines are decorative and hidden from screen readers. If which elements are joined matters, say it in text too.",
+    "Add data-quiet to text the lines pass behind: they are softened there until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "An arc changes form at most 3 times a second, whatever the speed.",
+    "The light stops while the box is off screen or the tab is hidden.",
+    "With reduced motion on, each line holds its light still."
+  ]
+}
