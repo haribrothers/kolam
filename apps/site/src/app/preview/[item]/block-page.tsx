@@ -83,7 +83,7 @@ export function BlockPage({
 
   const block = blockViews[item];
   if (!block) return null;
-  const { View, part } = block;
+  const { View, part, section } = block;
   return (
     <Direction dir={dir}>
       <style ref={tokens} data-slot="preview-tokens" />
@@ -96,7 +96,7 @@ export function BlockPage({
         onClickCapture={keepHere}
         className={`bg-background text-foreground ${part ? "p-4 sm:p-8" : ""}`}
       >
-        {part ? <h1 className="sr-only">{title}</h1> : null}
+        {part || section ? <h1 className="sr-only">{title}</h1> : null}
         <View />
       </main>
     </Direction>

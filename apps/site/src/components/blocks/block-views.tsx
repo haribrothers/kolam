@@ -8,12 +8,18 @@ interface BlockView {
   View: ComponentType;
   /** A part of a page, shown with space around it; a section fills the width on its own. */
   part?: boolean;
+  /** A section from further down a page, without the page's h1, which the preview adds. */
+  section?: boolean;
 }
 
 /** Each gallery block's own file by name, with its sample content, as `kolam add` installs it. */
 export const blockViews: Readonly<Record<string, BlockView>> = {
   "hero-01": { View: dynamic(() => import("@internal/ui/blocks/hero-01").then((m) => m.Hero01)) },
   "hero-02": { View: dynamic(() => import("@internal/ui/blocks/hero-02").then((m) => m.Hero02)) },
+  "features-02": {
+    View: dynamic(() => import("@internal/ui/blocks/features-02").then((m) => m.Features02)),
+    section: true,
+  },
   "data-table-01": { View: () => <DataBlockView name="data-table-01" />, part: true },
   "charts-01": { View: () => <DataBlockView name="charts-01" />, part: true },
 };

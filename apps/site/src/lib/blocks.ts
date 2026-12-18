@@ -22,7 +22,7 @@ export type BlockTopic = (typeof blockTopics)[number]["slug"];
  */
 const categoryLabels: Readonly<Record<string, string>> = {
   "hero-sections": "Hero sections",
-  "bento-grids": "Bento grids",
+  features: "Features & bento grids",
   pricing: "Pricing",
   "cta-faq-footers": "CTA, FAQ & footers",
   authentication: "Authentication",
