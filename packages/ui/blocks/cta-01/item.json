@@ -1,0 +1,21 @@
+{
+  "name": "cta-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Dark call-to-action band",
+  "summary": "A closing band with one line, two buttons and a kolam drawn on its dots. It is dark in light and dark mode, and the text and buttons stack on phones.",
+  "uses": ["button"],
+  "meta": {
+    "category": "marketing",
+    "group": "cta-faq-footers",
+    "preview": "/preview/cta-01",
+    "thumbnail": "/thumbnails/blocks/cta-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["faq-01", "footer-02"],
+    "keywords": ["cta", "call to action", "banner", "kolam", "landing page"]
+  }
+}
