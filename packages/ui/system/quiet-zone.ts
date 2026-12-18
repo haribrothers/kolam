@@ -47,13 +47,41 @@ export const quietBoxes = (node: Node, range: Range): DOMRect[] => {
   return [...node.childNodes].flatMap((child) => quietBoxes(child, range));
 };
 
-/** The rectangles the marked elements inside `box` cover, at most four, each grown by `padding`. */
-export const quietRects = (box: HTMLElement, padding: number): QuietRect[] => {
+/** An element as a warning names it: its tag, and its id or the first words it holds. */
+export const quietName = (element: Element): string => {
+  const words = element.textContent?.trim().replace(/\s+/g, " ").slice(0, 40);
+  const name = element.id ? ` id="${element.id}"` : "";
+  return `<${element.tagName.toLowerCase()}${name}>${words ? ` "${words}"` : ""}`;
+};
+
+/** The marked elements a warning has named, so each is named once. */
+export const quietWarned = new WeakSet<Element>();
+
+/** In development, names the marked elements past the fourth: the background stays strong there. */
+export const warnQuietLimit = (rest: readonly Element[]) => {
+  if (process.env.NODE_ENV === "production") return;
+  const fresh = rest.filter((element) => !quietWarned.has(element));
+  if (fresh.length === 0) return;
+  for (const element of fresh) quietWarned.add(element);
+  console.warn(
+    `A background keeps at most ${maxQuietRects} elements marked data-quiet readable. Not protected: ${fresh.map(quietName).join(", ")}. Mark one element around them instead.`,
+  );
+};
+
+/**
+ * The rectangles the first four marked elements inside `box` cover, each grown by `padding`, and
+ * the marked elements left over.
+ */
+export const quietPlaces = (
+  box: HTMLElement,
+  padding: number,
+): { rects: QuietRect[]; rest: Element[] } => {
   const origin = box.getBoundingClientRect();
   const range = document.createRange();
   const found: QuietRect[] = [];
-  for (const element of box.querySelectorAll("[data-quiet]")) {
-    if (found.length >= maxQuietRects) break;
+  const marked = [...box.querySelectorAll("[data-quiet]")];
+  for (const [index, element] of marked.entries()) {
+    if (found.length >= maxQuietRects) return { rects: found, rest: marked.slice(index) };
     const seen = (rect: DOMRect) => rect.width > 0 && rect.height > 0;
     const content = [...element.childNodes].flatMap((node) => quietBoxes(node, range)).filter(seen);
     const boxes = content.length > 0 ? content : [element.getBoundingClientRect()].filter(seen);
@@ -65,7 +93,14 @@ export const quietRects = (box: HTMLElement, padding: number): QuietRect[] => {
       bottom: Math.max(...boxes.map((rect) => rect.bottom)) - origin.top + padding,
     });
   }
-  return found;
+  return { rects: found, rest: [] };
+};
+
+/** The rectangles a background keeps quiet; in development, a warning names what is left over. */
+export const quietRects = (box: HTMLElement, padding: number): QuietRect[] => {
+  const { rects, rest } = quietPlaces(box, padding);
+  warnQuietLimit(rest);
+  return rects;
 };
 
 /**
@@ -227,19 +262,30 @@ export const quietKeep = (
 
 /**
  * Calls `onChange` at once, and again, once a frame at most, when the box or a marked element
- * changes size, when content comes or goes, and when the theme around it changes. `drawing` is
- * the background's own layer, whose changes are left out. Returns its clean-up.
+ * changes size or place, when content comes or goes, and when the theme around it changes.
+ * `drawing` is the background's own layer, whose changes are left out. Returns its clean-up.
  */
 export const watchQuietZone = (box: HTMLElement, drawing: Element, onChange: () => void) => {
   let frame = 0;
-  const schedule = () => {
+  // Something inside changed that may have moved a marked element, or may not have.
+  let onlyIfMoved = true;
+  let places = "";
+  const measure = () => JSON.stringify(quietPlaces(box, 0).rects);
+  const ask = (sure: boolean) => {
+    if (sure) onlyIfMoved = false;
     if (!frame) {
       frame = requestAnimationFrame(() => {
         frame = 0;
-        onChange();
+        const now = measure();
+        const changed = !onlyIfMoved || now !== places;
+        onlyIfMoved = true;
+        places = now;
+        if (changed) onChange();
       });
     }
   };
+  const schedule = () => ask(true);
+  const lookAgain = () => ask(false);
   const sizes = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : undefined;
   const watch = () => {
     sizes?.disconnect();
@@ -247,13 +293,32 @@ export const watchQuietZone = (box: HTMLElement, drawing: Element, onChange: () 
     for (const element of box.querySelectorAll("[data-quiet], [data-quiet] *")) {
       sizes?.observe(element);
     }
+    // What sits beside a marked element can push it somewhere else.
+    for (const element of box.querySelectorAll("*")) {
+      if (!drawing.contains(element) && !element.closest("[data-quiet]")) moves?.observe(element);
+    }
   };
+  const moves = typeof ResizeObserver === "function" ? new ResizeObserver(lookAgain) : undefined;
   const content = new MutationObserver((records) => {
-    if (records.every((record) => drawing.contains(record.target))) return;
-    watch();
-    schedule();
+    const own = records.filter((record) => !drawing.contains(record.target));
+    if (own.some((record) => record.type !== "attributes")) {
+      moves?.disconnect();
+      watch();
+      schedule();
+    } else if (own.length > 0) lookAgain();
   });
-  content.observe(box, { childList: true, characterData: true, subtree: true });
+  content.observe(box, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+    attributeFilter: ["class", "style", "hidden"],
+  });
+  // Where an animation, a transition or a scroll inside leaves them.
+  const settles = ["transitionend", "animationend", "scroll"] as const;
+  const settled = (event: Event) => {
+    if (!(event.target instanceof Node && drawing.contains(event.target))) lookAgain();
+  };
+  for (const type of settles) box.addEventListener(type, settled, { capture: true, passive: true });
   const theme = new MutationObserver(schedule);
   for (let node: Element | null = box; node; node = node.parentElement) {
     theme.observe(node, {
@@ -269,10 +334,13 @@ export const watchQuietZone = (box: HTMLElement, drawing: Element, onChange: () 
   for (const query of system) query.addEventListener("change", schedule);
   window.addEventListener("resize", schedule);
   watch();
+  places = measure();
   onChange();
   return () => {
     cancelAnimationFrame(frame);
     sizes?.disconnect();
+    moves?.disconnect();
+    for (const type of settles) box.removeEventListener(type, settled, { capture: true });
     content.disconnect();
     theme.disconnect();
     for (const query of system) query.removeEventListener("change", schedule);
