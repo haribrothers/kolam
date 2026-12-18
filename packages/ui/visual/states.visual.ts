@@ -7,6 +7,24 @@ async function capture(page: Page, url: string, file: string) {
   const states = page.getByTestId("states");
   await expect(states).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
+  // A background draws once it has been on screen, so a page taller than the window is scrolled to
+  // its end and back first.
+  const tall = await page.evaluate(async () => {
+    const page = document.documentElement;
+    if (page.scrollHeight <= window.innerHeight) return false;
+    const frames = async () => {
+      for (let i = 0; i < 3; i++) await new Promise((done) => requestAnimationFrame(done));
+    };
+    for (let y = 0; y < page.scrollHeight; y += window.innerHeight / 2) {
+      window.scrollTo(0, y);
+      await frames();
+    }
+    window.scrollTo(0, 0);
+    await frames();
+    return true;
+  });
+  // What has just come on screen may still be loading the code that draws it.
+  if (tall) await page.waitForLoadState("networkidle");
   await expect(states).toHaveScreenshot(file);
 }
 

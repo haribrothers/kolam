@@ -55,6 +55,11 @@ const drawingsThatArentIcons: Record<string, number> = {
   "kolam-check/kolam-check.tsx": 1,
   "kolam-pattern/kolam-pattern.tsx": 1,
   "kolam-spinner/kolam-spinner.tsx": 1,
+  // Backgrounds: the lines between two elements, a blur filter, film grain and a repeated tile.
+  "beam-lines/beam-lines.tsx": 1,
+  "colour-wash/colour-wash.tsx": 1,
+  "grain/grain.tsx": 1,
+  "pattern/pattern.tsx": 1,
   // The popover's pointer, filled with the popup's surface.
   "popover/base-ui.tsx": 1,
   "popover/radix.tsx": 1,
