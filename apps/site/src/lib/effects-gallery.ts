@@ -40,6 +40,20 @@ export const galleryEffects: GalleryEffect[] = [
     group: "light-colour",
   },
   {
+    name: "beam-lines",
+    title: "Beam lines",
+    description: "Light that runs along the lines between your product and its integrations.",
+    family: "backgrounds",
+    group: "light-colour",
+  },
+  {
+    name: "star-streaks",
+    title: "Star streaks",
+    description: "Thin streaks that cross the sky behind a hero, now here and now there.",
+    family: "backgrounds",
+    group: "light-colour",
+  },
+  {
     name: "powder-drift",
     title: "Powder drift",
     description: "Specks of powder, petals, stars or beads that drift behind a section.",

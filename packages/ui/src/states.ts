@@ -10,6 +10,7 @@ import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
 import { BarListStates } from "./bar-list/bar-list.states";
+import { BeamLinesStates } from "./beam-lines/beam-lines.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
@@ -82,6 +83,7 @@ import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpinnerStates } from "./spinner/spinner.states";
+import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
 import { SwitchStates } from "./switch/switch.states";
@@ -114,6 +116,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   avatar: AvatarStates,
   badge: BadgeStates,
   "bar-list": BarListStates,
+  "beam-lines": BeamLinesStates,
   breadcrumb: BreadcrumbStates,
   bubble: BubbleStates,
   button: ButtonStates,
@@ -186,6 +189,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spinner: SpinnerStates,
+  "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
   switch: SwitchStates,

@@ -12,6 +12,7 @@ import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
 import { BarListDemo } from "./bar-list/bar-list.demo";
+import { BeamLinesDemo } from "./beam-lines/beam-lines.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
@@ -84,6 +85,7 @@ import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
 import { SwitchDemo } from "./switch/switch.demo";
@@ -116,6 +118,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   avatar: AvatarDemo,
   badge: BadgeDemo,
   "bar-list": BarListDemo,
+  "beam-lines": BeamLinesDemo,
   breadcrumb: BreadcrumbDemo,
   bubble: BubbleDemo,
   button: ButtonDemo,
@@ -188,6 +191,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spinner: SpinnerDemo,
+  "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,
   switch: SwitchDemo,

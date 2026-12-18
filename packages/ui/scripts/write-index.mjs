@@ -169,7 +169,7 @@ for (const n of names) {
 }
 await writeFile(
   path.join(src, "frames.ts"),
-  `${header}\nimport type { CreatePainter } from "../lib/background/background";\n\n// Each background's own settings type stays inside its folder; the values come from its controls.\ntype CreateFrame = CreatePainter<never>;\n\n/** What draws each background for a download, by registry item name, loaded on its own. */\nexport const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {\n${frames
+  `${header}\nimport type { FramePainter } from "../system/frame";\n\n// Each background's own settings type stays inside its folder; the values come from its controls.\ntype CreateFrame = (canvas: HTMLCanvasElement) => FramePainter<never> | undefined;\n\n/** What draws each background for a download, by registry item name, loaded on its own. */\nexport const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {\n${frames
     .map((n) => `  ${key(n)}: () => import("./${n}/frame").then((module) => module.createFrame),`)
     .join("\n")}\n};\n`,
 );

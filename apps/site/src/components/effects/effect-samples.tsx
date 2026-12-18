@@ -1,5 +1,6 @@
 "use client";
 
+import { BeamLines } from "@internal/ui/components/beam-lines";
 import { Button } from "@internal/ui/components/button";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { EmptyState } from "@internal/ui/components/empty-state";
@@ -11,9 +12,10 @@ import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import type { ComponentProps, ComponentType, ReactNode } from "react";
+import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
   heroSample,
@@ -22,7 +24,7 @@ import {
   sampleLogos,
 } from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
-import { Wordmark } from "./wordmarks";
+import { Wordmark, WordmarkGlyph } from "./wordmarks";
 
 /**
  * Each effect as its playground shows it, with the control values applied. The values were
@@ -50,10 +52,47 @@ const behindHero =
     );
   };
 
+/** Two made-up companies joined to a product in the middle of the stage. */
+function Joined({ values }: { values: ControlValues }) {
+  const ends = [useRef(null), useRef(null), useRef(null), useRef(null)] as const;
+  const hub = useRef(null);
+  const tile =
+    "grid size-14 place-items-center rounded-card border border-border bg-surface text-foreground text-xl shadow-raised";
+  const side = (first: 0 | 2) => (
+    <div className="flex flex-col gap-14">
+      {([first, first + 1] as (0 | 1 | 2 | 3)[]).map((index) => (
+        <span key={index} ref={ends[index]} className={tile}>
+          <WordmarkGlyph id={(sampleLogos[index] as (typeof sampleLogos)[number]).id} />
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <BeamLines
+      {...values}
+      pairs={ends.map((end) => [end, hub] as const)}
+      className="flex h-full min-h-full w-full items-center justify-center p-6"
+    >
+      <div className="flex w-full max-w-lg items-center justify-between">
+        {side(0)}
+        <span
+          ref={hub}
+          className="rounded-card border border-border bg-surface px-5 py-4 font-semibold text-foreground shadow-raised"
+        >
+          Your app
+        </span>
+        {side(2)}
+      </div>
+    </BeamLines>
+  );
+}
+
 export const effectSamples: Readonly<Record<string, Sample>> = {
+  "beam-lines": (values) => <Joined values={values} />,
   "dawn-rays": behindHero(DawnRays),
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
+  "star-streaks": behindHero(StarStreaks),
   marquee: (values) => (
     <Marquee
       label={values.sample === "images" ? "Photos" : "Customer logos"}

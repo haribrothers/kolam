@@ -263,14 +263,20 @@ export const quietKeep = (
 /**
  * Calls `onChange` at once, and again, once a frame at most, when the box or a marked element
  * changes size or place, when content comes or goes, and when the theme around it changes.
- * `drawing` is the background's own layer, whose changes are left out. Returns its clean-up.
+ * `drawing` is the background's own layer, whose changes are left out. `also` reads anything else
+ * inside whose change counts, such as the places of two elements a line joins. Returns its clean-up.
  */
-export const watchQuietZone = (box: HTMLElement, drawing: Element, onChange: () => void) => {
+export const watchQuietZone = (
+  box: HTMLElement,
+  drawing: Element,
+  onChange: () => void,
+  also?: () => unknown,
+) => {
   let frame = 0;
   // Something inside changed that may have moved a marked element, or may not have.
   let onlyIfMoved = true;
   let places = "";
-  const measure = () => JSON.stringify(quietPlaces(box, 0).rects);
+  const measure = () => JSON.stringify([quietPlaces(box, 0).rects, also?.()]);
   const ask = (sure: boolean) => {
     if (sure) onlyIfMoved = false;
     if (!frame) {
