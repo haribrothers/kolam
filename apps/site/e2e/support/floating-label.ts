@@ -39,6 +39,10 @@ async function open(page: Page, item: string, query = "") {
 
 const scaleOf = (label: Locator) => label.evaluate((el) => getComputedStyle(el).scale);
 
+/** Waits for the label to stop moving, so it is measured where it rests. */
+const settled = (label: Locator) =>
+  label.evaluate((el) => Promise.allSettled(el.getAnimations().map((move) => move.finished)));
+
 /** The label's box measured against the control's: inside its border on every side. */
 async function inside(label: Locator, surface: Locator) {
   const control = await surface.elementHandle();
@@ -78,6 +82,7 @@ export function floatingLabelTests(c: FloatingLabelCase) {
       const surface = field.locator(c.surface).first();
       await c.rest?.(field, page);
       await expect.poll(() => scaleOf(label)).not.toBe("0.8");
+      await settled(label);
       // A real label whose for points at the control, not a placeholder.
       await expect(field.locator(`[id="${await label.getAttribute("for")}"]`)).toHaveCount(1);
       await expect.poll(() => inside(label, surface)).toBe(true);
@@ -104,6 +109,7 @@ export function floatingLabelTests(c: FloatingLabelCase) {
       let { field, label } = await open(page, c.item);
       await c.rest?.(field, page);
       await expect.poll(() => scaleOf(label)).not.toBe("0.8");
+      await settled(label);
       const rest = await label.boundingBox();
       await field.locator(textEntry).first().focus();
       await expect.poll(() => scaleOf(label)).toBe("0.8");

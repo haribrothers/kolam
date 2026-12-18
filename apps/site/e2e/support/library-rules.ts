@@ -335,7 +335,8 @@ export async function flashes(page: Page, opened: Opened, ms: number): Promise<s
 
 /**
  * How much an item draws in one frame: the visible pieces in its hidden layer, and the marks a
- * canvas paints. For comparing an item with itself, on another kind of pointer.
+ * canvas paints, once every piece has arrived. For comparing an item with itself, on another kind
+ * of pointer.
  */
 export const drawn = (frame: Frame, name: string) =>
   frame.evaluate(async (slot) => {
@@ -362,14 +363,20 @@ export const drawn = (frame: Frame, name: string) =>
       count(gl, "drawArrays", 2),
       count(gl, "drawArraysInstanced", 3),
     ];
-    let frames = 0;
-    while (frames < 10) {
-      await new Promise((done) => window.libraryWatch.frame(done));
-      frames++;
+    // Pieces may come in one after another, so it counts until three looks in a row agree.
+    const looks: number[] = [];
+    const steady = () => {
+      const last = looks.slice(-3);
+      return last.length === 3 && Math.min(...last) > Math.max(...last) * 0.95;
+    };
+    while (!steady() && looks.length < 60) {
+      marks = 0;
+      for (let i = 0; i < 10; i++) await new Promise((done) => window.libraryWatch.frame(done));
+      looks.push(marks / 10);
     }
     for (const put of undo) put();
     const pieces = [...root.querySelectorAll("[aria-hidden] *")].filter(
       (element) => element.checkVisibility({ visibilityProperty: true }) && !element.closest("svg"),
     ).length;
-    return pieces + marks / frames;
+    return pieces + (looks.at(-1) ?? 0);
   }, name);

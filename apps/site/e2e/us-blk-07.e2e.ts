@@ -30,7 +30,10 @@ const look = (page: Page) =>
   });
 
 async function previewFrame(page: Page): Promise<Frame> {
-  await expect(stage(page).locator("[data-slot=block-preview][data-sized]")).toBeVisible();
+  // The first preview after the server starts takes longer than the rest.
+  await expect(stage(page).locator("[data-slot=block-preview][data-sized]")).toBeVisible({
+    timeout: 15_000,
+  });
   const handle = await stage(page).locator("iframe").elementHandle();
   const frame = await handle?.contentFrame();
   if (!frame) throw new Error("The preview isn't on the page");
@@ -148,6 +151,8 @@ test.describe("US-BLK-07 Change the preview theme", () => {
     await expect(select(page)).toHaveText("Neel Dark");
     await expect(stage(page).locator("iframe")).toHaveAttribute("src", /theme=indigo&mode=dark/);
     await expect(live(page)).toHaveAttribute("data-mode", "dark");
+    // The preview's html element takes the mode just after its main element.
+    await expect.poll(async () => (await look(page)).mode).toBe("dark");
     const before = await look(page);
     for (const mode of ["dark", "light"]) {
       await expect(async () => {
