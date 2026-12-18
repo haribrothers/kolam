@@ -1,0 +1,21 @@
+{
+  "name": "footer-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Footer with newsletter and link columns",
+  "summary": "A page footer with a newsletter form, four columns of links and a bottom row with the service's status. The columns form a 2 × 2 grid on phones.",
+  "uses": ["button", "field", "input-group", "separator"],
+  "meta": {
+    "category": "marketing",
+    "group": "cta-faq-footers",
+    "preview": "/preview/footer-02",
+    "thumbnail": "/thumbnails/blocks/footer-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["cta-01", "faq-01"],
+    "keywords": ["footer", "newsletter", "subscribe", "links", "email"]
+  }
+}

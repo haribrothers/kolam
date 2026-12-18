@@ -81,12 +81,25 @@ export function BlockPage({
     if (link && !link.getAttribute("href")?.startsWith("#")) event.preventDefault();
   };
 
+  // A frame without allow-forms never submits a form, not even to the block's own handler. So the
+  // submit button's click, which Enter in a field makes too, tells the handler instead.
+  const submitHere = (event: MouseEvent) => {
+    if (event.defaultPrevented) return;
+    const button = (event.target as Element).closest<HTMLButtonElement>("button[type=submit]");
+    if (!button?.form || button.disabled) return;
+    event.preventDefault();
+    button.form.dispatchEvent(
+      new SubmitEvent("submit", { bubbles: true, cancelable: true, submitter: button }),
+    );
+  };
+
   const block = blockViews[item];
   if (!block) return null;
   const { View, part, section } = block;
   return (
     <Direction dir={dir}>
       <style ref={tokens} data-slot="preview-tokens" />
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: the clicks are the block's own, and a key press on a button is one */}
       <main
         ref={page}
         data-mode={mode}
@@ -94,6 +107,7 @@ export function BlockPage({
         data-ready={ready ? "" : undefined}
         aria-label={`${title} preview`}
         onClickCapture={keepHere}
+        onClick={submitHere}
         className={`bg-background text-foreground ${part ? "p-4 sm:p-8" : ""}`}
       >
         {part || section ? <h1 className="sr-only">{title}</h1> : null}
