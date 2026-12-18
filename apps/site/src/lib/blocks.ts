@@ -55,6 +55,8 @@ export interface Block {
   thumbnail: string | undefined;
   /** Whether it reads right to left as well. */
   rtl: boolean;
+  /** The day it last changed, such as `2026-12-18`. */
+  updatedAt: string | undefined;
 }
 
 export interface BlockCategory {
@@ -102,6 +104,7 @@ export function galleryBlocks(items: readonly RegistryItem[]): Block[] {
         status: item.status === "internal" || item.status === "preview" ? item.status : "stable",
         thumbnail: text(item.meta.thumbnail),
         rtl: item.meta.rtl === true,
+        updatedAt: text(item.meta.updatedAt),
       },
     ];
   });
@@ -204,6 +207,65 @@ export function blockSection(
   }
   const category = categories.find((entry) => entry.slug === slug);
   return category ? { kind: "category", category } : undefined;
+}
+
+/** The orders the gallery can be sorted in; the first is the default. */
+export const blockSorts = [
+  { id: "newest", label: "Newest" },
+  { id: "name", label: "Name (A–Z)" },
+] as const;
+
+export type BlockSort = (typeof blockSorts)[number]["id"];
+
+/** Reads `?sort=`; anything but a known order is Newest. */
+export function blockSort(value: string | null | undefined): BlockSort {
+  return blockSorts.find((sort) => sort.id === value)?.id ?? "newest";
+}
+
+/** The query string of a search and an order, without the parts at their defaults. */
+export function blockSearchParams(query: string, sort: BlockSort): string {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  if (sort !== "newest") params.set("sort", sort);
+  return params.toString();
+}
+
+/** Later days first, and anything without a day last. */
+const byNewest = (a: string | undefined, b: string | undefined) => (b ?? "").localeCompare(a ?? "");
+
+/** The blocks whose id, title or category holds every word of the search, in the chosen order. */
+export function searchBlocks(
+  categories: readonly BlockCategory[],
+  query: string,
+  sort: BlockSort,
+): Block[] {
+  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return categories
+    .flatMap((category) => category.blocks)
+    .filter((block) => {
+      const found = `${block.name} ${block.title} ${block.categoryLabel}`.toLowerCase();
+      return words.every((word) => found.includes(word));
+    })
+    .sort(
+      (a, b) =>
+        (sort === "newest" ? byNewest(a.updatedAt, b.updatedAt) : 0) ||
+        byName.compare(a.name, b.name),
+    );
+}
+
+/**
+ * The category cards in the chosen order: Newest puts the category with the latest block first and
+ * keeps the gallery's order for the rest; by name they are alphabetical.
+ */
+export function sortCategories(
+  categories: readonly BlockCategory[],
+  sort: BlockSort,
+): BlockCategory[] {
+  const latest = (category: BlockCategory) =>
+    category.blocks.map((block) => block.updatedAt).sort(byNewest)[0];
+  return [...categories].sort((a, b) =>
+    sort === "name" ? byName.compare(a.label, b.label) : byNewest(latest(a), latest(b)),
+  );
 }
 
 /** The widths a block is previewed at, and what each device is called. */
