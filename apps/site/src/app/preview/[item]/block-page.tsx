@@ -3,17 +3,18 @@
 import { Direction } from "@internal/ui/components/direction";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { blockViews } from "@/components/blocks/block-views";
+import { readTokensMessage } from "@/lib/block-preview-theme";
 import { previewSizeMessage } from "@/lib/blocks";
 
 /**
  * One block as a page of its own, which the gallery shows in a sandboxed frame. It tells the page
- * around it how tall it is, whenever that changes.
+ * around it how tall it is, whenever that changes, and takes its theme's tokens from that page.
  */
 export function BlockPage({
   item,
   title,
-  mode,
-  theme,
+  mode: firstMode,
+  theme: firstTheme,
   dir,
 }: {
   item: string;
@@ -23,7 +24,9 @@ export function BlockPage({
   dir: "ltr" | "rtl";
 }) {
   const page = useRef<HTMLElement>(null);
+  const tokens = useRef<HTMLStyleElement>(null);
   const [ready, setReady] = useState(false);
+  const [{ mode, theme }, setShown] = useState({ mode: firstMode, theme: firstTheme });
 
   // Popups render at the end of <body>, so the mode, theme and direction go on <html> too.
   useEffect(() => {
@@ -34,6 +37,23 @@ export function BlockPage({
     else html.removeAttribute("data-theme");
     setReady(true);
   }, [mode, theme, dir]);
+
+  // Only the page around the preview, on the site's own origin, sets its tokens. A frame without an
+  // origin still has the site's address, so its location names that origin.
+  useEffect(() => {
+    if (window.parent === window) return;
+    const around = { source: window.parent, origin: window.location.origin };
+    const onMessage = (event: MessageEvent) => {
+      const css = readTokensMessage(event, around);
+      if (css === undefined || !tokens.current) return;
+      tokens.current.textContent = css;
+      const scheme = getComputedStyle(document.documentElement).colorScheme;
+      // The tokens carry the whole theme, so the one in the address no longer applies.
+      setShown({ mode: scheme === "dark" ? "dark" : "light", theme: undefined });
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
 
   useEffect(() => {
     const main = page.current;
@@ -66,6 +86,7 @@ export function BlockPage({
   const { View, part } = block;
   return (
     <Direction dir={dir}>
+      <style ref={tokens} data-slot="preview-tokens" />
       <main
         ref={page}
         data-mode={mode}

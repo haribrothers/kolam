@@ -3,9 +3,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BlockStage, DeviceToggle } from "@/components/blocks/block-stage";
 import { BlockStatusBadge } from "@/components/blocks/block-status";
+import { BlockThemeProvider, BlockThemeSelect } from "@/components/blocks/block-theme";
 import { CopyInstallButton } from "@/components/blocks/copy-install";
 import { BuiltOnLine } from "@/components/site-pages/built-on";
 import { SitePage } from "@/components/site-pages/site-page";
+import { blockThemeCss, blockThemeOptions } from "@/lib/block-themes";
 import { blockCategoryUrl, blocksPageUrl, galleryBlocks } from "@/lib/blocks";
 import { blockLibraries, readRegistryItems } from "@/lib/generated-data";
 
@@ -40,35 +42,38 @@ export async function generateMetadata({ params }: BlockPageProps): Promise<Meta
 }
 
 /**
- * One block, live at a desktop, tablet or phone width, with the command that installs it and the
- * third-party libraries of the block and every item it uses.
+ * One block, live at a desktop, tablet or phone width and in any free theme, with the command that
+ * installs it and the third-party libraries of the block and every item it uses.
  */
 export default async function BlockDetailPage({ params }: BlockPageProps) {
   const block = await readBlock(params);
   return (
-    <SitePage
-      wide
-      title={block.title}
-      lead={block.summary}
-      breadcrumb={
-        <Breadcrumb
-          items={[
-            { label: "Blocks", href: blocksPageUrl },
-            { label: block.categoryLabel, href: blockCategoryUrl(block.category) },
-            { label: block.name },
-          ]}
-        />
-      }
-      badge={block.status === "stable" ? undefined : <BlockStatusBadge status={block.status} />}
-      actions={
-        <>
-          <DeviceToggle />
-          <CopyInstallButton name={block.name} />
-        </>
-      }
-    >
-      <BlockStage name={block.name} title={block.title} />
-      <BuiltOnLine libraries={blockLibraries(block.name)} />
-    </SitePage>
+    <BlockThemeProvider options={blockThemeOptions} css={blockThemeCss} darkMode={block.darkMode}>
+      <SitePage
+        wide
+        title={block.title}
+        lead={block.summary}
+        breadcrumb={
+          <Breadcrumb
+            items={[
+              { label: "Blocks", href: blocksPageUrl },
+              { label: block.categoryLabel, href: blockCategoryUrl(block.category) },
+              { label: block.name },
+            ]}
+          />
+        }
+        badge={block.status === "stable" ? undefined : <BlockStatusBadge status={block.status} />}
+        actions={
+          <>
+            <DeviceToggle />
+            <BlockThemeSelect />
+            <CopyInstallButton name={block.name} />
+          </>
+        }
+      >
+        <BlockStage name={block.name} title={block.title} />
+        <BuiltOnLine libraries={blockLibraries(block.name)} />
+      </SitePage>
+    </BlockThemeProvider>
   );
 }

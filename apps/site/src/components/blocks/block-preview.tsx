@@ -3,7 +3,9 @@
 import { Skeleton } from "@internal/ui/components/skeleton";
 import { useEffect, useRef, useState } from "react";
 import { useDarkMode } from "@/components/site/theme";
+import { tokensMessage } from "@/lib/block-preview-theme";
 import { blockPreviewUrl, previewHeight } from "@/lib/blocks";
+import type { ShownTheme } from "./block-theme";
 
 /** A preview starts loading once it is this close to the viewport. */
 const LOAD_WITHIN = "600px";
@@ -18,20 +20,23 @@ const sandbox =
   process.env.NODE_ENV === "development" ? "allow-scripts allow-same-origin" : "allow-scripts";
 
 /**
- * A block running live in a frame, in the site's light or dark mode. The frame is sandboxed
- * without an origin: it runs its own scripts but can't reach this page, its storage or its
- * cookies, so the block tells its height by message. It fills its container, or takes `fit`'s
- * width, scaled.
+ * A block running live in a frame, in the site's light or dark mode, or in `theme`. The frame is
+ * sandboxed without an origin: it runs its own scripts but can't reach this page, its storage or
+ * its cookies, so the block tells its height by message, and hears by message when its theme
+ * changes. It fills its container, or takes `fit`'s width, scaled.
  */
 export function BlockPreview({
   name,
   title,
   fit,
+  theme,
 }: {
   name: string;
   title: string;
   /** The preview's own width in px and the scale it is drawn at. */
   fit?: { width: number; scale: number };
+  /** The theme to draw it in; null while it isn't known yet, which holds the preview back. */
+  theme?: ShownTheme | null;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const frame = useRef<HTMLIFrameElement>(null);
@@ -40,8 +45,18 @@ export function BlockPreview({
   const [near, setNear] = useState(false);
   const [height, setHeight] = useState<number>();
   const [failed, setFailed] = useState(false);
-  const mode = useDarkMode() ? "dark" : "light";
-  const src = near ? `${blockPreviewUrl(name)}?mode=${mode}` : undefined;
+  const siteMode = useDarkMode() ? "dark" : "light";
+  // The page loads in the theme of that moment; a later one reaches it by message, in place.
+  const [loaded, setLoaded] = useState<ShownTheme>();
+  if (near && theme && !loaded) setLoaded(theme);
+  const address = (query: Record<string, string>) =>
+    `${blockPreviewUrl(name)}?${new URLSearchParams(query)}`;
+  const src =
+    theme === undefined
+      ? near
+        ? address({ mode: siteMode })
+        : undefined
+      : loaded && address({ theme: loaded.theme, mode: loaded.mode });
 
   useEffect(() => {
     if (!box.current) return;
@@ -73,6 +88,15 @@ export function BlockPreview({
       clearTimeout(timer.current);
     };
   }, [name]);
+
+  // A preview that has said its height is listening. Its frame has no origin of its own to name.
+  const listening = height !== undefined;
+  const css = theme?.css;
+  const mode = theme?.mode;
+  useEffect(() => {
+    if (!listening || css === undefined || mode === undefined) return;
+    frame.current?.contentWindow?.postMessage(tokensMessage(css, mode), "*");
+  }, [listening, css, mode]);
 
   // A new address is a new page, which has to say its height again.
   useEffect(() => {

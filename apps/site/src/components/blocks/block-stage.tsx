@@ -7,6 +7,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { MonitorIcon, PhoneIcon, TabletIcon } from "@/components/site/icons";
 import { type PreviewDevice, previewDevice, previewDevices, previewFit } from "@/lib/blocks";
 import { BlockPreview } from "./block-preview";
+import { useShownTheme } from "./block-theme";
 
 const icons = { desktop: MonitorIcon, tablet: TabletIcon, phone: PhoneIcon } as const;
 
@@ -72,6 +73,7 @@ export function DeviceToggle() {
 function Stage({ name, title, device }: { name: string; title: string; device: PreviewDevice }) {
   const stage = useRef<HTMLElement>(null);
   const [room, setRoom] = useState(0);
+  const theme = useShownTheme();
   useEffect(() => {
     if (!stage.current) return;
     const observer = new ResizeObserver(([entry]) => setRoom(entry?.contentRect.width ?? 0));
@@ -86,7 +88,12 @@ function Stage({ name, title, device }: { name: string; title: string; device: P
       data-device={device}
       className="overflow-hidden rounded-card border border-border bg-background-sunken"
     >
-      <BlockPreview name={name} title={title} fit={previewFit(device, room)} />
+      <BlockPreview
+        name={name}
+        title={title}
+        fit={previewFit(device, room)}
+        theme={theme ?? null}
+      />
     </section>
   );
 }

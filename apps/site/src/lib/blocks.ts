@@ -55,6 +55,8 @@ export interface Block {
   thumbnail: string | undefined;
   /** Whether it reads right to left as well. */
   rtl: boolean;
+  /** Whether it has a dark version. */
+  darkMode: boolean;
   /** The day it last changed, such as `2026-12-18`. */
   updatedAt: string | undefined;
 }
@@ -104,6 +106,7 @@ export function galleryBlocks(items: readonly RegistryItem[]): Block[] {
         status: item.status === "internal" || item.status === "preview" ? item.status : "stable",
         thumbnail: text(item.meta.thumbnail),
         rtl: item.meta.rtl === true,
+        darkMode: item.meta.darkMode === true,
         updatedAt: text(item.meta.updatedAt),
       },
     ];
