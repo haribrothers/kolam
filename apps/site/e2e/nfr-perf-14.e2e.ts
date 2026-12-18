@@ -5,7 +5,7 @@ import { libraryItems } from "./support/library-rules";
 // seconds, with no long task over 50 ms, on a processor slowed four times. One item at a time, as
 // items side by side would slow each other. Tagged @perf, so it runs each night and on its own with
 // `pnpm exec playwright test --grep @perf nfr-perf-14`.
-test.describe.configure({ mode: "serial", retries: 1 });
+test.describe.configure({ mode: "default", retries: 1 });
 test.use({ viewport: { width: 1280, height: 800 } });
 
 for (const item of (await libraryItems()).filter(({ effect }) => !effect)) {

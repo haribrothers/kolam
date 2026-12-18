@@ -518,14 +518,20 @@ export function useBackground<S extends object>(
       fail();
     };
     surface.addEventListener("webglcontextlost", lost);
-    latest.current.load().then((create) => {
+    const start = async () => {
+      const create = await latest.current.load();
       if (stopped) return;
       const made = create(surface);
       if (!made) return fail();
+      // Compiling a shader takes a while on a slow processor, so the first frame is drawn in a task
+      // of its own and the page can answer in between.
+      await new Promise((next) => setTimeout(next));
+      if (stopped) return made.release?.();
       const now = latest.current;
       engine.current = runPainter(box, surface, made, now);
       engine.current.mode(now.running, now.still);
-    }, fail);
+    };
+    start().catch(fail);
     return () => {
       stopped = true;
       surface.removeEventListener("webglcontextlost", lost);
