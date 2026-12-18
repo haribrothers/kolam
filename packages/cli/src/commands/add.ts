@@ -28,7 +28,7 @@ export async function add(ctx: Context, options: AddOptions, refs: string[]): Pr
       `Using the registry at ${resolveRegistry({ url: ctx.options.registry, env: ctx.env }).baseUrl}`,
     );
   }
-  const all = await resolveAll(ctx, config, lock, refs);
+  const all = await resolveAll(ctx, config, lock, refs, { newerUses: true });
   for (const entry of all) checkStatus(ctx, config, entry);
   // A look writes the look block, not files.
   const looks = all.filter((entry) => entry.item.kind === "look");

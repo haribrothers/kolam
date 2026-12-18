@@ -15,6 +15,7 @@ import {
   useCandidates,
 } from "@kolamui/registry";
 import type { KolamJson, KolamLock, LockedItem, RegistryItem } from "@kolamui/schema";
+import semver from "semver";
 import type { Context } from "./context";
 import type { Resolved, Source } from "./install";
 
@@ -173,12 +174,36 @@ function usedSources(ref: string, parent: Source, ctx: Context, config: KolamJso
   });
 }
 
-/** Fetches the requested items and everything they use, dependencies first, each once. */
+/**
+ * The registry's version of an installed item when it is newer than the one in the lock. An item
+ * the registry no longer has stays as it is.
+ */
+async function newerVersion(
+  ctx: Context,
+  source: Source,
+  locked: LockedItem,
+): Promise<RegistryItem | undefined> {
+  try {
+    const item = await loadItem(ctx, source);
+    const known = semver.valid(item.version) && semver.valid(locked.version);
+    return known && semver.gt(item.version, locked.version) ? item : undefined;
+  } catch (error) {
+    if (isKolamError(error) && error.code === "E_NOT_FOUND") return undefined;
+    throw error;
+  }
+}
+
+/**
+ * Fetches the requested items and everything they use, dependencies first, each once. An item
+ * they use that is already installed is left out, unless `newerUses` asks for the ones the registry
+ * has a newer version of, to merge into the project's copies.
+ */
 export async function resolveAll(
   ctx: Context,
   config: KolamJson,
   lock: KolamLock,
   refs: string[],
+  options: { newerUses?: boolean } = {},
 ): Promise<Resolved[]> {
   const order: Resolved[] = [];
   const seen = new Set<string>();
@@ -197,7 +222,6 @@ export async function resolveAll(
     seen.add(source.id);
     // An item named on the command line counts as asked for, even when another one uses it.
     const isRequested = requested || asked.has(source.id);
-    if (!isRequested && lock.items[source.id]) return;
     const item = loaded ?? (await loadItem(ctx, source));
     const resolved: Resolved = {
       source,
@@ -213,8 +237,17 @@ export async function resolveAll(
 
   const visitUsed = async (ref: string, parent: Source, neededBy: Resolved["neededBy"]) => {
     const candidates = usedSources(ref, parent, ctx, config);
-    // Installed items are left alone, whichever registry they came from.
-    if (candidates.some((c) => seen.has(c.id) || (!asked.has(c.id) && lock.items[c.id]))) return;
+    if (candidates.some((c) => seen.has(c.id))) return;
+    // An installed item keeps the registry it came from.
+    const installed = candidates.find((c) => !asked.has(c.id) && lock.items[c.id]);
+    if (installed) {
+      const newer = options.newerUses
+        ? await newerVersion(ctx, installed, lock.items[installed.id] as LockedItem)
+        : undefined;
+      if (newer) await visit(installed, false, neededBy, newer);
+      else seen.add(installed.id);
+      return;
+    }
     for (const [index, candidate] of candidates.entries()) {
       let item: RegistryItem;
       try {
