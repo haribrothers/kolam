@@ -107,6 +107,8 @@ export interface AnimationPlaygroundProps {
   layout?: PlaygroundStageProps["layout"];
   /** A line between the bar and the stage, such as what this browser can't show. */
   notice?: ReactNode;
+  /** More buttons for the bar, such as a background's Download; `off` while the code shows. */
+  actions?: (off: boolean) => ReactNode;
   /** Called after any change and by Replay, for an item that plays again each time. */
   onPlay?: () => void;
 }
@@ -133,6 +135,7 @@ export function AnimationPlayground({
   children,
   layout,
   notice,
+  actions,
   onPlay,
 }: AnimationPlaygroundProps) {
   const { settings, update } = usePreviewSettings();
@@ -175,6 +178,7 @@ export function AnimationPlayground({
       }
       actions={
         <div className="ms-auto flex items-center gap-2">
+          {actions?.(tab === "code")}
           {expanded ? null : <ExpandLink href={expandedHref(path, query)} />}
           <Button
             variant="outline"

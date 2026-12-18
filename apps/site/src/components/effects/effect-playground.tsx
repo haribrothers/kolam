@@ -1,7 +1,9 @@
 "use client";
 
+import { useReducedMotion } from "@kolamui/motion";
 import type { EffectPreset } from "@kolamui/schema";
 import { useMemo } from "react";
+import { BackgroundDownload } from "@/components/background-download/background-download";
 import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
@@ -56,6 +58,7 @@ export function EffectPlayground({
   const sample = stageSamples[name];
   const stage = useMemo(() => (sample ? [sample] : noSample), [sample]);
   const state = usePlaygroundState({ controls, presets, stage, themes });
+  const reduced = useReducedMotion();
   const Sample = effectSamples[name];
   const content = sample ? state.applied[sample.prop] : undefined;
 
@@ -71,6 +74,18 @@ export function EffectPlayground({
       hints={effectHints(name, state.applied)}
       note={reducedMotionLine(reducedMotion)}
       layout={background ? "fill" : "centre"}
+      actions={
+        background
+          ? (off) => (
+              <BackgroundDownload
+                name={name}
+                settings={state.applied}
+                reduced={reduced || state.view.reduced}
+                disabled={off}
+              />
+            )
+          : undefined
+      }
       code={
         <CodePanel
           code={playgroundCode(

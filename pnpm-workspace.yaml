@@ -86,6 +86,8 @@ catalog:
   diff: ~9.0.0
   fumadocs-core: ~16.19.11
   fumadocs-mdx: ~15.6.6
+  gifenc: ~1.0.3
+  mediabunny: ~1.66.8
   fast-check: ~4.11.0
   jsdom: ~31.0.1
   libphonenumber-js: ~1.13.17
