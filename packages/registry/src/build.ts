@@ -133,6 +133,10 @@ const SECRET_CONTENT = [
 ];
 const SOURCE_FILE = /\.(?:[cm]?[jt]sx?|css)$/;
 
+/** An import of three.js, or a part of it, that isn't types only or a dynamic `import()`. */
+const STATIC_THREE =
+  /^\s*(?:import|export)\s+(?!type\b)(?:[^"'();]*\bfrom\s+)?["']three(?:\/[^"']*)?["']/m;
+
 /** Item kinds whose source must read border widths, shadows and backdrop filters from tokens. */
 const SURFACE_KINDS: readonly string[] = ["component", "block", "template"];
 
@@ -331,12 +335,29 @@ export async function checkRegistry(
     const allFiles = tagged.map((entry) => entry.file);
     checkAssets(allFiles, problems, item.name, at);
     // Components, blocks and templates read borders, shadows and filters from tokens so a look
-    // restyles them; effects and motion presets draw and animate their own.
+    // restyles them. Effects draw their own borders and filters, but their shadows are tokens too;
+    // motion presets animate all three.
+    if (item.packages?.some((name) => /^three(?:@|$)/.test(name))) {
+      for (const { file, key } of tagged) {
+        if (file.encoding === "base64" || !STATIC_THREE.test(file.content)) continue;
+        add(
+          problems,
+          "files",
+          "files",
+          `${itemSources.get(key) ?? file.path} imports three at the top. Load it with import("three") when the scene first comes into view, so pages that don't show it never fetch it.`,
+        );
+      }
+    }
     const surfaces = SURFACE_KINDS.includes(item.kind);
+    const shadows = item.kind === "effect";
     for (const { file, key } of tagged) {
       if (file.encoding === "base64" || !SOURCE_FILE.test(file.path)) continue;
       const from = itemSources.get(key) ?? file.path;
-      for (const value of findRawValues(file.content, { sizes: true, surfaces })) {
+      for (const value of findRawValues(file.content, {
+        sizes: true,
+        surfaces: surfaces || shadows,
+      })) {
+        if (shadows && (value.kind === "border" || value.kind === "filter")) continue;
         // A preset's durations are reported by its own check, with the nearest token.
         if (item.kind === "motion-preset" && value.kind === "duration") continue;
         rawValues.push({ ...value, item: item.name, file: from });

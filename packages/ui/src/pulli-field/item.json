@@ -9,7 +9,7 @@
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
-    "tags": [],
+    "tags": ["particles"],
     "reducedMotion": "Every dot rests in the dot colour and no waves or click ripples run.",
     "keywords": ["background", "dot grid", "kolam", "ripple", "wave", "pattern", "effect"]
   },

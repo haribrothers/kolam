@@ -303,7 +303,7 @@ const blobsCss = `
   aspect-ratio: 1;
   border-radius: var(--radius-full);
   filter: blur(60px);
-  animation: looks-blob-drift 18s ease-in-out infinite alternate;
+  animation: looks-blob-drift calc(var(--duration-loop) * 11.25) ease-in-out infinite alternate;
 }
 [data-looks-blobs][data-paused] > span {
   animation-play-state: paused;
@@ -362,7 +362,7 @@ function BlobsBackground() {
             bottom: "-20%",
             background: "var(--chart-2)",
             opacity: 0.6,
-            animationDuration: "22s",
+            animationDuration: "calc(var(--duration-loop) * 13.75)",
             animationDirection: "alternate-reverse",
           })}
           {spot({
@@ -371,7 +371,7 @@ function BlobsBackground() {
             top: "30%",
             background: "var(--chart-3)",
             opacity: 0.45,
-            animationDuration: "26s",
+            animationDuration: "calc(var(--duration-loop) * 16.25)",
           })}
         </div>
       </div>

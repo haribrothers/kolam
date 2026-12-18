@@ -1,7 +1,8 @@
 // Runs before every site build. Fails the build on a docs page with a bad `release` or `phase`,
 // a link to a page that the build leaves out (from the docs, the changelog or the roadmap), a
 // heading inside <WhenShipped>, a roadmap that isn't valid or names a plan before pricing is
-// public, and, on production builds, a legal page that still holds a placeholder. Staging builds
+// public, a motion-library item without a card or a scene in its gallery, and, on production
+// builds, a legal page that still holds a placeholder. Staging builds
 // only warn about links to missing pages and placeholders.
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -136,9 +137,51 @@ export async function checkContent(
   };
 }
 
+/**
+ * The motion-library items under `uiRoot` (packages/ui) that their gallery can't show: each needs
+ * a card, and a scene, which holds the item's poster frame until it plays. Read as text, since
+ * the scenes are client components.
+ */
+export async function checkGallery(root: string, uiRoot: string): Promise<string[]> {
+  const read = (file: string) => readFile(path.join(root, "src", file), "utf8");
+  const scenes = new Set(
+    [
+      ...((await read("components/effects/scenes/scenes.tsx"))
+        .split("export const galleryScenes")[1]
+        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
+      ...((await read("components/effects/scenes/component-effect-scenes.tsx"))
+        .split("export const componentEffectScenes")[1]
+        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
+    ].map((match) => match[1]),
+  );
+  const cards = new Set(
+    [...(await read("lib/effects-gallery.ts")).matchAll(/^ {4}name: "([a-z0-9-]+)"/gm)].map(
+      (match) => match[1],
+    ),
+  );
+  const errors: string[] = [];
+  const folders = ["src", "effects"].map((folder) => walk(path.join(uiRoot, folder)));
+  for (const file of (await Promise.all(folders)).flat()) {
+    if (path.basename(file) !== "item.json") continue;
+    const item = JSON.parse(await readFile(file, "utf8")) as {
+      name: string;
+      kind: string;
+      meta?: { family?: string };
+    };
+    if (item.kind !== "effect" && !item.meta?.family) continue;
+    // A component effect's card is made from its item.json.
+    if (item.kind !== "effect" && !cards.has(item.name))
+      errors.push(`${item.name} has no card in src/lib/effects-gallery.ts.`);
+    if (!scenes.has(item.name))
+      errors.push(`${item.name} has no gallery scene, which also draws its poster frame.`);
+  }
+  return errors;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
   const environment = siteEnvironmentFromEnv(process.env);
   const { errors, warnings } = await checkContent(siteRoot, environment, process.env);
+  errors.push(...(await checkGallery(siteRoot, path.resolve(siteRoot, "../../packages/ui"))));
   for (const warning of warnings) console.warn(`! ${warning}`);
   if (errors.length > 0) {
     console.error(

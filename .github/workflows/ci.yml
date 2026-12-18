@@ -85,6 +85,31 @@ jobs:
       # Fails when a published package changed without a changeset.
       - run: pnpm changeset status --since=origin/${{ github.base_ref }}
 
+  motion-release:
+    name: Motion release
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      # A motion item that leaves internal needs a record of the testing people did. The
+      # description is read now, not from the event, so an edit counts when the job runs again.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          PR_BODY="$(gh pr view "$PR" --json body --jq .body)"
+          export PR_BODY
+          node scripts/checks/check-motion-release.mjs "$BASE"
+
   unit:
     name: Unit and component tests
     runs-on: ubuntu-latest
@@ -250,6 +275,7 @@ jobs:
         lint,
         typecheck,
         changeset,
+        motion-release,
         unit,
         registry,
         a11y,
