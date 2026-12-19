@@ -45,6 +45,7 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     },
     controls: {},
     onlyWith: {
+      markWidth: { prop: "mark", values: ["slat"] },
       markHeight: { prop: "mark", values: ["slat"] },
       lean: { prop: "mark", values: ["slat"] },
       characters: { prop: "mark", values: ["glyph"] },

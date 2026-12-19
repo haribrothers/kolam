@@ -80,13 +80,14 @@ describe("US-MOT-71 PulliRelief", () => {
     expect(box()).toHaveAttribute("data-still");
   });
 
-  it("offers its seven presets, the first of them its defaults, and one made for each surface", () => {
+  it("offers its eight presets, the first of them its defaults, and one made for each surface", () => {
     expect(Object.keys(pulliReliefPresets)).toEqual([
       "draped-silk",
       "marina-swell",
       "temple-pond",
       "loom-lines",
       "meter-wall",
+      "lamp-wall",
       "monsoon-cloud",
       "mixed-marks",
     ]);

@@ -131,15 +131,16 @@ void main() {
 }`;
 
 // The marks. uMark is the kind, where 8 mixes circles, squares and triangles; uForm is size, roundness,
-// variety and growth; uFinish is opacity, grain, glow and how many glyphs there are. A line runs on
-// through its cells, so its width changes smoothly, and a glyph is the denser the more lit its place.
+// variety and growth; uSlat is a slat's lean and width; uFinish is opacity, grain, glow and how many
+// glyphs there are. A line runs on through its cells, so its width changes smoothly, and a glyph is
+// the denser the more lit its place.
 // The soft light between the marks is the same small picture seen out of focus.
 const markShader = `${shaderKit}
 uniform sampler2D uField, uWordCut, uGlyphs;
 uniform int uMark;
 uniform vec4 uGrid, uForm, uFinish;
-uniform vec2 uCells;
-uniform float uWord, uLean, uShaded;
+uniform vec2 uCells, uSlat;
+uniform float uWord, uShaded;
 float boxed(vec2 p, vec2 b, float r) {
   r *= min(b.x, b.y);
   vec2 d = abs(p) - b + r;
@@ -167,7 +168,7 @@ float covered(vec2 d, vec4 f, vec2 cell) {
   else if (kind == 1) {
     float lean = (f.a - 0.5) * 2.0;
     d = turned(-lean * 1.1) * d;
-    far = boxed(d, vec2(s * 0.5, s * uGrid.y / uGrid.x), uForm.y);
+    far = boxed(d, vec2(s * uSlat.y, s * uGrid.y / uGrid.x), uForm.y);
   } else if (kind == 2) far = boxed(d, vec2(s), uForm.y);
   else if (kind == 3) far = pointed(d, s * 1.35, uForm.y);
   else if (kind == 4) far = (abs(d.x) + abs(d.y) - s * 1.1 * (1.0 - 0.25 * uForm.y)) * 0.707 - s * 0.18 * uForm.y;
@@ -191,7 +192,7 @@ void main() {
     ink = covered(d, f, vec2(0, cell.y));
   } else {
     ink = covered(d, f, cell);
-    if (uMark == 1 && uLean > 0.0)
+    if (uMark == 1 && uSlat.x > 0.0)
       for (float i = -1.0; i < 2.0; i += 2.0) {
         vec4 next = texelFetch(uField, ivec2(cell) + ivec2(i, 0), 0);
         float more = covered(d - vec2(i * uGrid.x, 0), next, cell + vec2(i, 0));
@@ -357,14 +358,13 @@ export const pulliRelief = (
     gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
     gl.viewport(0, 0, columns, rows);
     const shared = {
-      uResolution: [w, h],
+      ...shaderUniforms(scene),
       uTime: now.time,
       uGrid: grid,
       uWord: look.cutout ? 1 : 0,
     };
     light.set({
       ...shared,
-      uMirror: scene.rtl ? 1 : 0,
       uSoft: 1,
       uShading: shadings.indexOf(look.shading),
       uFade: fades.indexOf(look.fade),
@@ -405,7 +405,6 @@ export const pulliRelief = (
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     bind(0);
     surface.set({
-      ...shaderUniforms(scene),
       ...shared,
       uField: 0,
       uWordCut: 2,
@@ -416,7 +415,7 @@ export const pulliRelief = (
       uForm: [look.markSize, look.roundness, look.sizeVariety, look.growth],
       uFinish: [look.opacity, look.grain, look.glow, Math.max(1, [...look.characters].length)],
       uCells: [columns, rows],
-      uLean: look.lean,
+      uSlat: [look.lean, look.markWidth],
       uShaded: look.shading === "none" ? 0 : 1,
     });
     surface.draw();
@@ -475,7 +474,7 @@ export const pulliRelief = (
     },
     save: () => structuredClone(moment),
     restore(saved) {
-      moment = { ...moment, ...structuredClone(saved as Moment) };
+      moment = structuredClone(saved as Moment);
     },
     release() {
       for (const { texture } of pictures.values()) if (texture) gl.deleteTexture(texture);

@@ -35,6 +35,13 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0.9)
     .meta({ label: "Mark size", group: "Marks" }),
+  markWidth: z
+    .number()
+    .min(0.2)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.5)
+    .meta({ label: "Mark width", group: "Marks" }),
   markHeight: z
     .number()
     .min(1)

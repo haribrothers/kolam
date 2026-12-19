@@ -28,6 +28,7 @@ const presets = [
   "temple-pond",
   "loom-lines",
   "meter-wall",
+  "lamp-wall",
   "monsoon-cloud",
   "mixed-marks",
 ] as const;

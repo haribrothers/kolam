@@ -1,15 +1,10 @@
 "use client";
 
 import { type RefObject, useRef, useState } from "react";
-import {
-  clamp,
-  type QuietProps,
-  useBackground,
-  useQuietMask,
-} from "../../lib/background/background";
+import { type QuietProps, useBackground, useQuietMask } from "../../lib/background/background";
 import { tokenColor } from "../../system/color";
 import { useOnScreen, useStill } from "../../system/effect";
-import { withPreset } from "../../system/preset";
+import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { pulliReliefHomes, pulliReliefPresets } from "./presets";
 import {
@@ -33,6 +28,7 @@ const surfaceEngines = {
 const limits: Readonly<Record<string, readonly [number, number]>> = {
   cell: [2, 40],
   markSize: [0.1, 1],
+  markWidth: [0.2, 1],
   markHeight: [1, 4],
   scale: [0.25, 4],
   height: [0, 2],
@@ -57,6 +53,65 @@ const limits: Readonly<Record<string, readonly [number, number]>> = {
   autoRing: [0, 60],
   cutoutSize: [0.1, 1],
   entranceTime: [0.1, 10],
+};
+
+/** What a setting is when neither the props nor the preset say. */
+const defaults: PulliReliefLook = {
+  mark: "pulli",
+  surface: "cloth",
+  cell: 10,
+  markSize: 0.9,
+  markWidth: 0.5,
+  markHeight: 1,
+  roundness: 0.75,
+  sizeVariety: 0,
+  growth: 0.6,
+  characters: ".:-+*o%#@",
+  scale: 1,
+  height: 0.9,
+  crest: 0.4,
+  detail: 0.3,
+  density: 1,
+  seed: 0,
+  recede: 0,
+  tiltX: 0,
+  tiltY: 0,
+  haze: 0.5,
+  lightAngle: 0,
+  shine: 0.8,
+  contrast: 1.2,
+  brightness: 0,
+  glow: 0.3,
+  twinkle: 0,
+  shading: "none",
+  tones: 4,
+  color1: "foreground",
+  color2: "accent",
+  color3: "none",
+  color4: "none",
+  ground: "transparent",
+  opacity: 1,
+  grain: 0,
+  speed: 1,
+  direction: 20,
+  drift: 0,
+  pointerEffect: "stir",
+  pointerSize: 60,
+  pointerPull: 0.6,
+  trail: 1.2,
+  swirl: 0,
+  lean: 0,
+  clickRing: true,
+  ringSpeed: 1,
+  ringWidth: 1,
+  ringStrength: 1,
+  autoRing: 0,
+  cutout: "",
+  cutoutSize: 0.6,
+  fade: "edges",
+  fadeSize: 0.4,
+  entrance: true,
+  entranceTime: 1.5,
 };
 
 interface ReliefDrawingProps {
@@ -107,62 +162,16 @@ export function PulliRelief(props: PulliReliefProps) {
     pulliReliefPresets,
   );
   // What is left open comes from the preset made for the surface.
+  const { look, others } = splitLook(
+    withPreset<PulliReliefProps>(
+      { ...asked, preset: pulliReliefHomes[asked.surface ?? "cloth"] },
+      pulliReliefPresets,
+    ),
+    defaults,
+    limits,
+  );
   const {
-    mark = "pulli",
-    surface = "cloth",
-    cell = 10,
-    markSize = 0.9,
-    markHeight = 1,
-    roundness = 0.75,
-    sizeVariety = 0,
-    growth = 0.6,
-    characters = ".:-+*o%#@",
-    scale = 1,
-    height = 0.9,
-    crest = 0.4,
-    detail = 0.3,
-    density = 1,
-    seed = 0,
-    recede = 0,
-    tiltX = 0,
-    tiltY = 0,
-    haze = 0.5,
-    lightAngle = 0,
-    shine = 0.8,
-    contrast = 1.2,
-    brightness = 0,
-    glow = 0.3,
-    twinkle = 0,
-    shading = "none",
-    tones = 4,
-    color1 = "foreground",
-    color2 = "accent",
-    color3 = "none",
-    color4 = "none",
-    ground = "transparent",
-    opacity = 1,
-    grain = 0,
-    speed = 1,
-    direction = 20,
-    drift = 0,
     paused = false,
-    pointerEffect = "stir",
-    pointerSize = 60,
-    pointerPull = 0.6,
-    trail = 1.2,
-    swirl = 0,
-    lean = 0,
-    clickRing = true,
-    ringSpeed = 1,
-    ringWidth = 1,
-    ringStrength = 1,
-    autoRing = 0,
-    cutout = "",
-    cutoutSize = 0.6,
-    fade = "edges",
-    fadeSize = 0.4,
-    entrance = true,
-    entranceTime = 1.5,
     quietZone = "soft",
     quietPadding = 16,
     quietFeather = 80,
@@ -172,76 +181,11 @@ export function PulliRelief(props: PulliReliefProps) {
     children,
     ref,
     ...rest
-  } = withPreset<PulliReliefProps>(
-    { ...asked, preset: pulliReliefHomes[asked.surface ?? "cloth"] },
-    pulliReliefPresets,
-  );
+  } = others;
   const own = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
   const styles = pulliReliefStyles();
-  const given: PulliReliefLook = {
-    mark,
-    surface,
-    cell,
-    markSize,
-    markHeight,
-    roundness,
-    sizeVariety,
-    growth,
-    characters,
-    scale,
-    height,
-    crest,
-    detail,
-    density,
-    seed,
-    recede,
-    tiltX,
-    tiltY,
-    haze,
-    lightAngle,
-    shine,
-    contrast,
-    brightness,
-    glow,
-    twinkle,
-    shading,
-    tones,
-    color1,
-    color2,
-    color3,
-    color4,
-    ground,
-    opacity,
-    grain,
-    speed,
-    direction,
-    drift,
-    pointerEffect,
-    pointerSize,
-    pointerPull,
-    trail,
-    swirl,
-    lean,
-    clickRing,
-    ringSpeed,
-    ringWidth,
-    ringStrength,
-    autoRing,
-    cutout,
-    cutoutSize,
-    fade,
-    fadeSize,
-    entrance,
-    entranceTime,
-  };
-  const look = Object.fromEntries(
-    Object.entries(given).map(([name, value]) => [
-      name,
-      typeof value === "number" ? clamp(value, ...(limits[name] ?? [0, 1])) : value,
-    ]),
-  ) as PulliReliefLook;
   const quiet: QuietProps = { quietZone, quietPadding, quietFeather, quietShape };
 
   return (
@@ -249,14 +193,18 @@ export function PulliRelief(props: PulliReliefProps) {
       {...rest}
       ref={shareRef(own, ref)}
       data-slot="pulli-relief"
-      data-surface={surface}
+      data-surface={look.surface}
       data-still={still ? "" : undefined}
       data-paused={onScreen && !paused ? undefined : ""}
       className={styles.root({ className })}
-      style={ground === "transparent" ? style : { backgroundColor: tokenColor(ground), ...style }}
+      style={
+        look.ground === "transparent"
+          ? style
+          : { backgroundColor: tokenColor(look.ground), ...style }
+      }
     >
       <ReliefDrawing
-        key={surface}
+        key={look.surface}
         box={own}
         look={look}
         quiet={quiet}
@@ -264,7 +212,7 @@ export function PulliRelief(props: PulliReliefProps) {
         still={still}
         paused={paused}
       />
-      {cutout ? <span className={styles.word()}>{cutout}</span> : null}
+      {look.cutout ? <span className={styles.word()}>{look.cutout}</span> : null}
       {children}
     </div>
   );

@@ -23,6 +23,7 @@ export interface PulliReliefProps extends ComponentProps<"div"> {
     | "temple-pond"
     | "loom-lines"
     | "meter-wall"
+    | "lamp-wall"
     | "monsoon-cloud"
     | "mixed-marks";
   /** The mark the surface is drawn in. */
@@ -43,6 +44,8 @@ export interface PulliReliefProps extends ComponentProps<"div"> {
   cell?: number;
   /** How much of its space the largest mark fills: 0.1 to 1. */
   markSize?: number;
+  /** slat: how much of the width of its space it fills: 0.2 to 1. */
+  markWidth?: number;
   /** slat: how many times taller than wide its space is: 1 to 4. */
   markHeight?: number;
   /** How round the corners are: 0 to 1. */
