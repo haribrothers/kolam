@@ -177,6 +177,67 @@ describe("US-MOT-27 what every canvas background shares", () => {
   });
 });
 
+describe("US-MOT-27 a background's first frame", () => {
+  it("shows canvases that start together only once all of them are ready", async () => {
+    const first = recorder();
+    const second = recorder();
+    let finish = () => {};
+    const slow = new Promise<void>((done) => {
+      finish = done;
+    });
+    const ready = vi.fn(() => slow);
+    render(
+      <>
+        <Box create={async () => () => first.painter} />
+        <Box create={async () => () => ({ ...second.painter, ready })} />
+      </>,
+    );
+    await waitFor(() => expect(ready).toHaveBeenCalled());
+    const canvases = [...document.querySelectorAll("canvas")];
+    expect(canvases.map((canvas) => canvas.style.display)).toEqual(["none", "none"]);
+    expect(first.log.draws).toBe(0);
+    finish();
+    await waitFor(() => expect(first.log.draws * second.log.draws).toBeGreaterThan(0));
+    expect(canvases.map((canvas) => canvas.style.display)).toEqual(["", ""]);
+  });
+
+  it("draws a still frame without getting ready to move", async () => {
+    const { painter, log } = recorder();
+    const ready = vi.fn(async () => {});
+    render(<Box create={async () => () => ({ ...painter, ready })} still />);
+    await waitFor(() => expect(log.draws).toBeGreaterThan(0));
+    expect(ready).not.toHaveBeenCalled();
+  });
+
+  it("measures again when a font arrives, if it writes", async () => {
+    const fonts = new EventTarget();
+    Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+    try {
+      const writer = recorder();
+      const other = recorder();
+      const { unmount } = render(
+        <>
+          <Box create={async () => () => ({ ...writer.painter, writes: true })} still />
+          <Box create={async () => () => other.painter} still />
+        </>,
+      );
+      await waitFor(() => expect(writer.log.draws * other.log.draws).toBeGreaterThan(0));
+      play(1);
+      const before = { writer: writer.log.prepared, other: other.log.prepared };
+      fonts.dispatchEvent(new Event("loadingdone"));
+      play(1);
+      expect(writer.log.prepared).toBe(before.writer + 1);
+      expect(other.log.prepared).toBe(before.other);
+      unmount();
+      fonts.dispatchEvent(new Event("loadingdone"));
+      play(1);
+      expect(writer.log.prepared).toBe(before.writer + 1);
+    } finally {
+      Reflect.deleteProperty(document, "fonts");
+    }
+  });
+});
+
 describe("US-MOT-46 a lost drawing context", () => {
   it("comes back to life once, then stays on the fallback", async () => {
     stubCanvas();

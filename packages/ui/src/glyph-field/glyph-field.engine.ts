@@ -87,6 +87,7 @@ export const createGlyphField = (canvas: HTMLCanvasElement) => {
 
   return canvasPainter<GlyphFieldLook, Moment>(canvas, {
     start: () => ({ time: 0, real: 0 }),
+    writes: true,
     // Half way through the word, when it is spelled.
     rest: wordSeconds / 2,
     colors: ({ color, color2, color3, textColor }) =>

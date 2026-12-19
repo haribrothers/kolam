@@ -77,6 +77,10 @@ export interface BackgroundPainter<S> {
   colors(settings: S): string[];
   /** Runs before the first frame and when the settings, the colours or the size change. */
   prepare?(scene: BackgroundScene<S>): void;
+  /** It writes in the page's font, so it measures again when a font arrives. */
+  writes?: boolean;
+  /** Anything to finish before the first moving frame, such as timing the graphics card. */
+  ready?(): Promise<void>;
   /** Moves on by `seconds`, however many. */
   advance(seconds: number, scene: BackgroundScene<S>): void;
   /** Draws the moment it is at on a cleared canvas. */
@@ -467,6 +471,13 @@ function runPainter<S>(
   ] as const;
   for (const [type, listener] of listeners) host.addEventListener(type, listener);
 
+  const fonts = painter.writes ? document.fonts : undefined;
+  const measure = () => {
+    seen = "";
+    look();
+  };
+  fonts?.addEventListener?.("loadingdone", measure);
+
   moments.set(host, () => painter.save());
   const unfollow = follow(host, canvas.parentElement ?? canvas, look);
 
@@ -491,6 +502,7 @@ function runPainter<S>(
     },
     stop() {
       cancelAnimationFrame(frame);
+      fonts?.removeEventListener?.("loadingdone", measure);
       unfollow();
       for (const [type, listener] of listeners) host.removeEventListener(type, listener);
       moments.delete(host);
@@ -498,6 +510,14 @@ function runPainter<S>(
     },
   };
 }
+
+/** Gets a canvas's shader ready to draw without holding up the page, by its canvas. */
+const warmUps = new WeakMap<HTMLCanvasElement, () => Promise<void>>();
+
+/** The canvases getting ready to draw at the moment. */
+const starting = new Set<Promise<void>>();
+
+const nextTask = (wait = 0) => new Promise<void>((next) => setTimeout(next, wait));
 
 /**
  * Runs a background's painter on the canvas it returns a ref for. `load` fetches the painter's code
@@ -554,9 +574,27 @@ export function useBackground<S extends object>(
       if (stopped) return;
       const made = create(surface);
       if (!made) return fail();
-      // Compiling a shader takes a while on a slow processor, so the first frame is drawn in a task
-      // of its own and the page can answer in between.
-      await new Promise((next) => setTimeout(next));
+      // Getting a shader ready takes a while on a slow computer, and a page without a graphics card
+      // stands still until a canvas it shows has finished drawing. So the canvas is out of the page
+      // until it is ready, and the page can answer in between. A still frame is drawn only once, so
+      // it is drawn straight away.
+      if (latest.current.still) await nextTask();
+      else {
+        const warming = (async () => {
+          await (warmUps.get(surface)?.() ?? nextTask());
+          if (!stopped) await made.ready?.();
+        })();
+        starting.add(warming);
+        surface.style.display = "none";
+        try {
+          await warming.finally(() => starting.delete(warming));
+          // Canvases that start together show together, so one never waits on the next one's start.
+          // Two seconds at most, in case another one never gets ready.
+          await Promise.race([Promise.allSettled([...starting]), nextTask(2000)]);
+        } finally {
+          surface.style.removeProperty("display");
+        }
+      }
       if (stopped) return made.release?.();
       const now = latest.current;
       engine.current = runPainter(box, surface, made, now);
@@ -612,7 +650,7 @@ export const canvasPainter = <S, M extends PainterMoment = PainterMoment>(
     advance?(seconds: number, scene: BackgroundScene<S>, moment: M): void;
     prepare?(scene: BackgroundScene<S>, moment: M): void;
     press?(x: number, y: number, scene: BackgroundScene<S>, moment: M): void;
-  } & Pick<BackgroundPainter<S>, "colors" | "tints" | "period" | "release">,
+  } & Pick<BackgroundPainter<S>, "colors" | "tints" | "period" | "release" | "writes">,
 ): BackgroundPainter<S> | undefined => {
   const pen = canvas.getContext("2d");
   if (!pen) return undefined;
@@ -758,6 +796,31 @@ export const shaderProgram = (
   };
 };
 
+/** Waits until the graphics card has drawn what it was given, and says how many ms that took. */
+export const cardDone = async (gl: WebGL2RenderingContext): Promise<number> => {
+  const began = performance.now();
+  const done = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  // Two seconds at most: a card that never answers still gets to draw.
+  while (done && !gl.isContextLost() && performance.now() - began < 2000) {
+    await nextTask(1);
+    if (gl.getSyncParameter(done, gl.SYNC_STATUS) === gl.SIGNALED) break;
+  }
+  gl.deleteSync(done);
+  return performance.now() - began;
+};
+
+/**
+ * Draws one pixel and waits until the graphics card has done it: the card finishes preparing a
+ * shader on its first drawing.
+ */
+const warmUp = async (gl: WebGL2RenderingContext, program: ShaderProgram) => {
+  gl.viewport(0, 0, 1, 1);
+  program.set({});
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  await cardDone(gl);
+};
+
 /**
  * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
  * doesn't run there. Nothing is logged, since the background shows its fallback instead.
@@ -774,6 +837,7 @@ export const shaderSurface = (
   });
   const program = gl && shaderProgram(gl, fragmentShader);
   if (!gl || !program) return undefined;
+  warmUps.set(canvas, () => warmUp(gl, program));
   return {
     set: program.set,
     draw() {

@@ -46,6 +46,7 @@ export function recordGl() {
           };
         if (name === "drawArrays") return () => void log.draws++;
         if (name === "isContextLost") return () => false;
+        if (name === "getSyncParameter") return () => "SIGNALED";
         // Constants answer with their own name, methods with something to hold on to.
         return /^[A-Z0-9_]+$/.test(name) ? name : () => ({});
       },
