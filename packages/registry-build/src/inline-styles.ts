@@ -293,6 +293,20 @@ export function naturalCompare(a: string, b: string): number {
   return a.length - b.length;
 }
 
+/** The marks in a path, in the order import sorters put them: all before digits and letters. */
+const pathMarks = "/._-";
+
+/** Import paths in that order, so `./card.engine` comes before `./card-back.engine`. */
+export function comparePaths(a: string, b: string): number {
+  const at = [...a].findIndex((letter, i) => letter !== b[i]);
+  const [x, y] = [a[at], b[at]];
+  if (x === undefined || y === undefined) return naturalCompare(a, b);
+  const [markX, markY] = [pathMarks.indexOf(x), pathMarks.indexOf(y)];
+  if (markX < 0 && markY < 0) return naturalCompare(a, b);
+  if (markX < 0 || markY < 0) return markX < 0 ? 1 : -1;
+  return markX - markY;
+}
+
 /** The name a specifier compares by: its local name, so `RadarChart as Chart` sorts as `Chart`. */
 const sortName = (specifier: string) =>
   specifier
@@ -331,7 +345,7 @@ export function tidyImports(source: string): string {
     : [...parsed].sort((a, b) => {
         const group = importGroup(a.source as string) - importGroup(b.source as string);
         if (group !== 0) return group;
-        return naturalCompare(a.source as string, b.source as string);
+        return comparePaths(a.source as string, b.source as string);
       });
   const printed = ordered.map(({ statement }) => {
     const named = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+(["'][^"']+["']);?$/s.exec(statement);

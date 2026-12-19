@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readComponentDocs } from "../src/component-docs.ts";
 import { type EffectMeta, readEffectMeta } from "../src/effect-controls.ts";
 import {
+  comparePaths,
   inlineStyles,
   inlineSystem,
   linkBlockImports,
@@ -491,6 +492,11 @@ describe("tidyImports", () => {
         "",
       ].join("\n"),
     );
+  });
+
+  it("puts the marks in a path where import sorters do", () => {
+    const sorted = ["./a", "./a/d", "./a.c", "./a_f", "./a-b", "./a1", "./ab"];
+    expect([...sorted].reverse().sort(comparePaths)).toEqual(sorted);
   });
 
   it("keeps the order of a file with a side-effect import", () => {
