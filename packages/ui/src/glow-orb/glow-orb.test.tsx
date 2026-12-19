@@ -204,6 +204,17 @@ describe("US-MOT-54 GlowOrb", () => {
     expect(way()).toBeCloseTo(own, 1);
   });
 
+  it("comes down in detail where the frames are late, but never in a small box", () => {
+    const detail = (size: number) => {
+      const { scene, painter } = at("soft", {}, { width: size, height: size });
+      const first = painter.detail?.(scene.settings) ?? 0;
+      for (let frame = 0; frame < 40; frame++) painter.advance(0.06, scene);
+      return (painter.detail?.(scene.settings) ?? 0) / first;
+    };
+    expect(detail(800)).toBeLessThan(1);
+    expect(detail(64)).toBe(1);
+  });
+
   it("rings: shows fewer in a small box, and keeps them inside its sides", () => {
     const shown = (size: number) => {
       const here = at("rings", {}, { width: size, height: size }).play(0);

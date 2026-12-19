@@ -117,12 +117,13 @@ void main() {
     bright = bright * seen * mix(1.9 - 0.9 * smoothstep(-0.7, -0.95, y), 1.0, white0) * smoothstep(0.0, 0.5, uOpen) + 0.35 * pushed;
     white = clamp(white0 + 0.5 * pushed + (u.w > 0.96 ? 0.6 : 0.0), 0.0, 1.0);
   }
-  float half1 = max(1.25 * size * uPx, 0.75);
+  // Finer in a small orb, where they would be blocks.
+  float half1 = max(1.25 * size * uPx * min(1.0, uOrb * uResolution.y / uPx / 110.0), 0.5);
   vec2 at = vec2(0.5 * wide() + q.x * uOrb, 0.5 + q.y * uOrb) * uResolution.y;
   gl_PointSize = 2.0 * half1;
   gl_Position = vec4(at / uResolution * 2.0 - 1.0, 0, 1);
   vec3 hue = mix(mix(mix(uColors[0], uColors[1], smoothstep(-0.7, 0.7, side)), uColors[2], 0.3 * step(0.55, u.y)), uDark > 0.5 ? vec3(1) : uColors[0] * 0.5, 0.85 * white);
-  vHue = vec4(hue, clamp(bright, 0.0, 1.0) * min(1.0, half1));
+  vHue = vec4(hue, clamp(bright, 0.0, 1.0) * min(1.0, 1.3 * half1));
 }`;
 
 const speck = `

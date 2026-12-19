@@ -85,7 +85,8 @@ vec3 rings(vec2 q, vec2 h, float near, float dot1, out float hot) {
     // The innermost is nearly whole; the further out a ring is, the shorter it is.
     float flat1 = 0.004 + uRingMove.w * (0.045 + 0.24 * n);
     float shape = pow(side * side * (1.0 + flat1) / (side * side + flat1), 1.0 + 1.7 * uRingMove.w * n);
-    float wide1 = (0.002 + 0.022 * uRingForm.y) * shape * (0.4 + 0.6 * min(glow, 1.2)) * (1.0 + 1.4 * uRingHand.x * min(local, 1.0));
+    // Never thinner than a small orb can show.
+    float wide1 = max(0.002 + 0.022 * uRingForm.y, 0.9 * dot1) * shape * (0.4 + 0.6 * min(glow, 1.2)) * (1.0 + 1.4 * uRingHand.x * min(local, 1.0));
     float bright = shape * min((0.07 + glow) * (1.0 + 1.1 * uRingHand.y * local), 1.5);
     float s = r - r0 - 0.03 * uRingHand.x * local;
     float px = dot1 * mix(1.0, 1.0 / lean, abs(p.y) / max(r, 1e-4));

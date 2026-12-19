@@ -261,6 +261,8 @@ const qualityShare = (quality: LightLook["quality"]) =>
 const eases = [1, 0.75, 0.58, 0.45, 0.35];
 /** The most ms a frame may take before it comes down, leaving the page room in a 20 ms frame. */
 const pace = 11;
+/** A box this small, in square px, costs any card too little to come down for. */
+const small = 40_000;
 
 /**
  * A painter that draws with `paint` and finishes it with light. `rest` is the moment its still
@@ -436,6 +438,7 @@ export const lightPainter = <S extends LightLook>(
       // too long, so it starts at a size this card can keep. The canvas is out of the page for now.
       const { clientWidth = 1, clientHeight = 1 } = canvas.parentElement ?? {};
       const colors = part.colors(settings).map((): [number, number, number] => [128, 128, 128]);
+      const first = clientWidth * clientHeight < small ? 0 : eases.length - 1;
       const draw = (step: number) => {
         eased = step;
         const ratio = pixelRatio() * share(settings.quality, step);
@@ -456,13 +459,13 @@ export const lightPainter = <S extends LightLook>(
         };
         canvas.width = Math.round(scene.width * ratio);
         canvas.height = Math.round(scene.height * ratio);
-        if (step === eases.length - 1) part.prepare?.(scene);
+        if (step === first) part.prepare?.(scene);
         // Past its entrance, when everything it ever draws is there: a shader used for the first
         // time later on would hold up the page.
         render(scene, { ...start(), age: rest });
         return cardDone(gl);
       };
-      let step = eases.length - 1;
+      let step = first;
       await draw(step);
       // A busy page can make a frame late on a good card, so a size gets three tries, or two when it
       // is nowhere near.
@@ -478,8 +481,8 @@ export const lightPainter = <S extends LightLook>(
       eased = step;
       fresh = true;
     },
-    advance(seconds, { settings: look, pointer, height }) {
-      late = seconds > 0.034 ? late + 1 : Math.max(0, late - 0.5);
+    advance(seconds, { settings: look, pointer, width, height }) {
+      late = seconds > 0.034 && width * height >= small ? late + 1 : Math.max(0, late - 0.5);
       if (late > 12 && eased < eases.length - 1) [eased, late] = [eased + 1, 0];
       now.time += seconds * look.speed;
       now.age += seconds;
