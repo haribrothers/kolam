@@ -22,17 +22,20 @@ type Values = Record<string, number | readonly number[]>;
 
 /** The settings every such background has. */
 export interface LightLook {
-  quality: "low" | "medium" | "high";
+  /** Medium where the background has no such setting. */
+  quality?: "low" | "medium" | "high";
   brightness: number;
   glow: number;
   speed: number;
   grain: number;
   edgeFade: number;
   opacity: number;
-  seed: number;
+  seed?: number;
   followPointer: boolean;
   pointerPull: number;
   pointerSize: number;
+  /** Seconds it takes to catch up with the pointer, 0.09 unless it says. */
+  catchUp?: number;
   clickEffect: boolean;
   entrance: boolean;
 }
@@ -55,6 +58,8 @@ export interface LightMoment {
   x: number;
   y: number;
   near: number;
+  /** A press is held, for a background that answers one. */
+  held: boolean;
   waves: { x: number; y: number; age: number }[];
   trail: { x: number; y: number; heat: number }[];
 }
@@ -287,6 +292,7 @@ export const lightPainter = <S extends LightLook>(
     depth = false,
     writes = false,
     floor = 0,
+    holds,
   }: {
     rest?: number;
     trail?: number;
@@ -294,6 +300,8 @@ export const lightPainter = <S extends LightLook>(
     depth?: boolean;
     writes?: boolean;
     floor?: number;
+    /** Whether a press can be held. */
+    holds?: (settings: S) => boolean;
   } = {},
 ): BackgroundPainter<S> | undefined => {
   const surface = shaderSurface(canvas, finishShader);
@@ -310,6 +318,7 @@ export const lightPainter = <S extends LightLook>(
     x: 0.5,
     y: 0.5,
     near: 0,
+    held: false,
     waves: [],
     trail: [],
   });
@@ -350,7 +359,7 @@ export const lightPainter = <S extends LightLook>(
       uPx: ratio,
       uTime: moment.time,
       uDark: palette.dark ? 1 : 0,
-      uSeed: look.seed,
+      uSeed: look.seed ?? 108,
       uReach: 0.2 * look.pointerSize,
       uCount: Math.max(1, colors.length),
       uColors: Array.from(
@@ -477,7 +486,8 @@ export const lightPainter = <S extends LightLook>(
       if (here) {
         const [x, y] = [pointer.x / height, pointer.y / height];
         // It comes in where the pointer is rather than flying there from where it left.
-        const follow = now.near < 0.02 ? 1 : 1 - Math.exp(-seconds / 0.09);
+        const follow =
+          now.near < 0.02 ? 1 : 1 - Math.exp(-seconds / Math.max(0.01, look.catchUp ?? 0.09));
         now.x += (x - now.x) * follow;
         now.y += (y - now.y) * follow;
         const last = now.trail.at(-1);
@@ -499,7 +509,11 @@ export const lightPainter = <S extends LightLook>(
     },
     press(x, y, { settings, height }) {
       if (settings.clickEffect) strike(x / height, y / height);
-      return false;
+      now.held = holds?.(settings) ?? false;
+      return now.held;
+    },
+    letGo() {
+      now.held = false;
     },
     save: () => structuredClone(now),
     restore(saved) {
