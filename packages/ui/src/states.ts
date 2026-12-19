@@ -60,6 +60,8 @@ import { ImageRippleStates } from "./image-ripple/image-ripple.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
+import { InteractiveGridStates } from "./interactive-grid/interactive-grid.states";
+import { IsometricCubesStates } from "./isometric-cubes/isometric-cubes.states";
 import { ItemStates } from "./item/item.states";
 import { JaliLightStates } from "./jali-light/jali-light.states";
 import { KbdStates } from "./kbd/kbd.states";
@@ -84,6 +86,7 @@ import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PatternStates } from "./pattern/pattern.states";
+import { PerspectiveGridStates } from "./perspective-grid/perspective-grid.states";
 import { PetalDriftStates } from "./petal-drift/petal-drift.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
@@ -99,6 +102,7 @@ import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
 import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ResizableStates } from "./resizable/resizable.states";
+import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
@@ -197,6 +201,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
+  "interactive-grid": InteractiveGridStates,
+  "isometric-cubes": IsometricCubesStates,
   item: ItemStates,
   "jali-light": JaliLightStates,
   kbd: KbdStates,
@@ -221,6 +227,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "number-roll": NumberRollStates,
   pagination: PaginationStates,
   pattern: PatternStates,
+  "perspective-grid": PerspectiveGridStates,
   "petal-drift": PetalDriftStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
@@ -236,6 +243,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "rangoli-mandala": RangoliMandalaStates,
   "recurrence-editor": RecurrenceEditorStates,
   resizable: ResizableStates,
+  "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,
   "segmented-control": SegmentedControlStates,

@@ -1,0 +1,23 @@
+{
+  "name": "ripple-lines",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Ripple lines",
+  "summary": "Fine parallel lines that swell in slow waves, or drift loose and cross each other, drawn on a canvas.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "shaders",
+    "tags": [],
+    "reducedMotion": "The lines hold one still frame.",
+    "keywords": ["lines", "ripple", "swell", "strings", "line art", "water"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the lines are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it holds one still frame and ignores the pointer."
+  ]
+}

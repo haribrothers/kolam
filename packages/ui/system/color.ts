@@ -16,8 +16,13 @@ export const colorTokens = [
 /** A theme colour token name, such as `accent` or `chart-1`. */
 export type ColorToken = (typeof colorTokens)[number];
 
-/** The quiet neutrals some effects take too, for what rests in the background. */
-export const neutralTokens = ["faint-foreground", "muted-foreground", "border"] as const;
+/** The quiet colours some effects take too, for what rests in the background. */
+export const neutralTokens = [
+  "faint-foreground",
+  "muted-foreground",
+  "border",
+  "accent-subtle",
+] as const;
 
 /** Any CSS colour, such as `"#c2410c"`, for a colour the theme doesn't have. */
 export type CssColor = string & Record<never, never>;

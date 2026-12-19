@@ -20,6 +20,8 @@ import { Grain } from "@internal/ui/components/grain";
 import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { InteractiveGrid } from "@internal/ui/components/interactive-grid";
+import { IsometricCubes } from "@internal/ui/components/isometric-cubes";
 import { JaliLight } from "@internal/ui/components/jali-light";
 import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
@@ -32,12 +34,14 @@ import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
 import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { RippleLines } from "@internal/ui/components/ripple-lines";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { Spectrum } from "@internal/ui/components/spectrum";
@@ -188,6 +192,10 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "isometric-cubes": behindHero(IsometricCubes),
+  "perspective-grid": behindHero(PerspectiveGrid),
+  "ripple-lines": behindHero(RippleLines),
+  "interactive-grid": behindHero(InteractiveGrid),
   "glyph-field": behindHero(GlyphField),
   "contour-lines": behindHero(ContourLines),
   "athangudi-tiles": playsAgain(AthangudiTiles),

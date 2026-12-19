@@ -19,6 +19,8 @@ import { Grain } from "@internal/ui/components/grain";
 import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { InteractiveGrid } from "@internal/ui/components/interactive-grid";
+import { IsometricCubes } from "@internal/ui/components/isometric-cubes";
 import { JaliLight } from "@internal/ui/components/jali-light";
 import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
@@ -31,12 +33,14 @@ import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
 import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { RippleLines } from "@internal/ui/components/ripple-lines";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { Spectrum } from "@internal/ui/components/spectrum";
@@ -499,6 +503,51 @@ function GlyphFieldScene() {
   );
 }
 
+/** A developer tool's hero: the grid lights up where the pointer goes. */
+function InteractiveGridScene() {
+  return (
+    <InteractiveGrid size={32} className={heroBox}>
+      <HeroOverBackground title="Every cell is an API" body="Read it, write it, watch it change." />
+    </InteractiveGrid>
+  );
+}
+
+/** A music school's hero: lines swell behind the headline. */
+function RippleLinesScene() {
+  return (
+    <RippleLines lines={26} color="chart-4" color2="accent" className={heroBox}>
+      <HeroOverBackground
+        title="Learn the veena"
+        body="One teacher, six students, every Saturday."
+      />
+    </RippleLines>
+  );
+}
+
+/** A developer conference's hero: the floor runs to the horizon. */
+function PerspectiveGridScene() {
+  return (
+    <PerspectiveGrid scan size={60} className={heroBox}>
+      <HeroOverBackground
+        title="Two days in Chennai"
+        body="Thirty talks on building for the web."
+      />
+    </PerspectiveGrid>
+  );
+}
+
+/** A logistics company's hero: blocks rise and fall behind the headline. */
+function IsometricCubesScene() {
+  return (
+    <IsometricCubes followPointer size={72} className={heroBox}>
+      <HeroOverBackground
+        title="Every crate, accounted for"
+        body="From the dock to the doorstep."
+      />
+    </IsometricCubes>
+  );
+}
+
 /** A landing page's "Trusted by" strip of made-up wordmarks, between two sections. */
 function MarqueeScene() {
   return (
@@ -900,6 +949,10 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "athangudi-tiles": { Scene: AthangudiTilesScene, plays: 7000 },
   "contour-lines": { Scene: ContourLinesScene, plays: 8000 },
   "glyph-field": { Scene: GlyphFieldScene, plays: 12000 },
+  "interactive-grid": { Scene: InteractiveGridScene, plays: 8000 },
+  "ripple-lines": { Scene: RippleLinesScene, plays: 8000 },
+  "perspective-grid": { Scene: PerspectiveGridScene, plays: 8000 },
+  "isometric-cubes": { Scene: IsometricCubesScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

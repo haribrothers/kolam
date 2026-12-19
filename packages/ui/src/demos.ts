@@ -62,6 +62,8 @@ import { ImageRippleDemo } from "./image-ripple/image-ripple.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
+import { InteractiveGridDemo } from "./interactive-grid/interactive-grid.demo";
+import { IsometricCubesDemo } from "./isometric-cubes/isometric-cubes.demo";
 import { ItemDemo } from "./item/item.demo";
 import { JaliLightDemo } from "./jali-light/jali-light.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
@@ -86,6 +88,7 @@ import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PatternDemo } from "./pattern/pattern.demo";
+import { PerspectiveGridDemo } from "./perspective-grid/perspective-grid.demo";
 import { PetalDriftDemo } from "./petal-drift/petal-drift.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
@@ -101,6 +104,7 @@ import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
+import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
@@ -199,6 +203,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
+  "interactive-grid": InteractiveGridDemo,
+  "isometric-cubes": IsometricCubesDemo,
   item: ItemDemo,
   "jali-light": JaliLightDemo,
   kbd: KbdDemo,
@@ -223,6 +229,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "number-roll": NumberRollDemo,
   pagination: PaginationDemo,
   pattern: PatternDemo,
+  "perspective-grid": PerspectiveGridDemo,
   "petal-drift": PetalDriftDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
@@ -238,6 +245,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "rangoli-mandala": RangoliMandalaDemo,
   "recurrence-editor": RecurrenceEditorDemo,
   resizable: ResizableDemo,
+  "ripple-lines": RippleLinesDemo,
   "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,
   "segmented-control": SegmentedControlDemo,
