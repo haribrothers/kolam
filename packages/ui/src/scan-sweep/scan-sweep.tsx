@@ -1,31 +1,94 @@
 "use client";
 
-import { useRef } from "react";
-import { clamp, useBackground } from "../../lib/background/background";
+import { type RefObject, useRef, useState } from "react";
+import { type QuietProps, useBackground, useQuietMask } from "../../lib/background/background";
 import { useOnScreen, useStill } from "../../system/effect";
-import { withPreset } from "../../system/preset";
+import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
-import { scanSweepPresets } from "./presets";
-import { type ScanSweepLook, type ScanSweepProps, samplePoints, scanSweepStyles } from "./styles";
+import { scanSweepHomes, scanSweepPresets } from "./presets";
+import {
+  type ScanSweepLook,
+  type ScanSweepProps,
+  scanSweepColors,
+  scanSweepDefaults,
+  scanSweepStill,
+  scanSweepStyles,
+} from "./styles";
+
+/** Each style's drawing, fetched when the style is first shown. */
+const scanSweepEngines = {
+  round: () => import("./scan-sweep-round.engine").then((engine) => engine.createRound),
+  lines: () => import("./scan-sweep-lines.engine").then((engine) => engine.createLines),
+};
+
+/** The least and the most of each number that isn't a share from 0 to 1. */
+const scanSweepLimits: Readonly<Record<string, readonly [number, number]>> = {
+  scale: [0.3, 2],
+  rings: [1, 12],
+  spokes: [0, 36],
+  tilt: [0, 75],
+  density: [0.4, 2.5],
+  waveCount: [0, 4],
+  waveHeight: [0, 2.5],
+  lineWidth: [0.5, 4],
+  brightness: [0.2, 2],
+  contacts: [0, 16],
+  pointSize: [0.4, 3],
+  speed: [-3, 3],
+  scanSpeed: [0.2, 3],
+  scanGap: [0.3, 3],
+  pointerPull: [0, 2],
+  pointerSize: [0.2, 3],
+};
+
+interface DrawingProps {
+  box: RefObject<HTMLDivElement | null>;
+  look: ScanSweepLook;
+  quiet: QuietProps;
+  onScreen: boolean;
+  still: boolean;
+  paused: boolean;
+}
+
+/** The layer one style draws on. Each gets a canvas of its own, so none inherits another's. */
+function ScanSweepDrawing({ box, look, quiet, onScreen, still, paused }: DrawingProps) {
+  const layer = useRef<HTMLDivElement | null>(null);
+  const styles = scanSweepStyles();
+  // Paused before it ever ran it shows its still frame; paused later it stays where it is.
+  const [ran, setRan] = useState(false);
+  if (onScreen && !paused && !ran) setRan(true);
+  const { canvas, failed } = useBackground(box, scanSweepEngines[look.style], {
+    settings: look,
+    quiet,
+    running: onScreen && !(paused && ran),
+    still: still || (paused && !ran),
+  });
+  // The shader softens its own drawing; the still version needs the mask.
+  useQuietMask(box, layer, scanSweepColors(look), quiet, { on: failed });
+  return (
+    <div ref={layer} aria-hidden="true" className={styles.layer()}>
+      {failed ? (
+        <div data-fallback="" className={styles.fallback()} style={scanSweepStill(look)} />
+      ) : (
+        <canvas ref={canvas} className={styles.canvas()} />
+      )}
+    </div>
+  );
+}
 
 /**
- * A radar arm that sweeps round behind its content once every 4 s; each of its `points` pings as the
- * arm passes and fades over 1.6 s. `style="beam"` scans straight across instead. Behind content
- * marked `data-quiet` it is softened, so text there stays readable. It stops off screen and in a
- * hidden tab; with reduced motion it holds one still frame.
+ * A scan behind its content, drawn with WebGL2 in theme colours. `style` picks a finely drawn dial,
+ * whose arm goes round once every 4 s and finds what is there, or a field of waving lines that a
+ * scan lights one after another. The pointer is found like any contact, and a click sends a ring of
+ * light out. Behind content marked `data-quiet` it is softened, so text there stays readable. It
+ * stops off screen and in a hidden tab; with reduced motion it holds one still frame, and without
+ * WebGL2 a still CSS version shows.
  */
 export function ScanSweep(props: ScanSweepProps) {
+  const asked: Omit<ScanSweepProps, "preset"> = withPreset<ScanSweepProps>(props, scanSweepPresets);
+  // What is left open comes from the preset made for the style.
   const {
-    style = "round",
-    rings = 4,
-    trail = 0.35,
-    size = 1.1,
-    pointSize = 3.5,
-    color = "accent",
-    pointColor = "chart-4",
-    strength = 0.8,
-    speed = 1,
-    points = samplePoints,
+    paused = false,
     quietZone = "soft",
     quietPadding = 16,
     quietFeather = 80,
@@ -34,43 +97,34 @@ export function ScanSweep(props: ScanSweepProps) {
     children,
     ref,
     ...rest
-  } = withPreset(props, scanSweepPresets);
+  } = withPreset<ScanSweepProps>(
+    { ...asked, preset: scanSweepHomes[asked.style ?? "round"] },
+    scanSweepPresets,
+  );
   const own = useRef<HTMLDivElement | null>(null);
-
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const styles = scanSweepStyles();
-  const look: ScanSweepLook = {
-    style,
-    rings: clamp(rings, 0, 8),
-    trail: clamp(trail, 0.05, 1),
-    size: clamp(size, 0.3, 1.5),
-    pointSize: clamp(pointSize, 1, 8),
-    color,
-    pointColor,
-    strength: clamp(strength, 0, 1),
-    speed: clamp(speed, 0, 3),
-    points,
-  };
-  const quiet = { quietZone, quietPadding, quietFeather, quietShape };
-  const { canvas } = useBackground(
-    own,
-    () => import("./scan-sweep.engine").then((engine) => engine.createScanSweep),
-    { settings: look, quiet, running: onScreen, still },
-  );
+  const { look, others } = splitLook(rest, scanSweepDefaults, scanSweepLimits);
 
   return (
     <div
-      {...rest}
+      {...others}
       ref={shareRef(own, ref)}
       data-slot="scan-sweep"
+      data-scan={look.style}
       data-still={still ? "" : undefined}
-      data-paused={onScreen ? undefined : ""}
-      className={styles.root({ className })}
+      data-paused={onScreen && !paused ? undefined : ""}
+      className={scanSweepStyles().root({ className })}
     >
-      <div aria-hidden="true" className={styles.layer()}>
-        <canvas ref={canvas} className={styles.canvas()} />
-      </div>
+      <ScanSweepDrawing
+        key={look.style}
+        box={own}
+        look={look}
+        quiet={{ quietZone, quietPadding, quietFeather, quietShape }}
+        onScreen={onScreen}
+        still={still}
+        paused={paused}
+      />
       {children}
     </div>
   );

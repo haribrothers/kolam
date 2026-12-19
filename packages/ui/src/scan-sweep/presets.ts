@@ -6,26 +6,55 @@ import type { ScanSweepProps } from "./styles";
  */
 export const scanSweepPresets = {
   lighthouse: {},
-  "shore-watch": {
-    style: "beam",
-    color: "chart-2",
-    pointColor: "accent",
-    trail: 0.3,
-    rings: 5,
+  "harbour-floor": {
+    tilt: 58,
+    scale: 1.3,
+    color2: "chart-2",
+    rings: 8,
+    spokes: 24,
+    contacts: 10,
+    trail: 0.8,
   },
-  "sonar-blue": {
-    color: "chart-3",
-    pointColor: "chart-2",
-    rings: 6,
-    trail: 0.6,
-    size: 1.4,
+  "temple-gong": {
+    mode: "pulse",
+    color2: "chart-4",
+    rings: 4,
+    spokes: 0,
+    scale: 1.1,
+    clutter: 0.7,
+    contacts: 9,
   },
-  "bell-tower": {
-    color: "chart-5",
-    pointColor: "chart-4",
-    rings: 3,
-    trail: 0.15,
-    size: 1,
-    pointSize: 5,
+  "night-tide": {
+    style: "lines",
+  },
+  "loom-light": {
+    style: "lines",
+    direction: "horizontal",
+    color2: "chart-4",
+    density: 1.8,
+    waveCount: 0.5,
+    waveHeight: 0.4,
+    screenLines: 0,
+    trail: 0.8,
+  },
+  "monsoon-rain": {
+    style: "lines",
+    direction: "diagonal",
+    color2: "chart-2",
+    density: 0.8,
+    waveCount: 2.4,
+    waveHeight: 1.8,
+    lineWidth: 1.5,
+    scanGap: 0.6,
+    pointerEffect: "pinch",
   },
 } as const satisfies Record<NonNullable<ScanSweepProps["preset"]>, Partial<ScanSweepProps>>;
+
+/** The preset made for each style, which the style takes when no preset is named. */
+export const scanSweepHomes = {
+  round: "lighthouse",
+  lines: "night-tide",
+} as const satisfies Record<
+  NonNullable<ScanSweepProps["style"]>,
+  NonNullable<ScanSweepProps["preset"]>
+>;

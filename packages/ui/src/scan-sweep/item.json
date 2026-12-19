@@ -4,15 +4,25 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Scan sweep",
-  "summary": "A radar arm that sweeps round behind the content and pings each point it passes, or a straight beam that scans across, drawn on a canvas.",
+  "summary": "A scan behind the content in two styles: a finely drawn dial whose arm, or rings of sonar, find contacts and speckle, flat or laid back like a floor, and a field of waving lines that a travelling scan lights one after another. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "light-colour",
-    "tags": [],
-    "reducedMotion": "Holds one still frame: the arm, and the points it has just passed.",
-    "keywords": ["radar", "scan", "sweep", "security", "ping", "monitoring"]
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame of the scan. The pointer and clicks do nothing.",
+    "keywords": [
+      "radar",
+      "sonar",
+      "scan",
+      "sweep",
+      "security",
+      "ping",
+      "monitoring",
+      "lines",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",
