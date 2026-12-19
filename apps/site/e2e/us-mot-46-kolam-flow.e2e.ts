@@ -28,6 +28,12 @@ const still = "entrance=false&speed=0&quietZone=off";
 test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
   test.use({ colorScheme: "dark" });
 
+  /** How much brighter the brightest patch of a sheet is than the middle one. */
+  const crease = (light: number[]) => {
+    const sheet = light.filter((value) => value > 30).sort((a, b) => a - b);
+    return (sheet.at(-1) ?? 0) / (sheet[Math.floor(sheet.length / 2)] ?? 1);
+  };
+
   test("lines: a sheet from the lower left with bright creases, over an empty ground", async ({
     page,
   }) => {
@@ -36,8 +42,9 @@ test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
     expect(mean(part(light, 0, 0, 0.3, 0.4))).toBeLessThan(22);
     expect(light.filter((value) => value < 25).length / light.length).toBeGreaterThan(0.35);
     // Where the threads crowd together it is far brighter than the sheet around.
-    const sheet = light.filter((value) => value > 30).sort((a, b) => a - b);
-    expect(sheet.at(-1) ?? 0).toBeGreaterThan(1.8 * (sheet[Math.floor(sheet.length / 2)] ?? 0));
+    expect(crease(light)).toBeGreaterThan(1.6);
+    const flat = await patches(await openAlone(page, "kolam-flow", `${still}&folds=0`));
+    expect(crease(lightness(flat))).toBeLessThan(1.6);
   });
 
   test("lines: the pointer steers the waves, or parts the threads", async ({ page }) => {
