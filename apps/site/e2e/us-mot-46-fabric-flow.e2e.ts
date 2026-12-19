@@ -251,46 +251,72 @@ test.describe("US-MOT-46 what each style shows", () => {
     expect(most(whole.flat())).toBeGreaterThan(240);
   });
 
-  test("veil: one bright crease low and left of the middle, razor-sharp, in a dark box", async ({
+  test("veil: a lit patch of cloth low and left, cut by a razor-sharp crease, in a dark box", async ({
     page,
   }) => {
     const picture = await pixels(await moment(page, "veil"));
+    const [high, wide] = [picture.length, picture[0]?.length ?? 1];
     expect(bare(picture)).toBeGreaterThan(0.45);
-    let [peak, x, y] = [0, 0, 0];
-    for (const [row, values] of picture.entries())
-      for (const [column, value] of values.entries())
-        if (value > peak) [peak, x, y] = [value, column, row];
-    expect(peak).toBeGreaterThan(200);
-    expect(x / (picture[0]?.length ?? 1)).toBeLessThan(0.5);
-    expect(y / picture.length).toBeGreaterThan(0.5);
-    // One side of the crease falls to near the ground in a few pixels; the other fades slowly.
-    const beside = (off: number) => picture[y + off]?.[x] ?? 0;
-    const [above, below] = [beside(-14), beside(14)];
-    expect(Math.min(above, below)).toBeLessThan(peak * 0.45);
-    expect(Math.max(above, below)).toBeGreaterThan(Math.min(above, below) + 15);
+    // The patch: about a quarter of the box wide, and its middle below and left of the box's own.
+    const lit = picture.flatMap((row, y) =>
+      row.flatMap((value, x) => (value > 100 ? [{ x: x / wide, y: y / high }] : [])),
+    );
+    const across = lit.map(({ x }) => x).sort((a, b) => a - b);
+    const extent =
+      (across[Math.floor(across.length * 0.95)] ?? 0) -
+      (across[Math.floor(across.length * 0.05)] ?? 0);
+    expect(extent).toBeGreaterThan(0.17);
+    expect(extent).toBeLessThan(0.4);
+    expect(mean(across)).toBeLessThan(0.5);
+    expect(mean(lit.map(({ y }) => y))).toBeGreaterThan(0.5);
+    // The crease is steep: along a row through the patch the light leaps up in a few pixels, to
+    // its brightest, and the cloth behind it stays lit for much longer than that.
+    const row = picture[Math.round(high * 0.65)] ?? [];
+    const leaps = row.map((value, x) => value - (row[x - 4] ?? value));
+    const crease = leaps.indexOf(most(leaps));
+    expect(leaps[crease]).toBeGreaterThan(70);
+    expect(row[crease + 30]).toBeGreaterThan(70);
   });
 
-  test("bends: broad arcs on black, each with a thin bright edge and a long fade", async ({
+  test("bends: ribbons of light with black on both sides, and at least half the box empty", async ({
     page,
   }) => {
     const picture = await pixels(await moment(page, "bends"));
-    expect(bare(picture)).toBeGreaterThan(0.25);
-    // Down the middle the first light met is an edge: it starts within a few pixels, then fades.
-    const column = picture.map((row) => row[Math.floor(row.length / 2)] ?? 0);
-    const edge = column.findIndex((value) => value > 90);
-    expect(edge).toBeGreaterThan(8);
-    expect(column[edge - 8]).toBeLessThan(60);
-    const bright = Math.max(...column.slice(edge, edge + 10));
-    expect(column[edge + 30]).toBeLessThan(bright);
-    expect(column[edge + 30]).toBeGreaterThan(34);
+    expect(bare(picture)).toBeGreaterThan(0.5);
+    expect(most(picture.flat())).toBeGreaterThan(150);
+    const [high, wide] = [picture.length, picture[0]?.length ?? 1];
+    // From any lit place, black or the edge of the box is near on both sides, in one direction at
+    // least. Inside a filled hill it would be far away on one side of every direction.
+    const reach = Math.round(high * 0.2);
+    const ends = (x: number, y: number, dx: number, dy: number) => {
+      for (let step = 1; step <= reach; step++)
+        if ((picture[y + dy * step]?.[x + dx * step] ?? 0) < 34) return true;
+      return false;
+    };
+    let [lit, ribbon] = [0, 0];
+    for (let y = 0; y < high; y += 6)
+      for (let x = 0; x < wide; x += 6) {
+        if ((picture[y]?.[x] ?? 0) < 60) continue;
+        lit++;
+        const thin = [
+          [1, 0],
+          [0, 1],
+          [1, 1],
+          [1, -1],
+        ].some(([dx = 0, dy = 0]) => ends(x, y, dx, dy) && ends(x, y, -dx, -dy));
+        if (thin) ribbon++;
+      }
+    expect(lit).toBeGreaterThan(100);
+    // Where two ribbons cross it is lit a little further.
+    expect(ribbon / lit).toBeGreaterThan(0.9);
   });
 
-  test("iridescent: fills the whole box with several hues and thin bright creases", async ({
+  test("iridescent: eight or more slanted folds of several hues, and no large flat colour", async ({
     page,
   }) => {
     const cloth = await moment(page, "iridescent");
-    const picture = await patches(cloth);
-    expect(Math.min(...picture.map(light))).toBeGreaterThan(45);
+    const picture = await patches(cloth, 48, 24);
+    expect(least(picture.map(light))).toBeGreaterThan(40);
     const hues = new Set(
       picture.map(([r = 0, g = 0, b = 0]) => {
         const high = Math.max(r, g, b);
@@ -300,7 +326,24 @@ test.describe("US-MOT-46 what each style shows", () => {
     );
     hues.delete("pale");
     expect(hues.size).toBeGreaterThanOrEqual(3);
-    expect(most((await pixels(cloth)).flat())).toBeGreaterThan(200);
+    // Colours no further apart than a tenth of the whole range count as one.
+    const same = new Map<string, number>();
+    for (const rgb of picture) {
+      const name = rgb.map((value) => Math.round(value / 26)).join();
+      same.set(name, (same.get(name) ?? 0) + 1);
+    }
+    expect(most([...same.values()]) / picture.length).toBeLessThan(0.2);
+    // Across the folds, from the bottom left corner to the top right one, each edge is a leap.
+    const fine = await pixels(cloth);
+    const [high, wide] = [fine.length, fine[0]?.length ?? 1];
+    const line = Array.from(
+      { length: wide },
+      (_, x) => fine[Math.round((1 - x / wide) * (high - 1))]?.[x] ?? 0,
+    );
+    let [folds, last] = [0, -20];
+    for (const [x, value] of line.entries())
+      if (value - (line[x - 4] ?? value) > 22 && x - last > 12) [folds, last] = [folds + 1, x];
+    expect(folds).toBeGreaterThanOrEqual(7);
   });
 
   test("drape: one fold in the middle from top to foot, its outline lit, the sides empty", async ({
@@ -350,7 +393,8 @@ test.describe("US-MOT-46 the pointer and a click on fabric", () => {
   for (const style of styles) {
     test(`${style} answers the pointer and a click, and eases back`, async ({ page }) => {
       test.slow();
-      const cloth = await open(page, `style=${style}&speed=0&entrance=false&grain=0`);
+      // Without the quiet zone, which softens the place the pointer goes to.
+      const cloth = await open(page, `style=${style}&speed=0&entrance=false&grain=0&quietZone=off`);
       const box = await cloth.boundingBox();
       if (!box) throw new Error("no box");
       const away = () => page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
