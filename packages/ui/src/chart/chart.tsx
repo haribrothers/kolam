@@ -201,7 +201,7 @@ function useChartMotion(element: RefObject<HTMLElement | null>) {
   return {
     seen,
     // Read for each change, so a setting that turns motion off applies to charts on the page too.
-    animate: !prefersReducedMotion(element.current),
+    animate: seen && !prefersReducedMotion(element.current),
     duration: drawn.current ? motion.base : motion.slow,
   };
 }

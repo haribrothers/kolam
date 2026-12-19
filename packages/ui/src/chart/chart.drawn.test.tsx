@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Chart, DonutChart } from ".";
 
@@ -105,5 +106,12 @@ describe("US-BLK-33 what the dashboard needs from the charts", () => {
     expect(container.querySelector("[data-slot=chart-tooltip]")).toHaveTextContent(
       "ProShare58.0%Revenue$48,842",
     );
+  });
+
+  it("renders on a server, where there is no window", () => {
+    vi.stubGlobal("window", undefined);
+    const html = renderToString(revenue());
+    vi.unstubAllGlobals();
+    expect(html).toContain('aria-label="Revenue by day"');
   });
 });
