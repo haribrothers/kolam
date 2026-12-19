@@ -102,8 +102,8 @@ float glyphAt(int i, vec2 q, float lod) {
 const cellShader = (cell: string) => `${lightFragment}${noiseKit}
 uniform sampler2D uBefore;
 uniform vec2 uCells, uCell;
-uniform vec4 uKeep, uTear, uOne, uTwo;
-uniform float uReal, uGlyphs, uScale, uFlow, uTwinkle;
+uniform vec4 uKeep, uOne, uTwo;
+uniform float uTear, uReal, uGlyphs, uScale, uFlow, uTwinkle;
 ${cell}
 void main() {
   ivec2 c = ivec2(gl_FragCoord.xy);
@@ -113,7 +113,7 @@ void main() {
   float heat = uPointer.z * exp(-dot(d, d) / (uReach * uReach * 0.6));
   for (int i = 0; i < 3; i++) if (uWaves[i].z > 0.0) {
     float far = (distance(p, uWaves[i].xy) - uWaves[i].z * 0.7) / 0.07;
-    if (uTear.x == 1.0) far = distance(p, uWaves[i].xy) / 0.24;
+    if (uTear == 1.0) far = distance(p, uWaves[i].xy) / 0.24;
     heat = max(heat, 1.3 * exp(-far * far - uWaves[i].z * 1.1));
   }
   heat = clamp(max(heat, old.a * uKeep.y - 0.004), 0.0, 1.0);
@@ -130,9 +130,9 @@ void main() {
 // without their glyphs, smooth from one to the next.
 const printShader = (print: string) => `${lightFragment}${glyphKit}
 uniform sampler2D uState;
-uniform vec2 uCells, uCell;
-uniform vec4 uWord, uTear, uPrint, uOne, uTwo;
-uniform float uLod, uRoom, uScale, uFlow;
+uniform vec2 uCells, uCell, uPrint;
+uniform vec4 uWord, uOne, uTwo;
+uniform float uTear, uLod, uRoom, uScale, uFlow;
 float room(vec2 p) {
   vec2 out2 = max(uWord.xy - p, p - uWord.zw);
   return 1.0 - 0.92 * uRoom * smoothstep(0.1, -0.01, max(out2.x, out2.y));
@@ -142,9 +142,9 @@ vec2 torn(vec2 p) {
     vec2 d = p - uWaves[i].xy;
     float age = uWaves[i].z;
     float far = (length(d) - age * 0.75) / 0.13;
-    if (uTear.x == 2.0) p -= normalize(d + 1e-5) * 0.11 * exp(-far * far - age * 1.3);
+    if (uTear == 2.0) p -= normalize(d + 1e-5) * 0.11 * exp(-far * far - age * 1.3);
     far = d.y / (0.05 + 0.5 * age);
-    if (uTear.x == 0.0) p.x += (rnd(ivec3((p.y - 0.5) / uCell.y + 0.5 * uCells.y, i, 5)) - 0.5) * 0.55 * exp(-far * far - age * 2.4) * smoothstep(0.0, 0.12, age);
+    if (uTear == 0.0) p.x += (rnd(ivec3((p.y - 0.5) / uCell.y + 0.5 * uCells.y, i, 5)) - 0.5) * 0.55 * exp(-far * far - age * 2.4) * smoothstep(0.0, 0.12, age);
   }
   return p;
 }
@@ -153,7 +153,7 @@ Cell find(vec2 p) {
   vec2 g = (p - vec2(0.5 * uResolution.x / uResolution.y, 0.5)) / uCell + 0.5 * uCells;
   ivec2 c = ivec2(floor(g));
   bool off = any(lessThan(g, vec2(0))) || any(greaterThanEqual(g, uCells));
-  return Cell(off ? vec4(0) : texelFetch(uState, c, 0), (fract(g) - 0.5) * uPrint.xy);
+  return Cell(off ? vec4(0) : texelFetch(uState, c, 0), (fract(g) - 0.5) * uPrint);
 }
 float inkOf(Cell c, vec2 shift) { return glyphAt(int(c.s.b * 255.0 + 0.5), c.q + shift, uLod); }
 vec4 pool(vec2 p) { return texture(uState, ((p - vec2(0.5 * uResolution.x / uResolution.y, 0.5)) / uCell + 0.5 * uCells) / uCells); }
@@ -325,8 +325,12 @@ export const glyphPainter = (
           const { settings: look, width, height, rtl } = scene;
           const family = getComputedStyle(canvas).fontFamily || "monospace";
           // Reading a drawing back is slow, so each is made again only when what it shows changes,
-          // which includes its font arriving.
-          const sheet = [look.glyphs, family, document.fonts?.check(`9px ${family}`)].join();
+          // which includes its font arriving: a font may come in parts, each with its own letters.
+          const here = document.fonts?.check(
+            `600 9px ${family}`,
+            look.glyphs + letters + look.text,
+          );
+          const sheet = [look.glyphs, family, here].join();
           if (sheet !== stamped) {
             gl.deleteTexture(atlas?.texture ?? null);
             atlas = makeAtlas(gl, look.glyphs, family);
@@ -390,7 +394,7 @@ export const glyphPainter = (
             uTint: [look.textHue * 1.6, look.pointerScramble, look.textBlocks],
             uSplit: split / size,
             uGather: [gathered, size],
-            uLod: Math.max(0, Math.log2(tile / Math.max(1, size * height * ratio))),
+            uLod: Math.max(0, Math.log2(tile / (size * height * ratio))),
           });
           gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, word.cells.length / 2);
           gl.blendEquation(gl.FUNC_ADD);
@@ -449,7 +453,7 @@ export const gridStyle =
           uCell: [(tall * wide) / height, tall / height],
           uOne: one,
           uTwo: two,
-          uTear: [["tear", "settle", "burst", "ring"].indexOf(look.clickStyle), 0, 0, 0],
+          uTear: ["tear", "settle", "burst", "ring"].indexOf(look.clickStyle),
         };
         // Coming from nothing it runs up to now, so what lingers is there already.
         const steps = start && linger > 0 ? 10 : 1;
@@ -476,8 +480,8 @@ export const gridStyle =
         use(printer, {
           ...values,
           uState: 0,
-          uPrint: [(tall * wide) / box, tall / box, 0, 0],
-          uLod: clamp(Math.log2(tile / Math.max(1, box * ratio)), 0, 5),
+          uPrint: [(tall * wide) / box, tall / box],
+          uLod: clamp(Math.log2(tile / (box * ratio)), 0, 5),
         });
         cover(sheet);
       },
