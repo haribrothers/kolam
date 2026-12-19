@@ -54,12 +54,15 @@ describe("US-BLK-05 Show a category page of live block frames", () => {
     expect(redirects.get("/blocks/table-basic")).toBe("/data/tables#table-basic");
   });
 
-  it("shows the sign-in forms two to a row, and every other category one to a row", () => {
-    expect(frameColumns("authentication")).toBe(2);
-    for (const { name, meta } of gallery) {
-      if (meta?.category === "authentication" || meta?.group === "authentication") continue;
-      expect(frameColumns(meta?.group ?? meta?.category ?? ""), name).toBe(1);
-    }
+  it("shows the sign-in forms two to a row, the empty states three, and the others one", () => {
+    const columns = new Map(
+      gallery.map(({ meta }) => [meta?.group, frameColumns(meta?.group ?? "")]),
+    );
+    expect([...columns].filter(([, count]) => count > 1).sort()).toEqual([
+      ["authentication", 2],
+      ["empty-error-states", 3],
+    ]);
+    expect(columns.get("dashboard-shells")).toBe(1);
   });
 
   it("takes a preview's height only from a message of that block, and only a sane one", () => {

@@ -162,6 +162,8 @@ test.describe("US-BLK-05 Show a category page of live block frames", () => {
       "/blocks/cta-faq-footers",
       "/blocks/authentication",
       "/blocks/onboarding",
+      "/blocks/dashboard-shells",
+      "/blocks/empty-error-states",
       "/blocks/data-tables",
       "/blocks/charts",
     ]) {
@@ -184,6 +186,29 @@ test.describe("US-BLK-05 Show a category page of live block frames", () => {
     for (const width of [1024, 1023, 390]) {
       await page.setViewportSize({ width, height: 900 });
       expect((await gridOf(frames)).columns, `${width} px`).toBe(width < 1024 ? 1 : 2);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+  });
+
+  test("shows the empty and error states three to a row at one height, and in one column under 1024 px", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/blocks/empty-error-states");
+    const frames = page.locator("[data-block]");
+    await expect(frames).toHaveCount(5);
+    expect(await gridOf(frames)).toEqual({ columns: 3, rows: 2 });
+    for (const frame of await frames.all()) {
+      await frame.scrollIntoViewIfNeeded();
+      await expect(frame.locator("[data-slot=block-preview]")).toHaveAttribute("data-sized", "");
+    }
+    const heights = await frames.evaluateAll((all) => [
+      ...new Set(all.map((el) => Math.round(el.getBoundingClientRect().height))),
+    ]);
+    expect(heights).toHaveLength(1);
+    for (const width of [1024, 1023, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect((await gridOf(frames)).columns, `${width} px`).toBe(width < 1024 ? 1 : 3);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
     }
   });

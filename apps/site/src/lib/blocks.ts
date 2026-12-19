@@ -28,6 +28,7 @@ const categoryLabels: Readonly<Record<string, string>> = {
   authentication: "Authentication",
   onboarding: "Onboarding",
   "dashboard-shells": "Dashboard shells",
+  "empty-error-states": "Empty & error states",
   "data-tables": "Data tables",
   charts: "Charts",
   calendars: "Calendars",
@@ -43,7 +44,10 @@ const categoryOrder = Object.keys(categoryLabels);
  * The categories whose blocks are narrow enough to sit beside each other on their page, and in how
  * many columns. Every other category has one frame per row.
  */
-const categoryColumns: Readonly<Record<string, 2 | 3>> = { authentication: 2 };
+const categoryColumns: Readonly<Record<string, 2 | 3>> = {
+  authentication: 2,
+  "empty-error-states": 3,
+};
 
 /** How many frames a category's page shows per row from 1024 px. */
 export function frameColumns(slug: string): 1 | 2 | 3 {

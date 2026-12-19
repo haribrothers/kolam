@@ -15,6 +15,8 @@ const pages = [
   "/blocks/cta-faq-footers",
   "/blocks/authentication",
   "/blocks/onboarding",
+  "/blocks/dashboard-shells",
+  "/blocks/empty-error-states",
   "/blocks?q=hero",
   "/blocks?q=refnds",
 ];
@@ -32,6 +34,14 @@ const blocks = [
   "otp-01",
   "reset-01",
   "onboarding-02",
+  "sidebar-02",
+  "dashboard-01",
+  "settings-01",
+  "empty-01",
+  "empty-02",
+  "error-404",
+  "error-500",
+  "maintenance-01",
 ];
 
 async function settled(page: Page) {
