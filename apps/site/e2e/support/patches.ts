@@ -1,0 +1,84 @@
+import { expect, type Frame, type Locator, type Page } from "@playwright/test";
+
+/** Reads what a background draws, as a small grid of colours, for its browser tests. */
+
+/** An item on the stage of its playground. */
+export const onStage = (root: Page | Frame, name: string) =>
+  root.getByTestId("playground-stage").locator(`[data-slot="${name}"]`);
+
+/** Waits until a background draws, or shows its still version. */
+export const drawing = (background: Locator) =>
+  expect(background.locator("canvas:not([style*='display: none']), [data-fallback]")).toBeVisible({
+    timeout: 60_000,
+  });
+
+/** Its picture in 24 × 12 patches, as red, green and blue from 0 to 255. */
+export async function patches(background: Locator): Promise<number[][]> {
+  const shot = await background.screenshot({
+    animations: "allow",
+    scale: "css",
+    // The stage counts its frames in a corner of its own.
+    style: "[data-testid=frame-rate]{visibility:hidden!important}",
+  });
+  return background.evaluate(async (_, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const pen = new OffscreenCanvas(24, 12).getContext("2d");
+    if (!pen) return [];
+    pen.imageSmoothingQuality = "high";
+    pen.drawImage(image, 0, 0, 24, 12);
+    const { data } = pen.getImageData(0, 0, 24, 12);
+    return Array.from({ length: 24 * 12 }, (__, i) => [...data.slice(i * 4, i * 4 + 3)]);
+  }, shot.toString("base64"));
+}
+
+/** How light each patch is, 0 to 255. */
+export const lightness = (picture: readonly number[][]) =>
+  picture.map(([r = 0, g = 0, b = 0]) => 0.3 * r + 0.6 * g + 0.1 * b);
+
+/** How far apart two pictures are: the mean difference of their channels. */
+export const apart = (one: readonly number[][], other: readonly number[][]) =>
+  one.reduce(
+    (sum, rgb, i) =>
+      sum + rgb.reduce((all, value, c) => all + Math.abs(value - (other[i]?.[c] ?? 0)), 0) / 3,
+    0,
+  ) / Math.max(1, one.length);
+
+/** Waits until a background that does not move by itself has come in, and returns its picture. */
+export async function settled(background: Locator): Promise<number[][]> {
+  let last = await patches(background);
+  await expect(async () => {
+    const next = await patches(background);
+    const moved = apart(last, next);
+    last = next;
+    expect(moved).toBeLessThan(0.05);
+  }).toPass({ timeout: 40_000, intervals: [400] });
+  return last;
+}
+
+/** Frames a second over five seconds, and the longest task in ms, on a processor slowed 4×. */
+export async function speedOf(page: Page, background: Locator) {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const speed = await page.evaluate(async () => {
+    let longest = 0;
+    const observer = new PerformanceObserver((list) => {
+      for (const entry of list.getEntries()) longest = Math.max(longest, entry.duration);
+    });
+    observer.observe({ type: "longtask" });
+    const frame = () => new Promise<number>((done) => requestAnimationFrame(done));
+    const start = await frame();
+    let now = start;
+    let frames = 0;
+    while (now - start < 5_000) {
+      now = await frame();
+      frames++;
+    }
+    observer.disconnect();
+    return { fps: (frames * 1000) / (now - start), longest };
+  });
+  const size = await background
+    .locator("canvas")
+    .evaluate((canvas: HTMLCanvasElement) => `${canvas.width} by ${canvas.height}`);
+  return { ...speed, size };
+}
