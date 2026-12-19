@@ -1,0 +1,21 @@
+{
+  "name": "error-500",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Server error with retry",
+  "summary": "A server error with an ID to copy for support, a retry that waits for its answer, and a link that says how the service is doing.",
+  "uses": ["button", "copy-button", "empty-state"],
+  "meta": {
+    "category": "application",
+    "group": "empty-error-states",
+    "preview": "/preview/error-500",
+    "thumbnail": "/thumbnails/blocks/error-500.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["error-404", "maintenance-01", "empty-01"],
+    "keywords": ["500", "error page", "retry", "status", "support"]
+  }
+}

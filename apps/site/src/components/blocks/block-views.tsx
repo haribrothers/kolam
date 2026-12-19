@@ -63,6 +63,8 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
     View: dynamic(() => import("@internal/ui/blocks/empty-02").then((m) => m.Empty02)),
     section: true,
   },
+  "error-404": { View: dynamic(() => import("./demos/errors").then((m) => m.NotFoundDemo)) },
+  "error-500": { View: dynamic(() => import("./demos/errors").then((m) => m.ServerErrorDemo)) },
   "data-table-01": { View: () => <DataBlockView name="data-table-01" />, part: true },
   "charts-01": { View: () => <DataBlockView name="charts-01" />, part: true },
 };

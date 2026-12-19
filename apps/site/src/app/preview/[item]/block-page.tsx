@@ -52,7 +52,10 @@ export function BlockPage({
     else html.removeAttribute("data-theme");
     setDrawnMode(mode);
     // In a frame as tall as its content, the window's height says nothing about the screen.
-    if (window.parent !== window) page.current?.style.setProperty("--shell-height", "45rem");
+    if (window.parent !== window) {
+      page.current?.style.setProperty("--shell-height", "45rem");
+      page.current?.style.setProperty("--page-height", "25rem");
+    }
     setReady(true);
   }, [mode, theme, dir]);
 

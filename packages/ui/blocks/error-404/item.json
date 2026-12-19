@@ -1,0 +1,21 @@
+{
+  "name": "error-404",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Page not found",
+  "summary": "A 404 page with a kolam loop for the zero, a way home and a search over the docs. Its file works as app/not-found.tsx as it is.",
+  "uses": ["button", "command-palette", "empty-state"],
+  "meta": {
+    "category": "application",
+    "group": "empty-error-states",
+    "preview": "/preview/error-404",
+    "thumbnail": "/thumbnails/blocks/error-404.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["error-500", "empty-01", "maintenance-01"],
+    "keywords": ["404", "not found", "error page", "next.js"]
+  }
+}
