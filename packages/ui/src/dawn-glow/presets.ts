@@ -26,7 +26,7 @@ export const dawnGlowPresets = {
     color3: "chart-4",
     color4: "transparent",
     color5: "transparent",
-    height: 0.4,
+    height: 0.55,
     waveHeight: 0.35,
     softness: 0.9,
     grain: 0.4,
@@ -83,8 +83,7 @@ export const dawnGlowPresets = {
   },
   "misty-morning": {
     shape: "bands",
-    intensity: "soft",
-    brightness: 1.3,
+    brightness: 1.5,
     color1: "chart-1",
     color2: "chart-2",
     color3: "chart-3",
@@ -92,6 +91,7 @@ export const dawnGlowPresets = {
     color5: "chart-5",
     speed: 0.6,
     scale: 1.6,
+    glow: 0.7,
     grain: 0.5,
   },
   "evening-tide": {
