@@ -101,6 +101,7 @@ export const createIkatBands = (canvas: HTMLCanvasElement) => {
   return canvasPainter<IkatBandsLook>(canvas, {
     start: () => ({ time: 0 }),
     colors: ({ color, color2, color3 }) => [color, color2, color3].map(tokenColor),
+    tints: ({ colors }) => colors.map((color) => mixRgb(color, black, 0.07)),
     period: ({ size, speed }) => (speed > 0 ? size / (drift * speed) : undefined),
     prepare,
     paint(pen, { settings: look, palette, width, height }, time) {

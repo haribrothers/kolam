@@ -84,6 +84,9 @@ export const createLoomWeave = (canvas: HTMLCanvasElement) => {
   return canvasPainter<LoomWeaveLook>(canvas, {
     start: () => ({ time: 0 }),
     colors: ({ color, color2, color3 }) => [color, color2, color3].map(tokenColor),
+    // The light along a thread, and where it dips under another.
+    tints: ({ colors }) =>
+      colors.flatMap((color) => [mixRgb(color, white, 0.14), mixRgb(color, black, 0.59)]),
     prepare,
     paint(pen, { settings: look, palette, width, height, still }, time) {
       const { size } = look;

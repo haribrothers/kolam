@@ -1,6 +1,7 @@
 // Draws the petals on a 2D canvas. Each kind of petal is drawn once, on a small canvas of its own,
 // and stamped where the time puts it.
 import {
+  type BackgroundPalette,
   type BackgroundScene,
   canvasPainter,
   inkOf,
@@ -70,6 +71,10 @@ const jasmine = (pen: Pen, shade: Rgb, body: Rgb, heart: Rgb) => {
   pen.fill();
 };
 
+/** A jasmine petal: nearly white, whichever of the text and the page is light. */
+const jasmineBody = ({ dark, text, ground }: BackgroundPalette, shade: Rgb) =>
+  dark ? mixRgb(text, shade, 0.12) : mixRgb(ground, shade, 0.16);
+
 /** Draws the petal drift. */
 export const createPetalDrift = (canvas: HTMLCanvasElement) => {
   /** Two marigold petals and a jasmine flower, ready to stamp. */
@@ -82,9 +87,7 @@ export const createPetalDrift = (canvas: HTMLCanvasElement) => {
   const prepare = ({ settings, palette, ratio }: BackgroundScene<PetalDriftLook>) => {
     const [tip = black, base = black, shade = black] = palette.colors;
     const pixels = Math.ceil(settings.size * 1.3 * ratio);
-    const body = palette.dark
-      ? mixRgb(palette.text, shade, 0.12)
-      : mixRgb(palette.ground, shade, 0.16);
+    const body = jasmineBody(palette, shade);
     stamps = [
       stamp(pixels, (pen) => marigold(pen, tip, base)),
       stamp(pixels, (pen) => marigold(pen, base, mixRgb(base, black, 0.25))),
@@ -96,6 +99,11 @@ export const createPetalDrift = (canvas: HTMLCanvasElement) => {
     start: () => ({ time: 40 }),
     rest: 40,
     colors: ({ color, color2, jasmineColor }) => [color, color2, jasmineColor].map(tokenColor),
+    // The lightest and darkest parts of a petal, and a jasmine flower's own colour.
+    tints: (palette) => {
+      const [tip = black, base = black, shade = black] = palette.colors;
+      return [mixRgb(tip, white, 0.15), mixRgb(base, black, 0.25), jasmineBody(palette, shade)];
+    },
     prepare,
     advance(seconds, { settings }, moment) {
       moment.time += seconds * (settings.speed - 1);

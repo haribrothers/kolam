@@ -91,6 +91,7 @@ export const createGlyphField = (canvas: HTMLCanvasElement) => {
     rest: wordSeconds / 2,
     colors: ({ color, color2, color3, textColor }) =>
       [color, color2, color3, textColor].map(tokenColor),
+    tints: ({ colors: [, second = black], text }) => [mixRgb(second, text, 0.6)],
     prepare(scene) {
       family = getComputedStyle(canvas).fontFamily || "monospace";
       const pen = canvas.getContext("2d");

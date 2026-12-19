@@ -16,6 +16,7 @@ import type { AthangudiTilesLook } from "./styles";
 type Pen = CanvasRenderingContext2D;
 const round = Math.PI * 2;
 const black: Rgb = [0, 0, 0];
+const white: Rgb = [255, 255, 255];
 /** Seconds the whole floor takes, and one tile to settle. */
 const floorSeconds = 6;
 const laySeconds = 0.3;
@@ -139,6 +140,9 @@ export const createAthangudiTiles = (canvas: HTMLCanvasElement) => {
     start: () => ({ time: 0 }),
     rest: Number.POSITIVE_INFINITY,
     colors: ({ color, color2, color3 }) => [color, color2, color3].map(tokenColor),
+    // The shine across a tile.
+    tints: ({ colors }) =>
+      colors.flatMap((color) => [mixRgb(color, white, 0.14), mixRgb(color, black, 0.1)]),
     prepare(scene, moment) {
       const { settings: look, palette, ratio } = scene;
       const { wide, tall } = gridOf(scene);
@@ -158,8 +162,8 @@ export const createAthangudiTiles = (canvas: HTMLCanvasElement) => {
           tiles[kind](pen, inks);
           // Polished cement: a little light across the top, a little wear below.
           const shine = pen.createLinearGradient(0, 0, 1, 1);
-          shine.addColorStop(0, inkOf([255, 255, 255], 0.14));
-          shine.addColorStop(0.5, inkOf([255, 255, 255], 0));
+          shine.addColorStop(0, inkOf(white, 0.14));
+          shine.addColorStop(0.5, inkOf(white, 0));
           shine.addColorStop(1, inkOf(black, 0.1));
           pen.fillStyle = shine;
           pen.fillRect(0, 0, 1, 1);
