@@ -399,7 +399,7 @@ function Loading({ customers = 0, activity = 0 }: { customers?: number; activity
           {heading}
           <div className="my-auto flex flex-wrap items-center gap-x-8 gap-y-4">
             <Skeleton shape="circle" width={176} height={176} className="mx-auto" />
-            <div className="flex min-w-48 flex-1 flex-col gap-1">
+            <div className="flex min-w-48 flex-1 flex-col">
               {rows(3).map((i) => (
                 <Skeleton key={i} height={14} className="my-2.25" />
               ))}
