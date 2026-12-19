@@ -523,7 +523,9 @@ export const fabricFlowStill = (look: FabricFlowLook): CSSProperties => {
       `radial-gradient(circle at 130% 70%, transparent 48%, ${ink(c, 60)} 59.6%, ${ink(c, 100)} 60%, transparent 60.3%)`,
     ],
     iridescent: [
-      `repeating-linear-gradient(62deg, ${ink(a, 85)}, ${ink(b, 35)} 4%, ${ink(c, 60)} 9%, ${ink(a, 15)} 12.6%, ${ink(b, 80)} 12.9%, ${ink(c, 25)} 21%, ${ink(a, 70)} 23%)`,
+      `radial-gradient(60% 45% at 25% 30%, ${ink(c, 45)}, transparent)`,
+      `radial-gradient(45% 60% at 78% 72%, ${ink(b, 45)}, transparent)`,
+      `repeating-linear-gradient(62deg, ${ink(a, 55)}, ${ink(b, 25)} 7%, ${ink(c, 50)} 15%, ${ink(a, 20)} 22%, ${ink(b, 50)} 31%, ${ink(a, 55)} 38%)`,
     ],
     drape: [
       `linear-gradient(97deg, transparent 28%, ${ink(a, 90)} 28.4%, ${ink(b, 25)} 38%, ${ink(a, 70)} 50%, ${ink(b, 15)} 58%, ${ink(a, 95)} 71.6%, transparent 72%)`,

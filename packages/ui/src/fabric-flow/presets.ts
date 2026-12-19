@@ -99,8 +99,10 @@ export const fabricFlowPresets = {
     color2: "chart-3",
     color3: "chart-5",
     angle: 20,
+    bend: 1.4,
     glow: 0.1,
-    grain: 0.1,
+    grain: 0.05,
+    seed: 11,
   },
   "lotus-silk": {
     style: "iridescent",
