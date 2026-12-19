@@ -33,8 +33,10 @@ import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
 import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
 import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
+import { DaySkyStates } from "./day-sky/day-sky.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
+import { DiyaLightsStates } from "./diya-lights/diya-lights.states";
 import { DrawerStates } from "./drawer/drawer.states";
 import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
 import { EmberFieldStates } from "./ember-field/ember-field.states";
@@ -75,6 +77,7 @@ import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PatternStates } from "./pattern/pattern.states";
+import { PetalDriftStates } from "./petal-drift/petal-drift.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
@@ -85,6 +88,7 @@ import { PulliFieldStates } from "./pulli-field/pulli-field.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
+import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
 import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ResizableStates } from "./resizable/resizable.states";
@@ -159,8 +163,10 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "date-range-picker": DateRangePickerStates,
   "dawn-glow": DawnGlowStates,
   "dawn-rays": DawnRaysStates,
+  "day-sky": DaySkyStates,
   dialog: DialogStates,
   direction: DirectionStates,
+  "diya-lights": DiyaLightsStates,
   drawer: DrawerStates,
   "dropdown-menu": DropdownMenuStates,
   "ember-field": EmberFieldStates,
@@ -201,6 +207,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "number-roll": NumberRollStates,
   pagination: PaginationStates,
   pattern: PatternStates,
+  "petal-drift": PetalDriftStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
@@ -211,6 +218,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "pulli-network": PulliNetworkStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
+  "rain-ripples": RainRipplesStates,
   "rangoli-mandala": RangoliMandalaStates,
   "recurrence-editor": RecurrenceEditorStates,
   resizable: ResizableStates,

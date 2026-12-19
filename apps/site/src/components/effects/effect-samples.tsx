@@ -5,6 +5,8 @@ import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { DaySky } from "@internal/ui/components/day-sky";
+import { DiyaLights } from "@internal/ui/components/diya-lights";
 import { EmberField } from "@internal/ui/components/ember-field";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
@@ -23,9 +25,11 @@ import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
@@ -171,6 +175,10 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "day-sky": behindHero(DaySky),
+  "rain-ripples": behindHero(RainRipples),
+  "diya-lights": behindHero(DiyaLights),
+  "petal-drift": behindHero(PetalDrift),
   "pulli-network": behindHero(PulliNetwork),
   "star-kolam": behindHero(StarKolam),
   "kolam-border": behindHero(KolamBorder),

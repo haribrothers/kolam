@@ -5,6 +5,8 @@ import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { DaySky } from "@internal/ui/components/day-sky";
+import { DiyaLights } from "@internal/ui/components/diya-lights";
 import { EmberField } from "@internal/ui/components/ember-field";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
@@ -22,9 +24,11 @@ import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
@@ -377,6 +381,42 @@ function PulliNetworkScene() {
     <PulliNetwork className={heroBox}>
       <HeroOverBackground title="Meet your street" body="Borrow a ladder, share a ride." />
     </PulliNetwork>
+  );
+}
+
+/** A wedding invitation: petals fall past the names. */
+function PetalDriftScene() {
+  return (
+    <PetalDrift className={heroBox}>
+      <HeroOverBackground title="Meera & Arjun" body="Saturday at eleven, under the neem tree." />
+    </PetalDrift>
+  );
+}
+
+/** A festival greeting: a row of lamps under the words. */
+function DiyaLightsScene() {
+  return (
+    <DiyaLights className={heroBox}>
+      <HeroOverBackground title="Happy Karthigai" body="A lamp for every window tonight." />
+    </DiyaLights>
+  );
+}
+
+/** A weather app's hero: rain lands behind the forecast. */
+function RainRipplesScene() {
+  return (
+    <RainRipples className={heroBox}>
+      <HeroOverBackground title="Rain by four" body="Take the umbrella with the bent handle." />
+    </RainRipples>
+  );
+}
+
+/** A travel page's hero: the sky goes from dawn to dusk behind it. */
+function DaySkyScene() {
+  return (
+    <DaySky cycle={20} className={heroBox}>
+      <HeroOverBackground title="Up before the sun" body="Dawn walks in the tea hills." />
+    </DaySky>
   );
 }
 
@@ -770,6 +810,10 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "kolam-border": { Scene: KolamBorderScene, plays: 5000 },
   "star-kolam": { Scene: StarKolamScene, plays: 9000 },
   "pulli-network": { Scene: PulliNetworkScene, plays: 8000 },
+  "petal-drift": { Scene: PetalDriftScene, plays: 8000 },
+  "diya-lights": { Scene: DiyaLightsScene, plays: 7000 },
+  "rain-ripples": { Scene: RainRipplesScene, plays: 7000 },
+  "day-sky": { Scene: DaySkyScene, plays: 9000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

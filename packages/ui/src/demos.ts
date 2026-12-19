@@ -35,8 +35,10 @@ import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
 import { DawnGlowDemo } from "./dawn-glow/dawn-glow.demo";
 import { DawnRaysDemo } from "./dawn-rays/dawn-rays.demo";
+import { DaySkyDemo } from "./day-sky/day-sky.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
+import { DiyaLightsDemo } from "./diya-lights/diya-lights.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
 import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
 import { EmberFieldDemo } from "./ember-field/ember-field.demo";
@@ -77,6 +79,7 @@ import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PatternDemo } from "./pattern/pattern.demo";
+import { PetalDriftDemo } from "./petal-drift/petal-drift.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
@@ -87,6 +90,7 @@ import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
+import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
@@ -161,8 +165,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "date-range-picker": DateRangePickerDemo,
   "dawn-glow": DawnGlowDemo,
   "dawn-rays": DawnRaysDemo,
+  "day-sky": DaySkyDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,
+  "diya-lights": DiyaLightsDemo,
   drawer: DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
   "ember-field": EmberFieldDemo,
@@ -203,6 +209,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "number-roll": NumberRollDemo,
   pagination: PaginationDemo,
   pattern: PatternDemo,
+  "petal-drift": PetalDriftDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
@@ -213,6 +220,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "pulli-network": PulliNetworkDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
+  "rain-ripples": RainRipplesDemo,
   "rangoli-mandala": RangoliMandalaDemo,
   "recurrence-editor": RecurrenceEditorDemo,
   resizable: ResizableDemo,
