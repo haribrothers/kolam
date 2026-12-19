@@ -34,8 +34,8 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
     | "lunar-eclipse"
     | "bazaar-neon"
     | "deep-sea"
-    | "palm-leaf"
     | "monsoon-code"
+    | "palm-leaf"
     | "night-letters"
     | "kolam-spelled";
   /**
@@ -49,13 +49,13 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   quality?: "medium" | "low" | "high";
   /**
-   * `blocks`, `dots`, `letters`, or your own characters.
+   * `blocks`, `dots`, `letters`, or your own characters, from the lightest to the heaviest.
    * @default "blocks"
    */
   glyphs?: string;
   /**
    * How large a glyph is, in px.
-   * @default 11
+   * @default 24
    */
   size?: number;
   /**
@@ -64,15 +64,35 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   density?: number;
   /**
+   * letters: how far apart the rows and columns stand.
+   * @default 1
+   */
+  spacing?: number;
+  /**
    * How large the shapes of light are.
    * @default 1
    */
   scale?: number;
   /**
+   * terminal: how strongly the lit shapes churn.
+   * @default 0.5
+   */
+  swirl?: number;
+  /**
    * `glitch` shifts bands of glyphs sideways now and then, never more than 3 times a second.
    * @default "none"
    */
   effect?: "none" | "glitch";
+  /**
+   * terminal: how often a band of the screen slips sideways, at most 3 times a second.
+   * @default 0.2
+   */
+  faults?: number;
+  /**
+   * terminal: how far a band slips.
+   * @default 0.3
+   */
+  faultShift?: number;
   /**
    * gradient: the shape of the glow.
    * @default "horizon"
@@ -89,10 +109,25 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   depth?: number;
   /**
-   * neon: how far the cloud is tipped, in degrees.
+   * neon: how far the cloud is tipped toward you, in degrees.
    * @default 14
    */
   tilt?: number;
+  /**
+   * neon: how far the cloud is turned in its own plane, in degrees.
+   * @default 0
+   */
+  roll?: number;
+  /**
+   * neon: how wide the view into the cloud is, in degrees. Wider brings the near glyphs closer.
+   * @default 60
+   */
+  viewAngle?: number;
+  /**
+   * neon: how much glyphs blur toward the box's edges.
+   * @default 0.5
+   */
+  edgeBlur?: number;
   /**
    * terminal: how much the screen bulges.
    * @default 0.35
@@ -124,25 +159,30 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   color?: "faint-foreground" | ColorToken | CssColor;
   /**
-   * The second colour, for brighter glyphs.
-   * @default "chart-4"
+   * The second colour, for dimmer glyphs, or for brighter ones with `letters` and `terminal`. `none` leaves it out.
+   * @default "none"
    */
-  color2?: "faint-foreground" | ColorToken | CssColor;
+  color2?: "none" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * The third colour.
-   * @default "chart-4"
+   * The third colour, or `none`.
+   * @default "none"
    */
-  color3?: "faint-foreground" | ColorToken | CssColor;
+  color3?: "none" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * neon: the fourth colour.
-   * @default "chart-3"
+   * neon: the fourth colour, or `none`.
+   * @default "none"
    */
-  color4?: "faint-foreground" | ColorToken | CssColor;
+  color4?: "none" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * neon: the fifth colour.
-   * @default "chart-5"
+   * neon: the fifth colour, or `none`.
+   * @default "none"
    */
-  color5?: "faint-foreground" | ColorToken | CssColor;
+  color5?: "none" | "faint-foreground" | ColorToken | CssColor;
+  /**
+   * letters: the letters at rest.
+   * @default "faint-foreground"
+   */
+  restColor?: "faint-foreground" | ColorToken | CssColor;
   /**
    * How bright it is, or how strong its ink on a light ground.
    * @default 1
@@ -170,7 +210,7 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
   glyphOpacity?: number;
   /**
    * gradient: how much of the light behind the glyphs shows.
-   * @default 0.5
+   * @default 0.8
    */
   glowOpacity?: number;
   /**
@@ -219,7 +259,7 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   sway?: number;
   /**
-   * neon: how long a streak each glyph leaves.
+   * neon: how long a soft streak each glyph leaves.
    * @default 0.3
    */
   trails?: number;
@@ -264,15 +304,20 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   pointerScramble?: number;
   /**
+   * terminal: how much light the pointer leaves on the screen.
+   * @default 0.6
+   */
+  pointerHeat?: number;
+  /**
    * A click sends a disturbance through the field.
    * @default true
    */
   clickEffect?: boolean;
   /**
-   * terminal, letters: a click tears through the rows, lights a ring that settles, or bursts the glyphs apart.
+   * terminal, gradient, letters: a click tears through the rows, lights a pool that settles, bursts the glyphs apart, or sends out a ring.
    * @default "tear"
    */
-  clickStyle?: "tear" | "settle" | "burst";
+  clickStyle?: "tear" | "settle" | "burst" | "ring";
   /**
    * A short word the glyphs gather to spell, up to 12 characters.
    * @default ""
@@ -284,15 +329,40 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   textPlace?: "bottom" | "center" | "top";
   /**
-   * The word: a theme colour, or any CSS colour.
+   * How large the word is. At 1 it is over half the box wide.
+   * @default 1
+   */
+  textSize?: number;
+  /**
+   * How solid the block behind each of its glyphs is.
+   * @default 0.8
+   */
+  textBlocks?: number;
+  /**
+   * The start of the word: a theme colour, or any CSS colour.
    * @default "accent"
    */
   textColor?: ColorToken | CssColor;
+  /**
+   * The middle of the word, or `none` for the same colour.
+   * @default "none"
+   */
+  textColor2?: "none" | ColorToken | CssColor;
+  /**
+   * The end of the word, or `none` for the same colour.
+   * @default "none"
+   */
+  textColor3?: "none" | ColorToken | CssColor;
   /**
    * How much the word waves.
    * @default 0.4
    */
   textWave?: number;
+  /**
+   * How fast the wave runs along the word.
+   * @default 1
+   */
+  textWaveSpeed?: number;
   /**
    * How far the word tilts toward the pointer.
    * @default 0.5
@@ -303,6 +373,16 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    * @default 0.3
    */
   textFringe?: number;
+  /**
+   * How far the word's hue turns near the pointer and where a click passes.
+   * @default 0.4
+   */
+  textHue?: number;
+  /**
+   * The word sways gently when nothing touches it.
+   * @default true
+   */
+  textSway?: boolean;
   /**
    * It lights up when it first shows, rather than being there.
    * @default true
@@ -342,30 +422,38 @@ export const glyphFieldDefaults: GlyphFieldLook = {
   style: "terminal",
   quality: "medium",
   glyphs: "blocks",
-  size: 11,
+  size: 24,
   density: 1,
+  spacing: 1,
   scale: 1,
+  swirl: 0.5,
   effect: "none",
+  faults: 0.2,
+  faultShift: 0.3,
   shape: "horizon",
   softness: 0.5,
   depth: 1,
   tilt: 14,
+  roll: 0,
+  viewAngle: 60,
+  edgeBlur: 0.5,
   roundScreen: 0.35,
   screenLines: 0.3,
   fringe: 0.3,
   vignette: 0.4,
   centerFade: 0,
   color: "chart-2",
-  color2: "chart-4",
-  color3: "chart-4",
-  color4: "chart-3",
-  color5: "chart-5",
+  color2: "none",
+  color3: "none",
+  color4: "none",
+  color5: "none",
+  restColor: "faint-foreground",
   brightness: 1,
   grain: 0,
   edgeFade: 0,
   opacity: 1,
   glyphOpacity: 1,
-  glowOpacity: 0.5,
+  glowOpacity: 0.8,
   restOpacity: 0.35,
   glow: 0.6,
   afterglow: 0.5,
@@ -383,14 +471,22 @@ export const glyphFieldDefaults: GlyphFieldLook = {
   pointerPull: 1,
   pointerSize: 1,
   pointerScramble: 0.6,
+  pointerHeat: 0.6,
   clickEffect: true,
   clickStyle: "tear",
   text: "",
   textPlace: "bottom",
+  textSize: 1,
+  textBlocks: 0.8,
   textColor: "accent",
+  textColor2: "none",
+  textColor3: "none",
   textWave: 0.4,
+  textWaveSpeed: 1,
   textTilt: 0.5,
   textFringe: 0.3,
+  textHue: 0.4,
+  textSway: true,
   entrance: true,
   seed: 108,
 };
@@ -401,50 +497,50 @@ export const glyphFieldColorCount = { terminal: 3, gradient: 3, neon: 5, letters
 /** The colours in use, as CSS values: the style's own, then the word's. */
 export const glyphFieldColors = (look: GlyphFieldLook): string[] =>
   [
-    ...[look.color, look.color2, look.color3, look.color4, look.color5].slice(
-      0,
-      glyphFieldColorCount[look.style],
-    ),
+    ...[look.color, look.color2, look.color3, look.color4, look.color5]
+      .slice(0, glyphFieldColorCount[look.style])
+      .filter((color) => color !== "none"),
     look.textColor,
   ].map(tokenColor);
 
 /** A still version of each style in its own colours, its glyphs as dots, without WebGL2. */
 export const glyphFieldStill = (look: GlyphFieldLook): CSSProperties => {
-  const [a = "", b = a, c = b, d = c, e = d] = glyphFieldColors(look);
-  const pool = (color: string, share: number, at: string, size: string) =>
-    `radial-gradient(ellipse ${size} at ${at}, color-mix(in oklab, ${color} ${share}%, transparent), transparent)`;
-  const image = {
+  const [a = "", b = a, c = b] = glyphFieldColors(look).slice(0, -1);
+  // Each pool of light: its colour, strength, place and size.
+  const pools: Record<
+    GlyphFieldLook["style"],
+    readonly (readonly [string, number, string, string])[]
+  > = {
     terminal: [
-      pool(c, 95, "26% 34%", "20% 24%"),
-      pool(b, 80, "72% 68%", "26% 30%"),
-      pool(a, 100, "30% 38%", "38% 44%"),
-      pool(a, 90, "74% 66%", "36% 40%"),
-      pool(a, 22, "50% 50%", "100% 100%"),
+      [a, 100, "28% 34%", "30% 34%"],
+      [a, 90, "74% 68%", "34% 38%"],
     ],
     gradient: [
-      pool("var(--background)", 60, "50% 104%", "26% 22%"),
-      pool(a, 100, "50% 100%", "44% 36%"),
-      pool(b, 90, "50% 104%", "68% 62%"),
-      pool(c, 70, "50% 108%", "92% 92%"),
+      [a, 100, "50% 100%", "44% 36%"],
+      [b, 90, "50% 104%", "68% 62%"],
+      [c, 70, "50% 108%", "92% 92%"],
     ],
     neon: [
-      pool(a, 90, "22% 30%", "24% 30%"),
-      pool(b, 85, "74% 24%", "24% 28%"),
-      pool(c, 85, "62% 76%", "28% 32%"),
-      pool(d, 85, "30% 78%", "24% 28%"),
-      pool(e, 80, "90% 60%", "20% 30%"),
+      [a, 90, "30% 34%", "30% 36%"],
+      [b, 85, "72% 34%", "30% 34%"],
+      [c, 85, "50% 74%", "34% 34%"],
     ],
     letters: [
-      pool(c, 80, "76% 30%", "20% 26%"),
-      pool(b, 85, "26% 60%", "32% 36%"),
-      pool(a, 45, "50% 50%", "120% 120%"),
+      [a, 85, "70% 30%", "30% 12%"],
+      [b, 85, "26% 60%", "34% 10%"],
+      [tokenColor(look.restColor), 40, "50% 50%", "150% 150%"],
     ],
-    calm: [pool(a, 60, "30% 40%", "60% 70%"), pool(a, 45, "70% 60%", "70% 80%")],
-  }[look.style];
+    calm: [[a, 55, "40% 45%", "90% 90%"]],
+  };
   const step = `${Math.round((look.size * 1.2) / look.density)}px`;
   const dots = "radial-gradient(circle, black 30%, transparent 38%)";
   return {
-    background: image.join(", "),
+    background: pools[look.style]
+      .map(
+        ([color, share, at, size]) =>
+          `radial-gradient(ellipse ${size} at ${at}, color-mix(in oklab, ${color} ${share}%, transparent), transparent)`,
+      )
+      .join(", "),
     opacity: look.opacity,
     maskImage: dots,
     maskSize: `${step} ${step}`,

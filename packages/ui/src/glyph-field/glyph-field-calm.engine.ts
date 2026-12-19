@@ -1,6 +1,6 @@
 // The quiet field: light and heavy glyphs in one colour, on slow hills of weight that wander.
 // Near the pointer, and where a click's ring passes, they grow heavier.
-import { glyphPainter, gridStyle } from "./glyph-field.engine";
+import { glyphPainter, gridStyle, layKit } from "./glyph-field.engine";
 
 const cell = `
 vec4 cell(ivec2 c, vec2 p, float heat) {
@@ -12,10 +12,10 @@ vec4 cell(ivec2 c, vec2 p, float heat) {
   // Each glyph changes every few seconds, in its own time.
   float slip = floor(rnd(ivec3(c, int(uTime / 5.0 + own))) * 3.0) - 1.0;
   float light = (0.25 + 0.75 * land) * (1.0 + uTwinkle * 0.5 * sin(uTime * (0.7 + 2.0 * own) + own * 40.0));
-  return vec4(light + heat * 0.5, 0, land * 0.9 + slip / uGlyphs + heat * 0.45, 0);
+  return vec4(light + heat * 0.5, 0, land * land * 1.1 + slip / uGlyphs + heat * 0.45, 0);
 }`;
 
-const print = `
+const print = `${layKit}
 void main() {
   vec2 p = torn(at());
   Cell c = find(p);
@@ -27,5 +27,5 @@ export const createCalm = (canvas: HTMLCanvasElement) =>
   glyphPainter(
     canvas,
     1,
-    gridStyle(cell, print, () => ({ tear: false })),
+    gridStyle(cell, print, () => ({})),
   );

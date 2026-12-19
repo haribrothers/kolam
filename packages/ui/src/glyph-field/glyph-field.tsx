@@ -26,11 +26,16 @@ const glyphEngines = {
 
 /** The least and the most of each number that isn't a share from 0 to 1. */
 const glyphLimits: Readonly<Record<string, readonly [number, number]>> = {
-  size: [6, 32],
+  size: [6, 48],
   density: [0.5, 1.5],
+  spacing: [0.6, 2],
   scale: [0.3, 3],
   depth: [0, 2],
   tilt: [-60, 60],
+  roll: [-180, 180],
+  viewAngle: [20, 110],
+  textSize: [0.4, 2],
+  textWaveSpeed: [0, 3],
   brightness: [0.2, 2],
   speed: [0, 3],
   pointerPull: [0, 2],

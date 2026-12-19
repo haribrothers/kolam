@@ -18,9 +18,9 @@ export const controls = z.object({
     .number()
     .int()
     .min(6)
-    .max(32)
+    .max(48)
     .multipleOf(1)
-    .default(11)
+    .default(24)
     .meta({ label: "Glyph size", group: "Look", unit: "px" }),
   density: z
     .number()
@@ -29,6 +29,13 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(1)
     .meta({ label: "Density", group: "Look" }),
+  spacing: z
+    .number()
+    .min(0.6)
+    .max(2)
+    .multipleOf(0.05)
+    .default(1)
+    .meta({ label: "Spacing", group: "Look" }),
   scale: z
     .number()
     .min(0.3)
@@ -36,7 +43,28 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(1)
     .meta({ label: "Scale", group: "Look" }),
+  swirl: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.5)
+    .meta({ label: "Swirl", group: "Look" }),
   effect: z.enum(["none", "glitch"]).default("none").meta({ label: "Effect", group: "Look" }),
+  faults: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.2)
+    .meta({ label: "Faults", group: "Look" }),
+  faultShift: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.3)
+    .meta({ label: "Fault shift", group: "Look" }),
   shape: z
     .enum(["horizon", "rise", "pinch", "eclipse"])
     .default("horizon")
@@ -63,6 +91,29 @@ export const controls = z.object({
     .multipleOf(1)
     .default(14)
     .meta({ label: "Tilt", group: "Look", unit: "deg" }),
+  roll: z
+    .number()
+    .int()
+    .min(-180)
+    .max(180)
+    .multipleOf(1)
+    .default(0)
+    .meta({ label: "Roll", group: "Look", unit: "deg" }),
+  viewAngle: z
+    .number()
+    .int()
+    .min(20)
+    .max(110)
+    .multipleOf(1)
+    .default(60)
+    .meta({ label: "View angle", group: "Look", unit: "deg" }),
+  edgeBlur: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.5)
+    .meta({ label: "Edge blur", group: "Look" }),
   roundScreen: z
     .number()
     .min(0)
@@ -103,21 +154,25 @@ export const controls = z.object({
     .default("chart-2")
     .meta({ label: "First colour", group: "Colour", control: "color-token" }),
   color2: z
-    .enum(["faint-foreground", ...colorTokens])
-    .default("chart-4")
+    .enum(["none", "faint-foreground", ...colorTokens])
+    .default("none")
     .meta({ label: "Second colour", group: "Colour", control: "color-token" }),
   color3: z
-    .enum(["faint-foreground", ...colorTokens])
-    .default("chart-4")
+    .enum(["none", "faint-foreground", ...colorTokens])
+    .default("none")
     .meta({ label: "Third colour", group: "Colour", control: "color-token" }),
   color4: z
-    .enum(["faint-foreground", ...colorTokens])
-    .default("chart-3")
+    .enum(["none", "faint-foreground", ...colorTokens])
+    .default("none")
     .meta({ label: "Fourth colour", group: "Colour", control: "color-token" }),
   color5: z
-    .enum(["faint-foreground", ...colorTokens])
-    .default("chart-5")
+    .enum(["none", "faint-foreground", ...colorTokens])
+    .default("none")
     .meta({ label: "Fifth colour", group: "Colour", control: "color-token" }),
+  restColor: z
+    .enum(["faint-foreground", ...colorTokens])
+    .default("faint-foreground")
+    .meta({ label: "Rest colour", group: "Colour", control: "color-token" }),
   brightness: z
     .number()
     .min(0.2)
@@ -158,7 +213,7 @@ export const controls = z.object({
     .min(0)
     .max(1)
     .multipleOf(0.05)
-    .default(0.5)
+    .default(0.8)
     .meta({ label: "Glow opacity", group: "Colour" }),
   restOpacity: z
     .number()
@@ -268,9 +323,16 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0.6)
     .meta({ label: "Scramble", group: "Pointer" }),
+  pointerHeat: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.6)
+    .meta({ label: "Pointer heat", group: "Pointer" }),
   clickEffect: z.boolean().default(true).meta({ label: "Click effect", group: "Pointer" }),
   clickStyle: z
-    .enum(["tear", "settle", "burst"])
+    .enum(["tear", "settle", "burst", "ring"])
     .default("tear")
     .meta({ label: "Click style", group: "Pointer" }),
   text: z.string().max(12).default("").meta({ label: "Word", group: "Word" }),
@@ -278,10 +340,32 @@ export const controls = z.object({
     .enum(["bottom", "center", "top"])
     .default("bottom")
     .meta({ label: "Word place", group: "Word", optionLabels: { center: "Centre" } }),
+  textSize: z
+    .number()
+    .min(0.4)
+    .max(2)
+    .multipleOf(0.05)
+    .default(1)
+    .meta({ label: "Word size", group: "Word" }),
+  textBlocks: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.8)
+    .meta({ label: "Word blocks", group: "Word" }),
   textColor: z
     .enum(colorTokens)
     .default("accent")
     .meta({ label: "Word colour", group: "Word", control: "color-token" }),
+  textColor2: z
+    .enum(["none", ...colorTokens])
+    .default("none")
+    .meta({ label: "Word second colour", group: "Word", control: "color-token" }),
+  textColor3: z
+    .enum(["none", ...colorTokens])
+    .default("none")
+    .meta({ label: "Word third colour", group: "Word", control: "color-token" }),
   textWave: z
     .number()
     .min(0)
@@ -289,6 +373,13 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0.4)
     .meta({ label: "Word wave", group: "Word" }),
+  textWaveSpeed: z
+    .number()
+    .min(0)
+    .max(3)
+    .multipleOf(0.05)
+    .default(1)
+    .meta({ label: "Wave speed", group: "Word" }),
   textTilt: z
     .number()
     .min(0)
@@ -303,6 +394,14 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0.3)
     .meta({ label: "Word fringe", group: "Word" }),
+  textHue: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0.4)
+    .meta({ label: "Word hue", group: "Word" }),
+  textSway: z.boolean().default(true).meta({ label: "Word sway", group: "Word" }),
   ...quietControls,
   entrance: z.boolean().default(true).meta({ label: "Entrance", group: "Entrance" }),
   seed: z

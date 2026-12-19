@@ -114,10 +114,23 @@ describe("US-MOT-55 GlyphField", () => {
     expect(controlsByStyle.letters).not.toContain("roundScreen");
     expect(controlsByStyle.neon).toContain("color5");
     expect(controlsByStyle.gradient).not.toContain("color5");
-    for (const style of styles) expect(controlsByStyle[style]).toContain("text");
+    for (const style of styles)
+      for (const prop of ["text", "textSize", "textBlocks", "textHue", "textSway"])
+        expect(controlsByStyle[style]).toContain(prop);
+    const own = {
+      terminal: ["swirl", "faults", "faultShift", "pointerHeat", "clickStyle"],
+      gradient: ["shape", "glowOpacity", "clickStyle"],
+      neon: ["roll", "viewAngle", "edgeBlur"],
+      letters: ["spacing", "restColor", "clickStyle"],
+    };
+    for (const [style, props] of Object.entries(own))
+      for (const prop of props) {
+        expect(controlsByStyle[style]).toContain(prop);
+        expect(controlsByStyle.calm).not.toContain(prop);
+      }
   });
 
-  it("keeps calm in the faint text colour, and gives the others several", () => {
+  it("keeps calm in the faint text colour, and gives each other style its own number of colours", () => {
     const colors = (style: Style) =>
       glyphFieldColors({
         ...glyphFieldDefaults,
@@ -125,9 +138,14 @@ describe("US-MOT-55 GlyphField", () => {
         style,
       });
     expect(colors("calm")).toEqual(["var(--faint-foreground)", "var(--accent)"]);
+    // The old screen glows in one colour, and the neon cloud in three until more are given.
+    const used = { terminal: 1, gradient: 3, neon: 3, letters: 2, calm: 1 };
     for (const style of styles) {
-      expect(colors(style)).toHaveLength(glyphFieldColorCount[style] + 1);
-      expect(at(style).play(0.02).uCount).toEqual([glyphFieldColorCount[style]]);
+      expect(colors(style)).toHaveLength(used[style] + 1);
+      expect(at(style).play(0.02).uCount).toEqual([used[style]]);
+      const all = { color2: "chart-1", color3: "chart-2", color4: "chart-3", color5: "chart-4" };
+      const { uCount } = at(style, all as Partial<GlyphFieldLook>).play(0.02);
+      expect(uCount).toEqual([glyphFieldColorCount[style]]);
     }
   });
 
@@ -196,6 +214,41 @@ describe("US-MOT-55 GlyphField", () => {
     expect(word({ textFringe: 1 }).uSplit?.[0]).toBeGreaterThan(0.1);
   });
 
+  it("draws the word from solid blocks, at the size asked for, and lets it sway", () => {
+    const { uWord = [], uTint, uMove } = at("calm", { text: "kolam" }).play(6);
+    expect(uTint?.[2]).toBeGreaterThan(0.5);
+    expect(uMove?.[3]).toBe(1);
+    const other = at("calm", { text: "kolam", textSway: false, textSize: 0.5 }).play(6);
+    expect(other.uMove?.[3]).toBe(0);
+    const tall = (box: ArrayLike<number> = []) => (box[3] ?? 0) - (box[1] ?? 0);
+    expect(tall(other.uWord)).toBeCloseTo(tall(uWord) / 2, 1);
+    expect(at("calm", { text: "kolam", textHue: 0 }).play(6).uTint?.[0]).toBe(0);
+  });
+
+  it("has about 40 blocks across a box 1200 px wide, in one colour", () => {
+    const { uCells = [], uResolution = [], uCell = [] } = at("terminal").play(0.02);
+    const aspect = (uResolution[0] ?? 0) / (uResolution[1] ?? 1);
+    const across = (aspect / (uCell[0] ?? 1)) * (1200 / 800);
+    expect(uCells[0]).toBeGreaterThan(0);
+    expect(across).toBeGreaterThan(36);
+    expect(across).toBeLessThan(46);
+  });
+
+  it("fills the neon cloud with well over a thousand glyphs, fewer on a touch screen", () => {
+    const { play, log, scene } = at("neon");
+    play(0.1);
+    expect(log.instances).toBeGreaterThan(1_500);
+    scene.coarse = true;
+    const before = log.instances;
+    play(0.1);
+    expect(log.instances).toBeLessThan(before);
+  });
+
+  it("draws Latin letters unless a preset brings its own", () => {
+    expect(glyphFieldPresets[glyphFieldHomes.letters].glyphs).toBe("letters");
+    expect(glyphFieldPresets["palm-leaf"].glyphs).toMatch(/^\p{Script=Tamil}+$/u);
+  });
+
   it("shifts bands sideways with glitch, no more than 3 times a second", () => {
     const shifts = (look: Partial<GlyphFieldLook>, still = false) => {
       const { play } = at("terminal", look, { still });
@@ -210,7 +263,10 @@ describe("US-MOT-55 GlyphField", () => {
     const often = shifts({ effect: "glitch", speed: 3 });
     expect(often).toBeGreaterThan(4);
     expect(often).toBeLessThanOrEqual(30);
-    expect(shifts({ effect: "none" })).toBe(0);
+    expect(shifts({ effect: "none", faults: 0 })).toBe(0);
     expect(shifts({ effect: "glitch" }, true)).toBe(0);
+    // An old screen's faults keep to the same limit.
+    expect(shifts({ faults: 1 })).toBeLessThanOrEqual(30);
+    expect(shifts({ faults: 1 })).toBeGreaterThan(shifts({ faults: 0.2 }));
   });
 });
