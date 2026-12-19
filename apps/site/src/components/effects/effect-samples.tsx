@@ -1,24 +1,55 @@
 "use client";
 
+import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
 import { BeamLines } from "@internal/ui/components/beam-lines";
+import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
+import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { DaySky } from "@internal/ui/components/day-sky";
+import { DiyaLights } from "@internal/ui/components/diya-lights";
+import { EmberField } from "@internal/ui/components/ember-field";
 import { EmptyState } from "@internal/ui/components/empty-state";
+import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { GlowOrb } from "@internal/ui/components/glow-orb";
+import { GlyphField } from "@internal/ui/components/glyph-field";
 import { Grain } from "@internal/ui/components/grain";
+import { IkatBands } from "@internal/ui/components/ikat-bands";
+import { ImageMorph } from "@internal/ui/components/image-morph";
+import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { InteractiveGrid } from "@internal/ui/components/interactive-grid";
+import { IsometricCubes } from "@internal/ui/components/isometric-cubes";
+import { JaliLight } from "@internal/ui/components/jali-light";
+import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
+import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
+import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RainRipples } from "@internal/ui/components/rain-ripples";
+import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { RippleLines } from "@internal/ui/components/ripple-lines";
+import { ScanSweep } from "@internal/ui/components/scan-sweep";
+import { SikkuWeave } from "@internal/ui/components/sikku-weave";
+import { Spectrum } from "@internal/ui/components/spectrum";
+import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { WaterRangoli, type WaterRangoliHandle } from "@internal/ui/components/water-rangoli";
 import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
@@ -43,13 +74,13 @@ const cast = <T,>(value: unknown) => value as T;
 
 /** A background with every setting, behind a hero whose words are marked `data-quiet`. */
 const behindHero =
-  (Background: ComponentType<never>, ground = ""): Sample =>
+  (Background: ComponentType<never>, ground = "", place = "items-center"): Sample =>
   (values) => {
     const Box = Background as ComponentType<{ className: string; children: ReactNode }>;
     return (
       <Box
         {...values}
-        className={`flex h-full min-h-full w-full items-center justify-center p-6 ${ground}`}
+        className={`flex h-full min-h-full w-full ${place} justify-center p-6 ${ground}`}
       >
         <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
           <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
@@ -58,6 +89,58 @@ const behindHero =
       </Box>
     );
   };
+
+/** A background that plays once on a page, made to play each time the stage starts it. */
+const playsAgain = (Background: ComponentType<never>): Sample => {
+  const Once = behindHero(Background);
+  return (values) => Once({ ...values, once: false });
+};
+
+/** The water behind a hero, with a button that splashes it as the pointer can. */
+function StirredWater({ values }: { values: ControlValues }) {
+  const water = useRef<WaterRangoliHandle>(null);
+  return (
+    <WaterRangoli
+      {...values}
+      ref={water}
+      className="flex h-full min-h-full w-full items-center justify-center p-6"
+    >
+      <div data-quiet="" className="flex max-w-sm flex-col items-center gap-2 text-center">
+        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+        <span className="text-muted-foreground">{heroSample.body}</span>
+        <Button variant="outline" size="sm" onClick={() => water.current?.splash()}>
+          Stir
+        </Button>
+      </div>
+    </WaterRangoli>
+  );
+}
+
+/** A photo that ripples, or the words the Text control holds. */
+function RippledImage({ values }: { values: ControlValues }) {
+  return (
+    <ImageRipple
+      {...values}
+      src="/samples/images/shore.webp"
+      alt="Waves on a black sand beach"
+      className={
+        values.target === "text" ? "h-64 w-full" : "aspect-3/2 w-full max-w-2xl rounded-card"
+      }
+    />
+  );
+}
+
+/** Four photos that melt into each other. */
+function MorphedImages({ values }: { values: ControlValues }) {
+  return (
+    <ImageMorph
+      {...values}
+      images={sampleImages.slice(5, 9)}
+      label="Photos"
+      className="aspect-3/2 w-full max-w-2xl rounded-card"
+    />
+  );
+}
 
 /** Two made-up companies joined to a product in the middle of the stage. */
 function Joined({ values }: { values: ControlValues }) {
@@ -109,6 +192,38 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "isometric-cubes": behindHero(IsometricCubes),
+  "perspective-grid": behindHero(PerspectiveGrid),
+  "ripple-lines": behindHero(RippleLines),
+  "interactive-grid": behindHero(InteractiveGrid),
+  "glyph-field": behindHero(GlyphField),
+  "contour-lines": behindHero(ContourLines),
+  "athangudi-tiles": playsAgain(AthangudiTiles),
+  "jali-light": behindHero(JaliLight),
+  "ikat-bands": behindHero(IkatBands),
+  "block-print": playsAgain(BlockPrint),
+  "loom-weave": behindHero(LoomWeave),
+  "day-sky": behindHero(DaySky),
+  "rain-ripples": behindHero(RainRipples),
+  "diya-lights": behindHero(DiyaLights),
+  "petal-drift": behindHero(PetalDrift),
+  "pulli-network": behindHero(PulliNetwork),
+  "star-kolam": behindHero(StarKolam),
+  "kolam-border": behindHero(KolamBorder),
+  "rangoli-mandala": behindHero(RangoliMandala),
+  spectrum: behindHero(Spectrum),
+  "scan-sweep": behindHero(ScanSweep),
+  // The words sit under the orb, so that its middle shows.
+  "glow-orb": behindHero(GlowOrb, "", "items-end"),
+  "light-corridor": behindHero(LightCorridor),
+  "image-morph": (values) => <MorphedImages values={values} />,
+  "image-ripple": (values) => <RippledImage values={values} />,
+  "ember-field": behindHero(EmberField),
+  "kolam-flow": behindHero(KolamFlow),
+  "fabric-flow": behindHero(FabricFlow),
+  "water-rangoli": (values) => <StirredWater values={values} />,
+  "kolam-tiles": behindHero(KolamTiles),
+  "sikku-weave": behindHero(SikkuWeave),
   marquee: (values) => (
     <Marquee
       label={values.sample === "images" ? "Photos" : "Customer logos"}

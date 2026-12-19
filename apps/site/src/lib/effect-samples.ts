@@ -128,6 +128,30 @@ const behindHero = {
   ].join("\n"),
 };
 
+/** The water's code has a button that stirs it through its ref. */
+const stirred = {
+  declarations: "const water = useRef(null)",
+  fixed: ["ref={water}"],
+  children: behindHero.children.replace(
+    "</div>",
+    "  <button onClick={() => water.current?.splash()}>Stir</button>\n</div>",
+  ),
+};
+
+/** An image that ripples, with the photo the stage shows. */
+const rippled = {
+  fixed: ['src="/samples/images/shore.webp"', 'alt="Waves on a black sand beach"'],
+};
+
+/** A slideshow of the stage's photos. */
+const morphed = {
+  declarations: list(
+    "images",
+    sampleImages.slice(5, 9).map((image) => `{ src: "${image.src}", alt: "${image.alt}" }`),
+  ),
+  fixed: ["images={images}", 'label="Photos"'],
+};
+
 /** Beam lines join elements by their refs, so its code holds the elements and the pairs. */
 const joined = {
   declarations: [
@@ -154,6 +178,37 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "powder-drift": behindHero,
   "pulli-field": behindHero,
   "star-streaks": behindHero,
+  "isometric-cubes": behindHero,
+  "perspective-grid": behindHero,
+  "ripple-lines": behindHero,
+  "interactive-grid": behindHero,
+  "glyph-field": behindHero,
+  "contour-lines": behindHero,
+  "athangudi-tiles": behindHero,
+  "jali-light": behindHero,
+  "ikat-bands": behindHero,
+  "block-print": behindHero,
+  "loom-weave": behindHero,
+  "day-sky": behindHero,
+  "rain-ripples": behindHero,
+  "diya-lights": behindHero,
+  "petal-drift": behindHero,
+  "pulli-network": behindHero,
+  "star-kolam": behindHero,
+  "kolam-border": behindHero,
+  "rangoli-mandala": behindHero,
+  spectrum: behindHero,
+  "scan-sweep": behindHero,
+  "glow-orb": behindHero,
+  "light-corridor": behindHero,
+  "image-morph": morphed,
+  "image-ripple": rippled,
+  "ember-field": behindHero,
+  "kolam-flow": behindHero,
+  "fabric-flow": behindHero,
+  "water-rangoli": stirred,
+  "kolam-tiles": behindHero,
+  "sikku-weave": behindHero,
   "glow-card": {
     children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },

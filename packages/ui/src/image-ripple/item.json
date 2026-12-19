@@ -1,0 +1,22 @@
+{
+  "name": "image-ripple",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Image ripple",
+  "summary": "An image or a heading that ripples like water under the pointer and settles within about a second, drawn with WebGL2 over the real image or text.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["webgl"],
+    "reducedMotion": "Shows the plain image or text.",
+    "keywords": ["image", "ripple", "water", "distortion", "hover", "text", "webgl"]
+  },
+  "accessibility": [
+    "The real image, with its alt text, or the real text is always in the page; the ripple is drawn over it and hidden from screen readers.",
+    "Nothing depends on the pointer: the ripple is an extra.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, or without WebGL2, the plain image or text shows."
+  ]
+}

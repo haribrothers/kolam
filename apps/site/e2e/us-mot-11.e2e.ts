@@ -209,7 +209,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "/effects",
       );
       // Each family opens to its effects; the page's own family starts open.
-      for (const family of ["Text", "Cards", "Carousels"]) {
+      for (const family of ["Text", "Cards", "Carousels", "Showpieces"]) {
         const group = menu.getByRole("button", { name: family });
         await expect(async () => {
           if ((await group.getAttribute("aria-expanded")) === "false") await group.click();

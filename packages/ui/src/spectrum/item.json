@@ -1,0 +1,23 @@
+{
+  "name": "spectrum",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Spectrum",
+  "summary": "A beam of light that splits into the theme's chart colours through a slowly turning prism, with burst, mosaic and shard looks, drawn with WebGL2.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame of the light.",
+    "keywords": ["shader", "prism", "rainbow", "light", "refraction", "webgl"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the light is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it holds one still frame and ignores the pointer."
+  ]
+}

@@ -100,7 +100,12 @@ describe("US-MOT-11 the effects gallery", () => {
 
   it("lists the effects, not the components, in an effect page's menu, by family", () => {
     const groups = familyNavGroups(pages, "effects");
-    expect(groups.map((group) => group.label)).toEqual(["Text", "Cards", "Carousels"]);
+    expect(groups.map((group) => group.label)).toEqual([
+      "Text",
+      "Cards",
+      "Carousels",
+      "Showpieces",
+    ]);
     const everywhere = (["effects", "backgrounds", "interactions"] as const).flatMap((page) =>
       familyNavGroups(pages, page),
     );

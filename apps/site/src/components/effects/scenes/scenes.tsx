@@ -1,26 +1,57 @@
 "use client";
 
+import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
 import { BeamLines } from "@internal/ui/components/beam-lines";
+import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
+import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { DaySky } from "@internal/ui/components/day-sky";
+import { DiyaLights } from "@internal/ui/components/diya-lights";
+import { EmberField } from "@internal/ui/components/ember-field";
+import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { GlowOrb } from "@internal/ui/components/glow-orb";
+import { GlyphField } from "@internal/ui/components/glyph-field";
 import { Grain } from "@internal/ui/components/grain";
+import { IkatBands } from "@internal/ui/components/ikat-bands";
+import { ImageMorph } from "@internal/ui/components/image-morph";
+import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { InteractiveGrid } from "@internal/ui/components/interactive-grid";
+import { IsometricCubes } from "@internal/ui/components/isometric-cubes";
+import { JaliLight } from "@internal/ui/components/jali-light";
+import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
+import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
+import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
+import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RainRipples } from "@internal/ui/components/rain-ripples";
+import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { RippleLines } from "@internal/ui/components/ripple-lines";
+import { ScanSweep } from "@internal/ui/components/scan-sweep";
+import { SikkuWeave } from "@internal/ui/components/sikku-weave";
+import { Spectrum } from "@internal/ui/components/spectrum";
+import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { WaterRangoli } from "@internal/ui/components/water-rangoli";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
-import { heroSample, sampleLogos } from "../../../lib/effect-samples";
+import { heroSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
 
@@ -182,6 +213,338 @@ function GrainScene() {
     <Grain opacity={14} className={`${heroBox} bg-linear-to-br from-background to-accent-subtle`}>
       <HeroOverBackground title="Shot on film" body="A little grain over a smooth colour." />
     </Grain>
+  );
+}
+
+/** A craft studio's hero: a kolam draws itself behind the headline. */
+function SikkuWeaveScene() {
+  return (
+    <SikkuWeave className={heroBox}>
+      <HeroOverBackground
+        title="Drawn by hand, one line at a time"
+        body="Classes in kolam and rangoli, every weekend in the old town."
+      />
+    </SikkuWeave>
+  );
+}
+
+/** A tile maker's hero: a floor of kolams redraws in waves under the headline. */
+function KolamTilesScene() {
+  return (
+    <KolamTiles className={heroBox}>
+      <HeroOverBackground
+        title="Floors with a pattern of their own"
+        body="Cement tiles pressed by hand, made to order in forty colours."
+      />
+    </KolamTiles>
+  );
+}
+
+/** A festival's hero: rangoli powder floats under the headline, and the button splashes it. */
+function WaterRangoliScene() {
+  return (
+    <WaterRangoli autoStir className={heroBox}>
+      <HeroOverBackground
+        title="Colour on the water at dusk"
+        body="The temple tank festival, ten evenings of lamps and rangoli."
+      />
+    </WaterRangoli>
+  );
+}
+
+/** A sari shop's hero: cloth folds slowly behind the headline. */
+function FabricFlowScene() {
+  return (
+    <FabricFlow className={heroBox}>
+      <HeroOverBackground
+        title="Six yards, woven by hand"
+        body="New silks from Kanchipuram, in store this week."
+      />
+    </FabricFlow>
+  );
+}
+
+/** A music festival's hero: lines stream behind the headline. */
+function KolamFlowScene() {
+  return (
+    <KolamFlow className={heroBox}>
+      <HeroOverBackground
+        title="Two weeks of the Margazhi season"
+        body="Every sabha, every evening, in one calendar."
+      />
+    </KolamFlow>
+  );
+}
+
+/** A restaurant's hero: embers glow behind the headline. */
+function EmberFieldScene() {
+  return (
+    <EmberField className={heroBox}>
+      <HeroOverBackground
+        title="Cooked slowly, over wood"
+        body="Dinner from seven. Ask for a table by the fire."
+      />
+    </EmberField>
+  );
+}
+
+/** A travel story's photo, rippling under the pointer. */
+function ImageRippleScene() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center p-6">
+      <ImageRipple src="/samples/images/shore.webp" alt="" className="h-full w-full rounded-card" />
+    </span>
+  );
+}
+
+/** A gallery's photos, melting from one to the next when the card plays. */
+function ImageMorphScene() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center p-6">
+      <ImageMorph
+        images={sampleImages.slice(5, 9)}
+        label="Photos"
+        className="h-full w-full rounded-card"
+      />
+    </span>
+  );
+}
+
+/** A launch page's hero: a beam splits into the brand's colours. */
+function SpectrumScene() {
+  return (
+    <Spectrum className={heroBox}>
+      <HeroOverBackground title="One idea, every colour" body="Launch week starts on Monday." />
+    </Spectrum>
+  );
+}
+
+/** A conference's hero: light comes down the hall toward the headline. */
+function LightCorridorScene() {
+  return (
+    <LightCorridor className={heroBox}>
+      <HeroOverBackground title="Walk in at nine" body="Two days of talks in the old mill." />
+    </LightCorridor>
+  );
+}
+
+/** An assistant at work: the orb shows that it is listening. */
+function GlowOrbScene() {
+  return (
+    <GlowOrb
+      state="listening"
+      className="absolute inset-0 flex flex-col items-center justify-end gap-3 p-5"
+    >
+      <span data-quiet="" className="flex flex-col items-center gap-0.5 text-center">
+        <span className="font-semibold text-foreground @md:text-lg">Listening…</span>
+        <span className="text-muted-foreground text-sm">Ask about an order or a refund.</span>
+      </span>
+      <span className="flex h-9 w-2/3 items-center justify-between rounded-control border border-input bg-surface px-3">
+        <Bar w="w-24" />
+        <span className="size-4 rounded-full bg-primary" />
+      </span>
+    </GlowOrb>
+  );
+}
+
+/** A security product's hero: the arm finds each server as it passes. */
+function ScanSweepScene() {
+  return (
+    <ScanSweep className={heroBox}>
+      <HeroOverBackground
+        title="Every server, watched"
+        body="Know in seconds when one goes quiet."
+      />
+    </ScanSweep>
+  );
+}
+
+/** A festival page's hero: a rangoli turns behind the greeting. */
+function RangoliMandalaScene() {
+  return (
+    <RangoliMandala className={heroBox}>
+      <HeroOverBackground title="Happy Onam" body="Ten days of flowers at the front door." />
+    </RangoliMandala>
+  );
+}
+
+/** A shop's welcome section: a kolam at its threshold. */
+function KolamBorderScene() {
+  return (
+    <KolamBorder className={heroBox}>
+      <HeroOverBackground title="Welcome in" body="Fresh flowers and filter coffee from six." />
+    </KolamBorder>
+  );
+}
+
+/** A stargazing trip's hero: stars join into kolams overhead. */
+function StarKolamScene() {
+  return (
+    <StarKolam className={heroBox}>
+      <HeroOverBackground title="Sleep under the stars" body="Two nights on the Kolli hills." />
+    </StarKolam>
+  );
+}
+
+/** A neighbourhood app's hero: dots find each other and join. */
+function PulliNetworkScene() {
+  return (
+    <PulliNetwork className={heroBox}>
+      <HeroOverBackground title="Meet your street" body="Borrow a ladder, share a ride." />
+    </PulliNetwork>
+  );
+}
+
+/** A wedding invitation: petals fall past the names. */
+function PetalDriftScene() {
+  return (
+    <PetalDrift className={heroBox}>
+      <HeroOverBackground title="Meera & Arjun" body="Saturday at eleven, under the neem tree." />
+    </PetalDrift>
+  );
+}
+
+/** A festival greeting: a row of lamps under the words. */
+function DiyaLightsScene() {
+  return (
+    <DiyaLights className={heroBox}>
+      <HeroOverBackground title="Happy Karthigai" body="A lamp for every window tonight." />
+    </DiyaLights>
+  );
+}
+
+/** A weather app's hero: rain lands behind the forecast. */
+function RainRipplesScene() {
+  return (
+    <RainRipples className={heroBox}>
+      <HeroOverBackground title="Rain by four" body="Take the umbrella with the bent handle." />
+    </RainRipples>
+  );
+}
+
+/** A travel page's hero: the sky goes from dawn to dusk behind it. */
+function DaySkyScene() {
+  return (
+    <DaySky cycle={20} className={heroBox}>
+      <HeroOverBackground title="Up before the sun" body="Dawn walks in the tea hills." />
+    </DaySky>
+  );
+}
+
+/** A weavers' co-op shop: cloth fills the hero row by row. */
+function LoomWeaveScene() {
+  return (
+    <LoomWeave speed="fast" className={heroBox}>
+      <HeroOverBackground title="Woven in Kanchipuram" body="Forty looms, one street." />
+    </LoomWeave>
+  );
+}
+
+/** A textile shop's hero: blocks stamp the cloth behind the headline. */
+function BlockPrintScene() {
+  return (
+    <BlockPrint once={false} size={52} className={heroBox}>
+      <HeroOverBackground title="Printed by hand" body="Every length is stamped twice." />
+    </BlockPrint>
+  );
+}
+
+/** A homeware sale's hero: ikat cushions, ikat background. */
+function IkatBandsScene() {
+  return (
+    <IkatBands size={70} className={heroBox}>
+      <HeroOverBackground
+        title="New in from Pochampally"
+        body="Cushions, runners and one long bolster."
+      />
+    </IkatBands>
+  );
+}
+
+/** A heritage hotel's hero: light falls through a carved screen. */
+function JaliLightScene() {
+  return (
+    <JaliLight className={heroBox}>
+      <HeroOverBackground title="Rooms round a courtyard" body="Built in 1780, quiet ever since." />
+    </JaliLight>
+  );
+}
+
+/** A home stay's hero: the floor is laid tile by tile. */
+function AthangudiTilesScene() {
+  return (
+    <AthangudiTiles once={false} size={56} className={heroBox}>
+      <HeroOverBackground title="A house in Karaikudi" body="Six rooms, one long verandah." />
+    </AthangudiTiles>
+  );
+}
+
+/** A trekking club's hero: a hill map behind the headline. */
+function ContourLinesScene() {
+  return (
+    <ContourLines scale={240} lines={20} className={heroBox}>
+      <HeroOverBackground
+        title="Forty trails, one map"
+        body="Every path in the Nilgiris, walked and measured."
+      />
+    </ContourLines>
+  );
+}
+
+/** A type foundry's hero: letters gather into a word under the headline. */
+function GlyphFieldScene() {
+  return (
+    <GlyphField text="kolam" size={10} className={heroBox}>
+      <HeroOverBackground
+        title="Type that says where it is from"
+        body="Nine families, four scripts."
+      />
+    </GlyphField>
+  );
+}
+
+/** A developer tool's hero: the grid lights up where the pointer goes. */
+function InteractiveGridScene() {
+  return (
+    <InteractiveGrid size={32} className={heroBox}>
+      <HeroOverBackground title="Every cell is an API" body="Read it, write it, watch it change." />
+    </InteractiveGrid>
+  );
+}
+
+/** A music school's hero: lines swell behind the headline. */
+function RippleLinesScene() {
+  return (
+    <RippleLines lines={26} color="chart-4" color2="accent" className={heroBox}>
+      <HeroOverBackground
+        title="Learn the veena"
+        body="One teacher, six students, every Saturday."
+      />
+    </RippleLines>
+  );
+}
+
+/** A developer conference's hero: the floor runs to the horizon. */
+function PerspectiveGridScene() {
+  return (
+    <PerspectiveGrid scan size={60} className={heroBox}>
+      <HeroOverBackground
+        title="Two days in Chennai"
+        body="Thirty talks on building for the web."
+      />
+    </PerspectiveGrid>
+  );
+}
+
+/** A logistics company's hero: blocks rise and fall behind the headline. */
+function IsometricCubesScene() {
+  return (
+    <IsometricCubes followPointer size={72} className={heroBox}>
+      <HeroOverBackground
+        title="Every crate, accounted for"
+        body="From the dock to the doorstep."
+      />
+    </IsometricCubes>
   );
 }
 
@@ -559,6 +922,37 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   // These two never move.
   pattern: { Scene: QuietPatternScene, plays: 1600 },
   grain: { Scene: GrainScene, plays: 1600 },
+  "sikku-weave": { Scene: SikkuWeaveScene, plays: 9000 },
+  "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
+  "water-rangoli": { Scene: WaterRangoliScene, plays: 8000 },
+  "fabric-flow": { Scene: FabricFlowScene, plays: 7000 },
+  "kolam-flow": { Scene: KolamFlowScene, plays: 7000 },
+  "ember-field": { Scene: EmberFieldScene, plays: 7000 },
+  "image-ripple": { Scene: ImageRippleScene, plays: 5000 },
+  "image-morph": { Scene: ImageMorphScene, plays: 5000 },
+  spectrum: { Scene: SpectrumScene, plays: 7000 },
+  "light-corridor": { Scene: LightCorridorScene, plays: 7000 },
+  "glow-orb": { Scene: GlowOrbScene, plays: 7000 },
+  "scan-sweep": { Scene: ScanSweepScene, plays: 8000 },
+  "rangoli-mandala": { Scene: RangoliMandalaScene, plays: 8000 },
+  "kolam-border": { Scene: KolamBorderScene, plays: 5000 },
+  "star-kolam": { Scene: StarKolamScene, plays: 9000 },
+  "pulli-network": { Scene: PulliNetworkScene, plays: 8000 },
+  "petal-drift": { Scene: PetalDriftScene, plays: 8000 },
+  "diya-lights": { Scene: DiyaLightsScene, plays: 7000 },
+  "rain-ripples": { Scene: RainRipplesScene, plays: 7000 },
+  "day-sky": { Scene: DaySkyScene, plays: 9000 },
+  "loom-weave": { Scene: LoomWeaveScene, plays: 9000 },
+  "block-print": { Scene: BlockPrintScene, plays: 7000 },
+  "ikat-bands": { Scene: IkatBandsScene, plays: 8000 },
+  "jali-light": { Scene: JaliLightScene, plays: 8000 },
+  "athangudi-tiles": { Scene: AthangudiTilesScene, plays: 7000 },
+  "contour-lines": { Scene: ContourLinesScene, plays: 8000 },
+  "glyph-field": { Scene: GlyphFieldScene, plays: 12000 },
+  "interactive-grid": { Scene: InteractiveGridScene, plays: 8000 },
+  "ripple-lines": { Scene: RippleLinesScene, plays: 8000 },
+  "perspective-grid": { Scene: PerspectiveGridScene, plays: 8000 },
+  "isometric-cubes": { Scene: IsometricCubesScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

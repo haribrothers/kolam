@@ -42,6 +42,12 @@ export interface BackgroundPalette {
   colors: Rgb[];
 }
 
+/** A place in the box, in CSS pixels from its top left corner. */
+export interface BackgroundPoint {
+  x: number;
+  y: number;
+}
+
 /** What a painter draws into, and what is going on around it. */
 export interface BackgroundScene<S> {
   settings: S;
@@ -79,11 +85,13 @@ export interface BackgroundPainter<S> {
   tints?(palette: BackgroundPalette, settings: S): Rgb[];
   /** Softens the quiet zone in its own drawing; left out, a mask does it. */
   ownQuiet?: boolean;
+  /** The share of the canvas's pixels it draws, 0 to 1: a soft shader looks the same at half. */
+  detail?: number;
   /** A press at a place in the box. Returns true to hold on until it is let go. */
   press?(x: number, y: number, scene: BackgroundScene<S>): boolean;
   letGo?(scene: BackgroundScene<S>): void;
   /** Does something a button or a key asks for, such as "shake". */
-  act?(name: string, scene: BackgroundScene<S>): void;
+  act?(name: string, scene: BackgroundScene<S>, at?: BackgroundPoint): void;
   /** The moment it is at, for another painter to start from. */
   save(): unknown;
   restore(moment: unknown, scene: BackgroundScene<S>): void;
@@ -95,7 +103,18 @@ export interface BackgroundPainter<S> {
 /** Starts a painter on a canvas, or nothing where the browser can't draw it. */
 export type CreatePainter<S> = (canvas: HTMLCanvasElement) => BackgroundPainter<S> | undefined;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+export const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+/** Eases 0 to 1, starting and ending softly. */
+export const smooth = (share: number): number => {
+  const at = clamp(share, 0, 1);
+  return at * at * (3 - 2 * at);
+};
+
+/** A colour at an opacity, as the hex value a canvas takes. */
+export const inkOf = (color: Readonly<Rgb>, alpha = 1): string =>
+  `#${[...color, clamp(alpha, 0, 1) * 255].map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
 /** The quiet zone's corner radius for a padding, in CSS pixels. */
 export const quietCorner = (padding: number): number => Math.max(12, padding * 3);
@@ -122,6 +141,12 @@ export const seeded = (seed: number): (() => number) => {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
   };
+};
+
+/** A share from 0 to 1 for a number, the same every time: `salt` gives each use its own. */
+export const scatter = (index: number, salt = 0): number => {
+  const wave = Math.sin((index + 1) * 127.1 + salt * 311.7) * 43758.5453;
+  return wave - Math.floor(wave);
 };
 
 /** The canvas pixels each CSS pixel gets: at most two, and less on touch screens. */
@@ -326,7 +351,7 @@ interface Running<S> {
   update(settings: S, quiet: QuietProps): void;
   /** `running` draws every frame; `still` draws one frame at rest. */
   mode(running: boolean, still: boolean): void;
-  act(name: string): void;
+  act(name: string, at?: BackgroundPoint): void;
   stop(): void;
 }
 
@@ -362,7 +387,7 @@ function runPainter<S>(
   const look = () => {
     const box = host.getBoundingClientRect();
     const { settings, quiet } = scene;
-    const ratio = pixelRatio();
+    const ratio = pixelRatio() * (painter.detail ?? 1);
     const [width, height] = [Math.max(1, box.width), Math.max(1, box.height)];
     const rtl = getComputedStyle(host).direction === "rtl";
     const palette = readPalette(host, canvas.parentElement ?? canvas, painter.colors(settings));
@@ -461,8 +486,8 @@ function runPainter<S>(
       if (changed) look();
       if (running) frame = requestAnimationFrame(tick);
     },
-    act(name) {
-      if (running) painter.act?.(name, scene);
+    act(name, at) {
+      if (running) painter.act?.(name, scene, at);
     },
     stop() {
       cancelAnimationFrame(frame);
@@ -492,13 +517,15 @@ export function useBackground<S extends object>(
   canvas: RefObject<HTMLCanvasElement | null>;
   failed: boolean;
   /** Asks the painter for something, such as "shake". Nothing happens while it rests. */
-  act: (name: string) => void;
+  act: (name: string, at?: BackgroundPoint) => void;
 } {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const engine = useRef<Running<S> | null>(null);
   const latest = useRef({ settings, quiet, running, still, load });
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(false);
+  // A lost canvas, kept until the browser gives its context back. That counts once.
+  const lostCanvas = useRef<HTMLCanvasElement | null>(null);
   if (running && !shown) setShown(true);
   const key = JSON.stringify([settings, quiet]);
 
@@ -515,6 +542,10 @@ export function useBackground<S extends object>(
     };
     const lost = (event: Event) => {
       event.preventDefault();
+      if (!lostCanvas.current) {
+        lostCanvas.current = surface;
+        surface.addEventListener("webglcontextrestored", () => setFailed(false), { once: true });
+      }
       fail();
     };
     surface.addEventListener("webglcontextlost", lost);
@@ -549,8 +580,113 @@ export function useBackground<S extends object>(
     engine.current?.mode(running, still);
   }, [running, still]);
 
-  return { canvas, failed, act: (name) => engine.current?.act(name) };
+  return { canvas, failed, act: (name, at) => engine.current?.act(name, at) };
 }
+
+// Painters whose moment is a few numbers, which is most of them.
+
+/** What every such painter keeps: the seconds since it started, and anything of its own. */
+export interface PainterMoment {
+  time: number;
+}
+
+/**
+ * A painter on a 2D canvas. `paint` draws on a cleared canvas measured in CSS pixels, at `time`:
+ * the seconds since it started, or `rest` for the still frame. `start` is the moment it begins at,
+ * plain values only, since a download carries on from a copy of it.
+ */
+export const canvasPainter = <S, M extends PainterMoment = PainterMoment>(
+  canvas: HTMLCanvasElement,
+  {
+    start,
+    rest = 0,
+    paint,
+    advance,
+    prepare,
+    press,
+    ...more
+  }: {
+    start: () => M;
+    rest?: number | ((settings: S) => number);
+    paint(pen: CanvasRenderingContext2D, scene: BackgroundScene<S>, time: number, moment: M): void;
+    advance?(seconds: number, scene: BackgroundScene<S>, moment: M): void;
+    prepare?(scene: BackgroundScene<S>, moment: M): void;
+    press?(x: number, y: number, scene: BackgroundScene<S>, moment: M): void;
+  } & Pick<BackgroundPainter<S>, "colors" | "tints" | "period" | "release">,
+): BackgroundPainter<S> | undefined => {
+  const pen = canvas.getContext("2d");
+  if (!pen) return undefined;
+  let moment = start();
+  return {
+    ...more,
+    prepare: (scene) => prepare?.(scene, moment),
+    advance(seconds, scene) {
+      moment.time += seconds;
+      advance?.(seconds, scene, moment);
+    },
+    draw(scene) {
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      pen.globalAlpha = 1;
+      pen.clearRect(0, 0, canvas.width, canvas.height);
+      pen.setTransform(scene.ratio, 0, 0, scene.ratio, 0, 0);
+      const still = typeof rest === "function" ? rest(scene.settings) : rest;
+      paint(pen, scene, scene.still ? still : moment.time, moment);
+    },
+    press(x, y, scene) {
+      press?.(x, y, scene, moment);
+      return false;
+    },
+    save: () => structuredClone(moment),
+    restore(saved) {
+      moment = { ...moment, ...structuredClone(saved as M) };
+    },
+  };
+};
+
+/**
+ * A picture drawn once to be stamped many times: `paint` gets a pen measured in CSS pixels, at
+ * `ratio` canvas pixels each.
+ */
+export const pictureOf = (
+  width: number,
+  height: number,
+  ratio: number,
+  paint: (pen: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement => {
+  const sheet = document.createElement("canvas");
+  sheet.width = Math.max(1, Math.round(width * ratio));
+  sheet.height = Math.max(1, Math.round(height * ratio));
+  const pen = sheet.getContext("2d");
+  if (pen) {
+    pen.setTransform(sheet.width / width, 0, 0, sheet.height / height, 0, 0);
+    paint(pen);
+  }
+  return sheet;
+};
+
+/**
+ * Whether an entrance has played to its end on this page before, in this session, and a way to
+ * note that it has. Where the browser keeps nothing, it always plays.
+ */
+export const entrance = (name: string): { played(): boolean; finish(): void } => {
+  const key = `kolam-played:${name}:${window.location.pathname}`;
+  return {
+    played() {
+      try {
+        return window.sessionStorage.getItem(key) !== null;
+      } catch {
+        return false;
+      }
+    },
+    finish() {
+      try {
+        window.sessionStorage.setItem(key, "1");
+      } catch {
+        // Nothing is kept, so it plays again next time.
+      }
+    },
+  };
+};
 
 // WebGL2.
 
@@ -570,22 +706,19 @@ void main() {
   gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
 }`;
 
-/**
- * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
- * doesn't run there. Nothing is logged, since the background shows its fallback instead.
- */
-export const shaderSurface = (
-  canvas: HTMLCanvasElement,
+/** One shader ready to run: `set` gives it uniforms by name and makes it the one that draws. */
+export interface ShaderProgram {
+  set(values: Record<string, ShaderValue>): void;
+  release(): void;
+}
+
+/** Makes a program that runs a fragment shader on every pixel. Nothing when it can't be made. */
+export const shaderProgram = (
+  gl: WebGL2RenderingContext,
   fragmentShader: string,
-): ShaderSurface | undefined => {
-  const gl = canvas.getContext("webgl2", {
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power",
-  });
-  const program = gl?.createProgram();
-  if (!gl || !program) return undefined;
+): ShaderProgram | undefined => {
+  const program = gl.createProgram();
+  if (!program) return undefined;
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertexShader],
     [gl.FRAGMENT_SHADER, fragmentShader],
@@ -600,7 +733,6 @@ export const shaderSurface = (
   }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-  gl.useProgram(program);
   const setters = new Map<string, (value: ShaderValue) => void>();
   for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
     const info = gl.getActiveUniform(program, i);
@@ -609,6 +741,7 @@ export const shaderSurface = (
     const list = (value: ShaderValue) => (typeof value === "number" ? [value] : value);
     const set = {
       [gl.INT]: (v: ShaderValue) => gl.uniform1iv(at, list(v)),
+      [gl.SAMPLER_2D]: (v: ShaderValue) => gl.uniform1iv(at, list(v)),
       [gl.FLOAT]: (v: ShaderValue) => gl.uniform1fv(at, list(v)),
       [gl.FLOAT_VEC2]: (v: ShaderValue) => gl.uniform2fv(at, list(v)),
       [gl.FLOAT_VEC3]: (v: ShaderValue) => gl.uniform3fv(at, list(v)),
@@ -618,8 +751,31 @@ export const shaderSurface = (
   }
   return {
     set(values) {
+      gl.useProgram(program);
       for (const [name, value] of Object.entries(values)) setters.get(name)?.(value);
     },
+    release: () => gl.deleteProgram(program),
+  };
+};
+
+/**
+ * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
+ * doesn't run there. Nothing is logged, since the background shows its fallback instead.
+ */
+export const shaderSurface = (
+  canvas: HTMLCanvasElement,
+  fragmentShader: string,
+): ShaderSurface | undefined => {
+  const gl = canvas.getContext("webgl2", {
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  const program = gl && shaderProgram(gl, fragmentShader);
+  if (!gl || !program) return undefined;
+  return {
+    set: program.set,
     draw() {
       if (gl.isContextLost()) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -628,7 +784,7 @@ export const shaderSurface = (
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     release() {
-      gl.deleteProgram(program);
+      program.release();
       // A canvas that stays in the page may get a new painter straight away, so only one that has
       // left the page gives its context back.
       queueMicrotask(() => {
@@ -636,6 +792,66 @@ export const shaderSurface = (
       });
     },
   };
+};
+
+/** A duration token in seconds, whichever unit the page's CSS writes it in. */
+export const tokenSeconds = (element: Element, name: string, otherwise: number): number => {
+  const value = getComputedStyle(element).getPropertyValue(name).trim();
+  const number = Number.parseFloat(value);
+  if (!(number > 0)) return otherwise;
+  return value.endsWith("ms") ? number / 1000 : number;
+};
+
+const decoded = new WeakMap<HTMLImageElement, { src: string; bitmap?: ImageBitmap }>();
+
+/**
+ * An image's pixels, ready to upload, or nothing while they are worked out. The browser does that
+ * beside the page, so a large photo doesn't hold it up; one wider than 2048 px is made smaller.
+ */
+export const imagePixels = (image: HTMLImageElement): ImageBitmap | undefined => {
+  const { currentSrc: src, naturalWidth: width } = image;
+  if (!image.complete || width === 0) return undefined;
+  const kept = decoded.get(image);
+  if (kept?.src === src) return kept.bitmap;
+  const made: { src: string; bitmap?: ImageBitmap } = { src };
+  decoded.set(image, made);
+  createImageBitmap(image, { resizeWidth: Math.min(width, 2048), resizeQuality: "medium" }).then(
+    (bitmap) => {
+      made.bitmap = bitmap;
+    },
+    // The plain image stays, as it does when its site keeps its pixels.
+    () => {},
+  );
+  return undefined;
+};
+
+/**
+ * Puts a picture in a texture unit for a shader to read, stretched over the whole of it. Nothing
+ * when the browser won't give its pixels out, as with an image from another site.
+ */
+export const shaderPicture = (
+  gl: WebGL2RenderingContext,
+  unit: number,
+  picture: TexImageSource,
+): WebGLTexture | undefined => {
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ] as const)
+    gl.texParameteri(gl.TEXTURE_2D, name, value);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+  } catch {
+    gl.deleteTexture(texture);
+    return undefined;
+  }
+  return texture ?? undefined;
 };
 
 /** Contrast added to the quiet zone's aim, for the blending and rounding after the shader. */
@@ -740,5 +956,127 @@ export const shaderUniforms = (scene: BackgroundScene<unknown>): Record<string, 
     uFeather: Math.max(1, quiet.props.quietFeather),
     uEllipse: quiet.props.quietShape === "ellipse" ? 1 : 0,
     uCorner: quietCorner(quiet.props.quietPadding),
+  };
+};
+
+/** The most colours a shader painter mixes. */
+const mostColors = 6;
+
+/**
+ * The start of a shader painter's code: `shaderHead`, the uniforms `shaderPainter` sets, value
+ * noise, and these for its `main`: `place()`, the pixel in box heights from the top left corner,
+ * read from the right on right-to-left pages; `blend(t)`, the colours in turn round a loop of
+ * length 1; and `show(hue, alpha)`, which softens the quiet zone and writes the pixel.
+ */
+export const shaderKit = `${shaderHead}
+uniform float uTime, uAge, uDark, uCount;
+uniform vec3 uColors[${mostColors}], uPointer;
+const float TAU = 6.28318530718;
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+    mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float clouds(vec2 p) {
+  return 0.53 * noise(p) + 0.27 * noise(p * 2.03 + 7.1) + 0.13 * noise(p * 4.1 + 3.7)
+    + 0.07 * noise(p * 8.2 + 1.3);
+}
+mat2 turned(float a) { return mat2(cos(a), -sin(a), sin(a), cos(a)); }
+vec2 place() {
+  vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uResolution.y;
+  p.x = mix(p.x, uResolution.x / uResolution.y - p.x, uMirror);
+  return p;
+}
+vec3 blend(float t) {
+  t = fract(t) * uCount;
+  float i = floor(t);
+  return mix(uColors[int(i)], uColors[int(mod(i + 1.0, uCount))], smoothstep(0.0, 1.0, t - i));
+}
+void show(vec3 hue, float alpha) {
+  hue = clamp(hue, 0.0, 1.0);
+  alpha = clamp(alpha + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0);
+  alpha = quietened(hue, alpha);
+  outColor = vec4(hue * alpha, alpha);
+}
+`;
+
+/** A shader painter's moment: its time, its age in real seconds, and the pointer it eases after. */
+interface ShaderMoment extends PainterMoment {
+  age: number;
+  x: number;
+  y: number;
+  near: number;
+}
+
+/**
+ * A painter for one shader that starts with `shaderKit`. `uniforms` gives its own; the kit's are
+ * set for it. `uTime` starts at `rest`, where the still frame holds it, and runs `speed` times as
+ * fast as the clock; `uAge` is seconds since it started. `uPointer` is the pointer in box heights,
+ * easing after it, and how much it is there, 0 to 1.
+ */
+export const shaderPainter = <S>(
+  canvas: HTMLCanvasElement,
+  fragmentShader: string,
+  {
+    uniforms,
+    speed,
+    rest = 20,
+    ...more
+  }: {
+    uniforms(scene: BackgroundScene<S>, time: number): Record<string, ShaderValue>;
+    speed?(settings: S): number;
+    rest?: number;
+  } & Pick<BackgroundPainter<S>, "colors" | "detail">,
+): BackgroundPainter<S> | undefined => {
+  const surface = shaderSurface(canvas, fragmentShader);
+  if (!surface) return undefined;
+  let moment: ShaderMoment = { time: rest, age: 0, x: 0.5, y: 0.5, near: 0 };
+  return {
+    ...more,
+    ownQuiet: true,
+    advance(seconds, { settings, pointer, width, height, rtl }) {
+      moment.time += seconds * (speed?.(settings) ?? 1);
+      moment.age += seconds;
+      const follow = 1 - Math.exp(-seconds * 4);
+      if (pointer.inside) {
+        const x = (rtl ? width - pointer.x : pointer.x) / height;
+        // It fades in where the pointer is rather than flying there from where it left.
+        const jump = moment.near < 0.02 ? 1 : follow;
+        moment.x += (x - moment.x) * jump;
+        moment.y += (pointer.y / height - moment.y) * jump;
+      }
+      moment.near += ((pointer.inside ? 1 : 0) - moment.near) * follow;
+    },
+    draw(scene) {
+      const { palette, still } = scene;
+      const time = still ? rest : moment.time;
+      const colors = palette.colors.slice(0, mostColors);
+      surface.set({
+        ...shaderUniforms(scene),
+        uTime: time,
+        uAge: still ? 1000 : moment.age,
+        uDark: palette.dark ? 1 : 0,
+        uCount: Math.max(1, colors.length),
+        uColors: Array.from(
+          { length: mostColors },
+          (_, index) => colors[index % Math.max(1, colors.length)] ?? palette.text,
+        ).flatMap((color) => color.map((channel) => channel / 255)),
+        uPointer: [moment.x, moment.y, still ? 0 : moment.near],
+        ...uniforms(scene, time),
+      });
+      surface.draw();
+    },
+    save: () => ({ ...moment }),
+    restore(saved) {
+      moment = { ...moment, ...(saved as Partial<ShaderMoment>) };
+    },
+    release: () => surface.release(),
   };
 };

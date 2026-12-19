@@ -1,0 +1,23 @@
+{
+  "name": "contour-lines",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Contour lines",
+  "summary": "Map contour lines that draw on when they come into view, then shift slowly as the land under them changes, drawn on a canvas.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "shaders",
+    "tags": [],
+    "reducedMotion": "The lines are there from the start, still.",
+    "keywords": ["contour", "map", "terrain", "lines", "height", "line art"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the lines are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, the lines are there from the start and hold still."
+  ]
+}
