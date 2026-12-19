@@ -10,8 +10,9 @@ import {
 } from "../../lib/light-pass/light-pass";
 import { type GlyphStyle, glyphKit, glyphPainter } from "./glyph-field.engine";
 
-/** Glyphs at density 1. */
+/** Glyphs at density 1, in a box of at least so many square pixels: a smaller one has fewer. */
 const count = 2600;
+const room = 5e5;
 
 // A burst opens from the click, reaching the near glyphs first and then those deeper in. A few
 // glyphs flash white-hot now and then, each in its own time, and have a halo of their own: their
@@ -124,11 +125,12 @@ const style = (gl: WebGL2RenderingContext): GlyphStyle | undefined => {
   if (!program || !trail) return undefined;
   let tails: Sheet[] = [];
   return {
-    paint({ use, scene, eased, sheet, seconds, cover }, shared) {
-      const { settings: look, height, coarse, palette } = scene;
+    paint({ use, scene, eased, sheet, seconds, fresh, cover }, shared) {
+      const { settings: look, width, height, coarse, palette } = scene;
       // Fewer on a touch screen, and on a computer that can't keep up.
       const many = Math.round(
-        (count * look.density ** 2 * (coarse ? 0.6 : 1)) / (1 + eased * 0.25),
+        (count * Math.min(1, (width * height) / room) * look.density ** 2 * (coarse ? 0.6 : 1)) /
+          (1 + eased * 0.25),
       );
       const lens = 0.5 / Math.tan((look.viewAngle * Math.PI) / 360);
       gl.enable(gl.BLEND);
@@ -151,7 +153,8 @@ const style = (gl: WebGL2RenderingContext): GlyphStyle | undefined => {
       }
       const [before, next] = tails as [Sheet, Sheet];
       bindSheets(gl, before.texture, sheet.texture);
-      const keep = Math.exp(-seconds / (0.1 + 2.4 * look.trails ** 2));
+      // A frame that follows on from nothing has no tail, so a still one is the same however often drawn.
+      const keep = fresh ? 0 : Math.exp(-seconds / (0.1 + 2.4 * look.trails ** 2));
       trail.set({ uBefore: 0, uNow: 1, uSize: [w, h], uKeep: [keep, 1] });
       cover(next);
       tails.reverse();
