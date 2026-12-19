@@ -44,6 +44,9 @@ const controlLabels: Record<string, string[]> = {
   "kolam-pattern": ["Pattern", "Unfinished", "Line colour", "Animate"],
 };
 
+/** Every control an item is served with, whether the playground shows it at the start or not. */
+const servedLabels: Record<string, string[]> = {};
+
 /** Effects whose label is a control: the status they say aloud. */
 const spokenLabels = new Set(["kolam-spinner", "kolam-check"]);
 
@@ -70,6 +73,7 @@ for (const { name } of galleryEffects) {
   };
   // An item that is several things shows only the controls the one it starts as uses.
   const start = Object.fromEntries(meta.controls.map((control) => [control.prop, control.default]));
+  servedLabels[name] = controlLabels[name] ?? meta.controls.map((control) => control.label);
   controlLabels[name] ??= variantControls(playgroundVariants[name], meta.controls, start).map(
     (control) => control.label,
   );
@@ -385,7 +389,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       expect(
         result.controls?.map((control) => control.label),
         effect.name,
-      ).toEqual(controlLabels[effect.name]);
+      ).toEqual(servedLabels[effect.name]);
     }
   });
 
