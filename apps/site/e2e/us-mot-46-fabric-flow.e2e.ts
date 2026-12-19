@@ -311,12 +311,14 @@ test.describe("US-MOT-46 what each style shows", () => {
     expect(ribbon / lit).toBeGreaterThan(0.9);
   });
 
-  test("iridescent: eight or more slanted folds of several hues, and no large flat colour", async ({
+  test("iridescent: eight or more soft folds of several pale hues, few creases, nothing dark or flat", async ({
     page,
   }) => {
-    const cloth = await moment(page, "iridescent");
+    // With its own glow, which is part of how pale and luminous it is.
+    const cloth = await open(page, "style=iridescent&speed=0&entrance=false&grain=0&quietZone=off");
     const picture = await patches(cloth, 48, 24);
-    expect(least(picture.map(light))).toBeGreaterThan(40);
+    // Pearly and luminous all over, with no shadow anywhere.
+    expect(least(picture.map(light))).toBeGreaterThan(130);
     const hues = new Set(
       picture.map(([r = 0, g = 0, b = 0]) => {
         const high = Math.max(r, g, b);
@@ -333,17 +335,29 @@ test.describe("US-MOT-46 what each style shows", () => {
       same.set(name, (same.get(name) ?? 0) + 1);
     }
     expect(most([...same.values()]) / picture.length).toBeLessThan(0.2);
-    // Across the folds, from the bottom left corner to the top right one, each edge is a leap.
+    // Across the folds, from the bottom left corner to the top right one, each gives way to the
+    // next where the tint turns from one hue to another.
+    const small = await patches(cloth, 96, 48);
+    const tints = Array.from({ length: 96 }, (_, x) => {
+      const rgb = small[Math.round((1 - x / 96) * 47) * 96 + x] ?? [];
+      return most(rgb) - least(rgb) < 10 ? -1 : rgb.indexOf(most(rgb));
+    }).filter((tint) => tint >= 0);
+    const turns = tints.filter((tint, i) => i > 0 && tint !== tints[i - 1]).length;
+    expect(turns).toBeGreaterThanOrEqual(7);
+    // They melt into each other: a line across the box meets a hard edge at a few creases at most,
+    // and some lines meet fewer, as a crease fades out at both ends.
     const fine = await pixels(cloth);
-    const [high, wide] = [fine.length, fine[0]?.length ?? 1];
-    const line = Array.from(
-      { length: wide },
-      (_, x) => fine[Math.round((1 - x / wide) * (high - 1))]?.[x] ?? 0,
-    );
-    let [folds, last] = [0, -20];
-    for (const [x, value] of line.entries())
-      if (value - (line[x - 4] ?? value) > 22 && x - last > 12) [folds, last] = [folds + 1, x];
-    expect(folds).toBeGreaterThanOrEqual(7);
+    const creases = Array.from({ length: 12 }, (_, i) => {
+      const line = fine[Math.round(((i + 0.5) / 12) * fine.length)] ?? [];
+      let [edges, last] = [0, -20];
+      for (const [x, value] of line.entries())
+        if (Math.abs(value - (line[x - 4] ?? value)) > 16 && x - last > 12)
+          [edges, last] = [edges + 1, x];
+      return edges;
+    });
+    expect(most(creases)).toBeGreaterThanOrEqual(1);
+    expect(most(creases)).toBeLessThanOrEqual(5);
+    expect(least(creases)).toBeLessThan(most(creases));
   });
 
   test("drape: one fold in the middle from top to foot, its outline lit, the sides empty", async ({
