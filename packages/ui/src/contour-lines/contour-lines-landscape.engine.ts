@@ -61,11 +61,16 @@ void main() {
 
 // uAir: haze, depth blur and the marks on the land (1 a plus, 2 a dot).
 const paint = `
-uniform vec4 uAir;
+uniform vec4 uAir, uView, uLand;
 void main() {
   float off = vLand.z;
   float blurred = uAir.y * smoothstep(0.45, 1.0, off);
   float line = stroke(1.0 + 2.2 * blurred) * (1.0 - 0.45 * blurred);
+  // Where a hill turns out of sight a pixel covers a long strip of land, and a line would break into
+  // dots. How much land it covers, beside what it would if it faced the eye, says when to ease off.
+  vec2 right = dFdx(vPlace.xy), up = dFdy(vPlace.xy);
+  float pixel = 1.0 / (gl_FragCoord.w * uView.w * uResolution.y * uLand.x);
+  line *= smoothstep(0.04, 0.2, pixel * pixel / max(abs(right.x * up.y - right.y * up.x), 1e-9));
   // Light falls from the left and behind, so each hill has a bright side and a dark one.
   vec2 slope = vec2(dFdx(vLand.x), dFdy(vLand.x)) / max(length(vec2(dFdx(vLand.x), dFdy(vLand.x))), 1e-6);
   float lit = 0.62 + 0.38 * dot(slope, normalize(vec2(0.8, -0.6)));

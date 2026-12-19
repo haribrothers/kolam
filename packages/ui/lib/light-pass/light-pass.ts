@@ -43,6 +43,8 @@ export interface Sheet {
   buffer: WebGLFramebuffer;
   width: number;
   height: number;
+  /** Puts what was drawn on the texture: a sheet with depth is drawn smooth-edged beside it first. */
+  settle(): void;
   release(): void;
 }
 
@@ -180,7 +182,10 @@ void main() {
   show(c, a * uFinish.w * uLit.y);
 }`;
 
-/** Makes a sheet of 8-bit colour, with a depth of its own where things hide one another. */
+/**
+ * Makes a sheet of 8-bit colour. With `depth`, things hide one another on it, and their edges are
+ * smooth: each pixel there is the mean of four places in it.
+ */
 export const makeSheet = (
   gl: WebGL2RenderingContext,
   width: number,
@@ -198,24 +203,42 @@ export const makeSheet = (
     [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
   ] as const)
     gl.texParameteri(gl.TEXTURE_2D, name, value);
-  const buffer = gl.createFramebuffer();
-  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+  const flat = gl.createFramebuffer();
+  gl.bindFramebuffer(gl.FRAMEBUFFER, flat);
   gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
-  const deep = depth ? gl.createRenderbuffer() : null;
-  if (deep) {
-    gl.bindRenderbuffer(gl.RENDERBUFFER, deep);
-    gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, width, height);
-    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, deep);
-  }
+  const buffer = depth ? gl.createFramebuffer() : flat;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, buffer);
+  const layers = (
+    depth
+      ? [
+          [gl.COLOR_ATTACHMENT0, gl.RGBA8],
+          [gl.DEPTH_ATTACHMENT, gl.DEPTH_COMPONENT24],
+        ]
+      : []
+  ).map(([place = 0, format = 0]) => {
+    const layer = gl.createRenderbuffer();
+    gl.bindRenderbuffer(gl.RENDERBUFFER, layer);
+    gl.renderbufferStorageMultisample(gl.RENDERBUFFER, 4, format, width, height);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, place, gl.RENDERBUFFER, layer);
+    return layer;
+  });
   return {
     texture,
     buffer,
     width,
     height,
+    settle() {
+      if (!depth) return;
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, buffer);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, flat);
+      const all = [0, 0, width, height] as const;
+      gl.blitFramebuffer(...all, ...all, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    },
     release() {
       gl.deleteTexture(texture);
+      gl.deleteFramebuffer(flat);
       gl.deleteFramebuffer(buffer);
-      gl.deleteRenderbuffer(deep);
+      for (const layer of layers) gl.deleteRenderbuffer(layer);
     },
   };
 };
@@ -354,6 +377,7 @@ export const lightPainter = <S extends LightLook>(
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     part.paint(frame);
+    sheet.settle();
     [fresh, passed] = [false, 0];
     gl.disable(gl.BLEND);
     gl.disable(gl.DEPTH_TEST);
