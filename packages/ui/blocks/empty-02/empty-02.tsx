@@ -139,7 +139,7 @@ function hint(
           <button
             type="button"
             onClick={() => search(suggestion)}
-            className="cursor-pointer rounded-xs font-medium text-accent-text underline underline-offset-4 outline-none focus-visible:shadow-focus-ring"
+            className="relative cursor-pointer rounded-xs font-medium text-accent-text underline underline-offset-4 outline-none focus-visible:shadow-focus-ring pointer-coarse:before:absolute pointer-coarse:before:-inset-2.5"
           >
             {suggestion}
           </button>
