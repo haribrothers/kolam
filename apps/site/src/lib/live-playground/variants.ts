@@ -1,6 +1,7 @@
 import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
+import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
 /**
@@ -71,6 +72,17 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       calm: "night-letters",
     },
     controls: controlsByStyle,
+  },
+  "kolam-flow": {
+    prop: "style",
+    presets: {
+      lines: "river-of-lines",
+      pinched: "tied-knot",
+      fibres: "coir",
+      flux: "silver-filigree",
+      twists: "jasmine-braid",
+    },
+    controls: flowControls,
   },
 };
 

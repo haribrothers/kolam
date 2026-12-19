@@ -133,7 +133,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "kolam-flow",
     title: "Kolam flow",
-    description: "Streams of lines that bend, pinch and twist.",
+    description: "Sheets, knots, ribbons and cords of fine glowing threads.",
     family: "backgrounds",
     group: "shaders",
   },

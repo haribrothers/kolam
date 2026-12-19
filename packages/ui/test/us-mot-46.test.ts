@@ -4,8 +4,6 @@ import { controls as ember } from "../src/ember-field/controls";
 import { createEmberField } from "../src/ember-field/ember-field.engine";
 import { controls as fabric } from "../src/fabric-flow/controls";
 import { createFabricFlow } from "../src/fabric-flow/fabric-flow.engine";
-import { controls as kolam } from "../src/kolam-flow/controls";
-import { createKolamFlow } from "../src/kolam-flow/kolam-flow.engine";
 import { shaderAt } from "./gl";
 
 afterEach(() => void vi.restoreAllMocks());
@@ -17,18 +15,6 @@ describe("US-MOT-46 the flowing shaders", () => {
       (style) => shaderAt(createFabricFlow, fabric, { style }).play(0).uStyle?.[0],
     );
     expect(drawn).toEqual([0, 1, 2, 3, 4, 5]);
-  });
-
-  it("kolam-flow draws each of its four styles, and bends toward the pointer when asked", () => {
-    const styles = ["lines", "pinched", "fibres", "twists"] as const;
-    const drawn = styles.map(
-      (style) => shaderAt(createKolamFlow, kolam, { style }).play(0).uStyle?.[0],
-    );
-    expect(drawn).toEqual([0, 1, 2, 3]);
-    const pointer = { x: 600, y: 100, vx: 0, vy: 0, inside: true };
-    const bent = shaderAt(createKolamFlow, kolam, { followPointer: true }, { pointer }).play(2);
-    expect(bent.uPointer?.[0]).toBeCloseTo(1.5, 1);
-    expect(bent.uPointer?.[2]).toBeGreaterThan(0.9);
   });
 
   it("ember-field draws each of its three styles, and scan lines that never move", () => {

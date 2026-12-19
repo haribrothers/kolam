@@ -1,0 +1,318 @@
+import { expect, type Page, test } from "@playwright/test";
+import type { z } from "zod";
+import { expectCode, openAnimation, showRail } from "./animation-playground";
+import {
+  flashes,
+  groupsOf,
+  libraryViewport,
+  openTogether,
+  perPage,
+  setHidden,
+} from "./library-rules";
+import { apart, drawing, onStage, patches, settled, speedOf } from "./patches";
+import { textContrast } from "./quiet";
+
+/** The browser tests every shader background with several styles passes, one set for each item. */
+export interface ShaderStyles {
+  item: string;
+  /** Its component's name in the code it shows. */
+  component: string;
+  /** The attribute that says which style is on the stage. */
+  mark: string;
+  /** Each style, and the preset made for it. */
+  homes: Readonly<Record<string, string>>;
+  presets: Readonly<Record<string, object>>;
+  controls: z.ZodObject;
+  controlsByStyle: Readonly<Record<string, readonly string[]>>;
+}
+
+const titled = (name: string) =>
+  `${name.charAt(0).toUpperCase()}${name.slice(1).replaceAll("-", " ")}`;
+
+/** Opens a background by itself, with no text over it. */
+export async function openAlone(page: Page, item: string, query: string) {
+  await openAnimation(page, `/backgrounds/${item}/playground?${query}`);
+  const field = onStage(page, item);
+  await drawing(field);
+  await field.evaluate((element) => {
+    for (const child of element.children)
+      if (!child.matches("[aria-hidden=true]")) (child as HTMLElement).style.opacity = "0";
+  });
+  return field;
+}
+
+/** What changes nothing in a still frame: how it moves and what it answers. */
+const moving = [
+  "quality",
+  "paused",
+  "speed",
+  "followPointer",
+  "pointerEffect",
+  "pointerPull",
+  "pointerSize",
+  "pointerLag",
+  "clickEffect",
+  "entrance",
+];
+
+export function testShaderStyles({
+  item,
+  component,
+  mark,
+  homes,
+  presets,
+  controls,
+  controlsByStyle,
+}: ShaderStyles) {
+  const address = `/backgrounds/${item}/playground`;
+  const styles = Object.keys(homes);
+  const kinds = styles.map((name) => ({ name, url: `${address}?style=${name}` }));
+  const named = Object.keys(presets).map((name) => ({ name, url: `${address}?preset=${name}` }));
+  const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
+
+  test.describe(`US-MOT-46 ${item}: every style`, () => {
+    test.use({ viewport: libraryViewport });
+
+    for (const scheme of ["light", "dark"] as const) {
+      test(`is told apart at a glance, and none flashes (${scheme})`, async ({ page }) => {
+        await page.emulateMedia({ colorScheme: scheme });
+        const seen: number[][][] = [];
+        for (const group of groupsOf(kinds, perPage)) {
+          const opened = await openTogether(page, group);
+          for (const { frame } of opened.frames) await drawing(at(frame));
+          expect(await flashes(page, opened, 4_000)).toEqual([]);
+          await setHidden(opened, true);
+          for (const { frame } of opened.frames) seen.push(await patches(at(frame)));
+          expect(opened.errors).toEqual([]);
+          await page.unroute("**/library-rules");
+        }
+        for (const [i, one] of seen.entries())
+          for (const [j, other] of seen.slice(i + 1).entries())
+            expect
+              .soft(apart(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
+              .toBeGreaterThan(5);
+      });
+
+      test(`leaves the text readable in every preset (${scheme})`, async ({ page }) => {
+        test.slow();
+        await page.emulateMedia({ colorScheme: scheme });
+        for (const group of groupsOf(named, perPage)) {
+          const opened = await openTogether(page, group);
+          for (const { frame } of opened.frames) await drawing(at(frame));
+          await page.waitForTimeout(1_000);
+          await setHidden(opened, true);
+          for (const { name, frame } of opened.frames)
+            expect.soft(await textContrast(at(frame)), name).toBeGreaterThanOrEqual(4.5);
+          await page.unroute("**/library-rules");
+        }
+      });
+    }
+
+    test("shows a still version without WebGL2, and no error", async ({ page }) => {
+      for (const group of groupsOf(kinds, perPage)) {
+        const opened = await openTogether(page, group, { withoutWebGL: true });
+        for (const { name, frame } of opened.frames) {
+          await expect(at(frame).locator("[data-fallback]"), name).toBeVisible();
+          await expect(at(frame).locator("canvas"), name).toHaveCount(0);
+        }
+        expect(opened.errors).toEqual([]);
+        await page.unroute("**/library-rules");
+      }
+    });
+
+    test("holds one still frame with reduced motion, the same each time", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      const look = async () => {
+        const seen: number[][][] = [];
+        for (const group of groupsOf(kinds, perPage)) {
+          const opened = await openTogether(page, group);
+          for (const { name, frame } of opened.frames) {
+            const field = at(frame);
+            await drawing(field);
+            await expect(field, name).toHaveAttribute("data-still", "");
+            const before = await patches(field);
+            await field.hover({ position: { x: 60, y: 60 } });
+            await field.click({ position: { x: 90, y: 60 } });
+            expect.soft(apart(before, await patches(field)), name).toBe(0);
+            seen.push(before);
+          }
+          await page.unroute("**/library-rules");
+        }
+        return seen;
+      };
+      expect(await look()).toEqual(await look());
+    });
+
+    for (const style of styles)
+      test(`${style}: every control it shows changes the picture`, async ({ page }) => {
+        test.slow();
+        await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+        const tries = (controlsByStyle[style] ?? [])
+          .filter((name) => name !== "style" && !name.startsWith("quiet") && !moving.includes(name))
+          .flatMap((name) => {
+            const field = (controls.shape[name] as z.ZodDefault).unwrap() as {
+              options?: string[];
+              minValue?: number | null;
+              maxValue?: number | null;
+            };
+            const values = /^color|Color$/.test(name)
+              ? ["%2300ff66"]
+              : (field.options ??
+                (typeof field.minValue === "number"
+                  ? [field.minValue, field.maxValue]
+                  : [true, false]));
+            return values.map((value) => ({
+              name,
+              url: `${address}?style=${style}&quietZone=off&${name}=${value}`,
+            }));
+          });
+        const plain = { name: "", url: `${address}?style=${style}&quietZone=off` };
+        const most: Record<string, number> = {};
+        let rest: number[][] = [];
+        for (const group of groupsOf([plain, ...tries], perPage)) {
+          const opened = await openTogether(page, group);
+          for (const { name, frame } of opened.frames) {
+            await drawing(at(frame));
+            const picture = await patches(at(frame));
+            if (name) most[name] = Math.max(most[name] ?? 0, apart(rest, picture));
+            else rest = picture;
+          }
+          await page.unroute("**/library-rules");
+        }
+        for (const [name, change] of Object.entries(most))
+          expect.soft(change, name).toBeGreaterThan(0.25);
+      });
+
+    test("every preset has a look of its own", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+      const seen: [string, number[][]][] = [];
+      for (const group of groupsOf(named, perPage)) {
+        const opened = await openTogether(page, group);
+        for (const { name, frame } of opened.frames) {
+          await drawing(at(frame));
+          const picture = await patches(at(frame));
+          for (const [other, one] of seen)
+            expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
+          seen.push([name, picture]);
+        }
+        await page.unroute("**/library-rules");
+      }
+    });
+  });
+
+  test.describe(`US-MOT-46 ${item}: the pointer and a click`, () => {
+    test.use({ colorScheme: "dark" });
+
+    for (const style of styles)
+      test(`${style} answers them, and eases back`, async ({ page }) => {
+        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const box = await field.boundingBox();
+        if (!box) throw new Error("no box");
+        const away = () => page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
+        const width = () =>
+          field.locator("canvas").evaluate((canvas: HTMLCanvasElement) => canvas.width);
+        let [rest, touched, size] = [[] as number[][], [] as number[][], 0];
+        // Pictures drawn at two sizes can't be compared, so a busy computer that has just come down
+        // to a smaller one starts again from there. It never goes back up.
+        do {
+          await away();
+          rest = await settled(field);
+          size = await width();
+          await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5);
+          await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6, { steps: 8 });
+          touched = await settled(field);
+        } while ((await width()) !== size);
+        expect(apart(rest, touched), "the pointer").toBeGreaterThan(0.4);
+        await page.mouse.down();
+        await page.mouse.up();
+        await expect
+          .poll(async () => apart(touched, await patches(field)), {
+            message: "a click",
+            intervals: [100],
+            timeout: 3_000,
+          })
+          .toBeGreaterThan(0.4);
+        await away();
+        await expect
+          .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+          .toBeLessThan(apart(rest, touched) / 3);
+      });
+
+    test("a tap does it on a touch screen, in every style", async ({ browser }) => {
+      test.slow();
+      const context = await browser.newContext({
+        hasTouch: true,
+        isMobile: true,
+        viewport: { width: 390, height: 844 },
+        colorScheme: "dark",
+      });
+      const page = await context.newPage();
+      for (const style of styles) {
+        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const rest = await settled(field);
+        const box = await field.boundingBox();
+        if (!box) throw new Error("no box");
+        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.4);
+        await expect
+          .poll(async () => apart(rest, await patches(field)), {
+            message: style,
+            intervals: [100],
+            timeout: 3_000,
+          })
+          .toBeGreaterThan(0.3);
+      }
+      await context.close();
+    });
+
+    test("paused holds the picture where it is", async ({ page }) => {
+      const field = await openAlone(page, item, "paused=true");
+      await expect(field).toHaveAttribute("data-paused", "");
+      const first = await patches(field);
+      await page.waitForTimeout(700);
+      expect(apart(first, await patches(field))).toBe(0);
+    });
+  });
+
+  test.describe(`US-MOT-46 ${item}: its playground`, () => {
+    test("shows only the controls the style uses, under headings", async ({ page }) => {
+      await openAnimation(page, address);
+      const rail = await showRail(page, "Props");
+      expect(await rail.getByRole("heading", { level: 3 }).count()).toBeGreaterThan(4);
+      for (const [index, style] of styles.entries()) {
+        if (index > 0) {
+          await rail.getByRole("combobox", { name: "Style", exact: true }).click();
+          await page.getByRole("option", { name: titled(style), exact: true }).click();
+        }
+        await expect(at(page)).toHaveAttribute(mark, style);
+        await expect(rail.getByRole("combobox", { name: "Preset" })).toHaveText(
+          titled(homes[style] ?? ""),
+        );
+        const shown = await rail
+          .locator("[data-control]")
+          .evaluateAll((all) => all.map((one) => one.getAttribute("data-control") ?? ""));
+        expect([...shown].sort(), style).toEqual([...(controlsByStyle[style] ?? [])].sort());
+      }
+      await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
+    });
+  });
+
+  // The speed rule for every item measures the default only, so each style and preset is measured
+  // here: 50 fps for five seconds and no long task, on a processor slowed four times.
+  test.describe(`US-MOT-46 ${item}: every preset keeps its speed`, () => {
+    test.describe.configure({ mode: "default", retries: 0 });
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    for (const { name, url } of named)
+      test(`${name} keeps 50 fps for 5 s with no long task @perf`, async ({ page }) => {
+        await openAnimation(page, url);
+        await drawing(at(page));
+        const { fps, longest, size } = await speedOf(page, at(page));
+        test.info().annotations.push({
+          type: "measured",
+          description: `${Math.round(fps)} fps, longest task ${Math.round(longest)} ms, ${size}`,
+        });
+        expect.soft(fps, `frames a second at ${size}`).toBeGreaterThanOrEqual(50);
+        expect.soft(longest, "the longest task, in ms").toBeLessThanOrEqual(50);
+      });
+  });
+}

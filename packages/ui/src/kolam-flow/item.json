@@ -4,19 +4,31 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Kolam flow",
-  "summary": "Lines in theme colours that stream, pinch, fray or twist behind the content like kolam strands let loose, drawn with WebGL2 and loaded when first shown.",
+  "summary": "Threads that flow behind the content in five styles: one folding sheet of hairlines, glowing threads that cross at one white-hot point, ribbons of fine dots at different depths, loose strokes of liquid light, and cords wound round each other. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "shaders",
     "tags": ["webgl"],
-    "reducedMotion": "Holds one still frame of the lines, which no longer follow the pointer.",
-    "keywords": ["shader", "lines", "strands", "kolam", "flow", "webgl"]
+    "reducedMotion": "Holds one still frame of the threads. The pointer and clicks do nothing.",
+    "keywords": [
+      "shader",
+      "lines",
+      "threads",
+      "strands",
+      "fibres",
+      "ribbon",
+      "rope",
+      "liquid",
+      "kolam",
+      "flow",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",
-    "Add data-quiet to the text on top: the lines are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "Add data-quiet to the text on top: the threads are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
     "It stops while it is off screen or the tab is hidden.",
     "With reduced motion on, it holds one still frame and ignores the pointer."
   ]
