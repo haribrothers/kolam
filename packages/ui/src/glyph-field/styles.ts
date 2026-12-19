@@ -159,25 +159,25 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   color?: "faint-foreground" | ColorToken | CssColor;
   /**
-   * The second colour, for dimmer glyphs, or for brighter ones with `letters` and `terminal`. `none` leaves it out.
-   * @default "none"
+   * The second colour, for dimmer glyphs, or for brighter ones with `letters` and `terminal`. `transparent` leaves it out.
+   * @default "transparent"
    */
-  color2?: "none" | "faint-foreground" | ColorToken | CssColor;
+  color2?: "transparent" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * The third colour, or `none`.
-   * @default "none"
+   * The third colour, or `transparent` for none.
+   * @default "transparent"
    */
-  color3?: "none" | "faint-foreground" | ColorToken | CssColor;
+  color3?: "transparent" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * neon: the fourth colour, or `none`.
-   * @default "none"
+   * neon: the fourth colour, or `transparent` for none.
+   * @default "transparent"
    */
-  color4?: "none" | "faint-foreground" | ColorToken | CssColor;
+  color4?: "transparent" | "faint-foreground" | ColorToken | CssColor;
   /**
-   * neon: the fifth colour, or `none`.
-   * @default "none"
+   * neon: the fifth colour, or `transparent` for none.
+   * @default "transparent"
    */
-  color5?: "none" | "faint-foreground" | ColorToken | CssColor;
+  color5?: "transparent" | "faint-foreground" | ColorToken | CssColor;
   /**
    * letters: the letters at rest.
    * @default "faint-foreground"
@@ -344,15 +344,15 @@ export interface GlyphFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   textColor?: ColorToken | CssColor;
   /**
-   * The middle of the word, or `none` for the same colour.
-   * @default "none"
+   * The middle of the word, or `transparent` for the same colour.
+   * @default "transparent"
    */
-  textColor2?: "none" | ColorToken | CssColor;
+  textColor2?: "transparent" | ColorToken | CssColor;
   /**
-   * The end of the word, or `none` for the same colour.
-   * @default "none"
+   * The end of the word, or `transparent` for the same colour.
+   * @default "transparent"
    */
-  textColor3?: "none" | ColorToken | CssColor;
+  textColor3?: "transparent" | ColorToken | CssColor;
   /**
    * How much the word waves.
    * @default 0.4
@@ -443,10 +443,10 @@ export const glyphFieldDefaults: GlyphFieldLook = {
   vignette: 0.4,
   centerFade: 0,
   color: "chart-2",
-  color2: "none",
-  color3: "none",
-  color4: "none",
-  color5: "none",
+  color2: "transparent",
+  color3: "transparent",
+  color4: "transparent",
+  color5: "transparent",
   restColor: "faint-foreground",
   brightness: 1,
   grain: 0,
@@ -479,8 +479,8 @@ export const glyphFieldDefaults: GlyphFieldLook = {
   textSize: 1,
   textBlocks: 0.8,
   textColor: "accent",
-  textColor2: "none",
-  textColor3: "none",
+  textColor2: "transparent",
+  textColor3: "transparent",
   textWave: 0.4,
   textWaveSpeed: 1,
   textTilt: 0.5,
@@ -499,7 +499,7 @@ export const glyphFieldColors = (look: GlyphFieldLook): string[] =>
   [
     ...[look.color, look.color2, look.color3, look.color4, look.color5]
       .slice(0, glyphFieldColorCount[look.style])
-      .filter((color) => color !== "none"),
+      .filter((color) => color !== "transparent"),
     look.textColor,
   ].map(tokenColor);
 

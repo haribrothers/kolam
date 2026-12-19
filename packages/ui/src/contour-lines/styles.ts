@@ -90,9 +90,9 @@ export interface ContourLinesProps extends Omit<ComponentProps<"div">, "color"> 
   color?: "faint-foreground" | ColorToken | CssColor;
   /**
    * A second colour for the lines on high ground, which the others run into.
-   * @default "none"
+   * @default "transparent"
    */
-  color2?: "none" | "faint-foreground" | ColorToken | CssColor;
+  color2?: "transparent" | "faint-foreground" | ColorToken | CssColor;
   /**
    * How bright it is, or how strong its ink on a light ground.
    * @default 1
@@ -248,7 +248,7 @@ export const contourLinesDefaults: ContourLinesLook = {
   tilt: 32,
   nearRow: 0,
   color: "accent",
-  color2: "none",
+  color2: "transparent",
   brightness: 1,
   grain: 0,
   edgeFade: 0,
@@ -274,7 +274,7 @@ export const contourLinesDefaults: ContourLinesLook = {
 
 /** The colours in use, as CSS values. */
 export const contourLinesColors = ({ color, color2 }: ContourLinesLook): string[] =>
-  [color, color2 === "none" ? color : color2].map(tokenColor);
+  [color, color2 === "transparent" ? color : color2].map(tokenColor);
 
 /** Where each hill of the still picture stands in a box 100 × 60, the farthest first, and its size. */
 const stillHills = [

@@ -74,7 +74,7 @@ const makeAtlas = (gl: WebGL2RenderingContext, set: string, family: string) => {
       pen.save();
       pen.translate((i % side) * tile, Math.floor(i / side) * tile);
       pen.beginPath();
-      pen.rect(1, 1, tile - 2, tile - 2);
+      pen.rect(0, 0, tile, tile);
       pen.clip();
       stamp(pen, set, glyph, i / Math.max(1, glyphs.length - 1));
       pen.restore();
@@ -144,7 +144,7 @@ vec2 torn(vec2 p) {
     float far = (length(d) - age * 0.75) / 0.13;
     if (uTear.x == 2.0) p -= normalize(d + 1e-5) * 0.11 * exp(-far * far - age * 1.3);
     far = d.y / (0.05 + 0.5 * age);
-    if (uTear.x == 0.0) p.x += (rnd(ivec3((p.y + 9.5) / uCell.y, i, 5)) - 0.5) * 0.55 * exp(-far * far - age * 2.4) * smoothstep(0.0, 0.12, age);
+    if (uTear.x == 0.0) p.x += (rnd(ivec3((p.y - 0.5) / uCell.y + 0.5 * uCells.y, i, 5)) - 0.5) * 0.55 * exp(-far * far - age * 2.4) * smoothstep(0.0, 0.12, age);
   }
   return p;
 }
@@ -312,13 +312,13 @@ export const glyphPainter = (
         colors: (look) => {
           const { color, color2, color3, color4, color5, textColor, textColor2, textColor3 } = look;
           const own = [color, color2, color3, color4, color5].slice(0, count);
-          const second = textColor2 === "none" ? textColor : textColor2;
+          const second = textColor2 === "transparent" ? textColor : textColor2;
           return [
-            ...own.filter((one) => one !== "none"),
+            ...own.filter((one) => one !== "transparent"),
             ...(rest ? [look.restColor] : []),
             textColor,
             second,
-            textColor3 === "none" ? second : textColor3,
+            textColor3 === "transparent" ? second : textColor3,
           ].map(tokenColor);
         },
         prepare(scene) {

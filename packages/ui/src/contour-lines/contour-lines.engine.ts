@@ -101,7 +101,8 @@ export const contourPainter = (
       return {
         bands: ({ now, scene: { settings: look, still } }) =>
           slips(now.age, still || look.glitch === 0 ? 0 : 0.75, look.glitch, 0.025),
-        colors: ({ color, color2 }) => [color, color2 === "none" ? color : color2].map(tokenColor),
+        colors: ({ color, color2 }) =>
+          [color, color2 === "transparent" ? color : color2].map(tokenColor),
         paint({ now, scene, eased, use, sheet }) {
           const { settings: look, still } = scene;
           const [cols, rows] = meshes[look.quality];

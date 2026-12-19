@@ -154,20 +154,20 @@ export const controls = z.object({
     .default("chart-2")
     .meta({ label: "First colour", group: "Colour", control: "color-token" }),
   color2: z
-    .enum(["none", "faint-foreground", ...colorTokens])
-    .default("none")
+    .enum(["transparent", "faint-foreground", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Second colour", group: "Colour", control: "color-token" }),
   color3: z
-    .enum(["none", "faint-foreground", ...colorTokens])
-    .default("none")
+    .enum(["transparent", "faint-foreground", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Third colour", group: "Colour", control: "color-token" }),
   color4: z
-    .enum(["none", "faint-foreground", ...colorTokens])
-    .default("none")
+    .enum(["transparent", "faint-foreground", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Fourth colour", group: "Colour", control: "color-token" }),
   color5: z
-    .enum(["none", "faint-foreground", ...colorTokens])
-    .default("none")
+    .enum(["transparent", "faint-foreground", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Fifth colour", group: "Colour", control: "color-token" }),
   restColor: z
     .enum(["faint-foreground", ...colorTokens])
@@ -359,12 +359,12 @@ export const controls = z.object({
     .default("accent")
     .meta({ label: "Word colour", group: "Word", control: "color-token" }),
   textColor2: z
-    .enum(["none", ...colorTokens])
-    .default("none")
+    .enum(["transparent", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Word second colour", group: "Word", control: "color-token" }),
   textColor3: z
-    .enum(["none", ...colorTokens])
-    .default("none")
+    .enum(["transparent", ...colorTokens])
+    .default("transparent")
     .meta({ label: "Word third colour", group: "Word", control: "color-token" }),
   textWave: z
     .number()

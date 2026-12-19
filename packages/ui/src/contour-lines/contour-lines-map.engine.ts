@@ -39,7 +39,7 @@ void main() {
   vec3 hue = ramp(high);
   float touched = min(vLand.y, 1.6) + traced() * 1.6;
   float light = mix(0.16, 1.15, pow(lit, 1.4)) * mix(0.8, 1.2, strong) + 0.25 * high;
-  if (uDark > 0.5) o = vec4((hue * light * (1.0 + 1.6 * touched) + vec3(1.0, 0.96, 0.9) * (0.5 * touched + 0.2 * lit * lit * high)) * line, line);
+  if (uDark > 0.5) o = vec4((hue * light * (1.0 + 1.2 * touched) + vec3(1.0, 0.96, 0.9) * (0.2 * touched + 0.2 * lit * lit * high)) * line, line);
   else {
     float a = clamp(line * (0.25 + 0.8 * light + touched), 0.0, 1.0);
     o = vec4(hue * a, a);

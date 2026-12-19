@@ -59,7 +59,7 @@ export const contourLinesPresets = {
   "river-bed": {
     view: "map",
     color: "chart-3",
-    color2: "none",
+    color2: "transparent",
     lines: 40,
     lineWidth: 0.75,
     scale: 1.5,

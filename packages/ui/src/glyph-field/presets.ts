@@ -71,7 +71,7 @@ export const glyphFieldPresets = {
     style: "neon",
     color: "chart-2",
     color2: "chart-3",
-    color3: "none",
+    color3: "transparent",
     glyphs: "○◦•◇+",
     size: 14,
     depth: 1.7,

@@ -144,7 +144,7 @@ describe("US-MOT-55 ContourLines", () => {
 
   it("draws its lines in one colour, and tints the high ones where color2 is set", () => {
     const { color, color2 } = contourLinesDefaults;
-    expect([color, color2]).toEqual(["accent", "none"]);
+    expect([color, color2]).toEqual(["accent", "transparent"]);
     expect(contourLinesColors(contourLinesDefaults)).toEqual(["var(--accent)", "var(--accent)"]);
     const tinted = contourLinesColors({ ...contourLinesDefaults, color2: "chart-4" });
     expect(tinted[1]).toContain("--chart-4");

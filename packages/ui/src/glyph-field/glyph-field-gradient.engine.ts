@@ -15,15 +15,15 @@ float glow(vec2 p) {
   vec2 pull = (uPointer.xy - middle) * min(uPointer.z, 1.0);
   float far;
   if (uOne.x < 0.5) {
-    float r = length((d - pull * 0.12 - vec2(0, 2.02 - 0.1 * uScale)) * vec2(0.82, 1.0)) - 1.78;
-    far = (r > 0.0 ? r / (0.62 * uScale) : -r / 0.5) + 0.14 * abs(d.x) / middle.x;
+    float r = length((d - pull * 0.05 - vec2(0, 2.02 - 0.1 * uScale)) * vec2(0.82, 1.0)) - 1.78;
+    far = (r > 0.0 ? r / (0.62 * uScale) : -r * 2.0) + 0.08 * abs(d.x);
   } else if (uOne.x < 1.5) {
     float up = 0.56 - d.y;
     float wide = (0.16 + 0.5 * smoothstep(1.1, 0.0, up)) * uScale;
     d.x += (0.16 * sin(up * 6.0 - t * 4.0 + sin(up * 3.0 + t)) * uFlow - pull.x * 0.4) * up;
     far = length(vec2(d.x / wide, up * 0.95 / uScale));
   } else if (uOne.x < 2.5) {
-    d.x -= pull.x * 0.25 + 0.1 * uFlow * sin(d.y * 5.0 + t * 1.5);
+    d.x -= pull.x * 0.4 + 0.1 * uFlow * sin(d.y * 6.0 + t);
     far = abs(d.x) / (0.28 + 1.6 * d.y * d.y) / uScale + 0.35 * abs(d.y);
   } else {
     vec2 e = d - pull * 0.16;
@@ -39,7 +39,7 @@ vec4 cell(ivec2 c, vec2 p, float heat) {
   float light = glow(p);
   float own = rnd(ivec3(c, 1));
   light *= 1.0 + uTwinkle * 0.3 * sin(uTime * (0.7 + 2.0 * own) + own * 40.0);
-  return vec4(light + heat * 0.5, 0, light + heat * 0.3 + (rnd(ivec3(c, int(uTime * 0.6 + own * 20.0))) - 0.5) * 0.3, 0);
+  return vec4(light + heat * 0.7, 0, light + heat * 0.4 + (rnd(ivec3(c, int(uTime * 0.6 + own * 20.0))) - 0.5) * 0.3, 0);
 }`;
 
 // The wash never reaches full light, and is a little darker right behind each glyph, so the glyphs

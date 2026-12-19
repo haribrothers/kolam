@@ -78,8 +78,8 @@ export const controls = z.object({
     .default("accent")
     .meta({ label: "Lines", group: "Colour", control: "color-token" }),
   color2: z
-    .enum(["none", "faint-foreground", ...colorTokens])
-    .default("none")
+    .enum(["transparent", "faint-foreground", ...colorTokens])
+    .default("transparent")
     .meta({ label: "High lines", group: "Colour", control: "color-token" }),
   brightness: z
     .number()
