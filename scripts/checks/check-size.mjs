@@ -37,6 +37,12 @@ const ownBudgets = new Map([
   ["fabric-flow", 9 * 1024],
   ["kolam-flow", 9 * 1024],
   ["ember-field", 9 * 1024],
+  // And the light and colour backgrounds, which have two to five each.
+  ["spectrum", 9 * 1024],
+  ["glow-orb", 9 * 1024],
+  ["scan-sweep", 9 * 1024],
+  ["dawn-glow", 9 * 1024],
+  ["colour-wash", 9 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -153,7 +159,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow and ember-field with any one style, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow and colour-wash with any one style, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
