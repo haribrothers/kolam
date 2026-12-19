@@ -124,7 +124,7 @@ export const controls = z.object({
     .min(0.1)
     .max(1)
     .multipleOf(0.05)
-    .default(1)
+    .default(0.3)
     .meta({ label: "Spread", group: "Look" }),
   stretch: z
     .number()
@@ -138,7 +138,7 @@ export const controls = z.object({
     .min(0)
     .max(1)
     .multipleOf(0.05)
-    .default(0.5)
+    .default(0.3)
     .meta({ label: "Fill", group: "Look" }),
   color1: z
     .enum(colorTokens)

@@ -74,7 +74,7 @@ export interface FluidProps extends Omit<ComponentProps<"div">, "ref"> {
   source?: "bottom" | "top" | "left" | "right" | "center";
   /** heat: how far apart the arcs are. */
   spacing?: number;
-  /** heat: how wide a fan they open in: 1 is a half circle and more. */
+  /** heat: how far round each arc reaches: at 1 they close into rings. */
   spread?: number;
   /** heat: how much wider than tall the arcs are. */
   stretch?: number;
@@ -225,6 +225,9 @@ export const fluidStill = (look: FluidLook): CSSProperties => {
     `color-mix(in oklab, ${color} ${share}%, transparent)`;
   const pool = (color: string, share: number, at: string, size: string) =>
     `radial-gradient(ellipse ${size} at ${at}, ${part(color, share)}, transparent)`;
+  const thread = (color: string, share: number, shape: string) =>
+    `radial-gradient(ellipse ${shape}, transparent 99.4%, ${part(color, share)} 99.7%, transparent)`;
+  const from = look.source === "center" ? "50% 50%" : sources[look.source];
   const image = {
     ether: [
       pool(c, 70, "68% 30%", "22cqw 30cqh"),
@@ -233,12 +236,12 @@ export const fluidStill = (look: FluidLook): CSSProperties => {
       pool(a, 55, "50% 45%", "70cqw 80cqh"),
     ],
     molten: [
-      `repeating-radial-gradient(ellipse 70cqw 46cqh at 22% 118%, transparent 0 4%, ${part(a, 70)} 4.6%, ${d} 4.9%, ${part(a, 70)} 5.2%, transparent 6% 11%)`,
-      `repeating-radial-gradient(ellipse 60cqw 70cqh at 88% -20%, transparent 0 5%, ${part(b, 60)} 5.5%, transparent 6.4% 13%)`,
-      pool(b, 35, "60% 40%", "60cqw 60cqh"),
+      thread(d, 80, "70cqw 95cqh at 12% 118%"),
+      thread(b, 50, "74cqw 88cqh at 14% 124%"),
+      thread(a, 45, "60cqw 120cqh at 96% -30%"),
     ],
     chrome: [
-      `repeating-linear-gradient(112deg, ${part("var(--foreground)", 90)} 0, ${part(a, 55)} 7cqw, ${part("var(--background)", 90)} 12cqw, ${part(b, 45)} 17cqw, ${part("var(--foreground)", 90)} 24cqw)`,
+      `repeating-linear-gradient(112deg, ${part("var(--foreground)", 12)} 0 18cqw, ${part("var(--foreground)", 90)} 19cqw, ${part(a, 60)} 28cqw, ${part(b, 40)} 34cqw, ${part(c, 12)} 46cqw)`,
     ],
     ferro: [
       `radial-gradient(circle at 50% 35%, ${part(a, 85)} 0 6%, ${part(b, 40)} 22%, transparent 60%) 0 0 / 9cqw 7cqw`,
@@ -246,7 +249,7 @@ export const fluidStill = (look: FluidLook): CSSProperties => {
       `linear-gradient(${part("var(--foreground)", 30)}, ${part("var(--foreground)", 75)})`,
     ],
     heat: [
-      `repeating-radial-gradient(ellipse 62cqw 70cqh at ${look.source === "center" ? "50% 50%" : sources[look.source]}, ${part(e, 85)} 0, ${part(d, 75)} 8%, ${part(c, 65)} 17%, ${part(b, 50)} 28%, ${part(a, 40)} 40%, transparent 52%)`,
+      `repeating-radial-gradient(ellipse 90cqw 100cqh at ${from}, transparent 0 8%, ${part(a, 60)} 10%, ${part(b, 80)} 11.5%, ${part(c, 90)} 13%, ${part(d, 95)} 14.5%, ${part(e, 95)} 16%, ${part(b, 80)} 17.5%, transparent 18.5% 22%)`,
     ],
     rangoli: [
       pool(a, 14, "38% 42%", "45cqw 50cqh"),

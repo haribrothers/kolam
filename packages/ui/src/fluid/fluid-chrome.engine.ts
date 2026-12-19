@@ -1,5 +1,6 @@
-// Liquid metal: a surface folded over itself by waves that bend each other. Its slope turns a
-// room of soft boxes and dark walls, which is what the metal shows.
+// Liquid metal: a surface folded over itself by a few wide waves that bend each other. Its slope
+// turns a room that is mostly dark, with one long soft window, so broad ribbons of silver fold
+// between large black pools.
 import { clamp } from "../../lib/background/background";
 import { fluidKit, fluidShader } from "./fluid-shader.engine";
 
@@ -20,7 +21,7 @@ float surface(vec2 at) {
   }
   float wake = trail(at);
   p += 0.05 * wake * vec2(sin(at.y * 22.0 + uTime * 2.0), cos(at.x * 22.0 - uTime * 1.7));
-  vec2 q = (p * 1.15 + fromSeed()) * uFold * 1.25 / uShape.x;
+  vec2 q = (p + fromSeed()) * uFold * vec2(0.82, 1.1) / uShape.x;
   float t = uTime * uShape.y;
   float f = 1.0;
   for (float i = 1.0; i <= uFolds; i++) {
@@ -28,23 +29,30 @@ float surface(vec2 at) {
     q.y += 0.66 / f * sin(q.x * f * 0.8 - t * 0.6 + i * 2.7);
     f *= 1.55;
   }
-  return 0.5 * sin(q.x + q.y * 0.6) + 0.22 * sin(q.y * 1.7 - q.x * 0.4 + t * 0.3) + lift;
+  // A slower, wider swell decides where the metal gathers and where it leaves a pool.
+  float wide = sin(p.x * 1.3 + uSeed + t * 0.2) * sin(p.y * 1.9 + uSeed * 1.7 - t * 0.15);
+  return 0.42 * sin(q.x + q.y * 0.6) + 0.16 * sin(q.y * 1.5 - q.x * 0.5 + t * 0.3) + 0.2 * wide + lift;
 }
-// What the metal shows as it turns: dark wall, a sharp horizon, a long bright ceiling, dark again.
+// A colour as a tint: grey stays neutral, whether it is light or dark.
+vec3 tint(vec3 c, float share) {
+  return 1.0 + (c - max(c.r, max(c.g, c.b))) * share;
+}
+// What the metal shows as it turns: a dark wall for half of the way round, a crisp edge, a white
+// window, satin grey with two thin lines in it, and the dark again.
 vec3 room(float turn, float side, float blur) {
   float x = fract(turn);
-  float rise = smoothstep(0.34 - blur, 0.36 + blur, x);
-  float fall = smoothstep(0.97, 0.66 - blur * 0.3, x);
-  float bright = rise * fall;
-  float second = smoothstep(0.05 + blur * 0.6, 0.0, abs(x - 0.17)) * 0.5;
-  float sheen = 0.62 + 0.38 * smoothstep(0.36, 0.5, x) * smoothstep(0.8, 0.5, x);
-  vec3 c = vec3(0.012, 0.013, 0.017) + uColors[0] * 0.3 * smoothstep(0.34, 0.05, x) * smoothstep(0.0, 0.08, x);
-  c += vec3(0.9, 0.92, 0.96) * second * (0.4 + 0.6 * side);
-  vec3 silver = mix(vec3(0.93, 0.95, 0.99), uColors[0], 0.4 * smoothstep(0.55, 0.95, x));
-  silver = mix(silver, uColors[1], 0.6 * side * smoothstep(0.5, 0.75, x));
-  silver = mix(silver, uColors[2], 0.6 * (1.0 - side) * smoothstep(0.62, 0.9, x));
-  c += silver * bright * sheen * 1.12;
-  return c;
+  // A line is never thinner than a pixel, where it would break into dots.
+  float least = min(0.9 * fwidth(turn), 0.06);
+  float rise = smoothstep(0.46 - blur, 0.47 + blur, x);
+  float fall = 1.0 - smoothstep(0.82 - blur * 0.5, 0.985, x);
+  float satin = mix(1.0, 0.26 + 0.3 * side, smoothstep(0.54, 0.76, x)) * (0.82 + 0.18 * smoothstep(0.46, 0.53, x));
+  float lines = exp(-pow((x - 0.645) / (max(0.006, least) + 0.05 * blur), 2.0)) * 0.85 + exp(-pow((x - 0.79) / (max(0.009, least) + 0.05 * blur), 2.0)) * 0.7;
+  float bright = rise * fall * satin * (1.0 - lines * (1.0 - blur * 1.6));
+  // A faint reflection deep in the dark keeps the pools from looking like holes.
+  float deep = 0.05 * smoothstep(0.1, 0.0, abs(x - 0.24)) * side + 0.35 * exp(-pow((x - 0.415) / (max(0.005, least) + 0.05 * blur), 2.0)) * (0.3 + 0.7 * side);
+  vec3 silver = tint(uColors[0], 0.8 * smoothstep(0.5, 0.66, x));
+  silver *= tint(uColors[1], 0.8 * side * smoothstep(0.6, 0.8, x)) * tint(uColors[2], 0.8 * (1.0 - side) * smoothstep(0.56, 0.76, x));
+  return vec3(0.011, 0.011, 0.012) + silver * (bright + deep);
 }
 void main() {
   vec2 at = place();
@@ -55,13 +63,13 @@ void main() {
   float blur = 0.004 + 0.3 * uMetal.x * uMetal.x;
   vec2 light = normalize(vec2(0.35, 1.0) + uKey * uMetal.y * 1.6);
   // Near things slide over the metal as it bends, so the height counts as well as the slope.
-  float turn = 0.62 + dot(n.xy, light) * 0.95 + h * 0.95 + 0.12 * at.y;
+  float turn = 0.42 + dot(n.xy, light) * 0.7 + h * 0.95;
   float side = smoothstep(-0.7, 0.7, n.x + 0.5 * sin(at.x * 1.7 + uSeed));
   vec3 c = room(turn, side, blur);
   // A keen glint where the metal faces the lamp, and a dark seam where it turns away.
   vec3 r = reflect(vec3(0.0, 0.0, -1.0), n);
   float lamp = max(dot(r, normalize(vec3(light * 0.75, 0.9))), 0.0);
-  c += vec3(1.0) * pow(lamp, mix(160.0, 14.0, uMetal.x)) * mix(0.7, 0.25, uMetal.x);
+  c += vec3(1.0) * pow(lamp, mix(220.0, 14.0, uMetal.x)) * mix(0.5, 0.2, uMetal.x);
   c *= 1.0 - 0.55 * pow(1.0 - n.z, 2.2);
   // Brushed metal: fine scratches that follow the ribbon.
   float brush = noise(vec2(h * 160.0, dot(at, normalize(slope.yx * vec2(-1.0, 1.0) + 1e-4)) * 6.0)) - 0.5;

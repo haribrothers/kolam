@@ -516,12 +516,6 @@ export const createFluid = (
       now.laying = -1;
       return;
     }
-    if (look.start === "rangoli") {
-      // One search to a frame, then the drawing in one of its own, so none is long.
-      const missing = [look.seed, look.seed + 1].find((own) => !curves[own]);
-      if (missing) return void curve(missing, water[0]);
-      if (design === "") return drawPicture(look, water[0]);
-    }
     const liquid = look.look === "ether";
     const opening = liquid ? liquidBloomSeconds : bloomSeconds;
     const whole = look.start === "bloom" ? opening : laySeconds;
@@ -550,6 +544,7 @@ export const createFluid = (
   /** What the pointer, the idle stirring and the splashes do to the water. */
   const stir = (scene: Scene, water: Pair, stream: Pair, dt: number, free: number) => {
     const { settings: look, pointer, width, height } = scene;
+    const liquid = look.look === "ether";
     const [x, y] = [pointer.x / width, 1 - pointer.y / height];
     const moved = pointer.inside && now.shown[2] !== 0 && (x !== now.x || y !== now.y);
     const push = [
@@ -564,17 +559,21 @@ export const createFluid = (
     if (look.followPointer && Math.hypot(now.vx, now.vy) > 0.01) {
       const [brush, force] = [0.045 * look.pointerSize, 0.1 * look.force * look.pointerPull];
       splat(stream, [now.x, now.y, brush], [now.vx * force, now.vy * force, 0, 0]);
-      const speed = Math.hypot(...push) * (look.look === "ether" ? 5 : 1);
+      // Liquid is full of colour already, so it takes more of it, and a wider ribbon, to show.
+      const [most, wide] = liquid ? [2.5, 1.7] : [0.5, 1];
+      const speed = Math.hypot(...push) * 3;
       if (look.addPowder && speed > 0.02) {
         now.stirred += dt;
-        const grains = powderAt(now.stirred / 2.4, Math.min(0.5, speed * dt * 2.5));
-        splat(water, [now.x, now.y, brush * 0.8], grains, { uCap: cap });
+        const much = Math.min(most, speed * dt * 5 * most);
+        const grains = powderAt(now.stirred / 1.2, much);
+        // The fourth channel marks what was laid by hand, so the flow's own colours don't hide it.
+        grains[3] = much;
+        splat(water, [now.x, now.y, brush * wide], grains, { uCap: cap });
       }
     }
 
     // Slow sticks trace loops round the box: several keep the liquid of ether running, and one
     // stirs the rangoli only while the pointer rests.
-    const liquid = look.look === "ether";
     const wanted = look.autoStir && (liquid || now.idle > idleSeconds) ? 1 : 0;
     now.auto += (wanted - now.auto) * (1 - Math.exp(-dt));
     if (now.auto > 0.01) {
@@ -625,6 +624,13 @@ export const createFluid = (
   const step = (scene: Scene, dt: number) => {
     if (!flow || !press || !powder || !ahead || !spread) return;
     const { settings: look } = scene;
+    if (look.start === "rangoli" && now.laying === 0 && now.clearing <= 0) {
+      // One search to a frame, then the drawing in one of its own, so none is long. The water is
+      // still empty, so it waits.
+      const missing = [look.seed, look.seed + 1].find((own) => !curves[own]);
+      if (missing) return void curve(missing, powder[0]);
+      if (design === "") return drawPicture(look, powder[0]);
+    }
     now.time += dt;
     const calm = 1 - look.persistence;
     const slowing = 0.2 + 3.2 * calm ** 1.5 + look.thickness * 0.8;
@@ -712,9 +718,11 @@ export const createFluid = (
 
   return {
     ownQuiet: true,
-    // At the least quality the picture is drawn smaller too, and the browser scales it up.
+    // For a slow graphics card the picture is drawn smaller too, and the browser scales it up. The
+    // least is still twice as fine as the liquid itself, and leaves half of each frame free: without
+    // a graphics card the page waits for every frame, so one late frame must not add up to a stall.
     get detail() {
-      return eased > 2 ? 0.5 : 1;
+      return eased > 2 ? 0.36 : eased > 1 ? 0.7 : 1;
     },
     async ready() {
       // A frame's worth of work out of sight: once to warm up, then timed. The quality starts where
@@ -765,11 +773,16 @@ export const createFluid = (
         if (eased) warming = 4;
         else runOn(scene);
       }
-      if (warming > 0) {
-        warming--;
-        return runOn(scene, 2);
-      }
-      for (let i = 0; i < count; i++) step(scene, moved / count);
+      const work = () => {
+        if (warming > 0) {
+          warming--;
+          runOn(scene, 2);
+        } else for (let i = 0; i < count; i++) step(scene, moved / count);
+      };
+      // The page waits for all a slow card was given before the frame, so there the water moves on
+      // after it, and shows in the next.
+      if (eased > 2) setTimeout(work);
+      else work();
     },
     draw(scene) {
       const { settings: look, palette, still } = scene;
@@ -833,6 +846,7 @@ export const createFluid = (
     },
     release() {
       drop([...(flow ?? []), ...(press ?? []), ...(powder ?? []), ahead, spread]);
+      flow = undefined;
       gl.deleteTexture(picture);
       program.release();
       surface.release();
