@@ -25,6 +25,8 @@ const dataComponents = new Set(["chart", "data-table"]);
 const ownBudgets = new Map([
   ...[...dataComponents].map((name) => [name, dataComponentLimit]),
   ["powder-drift", 9 * 1024],
+  // Water rangoli simulates a fluid and draws it in six styles, also loaded when first in view.
+  ["water-rangoli", 12 * 1024],
 ]);
 const external = [
   "react",
@@ -120,7 +122,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, 12 kB for water-rangoli)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
