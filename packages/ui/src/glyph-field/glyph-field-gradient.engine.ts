@@ -15,8 +15,8 @@ float glow(vec2 p) {
   vec2 pull = (uPointer.xy - middle) * min(uPointer.z, 1.0);
   float far;
   if (uOne.x < 0.5) {
-    float r = length((d - pull * 0.05 - vec2(0, 2.02 - 0.1 * uScale)) * vec2(0.82, 1.0)) - 1.78;
-    far = (r > 0.0 ? r / (0.62 * uScale) : -r * 2.0) + 0.08 * abs(d.x);
+    float r = length((d - pull * 0.05 - vec2(0, 0.8)) * vec2(0.85, 1.0)) - 1.0;
+    far = (r > 0.0 ? r / (0.5 * uScale) : -r * 3.2) + 0.2 * d.x * d.x;
   } else if (uOne.x < 1.5) {
     float up = 0.56 - d.y;
     float wide = (0.16 + 0.5 * smoothstep(1.1, 0.0, up)) * uScale;
@@ -57,7 +57,7 @@ void main() {
   float shown = ink * uTwo.x * smoothstep(0.02, 0.45, c.s.r) * open;
   float base = wash * uOne.w * open;
   if (uDark > 0.5) {
-    vec3 under = (hue * 0.8 + 0.12 * wash * wash) * base * (1.0 - 0.45 * blurred * uTwo.x);
+    vec3 under = (hue * 0.8 + 0.3 * pow(wash, 5.0)) * base * (1.0 - 0.45 * blurred * uTwo.x);
     o = vec4(mix(under, mix(hue, vec3(1), 0.2 + 0.65 * smoothstep(0.3, 0.9, wash)), shown), shown);
   } else {
     base = sqrt(wash) * base * 0.9;
