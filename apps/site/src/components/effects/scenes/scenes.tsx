@@ -482,7 +482,7 @@ function AthangudiTilesScene() {
 /** A trekking club's hero: a hill map behind the headline. */
 function ContourLinesScene() {
   return (
-    <ContourLines scale={240} lines={20} className={heroBox}>
+    <ContourLines className={heroBox}>
       <HeroOverBackground
         title="Forty trails, one map"
         body="Every path in the Nilgiris, walked and measured."
