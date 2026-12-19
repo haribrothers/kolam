@@ -1,37 +1,113 @@
 "use client";
 
-import { useRef } from "react";
-import { clamp, useBackground, useQuietMask } from "../../lib/background/background";
-import { tokenColor } from "../../system/color";
+import { type RefObject, useRef, useState } from "react";
+import { type QuietProps, useBackground, useQuietMask } from "../../lib/background/background";
 import { useOnScreen, useStill } from "../../system/effect";
-import { withPreset } from "../../system/preset";
+import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
-import { contourLinesPresets } from "./presets";
+import { contourLinesHomes, contourLinesPresets } from "./presets";
 import {
   type ContourLinesLook,
   type ContourLinesProps,
   contourLinesColors,
+  contourLinesDefaults,
   contourLinesStyles,
   contourPaths,
 } from "./styles";
 
+/** Each view's drawing, fetched when the view is first shown. */
+const contourEngines = {
+  landscape: () =>
+    import("./contour-lines-landscape.engine").then((engine) => engine.createLandscape),
+  map: () => import("./contour-lines-map.engine").then((engine) => engine.createMap),
+};
+
+/** The least and the most of each number that isn't a share from 0 to 1. */
+const contourLimits: Readonly<Record<string, readonly [number, number]>> = {
+  lines: [8, 60],
+  lineWidth: [0.5, 3],
+  scale: [0.3, 3],
+  elevation: [0, 2],
+  tilt: [0, 80],
+  brightness: [0.2, 2],
+  speed: [0, 3],
+  change: [0, 3],
+  pointerPull: [0, 2],
+  pointerSize: [0.2, 3],
+  seed: [1, 999],
+};
+
+interface DrawingProps {
+  box: RefObject<HTMLDivElement | null>;
+  look: ContourLinesLook;
+  quiet: QuietProps;
+  onScreen: boolean;
+  still: boolean;
+  paused: boolean;
+}
+
+/** The layer one view draws on. Each gets a canvas of its own, so neither inherits the other's. */
+function ContourDrawing({ box, look, quiet, onScreen, still, paused }: DrawingProps) {
+  const layer = useRef<HTMLDivElement | null>(null);
+  const styles = contourLinesStyles();
+  // Paused before it ever ran it shows its still frame; paused later it stays where it is.
+  const [ran, setRan] = useState(false);
+  if (onScreen && !paused && !ran) setRan(true);
+  const { canvas, failed } = useBackground(box, contourEngines[look.view], {
+    settings: look,
+    quiet,
+    running: onScreen && !(paused && ran),
+    still: still || (paused && !ran),
+  });
+  const colors = contourLinesColors(look);
+  // The shader softens its own drawing; the still version needs the mask.
+  useQuietMask(box, layer, colors, quiet, { on: failed });
+  return (
+    <div ref={layer} aria-hidden="true" className={styles.layer()}>
+      {failed ? (
+        <svg
+          data-fallback=""
+          aria-hidden="true"
+          viewBox="0 0 100 60"
+          preserveAspectRatio="none"
+          fill="var(--background)"
+          className={styles.fallback()}
+          style={{ opacity: look.opacity }}
+        >
+          {contourPaths(look).map(({ d, high, strong }) => (
+            <path
+              key={d}
+              d={d}
+              stroke={`color-mix(in oklab, ${colors[1]} ${high}%, ${colors[0]})`}
+              strokeWidth={look.lineWidth * (strong ? 1.8 : 1)}
+              opacity={strong ? 1 : 0.65}
+              vectorEffect="non-scaling-stroke"
+            />
+          ))}
+        </svg>
+      ) : (
+        <canvas ref={canvas} className={styles.canvas()} />
+      )}
+    </div>
+  );
+}
+
 /**
- * The contour lines of a map behind its content. They draw on over `--duration-trace` when they come
- * into view, then shift slowly as the land under them changes. Behind content marked `data-quiet`
- * they are softened, so text there stays readable. They stop off screen and in a hidden tab; with
- * reduced motion they are there from the start, still. Where a canvas can't be drawn, a still SVG
- * shows.
+ * Land drawn only in its contour lines, with WebGL2 in theme colours: hills that recede to a
+ * horizon, or with `view="map"` the same land from straight above. It drifts and slowly changes
+ * shape, rises and lights up under the pointer, and a click sends a ring of light over it. Behind
+ * content marked `data-quiet` it is softened, so text there stays readable. It stops off screen
+ * and in a hidden tab; with reduced motion it holds one still frame, and without WebGL2 a still
+ * SVG shows in the same colours.
  */
 export function ContourLines(props: ContourLinesProps) {
+  const asked: Omit<ContourLinesProps, "preset"> = withPreset<ContourLinesProps>(
+    props,
+    contourLinesPresets,
+  );
+  // What is left open comes from the preset made for the view.
   const {
-    lines = 24,
-    scale = 420,
-    lineWidth = 1,
-    color = "faint-foreground",
-    color2 = "faint-foreground",
-    strength = 0.8,
-    speed = 1,
-
+    paused = false,
     quietZone = "soft",
     quietPadding = 16,
     quietFeather = 80,
@@ -40,64 +116,34 @@ export function ContourLines(props: ContourLinesProps) {
     children,
     ref,
     ...rest
-  } = withPreset(props, contourLinesPresets);
+  } = withPreset<ContourLinesProps>(
+    { ...asked, preset: contourLinesHomes[asked.view ?? "landscape"] },
+    contourLinesPresets,
+  );
   const own = useRef<HTMLDivElement | null>(null);
-  const layer = useRef<HTMLDivElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const styles = contourLinesStyles();
-  const look: ContourLinesLook = {
-    lines: clamp(lines, 8, 60),
-    scale: clamp(scale, 100, 900),
-    lineWidth: clamp(lineWidth, 0.5, 3),
-    color,
-    color2,
-    strength: clamp(strength, 0, 1),
-    speed: clamp(speed, 0, 3),
-  };
-  const quiet = { quietZone, quietPadding, quietFeather, quietShape };
-  const { canvas, failed } = useBackground(
-    own,
-    () => import("./contour-lines.engine").then((engine) => engine.createContourLines),
-    { settings: look, quiet, running: onScreen, still },
-  );
-  // The shader softens its own drawing; the still version needs the mask.
-  useQuietMask(own, layer, contourLinesColors(look), quiet, { on: failed });
+  const { look, others } = splitLook(rest, contourLinesDefaults, contourLimits);
 
   return (
     <div
-      {...rest}
+      {...others}
       ref={shareRef(own, ref)}
       data-slot="contour-lines"
+      data-view={look.view}
       data-still={still ? "" : undefined}
-      data-paused={onScreen ? undefined : ""}
-      className={styles.root({ className })}
+      data-paused={onScreen && !paused ? undefined : ""}
+      className={contourLinesStyles().root({ className })}
     >
-      <div ref={layer} aria-hidden="true" className={styles.layer()}>
-        {failed ? (
-          <svg
-            data-fallback=""
-            aria-hidden="true"
-            viewBox="0 0 100 60"
-            preserveAspectRatio="xMidYMid slice"
-            className={styles.fallback()}
-            style={{ opacity: look.strength }}
-          >
-            {contourPaths(look.lines).map((d, index) => (
-              <path
-                key={d}
-                d={d}
-                fill="none"
-                stroke={tokenColor(index % 2 ? color2 : color)}
-                strokeWidth={look.lineWidth}
-                vectorEffect="non-scaling-stroke"
-              />
-            ))}
-          </svg>
-        ) : (
-          <canvas ref={canvas} className={styles.canvas()} />
-        )}
-      </div>
+      <ContourDrawing
+        key={look.view}
+        box={own}
+        look={look}
+        quiet={{ quietZone, quietPadding, quietFeather, quietShape }}
+        onScreen={onScreen}
+        still={still}
+        paused={paused}
+      />
       {children}
     </div>
   );

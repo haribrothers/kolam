@@ -143,3 +143,28 @@ export const elementsFrame =
     };
     return painter;
   };
+
+/** A painter for an item with several drawings: it becomes the one its settings name. */
+export const painterByChoice =
+  <S>(
+    pick: (settings: S) => CreatePainter<S>,
+    colors: (settings: S) => string[],
+  ): CreatePainter<S> =>
+  (canvas) => {
+    if (!document.createElement("canvas").getContext("webgl2")) return undefined;
+    let painter: BackgroundPainter<S> | undefined;
+    return {
+      colors,
+      ownQuiet: true,
+      prepare(scene) {
+        painter ??= pick(scene.settings)(canvas);
+        if (!painter) throw new Error("This browser can't draw it.");
+        painter.prepare?.(scene);
+      },
+      advance: (seconds, scene) => painter?.advance(seconds, scene),
+      draw: (scene) => painter?.draw(scene),
+      save: () => painter?.save(),
+      restore: (moment, scene) => painter?.restore(moment, scene),
+      release: () => painter?.release?.(),
+    };
+  };

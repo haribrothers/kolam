@@ -505,7 +505,7 @@ function AthangudiTilesScene() {
 /** A trekking club's hero: a hill map behind the headline. */
 function ContourLinesScene() {
   return (
-    <ContourLines scale={240} lines={20} className={heroBox}>
+    <ContourLines className={heroBox}>
       <HeroOverBackground
         title="Forty trails, one map"
         body="Every path in the Nilgiris, walked and measured."
@@ -517,7 +517,7 @@ function ContourLinesScene() {
 /** A type foundry's hero: letters gather into a word under the headline. */
 function GlyphFieldScene() {
   return (
-    <GlyphField text="kolam" size={10} className={heroBox}>
+    <GlyphField text="kolam" className={heroBox}>
       <HeroOverBackground
         title="Type that says where it is from"
         body="Nine families, four scripts."

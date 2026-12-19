@@ -9,7 +9,12 @@ import { quietZoneDefaults } from "./quiet";
  * `vi.restoreAllMocks()`.
  */
 export function recordGl() {
-  const log = { draws: 0, uniforms: {} as Record<string, number[]>, sources: [] as string[] };
+  const log = {
+    draws: 0,
+    instances: 0,
+    uniforms: {} as Record<string, number[]>,
+    sources: [] as string[],
+  };
   const names: string[] = [];
   const gl = new Proxy(
     {},
@@ -18,10 +23,15 @@ export function recordGl() {
         if (name === "getProgramParameter")
           return (_program: unknown, what: string) =>
             what === "ACTIVE_UNIFORMS" ? names.length : true;
+        // Both of a program's shaders name the uniforms it has.
+        if (name === "createProgram")
+          return () => {
+            names.length = 0;
+            return {};
+          };
         if (name === "shaderSource")
           return (_shader: unknown, source: string) => {
             log.sources.push(source);
-            names.length = 0;
             for (const [, type, list] of source.matchAll(/^uniform (\w+) ([^;]+);/gm))
               for (const one of (list ?? "").split(","))
                 names.push(`${type} ${one.trim().replace(/\[.*/, "")}`);
@@ -44,7 +54,12 @@ export function recordGl() {
           return (own: string, value: number[]) => {
             log.uniforms[own] = [...value];
           };
-        if (name === "drawArrays") return () => void log.draws++;
+        if (name === "drawArraysInstanced")
+          return (...told: number[]) => {
+            log.draws++;
+            log.instances = told[3] ?? 0;
+          };
+        if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;
         if (name === "getSyncParameter") return () => "SIGNALED";
         // Constants answer with their own name, methods with something to hold on to.
@@ -53,8 +68,15 @@ export function recordGl() {
     },
   );
   const pen = new Proxy({} as Record<string, unknown>, {
-    get: (target, name: string) =>
-      name in target ? target[name] : () => ({ width: 10, addColorStop() {} }),
+    get: (target, name: string) => {
+      if (name in target) return target[name];
+      // Every pixel it reads is full.
+      if (name === "getImageData")
+        return (_x: number, _y: number, width: number, height: number) => ({
+          data: new Uint8ClampedArray(width * height * 4).fill(255),
+        });
+      return () => ({ width: 10, addColorStop() {} });
+    },
   });
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) =>
     kind === "2d" ? pen : gl) as never);
@@ -94,6 +116,7 @@ export function shaderAt<S extends object>(
   return {
     painter,
     scene,
+    log,
     /** Moves on by `seconds` in steps of a fiftieth, draws, and returns the shader's uniforms. */
     play(seconds: number) {
       for (let step = 0; step < Math.round(seconds * 50); step++) painter.advance(0.02, scene);

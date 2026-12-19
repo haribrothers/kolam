@@ -266,14 +266,14 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "contour-lines",
     title: "Contour lines",
-    description: "Map contour lines that shift as the land changes.",
+    description: "Round hills seen from above, drawn in glowing contour lines.",
     family: "backgrounds",
     group: "shaders",
   },
   {
     name: "glyph-field",
     title: "Glyph field",
-    description: "A field of small glyphs that can spell a word.",
+    description: "Glowing glyphs in five styles that can spell a word.",
     family: "backgrounds",
     group: "shaders",
   },

@@ -31,6 +31,8 @@ const ownBudgets = new Map([
   // Pulli relief draws ten marks over five surfaces. An app loads only the surface it shows, so each
   // is measured with the component by itself.
   ["pulli-relief", 9 * 1024],
+  // Glyph field has five styles, measured the same way.
+  ["glyph-field", 9 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -147,7 +149,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift and for pulli-relief with any one surface, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field with any one style, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }

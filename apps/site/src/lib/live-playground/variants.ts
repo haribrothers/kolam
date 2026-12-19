@@ -1,4 +1,6 @@
+import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByLook } from "@internal/ui/fluid-looks";
+import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
 /**
@@ -52,6 +54,22 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       },
       tones: { prop: "shading", values: ["dots", "lines", "crosshatch", "speckle"] },
     },
+  },
+  "contour-lines": {
+    prop: "view",
+    presets: { landscape: "nilgiri-dawn", map: "nilgiri-map" },
+    controls: controlsByView,
+  },
+  "glyph-field": {
+    prop: "style",
+    presets: {
+      terminal: "arcade-phosphor",
+      gradient: "marigold-horizon",
+      neon: "bazaar-neon",
+      letters: "monsoon-code",
+      calm: "night-letters",
+    },
+    controls: controlsByStyle,
   },
 };
 

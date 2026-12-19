@@ -760,15 +760,19 @@ export interface ShaderProgram {
   release(): void;
 }
 
-/** Makes a program that runs a fragment shader on every pixel. Nothing when it can't be made. */
+/**
+ * Makes a program that runs a fragment shader on every pixel, or on what a vertex shader of its own
+ * places. Nothing when it can't be made.
+ */
 export const shaderProgram = (
   gl: WebGL2RenderingContext,
   fragmentShader: string,
+  placeShader: string = vertexShader,
 ): ShaderProgram | undefined => {
   const program = gl.createProgram();
   if (!program) return undefined;
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertexShader],
+    [gl.VERTEX_SHADER, placeShader],
     [gl.FRAGMENT_SHADER, fragmentShader],
   ] as const) {
     const shader = gl.createShader(type);
