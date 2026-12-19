@@ -12,6 +12,8 @@ export function recordGl() {
   const log = {
     draws: 0,
     instances: 0,
+    /** How many points the last draw of points had. */
+    points: 0,
     uniforms: {} as Record<string, number[]>,
     sources: [] as string[],
   };
@@ -58,6 +60,11 @@ export function recordGl() {
           return (...told: number[]) => {
             log.draws++;
             log.instances = told[3] ?? 0;
+          };
+        if (name === "drawArrays")
+          return (kind: unknown, _first: number, count: number) => {
+            log.draws++;
+            if (kind === "POINTS") log.points = count;
           };
         if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;

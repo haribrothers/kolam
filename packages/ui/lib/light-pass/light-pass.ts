@@ -20,19 +20,19 @@ import {
 
 type Values = Record<string, number | readonly number[]>;
 
-/** The settings every such background has. */
+/** The settings every such background has. One without a control of its own for some leaves them out. */
 export interface LightLook {
   quality: "low" | "medium" | "high";
-  brightness: number;
-  glow: number;
+  brightness?: number;
+  glow?: number;
   speed: number;
-  grain: number;
-  edgeFade: number;
+  grain?: number;
+  edgeFade?: number;
   opacity: number;
-  seed: number;
+  seed?: number;
   followPointer: boolean;
   pointerPull: number;
-  pointerSize: number;
+  pointerSize?: number;
   clickEffect: boolean;
   entrance: boolean;
 }
@@ -287,6 +287,7 @@ export const lightPainter = <S extends LightLook>(
     depth = false,
     writes = false,
     floor = 0,
+    own = [],
   }: {
     rest?: number;
     trail?: number;
@@ -294,6 +295,8 @@ export const lightPainter = <S extends LightLook>(
     depth?: boolean;
     writes?: boolean;
     floor?: number;
+    /** What its own shader draws, or leaves out, instead of the finish. */
+    own?: readonly ("grain" | "glow")[];
   } = {},
 ): BackgroundPainter<S> | undefined => {
   const surface = shaderSurface(canvas, finishShader);
@@ -350,8 +353,8 @@ export const lightPainter = <S extends LightLook>(
       uPx: ratio,
       uTime: moment.time,
       uDark: palette.dark ? 1 : 0,
-      uSeed: look.seed,
-      uReach: 0.2 * look.pointerSize,
+      uSeed: look.seed ?? 108,
+      uReach: 0.2 * (look.pointerSize ?? 1),
       uCount: Math.max(1, colors.length),
       uColors: Array.from(
         { length: 6 },
@@ -400,8 +403,16 @@ export const lightPainter = <S extends LightLook>(
       uSheet: 0,
       uHalo: 1,
       uBands: part.bands?.(frame) ?? [0, 0, 0, 0, 0, 0],
-      uFinish: [look.brightness, look.grain, look.edgeFade, look.opacity],
-      uLit: [look.glow, still || !look.entrance ? 1 : clamp(moment.age / 0.8, 0, 1) ** 0.7],
+      uFinish: [
+        look.brightness ?? 1,
+        own.includes("grain") ? 0 : (look.grain ?? 0),
+        look.edgeFade ?? 0,
+        look.opacity,
+      ],
+      uLit: [
+        own.includes("glow") ? 0 : (look.glow ?? 0),
+        still || !look.entrance ? 1 : clamp(moment.age / 0.8, 0, 1) ** 0.7,
+      ],
     });
     surface.draw();
   };
@@ -481,7 +492,7 @@ export const lightPainter = <S extends LightLook>(
         now.x += (x - now.x) * follow;
         now.y += (y - now.y) * follow;
         const last = now.trail.at(-1);
-        if (!last || Math.hypot(now.x - last.x, now.y - last.y) > 0.09 * look.pointerSize)
+        if (!last || Math.hypot(now.x - last.x, now.y - last.y) > 0.09 * (look.pointerSize ?? 1))
           now.trail = [...now.trail, { x: now.x, y: now.y, heat: 1 }].slice(-trailCount);
       }
       now.near += ((here ? 1 : 0) - now.near) * (1 - Math.exp(-seconds * 6));
