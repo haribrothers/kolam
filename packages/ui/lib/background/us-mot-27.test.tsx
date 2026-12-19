@@ -123,6 +123,28 @@ describe("US-MOT-27 what every canvas background shares", () => {
     expect(log.draws).toBe(draws);
   });
 
+  it("measures again when the painter changes how many pixels it draws, and only then", async () => {
+    const { painter, log, scene } = recorder();
+    let share = 1;
+    const asked: number[] = [];
+    painter.detail = ({ speed }) => {
+      asked.push(speed);
+      return share;
+    };
+    render(<Box create={async () => () => painter} speed={3} />);
+    await waitFor(() => expect(log.draws).toBeGreaterThan(0));
+    play(3);
+    expect(asked.every((speed) => speed === 3)).toBe(true);
+    const { prepared } = log;
+    const full = scene()?.ratio ?? 0;
+    play(3);
+    expect(log.prepared).toBe(prepared);
+    share = 0.5;
+    play(3);
+    expect(log.prepared).toBe(prepared + 1);
+    expect(scene()?.ratio).toBeCloseTo(full / 2);
+  });
+
   it("holds one still frame with reduced motion", async () => {
     const { painter, log, scene } = recorder();
     render(<Box create={async () => () => painter} still />);
