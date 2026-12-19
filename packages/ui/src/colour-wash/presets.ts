@@ -69,6 +69,9 @@ export const colourWashPresets = {
     size: 0.9,
     motion: "rise",
     outline: "rings",
+    lineWidth: 5,
+    ringCount: 3,
+    glow: 0.8,
     grain: 0,
     seed: 23,
   },
@@ -79,6 +82,7 @@ export const colourWashPresets = {
     color2: "accent",
     color3: "chart-4",
     color4: "transparent",
+    grain: 0.5,
   },
   "temple-steps": {
     style: "blinds",
@@ -95,6 +99,7 @@ export const colourWashPresets = {
     bend: 0,
     shine: 0.25,
     sway: 0.6,
+    grain: 0.3,
   },
 } as const satisfies Record<NonNullable<ColourWashProps["preset"]>, Partial<ColourWashProps>>;
 

@@ -9,20 +9,23 @@ const most = 10;
 const flow = `
 uniform vec4 uFold, uForm, uDrags[${most}];
 uniform vec2 uStart;
+// The first colour in shadow.
+vec3 deep() { return uColors[0] * vec3(0.5, 0.22, 0.3); }
+vec3 stop(float i) {
+  vec3 last = uColors[int(uCount) - 1];
+  if (uDark > 0.5) return i < 0.5 ? uColors[0] * 0.045 : i < 1.5 ? deep() : i > uCount + 1.5 ? mix(last, vec3(1.0, 0.985, 0.95), 0.72) : i > uCount + 0.5 && uCount > 1.5 ? mix(last, vec3(1.0, 0.84, 0.7), 0.55) : uColors[int(i) - 2];
+  // On a light page it is the other way round: pale, the last colour, the first, and its shadow.
+  vec3 pale = mix(uColors[0], last, 0.35);
+  return i < 0.5 ? mix(pale, vec3(1), 0.88) : i < 1.5 ? mix(pale, vec3(1), 0.5) : i > uCount + 1.5 ? mix(uColors[0], deep(), 0.8) : uColors[int(uCount + 1.0 - i)];
+}
 vec3 tone(float t) {
-  // The dark end is a third of it, then the colours, then a pale glow.
-  float many = uCount + 1.0;
-  float at1 = clamp((t - 0.26) / 0.7, 0.0, 1.0) * many;
+  // The ground is a third of it, then the colours one after another, deeper into the last.
+  float many = uCount + 2.0;
+  float at1 = clamp((t - 0.2) / 0.8, 0.0, 1.0) * many;
   float i = min(floor(at1), many - 1.0);
   float f = at1 - i;
-  f = mix(smoothstep(0.5 - 0.5 * uFold.w - 0.01, 0.5 + 0.5 * uFold.w + 0.01, f), f, 0.45 * uFold.w);
-  vec3 last = uColors[int(uCount) - 1];
-  vec3 pale = mix(last, vec3(1.0, 0.985, 0.95), 0.72);
-  vec3 a = i < 0.5 ? uColors[0] * 0.045 : uColors[int(i) - 1];
-  vec3 b = i > uCount - 0.5 ? pale : uColors[int(i)];
-  // The first colours are deeper, as cloth is in shadow.
-  a *= i < 0.5 ? 1.0 : mix(0.72, 1.0, min((i - 1.0) / max(uCount - 1.0, 1.0), 1.0));
-  b *= i > uCount - 0.5 ? 1.0 : mix(0.72, 1.0, i / max(uCount - 1.0, 1.0));
+  f = mix(smoothstep(0.5 - 0.5 * uFold.w - 0.01, 0.5 + 0.5 * uFold.w + 0.01, f), f, uFold.w);
+  vec3 a = stop(i), b = stop(i + 1.0);
   return sqrt(mix(a * a, b * b, f));
 }
 void main() {
@@ -62,10 +65,14 @@ void main() {
   vec2 slope = vec2(dFdx(g), -dFdy(g)) * uResolution.y;
   float face = dot(normalize(vec3(-slope * 0.6, 1.0)), normalize(vec3(-0.55, -0.6, 0.62)));
   float sheen = pow(max(face, 0.0), 7.0);
-  c *= 1.0 + uForm.z * (1.9 * (face - 0.6));
-  c += c * uForm.z * 1.4 * sheen + vec3(0.5) * uForm.z * sheen * sheen * dot(c, vec3(0.4));
+  // Pale cloth has faint shadows.
+  float satin = uForm.z * (uDark > 0.5 ? 1.0 - 0.5 * smoothstep(0.6, 0.95, run) : 0.75 * smoothstep(0.35, 0.8, run));
+  c *= 1.0 + satin * (2.8 * (face - 0.6));
+  c += c * satin * 1.4 * sheen + vec3(0.5) * satin * sheen * sheen * dot(c, vec3(0.4));
   float open = smoothstep(0.0, 0.5, uOpen * (0.62 * length(vec2(wide(), 1.0)) + 0.5) - length(at() - c0));
-  show(c, uOpen >= 1.0 ? 1.0 : open);
+  // On a light page it starts from the page's own ground.
+  float page = uDark > 0.5 ? 1.0 : smoothstep(0.14, 0.42, run);
+  show(c, uOpen >= 1.0 ? page : open * page);
 }`;
 
 /** How far a seed moves the cloth from where the default one has it. */

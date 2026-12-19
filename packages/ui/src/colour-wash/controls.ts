@@ -155,19 +155,19 @@ export const controls = z.object({
   mirror: z.boolean().default(false).meta({ label: "Mirror", group: "Shape" }),
   color1: z
     .enum(colorTokens)
-    .default("chart-3")
+    .default("accent")
     .meta({ label: "First colour", group: "Colour", control: "color-token" }),
   color2: z
     .enum(["transparent", ...colorTokens])
-    .default("chart-5")
+    .default("chart-4")
     .meta({ label: "Second colour", group: "Colour", control: "color-token" }),
   color3: z
     .enum(["transparent", ...colorTokens])
-    .default("accent")
+    .default("transparent")
     .meta({ label: "Third colour", group: "Colour", control: "color-token" }),
   color4: z
     .enum(["transparent", ...colorTokens])
-    .default("chart-4")
+    .default("transparent")
     .meta({ label: "Fourth colour", group: "Colour", control: "color-token" }),
   color5: z
     .enum(["transparent", ...colorTokens])

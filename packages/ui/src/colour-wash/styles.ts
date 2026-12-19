@@ -153,22 +153,22 @@ export interface ColourWashProps extends Omit<ComponentProps<"div">, "style"> {
   mirror?: boolean;
   /**
    * Its first colour: a theme colour, or any CSS colour.
-   * @default "chart-3"
+   * @default "accent"
    */
   color1?: ColorToken | CssColor;
   /**
    * The second colour, or `transparent` for none.
-   * @default "chart-5"
+   * @default "chart-4"
    */
   color2?: "transparent" | ColorToken | CssColor;
   /**
    * The third colour, or `transparent` for none.
-   * @default "accent"
+   * @default "transparent"
    */
   color3?: "transparent" | ColorToken | CssColor;
   /**
    * The fourth colour, or `transparent` for none.
-   * @default "chart-4"
+   * @default "transparent"
    */
   color4?: "transparent" | ColorToken | CssColor;
   /**
@@ -372,10 +372,10 @@ export const colourWashDefaults: ColourWashLook = {
   recede: 0,
   bend: 0.15,
   mirror: false,
-  color1: "chart-3",
-  color2: "chart-5",
-  color3: "accent",
-  color4: "chart-4",
+  color1: "accent",
+  color2: "chart-4",
+  color3: "transparent",
+  color4: "transparent",
   color5: "transparent",
   pointerColor: "accent",
   lightColor: "foreground",
@@ -433,10 +433,10 @@ export const colourWashStill = (look: ColourWashLook): CSSProperties => {
     `color-mix(in oklab, ${color} ${share}%, transparent)`;
   const opacity = look.opacity * look.strength;
   if (look.style === "flow") {
-    const stops = colors.map((color, i) => `${color} ${34 + (50 * i) / colors.length}%`);
+    const stops = colors.map((color, i) => `${color} ${46 + (40 * i) / colors.length}%`);
     return {
       opacity,
-      backgroundImage: `linear-gradient(${90 - look.angle}deg, color-mix(in oklab, ${first} 12%, black) 18%, ${stops.join(", ")}, color-mix(in oklab, ${colors.at(-1)} 25%, white))`,
+      backgroundImage: `linear-gradient(${90 - look.angle}deg, var(--background) 12%, color-mix(in oklab, ${first} 45%, var(--background)) 28%, ${stops.join(", ")}, color-mix(in oklab, ${colors.at(-1)} 35%, var(--foreground)))`,
     };
   }
   if (look.style === "pools") {
