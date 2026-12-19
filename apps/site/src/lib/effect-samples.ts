@@ -138,6 +138,20 @@ const stirred = {
   ),
 };
 
+/** An image that ripples, with the photo the stage shows. */
+const rippled = {
+  fixed: ['src="/samples/images/shore.webp"', 'alt="Waves on a black sand beach"'],
+};
+
+/** A slideshow of the stage's photos. */
+const morphed = {
+  declarations: list(
+    "images",
+    sampleImages.slice(5, 9).map((image) => `{ src: "${image.src}", alt: "${image.alt}" }`),
+  ),
+  fixed: ["images={images}", 'label="Photos"'],
+};
+
 /** Beam lines join elements by their refs, so its code holds the elements and the pairs. */
 const joined = {
   declarations: [
@@ -164,6 +178,11 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "powder-drift": behindHero,
   "pulli-field": behindHero,
   "star-streaks": behindHero,
+  "image-morph": morphed,
+  "image-ripple": rippled,
+  "ember-field": behindHero,
+  "kolam-flow": behindHero,
+  "fabric-flow": behindHero,
   "water-rangoli": stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,

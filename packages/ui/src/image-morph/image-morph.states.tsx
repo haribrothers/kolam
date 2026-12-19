@@ -1,0 +1,22 @@
+import { ImageMorph } from ".";
+
+const images = [
+  { src: "/samples/images/mountains.webp", alt: "Mountains at dawn" },
+  { src: "/samples/images/tram.webp", alt: "A tram on a hill street" },
+];
+
+/** The slideshow at rest: several images, and one on its own without controls. */
+export function ImageMorphStates() {
+  return (
+    <div className="grid max-w-4xl grid-cols-2 gap-6">
+      <section className="flex flex-col gap-2">
+        <p className="caption text-muted-foreground">several images</p>
+        <ImageMorph images={images} label="Travel photos" className="h-56 rounded-card" />
+      </section>
+      <section className="flex flex-col gap-2">
+        <p className="caption text-muted-foreground">one image</p>
+        <ImageMorph images={images.slice(1)} label="Tram" className="h-56 rounded-card" />
+      </section>
+    </div>
+  );
+}

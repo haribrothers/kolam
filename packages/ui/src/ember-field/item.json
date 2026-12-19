@@ -1,0 +1,23 @@
+{
+  "name": "ember-field",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Ember field",
+  "summary": "A bed of glowing colour that drifts in currents, waves or swirls behind the content with sparks rising from it, drawn with WebGL2 and loaded when first shown.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "shaders",
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame of the glow.",
+    "keywords": ["shader", "embers", "fire", "glow", "gradient", "webgl"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the glow is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it holds one still frame and ignores the pointer."
+  ]
+}

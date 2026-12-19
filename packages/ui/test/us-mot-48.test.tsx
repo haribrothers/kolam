@@ -35,6 +35,7 @@ const needs: Record<string, Props> = {
   "text-shimmer": { children: "Text" },
   typewriter: { text: "Text" },
   "beam-lines": { pairs: [] },
+  "image-morph": { images: [{ src: "/a.webp", alt: "A" }] },
 };
 const items = Object.entries(presetModules).map(([file, exported]) => {
   const name = file.split("/")[2] as string;

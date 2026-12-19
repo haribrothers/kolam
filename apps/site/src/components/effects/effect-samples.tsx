@@ -5,10 +5,15 @@ import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { EmberField } from "@internal/ui/components/ember-field";
 import { EmptyState } from "@internal/ui/components/empty-state";
+import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { Grain } from "@internal/ui/components/grain";
+import { ImageMorph } from "@internal/ui/components/image-morph";
+import { ImageRipple } from "@internal/ui/components/image-ripple";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
@@ -82,6 +87,32 @@ function StirredWater({ values }: { values: ControlValues }) {
   );
 }
 
+/** A photo that ripples, or the words the Text control holds. */
+function RippledImage({ values }: { values: ControlValues }) {
+  return (
+    <ImageRipple
+      {...values}
+      src="/samples/images/shore.webp"
+      alt="Waves on a black sand beach"
+      className={
+        values.target === "text" ? "h-64 w-full" : "aspect-3/2 w-full max-w-2xl rounded-card"
+      }
+    />
+  );
+}
+
+/** Four photos that melt into each other. */
+function MorphedImages({ values }: { values: ControlValues }) {
+  return (
+    <ImageMorph
+      {...values}
+      images={sampleImages.slice(5, 9)}
+      label="Photos"
+      className="aspect-3/2 w-full max-w-2xl rounded-card"
+    />
+  );
+}
+
 /** Two made-up companies joined to a product in the middle of the stage. */
 function Joined({ values }: { values: ControlValues }) {
   const ends = [useRef(null), useRef(null), useRef(null), useRef(null)] as const;
@@ -132,6 +163,11 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "image-morph": (values) => <MorphedImages values={values} />,
+  "image-ripple": (values) => <RippledImage values={values} />,
+  "ember-field": behindHero(EmberField),
+  "kolam-flow": behindHero(KolamFlow),
+  "fabric-flow": behindHero(FabricFlow),
   "water-rangoli": (values) => <StirredWater values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),

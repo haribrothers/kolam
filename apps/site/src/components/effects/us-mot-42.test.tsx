@@ -50,13 +50,13 @@ const search = () => screen.getByRole("searchbox", { name: "Search effects" });
 describe("US-MOT-42 the filters", () => {
   it("narrow the cards to one family and write it in the address", () => {
     gallery();
-    expect(screen.getByTestId("effect-count").textContent).toBe("5 effects");
+    expect(screen.getByTestId("effect-count").textContent).toBe("7 effects");
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
     expect(shown()).toEqual(["glow-card"]);
     expect(window.location.search).toBe("?family=cards");
-    expect(screen.getByTestId("effect-count").textContent).toBe("1 of 5 effects");
+    expect(screen.getByTestId("effect-count").textContent).toBe("1 of 7 effects");
     fireEvent.click(screen.getByRole("button", { name: "All" }));
-    expect(shown()).toHaveLength(5);
+    expect(shown()).toHaveLength(7);
     expect(window.location.search).toBe("");
   });
 
@@ -91,7 +91,7 @@ describe("US-MOT-42 the filters", () => {
       'No effects match "zebra". Try another word or clear the filters.',
     );
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
-    expect(shown()).toHaveLength(5);
+    expect(shown()).toHaveLength(7);
     expect(search()).toHaveProperty("value", "");
   });
 

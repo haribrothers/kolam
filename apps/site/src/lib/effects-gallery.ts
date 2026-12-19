@@ -110,6 +110,27 @@ export const galleryEffects: GalleryEffect[] = [
     group: "kolam-originals",
   },
   {
+    name: "fabric-flow",
+    title: "Fabric flow",
+    description: "Folds of cloth that slowly catch the light.",
+    family: "backgrounds",
+    group: "shaders",
+  },
+  {
+    name: "kolam-flow",
+    title: "Kolam flow",
+    description: "Streams of lines that bend, pinch and twist.",
+    family: "backgrounds",
+    group: "shaders",
+  },
+  {
+    name: "ember-field",
+    title: "Ember field",
+    description: "Glowing colour that drifts like embers.",
+    family: "backgrounds",
+    group: "shaders",
+  },
+  {
     name: "marquee",
     title: "Marquee",
     description: "Logos that loop past and pause under the pointer or focus.",
@@ -157,6 +178,18 @@ export const galleryEffects: GalleryEffect[] = [
     description:
       "Lotus, sikku and wave patterns that trace once, or stop part way for empty states.",
     family: "feedback",
+  },
+  {
+    name: "image-ripple",
+    title: "Image ripple",
+    description: "A picture that ripples like water under the pointer.",
+    family: "showpieces",
+  },
+  {
+    name: "image-morph",
+    title: "Image morph",
+    description: "A slideshow whose pictures melt into each other.",
+    family: "showpieces",
   },
 ];
 

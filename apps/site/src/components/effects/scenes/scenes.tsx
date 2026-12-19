@@ -5,9 +5,14 @@ import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
+import { EmberField } from "@internal/ui/components/ember-field";
+import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { Grain } from "@internal/ui/components/grain";
+import { ImageMorph } from "@internal/ui/components/image-morph";
+import { ImageRipple } from "@internal/ui/components/image-ripple";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
+import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
@@ -23,7 +28,7 @@ import { Typewriter } from "@internal/ui/components/typewriter";
 import { WaterRangoli } from "@internal/ui/components/water-rangoli";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
-import { heroSample, sampleLogos } from "../../../lib/effect-samples";
+import { heroSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
 
@@ -221,6 +226,64 @@ function WaterRangoliScene() {
         body="The temple tank festival, ten evenings of lamps and rangoli."
       />
     </WaterRangoli>
+  );
+}
+
+/** A sari shop's hero: cloth folds slowly behind the headline. */
+function FabricFlowScene() {
+  return (
+    <FabricFlow className={heroBox}>
+      <HeroOverBackground
+        title="Six yards, woven by hand"
+        body="New silks from Kanchipuram, in store this week."
+      />
+    </FabricFlow>
+  );
+}
+
+/** A music festival's hero: lines stream behind the headline. */
+function KolamFlowScene() {
+  return (
+    <KolamFlow className={heroBox}>
+      <HeroOverBackground
+        title="Two weeks of the Margazhi season"
+        body="Every sabha, every evening, in one calendar."
+      />
+    </KolamFlow>
+  );
+}
+
+/** A restaurant's hero: embers glow behind the headline. */
+function EmberFieldScene() {
+  return (
+    <EmberField className={heroBox}>
+      <HeroOverBackground
+        title="Cooked slowly, over wood"
+        body="Dinner from seven. Ask for a table by the fire."
+      />
+    </EmberField>
+  );
+}
+
+/** A travel story's photo, rippling under the pointer. */
+function ImageRippleScene() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center p-6">
+      <ImageRipple src="/samples/images/shore.webp" alt="" className="h-full w-full rounded-card" />
+    </span>
+  );
+}
+
+/** A gallery's photos, melting from one to the next when the card plays. */
+function ImageMorphScene() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center p-6">
+      <ImageMorph
+        images={sampleImages.slice(5, 9)}
+        label="Photos"
+        className="h-full w-full rounded-card"
+      />
+    </span>
   );
 }
 
@@ -601,6 +664,11 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "sikku-weave": { Scene: SikkuWeaveScene, plays: 9000 },
   "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
   "water-rangoli": { Scene: WaterRangoliScene, plays: 8000 },
+  "fabric-flow": { Scene: FabricFlowScene, plays: 7000 },
+  "kolam-flow": { Scene: KolamFlowScene, plays: 7000 },
+  "ember-field": { Scene: EmberFieldScene, plays: 7000 },
+  "image-ripple": { Scene: ImageRippleScene, plays: 5000 },
+  "image-morph": { Scene: ImageMorphScene, plays: 5000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

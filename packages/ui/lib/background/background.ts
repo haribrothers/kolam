@@ -749,6 +749,66 @@ export const shaderSurface = (
   };
 };
 
+/** A duration token in seconds, whichever unit the page's CSS writes it in. */
+export const tokenSeconds = (element: Element, name: string, otherwise: number): number => {
+  const value = getComputedStyle(element).getPropertyValue(name).trim();
+  const number = Number.parseFloat(value);
+  if (!(number > 0)) return otherwise;
+  return value.endsWith("ms") ? number / 1000 : number;
+};
+
+const decoded = new WeakMap<HTMLImageElement, { src: string; bitmap?: ImageBitmap }>();
+
+/**
+ * An image's pixels, ready to upload, or nothing while they are worked out. The browser does that
+ * beside the page, so a large photo doesn't hold it up; one wider than 2048 px is made smaller.
+ */
+export const imagePixels = (image: HTMLImageElement): ImageBitmap | undefined => {
+  const { currentSrc: src, naturalWidth: width } = image;
+  if (!image.complete || width === 0) return undefined;
+  const kept = decoded.get(image);
+  if (kept?.src === src) return kept.bitmap;
+  const made: { src: string; bitmap?: ImageBitmap } = { src };
+  decoded.set(image, made);
+  createImageBitmap(image, { resizeWidth: Math.min(width, 2048), resizeQuality: "medium" }).then(
+    (bitmap) => {
+      made.bitmap = bitmap;
+    },
+    // The plain image stays, as it does when its site keeps its pixels.
+    () => {},
+  );
+  return undefined;
+};
+
+/**
+ * Puts a picture in a texture unit for a shader to read, stretched over the whole of it. Nothing
+ * when the browser won't give its pixels out, as with an image from another site.
+ */
+export const shaderPicture = (
+  gl: WebGL2RenderingContext,
+  unit: number,
+  picture: TexImageSource,
+): WebGLTexture | undefined => {
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  for (const [name, value] of [
+    [gl.TEXTURE_MIN_FILTER, gl.LINEAR],
+    [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
+    [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
+  ] as const)
+    gl.texParameteri(gl.TEXTURE_2D, name, value);
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  try {
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, picture);
+  } catch {
+    gl.deleteTexture(texture);
+    return undefined;
+  }
+  return texture ?? undefined;
+};
+
 /** Contrast added to the quiet zone's aim, for the blending and rounding after the shader. */
 const shaderHeadroom = 0.12;
 

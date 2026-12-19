@@ -39,7 +39,9 @@ import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
 import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
+import { EmberFieldDemo } from "./ember-field/ember-field.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
+import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
@@ -47,12 +49,15 @@ import { GrainDemo } from "./grain/grain.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
 import { IllustrationDemo } from "./illustration/illustration.demo";
+import { ImageMorphDemo } from "./image-morph/image-morph.demo";
+import { ImageRippleDemo } from "./image-ripple/image-ripple.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
+import { KolamFlowDemo } from "./kolam-flow/kolam-flow.demo";
 import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
@@ -152,7 +157,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   direction: DirectionDemo,
   drawer: DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
+  "ember-field": EmberFieldDemo,
   "empty-state": EmptyStateDemo,
+  "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   "glow-card": GlowCardDemo,
@@ -160,12 +167,15 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "hover-card": HoverCardDemo,
   icon: IconDemo,
   illustration: IllustrationDemo,
+  "image-morph": ImageMorphDemo,
+  "image-ripple": ImageRippleDemo,
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
   item: ItemDemo,
   kbd: KbdDemo,
   "kolam-check": KolamCheckDemo,
+  "kolam-flow": KolamFlowDemo,
   "kolam-pattern": KolamPatternDemo,
   "kolam-spinner": KolamSpinnerDemo,
   "kolam-tiles": KolamTilesDemo,

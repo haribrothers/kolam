@@ -1,0 +1,23 @@
+{
+  "name": "image-morph",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Image morph",
+  "summary": "A slideshow whose images melt into each other, by its buttons, the arrow keys or a swipe, drawn with WebGL2 over the real images.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "button", "icon"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["webgl"],
+    "reducedMotion": "The images cross-fade.",
+    "keywords": ["image", "slider", "slideshow", "carousel", "morph", "melt", "webgl"]
+  },
+  "accessibility": [
+    "The slideshow is a named group; only the image on show is read out, with its alt text.",
+    "The Previous and Next buttons work from the keyboard, and the arrow keys turn the images while one of them has focus. On right-to-left pages the arrows swap.",
+    "A change of image is announced politely as its number and its alt text.",
+    "Nothing moves until someone asks: it never turns on its own.",
+    "With reduced motion on, or without WebGL2, the images cross-fade."
+  ]
+}

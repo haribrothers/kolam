@@ -37,7 +37,9 @@ import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
 import { DrawerStates } from "./drawer/drawer.states";
 import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
+import { EmberFieldStates } from "./ember-field/ember-field.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
+import { FabricFlowStates } from "./fabric-flow/fabric-flow.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
@@ -45,12 +47,15 @@ import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IllustrationStates } from "./illustration/illustration.states";
+import { ImageMorphStates } from "./image-morph/image-morph.states";
+import { ImageRippleStates } from "./image-ripple/image-ripple.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
+import { KolamFlowStates } from "./kolam-flow/kolam-flow.states";
 import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
@@ -150,7 +155,9 @@ export const states: Readonly<Record<string, ComponentType>> = {
   direction: DirectionStates,
   drawer: DrawerStates,
   "dropdown-menu": DropdownMenuStates,
+  "ember-field": EmberFieldStates,
   "empty-state": EmptyStateStates,
+  "fabric-flow": FabricFlowStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
   "glow-card": GlowCardStates,
@@ -158,12 +165,15 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "hover-card": HoverCardStates,
   icon: IconStates,
   illustration: IllustrationStates,
+  "image-morph": ImageMorphStates,
+  "image-ripple": ImageRippleStates,
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
   item: ItemStates,
   kbd: KbdStates,
   "kolam-check": KolamCheckStates,
+  "kolam-flow": KolamFlowStates,
   "kolam-pattern": KolamPatternStates,
   "kolam-spinner": KolamSpinnerStates,
   "kolam-tiles": KolamTilesStates,
