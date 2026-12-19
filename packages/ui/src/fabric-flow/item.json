@@ -4,15 +4,29 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Fabric flow",
-  "summary": "Cloth in theme colours that slowly folds and catches the light behind the content, drawn with WebGL2 and loaded when first shown.",
+  "summary": "Cloth of light in seven styles: glossy folds, a land of dunes, a row of upright bars, one folded veil, arcs of light, a liquid that changes colour and one heavy fold seen close up. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "shaders",
     "tags": ["webgl"],
-    "reducedMotion": "Holds one still frame of the cloth.",
-    "keywords": ["shader", "cloth", "satin", "fabric", "gradient", "webgl", "sari"]
+    "reducedMotion": "Holds one still frame. The pointer and clicks do nothing.",
+    "keywords": [
+      "shader",
+      "cloth",
+      "satin",
+      "silk",
+      "fabric",
+      "drape",
+      "veil",
+      "ribbon",
+      "dunes",
+      "iridescent",
+      "gradient",
+      "webgl",
+      "sari"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",

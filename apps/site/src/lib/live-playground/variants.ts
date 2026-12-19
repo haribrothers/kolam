@@ -1,5 +1,6 @@
 import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
+import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
@@ -97,6 +98,19 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       twists: "jasmine-braid",
     },
     controls: flowControls,
+  },
+  "fabric-flow": {
+    prop: "style",
+    presets: {
+      sheen: "silk-sari",
+      satin: "zari-satin",
+      sliced: "handloom-slats",
+      veil: "gauze-curtain",
+      bends: "ribbon-dance",
+      iridescent: "peacock-shot",
+      drape: "kasavu-drape",
+    },
+    controls: fabricControls,
   },
 };
 

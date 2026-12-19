@@ -34,6 +34,7 @@
     "./glyph-field-looks": "./src/glyph-field/looks.ts",
     "./ember-field-looks": "./src/ember-field/looks.ts",
     "./kolam-flow-looks": "./src/kolam-flow/looks.ts",
+    "./fabric-flow-looks": "./src/fabric-flow/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
