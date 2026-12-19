@@ -32,6 +32,7 @@
     "./fluid-looks": "./src/fluid/looks.ts",
     "./contour-lines-views": "./src/contour-lines/views.ts",
     "./glyph-field-looks": "./src/glyph-field/looks.ts",
+    "./fabric-flow-looks": "./src/fabric-flow/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

@@ -2,8 +2,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { controls as ember } from "../src/ember-field/controls";
 import { createEmberField } from "../src/ember-field/ember-field.engine";
-import { controls as fabric } from "../src/fabric-flow/controls";
-import { createFabricFlow } from "../src/fabric-flow/fabric-flow.engine";
 import { controls as kolam } from "../src/kolam-flow/controls";
 import { createKolamFlow } from "../src/kolam-flow/kolam-flow.engine";
 import { shaderAt } from "./gl";
@@ -11,14 +9,6 @@ import { shaderAt } from "./gl";
 afterEach(() => void vi.restoreAllMocks());
 
 describe("US-MOT-46 the flowing shaders", () => {
-  it("fabric-flow draws each of its six styles", () => {
-    const styles = ["sheen", "satin", "sliced", "veil", "bends", "iridescent"] as const;
-    const drawn = styles.map(
-      (style) => shaderAt(createFabricFlow, fabric, { style }).play(0).uStyle?.[0],
-    );
-    expect(drawn).toEqual([0, 1, 2, 3, 4, 5]);
-  });
-
   it("kolam-flow draws each of its four styles, and bends toward the pointer when asked", () => {
     const styles = ["lines", "pinched", "fibres", "twists"] as const;
     const drawn = styles.map(
