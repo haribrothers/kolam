@@ -235,16 +235,31 @@ describe("US-MOT-54 Spectrum", () => {
   });
 
   it("pyramid: turns by itself, with the pointer only, or not at all", () => {
-    const turned = (turn: SpectrumLook["turn"]) => {
+    const moved = (turn: SpectrumLook["turn"], name: "uFaces" | "uTip") => {
       const { play } = at("pyramid", { turn });
-      const start = [...(play(0.02).uTurned ?? [])];
-      const later = play(3).uTurned ?? [];
-      return start.map((one, i) => Math.abs((later[i] ?? 0) - one));
+      const start = [...(play(0.02)[name] ?? [])];
+      const later = play(3)[name] ?? [];
+      return Math.max(...start.map((one, i) => Math.abs((later[i] ?? 0) - one)));
     };
-    expect(turned("around")[0]).toBeGreaterThan(0.3);
-    expect(turned("around")[1]).toBe(0);
-    expect(turned("tumble")[1]).toBeGreaterThan(0.1);
-    expect(turned("none")).toEqual([0, 0]);
-    expect(turned("pointer")).toEqual([0, 0]);
+    expect(moved("around", "uFaces")).toBeGreaterThan(0.2);
+    expect(moved("around", "uTip")).toBe(0);
+    expect(moved("tumble", "uTip")).toBeGreaterThan(0.1);
+    for (const turn of ["none", "pointer"] as const) expect(moved(turn, "uFaces")).toBe(0);
+  });
+
+  it("pyramid: its sides run past both sides of the box at every moment of a turn", () => {
+    const { play } = at("pyramid");
+    let [least, narrowest, widest] = [9, 9, 0];
+    for (let step = 0; step < 60; step++) {
+      const [left = 0, right = 0, from = 0, to = 0] = play(0.5).uFaces ?? [];
+      least = Math.min(least, -left, right);
+      narrowest = Math.min(narrowest, to - from);
+      widest = Math.max(widest, to - from);
+    }
+    // The box is twice as wide as it is high, so 1 is its side.
+    expect(least).toBeGreaterThan(1.05);
+    // The two edges between them slide apart and cross.
+    expect(narrowest).toBeLessThan(0.15);
+    expect(widest).toBeGreaterThan(1);
   });
 });

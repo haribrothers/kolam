@@ -7,15 +7,16 @@ import { type SpectrumStyle, spectrumPainter } from "./spectrum.engine";
 const fragment = `
 uniform vec4 uTile, uLean, uFold, uMore;
 uniform vec3 uSky, uMetal;
+// The height of the liquid: large folds that curl round one another.
 float fold(vec2 p) {
-  float t = uTime * 0.11;
-  p *= 1.7;
+  float t = uTime * 0.1;
+  p = p * 1.6 + uSeed * 0.37;
   for (float i = 1.0; i < 4.0; i++) {
-    p += (0.35 + 0.75 * uFold.x) / i * sin(p.yx * (0.9 + 0.8 * i) + vec2(t * 1.3, -t) + i * 1.7 + uSeed);
-    p = spin(0.5) * p;
+    p += (0.3 + 0.8 * uFold.x) / i * sin(p.yx * (0.8 + 0.55 * i) + vec2(t * 1.3, -t) + i * 1.7);
+    p = spin(0.6) * p;
   }
-  p += uFold.y * 0.07 * sin(p.yx * 11.0 + t * 6.0);
-  return (p.x * 0.62 + 0.3 * sin(p.y * 1.3)) * uFold.z;
+  p += uFold.y * 0.12 * sin(p.yx * 4.5 + t * 4.0);
+  return (0.5 * p.x + 0.3 * sin(p.y * 1.3)) * uFold.z;
 }
 void main() {
   float W = wide();
@@ -51,31 +52,37 @@ void main() {
   float edge = length(max(b, 0.0)) + min(max(b.x, b.y), 0.0) - round_;
   float px = 1.0 / (uTile.x * uResolution.y);
   float glass = clamp(0.5 - edge / px, 0.0, 1.0);
-  if (glass <= 0.0) { o = uDark > 0.5 ? vec4(0) : vec4(0.02, 0.02, 0.03, 1) * 0.94; return; }
+  // The seam: the dark between the tiles, or a pale line on a light ground.
+  vec4 seam = uDark > 0.5 ? vec4(0) : vec4(vec3(0.8), 1) * 0.35;
+  if (glass <= 0.0) { o = seam; return; }
   vec2 tilt = (r - 0.5) * uLean.x * 0.62 + lean * 0.45 + other * vec2(0.8, 0.35);
-  vec2 look = place + q * uTile.x * (1.0 + 0.5 * uLean.x) + tilt + vec2(side * 0.8, 0);
+  vec2 look = place + q * uTile.x * (1.2 + 0.8 * uLean.x) + tilt + vec2(side * 0.8, 0);
   float f = fold(look);
-  float s = abs(fract(f) * 2.0 - 1.0);
-  float give = 0.04 + 0.42 * uFold.w;
-  // Chrome: a bright sky and a dark floor, with a thin bright line just past where they meet.
-  float tone = smoothstep(0.5 - give, 0.5 + give, s);
-  // The sky pales toward its top, and the floor has a soft light of its own.
-  tone = 0.02 + tone * (0.42 + 0.62 * s * s) + 0.2 * bell((s - 0.2) / 0.06) + 0.06 * smoothstep(0.1, 0.0, s);
-  tone += uLean.w * 0.5 * bell((fract(0.35 * (place.x + 0.6 * place.y) - uTime * 0.05) - 0.5 + 0.3 * q.x * uTile.x) / 0.09) * (0.3 + tone);
-  tone *= 1.0 + 0.45 * near;
-  float at_ = fract(f * 0.5 + 0.2 * look.y + 0.3 * r.x * uLean.x);
-  at_ = abs(at_ * 2.0 - 1.0);
+  // Chrome: it brightens slowly along a fold from near black to near white, then bends over into
+  // the dark again at once.
+  float s = fract(f);
+  float give = 0.08 + 0.4 * uFold.w;
+  float tone = 0.02 + 0.96 * pow(s / (1.0 - give), 1.55);
+  tone = mix(tone, 0.02, smoothstep(1.0 - give, 1.0, s));
+  tone = min(tone, mix(1.0, 0.02, smoothstep(1.0 - give, 1.0, s)));
+  // Some of the dark tiles catch a soft light at one side.
+  tone += 0.2 * smoothstep(0.05, 0.6, dot(q, vec2(cos(r.x * TAU), sin(r.x * TAU)))) * step(0.5, r.y) * (1.0 - tone);
+  tone += uLean.w * 0.4 * bell((fract(0.3 * (place.x + 0.6 * place.y) - uTime * 0.05) - 0.5 + 0.3 * q.x * uTile.x) / 0.1) * (0.12 + tone);
+  tone *= 1.0 + 0.35 * near;
   // The colours run from cool to warm.
+  float at_ = abs(fract(f * 0.5 + 0.2 * look.y + 0.2 * r.x * uLean.x) * 2.0 - 1.0);
   vec3 tint = ramp(uMore.y == 1.0 ? 0.5 + 0.5 * at_ : uMore.y == 2.0 ? 0.35 * at_ : at_);
   tint /= max(max(tint.r, tint.g), max(tint.b, 0.05));
   if (uMore.y == 3.0) tint = mix(vec3(1), tint, 0.25);
-  vec3 c = mix(vec3(1), tint, smoothstep(0.02, 0.3, tone) * 0.9) * uSky * tone;
+  // On a light ground the same folds are ink in pale silver.
+  if (uDark < 0.5) tone = 0.24 + 0.76 * pow(min(tone, 1.0), 0.5);
+  vec3 c = mix(vec3(1), tint, smoothstep(0.0, 0.25, tone) * mix(0.55, 0.9, uDark)) * uSky * tone;
   // Light from above and the left catches two of the edges.
-  float lip = 0.02 + 0.07 * uTile.w;
+  float lip = 0.012 + 0.045 * uTile.w;
   float rim = smoothstep(-lip, -lip * 0.35, edge) * uTile.w * 2.0;
   vec2 facing = abs(q.x) > abs(q.y) ? vec2(sign(q.x), 0) : vec2(0, sign(q.y));
   float lamp = dot(facing, normalize(vec2(-0.6, -0.8)) - lean);
-  c = mix(c, uMetal * (lamp > 0.0 ? 0.25 + 0.65 * lamp : 0.04), clamp(rim, 0.0, 1.0) * 0.85);
+  c = mix(c, uMetal * (lamp > 0.0 ? mix(0.75, 0.25, uDark) + mix(0.25, 0.65, uDark) * lamp : mix(0.5, 0.03, uDark)), clamp(rim, 0.0, 1.0) * 0.85);
   if (uMore.z > 0.5) {
     vec2 g = q / (0.42 * uMore.w);
     float mark;
@@ -89,14 +96,13 @@ void main() {
   // Small glints that come and go, each a little star.
   float when = uTime * 0.35 + r.y * 7.0;
   ivec3 turnOf = own + ivec3(0, 0, 100 + int(floor(when)));
-  if (rnd(turnOf) < 0.36 * uMore.x) {
+  if (rnd(turnOf) < 0.5 * uMore.x) {
     vec2 g = abs(q - (vec2(rnd(turnOf + 1), rnd(turnOf + 2)) - 0.5) * 0.7);
-    c += exp(-(g.x * g.y * 700.0 + length(g) * 7.5)) * 2.6 * pow(sin(fract(when) * 3.1416), 2.0);
+    c += (exp(-dot(g, g) * 1400.0) + 0.3 * exp(-length(g) * 22.0)) * 2.0 * pow(sin(fract(when) * 3.1416), 2.0);
   }
-  c *= 0.25 + 0.75 * abs(flat_);
-  if (uDark < 0.5) c = 0.1 + 0.9 * c;
-  if (uDark > 0.5) o = vec4(c * glass, 1);
-  else o = mix(vec4(0.02, 0.02, 0.03, 1) * 0.94, vec4(min(c, 1.0), 1), glass);
+  c *= (uDark > 0.5 ? 0.25 : 0.6) + (uDark > 0.5 ? 0.75 : 0.4) * abs(flat_);
+  o = mix(seam, vec4(min(c, 1.2), 1), glass);
+  if (uDark > 0.5) o.a = 1.0;
 }`;
 
 const mosaic: SpectrumStyle = {
@@ -115,7 +121,7 @@ const mosaic: SpectrumStyle = {
         ).map((channel) => channel / 255),
       ]),
     ),
-    uTile: [look.tileSize / 12, look.gap, look.roundness, look.bevel],
+    uTile: [look.tileSize / 7.9, look.gap, look.roundness, look.bevel],
     uLean: [look.scatter, look.tileTilt, (look.rotation * Math.PI) / 180, look.sheen],
     uFold: [look.swirl, look.ripple, look.bands, look.softness],
     uMore: [

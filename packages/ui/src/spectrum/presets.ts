@@ -13,9 +13,9 @@ export const spectrumPresets = {
     color3: "chart-3",
     color4: "chart-2",
     color5: "chart-2",
-    bands: 1.3,
-    height: 0.8,
-    baseWidth: 0.85,
+    bands: 2.2,
+    scale: 1.35,
+    baseWidth: 0.8,
   },
   "festival-burst": {
     style: "burst",
@@ -43,7 +43,9 @@ export const spectrumPresets = {
   },
   "sheesh-mahal": {
     style: "mosaic",
-    saturation: 0.3,
+    saturation: 0.05,
+    swirl: 0.8,
+    bands: 1.5,
     softness: 0.3,
     glow: 0.15,
   },

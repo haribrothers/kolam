@@ -56,18 +56,50 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
     expect(bar).toBeLessThanOrEqual(9);
     expect(Math.min(...(picture[bar * across + across / 2] ?? [0]))).toBeGreaterThan(200);
     expect(hues(picture).size).toBeGreaterThanOrEqual(3);
-    for (const corner of [
-      part(light, 0, 0, 0.2, 0.4),
-      part(light, 0.8, 0, 1, 0.4),
-      part(light, 0, 11 / down, 1, 1),
-    ])
+    for (const corner of [part(light, 0, 0, 0.2, 0.25), part(light, 0.8, 0, 1, 0.25)])
       expect(Math.max(...corner)).toBeLessThan(32);
+    // Its glow fades below it too, rather than ending at a line.
+    expect(rows[10] ?? 0).toBeLessThan((rows[bar] ?? 0) * 0.75);
+    expect(rows[11] ?? 0).toBeLessThan((rows[bar] ?? 0) * 0.4);
+    expect(rows[11] ?? 0).toBeLessThan(rows[10] ?? 0);
     // Dimmer toward the tip, and narrower.
     const middle = (top: number) => mean(part(light, 0.4, top, 0.6, top + 0.17));
     expect(middle(0.25)).toBeLessThan(middle(0.5));
     const wide = (row: number) =>
       share(part(light, 0, row / down, 1, (row + 1) / down), (value) => value > 40);
     expect(wide(3)).toBeLessThan(wide(7));
+  });
+
+  test("pyramid: the box cuts its sides, which run straight to a tip near the top", async ({
+    page,
+  }) => {
+    const light = lightness(await patches(await openAlone(page, "spectrum", still), 192, 96));
+    const row = (y: number) => light.slice(y * 192, (y + 1) * 192);
+    const ground = Math.min(...light);
+    /** Where its light starts from the left, on a row. */
+    const side = (y: number) => row(y).findIndex((value) => value > ground + 22);
+    expect(side(70)).toBeLessThanOrEqual(1);
+    const [high, middle, low] = [side(20), side(28), side(36)];
+    expect(high).toBeGreaterThan(middle);
+    expect(middle).toBeGreaterThan(low);
+    expect(Math.abs(high - middle - (middle - low))).toBeLessThanOrEqual(6);
+    // The tip is within a tenth of the top or so, and dim.
+    const top = Array.from({ length: 96 }, (_, y) => y).find((y) => side(y) >= 0) ?? 96;
+    expect(top).toBeLessThan(17);
+    expect(Math.max(...row(8))).toBeLessThan(ground + 40);
+  });
+
+  test("pyramid: a darker face lies between two brighter sides", async ({ page }) => {
+    const picture = await patches(await openAlone(page, "spectrum", still), 96, 48);
+    const light = lightness(picture).slice(26 * 96, 27 * 96);
+    const middle = mean(light.slice(44, 52));
+    expect(Math.max(...light.slice(0, 40))).toBeGreaterThan(middle * 1.25);
+    expect(Math.max(...light.slice(56))).toBeGreaterThan(middle * 1.25);
+    // It is warm, and the outer sides are cool.
+    const [r = 0, , b = 0] = picture[30 * 96 + 48] ?? [];
+    expect(r).toBeGreaterThan(b * 1.5);
+    const [left = 0, , blue = 0] = picture[26 * 96 + 4] ?? [];
+    expect(blue).toBeGreaterThan(left);
   });
 
   test("pyramid: nothing in it has an outline", async ({ page }) => {
@@ -143,8 +175,8 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
     const field = await openAlone(page, "spectrum", `style=mosaic&${still}&glitter=0`);
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
-    // One tile is a twelfth of the box's height: sixteen patches.
-    const [wide, high] = [Math.round((box.width / box.height) * 192), 192];
+    // One tile is sixteen patches, with nearly eight tiles from top to bottom.
+    const [wide, high] = [Math.round((box.width / box.height) * 126), 126];
     const light = lightness(await patches(field, wide, high));
     const share_ = share(light, (value) => value > 100);
     expect(share_).toBeGreaterThan(0.25);
@@ -158,7 +190,9 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
     expect(Math.min(...phase)).toBeLessThan(Math.max(...phase) * 0.7);
   });
 
-  test("mosaic: the tint is a faint pearl until the saturation is raised", async ({ page }) => {
+  test("mosaic: the silver has only a hint of pearl until the saturation is raised", async ({
+    page,
+  }) => {
     const colour = async (query: string) => {
       const picture = await patches(
         await openAlone(page, "spectrum", `style=mosaic&${still}&${query}`),
@@ -166,8 +200,9 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
       return mean(picture.map((rgb) => Math.max(...rgb) - Math.min(...rgb)));
     };
     const pearl = await colour("glitter=0");
-    expect(pearl).toBeGreaterThan(5);
-    expect(await colour("saturation=2")).toBeGreaterThan(pearl * 2);
+    expect(pearl).toBeGreaterThan(1);
+    expect(pearl).toBeLessThan(20);
+    expect(await colour("saturation=2")).toBeGreaterThan(pearl * 4);
   });
 
   test("mosaic: tiles near the pointer tilt as far as they are told", async ({ page }) => {
