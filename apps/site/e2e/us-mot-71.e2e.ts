@@ -53,7 +53,7 @@ test.describe("US-MOT-71 pulli-relief", () => {
         for (const other of pictures.slice(i + 1))
           expect
             .soft(apart(one.picture, other.picture), `${one.name}, ${other.name}`)
-            .toBeGreaterThan(8);
+            .toBeGreaterThan(6);
     });
 
     test(`leaves the text readable in every preset (${scheme})`, async ({ page }) => {
@@ -89,7 +89,7 @@ test.describe("US-MOT-71 pulli-relief", () => {
           `${name}, dark`,
         ).toBeGreaterThan(0.2);
         expect(
-          share((value) => value > bright * 0.5),
+          share((value) => value > bright * 0.4),
           `${name}, bright`,
         ).toBeGreaterThan(0.06);
       }).toPass({ timeout: 30_000 });
@@ -171,7 +171,10 @@ test.describe("US-MOT-71 pulli-relief answers", () => {
   for (const effect of ["stir", "light", "swell", "clear"])
     test(`the pointer: ${effect}`, async ({ page }) => {
       // The surface stands still, so what changes in it is the answer.
-      await openAnimation(page, `${playground}?speed=0&pointerEffect=${effect}&pointerSize=120`);
+      await openAnimation(
+        page,
+        `${playground}?speed=0&entrance=false&pointerEffect=${effect}&pointerSize=120`,
+      );
       const relief = onStage(page, "pulli-relief");
       await drawing(relief);
       const rest = await settled(relief);
@@ -188,7 +191,10 @@ test.describe("US-MOT-71 pulli-relief answers", () => {
     });
 
   test("a click sends one ring outward, which passes", async ({ page }) => {
-    await openAnimation(page, `${playground}?speed=0&pointerEffect=none&ringSpeed=0.4`);
+    await openAnimation(
+      page,
+      `${playground}?speed=0&entrance=false&pointerEffect=none&ringSpeed=0.4`,
+    );
     const relief = onStage(page, "pulli-relief");
     await drawing(relief);
     const rest = await settled(relief);

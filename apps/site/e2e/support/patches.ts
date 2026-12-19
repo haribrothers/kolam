@@ -6,11 +6,19 @@ import { expect, type Frame, type Locator, type Page } from "@playwright/test";
 export const onStage = (root: Page | Frame, name: string) =>
   root.getByTestId("playground-stage").locator(`[data-slot="${name}"]`);
 
-/** Waits until a background draws, or shows its still version. */
+/**
+ * Waits until a background draws, or shows its still version. Its canvas is on the page, empty and
+ * at a canvas's own 300 px, before its code has come, and out of the page while it gets ready.
+ */
 export const drawing = (background: Locator) =>
-  expect(background.locator("canvas:not([style*='display: none']), [data-fallback]")).toBeVisible({
-    timeout: 60_000,
-  });
+  expect(async () => {
+    const ready = await background.evaluate((root) => {
+      const canvas = root.querySelector("canvas");
+      if (!canvas) return root.querySelector("[data-fallback]") !== null;
+      return canvas.checkVisibility() && canvas.width !== 300;
+    });
+    expect(ready).toBe(true);
+  }).toPass({ timeout: 60_000, intervals: [50, 100, 200] });
 
 /** Its picture in 24 × 12 patches, as red, green and blue from 0 to 255. */
 export async function patches(background: Locator): Promise<number[][]> {

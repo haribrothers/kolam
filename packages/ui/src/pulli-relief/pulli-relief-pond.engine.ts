@@ -24,7 +24,7 @@ void look() {
   float lit = max(dot(n, lamp), 0.0);
   vec2 pool = p - vec2(-0.25, 0.12);
   float mirror = exp(-dot(pool, pool) * 1.7);
-  tone = smoothstep(0.1, 1.0, lit) * (0.06 + 1.25 * mirror * (0.4 + 0.9 * broad(q))) + uLamp.y * 0.7 * gleam(n, lamp) * (0.4 + mirror);
+  tone = smoothstep(0.1, 1.0, lit) * (0.06 + 1.6 * mirror * (0.4 + 0.9 * broad(q))) + uLamp.y * 0.7 * gleam(n, lamp) * (0.4 + mirror);
   crest = smoothstep(0.75 - 0.5 * uShape.z, 1.0, lit) * step(0.01, uShape.z) * mirror;
   settle(h);
 }`;

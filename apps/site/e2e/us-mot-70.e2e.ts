@@ -69,9 +69,7 @@ test.describe("US-MOT-70 zari-bands", () => {
     expect(middle.dark).toBeLessThan(110);
   });
 
-  test("shows still bands in its colours without WebGL2 or when the context is lost", async ({
-    page,
-  }) => {
+  test("shows still bands in its colours without WebGL2", async ({ page }) => {
     const without = await openTogether(page, all, { withoutWebGL: true });
     for (const { name, frame } of without.frames) {
       await expect(onStage(frame, "zari-bands").locator("[data-fallback]"), name).toBeVisible();
@@ -111,7 +109,7 @@ test.describe("US-MOT-70 zari-bands answers", () => {
   test("the light goes after the pointer along the bands, and back when it leaves", async ({
     page,
   }) => {
-    await openAnimation(page, `${playground}?speed=0&quietZone=off&grain=0`);
+    await openAnimation(page, `${playground}?speed=0&entrance=false&quietZone=off&grain=0`);
     const bands = onStage(page, "zari-bands");
     await drawing(bands);
     const rest = await settled(bands);
