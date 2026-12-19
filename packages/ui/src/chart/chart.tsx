@@ -33,6 +33,8 @@ import {
   ReferenceLine,
   Sector,
   Tooltip,
+  usePlotArea,
+  useXAxisScale,
   XAxis,
   YAxis,
 } from "recharts";
@@ -192,6 +194,18 @@ function useChartMotion(element: RefObject<HTMLElement | null>) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [element]);
+  // A setting that turns reduced motion on or off for the page applies to charts already on it.
+  useEffect(() => {
+    if (typeof MutationObserver === "undefined") return;
+    const observer = new MutationObserver(() =>
+      setMotion((was) => ({ ...was, animate: !prefersReducedMotion(element.current) })),
+    );
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    return () => observer.disconnect();
+  }, [element]);
   useEffect(() => {
     if (!seen) return;
     const timer = setTimeout(() => {
@@ -226,6 +240,27 @@ export function ChartTooltip({ title, rows, note }: ChartTooltipProps) {
       ))}
       {note ? <span className="text-muted-foreground">{note}</span> : null}
     </div>
+  );
+}
+
+/** A tooltip beside a point of the x-axis, on the side with more room: for a point with no pointer on it. */
+function TooltipAt({ at, children }: { at: string | number; children: ReactNode }) {
+  const plot = usePlotArea();
+  const x = useXAxisScale()?.(at, { position: "middle" });
+  if (!plot || x === undefined) return null;
+  const before = x > plot.x + plot.width / 2;
+  return (
+    <foreignObject
+      x={before ? plot.x : x + 10}
+      y={plot.y}
+      width={Math.max(0, before ? x - 10 - plot.x : plot.x + plot.width - x - 10)}
+      height={plot.height}
+      className="pointer-events-none overflow-visible"
+    >
+      <div dir="ltr" className={before ? "flex justify-end" : "flex"}>
+        {children}
+      </div>
+    </foreignObject>
   );
 }
 
@@ -290,12 +325,16 @@ function NamesLegend({
   );
 }
 
-/** The tick values to label: every point, or every other one from the first. */
+/** The tick values to label: every point, every nth one from the first, or the ones listed. */
 function tickValues(data: ChartProps["data"], index: string, ticks: ChartProps["ticks"]) {
   const values = data.map((datum) => datum[index] as string | number);
+  if (Array.isArray(ticks)) return values.filter((_, i) => ticks.includes(i));
   const step = ticks === "alternate" ? 2 : typeof ticks === "number" ? Math.max(1, ticks) : 1;
   return values.filter((_, i) => i % step === 0);
 }
+
+/** The dashes of a series that others compare with. */
+const dash = "4 4";
 
 const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
 
@@ -352,6 +391,8 @@ export function Chart({
   const [ownActive, setOwnActive] = useState<number | null>(null);
   const active = activeIndex === undefined ? ownActive : activeIndex;
   const [spoken, setSpoken] = useState("");
+  // The pointer's tooltip follows the pointer; a point marked by the keyboard shows its own.
+  const [byKeyboard, setByKeyboard] = useState(false);
   const headline = onActiveIndexChange !== undefined;
   const setActive = (next: number | null) => {
     setOwnActive(next);
@@ -360,7 +401,7 @@ export function Chart({
   const shown = series
     .map((s, i) => ({
       ...s,
-      color: chartColor(s.color ?? i + 1),
+      color: s.dashed && !s.color ? chartColor(0) : chartColor(s.color ?? i + 1),
       gradient: `${id}-fill-${i + 1}`,
     }))
     .filter((s) => !hidden.includes(s.key));
@@ -396,6 +437,7 @@ export function Chart({
     if (next === active || !markKeys.includes(event.key)) return;
     event.preventDefault();
     setActive(next);
+    setByKeyboard(true);
     if (next !== null) setSpoken(announce ? announce(next) : defaultAnnouncement(next));
   };
   const defaultAnnouncement = (i: number) => {
@@ -435,6 +477,7 @@ export function Chart({
       left: yAxis || horizontal ? 0 : 12,
     },
     onMouseMove: (state: { activeTooltipIndex?: unknown }) => {
+      setByKeyboard(false);
       const next = Number(state.activeTooltipIndex);
       if (!Number.isNaN(next) && state.activeTooltipIndex !== undefined && next !== active) {
         setActive(next);
@@ -443,25 +486,33 @@ export function Chart({
     onMouseLeave: () => setActive(null),
   };
   const formatTick = formatAxis ?? formatValue;
+  const tooltipFor = (at: string | number) =>
+    headline || markDatum === undefined ? null : (
+      <ChartTooltip
+        title={(formatTooltipIndex ?? formatIndex)(at)}
+        rows={shown.map((s) => ({
+          label: s.label,
+          value: formatValue(Number(markDatum[s.key])),
+          color: s.color,
+        }))}
+        note={markIndex === null ? undefined : tooltipNote?.(markIndex)}
+      />
+    );
+  const keyed = byKeyboard && active !== null ? markDatum?.[index] : undefined;
   const tooltip = (
     <Tooltip
       isAnimationActive={false}
       cursor={false}
       content={({ active: on, label: at }) =>
-        headline || !on || markDatum === undefined ? null : (
-          <ChartTooltip
-            title={(formatTooltipIndex ?? formatIndex)(at as string | number)}
-            rows={shown.map((s) => ({
-              label: s.label,
-              value: formatValue(Number(markDatum[s.key])),
-              color: s.color,
-            }))}
-            note={markIndex === null ? undefined : tooltipNote?.(markIndex)}
-          />
-        )
+        on && keyed === undefined ? tooltipFor(at as string | number) : null
       }
     />
   );
+  // Drawn last, over the marks.
+  const keyedTooltip =
+    keyed !== undefined && !horizontal && !headline ? (
+      <TooltipAt at={keyed}>{tooltipFor(keyed)}</TooltipAt>
+    ) : null;
   const axes = horizontal ? (
     <>
       <XAxis type="number" hide domain={domain} />
@@ -629,6 +680,7 @@ export function Chart({
             </Bar>
           );
         })}
+        {keyedTooltip}
       </BarChart>
     );
   } else if (seen && type === "line") {
@@ -643,6 +695,7 @@ export function Chart({
             name={s.label}
             stroke={s.color}
             strokeWidth={2}
+            strokeDasharray={s.dashed ? dash : undefined}
             dot={pointDot(s.color)}
             activeDot={false}
             {...motion}
@@ -651,6 +704,7 @@ export function Chart({
           </Line>
         ))}
         {crosshair}
+        {keyedTooltip}
       </LineChart>
     );
   } else if (seen) {
@@ -667,7 +721,8 @@ export function Chart({
             stackId={stacked ? "stack" : undefined}
             stroke={s.color}
             strokeWidth={2}
-            fill={solid ? s.color : `url(#${s.gradient})`}
+            strokeDasharray={s.dashed ? dash : undefined}
+            fill={s.dashed ? "none" : solid ? s.color : `url(#${s.gradient})`}
             fillOpacity={solid ? 0.2 : 1}
             dot={pointDot(s.color)}
             activeDot={false}
@@ -677,6 +732,7 @@ export function Chart({
           </Area>
         ))}
         {crosshair}
+        {keyedTooltip}
       </AreaChart>
     );
   }
@@ -753,6 +809,8 @@ export function DonutChart({
   total,
   totalLabel,
   formatValue = plain,
+  valueLabel = "Count",
+  legendValues = false,
   variant = "donut",
   legend = "side",
   showTitle = true,
@@ -784,7 +842,7 @@ export function DonutChart({
     return (
       <ChartTable
         title={title}
-        columns={["Category", "Share", "Count"]}
+        columns={["Category", "Share", valueLabel]}
         rows={segments.map((s) => [s.name, percent(s.share), formatValue(s.value)])}
       />
     );
@@ -904,7 +962,7 @@ export function DonutChart({
               title={hovered.name}
               rows={[
                 { label: "Share", value: `${hovered.share.toFixed(1)}%`, color: hovered.color },
-                { label: "Count", value: formatValue(hovered.value) },
+                { label: valueLabel, value: formatValue(hovered.value) },
               ]}
             />
           </div>
@@ -932,7 +990,16 @@ export function DonutChart({
                   style={{ background: s.color }}
                 />
                 <span>{s.name}</span>
-                <span className={styles.legendValue()}>{percent(s.share)}</span>
+                {legendValues ? (
+                  <span className={styles.legendAmount()}>{formatValue(s.value)}</span>
+                ) : null}
+                <span
+                  className={styles.legendValue({
+                    class: legendValues ? "ms-0 min-w-8 text-end" : undefined,
+                  })}
+                >
+                  {percent(s.share)}
+                </span>
               </li>
             ))}
           </ul>

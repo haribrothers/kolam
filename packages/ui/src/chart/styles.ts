@@ -26,6 +26,7 @@ export const chartStyles = tv({
       focusRing,
     ],
     legendDot: "size-2 shrink-0 rounded-full",
+    legendAmount: "ms-auto font-medium text-foreground tabular-nums",
     legendValue: "ms-auto font-mono text-muted-foreground text-xs tabular-nums",
     withLegend: "flex flex-col gap-3",
     seriesLegend: "flex flex-wrap gap-x-4 gap-y-1 text-foreground text-xs",
@@ -58,6 +59,11 @@ export interface ChartSeries {
    * chart can take `--chart-2` so a page of charts isn't all one colour.
    */
   color?: 1 | 2 | 3 | 4 | 5;
+  /**
+   * For lines and areas: a dashed line with no fill, for what the other series compare with, such
+   * as the period before. It is `--chart-other` unless it has a colour slot.
+   */
+  dashed?: boolean;
 }
 
 export interface ChartProps {
@@ -88,8 +94,11 @@ export interface ChartProps {
   formatAxis?: (value: number) => string;
   /** The x-axis label of a point, such as "Jan". */
   formatIndex?: (value: string | number) => string;
-  /** Labels every x-axis point (`all`), every other one (`alternate`) or every nth one. */
-  ticks?: "all" | "alternate" | number;
+  /**
+   * Labels every x-axis point (`all`), every other one (`alternate`), every nth one, or the points
+   * at the positions listed, such as `[0, 15, 29]`.
+   */
+  ticks?: "all" | "alternate" | number | number[];
   /** The point marked by hover or keyboard, when you control it. */
   activeIndex?: number | null;
   /**
@@ -155,6 +164,10 @@ export interface DonutChartProps {
   totalLabel?: string;
   /** Formats a count for the tooltip and the table. */
   formatValue?: (value: number) => string;
+  /** What the values are, for the tooltip and the table, such as "Revenue". Defaults to "Count". */
+  valueLabel?: string;
+  /** Writes each category's value before its share in the side legend. */
+  legendValues?: boolean;
   /** `pie` fills the circle with no hole in the middle. */
   variant?: "donut" | "pie";
   /**
