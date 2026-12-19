@@ -313,7 +313,7 @@ test.describe("US-MOT-55 what each one shows", () => {
         expect(light.filter((value) => value > 245).length / light.length).toBeLessThan(0.1);
       // In the brightest part a glyph stands out from the wash right beside it.
       const at = (x: number, y: number) => light[y * wide + x] ?? 0;
-      const [left, top] = [Math.round(wide * 0.5), Math.round(tall * 0.68)];
+      const [left, top] = [Math.round(wide * 0.5), Math.round(tall * 0.25)];
       const spot = Array.from({ length: 60 * 60 }, (_, i) =>
         at(left + (i % 60), top + Math.floor(i / 60)),
       );
