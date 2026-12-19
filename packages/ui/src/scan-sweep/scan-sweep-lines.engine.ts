@@ -70,7 +70,9 @@ vec2 bent(float u, float v, float i) {
   for (int k = 0; k < 3; k++) if (uWaves[k].z > 0.0) {
     vec2 from = uWaves[k].xy - vec2(0.5 * wide(), 0.5);
     vec2 w = vec2(u, v) - vec2(dot(from, uTurn), dot(from, vec2(-uTurn.y, uTurn.x)));
-    float ring = bell((length(w) - uWaves[k].z * 0.62) / 0.055) * exp(-uWaves[k].z * 0.7);
+    // It dies away on its own about one box height out, so the far lines stay dark.
+    float fade = exp(-uWaves[k].z * 0.7) * (1.0 - smoothstep(0.8, 1.55, uWaves[k].z));
+    float ring = bell((length(w) - uWaves[k].z * 0.62) / 0.055) * fade;
     lit += 1.3 * ring;
     v += ring * 0.012 * w.y / (abs(w.y) + 0.08);
   }
