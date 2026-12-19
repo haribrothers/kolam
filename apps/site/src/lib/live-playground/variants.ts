@@ -43,7 +43,7 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       terminal: "arcade-phosphor",
       gradient: "marigold-horizon",
       neon: "bazaar-neon",
-      letters: "palm-leaf",
+      letters: "monsoon-code",
       calm: "night-letters",
     },
     controls: controlsByStyle,

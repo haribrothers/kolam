@@ -30,8 +30,8 @@ const presets = {
     "lunar-eclipse",
     "bazaar-neon",
     "deep-sea",
-    "palm-leaf",
     "monsoon-code",
+    "palm-leaf",
     "night-letters",
     "kolam-spelled",
   ],
@@ -64,8 +64,8 @@ const drawing = (field: Locator) =>
     .toBe(true);
 
 const [across, down] = [48, 24];
-/** The picture of a background in 48 × 24 patches, as red, green and blue from 0 to 255. */
-async function patches(field: Locator): Promise<number[][]> {
+/** The picture of a background in patches, 48 × 24 unless told, as red, green and blue from 0 to 255. */
+async function patches(field: Locator, across = 48, down = 24): Promise<number[][]> {
   const shot = await field.screenshot({
     animations: "allow",
     scale: "css",
@@ -189,26 +189,52 @@ test.describe("US-MOT-55 the views of contour lines and the styles of glyph fiel
 test.describe("US-MOT-55 what each one shows", () => {
   test.use({ colorScheme: "dark" });
 
-  test("landscape: hills below an empty sky, in two colours, crowding toward the horizon", async ({
+  test("landscape: land from the top of the box to its foot, in one colour, with open plains", async ({
     page,
   }) => {
     const field = await open(page, "contour-lines", "entrance=false&speed=0&glow=0");
-    const picture = (await patches(field)).map(lightness);
-    const rows = Array.from({ length: down }, (_, row) =>
-      mean(picture.slice(row * across, (row + 1) * across)),
+    const picture = await patches(field);
+    const light = picture.map(lightness);
+    const ground = Math.min(...light);
+    // Every row has lines in it, so there is no band of sky at the top or the foot.
+    for (let row = 0; row < down; row++)
+      expect
+        .soft(mean(light.slice(row * across, (row + 1) * across)), `row ${row}`)
+        .toBeGreaterThan(ground + 3);
+    // The plains are nearly empty, and the hills rise from them in close, bright lines.
+    expect(light.filter((value) => value < ground + 12).length).toBeGreaterThan(light.length / 6);
+    expect(light.filter((value) => value > ground + 45).length).toBeGreaterThan(light.length / 40);
+    // One colour, an orange, until the high lines are given a second: then they are green.
+    const green = (colours: number[][]) =>
+      colours.filter(([r = 0, g = 0]) => g > r + 8 && g > ground + 15).length;
+    expect(green(picture)).toBe(0);
+    const tinted = await open(
+      page,
+      "contour-lines",
+      "entrance=false&speed=0&glow=0&color2=chart-2",
     );
-    const ground = rows[0] ?? 0;
-    const horizon = rows.findIndex((value) => value > ground + 12);
-    expect(horizon, "the first row with a hill").toBeGreaterThan(1);
-    expect(horizon).toBeLessThan(down / 2);
-    // The far hills' lines stand closer together than the near ones'.
-    expect(mean(rows.slice(horizon, horizon + 5))).toBeGreaterThan(mean(rows.slice(-5)) + 8);
-    // Low lines are in the first colour, a blue, and high ones in the second, an orange.
-    const warmth = (from: number, to: number) =>
-      mean(part(colours, 0, from, 1, to).map(([r = 0, , b = 0]) => r - b));
-    const colours = await patches(field);
-    expect(warmth((horizon + 1) / down, (horizon + 4) / down)).toBeGreaterThan(5);
-    expect(warmth(0.8, 1)).toBeLessThan(0);
+    expect(green(await patches(tinted))).toBeGreaterThan(10);
+  });
+
+  test("landscape: a hill has clean, closed rings up to its top, and hides what is behind it", async ({
+    page,
+  }) => {
+    const rings = async (query: string) => {
+      const field = await open(
+        page,
+        "contour-lines",
+        `entrance=false&speed=0&glow=0&haze=0&strongLines=false&${query}`,
+      );
+      return mean((await patches(field)).map(lightness));
+    };
+    // Flat land has no hills to ring, and more lines ring the same hills more closely.
+    const [flat, few, many] = [
+      await rings("elevation=0"),
+      await rings("lines=12"),
+      await rings("lines=40"),
+    ];
+    expect(few).toBeGreaterThan(flat + 2);
+    expect(many).toBeGreaterThan(few + 3);
   });
 
   test("map: its lines draw on, then shift slowly", async ({ page }) => {
@@ -231,7 +257,9 @@ test.describe("US-MOT-55 what each one shows", () => {
     const first = await patches(field);
     const light = first.map(lightness);
     expect(light.filter((value) => value > 90).length).toBeGreaterThan(light.length * 0.06);
-    expect(light.filter((value) => value < 35).length).toBeGreaterThan(light.length * 0.25);
+    expect(light.filter((value) => value < 25).length).toBeGreaterThan(light.length * 0.2);
+    // One phosphor colour: all that is lit is green before it is red.
+    for (const [red = 0, green = 0] of first) if (green > 40) expect(green).toBeGreaterThan(red);
     await page.waitForTimeout(3_000);
     expect(apart(first, await patches(field))).toBeGreaterThan(6);
   });
@@ -247,8 +275,40 @@ test.describe("US-MOT-55 what each one shows", () => {
     const lit = light.filter((value) => value > 60).length / light.length;
     expect(lit).toBeGreaterThan(0.3);
     expect(lit).toBeLessThan(0.85);
-    expect(Math.min(...light)).toBeLessThan(30);
+    expect(Math.min(...light)).toBeLessThan(40);
   });
+
+  for (const scheme of ["light", "dark"] as const)
+    test(`gradient: a smooth wash that never burns out to a flat patch (${scheme})`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: scheme });
+      const query = "style=gradient&entrance=false&speed=0";
+      const field = await open(page, "glyph-field", query);
+      const box = await field.boundingBox();
+      const [wide, tall] = [Math.round(box?.width ?? 0), Math.round(box?.height ?? 0)];
+      const pixels = await patches(field, wide, tall);
+      const light = pixels.map(lightness);
+      if (scheme === "dark")
+        expect(light.filter((value) => value > 245).length / light.length).toBeLessThan(0.1);
+      // In the brightest part a glyph stands out from the wash right beside it.
+      const at = (x: number, y: number) => light[y * wide + x] ?? 0;
+      const [left, top] = [Math.round(wide * 0.5), Math.round(tall * 0.68)];
+      const spot = Array.from({ length: 60 * 60 }, (_, i) =>
+        at(left + (i % 60), top + Math.floor(i / 60)),
+      );
+      expect(Math.max(...spot) - Math.min(...spot)).toBeGreaterThan(60);
+      // The wash alone has no step from one patch to the next.
+      const wash = await patches(await open(page, "glyph-field", `${query}&glyphOpacity=0`));
+      const steps = wash.map((rgb, i) =>
+        i % across ? Math.abs(lightness(rgb) - lightness(wash[i - 1] ?? rgb)) : 0,
+      );
+      expect(Math.max(...steps)).toBeLessThan(20);
+      // It is strong: a good part of the box is far from the bare ground.
+      const ground = scheme === "dark" ? 17 : 252;
+      const strong = wash.filter((rgb) => Math.abs(lightness(rgb) - ground) > 40).length;
+      expect(strong / wash.length).toBeGreaterThan(0.3);
+    });
 
   test("neon: many colours all over a dark box", async ({ page }) => {
     const picture = await patches(
@@ -288,6 +348,29 @@ test.describe("US-MOT-55 what each one shows", () => {
     const soon = apart(first, await patches(field));
     await page.waitForTimeout(3_000);
     expect(apart(first, await patches(field))).toBeGreaterThan(soon);
+  });
+
+  test("letters: mostly dim, with about one in ten lit", async ({ page }) => {
+    const field = await open(page, "glyph-field", "style=letters&entrance=false&glow=0");
+    const shares: number[] = [];
+    for (let look = 0; look < 3; look++) {
+      // A patch is about the size of a letter. Those at rest are grey, and the lit ones blue or green.
+      const picture = await patches(field, 70, 36);
+      const lit = picture.filter((rgb) => Math.max(...rgb) - Math.min(...rgb) > 30).length;
+      shares.push(lit / picture.length);
+      await page.waitForTimeout(1_500);
+    }
+    expect(mean(shares)).toBeGreaterThan(0.03);
+    expect(mean(shares)).toBeLessThan(0.2);
+  });
+
+  test("neon: thins and dims toward the edges of the box", async ({ page }) => {
+    const picture = (
+      await patches(await open(page, "glyph-field", "style=neon&speed=0&entrance=false"))
+    ).map((rgb) => [lightness(rgb)]);
+    const middle = mean(part(picture, 0.3, 0.3, 0.7, 0.7).flat());
+    const corner = mean([part(picture, 0, 0, 0.12, 0.2), part(picture, 0.88, 0.8, 1, 1)].flat(2));
+    expect(middle).toBeGreaterThan(corner * 1.4);
   });
 
   test("calm: one quiet grey, unchanged by the colours of the other styles", async ({ page }) => {
@@ -380,10 +463,70 @@ test.describe("US-MOT-55 the word", () => {
   test("is spelled in the still frame, and waves, tilts and splits", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const seen: number[][][] = [];
-    for (const more of ["", "&textWave=1", "&textFringe=1", "&textPlace=top"])
+    for (const more of ["", "&textWave=1", "&textFringe=1", "&textBlocks=0", "&textPlace=top"])
       seen.push(await patches(await open(page, "glyph-field", `style=calm&text=kolam${more}`)));
     const [plain = [], ...others] = seen;
     for (const other of others) expect.soft(apart(plain, other)).toBeGreaterThan(0.3);
+  });
+});
+
+test.describe("US-MOT-55 the word answers", () => {
+  test.use({ colorScheme: "dark" });
+  // Only the word is in colour on a calm field, so everything else is left out.
+  const word = async (field: Locator) =>
+    (await patches(field)).map((rgb) =>
+      Math.max(...rgb) - Math.min(...rgb) > 25 ? rgb : [0, 0, 0],
+    );
+  const lit = (picture: number[][]) => picture.filter((rgb) => Math.max(...rgb) > 0).length;
+  const spelled = async (page: Page, more = "") => {
+    const field = await open(
+      page,
+      "glyph-field",
+      `style=calm&text=kolam&textPlace=center&textWave=0&glow=0${more.includes("speed") ? "" : "&speed=0"}${more}`,
+    );
+    await expect.poll(async () => lit(await word(field)), { timeout: 15_000 }).toBeGreaterThan(90);
+    await page.waitForTimeout(800);
+    return field;
+  };
+
+  test("is at least half the box wide, in solid lit blocks", async ({ page }) => {
+    const picture = await word(await spelled(page));
+    const columns = picture.flatMap((rgb, i) => (Math.max(...rgb) > 0 ? [i % across] : []));
+    expect(Math.max(...columns) - Math.min(...columns) + 1).toBeGreaterThanOrEqual(across / 2);
+    expect(Math.max(...picture.map(lightness))).toBeGreaterThan(110);
+  });
+
+  test("turns its hue near the pointer, sends a click's ring through, and settles", async ({
+    page,
+  }) => {
+    const field = await spelled(page, "&textSway=false&textTilt=0&textFringe=0");
+    const box = await field.boundingBox();
+    if (!box) throw new Error("no box");
+    const rest = await word(field);
+    await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.5);
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, { steps: 5 });
+    await page.waitForTimeout(500);
+    const turned = await word(field);
+    // Green over red is the hue of an orange: it moves while the light stays much the same.
+    const hue = (picture: number[][]) =>
+      picture.map(([r = 0, g = 0]) => (r > 60 ? Math.round((g / r) * 100) : 0));
+    const moved = hue(rest).map((value, i) => Math.abs(value - (hue(turned)[i] ?? 0)));
+    expect(moved.filter((value) => value > 8).length).toBeGreaterThan(10);
+    await page.mouse.down();
+    await page.mouse.up();
+    await page.waitForTimeout(250);
+    expect(apart(turned, await word(field))).toBeGreaterThan(1);
+  });
+
+  test("sways gently by itself, unless told not to", async ({ page }) => {
+    const moves = async (more: string) => {
+      const field = await spelled(page, `&speed=1${more}`);
+      const first = await word(field);
+      await page.waitForTimeout(1_500);
+      return apart(first, await word(field));
+    };
+    const [still, swaying] = [await moves("&textSway=false"), await moves("")];
+    expect(swaying).toBeGreaterThan(still + 0.3);
   });
 });
 
@@ -393,21 +536,25 @@ test.describe("US-MOT-55 the playgrounds", () => {
     const rail = await showRail(page, "Props");
     const has = (prop: string, count: 0 | 1) =>
       expect(rail.locator(`[data-control="${prop}"]`), prop).toHaveCount(count);
-    await has("roundScreen", 1);
-    await has("sway", 0);
+    for (const prop of ["roundScreen", "swirl", "faults", "faultShift", "pointerHeat"])
+      await has(prop, 1);
+    for (const prop of ["sway", "roll", "restColor"]) await has(prop, 0);
+    for (const prop of ["textSize", "textBlocks", "textColor3", "textHue", "textSway"])
+      await has(prop, 1);
     expect(await rail.getByRole("heading", { level: 3 }).count()).toBeGreaterThan(4);
     await rail.getByRole("combobox", { name: "Style", exact: true }).click();
     await page.getByRole("option", { name: "Neon" }).click();
     await expect(fieldIn(page)).toHaveAttribute("data-glyphs", "neon");
     await expect(rail.getByRole("combobox", { name: "Preset" })).toHaveText("Bazaar neon");
     await has("roundScreen", 0);
-    await has("sway", 1);
+    for (const prop of ["sway", "roll", "viewAngle", "edgeBlur"]) await has(prop, 1);
     await expectCode(page, '<GlyphField preset="bazaar-neon">');
 
     await openAnimation(page, `${address("contour-lines")}?view=map`);
     const other = await showRail(page, "Props");
     await expect(other.locator('[data-control="elevation"]')).toHaveCount(0);
     await expect(other.locator('[data-control="lines"]')).toHaveCount(1);
+    await expect(other.locator('[data-control="glitch"]')).toHaveCount(1);
   });
 
   for (const item of ["contour-lines", "glyph-field"] as const) {

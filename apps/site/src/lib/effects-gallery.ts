@@ -252,7 +252,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "contour-lines",
     title: "Contour lines",
-    description: "Hills that run to the horizon, drawn in glowing contour lines.",
+    description: "Round hills seen from above, drawn in glowing contour lines.",
     family: "backgrounds",
     group: "shaders",
   },

@@ -494,7 +494,7 @@ function ContourLinesScene() {
 /** A type foundry's hero: letters gather into a word under the headline. */
 function GlyphFieldScene() {
   return (
-    <GlyphField text="kolam" size={10} className={heroBox}>
+    <GlyphField text="kolam" className={heroBox}>
       <HeroOverBackground
         title="Type that says where it is from"
         body="Nine families, four scripts."
