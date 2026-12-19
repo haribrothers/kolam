@@ -31,6 +31,7 @@ import { ColourWashDemo } from "./colour-wash/colour-wash.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
+import { ContourLinesDemo } from "./contour-lines/contour-lines.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
 import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
@@ -50,6 +51,7 @@ import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
+import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
 import { GrainDemo } from "./grain/grain.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
@@ -166,6 +168,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   combobox: ComboboxDemo,
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
+  "contour-lines": ContourLinesDemo,
   "copy-button": CopyButtonDemo,
   "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
@@ -185,6 +188,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "file-upload": FileUploadDemo,
   "glow-card": GlowCardDemo,
   "glow-orb": GlowOrbDemo,
+  "glyph-field": GlyphFieldDemo,
   grain: GrainDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,

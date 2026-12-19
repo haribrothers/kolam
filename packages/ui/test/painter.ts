@@ -35,9 +35,13 @@ export function recordCanvas() {
           stroke: String(target.strokeStyle),
           width: Number(target.lineWidth),
         });
+        if (name === "createImageData")
+          return { data: new Uint8ClampedArray((args[0] ?? 1) * (args[1] ?? 1) * 4) };
         if (name.startsWith("create")) return gradient;
         if (name === "measureText") return { width: 10 };
-        if (name === "getImageData") return { data: new Uint8ClampedArray(4) };
+        // Everything is drawn on, as far as a painter that reads its pixels back can tell.
+        if (name === "getImageData")
+          return { data: new Uint8ClampedArray((args[2] ?? 1) * (args[3] ?? 1) * 4).fill(255) };
         return undefined;
       };
     },

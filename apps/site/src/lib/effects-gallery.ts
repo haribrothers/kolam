@@ -250,6 +250,20 @@ export const galleryEffects: GalleryEffect[] = [
     group: "kolam-originals",
   },
   {
+    name: "contour-lines",
+    title: "Contour lines",
+    description: "Map contour lines that shift as the land changes.",
+    family: "backgrounds",
+    group: "shaders",
+  },
+  {
+    name: "glyph-field",
+    title: "Glyph field",
+    description: "A field of small glyphs that can spell a word.",
+    family: "backgrounds",
+    group: "shaders",
+  },
+  {
     name: "marquee",
     title: "Marquee",
     description: "Logos that loop past and pause under the pointer or focus.",

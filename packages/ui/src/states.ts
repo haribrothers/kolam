@@ -29,6 +29,7 @@ import { ColourWashStates } from "./colour-wash/colour-wash.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
+import { ContourLinesStates } from "./contour-lines/contour-lines.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
@@ -48,6 +49,7 @@ import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
+import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
@@ -164,6 +166,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   combobox: ComboboxStates,
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
+  "contour-lines": ContourLinesStates,
   "copy-button": CopyButtonStates,
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
@@ -183,6 +186,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "file-upload": FileUploadStates,
   "glow-card": GlowCardStates,
   "glow-orb": GlowOrbStates,
+  "glyph-field": GlyphFieldStates,
   grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,

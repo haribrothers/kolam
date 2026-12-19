@@ -5,6 +5,7 @@ import { BeamLines } from "@internal/ui/components/beam-lines";
 import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
+import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { DaySky } from "@internal/ui/components/day-sky";
@@ -14,6 +15,7 @@ import { EmptyState } from "@internal/ui/components/empty-state";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
+import { GlyphField } from "@internal/ui/components/glyph-field";
 import { Grain } from "@internal/ui/components/grain";
 import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
@@ -186,6 +188,8 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "glyph-field": behindHero(GlyphField),
+  "contour-lines": behindHero(ContourLines),
   "athangudi-tiles": playsAgain(AthangudiTiles),
   "jali-light": behindHero(JaliLight),
   "ikat-bands": behindHero(IkatBands),

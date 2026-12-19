@@ -5,6 +5,7 @@ import { BeamLines } from "@internal/ui/components/beam-lines";
 import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
+import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
 import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { DaySky } from "@internal/ui/components/day-sky";
@@ -13,6 +14,7 @@ import { EmberField } from "@internal/ui/components/ember-field";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
+import { GlyphField } from "@internal/ui/components/glyph-field";
 import { Grain } from "@internal/ui/components/grain";
 import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
@@ -473,6 +475,30 @@ function AthangudiTilesScene() {
   );
 }
 
+/** A trekking club's hero: a hill map behind the headline. */
+function ContourLinesScene() {
+  return (
+    <ContourLines scale={240} lines={20} className={heroBox}>
+      <HeroOverBackground
+        title="Forty trails, one map"
+        body="Every path in the Nilgiris, walked and measured."
+      />
+    </ContourLines>
+  );
+}
+
+/** A type foundry's hero: letters gather into a word under the headline. */
+function GlyphFieldScene() {
+  return (
+    <GlyphField text="kolam" size={10} className={heroBox}>
+      <HeroOverBackground
+        title="Type that says where it is from"
+        body="Nine families, four scripts."
+      />
+    </GlyphField>
+  );
+}
+
 /** A landing page's "Trusted by" strip of made-up wordmarks, between two sections. */
 function MarqueeScene() {
   return (
@@ -872,6 +898,8 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "ikat-bands": { Scene: IkatBandsScene, plays: 8000 },
   "jali-light": { Scene: JaliLightScene, plays: 8000 },
   "athangudi-tiles": { Scene: AthangudiTilesScene, plays: 7000 },
+  "contour-lines": { Scene: ContourLinesScene, plays: 8000 },
+  "glyph-field": { Scene: GlyphFieldScene, plays: 12000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

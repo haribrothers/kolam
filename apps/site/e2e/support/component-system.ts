@@ -455,6 +455,8 @@ export const componentSystem: Record<string, SystemRow> = {
   "ikat-bands": { note: "A background; the section it fills sets its corners." },
   "jali-light": { note: "A background; the section it fills sets its corners." },
   "athangudi-tiles": { note: "A background; the section it fills sets its corners." },
+  "contour-lines": { note: "A background; the section it fills sets its corners." },
+  "glyph-field": { note: "A background; the section it fills sets its corners." },
   "star-streaks": { note: "A background; the section it fills sets its corners." },
   pattern: { note: "A background; the section it fills sets its corners." },
   grain: { note: "A background; the section it fills sets its corners." },
