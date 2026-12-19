@@ -518,15 +518,12 @@ export const fabricFlowStill = (look: FabricFlowLook): CSSProperties => {
       `linear-gradient(118deg, transparent 50%, ${ink(b, 30)} 62%, transparent 76%)`,
     ],
     bends: [
-      `radial-gradient(circle at 78% 112%, transparent 30%, ${ink(a, 70)} 59.6%, transparent 60%)`,
-      `radial-gradient(circle at 60% 130%, transparent 34%, ${ink(b, 70)} 57.6%, transparent 58%)`,
-      `radial-gradient(circle at 118% 76%, transparent 24%, ${ink(c, 70)} 47.6%, transparent 48%)`,
+      `radial-gradient(circle at 50% 125%, transparent 45%, ${ink(a, 60)} 56.6%, ${ink(a, 100)} 57%, transparent 57.3%)`,
+      `radial-gradient(circle at 10% -40%, transparent 46%, ${ink(b, 60)} 57.6%, ${ink(b, 100)} 58%, transparent 58.3%)`,
+      `radial-gradient(circle at 130% 70%, transparent 48%, ${ink(c, 60)} 59.6%, ${ink(c, 100)} 60%, transparent 60.3%)`,
     ],
     iridescent: [
-      pool(a, 100, "60% 70% at 12% 14%"),
-      pool(c, 100, "62% 66% at 74% 26%"),
-      pool(a, 90, "60% 60% at 82% 100%"),
-      `linear-gradient(${b}, ${b})`,
+      `repeating-linear-gradient(62deg, ${ink(a, 85)}, ${ink(b, 35)} 4%, ${ink(c, 60)} 9%, ${ink(a, 15)} 12.6%, ${ink(b, 80)} 12.9%, ${ink(c, 25)} 21%, ${ink(a, 70)} 23%)`,
     ],
     drape: [
       `linear-gradient(97deg, transparent 28%, ${ink(a, 90)} 28.4%, ${ink(b, 25)} 38%, ${ink(a, 70)} 50%, ${ink(b, 15)} 58%, ${ink(a, 95)} 71.6%, transparent 72%)`,

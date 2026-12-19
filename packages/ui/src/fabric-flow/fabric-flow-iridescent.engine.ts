@@ -24,35 +24,54 @@ void main() {
     c += (spin(turn) - mat2(1)) * d;
   }
   float near = min(uPointer.z, 1.0);
-  c -= (uPointer.xy - mid) * 0.06 * uLean * near;
+  // Where the pointer rests the liquid swells a little, and keeps its sheen.
+  vec2 rest = p - uPointer.xy;
+  float swell = reach(rest, uReach * 1.3) * near;
+  c -= rest * swell * 0.4 * uFlow.w;
+  stirred = max(stirred, 0.7 * swell * min(uFlow.w, 1.0));
+  c -= (uPointer.xy - mid) * 0.03 * uLean * near;
   float t = uTime * 0.16 + uSeed;
-  vec2 q = spin(uFlow.z) * (c - mid) * 2.1 / uScale;
+  vec2 q = spin(uFlow.z - 0.95) * (c - mid) / uScale;
   q *= mix(1.6, 1.0, uOpen);
-  // Each turn bends the last one, so the folds run into each other.
-  float octaves = 1.4 + 2.6 * uFlow.x;
-  for (float i = 1.0; i < 5.0; i++) {
-    float w = clamp(octaves - i + 1.0, 0.0, 1.0) * uFlow.y;
-    q += w * 0.62 / i * sin(q.yx * vec2(1.3, 1.7) * i + vec2(t, -t * 0.8) * (0.6 + 0.4 * i) + i * 2.1);
+  q += uFlow.y * vec2(0.09 * sin(q.y * 2.6 + t), 0.07 * sin(q.x * 2.9 - t * 0.8));
+  float many = floor(9.0 + 8.0 * uFlow.x);
+  float px = 1.5 / uResolution.y / uScale;
+  vec3 col = vec3(0);
+  float left = 1.0;
+  float over = 9.0;
+  float gleam = 0.0;
+  // The folds lie over each other like pleats. It looks from the top one down, and stops at the
+  // first that hides the rest. No two edges run quite the same way, so some close to a point.
+  // Folds too far to the side to reach this place are left out.
+  float first = ceil((q.x + 1.55 + 0.38 * abs(q.y) + 0.11 * uFlow.y) / 2.5 * many + 0.45);
+  for (float i = min(first, many); i >= 0.0 && left > 0.02; i--) {
+    float own = rnd(ivec3(int(i), 3, int(uSeed)));
+    float other = fract(own * 57.0);
+    float line = (i + 0.9 * (own - 0.5)) / many * 2.5 - 1.3 + (other - 0.5) * 0.75 * q.y;
+    line += uFlow.y * (0.04 + 0.07 * own) * sin(q.y * (1.6 + 2.0 * other) + own * 20.0 + t * 1.3);
+    float d = i < 1.0 ? q.x + 1.6 : q.x - line;
+    float on = smoothstep(-px, px, d);
+    if (on > 0.0) {
+      // Across a fold the film turns through several colours.
+      float film = fract(own * 3.0 + d * 1.7 + 0.18 * sin(q.y * 2.0 + own * 9.0) + t * 0.2) * uCount;
+      int k = int(film);
+      vec3 hue = mix(uColors[k], uColors[(k + 1) % int(uCount)], smoothstep(0.15, 0.85, fract(film)));
+      float lamp = 0.5 + 0.5 * cos(d * 15.0 - 0.7 + 1.2 * sin(q.y * 1.7 + other * 9.0));
+      // Mostly pearl, with its full colour in the dips, and shaded where the next fold lies on it.
+      float pearl = clamp(0.6 + uHue.z * (0.5 * lamp - 0.27), 0.0, 0.94);
+      float shade = 1.0 - uHue.z * (0.5 * exp(-over * 16.0) + 0.22 * (1.0 - lamp));
+      hue = mix(vec3(dot(hue, vec3(0.3, 0.6, 0.1))), hue, uHue.y);
+      col += left * on * (uDark > 0.5 ? mix(hue, vec3(1), pearl * 0.78) * max(shade, 0.05)
+        : mix(hue, vec3(1), clamp(pearl * shade + 0.12, 0.0, 0.94)));
+      gleam += left * on * (exp(-d * 150.0) + 0.25 * exp(-d * 28.0));
+      left *= 1.0 - on;
+    }
+    over = min(over, max(-d, 0.0));
   }
-  float a = q.x * 1.5 + 0.4 * q.y;
-  float h = abs(sin(a));
-  float valley = 1.0 - h;
-  float lamp = 0.5 + 0.5 * sin(a * 2.0 + 0.8 + q.y * 0.7);
-  float crease = exp(-h * 34.0) + 0.2 * exp(-h * 7.0);
-  float film = a * 0.16 + 0.1 * q.y + 0.12 * lamp + t * 0.12;
-  film = fract(film) * uCount;
-  int i = int(film);
-  vec3 hue = mix(uColors[i], uColors[(i + 1) % int(uCount)], smoothstep(0.0, 1.0, fract(film)));
   // Turned about the grey of the colour wheel.
   vec3 k = vec3(0.57735);
-  hue = hue * cos(uHue.x) + cross(k, hue) * sin(uHue.x) + k * dot(k, hue) * (1.0 - cos(uHue.x));
-  hue = max(mix(vec3(dot(hue, vec3(0.3, 0.6, 0.1))), hue, uHue.y), 0.0);
-  float pale = 0.75 * pow(lamp, 3.0);
-  float light = 1.06 - uHue.z * (0.5 - 0.5 * lamp) - 0.2 * uHue.z * valley * valley;
-  // On a light page its shadows are its own colours and its lights are paler, never grey.
-  vec3 col = uDark > 0.5 ? mix(hue, vec3(1), pale * 0.6) * max(light, 0.05)
-    : mix(clamp(mix(vec3(dot(hue, vec3(0.33))), hue, 1.3), 0.0, 1.0), vec3(1), clamp(0.28 + 1.05 * (light - 0.55), 0.0, 0.92));
-  float hot = uHue.w * (crease * 1.1 + stirred * 0.4);
+  col = max(col * cos(uHue.x) + cross(k, col) * sin(uHue.x) + k * dot(k, col) * (1.0 - cos(uHue.x)), 0.0);
+  float hot = uHue.w * (gleam + stirred * 0.4);
   col += (1.0 - col) * min(hot, 1.0);
   o = vec4(col, 1);
 }`;
