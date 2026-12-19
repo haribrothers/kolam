@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
+import { shareRef } from "../../system/share-ref";
 import { addonStyles, type InputGroupProps, inputGroupStyles } from "./styles";
 
 type AddonKind = "none" | "text" | "element";
@@ -27,6 +28,7 @@ export function InputGroup({
   "aria-label": ariaLabel,
   "aria-labelledby": labelledBy,
   "aria-invalid": ariaInvalid,
+  ref: outerRef,
   ...props
 }: InputGroupProps) {
   const autoId = useId();
@@ -79,7 +81,7 @@ export function InputGroup({
       ) : null}
       <input
         {...props}
-        ref={ref}
+        ref={shareRef(ref, outerRef)}
         id={inputId}
         type={type}
         aria-label={ariaLabel}
