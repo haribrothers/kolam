@@ -9,7 +9,7 @@ import {
   perPage,
   setHidden,
 } from "./library-rules";
-import { apart, drawing, onStage, patches, settled, speedOf } from "./patches";
+import { apart, apartWhereLit, drawing, onStage, patches, settled, speedOf } from "./patches";
 import { textContrast } from "./quiet";
 
 /** The browser tests every shader background with several styles passes, one set for each item. */
@@ -25,7 +25,15 @@ export interface ShaderStyles {
   controls: z.ZodObject;
   controlsByStyle: Readonly<Record<string, readonly string[]>>;
   /** Controls that mean something only while another prop has this value. */
-  onlyWith?: { prop: string; value: string; controls: readonly string[] };
+  onlyWith?: { prop: string; value: string; controls: readonly string[]; also?: string };
+  /** Controls a still frame can't show, as they only change how it moves or answers. */
+  unseen?: readonly string[];
+  /** The story its tests are named after. */
+  story?: string;
+  /** The prop that chooses the style. */
+  prop?: string;
+  /** Most of the box is empty, so two pictures are compared where either of them is lit. */
+  sparse?: boolean;
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
 }
@@ -69,11 +77,15 @@ export function testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith,
+  unseen = [],
+  story = "US-MOT-46",
+  prop = "style",
+  sparse = false,
   lasting = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
-  const kinds = styles.map((name) => ({ name, url: `${address}?style=${name}` }));
+  const kinds = styles.map((name) => ({ name, url: `${address}?${prop}=${name}` }));
   const named = Object.keys(presets).map((name) => ({ name, url: `${address}?preset=${name}` }));
   /** Those controls of a style, or none if its own preset shows them already. */
   const needy = (style: string) => {
@@ -81,8 +93,9 @@ export function testShaderStyles({
     return onlyWith && home?.[onlyWith.prop] !== onlyWith.value ? onlyWith.controls : [];
   };
   const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
+  const unlike = sparse ? apartWhereLit : apart;
 
-  test.describe(`US-MOT-46 ${item}: every style`, () => {
+  test.describe(`${story} ${item}: every style`, () => {
     test.use({ viewport: libraryViewport });
 
     for (const scheme of ["light", "dark"] as const) {
@@ -101,7 +114,7 @@ export function testShaderStyles({
         for (const [i, one] of seen.entries())
           for (const [j, other] of seen.slice(i + 1).entries())
             expect
-              .soft(apart(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
+              .soft(unlike(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
               .toBeGreaterThan(5);
       });
 
@@ -159,9 +172,17 @@ export function testShaderStyles({
       test(`${style}: every control it shows changes the picture`, async ({ page }) => {
         test.slow();
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-        const needed = onlyWith ? `&${onlyWith.prop}=${onlyWith.value}` : "";
+        const needed = onlyWith
+          ? `&${onlyWith.prop}=${onlyWith.value}${onlyWith.also ? `&${onlyWith.also}` : ""}`
+          : "";
         const tries = (controlsByStyle[style] ?? [])
-          .filter((name) => name !== "style" && !name.startsWith("quiet") && !moving.includes(name))
+          .filter(
+            (name) =>
+              name !== prop &&
+              !name.startsWith("quiet") &&
+              !moving.includes(name) &&
+              !unseen.includes(name),
+          )
           .flatMap((name) => {
             const field = (controls.shape[name] as z.ZodDefault).unwrap() as {
               options?: string[];
@@ -177,13 +198,13 @@ export function testShaderStyles({
             return values.map((value) => ({
               name,
               needs: needy(style).includes(name),
-              url: `${address}?style=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
+              url: `${address}?${prop}=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
             }));
           });
         const plain = (needs: boolean) => ({
           name: "",
           needs,
-          url: `${address}?style=${style}&quietZone=off${needs ? needed : ""}`,
+          url: `${address}?${prop}=${style}&quietZone=off${needs ? needed : ""}`,
         });
         const most: Record<string, number> = {};
         const rest = new Map<boolean, number[][]>();
@@ -212,7 +233,7 @@ export function testShaderStyles({
           await drawing(at(frame));
           const picture = await patches(at(frame));
           for (const [other, one] of seen)
-            expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
+            expect.soft(unlike(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
           seen.push([name, picture]);
         }
         await page.unroute("**/library-rules");
@@ -220,12 +241,16 @@ export function testShaderStyles({
     });
   });
 
-  test.describe(`US-MOT-46 ${item}: the pointer and a click`, () => {
+  test.describe(`${story} ${item}: the pointer and a click`, () => {
     test.use({ colorScheme: "dark" });
 
     for (const style of styles)
       test(`${style} answers them, and eases back`, async ({ page }) => {
-        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const field = await openAlone(
+          page,
+          item,
+          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+        );
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
         const away = () => page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
@@ -277,7 +302,11 @@ export function testShaderStyles({
       });
       const page = await context.newPage();
       for (const style of styles) {
-        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const field = await openAlone(
+          page,
+          item,
+          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+        );
         const rest = await settled(field);
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
@@ -302,15 +331,21 @@ export function testShaderStyles({
     });
   });
 
-  test.describe(`US-MOT-46 ${item}: its playground`, () => {
+  test.describe(`${story} ${item}: its playground`, () => {
     test("shows only the controls the style uses, under headings", async ({ page }) => {
       await openAnimation(page, address);
       const rail = await showRail(page, "Props");
       expect(await rail.getByRole("heading", { level: 3 }).count()).toBeGreaterThan(4);
       for (const [index, style] of styles.entries()) {
         if (index > 0) {
-          await rail.getByRole("combobox", { name: "Style", exact: true }).click();
-          await page.getByRole("option", { name: titled(style), exact: true }).click();
+          const choice = { name: titled(style), exact: true };
+          // A few choices are buttons side by side, and more of them a list.
+          const side = rail.getByRole("radiogroup", { name: titled(prop), exact: true });
+          if (await side.count()) await side.getByRole("radio", choice).click();
+          else {
+            await rail.getByRole("combobox", { name: titled(prop), exact: true }).click();
+            await page.getByRole("option", choice).click();
+          }
         }
         await expect(at(page)).toHaveAttribute(mark, style);
         await expect(rail.getByRole("combobox", { name: "Preset" })).toHaveText(
@@ -334,7 +369,7 @@ export function testShaderStyles({
 
   // The speed rule for every item measures the default only, so each style and preset is measured
   // here: 50 fps for five seconds and no long task, on a processor slowed four times.
-  test.describe(`US-MOT-46 ${item}: every preset keeps its speed`, () => {
+  test.describe(`${story} ${item}: every preset keeps its speed`, () => {
     test.describe.configure({ mode: "default", retries: 0 });
     test.use({ viewport: { width: 1280, height: 800 } });
 
