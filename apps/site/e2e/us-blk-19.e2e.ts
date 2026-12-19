@@ -50,4 +50,30 @@ test.describe("US-BLK-19 Pricing tiers with a billing toggle", () => {
       expect(others, mode).not.toContain(accent);
     }
   });
+
+  test("sets the highlighted card apart by an accent border on a dark page only", async ({
+    page,
+  }) => {
+    const borders: Record<string, { own: string; other: string; accent: string }> = {};
+    for (const mode of ["light", "dark"]) {
+      const block = await openBlock(page, "pricing-02", { query: `?mode=${mode}` });
+      const border = (plan: string) =>
+        block
+          .locator(`[data-plan="${plan}"]`)
+          .evaluate((el) => getComputedStyle(el).borderTopColor);
+      borders[mode] = {
+        own: await border("Pro"),
+        other: await border("Team"),
+        accent: await block
+          .locator('[data-plan="Pro"]')
+          .getByRole("link")
+          .evaluate((el) => getComputedStyle(el).backgroundColor),
+      };
+    }
+    expect(borders.dark?.own).toBe(borders.dark?.accent);
+    expect(borders.dark?.own).not.toBe(borders.dark?.other);
+    expect(borders.light?.own).not.toBe(borders.light?.accent);
+    // On a light page it keeps the dark palette's own quiet border, as a dark card has.
+    expect(borders.light?.own).toBe(borders.dark?.other);
+  });
 });

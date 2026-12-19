@@ -106,7 +106,8 @@ export function Pricing02({
                 data-plan={plan.name}
                 // The highlighted plan is dark in light and dark mode alike.
                 data-mode={plan.highlighted ? "dark" : undefined}
-                className="w-full"
+                // On a dark page its neighbours are dark too, so an accent border sets it apart.
+                className={`w-full ${plan.highlighted ? "in-data-[mode=dark]:[--card-border-color:var(--accent)]" : ""}`}
               >
                 {plan.highlighted && plan.badge ? (
                   <Badge className={`absolute start-6 -top-2.5 ${accent}`}>{plan.badge}</Badge>
