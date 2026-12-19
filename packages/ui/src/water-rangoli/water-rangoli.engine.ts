@@ -444,10 +444,17 @@ export const createWaterRangoli = (
     more: Record<string, number> = {},
   ) => change("splat", pair, { uP: [x ?? 0, y ?? 0, radius ?? 1, wide], uQ: value, ...more });
 
+  /** How many steps the quality has come down for a slow graphics card, and late frames so far. */
+  let eased = 0;
+  let late = 0;
+
   /** Fits the fields to the box and the quality, carrying the water over. */
   const shapeUp = ({ settings, coarse, width, height, ratio }: Scene) => {
-    const quality = coarse && settings.quality !== "high" ? "low" : settings.quality;
-    const [flowRows, powderRows, passes] = grids[coarse && quality === "high" ? "medium" : quality];
+    const order = ["low", "medium", "high"] as const;
+    const wish = order.indexOf(settings.quality);
+    // A phone starts a step lower, and a graphics card that can't keep up goes down from there.
+    const quality = order[Math.max(0, wish - (coarse ? 1 : 0) - eased)] ?? "low";
+    const [flowRows, powderRows, passes] = grids[quality];
     aspect = width / height;
     solves = passes;
     const wide = (rows: number) => Math.max(8, Math.round(rows * aspect));
@@ -723,7 +730,13 @@ export const createWaterRangoli = (
       settled = key;
     },
     advance(seconds, scene) {
-      const count = Math.max(1, Math.ceil(seconds * 30 - 1e-6));
+      late = seconds > 0.045 ? late + 1 : Math.max(0, late - 1);
+      if (late > 8 && eased < 2) {
+        [eased, late] = [eased + 1, 0];
+        shapeUp(scene);
+      }
+      // Several steps make up for a long frame, unless they are what makes it long.
+      const count = eased ? 1 : Math.max(1, Math.ceil(seconds * 30 - 1e-6));
       if (seconds > 0) for (let i = 0; i < count; i++) step(scene, seconds / count);
     },
     draw(scene) {

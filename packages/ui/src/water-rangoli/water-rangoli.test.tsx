@@ -4,13 +4,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { stubCanvas } from "../../test/canvas";
 import { observeScreen, systemReduces } from "../../test/effects";
+import { shaderAt } from "../../test/gl";
 import { WaterRangoli, type WaterRangoliHandle } from ".";
+import { controls } from "./controls";
 import { waterRangoliPresets } from "./presets";
-import { rangoliOf } from "./water-rangoli.engine";
+import { createWaterRangoli, rangoliOf } from "./water-rangoli.engine";
 
 beforeEach(() => void stubCanvas());
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   observeScreen.reset();
 });
 
@@ -91,5 +94,17 @@ describe("US-MOT-57 WaterRangoli", () => {
     expect(ref.current).toBe(screen.getByTestId("box"));
     expect(() => ref.current?.splash({ x: 10, y: 10 })).not.toThrow();
     expect(() => ref.current?.splash()).not.toThrow();
+  });
+
+  it("draws on a coarser grid where the graphics card can't keep up, and not for one late frame", () => {
+    vi.stubGlobal("Path2D", class {});
+    const { painter, scene, play } = shaderAt(createWaterRangoli, controls);
+    painter.prepare?.(scene);
+    const cells = () => Math.round(1 / (play(0.02).uTexel?.[1] ?? 1));
+    const first = cells();
+    painter.advance(0.1, scene);
+    expect(cells()).toBe(first);
+    for (let frame = 0; frame < 30; frame++) painter.advance(0.08, scene);
+    expect(cells()).toBeLessThan(first);
   });
 });
