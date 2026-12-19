@@ -37,6 +37,7 @@ import {
   useXAxisScale,
   XAxis,
   YAxis,
+  ZIndexLayer,
 } from "recharts";
 import {
   Table,
@@ -242,6 +243,9 @@ export function ChartTooltip({ title, rows, note }: ChartTooltipProps) {
     </div>
   );
 }
+
+/** Over every layer recharts draws in, whose highest, for labels, is 2000. */
+const aboveMarks = 3000;
 
 /** A tooltip beside a point of the x-axis, on the side with more room: for a point with no pointer on it. */
 function TooltipAt({ at, children }: { at: string | number; children: ReactNode }) {
@@ -511,7 +515,9 @@ export function Chart({
   // Drawn last, over the marks.
   const keyedTooltip =
     keyed !== undefined && !horizontal && !headline ? (
-      <TooltipAt at={keyed}>{tooltipFor(keyed)}</TooltipAt>
+      <ZIndexLayer zIndex={aboveMarks}>
+        <TooltipAt at={keyed}>{tooltipFor(keyed)}</TooltipAt>
+      </ZIndexLayer>
     ) : null;
   const axes = horizontal ? (
     <>

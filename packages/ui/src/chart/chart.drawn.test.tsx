@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Chart, DonutChart } from ".";
 
@@ -66,12 +66,16 @@ describe("US-BLK-33 what the dashboard needs from the charts", () => {
     expect(labels.map((label) => label.textContent)).toEqual(["Nov26", "Nov29"]);
   });
 
-  it("shows the tooltip of a point marked from the keyboard, until the chart loses focus", () => {
+  it("shows the tooltip of a point marked from the keyboard, until the chart loses focus", async () => {
     const { container } = render(revenue());
     const chart = screen.getByRole("img", { name: "Revenue by day" });
     expect(container.querySelector("[data-slot=chart-tooltip]")).toBeNull();
     fireEvent.keyDown(chart, { key: "End" });
-    const tooltip = container.querySelector("[data-slot=chart-tooltip]");
+    const tooltip = await waitFor(() => {
+      const found = container.querySelector("[data-slot=chart-tooltip]");
+      if (!found) throw new Error("There is no tooltip yet.");
+      return found;
+    });
     expect(tooltip).toHaveTextContent("Nov 29This period$3,581Previous$3,381");
     fireEvent.blur(chart);
     expect(container.querySelector("[data-slot=chart-tooltip]")).toBeNull();
