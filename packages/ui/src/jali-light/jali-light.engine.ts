@@ -1,5 +1,6 @@
 // Draws the light on a 2D canvas. One repeat of the screen's openings is drawn once; the light is
-// that repeat, leaned and stretched, laid down a few times a little apart for its soft edge.
+// that repeat, leaned and stretched, and laid over the wall. Its soft edge is drawn into the repeat,
+// so each frame lays the light down once.
 import {
   type BackgroundScene,
   canvasPainter,
@@ -107,17 +108,37 @@ const screens: Record<JaliLightLook["pattern"], { tall: number; carve(pen: Pen):
   },
 };
 
+/** How far the light leans and how long it is, with the sun at a point of its day. */
+const fallOf = ({ slant }: JaliLightLook, way: number, sun = 0, breath = 0) => ({
+  lean: way * (slant * 0.75 + 0.14 * sun),
+  long: 1 + slant * 0.5 + 0.06 * breath,
+});
+
 /** Draws the jali light. */
 export const createJaliLight = (canvas: HTMLCanvasElement) => {
   let light: CanvasPattern | null = null;
   let scale = 1;
-  const prepare = ({ settings: look, palette, ratio }: BackgroundScene<JaliLightLook>) => {
+  const prepare = ({ settings: look, palette, ratio, rtl }: BackgroundScene<JaliLightLook>) => {
     const { tall, carve } = screens[look.pattern];
     const { size } = look;
-    const picture = pictureOf(size, size * tall, ratio, (pen) => {
+    const sharp = pictureOf(size, size * tall, ratio, (pen) => {
       pen.scale(size, size);
       pen.fillStyle = inkOf(palette.colors[0] ?? black);
       carve(pen);
+    });
+    // The same light a few times, spread along the way the sun shines, is a soft edge.
+    const passes = look.softness > 0 ? 5 : 1;
+    const { lean, long } = fallOf(look, rtl ? -1 : 1);
+    const picture = pictureOf(size, size * tall, ratio, (pen) => {
+      const { width, height } = sharp;
+      pen.fillStyle = pen.createPattern(sharp, "repeat") ?? "";
+      pen.globalAlpha = (look.strength * 0.85) / passes ** 0.82;
+      for (let pass = 0; pass < passes; pass++) {
+        const off = (pass - (passes - 1) / 2) * look.softness * 0.035 * width;
+        const down = (off * 0.8) / long;
+        pen.setTransform(1, 0, 0, 1, off - lean * down, down);
+        pen.fillRect(-width, -height, width * 3, height * 3);
+      }
     });
     // The repeat is a whole number of canvas pixels, so it joins up; this puts its size right.
     scale = size / picture.width;
@@ -135,23 +156,15 @@ export const createJaliLight = (canvas: HTMLCanvasElement) => {
       const breath = Math.cos((time * look.speed * round) / daySeconds);
       pen.fillStyle = inkOf(shade, 0.3 * look.strength);
       pen.fillRect(0, 0, width, height);
-      // The same light a few times, spread along the way the sun shines, is a soft edge.
-      const passes = look.softness > 0 ? 5 : 1;
-      const lean = way * (look.slant * 0.75 + 0.14 * sun);
-      const long = 1 + look.slant * 0.5 + 0.06 * breath;
+      const { lean, long } = fallOf(look, way, sun, breath);
       pen.fillStyle = light ?? "";
-      pen.globalAlpha = (look.strength * 0.85) / passes ** 0.82;
-      for (let pass = 0; pass < passes; pass++) {
-        const off = (pass - (passes - 1) / 2) * look.softness * look.size * 0.035;
-        pen.save();
-        pen.translate(width / 2 + sun * look.size * 0.9 * way + off, height / 2 + off * 0.8);
-        pen.transform(scale, 0, lean * scale, long * scale, 0, 0);
-        const reach = ((width + height) * 1.1) / scale;
-        pen.fillRect(-reach, -reach, reach * 2, reach * 2);
-        pen.restore();
-      }
+      pen.save();
+      pen.translate(width / 2 + sun * look.size * 0.9 * way, height / 2);
+      pen.transform(scale, 0, lean * scale, long * scale, 0, 0);
+      const reach = ((width + height) * 1.1) / scale;
+      pen.fillRect(-reach, -reach, reach * 2, reach * 2);
+      pen.restore();
       // It falls off toward the far corner of the wall.
-      pen.globalAlpha = 1;
       pen.globalCompositeOperation = "destination-in";
       const far = Math.hypot(width, height);
       const [x, y] = [width * (0.5 - way * (0.32 - 0.06 * sun)), height * 0.2];
