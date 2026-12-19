@@ -13,6 +13,7 @@ import { DiyaLights } from "@internal/ui/components/diya-lights";
 import { EmberField } from "@internal/ui/components/ember-field";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
+import { Fluid, type FluidHandle } from "@internal/ui/components/fluid";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { GlyphField } from "@internal/ui/components/glyph-field";
@@ -49,7 +50,6 @@ import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import { WaterRangoli, type WaterRangoliHandle } from "@internal/ui/components/water-rangoli";
 import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
@@ -96,23 +96,28 @@ const playsAgain = (Background: ComponentType<never>): Sample => {
   return (values) => Once({ ...values, once: false });
 };
 
-/** The water behind a hero, with a button that splashes it as the pointer can. */
-function StirredWater({ values }: { values: ControlValues }) {
-  const water = useRef<WaterRangoliHandle>(null);
+/**
+ * The liquid behind a hero, with a button that splashes it as the pointer can. With the Page area
+ * it is fixed to the window; the stage's own transform keeps it inside the stage.
+ */
+function StirredFluid({ values }: { values: ControlValues }) {
+  const fluid = useRef<FluidHandle>(null);
   return (
-    <WaterRangoli
-      {...values}
-      ref={water}
-      className="flex h-full min-h-full w-full items-center justify-center p-6"
-    >
-      <div data-quiet="" className="flex max-w-sm flex-col items-center gap-2 text-center">
-        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
-        <span className="text-muted-foreground">{heroSample.body}</span>
-        <Button variant="outline" size="sm" onClick={() => water.current?.splash()}>
-          Stir
-        </Button>
-      </div>
-    </WaterRangoli>
+    <div className="isolate flex h-full min-h-full w-full transform-gpu">
+      <Fluid
+        {...values}
+        ref={fluid}
+        className="flex min-h-full w-full flex-1 items-center justify-center p-6"
+      >
+        <div data-quiet="" className="flex max-w-sm flex-col items-center gap-2 text-center">
+          <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+          <span className="text-muted-foreground">{heroSample.body}</span>
+          <Button variant="outline" size="sm" onClick={() => fluid.current?.splash()}>
+            Stir
+          </Button>
+        </div>
+      </Fluid>
+    </div>
   );
 }
 
@@ -221,7 +226,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "ember-field": behindHero(EmberField),
   "kolam-flow": behindHero(KolamFlow),
   "fabric-flow": behindHero(FabricFlow),
-  "water-rangoli": (values) => <StirredWater values={values} />,
+  fluid: (values) => <StirredFluid values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),
   marquee: (values) => (

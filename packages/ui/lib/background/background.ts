@@ -89,8 +89,11 @@ export interface BackgroundPainter<S> {
   tints?(palette: BackgroundPalette, settings: S): Rgb[];
   /** Softens the quiet zone in its own drawing; left out, a mask does it. */
   ownQuiet?: boolean;
-  /** The share of the canvas's pixels it draws, 0 to 1: a soft shader looks the same at half. */
-  detail?: number;
+  /**
+   * The share of the canvas's pixels it draws, 0 to 1: a soft shader looks the same at half. It may
+   * change while it runs, such as when the graphics card can't keep up.
+   */
+  detail?: number | ((settings: S) => number);
   /** A press at a place in the box. Returns true to hold on until it is let go. */
   press?(x: number, y: number, scene: BackgroundScene<S>): boolean;
   letGo?(scene: BackgroundScene<S>): void;
@@ -386,12 +389,18 @@ function runPainter<S>(
   let seen = "";
 
   const paint = () => painter.draw(scene);
+  const detailNow = () => {
+    const { detail = 1 } = painter;
+    return typeof detail === "function" ? detail(scene.settings) : detail;
+  };
+  let detail = 1;
 
   /** Reads the size, the colours and the quiet zone again, then draws. */
   const look = () => {
     const box = host.getBoundingClientRect();
     const { settings, quiet } = scene;
-    const ratio = pixelRatio() * (painter.detail ?? 1);
+    detail = detailNow();
+    const ratio = pixelRatio() * detail;
     const [width, height] = [Math.max(1, box.width), Math.max(1, box.height)];
     const rtl = getComputedStyle(host).direction === "rtl";
     const palette = readPalette(host, canvas.parentElement ?? canvas, painter.colors(settings));
@@ -424,7 +433,8 @@ function runPainter<S>(
       pointer.vy *= 0.8;
     }
     painter.advance(seconds, scene);
-    paint();
+    if (detailNow() === detail) paint();
+    else look();
     frame = requestAnimationFrame(tick);
   };
 

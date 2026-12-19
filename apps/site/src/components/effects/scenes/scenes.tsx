@@ -12,6 +12,7 @@ import { DaySky } from "@internal/ui/components/day-sky";
 import { DiyaLights } from "@internal/ui/components/diya-lights";
 import { EmberField } from "@internal/ui/components/ember-field";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
+import { Fluid } from "@internal/ui/components/fluid";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { GlyphField } from "@internal/ui/components/glyph-field";
@@ -48,7 +49,6 @@ import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
-import { WaterRangoli } from "@internal/ui/components/water-rangoli";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { heroSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
@@ -240,15 +240,15 @@ function KolamTilesScene() {
   );
 }
 
-/** A festival's hero: rangoli powder floats under the headline, and the button splashes it. */
-function WaterRangoliScene() {
+/** A festival's hero, with liquid light moving behind the headline. */
+function FluidScene() {
   return (
-    <WaterRangoli autoStir className={heroBox}>
+    <Fluid className={heroBox}>
       <HeroOverBackground
         title="Colour on the water at dusk"
         body="The temple tank festival, ten evenings of lamps and rangoli."
       />
-    </WaterRangoli>
+    </Fluid>
   );
 }
 
@@ -924,7 +924,7 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   grain: { Scene: GrainScene, plays: 1600 },
   "sikku-weave": { Scene: SikkuWeaveScene, plays: 9000 },
   "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
-  "water-rangoli": { Scene: WaterRangoliScene, plays: 8000 },
+  fluid: { Scene: FluidScene, plays: 8000 },
   "fabric-flow": { Scene: FabricFlowScene, plays: 7000 },
   "kolam-flow": { Scene: KolamFlowScene, plays: 7000 },
   "ember-field": { Scene: EmberFieldScene, plays: 7000 },

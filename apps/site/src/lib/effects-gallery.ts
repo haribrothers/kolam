@@ -103,11 +103,11 @@ export const galleryEffects: GalleryEffect[] = [
     group: "kolam-originals",
   },
   {
-    name: "water-rangoli",
-    title: "Water rangoli",
-    description: "Rangoli powder on water that the pointer stirs.",
+    name: "fluid",
+    title: "Fluid",
+    description: "Six liquids in one, from glowing ink to molten metal.",
     family: "backgrounds",
-    group: "kolam-originals",
+    group: "shaders",
   },
   {
     name: "fabric-flow",

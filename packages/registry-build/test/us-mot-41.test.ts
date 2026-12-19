@@ -100,13 +100,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         if (control.control !== "color-token") continue;
-        // What rests in the background may also take a quiet neutral, before the theme colours.
+        // What rests in the background may also take a quiet neutral, or no colour at all, before the
+        // theme colours.
         const values = control.options.map((option) => option.value);
         const neutrals = values.slice(0, -colorTokens.length);
         expect(values.slice(neutrals.length), name).toEqual([...colorTokens]);
         for (const neutral of neutrals) {
           expect(
-            ["accent-subtle", "border", "faint-foreground", "muted-foreground"],
+            ["transparent", "accent-subtle", "border", "faint-foreground", "muted-foreground"],
             name,
           ).toContain(neutral);
         }

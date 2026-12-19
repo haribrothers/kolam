@@ -12,6 +12,7 @@ import { reducedMotionLine } from "@/lib/effect-page";
 import { effectHints, stageSamples, withStageSample } from "@/lib/effect-samples";
 import { type CodeSource, playgroundCode, shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
+import { playgroundVariants, variantControls } from "@/lib/live-playground/variants";
 import { effectSamples } from "./effect-samples";
 
 export interface EffectPlaygroundProps {
@@ -57,7 +58,12 @@ export function EffectPlayground({
   const setupPath = useSetupPath(path);
   const sample = stageSamples[name];
   const stage = useMemo(() => (sample ? [sample] : noSample), [sample]);
-  const state = usePlaygroundState({ controls, presets, stage, themes });
+  const variants = playgroundVariants[name];
+  const state = usePlaygroundState({ controls, presets, variants, stage, themes });
+  const shown = useMemo(
+    () => variantControls(variants, controls, state.applied),
+    [variants, controls, state.applied],
+  );
   const reduced = useReducedMotion();
   const Sample = effectSamples[name];
   const content = sample ? state.applied[sample.prop] : undefined;
@@ -68,7 +74,7 @@ export function EffectPlayground({
       path={path}
       attributes={{ "data-testid": "effect-playground" }}
       state={state}
-      controls={controls}
+      controls={shown}
       themes={themes}
       sample={sample}
       hints={effectHints(name, state.applied)}
@@ -90,7 +96,7 @@ export function EffectPlayground({
         <CodePanel
           code={playgroundCode(
             withStageSample(name, code, content),
-            controls,
+            shown,
             state.applied,
             state.base,
           )}

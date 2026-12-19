@@ -18,6 +18,7 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "diya-lights": () => import("./diya-lights/frame").then((module) => module.createFrame),
   "ember-field": () => import("./ember-field/frame").then((module) => module.createFrame),
   "fabric-flow": () => import("./fabric-flow/frame").then((module) => module.createFrame),
+  fluid: () => import("./fluid/frame").then((module) => module.createFrame),
   "glow-orb": () => import("./glow-orb/frame").then((module) => module.createFrame),
   "glyph-field": () => import("./glyph-field/frame").then((module) => module.createFrame),
   grain: () => import("./grain/frame").then((module) => module.createFrame),
@@ -44,5 +45,4 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   spectrum: () => import("./spectrum/frame").then((module) => module.createFrame),
   "star-kolam": () => import("./star-kolam/frame").then((module) => module.createFrame),
   "star-streaks": () => import("./star-streaks/frame").then((module) => module.createFrame),
-  "water-rangoli": () => import("./water-rangoli/frame").then((module) => module.createFrame),
 };

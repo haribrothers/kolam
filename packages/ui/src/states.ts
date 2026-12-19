@@ -47,6 +47,7 @@ import { EmptyStateStates } from "./empty-state/empty-state.states";
 import { FabricFlowStates } from "./fabric-flow/fabric-flow.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
+import { FluidStates } from "./fluid/fluid.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
@@ -138,7 +139,6 @@ import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
-import { WaterRangoliStates } from "./water-rangoli/water-rangoli.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
@@ -188,6 +188,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "fabric-flow": FabricFlowStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
+  fluid: FluidStates,
   "glow-card": GlowCardStates,
   "glow-orb": GlowOrbStates,
   "glyph-field": GlyphFieldStates,
@@ -279,5 +280,4 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewStates,
   typewriter: TypewriterStates,
   typography: TypographyStates,
-  "water-rangoli": WaterRangoliStates,
 };

@@ -4,6 +4,7 @@ import type { RegistryManifest } from "@kolamui/schema";
 import { blockMarkdown } from "./block-markdown.ts";
 import type { EffectMeta } from "./effect-controls.ts";
 import { writeEffectItems } from "./effect-items.ts";
+import { engineFiles } from "./engine-files.ts";
 import {
   inlineStyles,
   inlineSystem,
@@ -78,7 +79,7 @@ export async function writeSourceProject(
         libTargets,
       )
     ) {
-      const engine = await emitEngine(outDir, folder, item, system, libTargets);
+      const engines = await emitEngines(outDir, folder, item, system, libTargets);
       items.push({
         name: item.name,
         kind: item.kind,
@@ -89,7 +90,7 @@ export async function writeSourceProject(
         primitives: ["base-ui", "radix"],
         ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
         ...uses,
-        files: [`registry/ui/${name}.tsx`, ...engine],
+        files: [`registry/ui/${name}.tsx`, ...engines],
         ...docsFile,
         ...meta,
       });
@@ -397,29 +398,32 @@ async function emit(
 }
 
 /**
- * Writes an item's `<name>.engine.ts`, the code its component loads only when it is first needed,
- * such as a background's shader. It installs beside the component, which imports it by that name.
- * It may take types from the item's `styles.ts`, which the component's file holds once installed.
+ * Writes an item's engines, the code its component loads only when it is first needed, such as a
+ * background's shader. They install beside the component, which imports them by name. They may
+ * import each other, and take types from the item's `styles.ts`, which the component's file holds
+ * once installed.
  */
-async function emitEngine(
+async function emitEngines(
   outDir: string,
   folder: string,
   item: Pick<ComponentItemJson, "name" | "uses">,
   system: Readonly<Record<string, string>>,
   libTargets: Readonly<Record<string, LibTarget>>,
 ): Promise<string[]> {
-  const file = `${item.name}.engine.ts`;
-  if (!(await exists(path.join(folder, file)))) return [];
-  const source = await readFile(path.join(folder, file), "utf8");
-  if (/^import (?!type\b)[^;]*["']\.\/(?:styles|presets)["']/m.test(source)) {
-    throw new Error(`${item.name}: ${file} may only import types from ./styles.`);
+  const written: string[] = [];
+  for (const file of engineFiles(await readdir(folder), item.name)) {
+    const source = await readFile(path.join(folder, file), "utf8");
+    if (/^import (?!type\b)[^;]*["']\.\/(?:styles|presets)["']/m.test(source)) {
+      throw new Error(`${item.name}: ${file} may only import types from ./styles.`);
+    }
+    const linked = source.replace(/(["'])\.\/styles\1/g, `$1./${item.name}$1`);
+    await writeFile(
+      path.join(outDir, "registry/ui", file),
+      tidyImports(linkItemImports(inlineSystem(linked, system), item, libTargets)),
+    );
+    written.push(`registry/ui/${file}`);
   }
-  const linked = source.replace(/(["'])\.\/styles\1/g, `$1./${item.name}$1`);
-  await writeFile(
-    path.join(outDir, "registry/ui", file),
-    tidyImports(linkItemImports(inlineSystem(linked, system), item, libTargets)),
-  );
-  return [`registry/ui/${file}`];
+  return written;
 }
 
 /** Whether a file is the block's own file, `<name>.tsx`, rather than one it imports. */

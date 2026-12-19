@@ -56,7 +56,7 @@ const drawingsThatArentIcons: Record<string, number> = {
   "kolam-pattern/kolam-pattern.tsx": 1,
   "kolam-spinner/kolam-spinner.tsx": 1,
   // Backgrounds: rangoli and kolam drawings, a map's contour lines, the lines between two elements, a blur filter, film grain and a repeated tile.
-  "water-rangoli/water-rangoli.tsx": 1,
+  "fluid/fluid.tsx": 1,
   "rangoli-mandala/rangoli-mandala.tsx": 1,
   "kolam-border/kolam-border.tsx": 1,
   "contour-lines/contour-lines.tsx": 1,
