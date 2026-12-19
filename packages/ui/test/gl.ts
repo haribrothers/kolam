@@ -1,4 +1,7 @@
 import { vi } from "vitest";
+import type { z } from "zod";
+import type { BackgroundScene, CreatePainter } from "../lib/background/background";
+import { quietZoneDefaults } from "./quiet";
 
 /**
  * A WebGL2 that draws nothing: every call answers, every shader compiles, and the uniforms a
@@ -55,4 +58,46 @@ export function recordGl() {
   vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(((kind: string) =>
     kind === "2d" ? pen : gl) as never);
   return log;
+}
+
+/** A shader painter at work in an 800 × 400 box, with the item's defaults unless told otherwise. */
+export function shaderAt<S extends object>(
+  create: CreatePainter<S>,
+  controls: z.ZodType,
+  look: Partial<S> = {},
+  around: Partial<BackgroundScene<S>> = {},
+) {
+  const log = recordGl();
+  const painter = create(document.createElement("canvas"));
+  if (!painter) throw new Error("no painter");
+  const settings = { ...(controls.parse({}) as S), ...look };
+  const scene: BackgroundScene<S> = {
+    settings,
+    palette: {
+      ground: [255, 255, 255],
+      text: [0, 0, 0],
+      muted: [90, 90, 90],
+      dark: false,
+      colors: painter.colors(settings).map((_, index) => [index * 40, 90, 200 - index * 40]),
+    },
+    width: 800,
+    height: 400,
+    ratio: 1,
+    rtl: false,
+    still: false,
+    coarse: false,
+    pointer: { x: 0, y: 0, vx: 0, vy: 0, inside: false },
+    quiet: { props: quietZoneDefaults, rects: [] },
+    ...around,
+  };
+  return {
+    painter,
+    scene,
+    /** Moves on by `seconds` in steps of a fiftieth, draws, and returns the shader's uniforms. */
+    play(seconds: number) {
+      for (let step = 0; step < Math.round(seconds * 50); step++) painter.advance(0.02, scene);
+      painter.draw(scene);
+      return log.uniforms;
+    },
+  };
 }

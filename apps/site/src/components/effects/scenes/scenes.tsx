@@ -8,6 +8,7 @@ import { DawnRays } from "@internal/ui/components/dawn-rays";
 import { EmberField } from "@internal/ui/components/ember-field";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
@@ -16,12 +17,15 @@ import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
+import { Spectrum } from "@internal/ui/components/spectrum";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -284,6 +288,55 @@ function ImageMorphScene() {
         className="h-full w-full rounded-card"
       />
     </span>
+  );
+}
+
+/** A launch page's hero: a beam splits into the brand's colours. */
+function SpectrumScene() {
+  return (
+    <Spectrum className={heroBox}>
+      <HeroOverBackground title="One idea, every colour" body="Launch week starts on Monday." />
+    </Spectrum>
+  );
+}
+
+/** A conference's hero: light comes down the hall toward the headline. */
+function LightCorridorScene() {
+  return (
+    <LightCorridor className={heroBox}>
+      <HeroOverBackground title="Walk in at nine" body="Two days of talks in the old mill." />
+    </LightCorridor>
+  );
+}
+
+/** An assistant at work: the orb shows that it is listening. */
+function GlowOrbScene() {
+  return (
+    <GlowOrb
+      state="listening"
+      className="absolute inset-0 flex flex-col items-center justify-end gap-3 p-5"
+    >
+      <span data-quiet="" className="flex flex-col items-center gap-0.5 text-center">
+        <span className="font-semibold text-foreground @md:text-lg">Listening…</span>
+        <span className="text-muted-foreground text-sm">Ask about an order or a refund.</span>
+      </span>
+      <span className="flex h-9 w-2/3 items-center justify-between rounded-control border border-input bg-surface px-3">
+        <Bar w="w-24" />
+        <span className="size-4 rounded-full bg-primary" />
+      </span>
+    </GlowOrb>
+  );
+}
+
+/** A security product's hero: the arm finds each server as it passes. */
+function ScanSweepScene() {
+  return (
+    <ScanSweep className={heroBox}>
+      <HeroOverBackground
+        title="Every server, watched"
+        body="Know in seconds when one goes quiet."
+      />
+    </ScanSweep>
   );
 }
 
@@ -669,6 +722,10 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "ember-field": { Scene: EmberFieldScene, plays: 7000 },
   "image-ripple": { Scene: ImageRippleScene, plays: 5000 },
   "image-morph": { Scene: ImageMorphScene, plays: 5000 },
+  spectrum: { Scene: SpectrumScene, plays: 7000 },
+  "light-corridor": { Scene: LightCorridorScene, plays: 7000 },
+  "glow-orb": { Scene: GlowOrbScene, plays: 7000 },
+  "scan-sweep": { Scene: ScanSweepScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

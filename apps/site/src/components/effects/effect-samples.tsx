@@ -9,6 +9,7 @@ import { EmberField } from "@internal/ui/components/ember-field";
 import { EmptyState } from "@internal/ui/components/empty-state";
 import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
+import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
@@ -17,12 +18,15 @@ import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
+import { Spectrum } from "@internal/ui/components/spectrum";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -51,13 +55,13 @@ const cast = <T,>(value: unknown) => value as T;
 
 /** A background with every setting, behind a hero whose words are marked `data-quiet`. */
 const behindHero =
-  (Background: ComponentType<never>, ground = ""): Sample =>
+  (Background: ComponentType<never>, ground = "", place = "items-center"): Sample =>
   (values) => {
     const Box = Background as ComponentType<{ className: string; children: ReactNode }>;
     return (
       <Box
         {...values}
-        className={`flex h-full min-h-full w-full items-center justify-center p-6 ${ground}`}
+        className={`flex h-full min-h-full w-full ${place} justify-center p-6 ${ground}`}
       >
         <div data-quiet="" className="flex max-w-sm flex-col gap-2 text-center">
           <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
@@ -163,6 +167,11 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  spectrum: behindHero(Spectrum),
+  "scan-sweep": behindHero(ScanSweep),
+  // The words sit under the orb, so that its middle shows.
+  "glow-orb": behindHero(GlowOrb, "", "items-end"),
+  "light-corridor": behindHero(LightCorridor),
   "image-morph": (values) => <MorphedImages values={values} />,
   "image-ripple": (values) => <RippledImage values={values} />,
   "ember-field": behindHero(EmberField),

@@ -45,6 +45,7 @@ import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
+import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GrainDemo } from "./grain/grain.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
@@ -62,6 +63,7 @@ import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
 import { LabelDemo } from "./label/label.demo";
+import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
@@ -85,6 +87,7 @@ import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
+import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
@@ -95,6 +98,7 @@ import { SikkuWeaveDemo } from "./sikku-weave/sikku-weave.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
+import { SpectrumDemo } from "./spectrum/spectrum.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
 import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
@@ -163,6 +167,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   field: FieldDemo,
   "file-upload": FileUploadDemo,
   "glow-card": GlowCardDemo,
+  "glow-orb": GlowOrbDemo,
   grain: GrainDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
@@ -180,6 +185,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "kolam-spinner": KolamSpinnerDemo,
   "kolam-tiles": KolamTilesDemo,
   label: LabelDemo,
+  "light-corridor": LightCorridorDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
   menubar: MenubarDemo,
@@ -203,6 +209,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupDemo,
   "recurrence-editor": RecurrenceEditorDemo,
   resizable: ResizableDemo,
+  "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
@@ -213,6 +220,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   skeleton: SkeletonDemo,
   slider: SliderDemo,
   sortable: SortableDemo,
+  spectrum: SpectrumDemo,
   spinner: SpinnerDemo,
   "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,

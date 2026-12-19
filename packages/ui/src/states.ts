@@ -43,6 +43,7 @@ import { FabricFlowStates } from "./fabric-flow/fabric-flow.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
 import { GlowCardStates } from "./glow-card/glow-card.states";
+import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
@@ -60,6 +61,7 @@ import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
+import { LightCorridorStates } from "./light-corridor/light-corridor.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
 import { MenubarStates } from "./menubar/menubar.states";
@@ -83,6 +85,7 @@ import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ResizableStates } from "./resizable/resizable.states";
+import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
@@ -93,6 +96,7 @@ import { SikkuWeaveStates } from "./sikku-weave/sikku-weave.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
+import { SpectrumStates } from "./spectrum/spectrum.states";
 import { SpinnerStates } from "./spinner/spinner.states";
 import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
@@ -161,6 +165,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   field: FieldStates,
   "file-upload": FileUploadStates,
   "glow-card": GlowCardStates,
+  "glow-orb": GlowOrbStates,
   grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
@@ -178,6 +183,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "kolam-spinner": KolamSpinnerStates,
   "kolam-tiles": KolamTilesStates,
   label: LabelStates,
+  "light-corridor": LightCorridorStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
   menubar: MenubarStates,
@@ -201,6 +207,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupStates,
   "recurrence-editor": RecurrenceEditorStates,
   resizable: ResizableStates,
+  "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
@@ -211,6 +218,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   skeleton: SkeletonStates,
   slider: SliderStates,
   sortable: SortableStates,
+  spectrum: SpectrumStates,
   spinner: SpinnerStates,
   "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
