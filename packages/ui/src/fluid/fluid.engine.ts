@@ -156,8 +156,8 @@ const grids = {
   high: [192, 600, 28],
 } as const;
 /** The most ms a frame's worth of work at medium may take, before the quality comes down by one,
- * two and three steps. */
-const paces = [10, 18, 28];
+ * two and three steps. A card that needs a whole frame for it goes straight to the least. */
+const paces = [9, 13, 17];
 /** The most powder one point holds, so a pile never turns to a flat block of colour. */
 const cap = 1.6;
 /** Seconds the rangoli takes to settle, the bloom to open, a splash to open, and the old powder
