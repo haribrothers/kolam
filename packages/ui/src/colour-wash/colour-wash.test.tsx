@@ -99,6 +99,12 @@ describe("US-MOT-72 ColourWash", () => {
     expect(shown()).toBe("flow");
   });
 
+  it("keeps the controls of a group together, so the playground shows each heading once", () => {
+    const groups = Object.values(controls.shape).map((one) => one.meta()?.group);
+    const headings = groups.filter((group, i) => group !== groups[i - 1]);
+    expect(new Set(headings).size).toBe(headings.length);
+  });
+
   it("gives the playground only the controls each style uses", () => {
     const own: Record<Style, string[]> = {
       flow: ["type", "angle", "bands", "softness", "fold", "scale", "satin"],

@@ -373,6 +373,7 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0)
     .meta({ label: "Spin", group: "Movement" }),
+  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   followPointer: z.boolean().default(true).meta({ label: "Follow the pointer", group: "Pointer" }),
   pointerPull: z
     .number()
@@ -405,6 +406,5 @@ export const controls = z.object({
     .meta({ label: "Parallax", group: "Pointer" }),
   clickEffect: z.boolean().default(true).meta({ label: "Click effect", group: "Pointer" }),
   entrance: z.boolean().default(true).meta({ label: "Entrance", group: "Entrance" }),
-  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   ...quietControls,
 });

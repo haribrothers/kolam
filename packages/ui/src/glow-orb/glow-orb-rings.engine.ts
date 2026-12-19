@@ -15,11 +15,11 @@ void main() {
 }`;
 
 /** Draws the rings style, or nothing without WebGL2. */
-export const createRings = orbPainter(rings, (look, { beat, turn }, { waves }) =>
+export const createRings = orbPainter(rings, (look, { beat, roll }, { waves }) =>
   ringUniforms(
     look,
     beat,
     waves.map(({ age }) => age),
-    turn * 0.12 - 0.07,
+    roll,
   ),
 );

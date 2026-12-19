@@ -295,6 +295,7 @@ export const controls = z.object({
     .enum(["wander", "center", "stay"])
     .default("wander")
     .meta({ label: "Idle light", group: "Movement" }),
+  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   followPointer: z.boolean().default(true).meta({ label: "Follow the pointer", group: "Pointer" }),
   pointerPull: z
     .number()
@@ -334,6 +335,5 @@ export const controls = z.object({
     .multipleOf(1)
     .default(108)
     .meta({ label: "Seed", group: "Entrance" }),
-  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   ...quietControls,
 });

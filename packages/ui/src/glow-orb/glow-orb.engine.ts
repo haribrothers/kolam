@@ -52,6 +52,8 @@ interface Mood {
   weights: number[];
   level: number;
   turn: number;
+  /** How far thinking has turned the rings, in radians. */
+  roll: number;
   /** Seconds it has moved, running faster while it thinks. */
   beat: number;
   /** Where the light on the ring is, in radians. */
@@ -122,6 +124,7 @@ export const orbPainter =
       level: look.level < 0 ? Math.min(1.5, 0.6 * look.sensitivity) : loud(look, 0),
       // So a still frame shows that it thinks.
       turn: look.state === "thinking" ? 5 : 0.6,
+      roll: look.state === "thinking" ? 0.53 : 0,
       beat: 20,
       arc: 0.9,
       swing: 0,
@@ -189,6 +192,10 @@ export const orbPainter =
         const step = seconds * look.speed;
         mood.beat += step * (1 + 1.6 * thinks);
         mood.turn += step * (0.25 + 1.5 * thinks);
+        // Only thinking turns the rings. After it they settle at the nearest half turn, so that their
+        // bright sides are at the left and the right again.
+        const level = Math.round(mood.roll / Math.PI) * Math.PI;
+        mood.roll += step * 0.21 * thinks + (level - mood.roll) * ease(1.6) * (1 - thinks);
         mood.arc += step * (0.7 + 4 * thinks);
         // The light swings to the pointer, and goes back to its way round when the pointer leaves.
         const called = look.turnOnHover && look.followPointer && pointer.inside && thinks < 0.5;

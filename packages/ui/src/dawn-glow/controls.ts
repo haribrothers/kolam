@@ -189,6 +189,7 @@ export const controls = z.object({
     .multipleOf(0.05)
     .default(0.5)
     .meta({ label: "Colour speed", group: "Movement" }),
+  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   followPointer: z.boolean().default(true).meta({ label: "Follow the pointer", group: "Pointer" }),
   pointerPull: z
     .number()
@@ -207,6 +208,5 @@ export const controls = z.object({
     .multipleOf(1)
     .default(108)
     .meta({ label: "Seed", group: "Entrance" }),
-  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   ...quietControls,
 });

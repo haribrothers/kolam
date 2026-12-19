@@ -105,6 +105,12 @@ describe("US-MOT-54 GlowOrb", () => {
     expect(shown()).toBe("glass");
   });
 
+  it("keeps the controls of a group together, so the playground shows each heading once", () => {
+    const groups = Object.values(controls.shape).map((one) => one.meta()?.group);
+    const headings = groups.filter((group, i) => group !== groups[i - 1]);
+    expect(new Set(headings).size).toBe(headings.length);
+  });
+
   it("gives the playground only the controls each style uses", () => {
     const own: Record<Style, string[]> = {
       soft: ["currents"],
@@ -196,6 +202,17 @@ describe("US-MOT-54 GlowOrb", () => {
     scene.settings = { ...scene.settings, turnOnHover: false };
     scene.pointer = { ...scene.pointer, inside: true };
     expect(way()).toBeCloseTo(own, 1);
+  });
+
+  it("rings: keeps its bright sides at the left and the right, and turns only while it thinks", () => {
+    const { scene, play } = at("rings");
+    const lean = (seconds: number) => Math.abs(Math.sin(play(seconds).uRingTurn?.[0] ?? 1));
+    expect(lean(1)).toBeLessThan(0.01);
+    expect(lean(20)).toBeLessThan(0.01);
+    scene.settings = { ...scene.settings, state: "thinking" };
+    expect(lean(4)).toBeGreaterThan(0.3);
+    scene.settings = { ...scene.settings, state: "speaking" };
+    expect(lean(8)).toBeLessThan(0.05);
   });
 
   it("takes the playground's level of 0 as none in a download", () => {

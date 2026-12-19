@@ -103,6 +103,12 @@ describe("US-MOT-72 DawnGlow", () => {
     expect(shown()).toBe("curtain");
   });
 
+  it("keeps the controls of a group together, so the playground shows each heading once", () => {
+    const groups = Object.values(controls.shape).map((one) => one.meta()?.group);
+    const headings = groups.filter((group, i) => group !== groups[i - 1]);
+    expect(new Set(headings).size).toBe(headings.length);
+  });
+
   it("gives the playground only the controls each shape uses", () => {
     const own: Record<Shape, string[]> = {
       curtain: ["origin", "height", "waveHeight", "softness", "layers", "quality", "clickEffect"],
