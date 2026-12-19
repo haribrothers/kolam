@@ -21,24 +21,27 @@ export const drawing = (background: Locator) =>
     expect(ready).toBe(true);
   }).toPass({ timeout: 60_000, intervals: [50, 100, 200] });
 
-/** Its picture in 24 × 12 patches, as red, green and blue from 0 to 255. */
-export async function patches(background: Locator): Promise<number[][]> {
+/** Its picture in patches, 24 × 12 unless told, as red, green and blue from 0 to 255. */
+export async function patches(background: Locator, across = 24, down = 12): Promise<number[][]> {
   const shot = await background.screenshot({
     animations: "allow",
     scale: "css",
     // The stage counts its frames in a corner of its own.
     style: "[data-testid=frame-rate]{visibility:hidden!important}",
   });
-  return background.evaluate(async (_, base64) => {
-    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
-    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-    const pen = new OffscreenCanvas(24, 12).getContext("2d");
-    if (!pen) return [];
-    pen.imageSmoothingQuality = "high";
-    pen.drawImage(image, 0, 0, 24, 12);
-    const { data } = pen.getImageData(0, 0, 24, 12);
-    return Array.from({ length: 24 * 12 }, (__, i) => [...data.slice(i * 4, i * 4 + 3)]);
-  }, shot.toString("base64"));
+  return background.evaluate(
+    async (_, { base64, across, down }) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const pen = new OffscreenCanvas(across, down).getContext("2d");
+      if (!pen) return [];
+      pen.imageSmoothingQuality = "high";
+      pen.drawImage(image, 0, 0, across, down);
+      const { data } = pen.getImageData(0, 0, across, down);
+      return Array.from({ length: across * down }, (__, i) => [...data.slice(i * 4, i * 4 + 3)]);
+    },
+    { base64: shot.toString("base64"), across, down },
+  );
 }
 
 /** How light each patch is, 0 to 255. */
