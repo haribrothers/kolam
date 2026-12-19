@@ -20,19 +20,20 @@ uniform vec4 uField, uWave;
 uniform float uOpen, uLine, uTrailing, uFringe, uScreen;
 float bell(float x) { return exp(-x * x); }
 float wide() { return uResolution.x / uResolution.y; }
-// How hot the line i is: 1 as the scan reaches it, then cooler with every line the scan goes on.
+// How lit the line i is, and how hot: the head and the one behind it are white, and the rest cool
+// line by line to the end of the trail.
 vec2 heat(float i) {
   float behind = mod(uWave.w * (uField.w - i) + 0.9, uField.z) - 0.9;
-  float long_ = 2.0 + 12.0 * uTrailing;
-  float tail = pow(clamp(1.0 - max(behind, 0.0) / long_, 0.0, 1.0), 1.5);
+  float long_ = 3.0 + 11.0 * uTrailing;
+  float tail = pow(clamp(1.0 - max(behind, 0.0) / long_, 0.0, 1.0), 1.25);
   float first = smoothstep(-0.9, -0.05, behind);
-  return vec2(tail * first, first * exp(-max(behind, 0.0) * max(behind, 0.0) * 1.5));
+  return vec2(tail * first, first * smoothstep(2.4, 0.5, behind));
 }
-// How far a line is bent from straight, in gaps between lines.
+// How far a line is bent from straight, in gaps between lines: one long, calm wave that moves on,
+// a little later in each line.
 float swell(float u, float i) {
-  float t = uTime * 0.35;
-  float a = u * uWave.x * 2.6;
-  return 0.62 * uWave.y * (sin(a + i * 0.24 + t) + 0.45 * sin(a * 1.9 - i * 0.37 - t * 0.8 + 1.0) + 0.2 * sin(a * 3.7 + i * 0.6 + t * 1.4));
+  float a = u / (abs(uTurn.x) * wide() + abs(uTurn.y)) * TAU * 1.25 * uWave.x + i * 0.05 + uTime * 0.3;
+  return 0.05 * uWave.y / uField.y * (sin(a) + 0.16 * sin(a * 0.5 + 1.0 - uTime * 0.11));
 }
 // The screen's still, fine lines, three pixels apart.
 float screen(float y) { return 1.0 - uScreen * 0.75 * smoothstep(0.35, 0.65, abs(fract(y / (3.0 * max(uPx, 0.67))) - 0.5) * 2.0); }
@@ -44,12 +45,10 @@ void main() {
   float v = dot(p, vec2(-uTurn.y, uTurn.x));
   float i = v / uField.y + 0.5 * (uField.x - 1.0);
   i -= swell(dot(p, uTurn), i);
-  i -= swell(dot(p, uTurn), i) - swell(dot(p, uTurn), i + swell(dot(p, uTurn), i));
   vec2 h = heat(i);
   vec2 d = at() - uPointer.xy;
   float near = exp(-dot(d, d) / (uReach * uReach)) * uPointer.z;
-  float side = 1.0 - 0.6 * pow(abs(dot(p, uTurn)) / (0.5 * (abs(uTurn.x) * wide() + abs(uTurn.y))), 2.0);
-  add(uColors[1], (0.07 * h.x + 0.09 * h.y) * side * screen(gl_FragCoord.y) * uOpen + 0.05 * near);
+  add(uColors[1], (0.11 * h.x + 0.1 * h.y) * screen(gl_FragCoord.y) * uOpen + 0.05 * near);
   done();
 }`;
 
@@ -62,17 +61,18 @@ vec2 bent(float u, float v, float i) {
   v += swell(u, i) * uField.y;
   vec2 hand = uPointer.xy - vec2(0.5 * wide(), 0.5);
   vec2 d = vec2(u, v) - vec2(dot(hand, uTurn), dot(hand, vec2(-uTurn.y, uTurn.x)));
-  float near = exp(-dot(d, d) / (uReach * uReach)) * uPointer.z;
+  float far = uReach * 1.7;
+  float near = exp(-dot(d, d) / (far * far)) * uPointer.z;
   // Round the pointer the lines bend apart, or are drawn together.
-  if (uWave.z > 0.0) v += d.y / sqrt(d.y * d.y + 0.0012) * near * 0.55 * max(uReach - abs(d.y), 0.0);
-  else v -= d.y * near * 0.8;
+  if (uWave.z > 0.0) v += d.y / sqrt(d.y * d.y + far * far * 0.06) * near * 0.36 * far;
+  else v -= d.y * near * 0.75;
   lit = near;
   for (int k = 0; k < 3; k++) if (uWaves[k].z > 0.0) {
     vec2 from = uWaves[k].xy - vec2(0.5 * wide(), 0.5);
     vec2 w = vec2(u, v) - vec2(dot(from, uTurn), dot(from, vec2(-uTurn.y, uTurn.x)));
     float ring = bell((length(w) - uWaves[k].z * 0.62) / 0.055) * exp(-uWaves[k].z * 0.7);
     lit += 1.3 * ring;
-    v += ring * 0.014 * sign(w.y);
+    v += ring * 0.012 * w.y / (abs(w.y) + 0.08);
   }
   return vec2(u, v);
 }
@@ -85,13 +85,11 @@ void main() {
   vec2 next = bent(u + 0.01, v, i);
   vec2 p = bent(u, v, i);
   vec2 h = heat(i);
-  float middle = 1.0 - 0.55 * pow(abs(u / half_), 2.0);
-  h *= mix(middle, 1.0, 0.45) * (0.86 + 0.14 * sin(u * 5.0 + i * 1.7 + uTime));
   // At the start it draws itself along with the first scan.
   h *= uOpen;
-  vHeat = vec4(h, lit, uOpen * middle);
+  vHeat = vec4(h, lit, uOpen);
   // The line's half width in pixels, thicker the hotter it is, with room for its fringe.
-  float w = 0.5 * uLine * uPx * (1.0 + 2.2 * h.y + 0.5 * h.x + 0.6 * min(lit, 1.0));
+  float w = 0.5 * uLine * uPx * (1.0 + 2.0 * h.y + 1.2 * h.x + 0.8 * min(lit, 1.0));
   float room = max(w, 0.5) + 1.5 + 2.5 * uPx * uFringe * h.y;
   vAcross = vec3(side * room, max(w, 0.5), min(2.0 * w, 1.0));
   vec2 d = normalize(next - p);
@@ -110,8 +108,8 @@ void main() {
   float hot = max(vHeat.y, 0.75 * lit);
   float warm = max(vHeat.x, lit);
   // Each cools from white through the lit colour to the resting one.
-  vec3 hue = mix(mix(uColors[0], uColors[1], clamp(warm * 3.5, 0.0, 1.0)), uColors[2], hot);
-  add(hue, line * (0.17 * vHeat.w + 1.25 * warm * (0.4 + 0.6 * warm)) * screen(gl_FragCoord.y));
+  vec3 hue = mix(mix(uColors[0], uColors[1], clamp(warm * 4.0, 0.0, 1.0)), uColors[2], hot);
+  add(hue, line * (0.15 * vHeat.w + 1.2 * warm * (0.6 + 0.4 * warm)) * screen(gl_FragCoord.y));
   // The hottest line parts into two thin colours at its sides.
   float far = (vAcross.y + 1.1 * uPx) * uFringe;
   float edge = max(cover_(x - far) - line, 0.0), other = max(cover_(x + far) - line, 0.0);

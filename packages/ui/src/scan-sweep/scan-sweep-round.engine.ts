@@ -14,9 +14,9 @@ import type { ScanSweepLook } from "./styles";
 const most = 40;
 /** How far the eye is from the dial, in box heights, and how much of the box a dial of 1 fills. */
 const eye = 1.4;
-const full = 0.46;
+const full = 0.49;
 /** The last, faint ring lies this far outside the dial. */
-const outer = 1.09;
+const outer = 1.08;
 /** Seconds between two rings of the pulse, and how many are out at once. */
 const beat = 1.7;
 const pulses = 3;
@@ -54,7 +54,7 @@ void main() {
   float arm = 0.0;
   if (uArm.z < 0.5) {
     past = mod(uArm.y * (uArm.x - angle), TAU);
-    glow = pow(max(1.0 - past / (TAU * (0.08 + 0.5 * uTrailing)), 0.0), 1.7);
+    glow = pow(max(1.0 - past / (TAU * (0.1 + 0.8 * uTrailing)), 0.0), 1.45);
     vec2 way = vec2(cos(uArm.x), sin(uArm.x));
     arm = hair(p.x * way.y - p.y * way.x, slope(p.x * way.y - p.y * way.x), uLine * 1.6) * step(0.0, dot(p, way));
     hot = exp(-past * 16.0);
@@ -126,7 +126,7 @@ void main() {
   float thin = clamp(0.35 / max(one * uGrid.x, 1e-4), 0.0, 1.0);
   g *= seen * mix(1.0, thin, step(0.01, uDial.w));
   float warm = clamp(1.1 * glow + lit, 0.0, 1.0);
-  add(mix(uColors[0], uColors[1], warm), g * (uGrid.w * 1.1 + 1.1 * glow * 0.8 + 0.9 * lit));
+  add(mix(uColors[0], uColors[1], warm), g * (uGrid.w * 1.65 + 1.1 * glow * 0.8 + 0.9 * lit));
 
   // The afterglow, with a fine speckle in it.
   float speck = 0.62 + 0.76 * rnd(ivec3(gl_FragCoord.xy / max(uPx, 1.0), 2));

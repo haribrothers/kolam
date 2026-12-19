@@ -87,7 +87,7 @@ test.describe("US-MOT-54 scan-sweep: what each style shows", () => {
   test("round: pulse draws whole rings in place of the arm", async ({ page }) => {
     const { ring, light } = await dial(await openAlone(page, "scan-sweep", `${bare}&mode=pulse`));
     const ground = Math.min(...light);
-    const rings = Array.from({ length: 18 }, (_, i) => ring(0.04 + i * 0.023));
+    const rings = Array.from({ length: 44 }, (_, i) => ring(0.04 + i * 0.01));
     const hottest = rings.sort((a, b) => mean(b) - mean(a))[0] ?? [];
     // It is lit all the way round.
     expect(Math.min(...hottest)).toBeGreaterThan(ground + 15);
@@ -149,6 +149,36 @@ test.describe("US-MOT-54 scan-sweep: what each style shows", () => {
     expect(behind(-2)).toBeLessThan(behind(1) / 2);
   });
 
+  test("lines: the head is as bright at its ends as in its middle, on one long calm wave", async ({
+    page,
+  }) => {
+    const field = await openAlone(page, "scan-sweep", `style=lines&${still}&screenLines=0`);
+    const picture = await patches(field, 96, 192);
+    const light = lightness(picture);
+    const heads = Array.from({ length: 96 }, (_, x) => {
+      const column = Array.from({ length: 192 }, (__, y) => light[y * 96 + x] ?? 0);
+      const most = Math.max(...column);
+      // The head and the line behind it are both hot, so the wave is followed by their middle.
+      const hot = column.map((value) => Math.max(0, value - most / 2));
+      const sum = hot.reduce((all, value) => all + value, 0);
+      return { most, y: hot.reduce((all, value, y) => all + value * y, 0) / sum };
+    });
+    const ends = [...heads.slice(1, 12), ...heads.slice(84, 95)].map(({ most }) => most);
+    const centre = heads.slice(42, 54).map(({ most }) => most);
+    expect(mean(ends)).toBeGreaterThan(mean(centre) * 0.85);
+    // It rises and falls by about a tenth of the box, without small wobbles on the way.
+    const ys = heads.map(({ y }) => y);
+    const tall = (Math.max(...ys) - Math.min(...ys)) / 192;
+    expect(tall).toBeGreaterThan(0.06);
+    expect(tall).toBeLessThan(0.2);
+    const turns = ys
+      .slice(16)
+      .map((y, i) => y - (ys[i] ?? 0))
+      .filter((step) => Math.abs(step) > 1.5)
+      .map(Math.sign);
+    expect(turns.filter((one, i) => i > 0 && one !== turns[i - 1]).length).toBeLessThanOrEqual(3);
+  });
+
   test("lines: the scan travels across them, and the other way with a speed below 0", async ({
     page,
   }) => {
@@ -191,22 +221,26 @@ test.describe("US-MOT-54 scan-sweep: what each style shows", () => {
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
     await page.mouse.click(box.x + box.width * 0.3, box.y + box.height * 0.5);
-    const columns: number[] = [];
+    /** How far from the click, in columns, the light has come at each look until it is gone. */
+    const reached: number[] = [];
     await expect
       .poll(
         async () => {
           const more = lightness(await patches(field, 96, 48)).map(
             (value, i) => value - (rest[i] ?? 0),
           );
-          const lit = more.flatMap((value, i) => (value > 8 ? [i % 96] : []));
-          if (lit.length > 1) columns.push(Math.max(...lit) - Math.min(...lit));
-          return Math.max(...columns, 0) - (columns[0] ?? 0);
+          const lit = more.flatMap((value, i) =>
+            value > 8 ? [Math.abs((i % 96) - 0.3 * 96)] : [],
+          );
+          if (lit.length > 0) reached.push(Math.max(...lit));
+          return reached.length > 0 && lit.length === 0;
         },
-        { intervals: [60], timeout: 3_000 },
+        { intervals: [60], timeout: 6_000 },
       )
-      .toBeGreaterThanOrEqual(12);
-    // The lines at the far side were never lit.
-    expect(Math.max(...columns)).toBeLessThan(90);
+      .toBe(true);
+    // It went well past the hand's own reach, and never to the far side.
+    expect(Math.max(...reached)).toBeGreaterThan(15);
+    expect(Math.max(...reached)).toBeLessThan(62);
   });
 
   test("draws in the theme's colours, and again when the mode or a colour changes", async ({
