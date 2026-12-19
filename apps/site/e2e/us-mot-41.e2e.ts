@@ -4,6 +4,8 @@ import { fetchItem, itemResult, resolveRegistry } from "@kolamui/registry";
 import { expect, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
+import type { PlaygroundControl } from "../src/lib/live-playground/controls";
+import { playgroundVariants, variantControls } from "../src/lib/live-playground/variants";
 import {
   expectCode,
   onCode,
@@ -64,9 +66,13 @@ const reducedLines: Record<string, string> = {
 for (const { name } of galleryEffects) {
   const file = new URL(`../public/r-staging/${name}.json`, import.meta.url);
   const { meta } = JSON.parse(readFileSync(file, "utf8")) as {
-    meta: { controls: { label: string }[]; reducedMotion: string };
+    meta: { controls: PlaygroundControl[]; reducedMotion: string };
   };
-  controlLabels[name] ??= meta.controls.map((control) => control.label);
+  // An item that is several things shows only the controls the one it starts as uses.
+  const start = Object.fromEntries(meta.controls.map((control) => [control.prop, control.default]));
+  controlLabels[name] ??= variantControls(playgroundVariants[name], meta.controls, start).map(
+    (control) => control.label,
+  );
   reducedLines[name] ??=
     `Reduced motion: ${meta.reducedMotion.charAt(0).toLowerCase()}${meta.reducedMotion.slice(1)}`;
 }

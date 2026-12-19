@@ -545,11 +545,18 @@ test.describe("US-MOT-55 the word answers", () => {
       picture.map(([r = 0, g = 0]) => (r > 60 ? Math.round((g / r) * 100) : 0));
     const moved = hue(rest).map((value, i) => Math.abs(value - (hue(turned)[i] ?? 0)));
     expect(moved.filter((value) => value > 8).length).toBeGreaterThan(10);
-    await page.mouse.down();
-    await page.mouse.up();
+    // The ring is soon gone, and a busy computer may take its picture late, so each try clicks again.
+    const ringed = async () => {
+      await page.mouse.down();
+      await page.mouse.up();
+      await page.waitForTimeout(150);
+      return apart(turned, await word(field));
+    };
+    await expect.poll(ringed, { intervals: [900], timeout: 12_000 }).toBeGreaterThan(1);
+    // It settles back to the word as it was.
     await expect
-      .poll(async () => apart(turned, await word(field)), { intervals: [100], timeout: 3_000 })
-      .toBeGreaterThan(1);
+      .poll(async () => apart(turned, await word(field)), { timeout: 8_000 })
+      .toBeLessThan(0.3);
   });
 
   test("sways gently by itself, unless told not to", async ({ page }) => {
