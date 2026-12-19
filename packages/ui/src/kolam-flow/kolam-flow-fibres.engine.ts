@@ -17,7 +17,7 @@ vec3 ribbon(float x, float v, float r) {
   float which = uForm.x > 1.0 ? r / (uForm.x - 1.0) : 0.5;
   float own = rnd(ivec3(int(r), 5, int(uSeed)));
   float lean = (which - 0.5) * 2.0;
-  float y = 0.27 * lean * uSpace.x + 0.11 * sin(x * (0.9 + 1.1 * uForm.z) + own * 6.0 + t * (1.0 + own)) + 0.17 * lean * x;
+  float y = 0.27 * lean * uSpace.x + 0.11 * sin(x * (0.9 + 1.1 * uForm.z) + own * 6.0 + t * (1.0 + own)) + 0.22 * lean * x;
   float a = uForm.w * (x * 1.7 + 0.7 * sin(x * 1.3 + own * 9.0)) + uMore.x * t * 2.0 + own * 6.28 + 0.9;
   if (uLook.w == 0.0) a += (toFlow(uPointer.xy).x - x) * uPointer.z * 1.6 * exp(-abs(y - toFlow(uPointer.xy).y) / uReach);
   float w = v * 0.17;
@@ -46,11 +46,12 @@ void main() {
     vec2 d = q.xy - hand;
     q.xy += d * 0.4 * exp(-dot(d, d) / (uReach * uReach)) * uPointer.z;
     float blur = sharpAt(p.z) * uSpace.z * 13.0;
-    float r = (0.9 + 1.1 * fleck(6)) * q.z * uPx + blur * uPx;
+    float r = (0.5 + 0.5 * fleck(6)) * q.z * uPx + blur * 0.4 * uPx;
     vec2 k = vec2(corner / 2, corner % 2) * 2.0 - 1.0;
     vLine = vec4(k, -1.0, 0);
     float glint = 1.0 + uLook.y * 1.5 * sin(uTime * (0.8 + 2.0 * fleck(7)) + fleck(8) * 40.0);
-    vInk = vec4(ramp(fleck(9)), max(glint, 0.1) * 1.6 * uPx / (uPx + blur * 0.5 * uPx) * uDraw);
+    // It takes the colour of one of the ribbons.
+    vInk = vec4(uColors[int(fleck(9) * uCount)], max(glint, 0.1) / (1.0 + blur * 0.5) * uDraw);
     put(q.xy + k * (r + 1.0) / uResolution.y);
     return;
   }
@@ -99,7 +100,7 @@ uniform vec4 uDot, uLook;
 void main() {
   if (vLine.z < 0.0) {
     float r = length(vLine.xy);
-    light(vInk.rgb, 0.0, smoothstep(1.0, 0.6, r) * vInk.a * 0.6);
+    light(vInk.rgb, 0.0, exp(-3.5 * r * r) * smoothstep(1.0, 0.8, r) * vInk.a * 1.1);
     return;
   }
   float d = abs(vLine.x);
@@ -128,7 +129,8 @@ const fibres = (): FlowStyle => {
     paint,
     strips: ({ scene: { settings: look, coarse }, eased }) => {
       const steps = [110, 92, 74, 60, 48][eased] ?? 48;
-      const specks = look.dust * (coarse ? 140 : 280);
+      // A little at the default, and far more at the end of the slider.
+      const specks = look.dust ** 2 * (coarse ? 260 : 520);
       return [
         look.layers * look.fibresEach + Math.ceil((specks * corners) / (2 * (steps + 1))),
         steps,

@@ -489,7 +489,7 @@ export const kolamFlowStill = (look: KolamFlowLook): CSSProperties => {
     },
     pinched: {
       background: [
-        `radial-gradient(circle, ${tokenColor(look.coreColor)}, transparent 6%)`,
+        `radial-gradient(16% 3% at center, ${tokenColor(look.coreColor)}, transparent)`,
         ...Array.from({ length: Math.min(look.count, 12) }, (_, i) =>
           thread(look.angle + (i / Math.max(1, Math.min(look.count, 12) - 1) - 0.5) * 60, i),
         ),
@@ -507,14 +507,14 @@ export const kolamFlowStill = (look: KolamFlowLook): CSSProperties => {
     },
     flux: {
       background: [
-        ["20% 40%", 26],
-        ["72% 20%", 18],
-        ["60% 90%", 34],
-        ["95% 60%", 22],
+        ["20% 40%", 7],
+        ["72% 20%", 5],
+        ["60% 84%", 8],
+        ["90% 60%", 6],
       ]
         .map(
           ([place, size], i) =>
-            `radial-gradient(circle at ${place}, transparent ${Number(size) - 1}%, ${hue(i)} ${size}%, transparent ${Number(size) + 1}%)`,
+            `radial-gradient(circle at ${place}, transparent ${Number(size) - 0.4}%, ${hue(i)} ${size}%, transparent ${Number(size) + 0.4}%)`,
         )
         .join(", "),
       maskImage: "conic-gradient(black 20%, transparent 45%, black 70%, transparent)",

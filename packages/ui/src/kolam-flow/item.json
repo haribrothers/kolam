@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Kolam flow",
-  "summary": "Threads that flow behind the content in five styles: one folding sheet of hairlines, glowing threads that cross at one white-hot point, ribbons of fine dots at different depths, loose strokes of liquid light, and cords wound round each other. Drawn with WebGL2, with only the style shown loaded.",
+  "summary": "Threads that flow behind the content in five styles: one folding sheet of hairlines, glowing threads that swing wide and run together into one white flare, ribbons of fine dots at different depths, small strokes of liquid light, and cords wound round each other. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background", "light-pass"],
   "meta": {

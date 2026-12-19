@@ -58,22 +58,33 @@ test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
     expect(apart(seen[0] ?? [], seen[1] ?? [])).toBeGreaterThan(1);
   });
 
-  test("pinched: threads wide apart at both sides cross at one white-hot point", async ({
+  test("pinched: threads that swing high and low on both sides run together into one long white flare", async ({
     page,
   }) => {
     const picture = await patches(await openAlone(page, "kolam-flow", `style=pinched&${still}`));
     const light = lightness(picture);
     const brightest = light.indexOf(Math.max(...light));
-    expect(Math.abs((brightest % across) - across / 2 + 0.5)).toBeLessThanOrEqual(1);
+    expect(Math.abs((brightest % across) - across / 2 + 0.5)).toBeLessThanOrEqual(2);
     expect(Math.abs(Math.floor(brightest / across) - down / 2 + 0.5)).toBeLessThanOrEqual(1);
     const [r = 0, g = 0, b = 0] = picture[brightest] ?? [];
     expect(Math.max(r, g, b) - Math.min(r, g, b)).toBeLessThan(60);
-    // Beside the crossing only its own row is lit; near the sides most rows are.
+    // Beside the crossing only the rows next to it are lit. On both sides the threads swing up and
+    // down as far as about 40% of the box's height from its middle.
     const rows = (left: number, right: number) =>
       Array.from({ length: down }, (_, row) =>
         Math.max(...part(light, left, row / down, right, (row + 1) / down)),
-      ).filter((value) => value > 26).length;
-    expect(rows(0.1, 0.2)).toBeGreaterThan(rows(0.46, 0.54));
+      ).flatMap((value, row) => (value > 26 ? [row] : []));
+    expect(rows(0.46, 0.54).length).toBeLessThanOrEqual(4);
+    for (const side of [rows(0, 0.4), rows(0.6, 1)]) {
+      expect(side.length).toBeGreaterThanOrEqual(8);
+      expect(side[0]).toBeLessThanOrEqual(2);
+      expect(side.at(-1)).toBeGreaterThanOrEqual(9);
+    }
+    // The flare is far longer than it is high.
+    const bright = (value: number) => value > (light[brightest] ?? 0) * 0.45;
+    const along = part(light, 0.35, 5 / down, 0.65, 7 / down).filter(bright).length;
+    const up = part(light, 0.46, 0, 0.54, 1).filter(bright).length;
+    expect(along).toBeGreaterThan(up);
     expect(light.filter((value) => value < 26).length / light.length).toBeGreaterThan(0.4);
   });
 
@@ -92,12 +103,12 @@ test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
     expect(mean(teal)).toBeLessThan(mean(orange));
   });
 
-  test("flux: separate strokes over a ground that is mostly empty", async ({ page }) => {
+  test("flux: small strokes in every part of a ground that is mostly empty", async ({ page }) => {
     const light = lightness(
       await patches(await openAlone(page, "kolam-flow", `style=flux&${still}`)),
     );
-    expect(light.filter((value) => value < 28).length / light.length).toBeGreaterThan(0.35);
-    expect(Math.max(...light)).toBeGreaterThan(90);
+    expect(light.filter((value) => value < 28).length / light.length).toBeGreaterThan(0.6);
+    expect(Math.max(...light)).toBeGreaterThan(45);
     // Every quarter of the box has strokes.
     for (const [x, y] of [
       [0, 0],
@@ -105,7 +116,7 @@ test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
       [0, 0.5],
       [0.5, 0.5],
     ] as const)
-      expect(Math.max(...part(light, x, y, x + 0.5, y + 0.5))).toBeGreaterThan(40);
+      expect(Math.max(...part(light, x, y, x + 0.5, y + 0.5))).toBeGreaterThan(28);
   });
 
   test("twists: thick, solid cords with the ground between them", async ({ page }) => {

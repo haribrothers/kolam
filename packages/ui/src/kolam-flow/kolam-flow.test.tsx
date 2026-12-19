@@ -118,16 +118,18 @@ describe("US-MOT-46 KolamFlow", () => {
         expect(controlsByStyle[style], style).toContain(prop);
   });
 
-  it("draws about ninety threads, six that cross, and ribbons of 72 rows", () => {
+  it("draws about ninety threads, six that cross, 48 strokes, and ribbons of 72 rows", () => {
     const drawn = (style: Style, look: Partial<KolamFlowLook> = {}) => {
       const { play, log } = at(style, look);
       play(0.1);
       return log.instances;
     };
     expect(drawn("lines")).toBe(90);
-    // One more for the light of the crossing.
-    expect(drawn("pinched")).toBe(7);
-    expect(drawn("pinched", { crossings: 3 })).toBe(9);
+    // The flare is the threads themselves, so more crossings draw nothing more.
+    expect(drawn("pinched")).toBe(6);
+    expect(drawn("pinched", { crossings: 3 })).toBe(6);
+    // The magnet brings out the ones past the first 40.
+    expect(drawn("flux")).toBe(48);
     expect(drawn("fibres", { dust: 0 })).toBe(3 * 72);
     expect(drawn("twists", { count: 2 })).toBe(2 * 42);
   });

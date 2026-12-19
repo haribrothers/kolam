@@ -34,7 +34,7 @@ export const kolamFlowPresets = {
   },
   "seven-strings": {
     style: "pinched",
-    count: 14,
+    count: 7,
     crossings: 3,
     lineWidth: 1,
     angle: -24,
@@ -47,7 +47,7 @@ export const kolamFlowPresets = {
   },
   coir: {
     style: "fibres",
-    angle: -10,
+    angle: -15,
     lineWidth: 1.5,
     color: "chart-2",
     color2: "accent",
@@ -77,7 +77,7 @@ export const kolamFlowPresets = {
   quicksilver: {
     style: "flux",
     lineWidth: 8,
-    scale: 1.8,
+    scale: 1.05,
     turbulence: 0.7,
     edgeWidth: 1.2,
     glow: 0.25,
