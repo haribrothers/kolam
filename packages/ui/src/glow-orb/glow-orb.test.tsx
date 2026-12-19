@@ -207,9 +207,11 @@ describe("US-MOT-54 GlowOrb", () => {
   it("comes down in detail where the frames are late, but never in a small box", () => {
     const detail = (size: number) => {
       const { scene, painter } = at("soft", {}, { width: size, height: size });
-      const first = painter.detail?.(scene.settings) ?? 0;
+      const now = () =>
+        typeof painter.detail === "function" ? painter.detail(scene.settings) : Number.NaN;
+      const first = now();
       for (let frame = 0; frame < 40; frame++) painter.advance(0.06, scene);
-      return (painter.detail?.(scene.settings) ?? 0) / first;
+      return now() / first;
     };
     expect(detail(800)).toBeLessThan(1);
     expect(detail(64)).toBe(1);
