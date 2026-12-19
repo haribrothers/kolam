@@ -186,7 +186,7 @@ function PowderDriftScene() {
 function ColourWashScene() {
   return (
     <ColourWash className={heroBox}>
-      <HeroOverBackground title="In full colour" body="Three pools of your own theme." />
+      <HeroOverBackground title="In full colour" body="Your own theme, folded like silk." />
     </ColourWash>
   );
 }
