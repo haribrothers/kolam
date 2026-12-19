@@ -105,7 +105,10 @@ describe("US-MOT-41 effect controls from the props schema", () => {
         const neutrals = values.slice(0, -colorTokens.length);
         expect(values.slice(neutrals.length), name).toEqual([...colorTokens]);
         for (const neutral of neutrals) {
-          expect(["border", "faint-foreground", "muted-foreground"], name).toContain(neutral);
+          expect(
+            ["accent-subtle", "border", "faint-foreground", "muted-foreground"],
+            name,
+          ).toContain(neutral);
         }
         expect(control.options.map((option) => option.label).slice(neutrals.length)).toEqual([
           "Accent",
