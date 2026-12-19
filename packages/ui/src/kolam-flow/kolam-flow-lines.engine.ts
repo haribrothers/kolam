@@ -35,7 +35,7 @@ vec3 moved(float s, float v) {
   for (int i = 0; i < 3; i++) if (uWaves[i].z > 0.0) {
     float age = uWaves[i].z;
     vec2 from = toFlow(uWaves[i].xy);
-    float off = abs(p.x - from.x) - age * 1.1 + 0.05;
+    float off = abs(p.x - from.x) - 1.2 * ran(age) + 0.05;
     float swell = bell(off / 0.16) * exp(-age * 0.7) * smoothstep(0.0, 0.12, age);
     p.y -= swell * 0.1 * sin(off * 14.0 + 1.0) * (1.0 + 0.5 * v);
     lit += swell;

@@ -24,6 +24,8 @@ float side() { return float(gl_VertexID % 2) * 2.0 - 1.0; }
 float px() { return uPx / uResolution.y; }
 float halfway() { return 0.5 * (aspect() * abs(uTurn.x) + abs(uTurn.y)) / uScale; }
 vec2 toFlow(vec2 p) { return transpose(turn()) * (p - 0.5 * vec2(aspect(), 1.0)) / uScale; }
+// How far a click's pulse has run. It is slower in a narrow box, where it would soon be gone.
+float ran(float age) { return age * 0.9 * min(1.0, halfway() * 1.6); }
 float bell(float x) { return exp(-x * x); }
 float own(int n) { return rnd(ivec3(gl_InstanceID, n, int(uSeed))); }
 void put(vec2 p) {

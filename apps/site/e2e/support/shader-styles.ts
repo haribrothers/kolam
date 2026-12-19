@@ -24,6 +24,8 @@ export interface ShaderStyles {
   presets: Readonly<Record<string, object>>;
   controls: z.ZodObject;
   controlsByStyle: Readonly<Record<string, readonly string[]>>;
+  /** Controls that mean something only while another prop has this value. */
+  onlyWith?: { prop: string; value: string; controls: readonly string[] };
 }
 
 const titled = (name: string) =>
@@ -63,11 +65,17 @@ export function testShaderStyles({
   presets,
   controls,
   controlsByStyle,
+  onlyWith,
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
   const kinds = styles.map((name) => ({ name, url: `${address}?style=${name}` }));
   const named = Object.keys(presets).map((name) => ({ name, url: `${address}?preset=${name}` }));
+  /** Those controls of a style, or none if its own preset shows them already. */
+  const needy = (style: string) => {
+    const home = presets[homes[style] ?? ""] as Record<string, unknown> | undefined;
+    return onlyWith && home?.[onlyWith.prop] !== onlyWith.value ? onlyWith.controls : [];
+  };
   const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
 
   test.describe(`US-MOT-46 ${item}: every style`, () => {
@@ -147,6 +155,7 @@ export function testShaderStyles({
       test(`${style}: every control it shows changes the picture`, async ({ page }) => {
         test.slow();
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
+        const needed = onlyWith ? `&${onlyWith.prop}=${onlyWith.value}` : "";
         const tries = (controlsByStyle[style] ?? [])
           .filter((name) => name !== "style" && !name.startsWith("quiet") && !moving.includes(name))
           .flatMap((name) => {
@@ -163,19 +172,26 @@ export function testShaderStyles({
                   : [true, false]));
             return values.map((value) => ({
               name,
-              url: `${address}?style=${style}&quietZone=off&${name}=${value}`,
+              needs: needy(style).includes(name),
+              url: `${address}?style=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
             }));
           });
-        const plain = { name: "", url: `${address}?style=${style}&quietZone=off` };
+        const plain = (needs: boolean) => ({
+          name: "",
+          needs,
+          url: `${address}?style=${style}&quietZone=off${needs ? needed : ""}`,
+        });
         const most: Record<string, number> = {};
-        let rest: number[][] = [];
-        for (const group of groupsOf([plain, ...tries], perPage)) {
+        const rest = new Map<boolean, number[][]>();
+        const first = needy(style).length > 0 ? [plain(false), plain(true)] : [plain(false)];
+        for (const group of groupsOf([...first, ...tries], perPage)) {
           const opened = await openTogether(page, group);
-          for (const { name, frame } of opened.frames) {
+          for (const [i, { name, frame }] of opened.frames.entries()) {
+            const needs = group[i]?.needs ?? false;
             await drawing(at(frame));
             const picture = await patches(at(frame));
-            if (name) most[name] = Math.max(most[name] ?? 0, apart(rest, picture));
-            else rest = picture;
+            if (name) most[name] = Math.max(most[name] ?? 0, apart(rest.get(needs) ?? [], picture));
+            else rest.set(needs, picture);
           }
           await page.unroute("**/library-rules");
         }
@@ -289,8 +305,15 @@ export function testShaderStyles({
         );
         const shown = await rail
           .locator("[data-control]")
-          .evaluateAll((all) => all.map((one) => one.getAttribute("data-control") ?? ""));
-        expect([...shown].sort(), style).toEqual([...(controlsByStyle[style] ?? [])].sort());
+          .evaluateAll((all) =>
+            all
+              .map((one) => one.getAttribute("data-control") ?? "")
+              .filter((name) => name !== "preset"),
+          );
+        const expected = (controlsByStyle[style] ?? []).filter(
+          (name) => !needy(style).includes(name),
+        );
+        expect([...shown].sort(), style).toEqual([...expected].sort());
       }
       await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
     });

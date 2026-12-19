@@ -5,7 +5,6 @@ import { colorTokens } from "../../system/color.ts";
 import { quietControls } from "../../system/quiet-controls.ts";
 
 export const controls = z.object({
-  // <controls>
   style: z
     .enum(["lines", "pinched", "fibres", "flux", "twists"])
     .default("lines")
@@ -401,6 +400,5 @@ export const controls = z.object({
     .multipleOf(1)
     .default(108)
     .meta({ label: "Seed", group: "Entrance" }),
-  // </controls>
   ...quietControls,
 });

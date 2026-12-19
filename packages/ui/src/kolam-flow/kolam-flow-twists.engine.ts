@@ -33,7 +33,7 @@ void main() {
   push += near * 0.9;
   lit += near * 0.5;
   for (int i = 0; i < 3; i++) if (uWaves[i].z > 0.0) {
-    float off = abs(x - toFlow(uWaves[i].xy).x) - uWaves[i].z * 0.9;
+    float off = abs(x - toFlow(uWaves[i].xy).x) - ran(uWaves[i].z);
     float go = bell(off / 0.14) * exp(-uWaves[i].z * 0.6);
     push += go * 0.8;
     lit += go * 0.8;

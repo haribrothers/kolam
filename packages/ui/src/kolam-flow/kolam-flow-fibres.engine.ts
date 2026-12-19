@@ -4,6 +4,9 @@
 import { clamp } from "../../lib/background/background";
 import { type FlowStyle, flowPainter } from "./kolam-flow.engine";
 
+/** The corners one speck of dust takes up in its strip. */
+const corners = 6;
+
 // uForm: ribbons, rows each, wave count, twist. uMore: roll, drift, cut ends, volume.
 // uSpace: spread, recede, blur, the depth that is sharp. uLook: fold light, sparkle, how the colours
 // run, pointer effect. uDot: what a row is made of, dot spacing, and the ribbon the pointer is on.
@@ -32,18 +35,22 @@ void main() {
   float rows = uForm.x * uForm.y;
   vec2 hand = toFlow(uPointer.xy);
   if (float(gl_InstanceID) >= rows) {
-    // Dust, each speck a soft square at a depth of its own.
-    vec3 p = vec3((own(1) * 2.0 - 1.0) * (halfway() + 0.2), (own(2) - 0.5) * 1.2, (own(3) - 0.5) * 1.7);
-    p.xy += 0.05 * vec2(sin(uTime * 0.2 + own(4) * 40.0), cos(uTime * 0.17 + own(5) * 40.0));
+    // Dust, each speck a soft square at a depth of its own. A strip holds many: six corners each,
+    // the first and the last twice, so nothing shows between one speck and the next.
+    ivec3 speck = ivec3(gl_InstanceID, gl_VertexID / ${corners}, int(uSeed) * 16);
+    int corner = clamp(gl_VertexID % ${corners} - 1, 0, 3);
+    #define fleck(n) rnd(speck + ivec3(0, 0, n))
+    vec3 p = vec3((fleck(1) * 2.0 - 1.0) * (halfway() + 0.2), (fleck(2) - 0.5) * 1.2, (fleck(3) - 0.5) * 1.7);
+    p.xy += 0.05 * vec2(sin(uTime * 0.2 + fleck(4) * 40.0), cos(uTime * 0.17 + fleck(5) * 40.0));
     vec3 q = seen(p);
     vec2 d = q.xy - hand;
     q.xy += d * 0.4 * exp(-dot(d, d) / (uReach * uReach)) * uPointer.z;
     float blur = sharpAt(p.z) * uSpace.z * 13.0;
-    float r = (0.9 + 1.1 * own(6)) * q.z * uPx + blur * uPx;
-    vec2 k = vec2(along() * 2.0 - 1.0, side());
+    float r = (0.9 + 1.1 * fleck(6)) * q.z * uPx + blur * uPx;
+    vec2 k = vec2(corner / 2, corner % 2) * 2.0 - 1.0;
     vLine = vec4(k, -1.0, 0);
-    float glint = 1.0 + uLook.y * 1.5 * sin(uTime * (0.8 + 2.0 * own(7)) + own(8) * 40.0);
-    vInk = vec4(ramp(own(9)), max(glint, 0.1) * 1.6 * uPx / (uPx + blur * 0.5 * uPx) * uDraw);
+    float glint = 1.0 + uLook.y * 1.5 * sin(uTime * (0.8 + 2.0 * fleck(7)) + fleck(8) * 40.0);
+    vInk = vec4(ramp(fleck(9)), max(glint, 0.1) * 1.6 * uPx / (uPx + blur * 0.5 * uPx) * uDraw);
     put(q.xy + k * (r + 1.0) / uResolution.y);
     return;
   }
@@ -65,7 +72,7 @@ void main() {
       float d = abs(seen(ribbon(from.x, 0.0, j)).y - from.y);
       if (d < best) { best = d; who = j; }
     }
-    float off = abs(a.x - from.x) - uWaves[i].z * 0.9;
+    float off = abs(a.x - from.x) - ran(uWaves[i].z);
     if (who == r) lit += 2.2 * bell(off / (off < 0.0 ? 0.2 : 0.05)) * exp(-uWaves[i].z * 0.7);
   }
   vec2 d = a.xy - hand;
@@ -118,10 +125,14 @@ const fibres = (): FlowStyle => {
   return {
     place,
     paint,
-    strips: ({ scene: { settings: look, coarse }, eased }) => [
-      look.layers * look.fibresEach + Math.round(look.dust * (coarse ? 140 : 280)),
-      eased > 2 ? 64 : 110,
-    ],
+    strips: ({ scene: { settings: look, coarse }, eased }) => {
+      const steps = [110, 92, 74, 60, 48][eased] ?? 48;
+      const specks = look.dust * (coarse ? 140 : 280);
+      return [
+        look.layers * look.fibresEach + Math.ceil((specks * corners) / (2 * (steps + 1))),
+        steps,
+      ];
+    },
     uniforms: ({ now, scene: { settings: look }, seconds, fresh }) => {
       const turn = (look.angle * Math.PI) / 180;
       const y = ((now.y - 0.5) * Math.cos(turn) - (now.x - 0.9) * Math.sin(turn)) / look.scale;

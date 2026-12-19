@@ -28,7 +28,6 @@ export interface KolamFlowProps extends Omit<ComponentProps<"div">, "style" | "c
     | "quicksilver"
     | "jasmine-braid"
     | "temple-rope";
-  // <props>
   /**
    * One folding sheet of hairlines, glowing threads that cross at one point, ribbons of fine dots, loose strokes of liquid light, or wound cords.
    * @default "lines"
@@ -364,7 +363,6 @@ export interface KolamFlowProps extends Omit<ComponentProps<"div">, "style" | "c
    * @default 108
    */
   seed?: number;
-  // </props>
   /** How far it is softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected. */
   quietZone?: "soft" | "clear" | "off";
   /** How far the quiet zone reaches past the marked content, in px: 0 to 96. */
@@ -391,7 +389,6 @@ export type KolamFlowLook = Required<
 
 /** What each prop is when neither it nor the preset sets it. */
 export const kolamFlowDefaults: KolamFlowLook = {
-  // <defaults>
   style: "lines",
   quality: "medium",
   count: 90,
@@ -458,7 +455,6 @@ export const kolamFlowDefaults: KolamFlowLook = {
   clickEffect: true,
   entrance: true,
   seed: 108,
-  // </defaults>
 };
 
 /** How many of the colours each style uses. */
