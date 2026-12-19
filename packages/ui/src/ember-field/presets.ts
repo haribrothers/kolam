@@ -55,7 +55,7 @@ export const emberFieldPresets = {
   },
   hearth: {
     style: "currents",
-    glow: 0.14,
+    glow: 0.15,
     color: "chart-5",
     color2: "accent",
     color3: "chart-4",
@@ -63,7 +63,7 @@ export const emberFieldPresets = {
   "banked-coals": {
     style: "currents",
     finish: "crt",
-    glow: 0.14,
+    glow: 0.15,
     color: "chart-3",
     color2: "chart-2",
     color3: "transparent",

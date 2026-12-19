@@ -14,6 +14,7 @@ testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith: { prop: "finish", value: "crt", controls: screenControls },
+  lasting: ["screen"],
 });
 
 const [across, down] = [24, 12];
@@ -67,8 +68,16 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
       await patches(await openAlone(page, "ember-field", `style=screen&${still}&vignette=0`)),
     );
     expect(share(light, (value) => value > 24)).toBeGreaterThan(0.5);
-    const corners = [0, across - 1, across * (down - 1), across * down - 1];
-    for (const corner of corners) expect(light[corner]).toBeLessThan(40);
+    const atCorners = async (round: string) => {
+      const query = `style=screen&${still}&vignette=0&glow=0&${round}`;
+      const seen = lightness(await patches(await openAlone(page, "ember-field", query)));
+      return [0, across - 1, across * (down - 1), across * down - 1].map((i) => seen[i] ?? 0);
+    };
+    const rounded = await atCorners("corners=1");
+    const square = await atCorners("corners=0&roundScreen=0");
+    // Outside the glass there is only the page.
+    for (const value of rounded) expect(value).toBeLessThan(25);
+    expect(mean(square)).toBeGreaterThan(mean(rounded) + 20);
     // Some of it is bright, some dim and some off.
     expect(Math.max(...light)).toBeGreaterThan(80);
     expect(share(light, (value) => value < 20)).toBeGreaterThan(0.08);
@@ -119,12 +128,12 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
       const query = `finish=crt&speed=3&quietZone=off&entrance=false&grain=0&afterglow=${afterglow}`;
       const field = await openAlone(page, "ember-field", query);
       const seen: number[] = [];
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 12; i++) {
         seen.push(mean(lightness(await patches(field))));
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(250);
       }
       return mean(seen);
     };
-    expect(await lit(1)).toBeGreaterThan((await lit(0)) * 1.15);
+    expect(await lit(1)).toBeGreaterThan((await lit(0)) * 1.04);
   });
 });

@@ -26,6 +26,8 @@ export interface ShaderStyles {
   controlsByStyle: Readonly<Record<string, readonly string[]>>;
   /** Controls that mean something only while another prop has this value. */
   onlyWith?: { prop: string; value: string; controls: readonly string[] };
+  /** Styles whose click leaves another picture behind, such as a new channel. */
+  lasting?: readonly string[];
 }
 
 const titled = (name: string) =>
@@ -67,6 +69,7 @@ export function testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith,
+  lasting = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
@@ -240,6 +243,17 @@ export function testShaderStyles({
           touched = await settled(field);
         } while ((await width()) !== size);
         expect(apart(rest, touched), "the pointer").toBeGreaterThan(0.4);
+        const easesBack = async () => {
+          await away();
+          await expect
+            .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+            .toBeLessThan(apart(rest, touched) / 3);
+        };
+        if (lasting.includes(style)) {
+          await easesBack();
+          await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6);
+          touched = await settled(field);
+        }
         await page.mouse.down();
         await page.mouse.up();
         await expect
@@ -249,10 +263,8 @@ export function testShaderStyles({
             timeout: 3_000,
           })
           .toBeGreaterThan(0.4);
-        await away();
-        await expect
-          .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
-          .toBeLessThan(apart(rest, touched) / 3);
+        if (lasting.includes(style)) return;
+        await easesBack();
       });
 
     test("a tap does it on a touch screen, in every style", async ({ browser }) => {
