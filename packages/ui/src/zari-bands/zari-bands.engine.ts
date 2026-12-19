@@ -124,7 +124,7 @@ void main() {
 }`;
 
 /** Seconds the light takes to sweep in. */
-const sweepSeconds = 2.2;
+const sweepSeconds = 1.5;
 
 /** Draws the bands, or nothing without WebGL2. */
 export const createZariBands = (
