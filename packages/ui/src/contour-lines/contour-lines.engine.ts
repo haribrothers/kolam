@@ -1,169 +1,128 @@
-// Draws the map on a 2D canvas. The land is a few long waves laid over each other, so its height
-// anywhere is cheap to work out; a grid over it says where each line crosses.
-import {
-  canvasPainter,
-  inkOf,
-  mixRgb,
-  type PainterMoment,
-  type Rgb,
-  scatter,
-  smooth,
-  tokenSeconds,
-} from "../../lib/background/background";
+// What both views of the land share: how high it is anywhere, the sheet of points laid over it, and
+// the line drawn at each height. The graphics card works out every height, so the land can drift
+// and change shape while only a few numbers are sent to it.
+import { shaderProgram, tokenSeconds } from "../../lib/background/background";
+import { lightFragment, lightKit, lightPainter } from "../../lib/light-pass/light-pass";
 import { tokenColor } from "../../system/color";
 import type { ContourLinesLook } from "./styles";
 
-const round = Math.PI * 2;
-const black: Rgb = [0, 0, 0];
-/** Seconds until the land is back where it started. */
-const lapSeconds = 90;
-/** The grid's step, in px. */
-const step = 10;
+/** Points across and down the sheet at each quality, and once for each step a slow card takes. */
+const meshes = { low: [150, 130], medium: [240, 210], high: [340, 300] } as const;
 
-/** The waves the land is made of: which way each runs, how long it is and how fast it moves. */
-const waves = Array.from({ length: 8 }, (_, wave) => {
-  const angle = (wave / 8) * Math.PI + scatter(wave, 1) * 0.4;
-  const turns = (0.75 + 0.9 * scatter(wave, 2)) * round;
-  return {
-    x: Math.cos(angle) * turns,
-    y: Math.sin(angle) * turns,
-    from: scatter(wave, 3) * round,
-    // A whole number of times each lap, so the laps join.
-    laps: (1 + Math.floor(scatter(wave, 4) * 3)) * (wave % 2 ? -1 : 1),
-    high: 1 / (1 + wave * 0.12),
-  };
-});
-const highest = 2.4 * Math.sqrt(waves.reduce((sum, { high }) => sum + (high * high) / 2, 0));
-
-interface Moment extends PainterMoment {
-  /** How long the land has been moving: it waits for the lines to be drawn. */
-  land: number;
+/**
+ * `land(p)` is the height at a place, about 0 to 1: long hills, smaller ones on them, and fine
+ * folds by `detail`. Each layer slides its own way, which is what changes the land's shape.
+ * `touch(d, r)` is 1 at a place that is touched and eases to 0 at about `r` from it.
+ */
+const ground = `${lightKit}
+uniform vec2 uCells, uDrift;
+uniform vec4 uLand, uTouch;
+uniform float uDraw;
+out vec4 vLand;
+out vec3 vPlace;
+float soft(vec2 p, int layer) {
+  vec2 c = floor(p);
+  vec2 f = p - c;
+  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  ivec3 i = ivec3(c, layer + int(uSeed) * 7);
+  return mix(mix(rnd(i), rnd(i + ivec3(1, 0, 0)), f.x), mix(rnd(i + ivec3(0, 1, 0)), rnd(i + ivec3(1, 1, 0)), f.x), f.y);
 }
+float land(vec2 p) {
+  p = p / uLand.x + uDrift;
+  float t = uTime * uLand.y * 0.09;
+  p += 0.35 * vec2(soft(p * 0.7 + t * 0.5, 5), soft(p * 0.7 - t * 0.4, 6));
+  float h = soft(p * 0.8 + vec2(t, -t * 0.6), 1) * 0.62 + soft(p * 1.7 - vec2(t * 0.8, t), 2) * 0.28;
+  h += (soft(p * 3.9 + vec2(-t, t * 1.3), 3) - 0.4) * 0.13 * uLand.z + (soft(p * 8.3 - t, 4) - 0.4) * 0.05 * uLand.z * max(uLand.z - 0.8, 0.0);
+  h = smoothstep(0.14, 0.88, h);
+  return h * (0.38 + 0.8 * h);
+}
+float touch(vec2 d, float r) { return exp(-dot(d, d) / (r * r)); }
+`;
 
-/** Where each height's line runs: short pieces, as x, y, x, y. */
-const trace = (look: ContourLinesLook, width: number, height: number, land: number): number[][] => {
-  const [cols, rows] = [Math.ceil(width / step) + 1, Math.ceil(height / step) + 1];
-  const ground = new Float32Array(cols * rows);
-  for (const wave of waves) {
-    const turn = wave.from + (land / lapSeconds) * wave.laps * round;
-    // sin(a + b), with a worked out once a column and b once a row.
-    const across = Array.from({ length: cols }, (_, col) => {
-      const at = (col * step * wave.x) / look.scale + turn;
-      return [Math.sin(at) * wave.high, Math.cos(at) * wave.high] as const;
-    });
-    for (let row = 0; row < rows; row++) {
-      const down = (row * step * wave.y) / look.scale;
-      const [sin, cos] = [Math.sin(down), Math.cos(down)];
-      for (const [col, [a, b]] of across.entries())
-        ground[row * cols + col] = (ground[row * cols + col] ?? 0) + a * cos + b * sin;
-    }
-  }
-  const pieces: number[][] = Array.from({ length: look.lines }, () => []);
-  // Each height is a whole number here, so a cell knows which lines cross it.
-  const at = (index: number) => ((ground[index] ?? 0) / highest / 2 + 0.5) * look.lines - 0.5;
-  for (let row = 0; row < rows - 1; row++) {
-    for (let col = 0; col < cols - 1; col++) {
-      const corner = row * cols + col;
-      const [a, b, c, d] = [at(corner), at(corner + 1), at(corner + cols + 1), at(corner + cols)];
-      const last = Math.min(look.lines - 1, Math.floor(Math.max(a, b, c, d)));
-      for (let line = Math.max(0, Math.ceil(Math.min(a, b, c, d))); line <= last; line++) {
-        const [x, y] = [col * step, row * step];
-        const own = pieces[line];
-        // In order round the cell: its top, right, bottom and left sides.
-        const start = own?.length ?? 0;
-        if (a < line !== b < line) own?.push(x + ((line - a) / (b - a)) * step, y);
-        if (b < line !== c < line) own?.push(x + step, y + ((line - b) / (c - b)) * step);
-        if (d < line !== c < line) own?.push(x + ((line - d) / (c - d)) * step, y + step);
-        if (a < line !== d < line) own?.push(x, y + ((line - a) / (d - a)) * step);
-        // A line touching a corner exactly can leave half a piece, which is dropped.
-        if (own && (own.length - start) % 4) own.length = start;
-      }
-    }
-  }
-  return pieces;
-};
+/**
+ * `vLand` is the height, the light the pointer or a click adds, how far off it is from 0 to 1, and
+ * the height the pointer is at; `vPlace` is the place on the land and how much the pointer is there.
+ * `stroke(w)` is how much of a line `w` px wide covers the pixel: where lines crowd closer than the
+ * pixels can show, it eases to their average, so far hills shimmer with none of them.
+ */
+const lines = `${lightFragment}
+uniform vec4 uLines, uTouch;
+uniform float uDraw;
+in vec4 vLand;
+in vec3 vPlace;
+float level, strong;
+float stroke(float w) {
+  float l = vLand.x * uLines.x;
+  float per = max(fwidth(l), 1e-4);
+  level = floor(l + 0.5);
+  strong = uLines.z * (1.0 - step(0.5, mod(level, 5.0)));
+  w = max(w * uLines.y * mix(1.0, 1.8, strong) * uPx, 1.0);
+  float line = clamp(0.5 * w + 0.5 - abs(l - level) / per, 0.0, 1.0);
+  return level < 0.5 ? 0.0 : mix(line, min(w * per, 1.0) * 0.5, smoothstep(0.25, 0.7, per));
+}
+// The lines at the pointer's own height, right round their hill.
+float traced() { return uTouch.x == 1.0 ? exp(-pow((vLand.x - vLand.w) * 14.0, 2.0)) * vPlace.z : 0.0; }
+`;
 
-/** Joins short pieces into whole lines, so that each can be drawn from its start to its end. */
-const joined = (pieces: number[]): number[][] => {
-  const key = (x: number, y: number) => x * 8192 + y;
-  const ends = new Map<number, number[]>();
-  for (let at = 0; at < pieces.length; at += 2) {
-    const place = key(pieces[at] ?? 0, pieces[at + 1] ?? 0);
-    const here = ends.get(place);
-    if (here) here.push(at);
-    else ends.set(place, [at]);
-  }
-  const used = new Set<number>();
-  const follow = (from: number): number[] => {
-    const line = [pieces[from] ?? 0, pieces[from + 1] ?? 0];
-    for (let at: number | undefined = from; at !== undefined; ) {
-      // The other end of this piece, then the piece that carries on from there.
-      const end: number = at % 4 ? at - 2 : at + 2;
-      used.add(Math.floor(at / 4));
-      const [x, y]: number[] = [pieces[end] ?? 0, pieces[end + 1] ?? 0];
-      line.push(x ?? 0, y ?? 0);
-      at = ends.get(key(x ?? 0, y ?? 0))?.find((next) => !used.has(Math.floor(next / 4)));
-    }
-    return line;
-  };
-  const lines: number[][] = [];
-  // Lines that leave the box first, from where they enter, then the closed ones.
-  for (const alone of [true, false])
-    for (const here of ends.values())
-      for (const at of here)
-        if (!used.has(Math.floor(at / 4)) && (!alone || here.length === 1)) lines.push(follow(at));
-  return lines;
-};
-
-/** Draws the contour lines. */
-export const createContourLines = (canvas: HTMLCanvasElement) => {
-  let whole: number[][][] | undefined;
-  return canvasPainter<ContourLinesLook, Moment>(canvas, {
-    start: () => ({ time: 0, land: 0 }),
-    rest: Number.POSITIVE_INFINITY,
-    colors: ({ color, color2 }) => [color, color2].map(tokenColor),
-    period: ({ speed }) => (speed > 0 ? lapSeconds / speed : undefined),
-    prepare() {
-      whole = undefined;
-    },
-    advance(seconds, { settings }, moment) {
-      if (moment.time > tokenSeconds(canvas, "--duration-trace", 1.2))
-        moment.land += seconds * settings.speed;
-    },
-    paint(pen, { settings: look, palette, width, height, still }, time, { land }) {
-      const [low = black, high = black] = palette.colors;
-      const share = time / tokenSeconds(canvas, "--duration-trace", 1.2);
-      const pieces = trace(look, width, height, still ? 0 : land);
-      if (share < 1) whole ??= pieces.map(joined);
-      else whole = undefined;
-      pen.lineCap = "round";
-      for (const [line, own] of pieces.entries()) {
-        if (!own.length) continue;
-        const main = line % 5 === 2;
-        pen.strokeStyle = inkOf(mixRgb(low, high, line / Math.max(1, look.lines - 1)));
-        pen.globalAlpha = look.strength * (main ? 1 : 0.6);
-        pen.lineWidth = look.lineWidth * (main ? 1.8 : 1);
-        pen.beginPath();
-        if (whole) {
-          for (const run of whole[line] ?? []) {
-            const points = run.length / 2 - 1;
-            const reach = smooth(share) * points;
-            pen.moveTo(run[0] ?? 0, run[1] ?? 0);
-            for (let point = 1; point < reach + 1 && point <= points; point++) {
-              // The last piece is drawn part of its way.
-              const part = Math.min(1, reach + 1 - point);
-              const [x0 = 0, y0 = 0, x = 0, y = 0] = run.slice(point * 2 - 2, point * 2 + 2);
-              pen.lineTo(x0 + (x - x0) * part, y0 + (y - y0) * part);
-            }
+/** Draws a view of the land. `place` is its vertex shader's main and `paint` its fragment's. */
+export const contourPainter = (
+  canvas: HTMLCanvasElement,
+  place: string,
+  paint: string,
+  uniforms: (look: ContourLinesLook, aspect: number) => Record<string, number | number[]>,
+) =>
+  lightPainter<ContourLinesLook>(
+    canvas,
+    (gl) => {
+      const program = shaderProgram(gl, lines + paint, ground + place);
+      if (!program) return undefined;
+      const buffer = gl.createBuffer();
+      let mesh = [0, 0];
+      const lay = (cols: number, rows: number) => {
+        if (mesh[0] === cols && mesh[1] === rows) return;
+        mesh = [cols, rows];
+        const corners = new Uint32Array(cols * rows * 6);
+        let at = 0;
+        for (let row = 0; row < rows; row++)
+          for (let col = 0; col < cols; col++) {
+            const a = row * (cols + 1) + col;
+            const b = a + cols + 1;
+            for (const corner of [a, a + 1, b, b, a + 1, b + 1]) corners[at++] = corner;
           }
-        } else {
-          for (let at = 0; at < own.length; at += 4) {
-            pen.moveTo(own[at] ?? 0, own[at + 1] ?? 0);
-            pen.lineTo(own[at + 2] ?? 0, own[at + 3] ?? 0);
-          }
-        }
-        pen.stroke();
-      }
+        gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners, gl.STATIC_DRAW);
+      };
+      return {
+        colors: ({ color, color2 }) => [color, color2].map(tokenColor),
+        paint({ now, scene, eased, use, sheet }) {
+          const { settings: look, still } = scene;
+          const [cols, rows] = meshes[look.quality];
+          const share = 1 / (1 + eased * 0.4);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffer);
+          lay(Math.round(cols * share), Math.round(rows * share));
+          const drawn = now.age / tokenSeconds(canvas, "--duration-trace", 1.2);
+          const way = { toward: [0, 1], away: [0, -1], left: [1, 0], right: [-1, 0] }[look.heading];
+          use(program, {
+            uCells: mesh,
+            uDrift: way.map((one) => one * now.time * 0.16),
+            uLand: [look.scale, look.change, look.detail * 2, 0],
+            uLines: [look.lines, look.lineWidth, look.strongLines ? 1 : 0, 0],
+            uTouch: [
+              ["raise", "trace", "light"].indexOf(look.pointerEffect),
+              look.trail,
+              look.clickStyle === "hill" ? 1 : 0,
+              0,
+            ],
+            uDraw: still || !look.entrance ? 1 : Math.min(1, drawn / 1.6),
+            ...uniforms(look, sheet.width / sheet.height),
+          });
+          gl.enable(gl.DEPTH_TEST);
+          gl.drawElements(gl.TRIANGLES, (mesh[0] ?? 0) * (mesh[1] ?? 0) * 6, gl.UNSIGNED_INT, 0);
+        },
+        release() {
+          gl.deleteBuffer(buffer);
+          program.release();
+        },
+      };
     },
-  });
-};
+    { depth: true, trail: 1.6, wave: 3.2 },
+  );

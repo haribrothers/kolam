@@ -3,12 +3,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { stubCanvas } from "../../test/canvas";
 import { observeScreen, systemReduces } from "../../test/effects";
-import { painterAt } from "../../test/painter";
+import { shaderAt } from "../../test/gl";
 
 import { ContourLines } from ".";
-import { createContourLines } from "./contour-lines.engine";
+import { createLandscape } from "./contour-lines-landscape.engine";
+import { createMap } from "./contour-lines-map.engine";
 import { controls } from "./controls";
-import { contourLinesPresets } from "./presets";
+import { contourLinesHomes, contourLinesPresets } from "./presets";
+import { type ContourLinesLook, contourLinesDefaults } from "./styles";
+import { controlsByView } from "./views";
+
+const engines = { landscape: createLandscape, map: createMap };
+const views = ["landscape", "map"] as const;
+type Around = Parameters<typeof shaderAt<ContourLinesLook>>[3];
+const at = (
+  view: (typeof views)[number],
+  look: Partial<ContourLinesLook> = {},
+  around: Around = {},
+) =>
+  shaderAt<ContourLinesLook>(
+    engines[view],
+    controls,
+    { ...contourLinesPresets[contourLinesHomes[view]], view, ...look },
+    around,
+  );
+const pointer = { x: 200, y: 100, vx: 0, vy: 0, inside: true };
 
 beforeEach(() => void stubCanvas());
 afterEach(() => {
@@ -30,12 +49,15 @@ describe("US-MOT-55 ContourLines", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it("stops off screen and in a hidden tab, and marks itself still with reduced motion", () => {
-    const { unmount } = render(<ContourLines data-testid="box" />);
+  it("stops off screen, in a hidden tab and when paused, and is still with reduced motion", () => {
+    const { rerender, unmount } = render(<ContourLines data-testid="box" />);
     const box = () => screen.getByTestId("box");
     expect(box()).toHaveAttribute("data-paused");
     act(() => observeScreen.show(box()));
     expect(box()).not.toHaveAttribute("data-paused");
+    rerender(<ContourLines paused data-testid="box" />);
+    expect(box()).toHaveAttribute("data-paused");
+    rerender(<ContourLines data-testid="box" />);
     act(() => observeScreen.hideTab());
     expect(box()).toHaveAttribute("data-paused");
     unmount();
@@ -44,63 +66,116 @@ describe("US-MOT-55 ContourLines", () => {
     expect(box()).toHaveAttribute("data-still");
   });
 
-  it("offers 4 presets, the first of them its defaults", () => {
+  it("offers 6 presets, the first its defaults, four of them landscapes", () => {
     expect(Object.keys(contourLinesPresets)).toEqual([
-      "nilgiri-map",
+      "nilgiri-dawn",
       "tea-slopes",
       "deccan-dusk",
+      "ladakh-night",
+      "nilgiri-map",
       "river-bed",
     ]);
+    const shown = Object.values(contourLinesPresets).map(
+      (preset: Partial<ContourLinesLook>) => preset.view ?? "landscape",
+    );
+    expect(shown.filter((view) => view === "landscape")).toHaveLength(4);
     expect(Object.values(contourLinesPresets)[0]).toEqual({});
+    expect(controls.parse({})).toMatchObject(contourLinesDefaults);
   });
 
-  it("shows a still SVG where a canvas can't be drawn, and logs nothing", async () => {
+  it("shows the landscape, or the view its prop or its preset names", () => {
+    const { rerender } = render(<ContourLines data-testid="box" />);
+    const view = () => screen.getByTestId("box").dataset.view;
+    expect(view()).toBe("landscape");
+    rerender(<ContourLines view="map" data-testid="box" />);
+    expect(view()).toBe("map");
+    rerender(<ContourLines preset="river-bed" data-testid="box" />);
+    expect(view()).toBe("map");
+    rerender(<ContourLines preset="river-bed" view="landscape" data-testid="box" />);
+    expect(view()).toBe("landscape");
+  });
+
+  it("gives the playground only the controls each view uses", () => {
+    expect(controlsByView.landscape).toContain("elevation");
+    expect(controlsByView.map).not.toContain("elevation");
+    expect(controlsByView.map).toContain("lines");
+  });
+
+  it("shows a still SVG in both its colours without WebGL2, and logs nothing", async () => {
     vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
     const error = vi.spyOn(console, "error");
     const warn = vi.spyOn(console, "warn");
-    render(<ContourLines data-testid="box" />);
-    const box = screen.getByTestId("box");
-    act(() => observeScreen.show(box));
-    await waitFor(() => expect(box.querySelector("[data-fallback]")).not.toBeNull());
-    expect(box.querySelector("canvas")).toBeNull();
-    const lines = box.querySelectorAll("svg[data-fallback] path");
-    expect(lines).toHaveLength(24);
-    expect(lines[0]).toHaveAttribute("stroke", "var(--faint-foreground)");
+    for (const view of views) {
+      const { unmount } = render(<ContourLines view={view} data-testid="box" />);
+      const box = screen.getByTestId("box");
+      act(() => observeScreen.show(box));
+      await waitFor(() => expect(box.querySelector("[data-fallback]")).not.toBeNull());
+      expect(box.querySelector("canvas")).toBeNull();
+      const lines = box.querySelectorAll("svg[data-fallback] path");
+      expect(lines).toHaveLength(view === "map" ? 28 : 24);
+      expect(lines[0]?.getAttribute("stroke")).toMatch(/var\(--.*var\(--/);
+      unmount();
+    }
     expect(error).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
   });
 
-  it("draws its lines on with the trace duration, then shifts slowly", () => {
-    const { play, draw } = painterAt(createContourLines, controls);
-    const drawn = () => draw("lineTo").length;
-    play(0.3);
-    const some = drawn();
-    play(0.5);
-    const more = drawn();
-    expect(more).toBeGreaterThan(some);
-    play(0.6);
-    expect(drawn()).toBeGreaterThan(more);
-    const places = () => draw("moveTo").map((call) => call.args);
-    const before = places();
-    play(0.5);
-    expect(places()).not.toEqual(before);
+  it("draws land that drifts toward the viewer and changes shape, its number of lines told", () => {
+    const { play } = at("landscape", { heading: "toward" });
+    const first = { ...play(0.1) };
+    const later = { ...play(2) };
+    expect(later.uDrift?.[1] ?? 0).toBeGreaterThan(first.uDrift?.[1] ?? 0);
+    expect(later.uTime).not.toEqual(first.uTime);
+    expect(later.uLines?.[0]).toBe(24);
+    expect(at("landscape", { heading: "away" }).play(1).uDrift?.[1]).toBeLessThan(0);
+    expect(at("landscape", { lines: 60 }).play(0.1).uLines?.[0]).toBe(60);
   });
 
-  it("has a line at each of 24 heights in the faint text colour, or as many as it is told", () => {
-    expect(controls.parse({})).toMatchObject({ lines: 24, color: "faint-foreground" });
-    const strokes = (lines: number) =>
-      painterAt(createContourLines, controls, { lines }, { still: true }).draw("stroke").length;
-    // The highest and the lowest may be off this piece of land.
-    expect(strokes(24)).toBeGreaterThan(12);
-    expect(strokes(24)).toBeLessThanOrEqual(24);
-    expect(strokes(60)).toBeGreaterThan(strokes(24));
-  });
+  for (const view of views) {
+    it(`${view}: follows the pointer with a trail, and eases back when it leaves`, () => {
+      const here = at(view, {}, { pointer });
+      const touched = here.play(1).uPointer ?? [];
+      expect(touched[0]).toBeCloseTo(0.5, 1);
+      expect(touched[1]).toBeCloseTo(0.25, 1);
+      expect(touched[2]).toBeGreaterThan(0.9);
+      here.scene.pointer = { ...pointer, x: 600 };
+      expect(here.play(0.2).uTrail?.[2]).toBeGreaterThan(0);
+      here.scene.pointer = { ...pointer, inside: false };
+      expect(here.play(3).uPointer?.[2]).toBeLessThan(0.01);
+      expect(at(view, { followPointer: false }, { pointer }).play(1).uPointer?.[2]).toBe(0);
+    });
 
-  it("shows every line from the start, still, with reduced motion", () => {
-    const { play, draw } = painterAt(createContourLines, controls, {}, { still: true });
-    const first = draw("lineTo").map((call) => call.args);
-    expect(first.length).toBeGreaterThan(500);
-    play(3);
-    expect(draw("lineTo").map((call) => call.args)).toEqual(first);
+    it(`${view}: a click sends one wave from where it was, and quick clicks don't pile up`, () => {
+      const { painter, scene, play } = at(view);
+      play(0.1);
+      painter.press?.(400, 100, scene);
+      painter.press?.(500, 100, scene);
+      const waves = play(0.5).uWaves ?? [];
+      expect(waves.slice(0, 2)).toEqual([1, 0.25]);
+      expect(waves[2]).toBeCloseTo(0.5, 1);
+      expect(waves[5]).toBe(0);
+      expect(play(4).uWaves?.every((value) => value === 0)).toBe(true);
+      const off = at(view, { clickEffect: false });
+      off.painter.press?.(400, 100, off.scene);
+      expect(off.play(0.2).uWaves?.[2]).toBe(0);
+    });
+
+    it(`${view}: shows every line from the start, still, with reduced motion`, () => {
+      const { play } = at(view, {}, { still: true, pointer });
+      const first = structuredClone(play(0.02));
+      expect(first.uDraw).toEqual([1]);
+      expect(first.uPointer?.[2]).toBe(0);
+      expect(play(3)).toEqual(first);
+    });
+  }
+
+  it("draws its lines on with the trace duration, unless the entrance is off", () => {
+    const { play } = at("map");
+    const some = play(0.4).uDraw?.[0] ?? 0;
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(1);
+    expect(play(0.4).uDraw?.[0]).toBeGreaterThan(some);
+    expect(play(2).uDraw?.[0]).toBe(1);
+    expect(at("map", { entrance: false }).play(0.02).uDraw?.[0]).toBe(1);
   });
 });
