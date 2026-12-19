@@ -35,6 +35,8 @@
     "./ember-field-looks": "./src/ember-field/looks.ts",
     "./kolam-flow-looks": "./src/kolam-flow/looks.ts",
     "./fabric-flow-looks": "./src/fabric-flow/looks.ts",
+    "./spectrum-looks": "./src/spectrum/looks.ts",
+    "./scan-sweep-looks": "./src/scan-sweep/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

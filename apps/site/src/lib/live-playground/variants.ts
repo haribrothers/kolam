@@ -4,6 +4,8 @@ import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-look
 import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
+import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
+import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
 /**
@@ -111,6 +113,23 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       drape: "kasavu-drape",
     },
     controls: fabricControls,
+  },
+  spectrum: {
+    prop: "style",
+    presets: {
+      pyramid: "gopuram-light",
+      burst: "festival-burst",
+      mosaic: "sheesh-mahal",
+      shards: "mica-drift",
+      refract: "temple-crystal",
+    },
+    controls: spectrumControls,
+    onlyWith: { printSize: { prop: "print", values: ["glyphs", "dots"] } },
+  },
+  "scan-sweep": {
+    prop: "style",
+    presets: { round: "lighthouse", lines: "night-tide" },
+    controls: scanControls,
   },
 };
 

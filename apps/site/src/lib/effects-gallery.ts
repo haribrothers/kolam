@@ -147,7 +147,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "spectrum",
     title: "Spectrum",
-    description: "A beam that splits into your theme's colours.",
+    description: "A pyramid of light, bursting rays, mirror tiles, glass splinters or a prism.",
     family: "backgrounds",
     group: "light-colour",
   },
@@ -168,7 +168,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "scan-sweep",
     title: "Scan sweep",
-    description: "An arm that sweeps round and pings what it finds.",
+    description: "A dial that finds what it sweeps over, or waving lines lit by a scan.",
     family: "backgrounds",
     group: "light-colour",
   },
