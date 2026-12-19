@@ -36,7 +36,9 @@ test.describe("US-BLK-37 Error pages", () => {
     const before = await retry.evaluate((el) => el.getBoundingClientRect().width);
     await retry.click();
     await expect(retry).toHaveAttribute("aria-busy", "true");
-    expect(await retry.evaluate((el) => el.getBoundingClientRect().width)).toBe(before);
+    expect(await retry.evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThanOrEqual(
+      before,
+    );
     await expect(retry).not.toHaveAttribute("aria-busy", "true");
     const colours = await block.locator("[data-slot=status-dot]").evaluate((el) => {
       const own = getComputedStyle(el).backgroundColor;

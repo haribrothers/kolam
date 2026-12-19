@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { contrastOf, gridOf, openBlock } from "./support/block-preview";
+import { contrastOf, gridOf, isDark, openBlock } from "./support/block-preview";
 
 const html = (page: Page) => page.locator("html");
 const card = (block: Locator, name: string) =>
@@ -128,7 +128,7 @@ test.describe("US-BLK-34 Theme and accent settings", () => {
     await expect(inside.locator("main[data-ready]")).toBeVisible();
     await block.locator("label", { hasText: "Dark" }).click();
     await expect(inside.locator("html")).toHaveAttribute("data-mode", "dark");
-    await expect(inside.locator("main")).toHaveCSS("color-scheme", "dark");
+    expect(await isDark(inside.locator("main"))).toBe(true);
     await block.getByRole("radio", { name: "Kumkum" }).click();
     await expect(inside.locator("html")).toHaveAttribute("data-accent", "kumkum");
     await block.locator("label", { hasText: "Compact" }).click();

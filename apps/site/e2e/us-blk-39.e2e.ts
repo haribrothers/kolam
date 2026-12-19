@@ -22,7 +22,7 @@ for (const [timezoneId, times] of [
       await expect(timer).toHaveText("5days22hours48min");
       await block.getByRole("button", { name: "Email me when it’s done" }).click();
       await expect(block.getByRole("button", { name: "We’ll email you" })).toBeDisabled();
-      await page.clock.fastForward("143:00:00");
+      await page.clock.fastForward(143 * 60 * 60 * 1000);
       await expect(block.getByText("In progress")).toBeVisible();
       await expect(timer).toHaveCount(0);
       expect(problems).toEqual([]);

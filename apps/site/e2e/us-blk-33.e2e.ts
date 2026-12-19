@@ -45,7 +45,7 @@ test.describe("US-BLK-33 Revenue, plan mix, customers and activity", () => {
     const tooltip = chart.locator("[data-slot=chart-tooltip]");
     const { x, y, right, height } = await place(chart);
     await page.mouse.move((x + right) / 2, y + height / 2);
-    await page.mouse.move(right - 2, y + height / 2);
+    await page.mouse.move(right - 16, y + height / 2);
     await expect(tooltip).toBeVisible();
     await expect(tooltip).toContainText("Nov 29");
     await expect(tooltip).toContainText("$3,581");
@@ -53,7 +53,7 @@ test.describe("US-BLK-33 Revenue, plan mix, customers and activity", () => {
     await page.mouse.move(2, 2);
     await expect(tooltip).toBeHidden();
     await chart.focus();
-    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("Home");
     await expect(tooltip).toContainText("Oct 31");
     await expect(tooltip).toContainText("$2,457");
     await expect(tooltip).toContainText("$2,316");

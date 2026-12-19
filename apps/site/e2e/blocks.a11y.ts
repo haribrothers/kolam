@@ -76,10 +76,10 @@ for (const scheme of ["light", "dark"] as const) {
     });
   }
 
-  test(`each block has no axe violations and never scrolls sideways · ${scheme}`, async ({
-    page,
-  }) => {
-    for (const block of blocks) {
+  for (const block of blocks) {
+    test(`${block} has no axe violations and never scrolls sideways · ${scheme}`, async ({
+      page,
+    }) => {
       for (const width of [390, 768, 1280]) {
         for (const dir of ["ltr", "rtl"]) {
           await page.setViewportSize({ width, height: 900 });
@@ -95,8 +95,8 @@ for (const scheme of ["light", "dark"] as const) {
           ).toBe(0);
         }
       }
-    }
-  });
+    });
+  }
 }
 
 test.describe("touch", () => {

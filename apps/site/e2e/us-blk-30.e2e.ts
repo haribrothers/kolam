@@ -33,7 +33,7 @@ test.describe("US-BLK-30 Collapsible app sidebar", () => {
     page,
   }) => {
     const block = await openBlock(page, "sidebar-02");
-    const tooltip = page.locator("[data-slot=tooltip]");
+    const tooltip = page.locator("[data-slot=tooltip][data-open]");
     const reports = block.getByRole("link", { name: "Reports" });
     await reports.hover();
     await page.waitForTimeout(500);
