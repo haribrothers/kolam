@@ -14,6 +14,8 @@ import { textContrast } from "./quiet";
 
 /** The browser tests every shader background with several styles passes, one set for each item. */
 export interface ShaderStyles {
+  /** The story its test names start with, US-MOT-46 unless told. */
+  story?: string;
   item: string;
   /** Its component's name in the code it shows. */
   component: string;
@@ -28,6 +30,11 @@ export interface ShaderStyles {
   onlyWith?: { prop: string; value: string; controls: readonly string[] };
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
+  /**
+   * Controls that a still frame in coarse patches can't show, such as how it leans to the pointer or
+   * a fine grain. The item's own tests look at these.
+   */
+  elsewhere?: readonly string[];
 }
 
 const titled = (name: string) =>
@@ -61,6 +68,7 @@ const moving = [
 ];
 
 export function testShaderStyles({
+  story = "US-MOT-46",
   item,
   component,
   mark,
@@ -70,6 +78,7 @@ export function testShaderStyles({
   controlsByStyle,
   onlyWith,
   lasting = [],
+  elsewhere = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
@@ -82,7 +91,7 @@ export function testShaderStyles({
   };
   const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
 
-  test.describe(`US-MOT-46 ${item}: every style`, () => {
+  test.describe(`${story} ${item}: every style`, () => {
     test.use({ viewport: libraryViewport });
 
     for (const scheme of ["light", "dark"] as const) {
@@ -161,7 +170,12 @@ export function testShaderStyles({
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
         const needed = onlyWith ? `&${onlyWith.prop}=${onlyWith.value}` : "";
         const tries = (controlsByStyle[style] ?? [])
-          .filter((name) => name !== "style" && !name.startsWith("quiet") && !moving.includes(name))
+          .filter(
+            (name) =>
+              name !== "style" &&
+              !name.startsWith("quiet") &&
+              ![...moving, ...elsewhere].includes(name),
+          )
           .flatMap((name) => {
             const field = (controls.shape[name] as z.ZodDefault).unwrap() as {
               options?: string[];
@@ -220,7 +234,7 @@ export function testShaderStyles({
     });
   });
 
-  test.describe(`US-MOT-46 ${item}: the pointer and a click`, () => {
+  test.describe(`${story} ${item}: the pointer and a click`, () => {
     test.use({ colorScheme: "dark" });
 
     for (const style of styles)
@@ -302,31 +316,37 @@ export function testShaderStyles({
     });
   });
 
-  test.describe(`US-MOT-46 ${item}: its playground`, () => {
+  test.describe(`${story} ${item}: its playground`, () => {
     test("shows only the controls the style uses, under headings", async ({ page }) => {
       await openAnimation(page, address);
       const rail = await showRail(page, "Props");
       expect(await rail.getByRole("heading", { level: 3 }).count()).toBeGreaterThan(4);
       for (const [index, style] of styles.entries()) {
         if (index > 0) {
-          await rail.getByRole("combobox", { name: "Style", exact: true }).click();
-          await page.getByRole("option", { name: titled(style), exact: true }).click();
+          // Two styles are a pair of buttons side by side, more of them a list.
+          const named = { name: titled(style), exact: true };
+          if (styles.length === 2) await rail.getByRole("radio", named).click();
+          else {
+            await rail.getByRole("combobox", { name: "Style", exact: true }).click();
+            await page.getByRole("option", named).click();
+          }
         }
         await expect(at(page)).toHaveAttribute(mark, style);
         await expect(rail.getByRole("combobox", { name: "Preset" })).toHaveText(
           titled(homes[style] ?? ""),
         );
-        const shown = await rail
-          .locator("[data-control]")
-          .evaluateAll((all) =>
+        const shown = () =>
+          rail.locator("[data-control]").evaluateAll((all) =>
             all
               .map((one) => one.getAttribute("data-control") ?? "")
-              .filter((name) => name !== "preset"),
+              .filter((name) => name !== "preset")
+              .sort(),
           );
         const expected = (controlsByStyle[style] ?? []).filter(
           (name) => !needy(style).includes(name),
         );
-        expect([...shown].sort(), style).toEqual([...expected].sort());
+        // The rail follows a moment after the stage.
+        await expect.poll(shown, { message: style }).toEqual([...expected].sort());
       }
       await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
     });
@@ -334,7 +354,7 @@ export function testShaderStyles({
 
   // The speed rule for every item measures the default only, so each style and preset is measured
   // here: 50 fps for five seconds and no long task, on a processor slowed four times.
-  test.describe(`US-MOT-46 ${item}: every preset keeps its speed`, () => {
+  test.describe(`${story} ${item}: every preset keeps its speed`, () => {
     test.describe.configure({ mode: "default", retries: 0 });
     test.use({ viewport: { width: 1280, height: 800 } });
 
