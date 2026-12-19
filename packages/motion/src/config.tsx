@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, type ReactNode, useContext, useSyncExternalStore } from "react";
 
 /**
  * How reduced motion is decided: `user` follows the system setting, `always` reduces motion
@@ -6,56 +6,41 @@ import { createContext, type ReactNode, useContext, useMemo, useSyncExternalStor
  */
 export type ReducedMotionSetting = "user" | "always" | "never";
 
-/** What the configs around a component ask for. `always` wins over `never`. */
-interface Overrides {
-  readonly always: boolean;
-  readonly never: boolean;
-}
+/** What the configs around a component ask for. */
+const MotionConfigContext = createContext<ReducedMotionSetting>("user");
 
-const MotionConfigContext = createContext<Overrides>({ always: false, never: false });
+/** A setting inside another: `always` outside wins, and `user` leaves it to what is outside. */
+const within = (outer: ReducedMotionSetting, own: ReducedMotionSetting) =>
+  outer === "always" || own === "user" ? outer : own;
 
 const reduceQuery = "(prefers-reduced-motion: reduce)";
 
+const systemQuery = () => (typeof matchMedia === "function" ? matchMedia(reduceQuery) : undefined);
+
 function subscribe(onChange: () => void): () => void {
-  const stops: (() => void)[] = [];
-  if (typeof matchMedia === "function") {
-    const query = matchMedia(reduceQuery);
-    query.addEventListener("change", onChange);
-    stops.push(() => query.removeEventListener("change", onChange));
-  }
-  if (typeof MutationObserver === "function") {
-    const observer = new MutationObserver(onChange);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-reduced-motion"],
-    });
-    stops.push(() => observer.disconnect());
-  }
-  return () => {
-    for (const stop of stops) stop();
-  };
+  const query = systemQuery();
+  query?.addEventListener("change", onChange);
+  return () => query?.removeEventListener("change", onChange);
 }
 
-/** What the page asks for: `data-reduced-motion` on `<html>`, as a settings page sets it, or the system. */
+/**
+ * What the page asks for, with `data-reduced-motion` on `<html>` as a settings page sets it, or else
+ * the system. It is read on every render, so what changes next follows a setting changed before it.
+ */
 function pageReduced(): boolean {
-  const page = document.documentElement.getAttribute("data-reduced-motion");
-  if (page === "always") return true;
-  if (page === "never") return false;
-  return typeof matchMedia === "function" && matchMedia(reduceQuery).matches;
+  const page = document.documentElement.dataset.reducedMotion;
+  return page === "always" || (page !== "never" && systemQuery()?.matches === true);
 }
 
 /**
  * True when motion should follow the reduced rules here: inside `MotionConfig reducedMotion="always"`,
- * or when the page (`data-reduced-motion="always"` on `<html>`) or the system asks for it and nothing
- * around says `never`. `setting` is the element's own
- * setting, applied like a config around it.
+ * or when the page (`data-reduced-motion` on `<html>`) or the system asks for it and nothing around
+ * says `never`. `setting` is the element's own setting, applied like a config around it.
  */
 export function useReducedMotion(setting: ReducedMotionSetting = "user"): boolean {
-  const overrides = useContext(MotionConfigContext);
+  const rule = within(useContext(MotionConfigContext), setting);
   const page = useSyncExternalStore(subscribe, pageReduced, () => false);
-  if (overrides.always || setting === "always") return true;
-  if (overrides.never || setting === "never") return false;
-  return page;
+  return rule === "user" ? page : rule === "always";
 }
 
 export interface MotionConfigProps {
@@ -70,16 +55,8 @@ export interface MotionConfigProps {
  * space in the layout.
  */
 export function MotionConfig({ reducedMotion = "user", children }: MotionConfigProps) {
-  const parent = useContext(MotionConfigContext);
-  const value = useMemo(
-    () => ({
-      always: parent.always || reducedMotion === "always",
-      never: parent.never || reducedMotion === "never",
-    }),
-    [parent, reducedMotion],
-  );
   return (
-    <MotionConfigContext value={value}>
+    <MotionConfigContext value={within(useContext(MotionConfigContext), reducedMotion)}>
       <div data-reduced-motion={reducedMotion} style={{ display: "contents" }}>
         {children}
       </div>

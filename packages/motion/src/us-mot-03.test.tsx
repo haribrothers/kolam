@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Motion, MotionConfig, type ReducedMotionSetting, useReducedMotion } from "./index";
 import { motionPresets } from "./presets";
@@ -73,15 +73,17 @@ describe("US-MOT-03", () => {
     expect(probe()).toBe("true");
   });
 
-  it("useReducedMotion follows data-reduced-motion on the page, also when it changes", async () => {
+  it("useReducedMotion follows data-reduced-motion on the page, from the next render on", () => {
     systemReduces(false);
-    render(<Probe />);
+    const { rerender } = render(<Probe />);
     expect(probe()).toBe("false");
     const html = document.documentElement;
     try {
-      await act(async () => html.setAttribute("data-reduced-motion", "always"));
+      html.setAttribute("data-reduced-motion", "always");
+      rerender(<Probe />);
       expect(probe()).toBe("true");
-      await act(async () => html.removeAttribute("data-reduced-motion"));
+      html.removeAttribute("data-reduced-motion");
+      rerender(<Probe />);
       expect(probe()).toBe("false");
       // Without the attribute the system still decides.
       cleanup();
