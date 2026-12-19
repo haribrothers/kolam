@@ -47,5 +47,5 @@ export const createLetters = (canvas: HTMLCanvasElement) =>
       one: [look.restOpacity, look.changeRate, look.smooth ? 1 : 0, look.centerFade],
       wide: 0.82,
     })),
-    { rest: true, floor: 0.75 },
+    { rest: true, floor: 0.58 },
   );
