@@ -21,6 +21,7 @@ import {
   skyHills,
   skyParts,
   skyStars,
+  sunAt,
 } from "./styles";
 
 /**
@@ -93,6 +94,7 @@ export function DaySky(props: DaySkyProps) {
   };
   const ink = (name: keyof typeof inks, share: number) =>
     `color-mix(in oklab, ${inks[name]} ${share}%, transparent)`;
+  const sun = sunAt(at);
   const moves = (way: string) => ({ "--k-way": `kolam-sky-${way}` }) as CSSProperties;
   return (
     <div
@@ -139,8 +141,24 @@ export function DaySky(props: DaySkyProps) {
             }}
           />
         ))}
-        <div className={styles.sun({ className: styles.moves() })} style={moves("across")}>
-          <div className={styles.moves()} style={moves("over")}>
+        <div
+          className={styles.sun({ className: styles.travels() })}
+          style={
+            {
+              ...moves("across"),
+              "--k-rest": `translateX(${sun.x.toFixed(2)}cqw)`,
+            } as CSSProperties
+          }
+        >
+          <div
+            className={styles.travels()}
+            style={
+              {
+                ...moves("over"),
+                "--k-rest": `translateY(${sun.y.toFixed(2)}cqh)`,
+              } as CSSProperties
+            }
+          >
             <div className={styles.light()} />
             <div className={styles.disc()} />
           </div>
@@ -149,10 +167,11 @@ export function DaySky(props: DaySkyProps) {
           {skyClouds.map(([x, y, width, drift]) => (
             <div
               key={x}
-              className={styles.hill({ className: styles.moves() })}
+              className={styles.hill({ className: styles.travels() })}
               style={
                 {
                   ...moves("cloud"),
+                  "--k-rest": `translateX(${(drift * at * 100).toFixed(2)}cqw)`,
                   "--k-drift": `${drift * 100}cqw`,
                   left: `${x * 100}%`,
                   top: `${y * 100}%`,

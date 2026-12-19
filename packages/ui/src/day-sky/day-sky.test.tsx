@@ -94,6 +94,10 @@ describe("US-MOT-59 DaySky", () => {
     systemReduces(true);
     const { unmount } = render(<DaySky data-testid="box" />);
     expect(layer()?.style.getPropertyValue("--k-at")).toBe("0.1500");
+    // The sun and the clouds stand at their places, with nothing left to move them.
+    const sun = layer()?.children[4] as HTMLElement;
+    expect(sun.style.getPropertyValue("--k-rest")).toBe("translateX(17.22cqw)");
+    expect(sun).toHaveClass("group-data-still/day-sky:animate-none", "motion-reduce:animate-none");
     expect(layer()?.children[0]).toHaveClass(
       "group-data-still/day-sky:[animation-play-state:paused]",
     );

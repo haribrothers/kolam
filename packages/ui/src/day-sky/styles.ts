@@ -16,6 +16,11 @@ export const daySkyStyles = tv({
     light:
       "absolute size-[calc(var(--k-sun)*6)] -translate-1/2 rounded-full bg-[radial-gradient(closest-side,color-mix(in_oklab,var(--k-sun-color)_60%,transparent),color-mix(in_oklab,var(--k-sun-color)_20%,transparent)_35%,transparent)]",
     hill: "absolute rounded-[50%]",
+    travels: [
+      "[transform:var(--k-rest)] animate-[var(--k-way)_var(--k-cycle)_linear_infinite] [animation-delay:calc(var(--k-cycle)*var(--k-at)*-1)]",
+      "group-data-paused/day-sky:[animation-play-state:paused] group-data-held/day-sky:[animation-play-state:paused]",
+      "group-data-still/day-sky:animate-none motion-reduce:animate-none",
+    ],
     moves: [
       "animate-[var(--k-way)_var(--k-cycle)_linear_infinite] [animation-delay:calc(var(--k-cycle)*var(--k-at)*-1)]",
       "group-data-paused/day-sky:[animation-play-state:paused] group-data-held/day-sky:[animation-play-state:paused]",
@@ -113,6 +118,12 @@ export const skyParts = {
 
 /** The sun rises and sets at these times, and stands highest halfway between. */
 export const sunTimes = { rise: 0.06, set: 0.88 } as const;
+
+/** Where the sun stands at a time of day, as percentages of the box, when nothing moves. */
+export const sunAt = (at: number): { x: number; y: number } => {
+  const along = Math.min(1, Math.max(0, (at - sunTimes.rise) / (sunTimes.set - sunTimes.rise)));
+  return { x: 8 + 84 * along, y: 112 - 94 * Math.sin(along * Math.PI) ** 0.75 };
+};
 
 /** The hour of the day that each share of the loop stands for, for the visitor's own clock. */
 const hours = [

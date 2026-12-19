@@ -10,6 +10,7 @@ import {
   skyHills,
   skyParts,
   skyStars,
+  sunAt,
   sunTimes,
 } from "./styles";
 
@@ -27,18 +28,20 @@ const shareAt = (steps: readonly (readonly [number, number])[], at: number) => {
 const up = bezier(0.3, 0.7, 0.6, 1);
 const down = bezier(0.4, 0, 0.7, 0.3);
 
-export const createFrame = elementsFrame<DaySkyLook, number | undefined>({
+export const createFrame = elementsFrame<DaySkyLook, { at: number; still: boolean } | undefined>({
   colors: ({ color, sunColor, duskColor, skyColor }) =>
     [color, sunColor, duskColor, skyColor].map(tokenColor),
   period: ({ follow, cycle }) => (follow === "loop" ? cycle : undefined),
   // Held at the visitor's time, or with reduced motion, it is where its layer says.
   read: (host) => {
     const layer = host.querySelector<HTMLElement>(":scope > [aria-hidden]");
-    const held = host.dataset.held !== undefined || host.dataset.still !== undefined;
-    return held && layer ? Number(layer.style.getPropertyValue("--k-at")) : undefined;
+    const still = host.dataset.still !== undefined;
+    return layer && (still || host.dataset.held !== undefined)
+      ? { at: Number(layer.style.getPropertyValue("--k-at")), still }
+      : undefined;
   },
   paint(pen, { time, own }, { settings: look, palette, width, height }) {
-    const at = own ?? (firstLight + time / look.cycle) % 1;
+    const at = own?.at ?? (firstLight + time / look.cycle) % 1;
     const [glow, sun, dusk, sky] = [0, 1, 2, 3].map(
       (index) => palette.colors[index] ?? palette.text,
     ) as [Rgb, Rgb, Rgb, Rgb];
@@ -73,7 +76,12 @@ export const createFrame = elementsFrame<DaySkyLook, number | undefined>({
     const along = Math.min(1, Math.max(0, (at - rise) / (set - rise)));
     const x = width * (0.08 + 0.84 * along);
     const y =
-      height * (along < 0.5 ? 1.12 - 0.94 * up(along * 2) : 0.18 + 0.94 * down(along * 2 - 1));
+      height *
+      (own?.still
+        ? sunAt(at).y / 100
+        : along < 0.5
+          ? 1.12 - 0.94 * up(along * 2)
+          : 0.18 + 0.94 * down(along * 2 - 1));
     pen.globalAlpha = look.strength;
     pool(x, y, look.sunSize * 3, look.sunSize * 3, [
       [0, ink(sun, 0.6)],
