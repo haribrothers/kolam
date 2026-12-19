@@ -1,6 +1,8 @@
 "use client";
 
+import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
 import { BeamLines } from "@internal/ui/components/beam-lines";
+import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
@@ -12,8 +14,10 @@ import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
+import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { JaliLight } from "@internal/ui/components/jali-light";
 import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamFlow } from "@internal/ui/components/kolam-flow";
@@ -21,6 +25,7 @@ import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
@@ -420,6 +425,54 @@ function DaySkyScene() {
   );
 }
 
+/** A weavers' co-op shop: cloth fills the hero row by row. */
+function LoomWeaveScene() {
+  return (
+    <LoomWeave speed="fast" className={heroBox}>
+      <HeroOverBackground title="Woven in Kanchipuram" body="Forty looms, one street." />
+    </LoomWeave>
+  );
+}
+
+/** A textile shop's hero: blocks stamp the cloth behind the headline. */
+function BlockPrintScene() {
+  return (
+    <BlockPrint once={false} size={52} className={heroBox}>
+      <HeroOverBackground title="Printed by hand" body="Every length is stamped twice." />
+    </BlockPrint>
+  );
+}
+
+/** A homeware sale's hero: ikat cushions, ikat background. */
+function IkatBandsScene() {
+  return (
+    <IkatBands size={70} className={heroBox}>
+      <HeroOverBackground
+        title="New in from Pochampally"
+        body="Cushions, runners and one long bolster."
+      />
+    </IkatBands>
+  );
+}
+
+/** A heritage hotel's hero: light falls through a carved screen. */
+function JaliLightScene() {
+  return (
+    <JaliLight className={heroBox}>
+      <HeroOverBackground title="Rooms round a courtyard" body="Built in 1780, quiet ever since." />
+    </JaliLight>
+  );
+}
+
+/** A home stay's hero: the floor is laid tile by tile. */
+function AthangudiTilesScene() {
+  return (
+    <AthangudiTiles once={false} size={56} className={heroBox}>
+      <HeroOverBackground title="A house in Karaikudi" body="Six rooms, one long verandah." />
+    </AthangudiTiles>
+  );
+}
+
 /** A landing page's "Trusted by" strip of made-up wordmarks, between two sections. */
 function MarqueeScene() {
   return (
@@ -814,6 +867,11 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "diya-lights": { Scene: DiyaLightsScene, plays: 7000 },
   "rain-ripples": { Scene: RainRipplesScene, plays: 7000 },
   "day-sky": { Scene: DaySkyScene, plays: 9000 },
+  "loom-weave": { Scene: LoomWeaveScene, plays: 9000 },
+  "block-print": { Scene: BlockPrintScene, plays: 7000 },
+  "ikat-bands": { Scene: IkatBandsScene, plays: 8000 },
+  "jali-light": { Scene: JaliLightScene, plays: 8000 },
+  "athangudi-tiles": { Scene: AthangudiTilesScene, plays: 7000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

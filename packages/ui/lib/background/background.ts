@@ -643,6 +643,51 @@ export const canvasPainter = <S, M extends PainterMoment = PainterMoment>(
   };
 };
 
+/**
+ * A picture drawn once to be stamped many times: `paint` gets a pen measured in CSS pixels, at
+ * `ratio` canvas pixels each.
+ */
+export const pictureOf = (
+  width: number,
+  height: number,
+  ratio: number,
+  paint: (pen: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement => {
+  const sheet = document.createElement("canvas");
+  sheet.width = Math.max(1, Math.round(width * ratio));
+  sheet.height = Math.max(1, Math.round(height * ratio));
+  const pen = sheet.getContext("2d");
+  if (pen) {
+    pen.setTransform(sheet.width / width, 0, 0, sheet.height / height, 0, 0);
+    paint(pen);
+  }
+  return sheet;
+};
+
+/**
+ * Whether an entrance has played to its end on this page before, in this session, and a way to
+ * note that it has. Where the browser keeps nothing, it always plays.
+ */
+export const entrance = (name: string): { played(): boolean; finish(): void } => {
+  const key = `kolam-played:${name}:${window.location.pathname}`;
+  return {
+    played() {
+      try {
+        return window.sessionStorage.getItem(key) !== null;
+      } catch {
+        return false;
+      }
+    },
+    finish() {
+      try {
+        window.sessionStorage.setItem(key, "1");
+      } catch {
+        // Nothing is kept, so it plays again next time.
+      }
+    },
+  };
+};
+
 // WebGL2.
 
 type ShaderValue = number | readonly number[];

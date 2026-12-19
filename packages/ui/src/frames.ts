@@ -7,7 +7,9 @@ type CreateFrame = (canvas: HTMLCanvasElement) => FramePainter<never> | undefine
 
 /** What draws each background for a download, by registry item name, loaded on its own. */
 export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
+  "athangudi-tiles": () => import("./athangudi-tiles/frame").then((module) => module.createFrame),
   "beam-lines": () => import("./beam-lines/frame").then((module) => module.createFrame),
+  "block-print": () => import("./block-print/frame").then((module) => module.createFrame),
   "colour-wash": () => import("./colour-wash/frame").then((module) => module.createFrame),
   "dawn-glow": () => import("./dawn-glow/frame").then((module) => module.createFrame),
   "dawn-rays": () => import("./dawn-rays/frame").then((module) => module.createFrame),
@@ -17,10 +19,13 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "fabric-flow": () => import("./fabric-flow/frame").then((module) => module.createFrame),
   "glow-orb": () => import("./glow-orb/frame").then((module) => module.createFrame),
   grain: () => import("./grain/frame").then((module) => module.createFrame),
+  "ikat-bands": () => import("./ikat-bands/frame").then((module) => module.createFrame),
+  "jali-light": () => import("./jali-light/frame").then((module) => module.createFrame),
   "kolam-border": () => import("./kolam-border/frame").then((module) => module.createFrame),
   "kolam-flow": () => import("./kolam-flow/frame").then((module) => module.createFrame),
   "kolam-tiles": () => import("./kolam-tiles/frame").then((module) => module.createFrame),
   "light-corridor": () => import("./light-corridor/frame").then((module) => module.createFrame),
+  "loom-weave": () => import("./loom-weave/frame").then((module) => module.createFrame),
   pattern: () => import("./pattern/frame").then((module) => module.createFrame),
   "petal-drift": () => import("./petal-drift/frame").then((module) => module.createFrame),
   "powder-drift": () => import("./powder-drift/frame").then((module) => module.createFrame),

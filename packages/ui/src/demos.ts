@@ -7,12 +7,14 @@ import { AccordionDemo } from "./accordion/accordion.demo";
 import { AlertDemo } from "./alert/alert.demo";
 import { AlertDialogDemo } from "./alert-dialog/alert-dialog.demo";
 import { AspectRatioDemo } from "./aspect-ratio/aspect-ratio.demo";
+import { AthangudiTilesDemo } from "./athangudi-tiles/athangudi-tiles.demo";
 import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
 import { BarListDemo } from "./bar-list/bar-list.demo";
 import { BeamLinesDemo } from "./beam-lines/beam-lines.demo";
+import { BlockPrintDemo } from "./block-print/block-print.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
@@ -51,6 +53,7 @@ import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GrainDemo } from "./grain/grain.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
+import { IkatBandsDemo } from "./ikat-bands/ikat-bands.demo";
 import { IllustrationDemo } from "./illustration/illustration.demo";
 import { ImageMorphDemo } from "./image-morph/image-morph.demo";
 import { ImageRippleDemo } from "./image-ripple/image-ripple.demo";
@@ -58,6 +61,7 @@ import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
+import { JaliLightDemo } from "./jali-light/jali-light.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
 import { KolamBorderDemo } from "./kolam-border/kolam-border.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
@@ -67,6 +71,7 @@ import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
 import { LabelDemo } from "./label/label.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
+import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
@@ -137,12 +142,14 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   alert: AlertDemo,
   "alert-dialog": AlertDialogDemo,
   "aspect-ratio": AspectRatioDemo,
+  "athangudi-tiles": AthangudiTilesDemo,
   attachment: AttachmentDemo,
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
   "bar-list": BarListDemo,
   "beam-lines": BeamLinesDemo,
+  "block-print": BlockPrintDemo,
   breadcrumb: BreadcrumbDemo,
   bubble: BubbleDemo,
   button: ButtonDemo,
@@ -181,6 +188,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   grain: GrainDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
+  "ikat-bands": IkatBandsDemo,
   illustration: IllustrationDemo,
   "image-morph": ImageMorphDemo,
   "image-ripple": ImageRippleDemo,
@@ -188,6 +196,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
   item: ItemDemo,
+  "jali-light": JaliLightDemo,
   kbd: KbdDemo,
   "kolam-border": KolamBorderDemo,
   "kolam-check": KolamCheckDemo,
@@ -197,6 +206,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "kolam-tiles": KolamTilesDemo,
   label: LabelDemo,
   "light-corridor": LightCorridorDemo,
+  "loom-weave": LoomWeaveDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
   menubar: MenubarDemo,

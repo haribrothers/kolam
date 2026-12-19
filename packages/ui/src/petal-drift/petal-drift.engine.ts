@@ -5,6 +5,7 @@ import {
   canvasPainter,
   inkOf,
   mixRgb,
+  pictureOf,
   type Rgb,
   scatter,
 } from "../../lib/background/background";
@@ -73,14 +74,11 @@ const jasmine = (pen: Pen, shade: Rgb, body: Rgb, heart: Rgb) => {
 export const createPetalDrift = (canvas: HTMLCanvasElement) => {
   /** Two marigold petals and a jasmine flower, ready to stamp. */
   let stamps: HTMLCanvasElement[] = [];
-  const stamp = (pixels: number, paint: (pen: Pen) => void) => {
-    const sheet = document.createElement("canvas");
-    Object.assign(sheet, { width: pixels, height: pixels });
-    const pen = sheet.getContext("2d");
-    pen?.setTransform(pixels / 2, 0, 0, pixels / 2, pixels / 2, pixels / 2);
-    if (pen) paint(pen);
-    return sheet;
-  };
+  const stamp = (pixels: number, paint: (pen: Pen) => void) =>
+    pictureOf(2, 2, pixels / 2, (pen) => {
+      pen.translate(1, 1);
+      paint(pen);
+    });
   const prepare = ({ settings, palette, ratio }: BackgroundScene<PetalDriftLook>) => {
     const [tip = black, base = black, shade = black] = palette.colors;
     const pixels = Math.ceil(settings.size * 1.3 * ratio);

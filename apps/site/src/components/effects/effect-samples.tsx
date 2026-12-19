@@ -1,6 +1,8 @@
 "use client";
 
+import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
 import { BeamLines } from "@internal/ui/components/beam-lines";
+import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
@@ -13,8 +15,10 @@ import { FabricFlow } from "@internal/ui/components/fabric-flow";
 import { GlowCard } from "@internal/ui/components/glow-card";
 import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
+import { IkatBands } from "@internal/ui/components/ikat-bands";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { JaliLight } from "@internal/ui/components/jali-light";
 import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamFlow } from "@internal/ui/components/kolam-flow";
@@ -22,6 +26,7 @@ import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
@@ -78,6 +83,12 @@ const behindHero =
       </Box>
     );
   };
+
+/** A background that plays once on a page, made to play each time the stage starts it. */
+const playsAgain = (Background: ComponentType<never>): Sample => {
+  const Once = behindHero(Background);
+  return (values) => Once({ ...values, once: false });
+};
 
 /** The water behind a hero, with a button that splashes it as the pointer can. */
 function StirredWater({ values }: { values: ControlValues }) {
@@ -175,6 +186,11 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "athangudi-tiles": playsAgain(AthangudiTiles),
+  "jali-light": behindHero(JaliLight),
+  "ikat-bands": behindHero(IkatBands),
+  "block-print": playsAgain(BlockPrint),
+  "loom-weave": behindHero(LoomWeave),
   "day-sky": behindHero(DaySky),
   "rain-ripples": behindHero(RainRipples),
   "diya-lights": behindHero(DiyaLights),

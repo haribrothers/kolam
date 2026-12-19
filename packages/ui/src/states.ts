@@ -5,12 +5,14 @@ import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
 import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
+import { AthangudiTilesStates } from "./athangudi-tiles/athangudi-tiles.states";
 import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
 import { BarListStates } from "./bar-list/bar-list.states";
 import { BeamLinesStates } from "./beam-lines/beam-lines.states";
+import { BlockPrintStates } from "./block-print/block-print.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
@@ -49,6 +51,7 @@ import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
+import { IkatBandsStates } from "./ikat-bands/ikat-bands.states";
 import { IllustrationStates } from "./illustration/illustration.states";
 import { ImageMorphStates } from "./image-morph/image-morph.states";
 import { ImageRippleStates } from "./image-ripple/image-ripple.states";
@@ -56,6 +59,7 @@ import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
+import { JaliLightStates } from "./jali-light/jali-light.states";
 import { KbdStates } from "./kbd/kbd.states";
 import { KolamBorderStates } from "./kolam-border/kolam-border.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
@@ -65,6 +69,7 @@ import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
 import { LightCorridorStates } from "./light-corridor/light-corridor.states";
+import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
 import { MenubarStates } from "./menubar/menubar.states";
@@ -135,12 +140,14 @@ export const states: Readonly<Record<string, ComponentType>> = {
   alert: AlertStates,
   "alert-dialog": AlertDialogStates,
   "aspect-ratio": AspectRatioStates,
+  "athangudi-tiles": AthangudiTilesStates,
   attachment: AttachmentStates,
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
   "bar-list": BarListStates,
   "beam-lines": BeamLinesStates,
+  "block-print": BlockPrintStates,
   breadcrumb: BreadcrumbStates,
   bubble: BubbleStates,
   button: ButtonStates,
@@ -179,6 +186,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
+  "ikat-bands": IkatBandsStates,
   illustration: IllustrationStates,
   "image-morph": ImageMorphStates,
   "image-ripple": ImageRippleStates,
@@ -186,6 +194,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
   item: ItemStates,
+  "jali-light": JaliLightStates,
   kbd: KbdStates,
   "kolam-border": KolamBorderStates,
   "kolam-check": KolamCheckStates,
@@ -195,6 +204,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "kolam-tiles": KolamTilesStates,
   label: LabelStates,
   "light-corridor": LightCorridorStates,
+  "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
   menubar: MenubarStates,
