@@ -12,8 +12,10 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "dawn-glow": () => import("./dawn-glow/frame").then((module) => module.createFrame),
   "dawn-rays": () => import("./dawn-rays/frame").then((module) => module.createFrame),
   grain: () => import("./grain/frame").then((module) => module.createFrame),
+  "kolam-tiles": () => import("./kolam-tiles/frame").then((module) => module.createFrame),
   pattern: () => import("./pattern/frame").then((module) => module.createFrame),
   "powder-drift": () => import("./powder-drift/frame").then((module) => module.createFrame),
   "pulli-field": () => import("./pulli-field/frame").then((module) => module.createFrame),
+  "sikku-weave": () => import("./sikku-weave/frame").then((module) => module.createFrame),
   "star-streaks": () => import("./star-streaks/frame").then((module) => module.createFrame),
 };

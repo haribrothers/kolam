@@ -10,11 +10,13 @@ import { Grain } from "@internal/ui/components/grain";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
+import { KolamTiles } from "@internal/ui/components/kolam-tiles";
 import { Marquee } from "@internal/ui/components/marquee";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -182,6 +184,30 @@ function GrainScene() {
     <Grain opacity={14} className={`${heroBox} bg-linear-to-br from-background to-accent-subtle`}>
       <HeroOverBackground title="Shot on film" body="A little grain over a smooth colour." />
     </Grain>
+  );
+}
+
+/** A craft studio's hero: a kolam draws itself behind the headline. */
+function SikkuWeaveScene() {
+  return (
+    <SikkuWeave className={heroBox}>
+      <HeroOverBackground
+        title="Drawn by hand, one line at a time"
+        body="Classes in kolam and rangoli, every weekend in the old town."
+      />
+    </SikkuWeave>
+  );
+}
+
+/** A tile maker's hero: a floor of kolams redraws in waves under the headline. */
+function KolamTilesScene() {
+  return (
+    <KolamTiles className={heroBox}>
+      <HeroOverBackground
+        title="Floors with a pattern of their own"
+        body="Cement tiles pressed by hand, made to order in forty colours."
+      />
+    </KolamTiles>
   );
 }
 
@@ -559,6 +585,8 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   // These two never move.
   pattern: { Scene: QuietPatternScene, plays: 1600 },
   grain: { Scene: GrainScene, plays: 1600 },
+  "sikku-weave": { Scene: SikkuWeaveScene, plays: 9000 },
+  "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

@@ -79,6 +79,8 @@ export interface BackgroundPainter<S> {
   tints?(palette: BackgroundPalette, settings: S): Rgb[];
   /** Softens the quiet zone in its own drawing; left out, a mask does it. */
   ownQuiet?: boolean;
+  /** The share of the canvas's pixels it draws, 0 to 1: a soft shader looks the same at half. */
+  detail?: number;
   /** A press at a place in the box. Returns true to hold on until it is let go. */
   press?(x: number, y: number, scene: BackgroundScene<S>): boolean;
   letGo?(scene: BackgroundScene<S>): void;
@@ -95,7 +97,18 @@ export interface BackgroundPainter<S> {
 /** Starts a painter on a canvas, or nothing where the browser can't draw it. */
 export type CreatePainter<S> = (canvas: HTMLCanvasElement) => BackgroundPainter<S> | undefined;
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+export const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
+/** Eases 0 to 1, starting and ending softly. */
+export const smooth = (share: number): number => {
+  const at = clamp(share, 0, 1);
+  return at * at * (3 - 2 * at);
+};
+
+/** A colour at an opacity, as the hex value a canvas takes. */
+export const inkOf = (color: Readonly<Rgb>, alpha = 1): string =>
+  `#${[...color, clamp(alpha, 0, 1) * 255].map((part) => Math.round(part).toString(16).padStart(2, "0")).join("")}`;
 
 /** The quiet zone's corner radius for a padding, in CSS pixels. */
 export const quietCorner = (padding: number): number => Math.max(12, padding * 3);
@@ -122,6 +135,12 @@ export const seeded = (seed: number): (() => number) => {
     state = (state * 1664525 + 1013904223) >>> 0;
     return state / 4294967296;
   };
+};
+
+/** A share from 0 to 1 for a number, the same every time: `salt` gives each use its own. */
+export const scatter = (index: number, salt = 0): number => {
+  const wave = Math.sin((index + 1) * 127.1 + salt * 311.7) * 43758.5453;
+  return wave - Math.floor(wave);
 };
 
 /** The canvas pixels each CSS pixel gets: at most two, and less on touch screens. */
@@ -362,7 +381,7 @@ function runPainter<S>(
   const look = () => {
     const box = host.getBoundingClientRect();
     const { settings, quiet } = scene;
-    const ratio = pixelRatio();
+    const ratio = pixelRatio() * (painter.detail ?? 1);
     const [width, height] = [Math.max(1, box.width), Math.max(1, box.height)];
     const rtl = getComputedStyle(host).direction === "rtl";
     const palette = readPalette(host, canvas.parentElement ?? canvas, painter.colors(settings));
@@ -499,6 +518,8 @@ export function useBackground<S extends object>(
   const latest = useRef({ settings, quiet, running, still, load });
   const [failed, setFailed] = useState(false);
   const [shown, setShown] = useState(false);
+  // A lost canvas, kept until the browser gives its context back. That counts once.
+  const lostCanvas = useRef<HTMLCanvasElement | null>(null);
   if (running && !shown) setShown(true);
   const key = JSON.stringify([settings, quiet]);
 
@@ -515,6 +536,10 @@ export function useBackground<S extends object>(
     };
     const lost = (event: Event) => {
       event.preventDefault();
+      if (!lostCanvas.current) {
+        lostCanvas.current = surface;
+        surface.addEventListener("webglcontextrestored", () => setFailed(false), { once: true });
+      }
       fail();
     };
     surface.addEventListener("webglcontextlost", lost);
@@ -551,6 +576,66 @@ export function useBackground<S extends object>(
 
   return { canvas, failed, act: (name) => engine.current?.act(name) };
 }
+
+// Painters whose moment is a few numbers, which is most of them.
+
+/** What every such painter keeps: the seconds since it started, and anything of its own. */
+export interface PainterMoment {
+  time: number;
+}
+
+/**
+ * A painter on a 2D canvas. `paint` draws on a cleared canvas measured in CSS pixels, at `time`:
+ * the seconds since it started, or `rest` for the still frame. `start` is the moment it begins at,
+ * plain values only, since a download carries on from a copy of it.
+ */
+export const canvasPainter = <S, M extends PainterMoment = PainterMoment>(
+  canvas: HTMLCanvasElement,
+  {
+    start,
+    rest = 0,
+    paint,
+    advance,
+    prepare,
+    press,
+    ...more
+  }: {
+    start: () => M;
+    rest?: number | ((settings: S) => number);
+    paint(pen: CanvasRenderingContext2D, scene: BackgroundScene<S>, time: number, moment: M): void;
+    advance?(seconds: number, scene: BackgroundScene<S>, moment: M): void;
+    prepare?(scene: BackgroundScene<S>, moment: M): void;
+    press?(x: number, y: number, scene: BackgroundScene<S>, moment: M): void;
+  } & Pick<BackgroundPainter<S>, "colors" | "tints" | "period" | "release">,
+): BackgroundPainter<S> | undefined => {
+  const pen = canvas.getContext("2d");
+  if (!pen) return undefined;
+  let moment = start();
+  return {
+    ...more,
+    prepare: (scene) => prepare?.(scene, moment),
+    advance(seconds, scene) {
+      moment.time += seconds;
+      advance?.(seconds, scene, moment);
+    },
+    draw(scene) {
+      pen.setTransform(1, 0, 0, 1, 0, 0);
+      pen.globalAlpha = 1;
+      pen.clearRect(0, 0, canvas.width, canvas.height);
+      pen.setTransform(scene.ratio, 0, 0, scene.ratio, 0, 0);
+      const still = typeof rest === "function" ? rest(scene.settings) : rest;
+      paint(pen, scene, scene.still ? still : moment.time, moment);
+    },
+    press(x, y, scene) {
+      press?.(x, y, scene, moment);
+      return false;
+    },
+    save: () => structuredClone(moment),
+    restore(saved) {
+      moment = { ...moment, ...structuredClone(saved as M) };
+    },
+  };
+};
 
 // WebGL2.
 
@@ -740,5 +825,127 @@ export const shaderUniforms = (scene: BackgroundScene<unknown>): Record<string, 
     uFeather: Math.max(1, quiet.props.quietFeather),
     uEllipse: quiet.props.quietShape === "ellipse" ? 1 : 0,
     uCorner: quietCorner(quiet.props.quietPadding),
+  };
+};
+
+/** The most colours a shader painter mixes. */
+const mostColors = 6;
+
+/**
+ * The start of a shader painter's code: `shaderHead`, the uniforms `shaderPainter` sets, value
+ * noise, and these for its `main`: `place()`, the pixel in box heights from the top left corner,
+ * read from the right on right-to-left pages; `blend(t)`, the colours in turn round a loop of
+ * length 1; and `show(hue, alpha)`, which softens the quiet zone and writes the pixel.
+ */
+export const shaderKit = `${shaderHead}
+uniform float uTime, uAge, uDark, uCount;
+uniform vec3 uColors[${mostColors}], uPointer;
+const float TAU = 6.28318530718;
+float hash(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
+    mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float clouds(vec2 p) {
+  return 0.53 * noise(p) + 0.27 * noise(p * 2.03 + 7.1) + 0.13 * noise(p * 4.1 + 3.7)
+    + 0.07 * noise(p * 8.2 + 1.3);
+}
+mat2 turned(float a) { return mat2(cos(a), -sin(a), sin(a), cos(a)); }
+vec2 place() {
+  vec2 p = vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uResolution.y;
+  p.x = mix(p.x, uResolution.x / uResolution.y - p.x, uMirror);
+  return p;
+}
+vec3 blend(float t) {
+  t = fract(t) * uCount;
+  float i = floor(t);
+  return mix(uColors[int(i)], uColors[int(mod(i + 1.0, uCount))], smoothstep(0.0, 1.0, t - i));
+}
+void show(vec3 hue, float alpha) {
+  hue = clamp(hue, 0.0, 1.0);
+  alpha = clamp(alpha + (hash(gl_FragCoord.xy) - 0.5) / 255.0, 0.0, 1.0);
+  alpha = quietened(hue, alpha);
+  outColor = vec4(hue * alpha, alpha);
+}
+`;
+
+/** A shader painter's moment: its time, its age in real seconds, and the pointer it eases after. */
+interface ShaderMoment extends PainterMoment {
+  age: number;
+  x: number;
+  y: number;
+  near: number;
+}
+
+/**
+ * A painter for one shader that starts with `shaderKit`. `uniforms` gives its own; the kit's are
+ * set for it. `uTime` starts at `rest`, where the still frame holds it, and runs `speed` times as
+ * fast as the clock; `uAge` is seconds since it started. `uPointer` is the pointer in box heights,
+ * easing after it, and how much it is there, 0 to 1.
+ */
+export const shaderPainter = <S>(
+  canvas: HTMLCanvasElement,
+  fragmentShader: string,
+  {
+    uniforms,
+    speed,
+    rest = 20,
+    ...more
+  }: {
+    uniforms(scene: BackgroundScene<S>, time: number): Record<string, ShaderValue>;
+    speed?(settings: S): number;
+    rest?: number;
+  } & Pick<BackgroundPainter<S>, "colors" | "detail">,
+): BackgroundPainter<S> | undefined => {
+  const surface = shaderSurface(canvas, fragmentShader);
+  if (!surface) return undefined;
+  let moment: ShaderMoment = { time: rest, age: 0, x: 0.5, y: 0.5, near: 0 };
+  return {
+    ...more,
+    ownQuiet: true,
+    advance(seconds, { settings, pointer, width, height, rtl }) {
+      moment.time += seconds * (speed?.(settings) ?? 1);
+      moment.age += seconds;
+      const follow = 1 - Math.exp(-seconds * 4);
+      if (pointer.inside) {
+        const x = (rtl ? width - pointer.x : pointer.x) / height;
+        // It fades in where the pointer is rather than flying there from where it left.
+        const jump = moment.near < 0.02 ? 1 : follow;
+        moment.x += (x - moment.x) * jump;
+        moment.y += (pointer.y / height - moment.y) * jump;
+      }
+      moment.near += ((pointer.inside ? 1 : 0) - moment.near) * follow;
+    },
+    draw(scene) {
+      const { palette, still } = scene;
+      const time = still ? rest : moment.time;
+      const colors = palette.colors.slice(0, mostColors);
+      surface.set({
+        ...shaderUniforms(scene),
+        uTime: time,
+        uAge: still ? 1000 : moment.age,
+        uDark: palette.dark ? 1 : 0,
+        uCount: Math.max(1, colors.length),
+        uColors: Array.from(
+          { length: mostColors },
+          (_, index) => colors[index % Math.max(1, colors.length)] ?? palette.text,
+        ).flatMap((color) => color.map((channel) => channel / 255)),
+        uPointer: [moment.x, moment.y, still ? 0 : moment.near],
+        ...uniforms(scene, time),
+      });
+      surface.draw();
+    },
+    save: () => ({ ...moment }),
+    restore(saved) {
+      moment = { ...moment, ...(saved as Partial<ShaderMoment>) };
+    },
+    release: () => surface.release(),
   };
 };

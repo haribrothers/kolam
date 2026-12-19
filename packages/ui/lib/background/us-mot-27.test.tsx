@@ -9,8 +9,12 @@ import {
   type BackgroundScene,
   backgroundMoment,
   type CreatePainter,
+  canvasPainter,
+  inkOf,
   pixelRatio,
   quietMask,
+  scatter,
+  smooth,
   useBackground,
 } from "./background";
 
@@ -170,6 +174,74 @@ describe("US-MOT-27 what every canvas background shares", () => {
     expect(pixelRatio()).toBe(2);
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query === "(pointer: coarse)" }));
     expect(pixelRatio()).toBe(1.5);
+  });
+});
+
+describe("US-MOT-46 a lost drawing context", () => {
+  it("comes back to life once, then stays on the fallback", async () => {
+    stubCanvas();
+    const { painter, log } = recorder();
+    render(<Box create={async () => () => painter} />);
+    const lose = async () => {
+      await waitFor(() => expect(document.querySelector("canvas")).not.toBeNull());
+      const canvas = document.querySelector("canvas") as HTMLCanvasElement;
+      await waitFor(() =>
+        expect(backgroundMoment(canvas.closest("[data-testid=box]") as Element)).toBeDefined(),
+      );
+      act(() => void canvas.dispatchEvent(new Event("webglcontextlost", { cancelable: true })));
+      expect(document.querySelector("canvas")).toBeNull();
+      return canvas;
+    };
+    const first = await lose();
+    act(() => void first.dispatchEvent(new Event("webglcontextrestored")));
+    const second = await lose();
+    expect(second).not.toBe(first);
+    act(() => void second.dispatchEvent(new Event("webglcontextrestored")));
+    act(() => void first.dispatchEvent(new Event("webglcontextrestored")));
+    expect(document.querySelector("canvas")).toBeNull();
+    expect(log.released).toBe(2);
+  });
+});
+
+describe("US-MOT-46 a painter whose moment is its time", () => {
+  const made = () => {
+    stubCanvas();
+    const times: number[] = [];
+    const painter = canvasPainter<Settings>(document.createElement("canvas"), {
+      start: () => ({ time: 0 }),
+      rest: 7,
+      colors: () => ["var(--accent)"],
+      paint: (_pen, _scene, time) => void times.push(time),
+    });
+    if (!painter) throw new Error("no painter");
+    return { painter, times };
+  };
+  const scene = { settings: { speed: 1 }, still: false, ratio: 1 } as BackgroundScene<Settings>;
+
+  it("draws at its time, and at rest for the still frame", () => {
+    const { painter, times } = made();
+    painter.advance(0.5, scene);
+    painter.draw(scene);
+    painter.draw({ ...scene, still: true });
+    expect(times).toEqual([0.5, 7]);
+  });
+
+  it("carries on from a copy of a saved moment", () => {
+    const [one, two] = [made(), made()];
+    one.painter.advance(3, scene);
+    const moment = one.painter.save();
+    two.painter.restore(moment, scene);
+    two.painter.advance(1, scene);
+    two.painter.draw(scene);
+    expect(two.times).toEqual([4]);
+    expect(moment).toEqual({ time: 3 });
+  });
+
+  it("gives colours, scatters and eases the same way every time", () => {
+    expect(inkOf([255, 0, 128], 0.5)).toBe("#ff008080");
+    expect(scatter(3, 1)).toBe(scatter(3, 1));
+    expect(scatter(3, 1)).not.toBe(scatter(4, 1));
+    expect([smooth(-1), smooth(0.5), smooth(2)]).toEqual([0, 0.5, 1]);
   });
 });
 

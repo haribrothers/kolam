@@ -53,6 +53,7 @@ import { KbdStates } from "./kbd/kbd.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
 import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
+import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
@@ -83,6 +84,7 @@ import { SelectStates } from "./select/select.states";
 import { SeparatorStates } from "./separator/separator.states";
 import { SheetStates } from "./sheet/sheet.states";
 import { SidebarStates } from "./sidebar/sidebar.states";
+import { SikkuWeaveStates } from "./sikku-weave/sikku-weave.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
@@ -163,6 +165,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "kolam-check": KolamCheckStates,
   "kolam-pattern": KolamPatternStates,
   "kolam-spinner": KolamSpinnerStates,
+  "kolam-tiles": KolamTilesStates,
   label: LabelStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
@@ -193,6 +196,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   separator: SeparatorStates,
   sheet: SheetStates,
   sidebar: SidebarStates,
+  "sikku-weave": SikkuWeaveStates,
   skeleton: SkeletonStates,
   slider: SliderStates,
   sortable: SortableStates,

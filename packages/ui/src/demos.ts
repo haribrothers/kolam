@@ -55,6 +55,7 @@ import { KbdDemo } from "./kbd/kbd.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
 import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
+import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
 import { LabelDemo } from "./label/label.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
@@ -85,6 +86,7 @@ import { SelectDemo } from "./select/select.demo";
 import { SeparatorDemo } from "./separator/separator.demo";
 import { SheetDemo } from "./sheet/sheet.demo";
 import { SidebarDemo } from "./sidebar/sidebar.demo";
+import { SikkuWeaveDemo } from "./sikku-weave/sikku-weave.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
@@ -165,6 +167,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "kolam-check": KolamCheckDemo,
   "kolam-pattern": KolamPatternDemo,
   "kolam-spinner": KolamSpinnerDemo,
+  "kolam-tiles": KolamTilesDemo,
   label: LabelDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
@@ -195,6 +198,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   separator: SeparatorDemo,
   sheet: SheetDemo,
   sidebar: SidebarDemo,
+  "sikku-weave": SikkuWeaveDemo,
   skeleton: SkeletonDemo,
   slider: SliderDemo,
   sortable: SortableDemo,

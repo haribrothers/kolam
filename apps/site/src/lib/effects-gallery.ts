@@ -89,6 +89,20 @@ export const galleryEffects: GalleryEffect[] = [
     group: "dots-grids",
   },
   {
+    name: "sikku-weave",
+    title: "Sikku weave",
+    description: "A one-line kolam that draws itself around its dots.",
+    family: "backgrounds",
+    group: "kolam-originals",
+  },
+  {
+    name: "kolam-tiles",
+    title: "Kolam tiles",
+    description: "A tiled floor whose kolams redraw in waves.",
+    family: "backgrounds",
+    group: "kolam-originals",
+  },
+  {
     name: "marquee",
     title: "Marquee",
     description: "Logos that loop past and pause under the pointer or focus.",

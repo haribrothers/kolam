@@ -154,6 +154,8 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "powder-drift": behindHero,
   "pulli-field": behindHero,
   "star-streaks": behindHero,
+  "kolam-tiles": behindHero,
+  "sikku-weave": behindHero,
   "glow-card": {
     children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },
