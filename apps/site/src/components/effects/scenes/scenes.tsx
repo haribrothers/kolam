@@ -12,6 +12,7 @@ import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
@@ -23,9 +24,12 @@ import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { Spectrum } from "@internal/ui/components/spectrum";
+import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -337,6 +341,42 @@ function ScanSweepScene() {
         body="Know in seconds when one goes quiet."
       />
     </ScanSweep>
+  );
+}
+
+/** A festival page's hero: a rangoli turns behind the greeting. */
+function RangoliMandalaScene() {
+  return (
+    <RangoliMandala className={heroBox}>
+      <HeroOverBackground title="Happy Onam" body="Ten days of flowers at the front door." />
+    </RangoliMandala>
+  );
+}
+
+/** A shop's welcome section: a kolam at its threshold. */
+function KolamBorderScene() {
+  return (
+    <KolamBorder className={heroBox}>
+      <HeroOverBackground title="Welcome in" body="Fresh flowers and filter coffee from six." />
+    </KolamBorder>
+  );
+}
+
+/** A stargazing trip's hero: stars join into kolams overhead. */
+function StarKolamScene() {
+  return (
+    <StarKolam className={heroBox}>
+      <HeroOverBackground title="Sleep under the stars" body="Two nights on the Kolli hills." />
+    </StarKolam>
+  );
+}
+
+/** A neighbourhood app's hero: dots find each other and join. */
+function PulliNetworkScene() {
+  return (
+    <PulliNetwork className={heroBox}>
+      <HeroOverBackground title="Meet your street" body="Borrow a ladder, share a ride." />
+    </PulliNetwork>
   );
 }
 
@@ -726,6 +766,10 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "light-corridor": { Scene: LightCorridorScene, plays: 7000 },
   "glow-orb": { Scene: GlowOrbScene, plays: 7000 },
   "scan-sweep": { Scene: ScanSweepScene, plays: 8000 },
+  "rangoli-mandala": { Scene: RangoliMandalaScene, plays: 8000 },
+  "kolam-border": { Scene: KolamBorderScene, plays: 5000 },
+  "star-kolam": { Scene: StarKolamScene, plays: 9000 },
+  "pulli-network": { Scene: PulliNetworkScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

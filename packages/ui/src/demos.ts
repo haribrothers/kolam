@@ -57,6 +57,7 @@ import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
 import { ItemDemo } from "./item/item.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
+import { KolamBorderDemo } from "./kolam-border/kolam-border.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
 import { KolamFlowDemo } from "./kolam-flow/kolam-flow.demo";
 import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
@@ -83,8 +84,10 @@ import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
+import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
+import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
@@ -100,6 +103,7 @@ import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpectrumDemo } from "./spectrum/spectrum.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
 import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
@@ -179,6 +183,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "input-otp": InputOtpDemo,
   item: ItemDemo,
   kbd: KbdDemo,
+  "kolam-border": KolamBorderDemo,
   "kolam-check": KolamCheckDemo,
   "kolam-flow": KolamFlowDemo,
   "kolam-pattern": KolamPatternDemo,
@@ -205,8 +210,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,
+  "pulli-network": PulliNetworkDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
+  "rangoli-mandala": RangoliMandalaDemo,
   "recurrence-editor": RecurrenceEditorDemo,
   resizable: ResizableDemo,
   "scan-sweep": ScanSweepDemo,
@@ -222,6 +229,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   sortable: SortableDemo,
   spectrum: SpectrumDemo,
   spinner: SpinnerDemo,
+  "star-kolam": StarKolamDemo,
   "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,

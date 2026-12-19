@@ -13,6 +13,7 @@ import { GlowOrb } from "@internal/ui/components/glow-orb";
 import { Grain } from "@internal/ui/components/grain";
 import { ImageMorph } from "@internal/ui/components/image-morph";
 import { ImageRipple } from "@internal/ui/components/image-ripple";
+import { KolamBorder } from "@internal/ui/components/kolam-border";
 import { KolamCheck } from "@internal/ui/components/kolam-check";
 import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
@@ -24,9 +25,12 @@ import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
+import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { Spectrum } from "@internal/ui/components/spectrum";
+import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
@@ -167,6 +171,10 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "pulli-network": behindHero(PulliNetwork),
+  "star-kolam": behindHero(StarKolam),
+  "kolam-border": behindHero(KolamBorder),
+  "rangoli-mandala": behindHero(RangoliMandala),
   spectrum: behindHero(Spectrum),
   "scan-sweep": behindHero(ScanSweep),
   // The words sit under the orb, so that its middle shows.

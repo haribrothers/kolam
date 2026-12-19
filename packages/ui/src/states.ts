@@ -55,6 +55,7 @@ import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
 import { ItemStates } from "./item/item.states";
 import { KbdStates } from "./kbd/kbd.states";
+import { KolamBorderStates } from "./kolam-border/kolam-border.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
 import { KolamFlowStates } from "./kolam-flow/kolam-flow.states";
 import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
@@ -81,8 +82,10 @@ import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
+import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
+import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ResizableStates } from "./resizable/resizable.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
@@ -98,6 +101,7 @@ import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpectrumStates } from "./spectrum/spectrum.states";
 import { SpinnerStates } from "./spinner/spinner.states";
+import { StarKolamStates } from "./star-kolam/star-kolam.states";
 import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
@@ -177,6 +181,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "input-otp": InputOtpStates,
   item: ItemStates,
   kbd: KbdStates,
+  "kolam-border": KolamBorderStates,
   "kolam-check": KolamCheckStates,
   "kolam-flow": KolamFlowStates,
   "kolam-pattern": KolamPatternStates,
@@ -203,8 +208,10 @@ export const states: Readonly<Record<string, ComponentType>> = {
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
+  "pulli-network": PulliNetworkStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
+  "rangoli-mandala": RangoliMandalaStates,
   "recurrence-editor": RecurrenceEditorStates,
   resizable: ResizableStates,
   "scan-sweep": ScanSweepStates,
@@ -220,6 +227,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   sortable: SortableStates,
   spectrum: SpectrumStates,
   spinner: SpinnerStates,
+  "star-kolam": StarKolamStates,
   "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
