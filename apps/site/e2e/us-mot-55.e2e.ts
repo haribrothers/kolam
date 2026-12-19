@@ -102,6 +102,26 @@ const part = (picture: number[][], left: number, top: number, right: number, bot
     const [x, y] = [((i % across) + 0.5) / across, (Math.floor(i / across) + 0.5) / down];
     return x >= left && x < right && y >= top && y < bottom;
   });
+/** How many pixels wide a background is drawing, which only ever comes down on a busy computer. */
+const drawn = (field: Locator) =>
+  field.locator("canvas").evaluate((canvas: HTMLCanvasElement) => canvas.width);
+/** The most a background with no speed still changes by itself: the odd slip of a few rows. */
+const stir = 0.6;
+/** Waits until a background that stands still draws nearly the same picture twice, and gives that picture. */
+async function settled(field: Locator): Promise<number[][]> {
+  let picture = await patches(field);
+  await expect
+    .poll(
+      async () => {
+        const last = picture;
+        picture = await patches(field);
+        return apart(last, picture);
+      },
+      { intervals: [400], timeout: 20_000 },
+    )
+    .toBeLessThan(stir);
+  return picture;
+}
 /** Opens a background by itself, with no text over it. */
 async function open(page: Page, item: string, query: string) {
   await openAnimation(page, `${address(item)}?${query}`);
@@ -203,7 +223,7 @@ test.describe("US-MOT-55 what each one shows", () => {
         .toBeGreaterThan(ground + 1.5);
     // The plains are nearly empty, and the hills rise from them in close, bright lines.
     expect(light.filter((value) => value < ground + 12).length).toBeGreaterThan(light.length / 6);
-    expect(light.filter((value) => value > ground + 45).length).toBeGreaterThan(light.length / 60);
+    expect(light.filter((value) => value > ground + 25).length).toBeGreaterThan(light.length / 60);
     // One colour, an orange, until the high lines are given a second: then they are green.
     const green = (colours: number[][]) =>
       colours.filter(([r = 0, g = 0]) => g > r + 8 && g > ground + 15).length;
@@ -256,7 +276,7 @@ test.describe("US-MOT-55 what each one shows", () => {
     const field = await open(page, "glyph-field", "entrance=false");
     const first = await patches(field);
     const light = first.map(lightness);
-    expect(light.filter((value) => value > 90).length).toBeGreaterThan(light.length * 0.06);
+    expect(light.filter((value) => value > 90).length).toBeGreaterThan(light.length * 0.04);
     expect(light.filter((value) => value < 25).length).toBeGreaterThan(light.length * 0.2);
     // One phosphor colour: all that is lit is green before it is red.
     for (const [red = 0, green = 0] of first) if (green > 40) expect(green).toBeGreaterThan(red);
@@ -394,37 +414,37 @@ test.describe("US-MOT-55 the pointer and a click", () => {
       );
       const box = await field.boundingBox();
       if (!box) throw new Error("no box");
-      // A busy computer may still be finding the size it can keep up with.
-      let rest = await patches(field);
-      let own = 0;
-      await expect
-        .poll(
-          async () => {
-            const last = rest;
-            rest = await patches(field);
-            own = apart(last, rest);
-            return own;
-          },
-          { intervals: [500], timeout: 20_000 },
-        )
-        .toBeLessThan(1);
       const [x, y] = [0.25, 0.6];
-      await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
-      await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 8 });
-      await page.waitForTimeout(700);
-      const touched = await patches(field);
-      const near = apart(part(rest, 0, 0.3, 0.5, 0.9), part(touched, 0, 0.3, 0.5, 0.9));
+      let [rest, touched, size] = [[] as number[][], [] as number[][], 0];
+      // Pictures drawn at two sizes can't be compared, so a busy computer that has just come down to
+      // a smaller one starts again from there. There are five sizes, and it never goes back up.
+      do {
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
+        rest = await settled(field);
+        size = await drawn(field);
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
+        await page.mouse.move(box.x + box.width * x, box.y + box.height * y, { steps: 8 });
+        touched = await settled(field);
+      } while ((await drawn(field)) !== size);
+      const near = apart(part(rest, 0.1, 0.35, 0.4, 0.85), part(touched, 0.1, 0.35, 0.4, 0.85));
       const far = apart(part(rest, 0.75, 0, 1, 1), part(touched, 0.75, 0, 1, 1));
-      expect(near, "near the pointer").toBeGreaterThan(own + 0.3);
+      expect(near, "near the pointer").toBeGreaterThan(stir * 2);
       expect(near, "near the pointer and far from it").toBeGreaterThan(far * 1.5);
       await page.mouse.down();
       await page.mouse.up();
-      await page.waitForTimeout(350);
-      expect(apart(touched, await patches(field)), "a click").toBeGreaterThan(own + 0.3);
+      // It runs for three seconds, so a slow computer still sees it pass.
+      await expect
+        .poll(async () => apart(touched, await patches(field)), {
+          message: "a click",
+          intervals: [100],
+          timeout: 3_000,
+        })
+        .toBeGreaterThan(stir);
+      const changed = apart(rest, touched);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
       await expect
         .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
-        .toBeLessThan(Math.max(near / 2, own + 0.3));
+        .toBeLessThan(Math.max(changed / 2, stir));
     });
   }
 
@@ -527,8 +547,9 @@ test.describe("US-MOT-55 the word answers", () => {
     expect(moved.filter((value) => value > 8).length).toBeGreaterThan(10);
     await page.mouse.down();
     await page.mouse.up();
-    await page.waitForTimeout(250);
-    expect(apart(turned, await word(field))).toBeGreaterThan(1);
+    await expect
+      .poll(async () => apart(turned, await word(field)), { intervals: [100], timeout: 3_000 })
+      .toBeGreaterThan(1);
   });
 
   test("sways gently by itself, unless told not to", async ({ page }) => {

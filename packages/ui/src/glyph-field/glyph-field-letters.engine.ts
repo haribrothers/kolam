@@ -19,7 +19,7 @@ vec4 cell(ivec2 c, vec2 p, float heat) {
   float beat = uTime * (0.1 + 0.25 * uFlow) + rnd(ivec3(piece, c.y, 3)) * 9.0;
   float age = fract(beat);
   float from = fract(x) - (age * 1.3 - 0.35) * step(0.001, uFlow) - 0.25;
-  float lit = step(rnd(ivec3(piece, c.y, int(beat) + 20)), 0.42) * smoothstep(0.0, 0.25, age) * smoothstep(1.0, 0.65, age);
+  float lit = step(rnd(ivec3(piece, c.y, int(beat) + 20)), 0.65) * smoothstep(0.0, 0.25, age) * smoothstep(1.0, 0.65, age);
   lit *= smoothstep(-0.35, 0.2, from) * smoothstep(0.32, 0.24, from);
   lit *= 1.0 + uTwinkle * 0.5 * sin(uTime * (1.0 + 2.0 * own) + own * 40.0);
   lit = clamp(lit + heat * 0.95, 0.0, 1.0);

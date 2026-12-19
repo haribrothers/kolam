@@ -18,7 +18,7 @@ export const contourLinesPresets = {
     heading: "left",
     haze: 0.1,
     glow: 0.8,
-    seed: 64,
+    brightness: 1.3,
   },
   "deccan-dusk": {
     color: "chart-5",
