@@ -136,10 +136,23 @@ export function sidebarStateFromCookie(
   return undefined;
 }
 
+/** The page's cookies, or nothing where the browser refuses them, as in a sandboxed frame. */
+function readCookies(): string | undefined {
+  try {
+    return document.cookie;
+  } catch {
+    return undefined;
+  }
+}
+
 function writeCookie(storageKey: string, open: boolean) {
   if (typeof document === "undefined") return;
-  // biome-ignore lint/suspicious/noDocumentCookie: the server reads this cookie on the next render.
-  document.cookie = `${storageKey}=${open ? "expanded" : "collapsed"}; path=/; max-age=${cookieMaxAge}; samesite=lax`;
+  try {
+    // biome-ignore lint/suspicious/noDocumentCookie: the server reads this cookie on the next render.
+    document.cookie = `${storageKey}=${open ? "expanded" : "collapsed"}; path=/; max-age=${cookieMaxAge}; samesite=lax`;
+  } catch {
+    // Without cookies the choice still holds until the page is left.
+  }
 }
 
 /** Below 640 px the sidebar is a sheet, matching Tailwind's `sm` breakpoint. */
@@ -229,7 +242,7 @@ export function useSidebarController({
   // The stored choice wins over defaultOpen. Read after mount so server and client renders match.
   useIsomorphicLayoutEffect(() => {
     if (!enabled || controlled !== undefined) return;
-    const stored = sidebarStateFromCookie(document.cookie, storageKey);
+    const stored = sidebarStateFromCookie(readCookies(), storageKey);
     if (stored !== undefined) setInner(stored);
   }, [enabled, storageKey]);
 

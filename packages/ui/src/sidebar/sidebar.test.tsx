@@ -236,6 +236,25 @@ describe.each(eachPrimitive({ "base-ui": Sidebar, radix: Sidebar }))(
       expect(sidebarStateFromCookie(document.cookie)).toBeUndefined();
     });
 
+    it("still collapses where the browser refuses cookies, as in a sandboxed frame", async () => {
+      const refuse = () => {
+        throw new DOMException("The document is sandboxed.", "SecurityError");
+      };
+      const cookies = vi.spyOn(document, "cookie", "get").mockImplementation(refuse);
+      const write = vi.spyOn(document, "cookie", "set").mockImplementation(refuse);
+      try {
+        const user = userEvent.setup();
+        renderIn(<App />);
+        expect(sidebarRoot()).toHaveAttribute("data-state", "expanded");
+        await user.keyboard("{Control>}b{/Control}");
+        expect(sidebarRoot()).toHaveAttribute("data-state", "collapsed");
+        expect(write).toHaveBeenCalled();
+      } finally {
+        cookies.mockRestore();
+        write.mockRestore();
+      }
+    });
+
     it('never collapses with collapsible="none"', async () => {
       const user = userEvent.setup();
       renderIn(<App collapsible="none" />);
