@@ -28,6 +28,8 @@ const ownBudgets = new Map([
   // Fluid has six looks, each with a shader or a simulation of its own. An app loads only the look
   // it shows, so each is measured with the component by itself.
   ["fluid", 12 * 1024],
+  // Glyph field has five styles, measured the same way.
+  ["glyph-field", 9 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -144,7 +146,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, 12 kB for fluid with any one look, 9 kB for glyph-field with any one style)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }

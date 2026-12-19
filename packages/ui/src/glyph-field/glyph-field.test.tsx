@@ -1,14 +1,51 @@
-import { act, render, screen } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import type { CreatePainter } from "../../lib/background/background";
 import { stubCanvas } from "../../test/canvas";
 import { observeScreen, systemReduces } from "../../test/effects";
-import { painterAt } from "../../test/painter";
+import { shaderAt } from "../../test/gl";
 
 import { GlyphField } from ".";
 import { controls } from "./controls";
-import { createGlyphField } from "./glyph-field.engine";
-import { glyphFieldPresets } from "./presets";
+import { createCalm } from "./glyph-field-calm.engine";
+import { createGradient } from "./glyph-field-gradient.engine";
+import { createLetters } from "./glyph-field-letters.engine";
+import { createNeon } from "./glyph-field-neon.engine";
+import { createTerminal } from "./glyph-field-terminal.engine";
+import { controlsByStyle } from "./looks";
+import { glyphFieldHomes, glyphFieldPresets } from "./presets";
+import {
+  type GlyphFieldLook,
+  glyphFieldColorCount,
+  glyphFieldColors,
+  glyphFieldDefaults,
+} from "./styles";
+
+type Style = GlyphFieldLook["style"];
+const engines: Record<Style, CreatePainter<GlyphFieldLook>> = {
+  terminal: createTerminal,
+  gradient: createGradient,
+  neon: createNeon,
+  letters: createLetters,
+  calm: createCalm,
+};
+const styles = Object.keys(engines) as Style[];
+const at = (
+  style: Style,
+  look: Partial<GlyphFieldLook> = {},
+  around: Parameters<typeof shaderAt<GlyphFieldLook>>[3] = {},
+) => {
+  const shader = shaderAt<GlyphFieldLook>(
+    engines[style],
+    controls,
+    { ...(glyphFieldPresets[glyphFieldHomes[style]] as Partial<GlyphFieldLook>), style, ...look },
+    around,
+  );
+  shader.painter.prepare?.(shader.scene);
+  return shader;
+};
+const pointer = { x: 200, y: 100, vx: 0, vy: 0, inside: true };
 
 beforeEach(() => void stubCanvas());
 afterEach(() => {
@@ -19,7 +56,7 @@ afterEach(() => {
 describe("US-MOT-55 GlyphField", () => {
   it("is a decorative layer behind its content that never catches the pointer", async () => {
     const { container } = render(
-      <GlyphField data-testid="box">
+      <GlyphField text="kolam" data-testid="box">
         <h2>Type that says where it is from</h2>
       </GlyphField>,
     );
@@ -30,12 +67,15 @@ describe("US-MOT-55 GlyphField", () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it("stops off screen and in a hidden tab, and marks itself still with reduced motion", () => {
-    const { unmount } = render(<GlyphField data-testid="box" />);
+  it("stops off screen, in a hidden tab and when paused, and is still with reduced motion", () => {
+    const { rerender, unmount } = render(<GlyphField data-testid="box" />);
     const box = () => screen.getByTestId("box");
     expect(box()).toHaveAttribute("data-paused");
     act(() => observeScreen.show(box()));
     expect(box()).not.toHaveAttribute("data-paused");
+    rerender(<GlyphField paused data-testid="box" />);
+    expect(box()).toHaveAttribute("data-paused");
+    rerender(<GlyphField data-testid="box" />);
     act(() => observeScreen.hideTab());
     expect(box()).toHaveAttribute("data-paused");
     unmount();
@@ -44,88 +84,133 @@ describe("US-MOT-55 GlyphField", () => {
     expect(box()).toHaveAttribute("data-still");
   });
 
-  it("offers 5 presets, the first of them its defaults", () => {
-    expect(Object.keys(glyphFieldPresets)).toEqual([
-      "night-letters",
-      "kolam-spelled",
-      "railway-board",
-      "palm-leaf",
-      "bazaar-neon",
-    ]);
+  it("offers at least 2 presets for each style, the first of all its defaults", () => {
+    const named = Object.values(glyphFieldPresets).map(
+      (preset: Partial<GlyphFieldLook>) => preset.style ?? "terminal",
+    );
+    for (const style of styles) {
+      expect(named.filter((one) => one === style).length, style).toBeGreaterThanOrEqual(2);
+      const home: Partial<GlyphFieldLook> = glyphFieldPresets[glyphFieldHomes[style]];
+      expect(home.style ?? "terminal").toBe(style);
+    }
     expect(Object.values(glyphFieldPresets)[0]).toEqual({});
+    expect(controls.parse({})).toMatchObject(glyphFieldDefaults);
   });
 
-  const field = (look = {}, around = {}) => painterAt(createGlyphField, controls, look, around);
-  const rows = (calls: { name: string; args: unknown[] }[]) =>
-    calls.filter(({ name }) => name === "fillText").map(({ args }) => String(args[0]));
+  it("shows the screen, or the style its prop or its preset names", () => {
+    const { rerender } = render(<GlyphField data-testid="box" />);
+    const shown = () => screen.getByTestId("box").dataset.glyphs;
+    expect(shown()).toBe("terminal");
+    rerender(<GlyphField style="letters" data-testid="box" />);
+    expect(shown()).toBe("letters");
+    rerender(<GlyphField preset="deep-sea" data-testid="box" />);
+    expect(shown()).toBe("neon");
+    rerender(<GlyphField preset="deep-sea" style="calm" data-testid="box" />);
+    expect(shown()).toBe("calm");
+  });
 
-  it("is a field of glyphs in the faint text colour that slowly rearranges", () => {
-    const { play, draw } = field();
-    const before = rows(draw());
-    expect(before.join("").replaceAll(" ", "").length).toBeGreaterThan(300);
-    expect(new Set(draw("fillText").map((call) => call.fill)).size).toBe(1);
-    play(0.1);
-    const soon = rows(draw());
+  it("gives the playground only the controls each style uses", () => {
+    expect(controlsByStyle.terminal).toContain("roundScreen");
+    expect(controlsByStyle.letters).not.toContain("roundScreen");
+    expect(controlsByStyle.neon).toContain("color5");
+    expect(controlsByStyle.gradient).not.toContain("color5");
+    for (const style of styles) expect(controlsByStyle[style]).toContain("text");
+  });
+
+  it("keeps calm in the faint text colour, and gives the others several", () => {
+    const colors = (style: Style) =>
+      glyphFieldColors({
+        ...glyphFieldDefaults,
+        ...(glyphFieldPresets[glyphFieldHomes[style]] as Partial<GlyphFieldLook>),
+        style,
+      });
+    expect(colors("calm")).toEqual(["var(--faint-foreground)", "var(--accent)"]);
+    for (const style of styles) {
+      expect(colors(style)).toHaveLength(glyphFieldColorCount[style] + 1);
+      expect(at(style).play(0.02).uCount).toEqual([glyphFieldColorCount[style]]);
+    }
+  });
+
+  it("shows a still version with the word without WebGL2, and logs nothing", async () => {
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    const error = vi.spyOn(console, "error");
+    for (const style of styles) {
+      const { unmount } = render(
+        <GlyphField style={style} text="kolam temple town" data-testid="box" />,
+      );
+      const box = screen.getByTestId("box");
+      act(() => observeScreen.show(box));
+      await waitFor(() => expect(box.querySelector("[data-fallback]")).not.toBeNull());
+      expect(box.querySelector("canvas")).toBeNull();
+      // Twelve characters at most, and none of them read out.
+      expect(screen.getByText("kolam temple").closest("[aria-hidden=true]")).not.toBeNull();
+      unmount();
+    }
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  for (const style of styles) {
+    it(`${style}: answers the pointer and a click where they are, and eases back`, () => {
+      const here = at(style, {}, { pointer });
+      const touched = here.play(1).uPointer ?? [];
+      expect(touched[0]).toBeCloseTo(0.5, 1);
+      expect(touched[1]).toBeCloseTo(0.25, 1);
+      expect(touched[2]).toBeGreaterThan(0.9);
+      here.painter.press?.(400, 100, here.scene);
+      expect(here.play(0.4).uWaves?.slice(0, 2)).toEqual([1, 0.25]);
+      here.scene.pointer = { ...pointer, inside: false };
+      const after = here.play(4);
+      expect(after.uPointer?.[2]).toBeLessThan(0.01);
+      expect(after.uWaves?.every((value) => value === 0)).toBe(true);
+    });
+
+    it(`${style}: holds one still frame with reduced motion, the word spelled`, () => {
+      const { play } = at(style, { text: "kolam" }, { still: true, pointer });
+      const first = structuredClone(play(0.02));
+      expect(first.uGather?.[0]).toBe(1);
+      expect(first.uPointer?.[2]).toBe(0);
+      expect(play(3)).toEqual(first);
+    });
+  }
+
+  it("gathers its glyphs to spell a word in the accent colour, then scatters them again", () => {
+    const { play } = at("calm", { text: "kolam" });
+    const room = () => play(0.02).uRoom?.[0] ?? 0;
+    expect(room()).toBe(0);
+    play(2);
+    const some = room();
+    expect(some).toBeGreaterThan(0);
+    expect(some).toBeLessThan(1);
     play(4);
-    const later = rows(draw());
-    expect(later).not.toEqual(before);
-    // Little changes in a tenth of a second.
-    const changed = (now: string[]) => now.filter((row) => !before.includes(row)).length;
-    expect(changed(soon)).toBeLessThan(changed(later) * 0.8);
-  });
-
-  it("changes its colours with style", () => {
-    const inks = (style: string) =>
-      new Set(
-        field({ style: style as "calm" })
-          .draw("fillText")
-          .map((call) => call.fill),
-      ).size;
-    expect(inks("calm")).toBe(1);
-    expect(inks("terminal")).toBeGreaterThan(1);
-    expect(inks("gradient")).toBeGreaterThan(3);
-    expect(inks("neon")).toBeGreaterThan(2);
-  });
-
-  it("gathers its glyphs to spell a word, then scatters them again", () => {
-    const { play, draw } = field({ text: "kolam" });
-    // The word's glyphs are drawn one by one; the field's are drawn a row at a time.
-    const word = () => draw("fillText").filter(({ args }) => String(args[0]).length === 1);
-    const spread = () => {
-      const heights = word().map(({ args }) => args[2] ?? 0);
-      return Math.max(...heights) - Math.min(...heights);
-    };
-    play(3);
-    const loose = spread();
-    play(4);
-    const spelled = spread();
-    expect(word().length).toBeGreaterThan(30);
-    expect(spelled).toBeLessThan(loose);
+    expect(room()).toBe(1);
     play(6.5);
-    // One may be left: a row of the field with a single glyph in it.
-    expect(word().length).toBeLessThan(5);
+    expect(room()).toBe(0);
+    expect(controls.parse({})).toMatchObject({ textColor: "accent", textPlace: "bottom" });
+  });
+
+  it("waves the word, tilts it to the pointer and splits its colours", () => {
+    const word = (look: Partial<GlyphFieldLook>) =>
+      at("terminal", { text: "kolam", ...look }).play(6);
+    expect(word({ textWave: 0.8, textTilt: 0.6 }).uMove?.slice(0, 2)).toEqual([0.8, 0.6]);
+    expect(word({ textFringe: 0 }).uSplit?.[0]).toBe(0);
+    expect(word({ textFringe: 1 }).uSplit?.[0]).toBeGreaterThan(0.1);
   });
 
   it("shifts bands sideways with glitch, no more than 3 times a second", () => {
-    const { play, draw } = field({ effect: "glitch", speed: 3 });
-    const starts = () => JSON.stringify(draw("fillText").map(({ args }) => args[1]));
-    let before = starts();
-    let shifts = 0;
-    for (let step = 0; step < 500; step++) {
-      play(0.02);
-      const now = starts();
-      if (new Set(JSON.parse(now)).size !== new Set(JSON.parse(before)).size) shifts++;
-      before = now;
-    }
-    expect(shifts).toBeGreaterThan(4);
-    expect(shifts).toBeLessThanOrEqual(30);
-  });
-
-  it("holds one still frame with reduced motion, the word spelled", () => {
-    const { play, draw } = field({ text: "kolam" }, { still: true });
-    const first = draw("fillText").map((call) => call.args);
-    expect(first.filter(([glyph]) => String(glyph).length === 1).length).toBeGreaterThan(30);
-    play(3);
-    expect(draw("fillText").map((call) => call.args)).toEqual(first);
+    const shifts = (look: Partial<GlyphFieldLook>, still = false) => {
+      const { play } = at("terminal", look, { still });
+      let [before, count] = [0, 0];
+      for (let step = 0; step < 500; step++) {
+        const now = play(0.02).uBands?.[2] ?? 0;
+        if (now !== 0 && before === 0) count++;
+        before = now;
+      }
+      return count;
+    };
+    const often = shifts({ effect: "glitch", speed: 3 });
+    expect(often).toBeGreaterThan(4);
+    expect(often).toBeLessThanOrEqual(30);
+    expect(shifts({ effect: "none" })).toBe(0);
+    expect(shifts({ effect: "glitch" }, true)).toBe(0);
   });
 });
