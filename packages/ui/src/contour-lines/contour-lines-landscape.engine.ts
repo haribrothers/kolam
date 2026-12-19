@@ -69,8 +69,7 @@ void main() {
   // Where a hill turns out of sight a pixel covers a long strip of land, and a line would break into
   // dots. How much land it covers, beside what it would if it faced the eye, says when to ease off.
   float pixel = gl_FragCoord.w * uView.w * uResolution.y * uLand.x;
-  float covers = abs(determinant(mat2(dFdx(vPlace.xy), dFdy(vPlace.xy)))) * pixel * pixel;
-  line *= smoothstep(0.04, 0.2, 1.0 / max(covers, 1.0));
+  line *= smoothstep(0.04, 0.2, 1.0 / max(abs(determinant(mat2(dFdx(vPlace.xy), dFdy(vPlace.xy)))) * pixel * pixel, 1.0));
   // Light falls from the left and behind, so each hill has a bright side and a dark one.
   float lit = 0.62 + 0.38 * dot(normalize(vec2(dFdx(vLand.x), dFdy(vLand.x)) + 1e-6), vec2(0.8, -0.6));
   float high = smoothstep(0.1, 0.9, vLand.x);
@@ -81,7 +80,7 @@ void main() {
   if (uAir.z > 0.5) {
     vec2 g = vPlace.xy * 3.5;
     vec2 px = abs(fract(g) - 0.5) / max(fwidth(g), vec2(1e-4)) / uPx;
-    float mark = uAir.z > 1.5 ? smoothstep(2.4, 1.2, length(px)) : max(step(px.x, 0.75) * step(px.y, 4.5), step(px.y, 0.75) * step(px.x, 4.5));
+    float mark = uAir.z > 1.5 ? smoothstep(2.4, 1.2, length(px)) : step(min(px.x, px.y), 0.75) * step(max(px.x, px.y), 4.5);
     line = max(line, mark * smoothstep(0.75, 0.3, off));
   }
   if (uDark > 0.5) {
