@@ -8,30 +8,60 @@ const fragmentShader = `${fluidKit}
 uniform vec4 uShape, uMetal;
 uniform vec2 uFold, uKey;
 uniform float uFolds;
-float surface(vec2 at) {
-  vec2 p = at;
-  float lift = 0.0;
+// The height of the metal in x and its slope in yz, worked out together in one pass.
+vec3 surface(vec2 at) {
+  vec3 lift = vec3(0.0);
   for (int i = 0; i < 4; i++) {
     vec4 w = uWaves[i];
     if (w.z <= 0.0) break;
-    float far = distance(at, w.xy);
-    float front = w.z * 0.5;
-    float ring = exp(-pow((far - front) / (0.13 * uMetal.w), 2.0)) * exp(-w.z * 1.1);
-    lift += sin((far - front) * 42.0 / uMetal.w) * ring * 0.1 * uMetal.z * w.w;
+    vec2 away = at - w.xy;
+    float far = length(away), s = far - w.z * 0.5;
+    float thin = 1.0 / (0.13 * uMetal.w), turns = 42.0 / uMetal.w;
+    float ring = exp(-s * s * thin * thin - w.z * 1.1) * 0.1 * uMetal.z * w.w;
+    float up = sin(s * turns);
+    lift += ring * vec3(up, (turns * cos(s * turns) - 2.0 * s * thin * thin * up) * away / max(far, 1e-4));
   }
-  float wake = trail(at);
-  p += 0.05 * wake * vec2(sin(at.y * 22.0 + uTime * 2.0), cos(at.x * 22.0 - uTime * 1.7));
-  vec2 q = (p + fromSeed()) * uFold * vec2(0.82, 1.1) / uShape.x;
+  // The pointer's wake, and how fast it changes.
+  float heat = 0.0;
+  vec2 rise = vec2(0.0);
+  for (int i = 0; i < uTrail.length(); i++) {
+    if (uTrail[i].z <= 0.0) continue;
+    vec2 d = at - uTrail[i].xy;
+    float tight = 1.0 / max(uTrail[i].w * uTrail[i].w, 1e-5);
+    float one = uTrail[i].z * exp(-dot(d, d) * tight);
+    heat += one;
+    rise -= 2.0 * tight * one * d;
+  }
+  vec2 p = at, px = vec2(1.0, 0.0), py = vec2(0.0, 1.0);
+  if (heat > 0.0) {
+    float wake = 1.0 - exp(-heat);
+    rise *= 1.0 - wake;
+    float a = at.y * 22.0 + uTime * 2.0, b = at.x * 22.0 - uTime * 1.7;
+    p += 0.05 * wake * vec2(sin(a), cos(b));
+    px += 0.05 * (rise * sin(a) + vec2(0.0, wake * 22.0 * cos(a)));
+    py += 0.05 * (rise * cos(b) - vec2(wake * 22.0 * sin(b), 0.0));
+  }
+  vec2 k = uFold * vec2(0.82, 1.1) / uShape.x;
+  vec2 q = (p + fromSeed()) * k, qx = px * k.x, qy = py * k.y;
   float t = uTime * uShape.y;
   float f = 1.0;
   for (float i = 1.0; i <= uFolds; i++) {
-    q.x += 0.78 / f * sin(q.y * f * 0.9 + t * 0.8 + i * 1.9);
-    q.y += 0.66 / f * sin(q.x * f * 0.8 - t * 0.6 + i * 2.7);
+    float a = q.y * f * 0.9 + t * 0.8 + i * 1.9;
+    q.x += 0.78 / f * sin(a);
+    qx += 0.702 * cos(a) * qy;
+    float b = q.x * f * 0.8 - t * 0.6 + i * 2.7;
+    q.y += 0.66 / f * sin(b);
+    qy += 0.528 * cos(b) * qx;
     f *= 1.55;
   }
   // A slower, wider swell decides where the metal gathers and where it leaves a pool.
-  float wide = sin(p.x * 1.3 + uSeed + t * 0.2) * sin(p.y * 1.9 + uSeed * 1.7 - t * 0.15);
-  return 0.42 * sin(q.x + q.y * 0.6) + 0.16 * sin(q.y * 1.5 - q.x * 0.5 + t * 0.3) + 0.2 * wide + lift;
+  float u = p.x * 1.3 + uSeed + t * 0.2, v = p.y * 1.9 + uSeed * 1.7 - t * 0.15;
+  float su = sin(u), sv = sin(v);
+  float m = q.x + q.y * 0.6, n = q.y * 1.5 - q.x * 0.5 + t * 0.3;
+  return lift + vec3(
+    0.42 * sin(m) + 0.16 * sin(n) + 0.2 * su * sv,
+    0.42 * cos(m) * (qx + 0.6 * qy) + 0.16 * cos(n) * (1.5 * qy - 0.5 * qx)
+      + 0.2 * (1.3 * cos(u) * sv * px + 1.9 * su * cos(v) * py));
 }
 // A colour as a tint: grey stays neutral, whether it is light or dark.
 vec3 tint(vec3 c, float share) {
@@ -56,9 +86,9 @@ vec3 room(float turn, float side, float blur) {
 }
 void main() {
   vec2 at = place();
-  float e = 0.0035;
-  float h = surface(at);
-  vec2 slope = vec2(surface(at + vec2(e, 0)) - h, surface(at + vec2(0, e)) - h) / e;
+  vec3 metal = surface(at);
+  float h = metal.x;
+  vec2 slope = metal.yz;
   vec3 n = normalize(vec3(-slope.x, slope.y, 1.0 / max(0.2 * uShape.z, 0.02)));
   float blur = 0.004 + 0.3 * uMetal.x * uMetal.x;
   vec2 light = normalize(vec2(0.35, 1.0) + uKey * uMetal.y * 1.6);
@@ -72,8 +102,10 @@ void main() {
   c += vec3(1.0) * pow(lamp, mix(220.0, 14.0, uMetal.x)) * mix(0.5, 0.2, uMetal.x);
   c *= 1.0 - 0.55 * pow(1.0 - n.z, 2.2);
   // Brushed metal: fine scratches that follow the ribbon.
-  float brush = noise(vec2(h * 160.0, dot(at, normalize(slope.yx * vec2(-1.0, 1.0) + 1e-4)) * 6.0)) - 0.5;
-  c *= 1.0 + brush * 0.5 * uMetal.x * uMetal.x;
+  if (uMetal.x > 0.02) {
+    float brush = noise(vec2(h * 160.0, dot(at, normalize(slope.yx * vec2(-1.0, 1.0) + 1e-4)) * 6.0)) - 0.5;
+    c *= 1.0 + brush * 0.5 * uMetal.x * uMetal.x;
+  }
   if (uDark < 0.5) c = mix(c, vec3(1.0), 0.06) * 1.06;
   c = c / (1.0 + 0.16 * c);
   finish(c * 1.1, 1.0);
