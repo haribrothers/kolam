@@ -150,6 +150,81 @@ test.describe("US-MOT-57 the six looks of the fluid", () => {
   });
 });
 
+/**
+ * How much of a fluid is darker than `level`, 0 to 1, and the most its red, green and blue part.
+ */
+const darkness = async (fluid: Locator, level: number) => {
+  const shot = await fluid.screenshot({ animations: "allow", scale: "css" });
+  return fluid.evaluate(
+    async (_, [base64, most]) => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+      const pen = new OffscreenCanvas(image.width, image.height).getContext("2d");
+      if (!pen) return { dark: 0, tint: 255 };
+      pen.drawImage(image, 0, 0);
+      // The corner where the stage counts its frames is left out.
+      const { data } = pen.getImageData(0, 60, image.width, image.height - 120);
+      let [dark, tint] = [0, 0];
+      for (let i = 0; i < data.length; i += 4) {
+        const [r = 0, g = 0, b = 0] = data.slice(i, i + 3);
+        if (0.3 * r + 0.6 * g + 0.1 * b < most) dark++;
+        tint += Math.max(r, g, b) - Math.min(r, g, b);
+      }
+      return { dark: (dark * 4) / data.length, tint: (tint * 4) / data.length };
+    },
+    [shot.toString("base64"), level] as const,
+  );
+};
+
+test.describe("US-MOT-57 what each look is made of", () => {
+  test.use({ colorScheme: "dark" });
+
+  test("molten is a few threads in the dark", async ({ page }) => {
+    await openAnimation(page, `${playground}?look=molten`);
+    await drawing(fluidIn(page));
+    await page.waitForTimeout(1_500);
+    expect((await darkness(fluidIn(page), 60)).dark).toBeGreaterThan(0.85);
+  });
+
+  test("chrome is neutral silver between large dark pools", async ({ page }) => {
+    await openAnimation(page, `${playground}?look=chrome`);
+    await drawing(fluidIn(page));
+    await page.waitForTimeout(1_500);
+    const { dark, tint } = await darkness(fluidIn(page), 45);
+    expect.soft(dark).toBeGreaterThan(0.35);
+    expect.soft(dark).toBeLessThan(0.7);
+    expect.soft(tint, "how far from grey, 0 to 255").toBeLessThan(4);
+  });
+
+  test("heat leaves dark ground between its crescents, near the source most of all", async ({
+    page,
+  }) => {
+    // The text is left unprotected, so its quiet zone does not count as dark.
+    await openAnimation(page, `${playground}?look=heat&grain=0&quietZone=off`);
+    const fluid = fluidIn(page);
+    await drawing(fluid);
+    await page.waitForTimeout(1_500);
+    expect((await darkness(fluid, 45)).dark).toBeGreaterThan(0.3);
+  });
+
+  test("colour the pointer adds shows as a ribbon of its own", async ({ page }) => {
+    const swept = async (add: boolean) => {
+      await openAnimation(page, `${playground}?autoStir=false&drift=none&addPowder=${add}`);
+      const fluid = fluidIn(page);
+      await drawing(fluid);
+      await page.waitForTimeout(1_500);
+      const box = await fluid.boundingBox();
+      if (!box) throw new Error("The fluid has no box.");
+      for (let i = 0; i <= 24; i++) {
+        await page.mouse.move(box.x + box.width * (0.1 + 0.033 * i), box.y + box.height * 0.2);
+        await page.waitForTimeout(16);
+      }
+      return patches(fluid);
+    };
+    expect(apart(await swept(false), await swept(true))).toBeGreaterThan(4);
+  });
+});
+
 test.describe("US-MOT-57 the fluid answers", () => {
   // A still liquid, so what changes in it is the answer. The drawn looks answer at any speed; the
   // simulated ones need theirs to carry it.
@@ -171,7 +246,8 @@ test.describe("US-MOT-57 the fluid answers", () => {
         const next = await patches(fluid);
         own = apart(rest, next);
         rest = next;
-        expect(own).toBeLessThan(2.5);
+        // A drawn look held at no speed stands quite still once it has come in.
+        expect(own).toBeLessThan(look in speeds ? 2.5 : 0.1);
       }).toPass({ timeout: 40_000, intervals: [0] });
       for (let i = 0; i <= 12; i++)
         await page.mouse.move(box.x + box.width * (0.08 + 0.012 * i), box.y + box.height * 0.75);
