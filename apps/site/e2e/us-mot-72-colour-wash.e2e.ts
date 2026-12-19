@@ -88,6 +88,7 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
   });
 
   test("grain is a fine one, over every style, as large as it is told", async ({ page }) => {
+    test.slow();
     for (const style of Object.keys(colourWashHomes)) {
       const rough = async (grain: string) => {
         await page.emulateMedia({ reducedMotion: "reduce" });

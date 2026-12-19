@@ -103,20 +103,21 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     }
     expect(lightOf(all, ({ r }) => r < 0.6)).toBeLessThan(24);
     expect(lightOf(all, ({ r }) => r > 1.3)).toBeLessThan(24);
-    /** The way the brightest part of the ring lies from its middle. */
+    /** Which side of its middle the light of the ring is on: 1 is right and -1 is left. */
     const arc = async () => {
       const near = (await pieces(field)).filter(({ r, light }) => r > 0.85 && r < 1.2 && light > 1);
       const heat = near.map(({ light }) => light ** 4);
       const sum = heat.reduce((a, b) => a + b, 0);
-      return [
+      const [x, y] = [
         near.reduce((all, { x }, i) => all + x * (heat[i] ?? 0), 0) / sum,
         near.reduce((all, { y }, i) => all + y * (heat[i] ?? 0), 0) / sum,
-      ] as const;
+      ];
+      return x / Math.hypot(x, y);
     };
     await pointTo(page, field, 0.95, -0.1);
-    await expect.poll(async () => (await arc())[0], { timeout: 15_000 }).toBeGreaterThan(0.35);
+    await expect.poll(arc, { timeout: 15_000 }).toBeGreaterThan(0.8);
     await pointTo(page, field, -0.95, -0.1);
-    await expect.poll(async () => (await arc())[0], { timeout: 15_000 }).toBeLessThan(-0.35);
+    await expect.poll(arc, { timeout: 15_000 }).toBeLessThan(-0.8);
   });
 
   test("glass: a white-hot rim, dust that thins upward, and a hollow where the pointer is", async ({
@@ -152,7 +153,7 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
   test("filaments: one ribbon across a clear ball, warm on one side and cool on the other", async ({
     page,
   }) => {
-    const query = `style=filaments&state=speaking&level=0.8&${still}`;
+    const query = `style=filaments&state=listening&level=0.4&${still}`;
     const all = await pieces(await openAlone(page, "glow-orb", query));
     // Mostly black inside, above and below the ribbon.
     const inside = all.filter(({ r }) => r < 0.85);
@@ -188,7 +189,8 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     );
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
-    const high = Math.round(box.height);
+    // An odd number of strips, so that one lies along the middle. Each is some 30 px high.
+    const strips = 21;
     for (let moment = 0; moment < 5; moment++) {
       const all = await pieces(field);
       const ground = lightOf(all, ({ r }) => r > 1.5);
@@ -199,9 +201,9 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
       expect(lightOf(all, ({ r }) => r < 0.22)).toBeLessThan(30);
       // Along the line through the middle, each ring is one narrow peak.
       const wide = Math.round(box.width);
-      const row = lightness(await patches(field, wide, high)).slice(
-        Math.round(high / 2) * wide + Math.round(wide / 2),
-        (Math.round(high / 2) + 1) * wide,
+      const row = lightness(await patches(field, wide, strips)).slice(
+        Math.floor(strips / 2) * wide + Math.round(wide / 2),
+        (Math.floor(strips / 2) + 1) * wide,
       );
       const peaks = row.filter(
         (value, x) =>

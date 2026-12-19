@@ -351,17 +351,18 @@ export function testShaderStyles({
         await expect(rail.getByRole("combobox", { name: "Preset" })).toHaveText(
           titled(homes[style] ?? ""),
         );
-        const shown = await rail
-          .locator("[data-control]")
-          .evaluateAll((all) =>
+        const shown = () =>
+          rail.locator("[data-control]").evaluateAll((all) =>
             all
               .map((one) => one.getAttribute("data-control") ?? "")
-              .filter((name) => name !== "preset"),
+              .filter((name) => name !== "preset")
+              .sort(),
           );
         const expected = (controlsByStyle[style] ?? []).filter(
           (name) => !needy(style).includes(name),
         );
-        expect([...shown].sort(), style).toEqual([...expected].sort());
+        // Those of the last style may still be on their way out.
+        await expect.poll(shown, style).toEqual([...expected].sort());
       }
       await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
     });
