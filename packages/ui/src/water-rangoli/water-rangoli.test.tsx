@@ -107,4 +107,24 @@ describe("US-MOT-57 WaterRangoli", () => {
     for (let frame = 0; frame < 30; frame++) painter.advance(0.08, scene);
     expect(cells()).toBeLessThan(first);
   });
+
+  it("times the graphics card before its first frame, and starts smaller only on a slow one", async () => {
+    vi.stubGlobal("Path2D", class {});
+    const start = async (pace: number) => {
+      let clock = 0;
+      vi.spyOn(performance, "now").mockImplementation(() => {
+        clock += pace;
+        return clock;
+      });
+      const { painter, scene, play } = shaderAt(createWaterRangoli, controls);
+      await painter.ready?.();
+      painter.prepare?.(scene);
+      return { cells: Math.round(1 / (play(0.02).uTexel?.[1] ?? 1)), detail: painter.detail };
+    };
+    const quick = await start(1);
+    const slow = await start(20);
+    expect(quick.detail).toBe(1);
+    expect(slow.detail).toBe(0.5);
+    expect(slow.cells).toBeLessThan(quick.cells);
+  });
 });

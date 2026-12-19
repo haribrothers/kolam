@@ -3,6 +3,7 @@
 import {
   type BackgroundPainter,
   type BackgroundScene,
+  cardDone,
   clamp,
   inkOf,
   type ShaderProgram,
@@ -251,8 +252,19 @@ void main() {
   show(all.rgb, all.a * uLook.w);
 }`;
 
-/** Grid cells down the box for the flow and the powder, and pressure steps, at each quality. */
-const grids = { low: [80, 256, 12], medium: [128, 400, 20], high: [192, 600, 28] } as const;
+/**
+ * Grid cells down the box for the flow and the powder, and pressure steps, at each quality. The
+ * least is only for a computer that can't keep up with low.
+ */
+const grids = {
+  least: [40, 112, 5],
+  low: [80, 256, 12],
+  medium: [128, 400, 20],
+  high: [192, 600, 28],
+} as const;
+/** The most ms a frame's worth of work at medium may take, before the quality comes down by one,
+ * two and three steps. */
+const paces = [10, 18, 28];
 /** The most powder one point holds, so a pile never turns to a flat block of colour. */
 const cap = 1.6;
 /** Seconds the rangoli takes to settle, the bloom to open, a splash to open, and the old powder
@@ -450,10 +462,10 @@ export const createWaterRangoli = (
 
   /** Fits the fields to the box and the quality, carrying the water over. */
   const shapeUp = ({ settings, coarse, width, height, ratio }: Scene) => {
-    const order = ["low", "medium", "high"] as const;
+    const order = ["least", "low", "medium", "high"] as const;
     const wish = order.indexOf(settings.quality);
     // A phone starts a step lower, and a graphics card that can't keep up goes down from there.
-    const quality = order[Math.max(0, wish - (coarse ? 1 : 0) - eased)] ?? "low";
+    const quality = order[Math.max(0, Math.max(1, wish - (coarse ? 1 : 0)) - eased)] ?? "low";
     const [flowRows, powderRows, passes] = grids[quality];
     aspect = width / height;
     solves = passes;
@@ -721,6 +733,32 @@ export const createWaterRangoli = (
 
   return {
     ownQuiet: true,
+    // At the least quality the picture is drawn smaller too, and the browser scales it up.
+    get detail() {
+      return eased > 2 ? 0.5 : 1;
+    },
+    async ready() {
+      // A frame's worth of work out of sight: once to warm up, then timed. The quality starts where
+      // this graphics card can keep up, rather than coming down while someone watches.
+      // The canvas is out of the page for now, so its box tells the shape.
+      const { clientWidth = 1, clientHeight = 1 } = canvas.parentElement ?? {};
+      aspect = clamp(clientWidth / Math.max(1, clientHeight), 0.25, 4);
+      const [flowRows, powderRows, passes] = grids.medium;
+      const pair = (rows: number): Pair => [
+        field(Math.round(rows * aspect), rows),
+        field(Math.round(rows * aspect), rows),
+      ];
+      const [small, large] = [pair(flowRows), pair(powderRows)];
+      const work = () => {
+        for (let i = 0; i < passes + 8; i++) change("press", small, {}, small[0]);
+        for (let i = 0; i < 4; i++) change("scale", large, {});
+        return cardDone(gl);
+      };
+      await work();
+      const pace = Math.min(await work(), await work());
+      eased = paces.filter((most) => pace > most).length;
+      drop([...small, ...large]);
+    },
     colors: ({ color1, color2, color3 }) => [color1, color2, color3].map(tokenColor),
     prepare(scene) {
       const { seed, intro } = scene.settings;
@@ -731,7 +769,7 @@ export const createWaterRangoli = (
     },
     advance(seconds, scene) {
       late = seconds > 0.045 ? late + 1 : Math.max(0, late - 1);
-      if (late > 8 && eased < 2) {
+      if (late > 8 && eased < 3) {
         [eased, late] = [eased + 1, 0];
         shapeUp(scene);
       }
