@@ -68,12 +68,11 @@ void main() {
   float line = stroke(1.0 + 2.2 * blurred) * (1.0 - 0.45 * blurred);
   // Where a hill turns out of sight a pixel covers a long strip of land, and a line would break into
   // dots. How much land it covers, beside what it would if it faced the eye, says when to ease off.
-  vec2 right = dFdx(vPlace.xy), up = dFdy(vPlace.xy);
-  float pixel = 1.0 / (gl_FragCoord.w * uView.w * uResolution.y * uLand.x);
-  line *= smoothstep(0.04, 0.2, pixel * pixel / max(abs(right.x * up.y - right.y * up.x), 1e-9));
+  float pixel = gl_FragCoord.w * uView.w * uResolution.y * uLand.x;
+  float covers = abs(determinant(mat2(dFdx(vPlace.xy), dFdy(vPlace.xy)))) * pixel * pixel;
+  line *= smoothstep(0.04, 0.2, 1.0 / max(covers, 1.0));
   // Light falls from the left and behind, so each hill has a bright side and a dark one.
-  vec2 slope = vec2(dFdx(vLand.x), dFdy(vLand.x)) / max(length(vec2(dFdx(vLand.x), dFdy(vLand.x))), 1e-6);
-  float lit = 0.62 + 0.38 * dot(slope, normalize(vec2(0.8, -0.6)));
+  float lit = 0.62 + 0.38 * dot(normalize(vec2(dFdx(vLand.x), dFdy(vLand.x)) + 1e-6), vec2(0.8, -0.6));
   float high = smoothstep(0.1, 0.9, vLand.x);
   vec3 hue = ramp(high);
   float air = exp(-uAir.x * 3.2 * off * off);
