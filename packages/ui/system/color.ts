@@ -18,6 +18,7 @@ export type ColorToken = (typeof colorTokens)[number];
 
 /** The quiet colours some effects take too, for what rests in the background. */
 export const neutralTokens = [
+  // Text and lines first, then a fill.
   "faint-foreground",
   "muted-foreground",
   "border",
