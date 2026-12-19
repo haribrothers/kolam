@@ -1,0 +1,22 @@
+{
+  "name": "maintenance-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scheduled maintenance",
+  "summary": "A notice before planned maintenance with its times in the viewer's own time zone, a countdown that updates every minute, and an email when it is done.",
+  "packages": ["temporal-polyfill"],
+  "uses": ["badge", "button", "card", "empty-state"],
+  "meta": {
+    "category": "application",
+    "group": "empty-error-states",
+    "preview": "/preview/maintenance-01",
+    "thumbnail": "/thumbnails/blocks/maintenance-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["error-500", "error-404", "empty-01"],
+    "keywords": ["maintenance", "countdown", "downtime", "time zone", "read-only"]
+  }
+}

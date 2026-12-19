@@ -23,6 +23,7 @@
     "./blocks/charts-01": "./blocks/charts-01/charts-01.tsx",
     "./blocks/onboarding-02/sample-data": "./blocks/onboarding-02/sample-data.ts",
     "./blocks/sidebar-02/sample-data": "./blocks/sidebar-02/sample-data.ts",
+    "./blocks/maintenance-01/sample-data": "./blocks/maintenance-01/sample-data.ts",
     "./blocks/*": "./blocks/*/*.tsx",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./demo/icons": "./demo/icons.tsx",
