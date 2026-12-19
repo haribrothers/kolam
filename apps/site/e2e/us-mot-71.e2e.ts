@@ -9,7 +9,16 @@ import {
   perPage,
   setHidden,
 } from "./support/library-rules";
-import { apart, drawing, lightness, onStage, patches, settled, speedOf } from "./support/patches";
+import {
+  apart,
+  downloaded,
+  drawing,
+  lightness,
+  onStage,
+  patches,
+  settled,
+  speedOf,
+} from "./support/patches";
 import { textContrast } from "./support/quiet";
 
 const playground = "/backgrounds/pulli-relief/playground";
@@ -226,6 +235,15 @@ test.describe("US-MOT-71 pulli-relief answers", () => {
         .reduce((a, b) => a + b, 0);
     expect(middle(cut)).toBeLessThan(middle(whole) * 0.8);
   });
+
+  for (const surface of ["sea", "flat"])
+    test(`can be downloaded as it stands on the stage: ${surface}`, async ({ page }) => {
+      await openAnimation(page, `${playground}?surface=${surface}&entrance=false`);
+      await drawing(onStage(page, "pulli-relief"));
+      const { name, light } = await downloaded(page);
+      expect(name).toBe("pulli-relief-1920x1080.jpg");
+      expect(Math.max(...light) - Math.min(...light)).toBeGreaterThan(40);
+    });
 
   test("its playground starts each surface from its own preset, with the controls it uses", async ({
     page,

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, type Frame, type Locator, type Page } from "@playwright/test";
 
 /** Reads what a background draws, as a small grid of colours, for its browser tests. */
@@ -89,4 +90,25 @@ export async function speedOf(page: Page, background: Locator) {
     .locator("canvas")
     .evaluate((canvas: HTMLCanvasElement) => `${canvas.width} by ${canvas.height}`);
   return { ...speed, size };
+}
+
+/** Downloads the stage's moment as a picture, and returns its name and how light it is, in patches. */
+export async function downloaded(page: Page) {
+  await page.getByTestId("background-download").click();
+  const dialog = page.getByRole("dialog", { name: "Download background" });
+  await dialog.getByRole("radio", { name: "JPG", exact: true }).click();
+  const saved = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Download", exact: true }).click();
+  const download = await saved;
+  const bytes = await readFile(await download.path());
+  const light = await page.evaluate(async (base64) => {
+    const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([data], { type: "image/jpeg" }));
+    const pen = new OffscreenCanvas(24, 12).getContext("2d");
+    if (!pen) return [];
+    pen.drawImage(image, 0, 0, 24, 12);
+    const { data: px } = pen.getImageData(0, 0, 24, 12);
+    return Array.from({ length: 24 * 12 }, (_, i) => px[i * 4 + 1] ?? 0);
+  }, bytes.toString("base64"));
+  return { name: download.suggestedFilename(), light };
 }

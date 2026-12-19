@@ -1,7 +1,16 @@
 import { expect, test } from "@playwright/test";
 import { openAnimation, pickPreset } from "./support/animation-playground";
 import { flashes, libraryViewport, openTogether, setHidden } from "./support/library-rules";
-import { apart, drawing, lightness, onStage, patches, settled, speedOf } from "./support/patches";
+import {
+  apart,
+  downloaded,
+  drawing,
+  lightness,
+  onStage,
+  patches,
+  settled,
+  speedOf,
+} from "./support/patches";
 import { textContrast } from "./support/quiet";
 
 const playground = "/backgrounds/zari-bands/playground";
@@ -142,6 +151,14 @@ test.describe("US-MOT-70 zari-bands answers", () => {
       expect(apart(first, await patches(bands))).toBeGreaterThan(5);
     }).toPass({ timeout: 30_000 });
     await context.close();
+  });
+
+  test("can be downloaded as it stands on the stage", async ({ page }) => {
+    await openAnimation(page, `${playground}?preset=copper&entrance=false`);
+    await drawing(onStage(page, "zari-bands"));
+    const { name, light } = await downloaded(page);
+    expect(name).toBe("zari-bands-1920x1080.jpg");
+    expect(Math.max(...light) - Math.min(...light)).toBeGreaterThan(40);
   });
 
   test("a preset takes its shape, light and colours at once", async ({ page }) => {
