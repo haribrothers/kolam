@@ -30,6 +30,7 @@ uniform float uIn, uSeed;
 float trail(vec2 p) {
   float all = 0.0;
   for (int i = 0; i < ${trailLength}; i++) {
+    if (uTrail[i].z <= 0.0) continue;
     vec2 d = p - uTrail[i].xy;
     all += uTrail[i].z * exp(-dot(d, d) / max(uTrail[i].w * uTrail[i].w, 1e-5));
   }
@@ -141,7 +142,10 @@ export const fluidShader = (
       await draw(eases[eased] ?? 1);
       while (eased > 0) {
         const next = eases[eased - 1] ?? 1;
-        if ((await draw(next)) > pace && (await draw(next)) > pace) break;
+        // The best of three counts, as the page is still busy starting and holds some of them up.
+        let best = await draw(next);
+        for (let i = 0; i < 2 && best > pace; i++) best = Math.min(best, await draw(next));
+        if (best > pace) break;
         eased--;
       }
     },

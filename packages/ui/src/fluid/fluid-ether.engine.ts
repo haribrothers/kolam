@@ -18,6 +18,11 @@ void main() {
   }
   if (uUse == 2) hue = blend(heat * 0.6 + uTime * 0.05);
   if (uUse == 3) hue = wheel(heat * 0.8 + 0.25 * dot(share, vec3(0.0, 0.5, 1.0)) + uTime * 0.03);
+  // Colour laid by hand shows as itself, a bright ribbon among the colours of the flow.
+  float laid = uUse == 1 ? 0.0 : smoothstep(0.04, 0.4, texture(uA, uv).a);
+  vec3 own = pow(share, vec3(3.0));
+  hue = mix(hue, (own.r * uColors[0] + own.g * uColors[1] + own.b * uColors[2]) / max(own.r + own.g + own.b, 1e-4), laid);
+  heat = mix(heat, 0.62, laid * 0.85);
   // Light slides over the swells of the liquid.
   vec2 t = uTexel * 3.0;
   vec2 slope = vec2(amountAt(uv + vec2(t.x, 0)) - amountAt(uv - vec2(t.x, 0)), amountAt(uv + vec2(0, t.y)) - amountAt(uv - vec2(0, t.y)));

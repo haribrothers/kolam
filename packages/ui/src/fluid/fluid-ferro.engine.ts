@@ -127,6 +127,13 @@ void main() {
   col += uColors[1] * pow(max(dot(r, normalize(vec3(0.8, 0.5, -0.15))), 0.0), 40.0) * 0.5;
   col += uColors[2] * pow(max(dot(r, normalize(vec3(-0.75, 0.3, 0.35))), 0.0), 18.0) * 0.45;
   col = 1.0 - exp(-col * 1.5);
+  if (uDark < 0.5) {
+    // Behind text on a light page the lamps' small glints would show as specks in the pale patch.
+    float calm = 0.0;
+    for (int i = 0; i < uQuietCount; i++)
+      calm = max(calm, 1.0 - smoothstep(0.0, uFeather, quietDistance(gl_FragCoord.xy / uPx, uQuiet[i])));
+    col *= mix(1.0, pow(min(1.0, 0.5 * uLimits.x / max(luminance(col), 1e-4)), 0.45), calm);
+  }
   float away = smoothstep(1.2, 5.5, hi - near + (hi - 2.6));
   finish(col, mix(1.0, uDark > 0.5 ? 0.75 : 0.0, away));
 }`;

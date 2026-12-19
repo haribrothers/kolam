@@ -18,9 +18,9 @@ export const fluidPresets = {
   "silver-vessel": {
     look: "chrome",
     detail: 4,
-    color1: "chart-3",
-    color2: "chart-4",
-    color3: "accent",
+    color1: "foreground",
+    color2: "foreground",
+    color3: "foreground",
   },
   lodestone: {
     look: "ferro",
