@@ -1,0 +1,21 @@
+{
+  "name": "empty-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "No search results",
+  "summary": "A search that found nothing: removable filter chips, a likely spelling to search for instead, and a button that clears the filters.",
+  "uses": ["badge", "button", "empty-state", "icon", "input-group"],
+  "meta": {
+    "category": "application",
+    "group": "empty-error-states",
+    "preview": "/preview/empty-02",
+    "thumbnail": "/thumbnails/blocks/empty-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["empty-01", "data-table-01", "error-404"],
+    "keywords": ["empty state", "search", "no results", "filters", "did you mean"]
+  }
+}

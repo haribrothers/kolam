@@ -1,0 +1,21 @@
+{
+  "name": "empty-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "No items yet",
+  "summary": "An empty view with a kolam that has only been started, what belongs there, and two ways to begin.",
+  "uses": ["button", "empty-state", "kolam-pattern"],
+  "meta": {
+    "category": "application",
+    "group": "empty-error-states",
+    "preview": "/preview/empty-01",
+    "thumbnail": "/thumbnails/blocks/empty-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["empty-02", "error-404", "onboarding-02"],
+    "keywords": ["empty state", "first use", "no data", "illustration"]
+  }
+}
