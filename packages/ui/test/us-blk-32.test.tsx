@@ -206,6 +206,7 @@ describe("US-BLK-32 The range, its file and its sample", () => {
   it("labels the axis the same in every time zone, with the first and the last point", () => {
     expect(axisTicks(30)).toEqual([0, 7, 15, 22, 29]);
     expect(axisTicks(1)).toEqual([0]);
+    expect(axisTicks(12)).toEqual([1, 3, 5, 7, 9, 11]);
     expect([pointLabel("2026-10-31"), pointLabel("2026-11-29"), pointLabel("2026-11")]).toEqual([
       "Oct 31",
       "Nov 29",

@@ -76,8 +76,12 @@ export const pointLabel = (at: string | number) =>
 export const pointTitle = (at: string | number) =>
   (isMonth(String(at)) ? monthYear : day).format(dateOf(String(at)));
 
-/** Where the axis has its labels: up to five, evenly spread, with the first and the last point. */
+/**
+ * Where the axis has its labels: up to five, evenly spread, with the first and the last point.
+ * Twelve months have no even spread with both, so they get every other month up to the last.
+ */
 export function axisTicks(points: number): number[] {
+  if (points === 12) return [1, 3, 5, 7, 9, 11];
   const labels = Math.min(points, points === 7 ? 4 : 5);
   if (labels < 2) return [0];
   return Array.from({ length: labels }, (_, i) => Math.round((i * (points - 1)) / (labels - 1)));
