@@ -46,6 +46,7 @@ export function EmptyState({
   icon,
   art,
   title,
+  headingLevel,
   description,
   action,
   variant = "first-use",
@@ -53,6 +54,7 @@ export function EmptyState({
   children,
   ...props
 }: EmptyStateProps) {
+  const Title = headingLevel ? (`h${headingLevel}` as const) : "p";
   return (
     <div
       data-slot="empty-state"
@@ -69,9 +71,9 @@ export function EmptyState({
           {icon ?? icons[variant]}
         </div>
       )}
-      <p data-slot="empty-state-title" className={styles.title()}>
+      <Title data-slot="empty-state-title" className={styles.title()}>
         {title}
-      </p>
+      </Title>
       {description ? (
         <p data-slot="empty-state-description" className={styles.description()}>
           {description}

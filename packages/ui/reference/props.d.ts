@@ -815,7 +815,9 @@ export interface EmptyStateProps {
   icon?: React.ReactNode /** larger art slot: Illustration (04) or KolamPattern (03) */;
   art?: React.ReactNode;
   title: string;
-  description?: string;
+  /** Makes the title a heading of this level; plain text without it */
+  headingLevel?: 1 | 2 | 3 | 4;
+  description?: React.ReactNode;
   action?: React.ReactNode;
   variant?: "first-use" | "no-results" | "error" | "no-access";
 }
