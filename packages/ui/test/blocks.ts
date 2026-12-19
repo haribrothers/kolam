@@ -8,7 +8,7 @@ export async function expectUsesMatchImports(name: string, files: string[], pack
   const item = JSON.parse(await read("item.json")) as { uses: string[]; packages?: string[] };
   const imported = new Set<string | undefined>();
   for (const file of files) {
-    for (const match of (await read(file)).matchAll(/from "\.\.\/\.\.\/src\/([a-z-]+)/g)) {
+    for (const match of (await read(file)).matchAll(/from "\.\.\/\.\.\/(?:src|lib)\/([a-z-]+)/g)) {
       imported.add(match[1]);
     }
   }
