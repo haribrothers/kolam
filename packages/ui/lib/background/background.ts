@@ -1009,7 +1009,9 @@ const shaderHeadroom = 0.12;
  * The start of a background's shader: its version, precision and the uniforms below, and
  * `quietened(hue, alpha)`, the opacity a pixel of that colour may have where it is. In the zone
  * the mixed colour's luminance is eased towards the limit the text sets rather than cut at it, so
- * the drawing keeps its lights and darks there. Set its uniforms with `shaderUniforms`.
+ * the drawing keeps its lights and darks there. `quietHere()` is how far into the zone a pixel
+ * is, 0 to 1, for a drawing that dims its own light there first, so bright parts keep their
+ * colour rather than fade to grey. Set its uniforms with `shaderUniforms`.
  */
 export const shaderHead = `#version 300 es
 precision highp float;
@@ -1039,10 +1041,14 @@ float quietDistance(vec2 p, vec4 rect) {
   vec2 d = q - extent + corner;
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - corner;
 }
-float quietened(vec3 c, float a) {
+float quietHere() {
   float quiet = 0.0;
   for (int i = 0; i < uQuietCount; i++)
     quiet = max(quiet, 1.0 - smoothstep(0.0, uFeather, quietDistance(gl_FragCoord.xy / uPx, uQuiet[i])));
+  return quiet;
+}
+float quietened(vec3 c, float a) {
+  float quiet = quietHere();
   if (quiet <= 0.0) return a;
   float ground = luminance(uGround);
   float l = luminance(mix(uGround, c, a));

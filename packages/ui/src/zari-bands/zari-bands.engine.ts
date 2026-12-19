@@ -110,6 +110,10 @@ void main() {
   if (uDark > 0.5) {
     // Light on black cloth: brightest where it is nearly white.
     tone = 1.0 - exp(-tone * (0.62 + 0.85 * tone));
+    // Behind words the light is dimmed at its source, so the metal deepens and keeps its colour.
+    float dim = 1.0 - 0.68 * quietHere();
+    tone *= dim;
+    back *= dim;
     hue = mix(uColors[0] * tone * 1.12, vec3(1), 0.6 * smoothstep(0.7, 1.05, tone)) + uColors[1] * back;
     alpha = mix(clamp(back, 0.0, 1.0), 1.0, cloth);
     hue /= max(mix(alpha, 1.0, cloth), 1e-3);
