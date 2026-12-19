@@ -83,7 +83,7 @@ export const controls = z.object({
     .min(1)
     .max(16)
     .multipleOf(1)
-    .default(4)
+    .default(2)
     .meta({ label: "Pixel size", group: "Look", unit: "px" }),
   waveHeight: z
     .number()

@@ -27,7 +27,7 @@ export interface EmberFieldProps extends Omit<ComponentProps<"div">, "style" | "
     | "hearth"
     | "banked-coals";
   /**
-   * Two neon ribbons that loop through each other, wet paint in one whirl, blocky shapes on an old curved screen, or slow glowing pools.
+   * Two broad neon ribbons that wind through each other, wet paint in one whirl, blocky shapes on an old curved screen, or slow glowing pools.
    * @default "wave"
    */
   style?: "wave" | "swirl" | "screen" | "currents";
@@ -57,7 +57,7 @@ export interface EmberFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   core?: number;
   /**
-   * wave: how many loops the ribbons make.
+   * wave: how far the ribbons swing as they wind.
    * @default 1
    */
   bend1?: number;
@@ -88,7 +88,7 @@ export interface EmberFieldProps extends Omit<ComponentProps<"div">, "style" | "
   detail?: number;
   /**
    * swirl: how large its pixels are.
-   * @default 4
+   * @default 2
    */
   pixelSize?: number;
   /**
@@ -137,7 +137,7 @@ export interface EmberFieldProps extends Omit<ComponentProps<"div">, "style" | "
    */
   color?: ColorToken | CssColor;
   /**
-   * The second colour, or `transparent` to leave it out.
+   * The second colour, or `transparent` to leave it out. `screen` without one is all in tones of the first.
    * @default "chart-3"
    */
   color2?: "transparent" | ColorToken | CssColor;
@@ -339,7 +339,7 @@ export const emberFieldDefaults: EmberFieldLook = {
   contrast: 0.4,
   swirl: 1,
   detail: 0.5,
-  pixelSize: 4,
+  pixelSize: 2,
   waveHeight: 1,
   waveCount: 1,
   tones: 3,
@@ -422,7 +422,18 @@ export const emberFieldStill = (look: EmberFieldLook): CSSProperties => {
       ].join(", "),
     },
     screen: {
-      background: `radial-gradient(40% 60% at 30% 35%, ${hue(0)} 60%, transparent 61%), radial-gradient(60% 55% at 75% 70%, ${hue(1)} 60%, transparent 61%)`,
+      // Bright shapes, each with a dim band of its own colour or the second one round it.
+      background: [
+        ["20% 28%", "20% 24%"],
+        ["58% 34%", "15% 28%"],
+        ["84% 66%", "18% 22%"],
+        ["36% 80%", "22% 18%"],
+      ]
+        .map(
+          ([place, size]) =>
+            `radial-gradient(${size} at ${place}, ${hue(0)} 66%, ${fade(1, 40)} 67% 99%, transparent)`,
+        )
+        .join(", "),
     },
     currents: {
       background: [

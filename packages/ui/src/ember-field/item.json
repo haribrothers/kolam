@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Ember field",
-  "summary": "Glowing colour behind the content in four styles: two neon ribbons that loop through each other, wet paint in one whirl, blocky shapes on an old curved screen, and slow glowing pools. Any of them can go on the old screen. Drawn with WebGL2, with only the style shown loaded.",
+  "summary": "Glowing colour behind the content in four styles: two broad neon ribbons that wind through each other, wet paint in one whirl, blocky shapes on an old curved screen, and slow glowing pools. Any of them can go on the old screen. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background", "light-pass"],
   "meta": {

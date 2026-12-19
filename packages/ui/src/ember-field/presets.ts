@@ -21,7 +21,7 @@ export const emberFieldPresets = {
     color: "accent",
     color2: "chart-3",
     color3: "chart-4",
-    glow: 0.15,
+    glow: 0.1,
   },
   "marbled-silk": {
     style: "swirl",
@@ -31,7 +31,6 @@ export const emberFieldPresets = {
     swirl: 1.7,
     detail: 0.9,
     contrast: 0.2,
-    pixelSize: 2,
     turn: -0.4,
     glow: 0.1,
   },
@@ -39,7 +38,8 @@ export const emberFieldPresets = {
     style: "screen",
     finish: "crt",
     color: "chart-2",
-    color2: "chart-3",
+    color2: "transparent",
+    glow: 0.15,
   },
   "test-card": {
     style: "screen",
@@ -52,6 +52,7 @@ export const emberFieldPresets = {
     screenPattern: "slots",
     roundScreen: 0.9,
     fringe: 0.8,
+    glow: 0.15,
   },
   hearth: {
     style: "currents",

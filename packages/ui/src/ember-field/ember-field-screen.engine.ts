@@ -13,15 +13,37 @@ const paint = `${lightFragment}
 uniform vec4 uForm;
 uniform vec2 uSwap;
 uniform float uDraw, uScale;
+float own(int i, int n) { return rnd(ivec3(i, n, int(uForm.w) * 31 + int(uSeed))); }
+// Eight long, rounded shapes, all slanted much the same way, that bulge, run into one another and
+// part. From 0 for the dark to 1 for the middle of a shape.
 float picture(vec2 p) {
-  float n = uForm.w + uSeed;
+  vec2 all = vec2(uResolution.x / uResolution.y, 1.0);
   float t = uTime * 0.2;
-  float a = -0.6 + 0.9 * sin(uForm.w * 2.1);
-  p = (p - 0.5 * vec2(uResolution.x / uResolution.y, 1.0)) / uScale;
-  p = mat2(cos(a), sin(a), -sin(a), cos(a)) * p * uForm.y * 1.3;
-  p += uForm.x * 0.34 * vec2(sin(p.y * 2.6 + t * 1.3 + n), sin(p.x * 2.1 - t + n * 1.7));
-  float v = sin(p.x * 4.2 + 1.5 * sin(p.y * 1.5 + t * 0.8 + n * 0.7)) + 1.15 * sin(p.y * 3.4 - t * 0.9 + n) * cos(p.x * 1.7 + t * 0.5);
-  return smoothstep(-1.3, 1.5, v + 0.35);
+  float lean = -0.55 + 1.1 * step(0.5, fract(uForm.w * 0.5 + 0.25));
+  // The room each has, so that they cover as much of a tall box as of a wide one.
+  float unit = sqrt(all.x / (8.0 * uForm.y));
+  p = 0.5 * all + (p - 0.5 * all) / uScale;
+  // Drawn smaller, the picture reaches further, and needs more shapes.
+  float space = 1.0 / min(uScale, 1.0);
+  p += uForm.x * unit * 0.16 * vec2(sin(p.y * 5.0 + t * 1.3 + uForm.w), sin(p.x * 4.0 - t + uForm.w * 1.7));
+  float near = 9.0;
+  float hole = 0.0;
+  for (int i = 0; i < 40; i++) {
+    if (float(i) >= 8.0 * uForm.y * space * space) break;
+    vec2 seat = fract(vec2(float(i) * 0.7548777, float(i) * 0.5698403) + vec2(own(0, 1), own(0, 2)));
+    vec2 d = p - 0.5 * all - (seat - 0.5) * all * space;
+    d -= unit * 0.13 * vec2(sin(t * (0.7 + 0.5 * own(i, 3)) + float(i) * 2.0), cos(t * (0.6 + 0.5 * own(i, 4)) + float(i) * 3.0));
+    float a = lean + 0.5 * (own(i, 5) - 0.5);
+    d = mat2(cos(a), -sin(a), sin(a), cos(a)) * d;
+    float long_ = unit * (0.2 + 0.24 * own(i, 6));
+    float fat = unit * (0.165 + 0.085 * own(i, 7)) * (1.0 + 0.18 * uForm.x * sin(t * 2.0 + float(i) * 1.9));
+    float far = (length(vec2(max(abs(d.x) - long_, 0.0), d.y)) - fat) / unit;
+    // Some have a dim hole in the middle.
+    if (own(i, 8) < 0.4) hole = max(hole, smoothstep(0.05, -0.03, (length(vec2(max(abs(d.x) - long_ * 0.6, 0.0), d.y)) - fat * 0.36) / unit));
+    float h = clamp(0.5 + 0.5 * (near - far) / 0.1, 0.0, 1.0);
+    near = mix(near, far, h) - 0.1 * h * (1.0 - h);
+  }
+  return mix(clamp(0.67 - near * 3.0, 0.0, 1.0), 0.45, hole);
 }
 void main() {
   ivec2 block = ivec2(gl_FragCoord.xy);
@@ -36,8 +58,8 @@ void main() {
   float tone = min(floor(v * uForm.z), uForm.z - 1.0) / max(uForm.z - 1.0, 1.0);
   tone *= step(abs(p.y - 0.5), 0.5 * uDraw + 0.01);
   vec3 hue = uCount < 1.5 ? uColors[0] : mix(uColors[1], uColors[0], smoothstep(0.35, 0.9, tone));
-  if (uDark > 0.5) o = vec4(hue * pow(tone, 1.3) * 0.62, 0);
-  else o = vec4(hue, 1) * tone;
+  if (uDark > 0.5) o = vec4(hue * pow(tone, 1.5) * 0.8, 0);
+  else o = vec4(hue, 1) * pow(tone, 1.3);
 }`;
 
 const screen = (): EmberStyle => {
