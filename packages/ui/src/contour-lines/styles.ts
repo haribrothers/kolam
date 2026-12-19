@@ -49,6 +49,11 @@ export interface ContourLinesProps extends Omit<ComponentProps<"div">, "color"> 
    */
   strongLines?: boolean;
   /**
+   * Now and then a few bands of lines slip sideways, at most 3 times a second: how far they go.
+   * @default 0
+   */
+  glitch?: number;
+  /**
    * landscape: small marks on the land, at even steps.
    * @default "none"
    */
@@ -59,8 +64,8 @@ export interface ContourLinesProps extends Omit<ComponentProps<"div">, "color"> 
    */
   scale?: number;
   /**
-   * How many small folds the hills have.
-   * @default 0.5
+   * How many smaller hills and folds lie between the large ones.
+   * @default 0.3
    */
   detail?: number;
   /**
@@ -79,15 +84,15 @@ export interface ContourLinesProps extends Omit<ComponentProps<"div">, "color"> 
    */
   nearRow?: number;
   /**
-   * The lines on low ground: a theme colour, or any CSS colour.
-   * @default "chart-3"
+   * The lines: a theme colour, or any CSS colour.
+   * @default "accent"
    */
   color?: "faint-foreground" | ColorToken | CssColor;
   /**
-   * The lines on high ground, which the others run into.
-   * @default "accent"
+   * A second colour for the lines on high ground, which the others run into.
+   * @default "none"
    */
-  color2?: "faint-foreground" | ColorToken | CssColor;
+  color2?: "none" | "faint-foreground" | ColorToken | CssColor;
   /**
    * How bright it is, or how strong its ink on a light ground.
    * @default 1
@@ -238,12 +243,12 @@ export const contourLinesDefaults: ContourLinesLook = {
   strongLines: true,
   markers: "none",
   scale: 1,
-  detail: 0.5,
+  detail: 0.3,
   elevation: 1,
   tilt: 32,
   nearRow: 0,
-  color: "chart-3",
-  color2: "accent",
+  color: "accent",
+  color2: "none",
   brightness: 1,
   grain: 0,
   edgeFade: 0,
@@ -263,42 +268,44 @@ export const contourLinesDefaults: ContourLinesLook = {
   clickEffect: true,
   clickStyle: "ring",
   entrance: true,
+  glitch: 0,
   seed: 108,
 };
 
 /** The colours in use, as CSS values. */
 export const contourLinesColors = ({ color, color2 }: ContourLinesLook): string[] =>
-  [color, color2].map(tokenColor);
+  [color, color2 === "none" ? color : color2].map(tokenColor);
+
+/** Where each hill of the still picture stands in a box 100 × 60, the farthest first, and its size. */
+const stillHills = [
+  [30, 8, 9],
+  [74, 11, 12],
+  [96, 24, 11],
+  [14, 26, 15],
+  [52, 27, 13],
+  [84, 44, 19],
+  [34, 54, 22],
+] as const;
 
 /**
- * Rows of hills, the farthest first, on a box 100 × 60 for the still SVG: each row is a shape that
- * hides what is behind it. From above they are lines one inside another round two hills.
+ * The still SVG's rings, each a shape that hides what is behind it. In the landscape every hill is a
+ * stack of rings that grow smaller as they climb; on the map they lie one inside another.
  */
-export const contourPaths = ({ view, lines }: ContourLinesLook) =>
-  Array.from({ length: lines }, (_, line) => {
-    const at = line / Math.max(1, lines - 1);
-    const strong = line % 5 === 2;
-    if (view === "map") {
-      const size = 4 + (1 - at) * 84;
-      const points = Array.from({ length: 60 }, (__, step) => {
-        const angle = (step / 60) * Math.PI * 2;
-        const bend =
-          1 +
-          0.16 * Math.sin(angle * 2 + 0.6) +
-          0.1 * Math.sin(angle * 3 + 2 + at * 2) +
-          0.05 * Math.sin(angle * 5 + 1);
-        return `${(64 + Math.cos(angle) * size * bend).toFixed(1)} ${(26 + Math.sin(angle) * size * bend * 0.8).toFixed(1)}`;
+export const contourPaths = ({ view, lines }: ContourLinesLook) => {
+  const flat = view === "map";
+  const rings = Math.max(3, Math.round(lines / 3));
+  return stillHills.flatMap(([left, top, size], hill) =>
+    Array.from({ length: rings }, (_, ring) => {
+      const at = ring / (rings - 1);
+      const wide = size * (1.08 - at) ** 0.8;
+      const points = Array.from({ length: 48 }, (__, step) => {
+        const angle = (step / 48) * Math.PI * 2;
+        const bend = 1 + 0.07 * Math.sin(angle * 2 + hill) + 0.05 * Math.sin(angle * 3 + hill * 2);
+        const x = left + Math.cos(angle) * wide * bend;
+        const y = top + Math.sin(angle) * wide * bend * (flat ? 0.9 : 0.5);
+        return `${x.toFixed(1)} ${(y - (flat ? 0 : size * 0.7 * at)).toFixed(1)}`;
       });
-      return { d: `M${points.join("L")}Z`, high: Math.round(at * 100), strong };
-    }
-    const foot = 16 + at ** 1.7 * 52;
-    const points = Array.from({ length: 81 }, (__, step) => {
-      const x = step * 1.25;
-      const away = Math.abs(x - 50) / 50;
-      const hill =
-        Math.sin(x * (0.16 - at * 0.06) + line * 0.35) +
-        0.6 * Math.sin(x * (0.31 - at * 0.1) - line * 0.22 + 2);
-      return `${x} ${(foot - Math.max(0, hill + 0.6) * (1.5 + 4.5 * away) * (0.6 + at)).toFixed(1)}`;
-    });
-    return { d: `M-2 70L${points.join("L")}L102 70Z`, high: Math.round((1 - at) * 100), strong };
-  });
+      return { d: `M${points.join("L")}Z`, high: Math.round(at * 100), strong: ring % 5 === 0 };
+    }),
+  );
+};

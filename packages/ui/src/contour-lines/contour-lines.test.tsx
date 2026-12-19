@@ -10,7 +10,7 @@ import { createLandscape } from "./contour-lines-landscape.engine";
 import { createMap } from "./contour-lines-map.engine";
 import { controls } from "./controls";
 import { contourLinesHomes, contourLinesPresets } from "./presets";
-import { type ContourLinesLook, contourLinesDefaults } from "./styles";
+import { type ContourLinesLook, contourLinesColors, contourLinesDefaults } from "./styles";
 import { controlsByView } from "./views";
 
 const engines = { landscape: createLandscape, map: createMap };
@@ -112,7 +112,7 @@ describe("US-MOT-55 ContourLines", () => {
       await waitFor(() => expect(box.querySelector("[data-fallback]")).not.toBeNull());
       expect(box.querySelector("canvas")).toBeNull();
       const lines = box.querySelectorAll("svg[data-fallback] path");
-      expect(lines).toHaveLength(view === "map" ? 28 : 24);
+      expect(lines).toHaveLength(view === "map" ? 63 : 56);
       expect(lines[0]?.getAttribute("stroke")).toMatch(/var\(--.*var\(--/);
       unmount();
     }
@@ -129,6 +129,45 @@ describe("US-MOT-55 ContourLines", () => {
     expect(later.uLines?.[0]).toBe(24);
     expect(at("landscape", { heading: "away" }).play(1).uDrift?.[1]).toBeLessThan(0);
     expect(at("landscape", { lines: 60 }).play(0.1).uLines?.[0]).toBe(60);
+  });
+
+  it("looks down on the land at 32 degrees, so it fills the box with no band of sky", () => {
+    const angle = (32 * Math.PI) / 180;
+    const { uView = [], uForm = [] } = at("landscape").play(0.1);
+    expect(uView[1]).toBeCloseTo(Math.sin(angle));
+    expect(uView[2]).toBeCloseTo(Math.cos(angle));
+    // The land runs from below the foot of the box, at -0.5, to above its top, at 0.5.
+    expect(uForm[2]).toBeLessThan(-0.5);
+    expect(uForm[3]).toBeGreaterThan(0.5);
+    expect(at("landscape", { tilt: 5 }).play(0.1).uForm?.[3]).toBeLessThan(0.3);
+  });
+
+  it("draws its lines in one colour, and tints the high ones where color2 is set", () => {
+    const { color, color2 } = contourLinesDefaults;
+    expect([color, color2]).toEqual(["accent", "none"]);
+    expect(contourLinesColors(contourLinesDefaults)).toEqual(["var(--accent)", "var(--accent)"]);
+    const tinted = contourLinesColors({ ...contourLinesDefaults, color2: "chart-4" });
+    expect(tinted[1]).toContain("--chart-4");
+  });
+
+  it("slips through its lines with glitch, no more than 3 times a second", () => {
+    for (const view of views) {
+      const slipped = (look: Partial<ContourLinesLook>, still = false) => {
+        const { play } = at(view, look, { still });
+        let [before, count] = [0, 0];
+        for (let step = 0; step < 500; step++) {
+          const now = play(0.02).uBands?.[2] ?? 0;
+          if (now !== 0 && before === 0) count++;
+          before = now;
+        }
+        return count;
+      };
+      const often = slipped({ glitch: 1 });
+      expect(often).toBeGreaterThan(4);
+      expect(often).toBeLessThanOrEqual(30);
+      expect(slipped({})).toBe(0);
+      expect(slipped({ glitch: 1 }, true)).toBe(0);
+    }
   });
 
   for (const view of views) {

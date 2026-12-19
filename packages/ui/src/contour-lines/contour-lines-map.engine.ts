@@ -7,7 +7,7 @@ void main() {
   vec2 at = vec2(gl_VertexID % (int(uCells.x) + 1), gl_VertexID / (int(uCells.x) + 1)) / uCells;
   float aspect = uResolution.x / uResolution.y;
   vec2 p = vec2(at.x * aspect, at.y);
-  float h = land(p * 2.3);
+  float h = land(p * 2.2);
   float light = 0.0;
   float near = touch(p - uPointer.xy, uReach) * uPointer.z;
   for (int i = 0; i < 8; i++) near = max(near, touch(p - uTrail[i].xy, uReach * 0.8) * uTrail[i].z * uTouch.y);
@@ -21,7 +21,7 @@ void main() {
     h += ring * 0.06;
   }
   gl_Position = vec4(at.x * 2.0 - 1.0, 1.0 - at.y * 2.0, 0.0, 1.0);
-  vLand = vec4(h, light, 0.0, land(uPointer.xy * 2.3));
+  vLand = vec4(h, light, 0.0, land(uPointer.xy * 2.2));
   vPlace = vec3(p, touch(p - uPointer.xy, uReach * 2.6) * min(uPointer.z, 1.0));
 }`;
 

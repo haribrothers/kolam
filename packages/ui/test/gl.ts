@@ -9,7 +9,12 @@ import { quietZoneDefaults } from "./quiet";
  * `vi.restoreAllMocks()`.
  */
 export function recordGl() {
-  const log = { draws: 0, uniforms: {} as Record<string, number[]>, sources: [] as string[] };
+  const log = {
+    draws: 0,
+    instances: 0,
+    uniforms: {} as Record<string, number[]>,
+    sources: [] as string[],
+  };
   const names: string[] = [];
   const gl = new Proxy(
     {},
@@ -48,6 +53,11 @@ export function recordGl() {
         if (/^uniform\d[fi]v$/.test(name))
           return (own: string, value: number[]) => {
             log.uniforms[own] = [...value];
+          };
+        if (name === "drawArraysInstanced")
+          return (...told: number[]) => {
+            log.draws++;
+            log.instances = told[3] ?? 0;
           };
         if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;
@@ -106,6 +116,7 @@ export function shaderAt<S extends object>(
   return {
     painter,
     scene,
+    log,
     /** Moves on by `seconds` in steps of a fiftieth, draws, and returns the shader's uniforms. */
     play(seconds: number) {
       for (let step = 0; step < Math.round(seconds * 50); step++) painter.advance(0.02, scene);

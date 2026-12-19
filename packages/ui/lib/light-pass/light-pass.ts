@@ -11,6 +11,7 @@ import {
   clamp,
   pixelRatio,
   type ShaderProgram,
+  scatter,
   shaderKit,
   shaderProgram,
   shaderSurface,
@@ -104,6 +105,31 @@ vec3 ramp(float t) {
 export const lightFragment = `${lightKit}out vec4 o;
 vec2 at() { return vec2(gl_FragCoord.x, uResolution.y - gl_FragCoord.y) / uResolution.y; }
 `;
+
+/** `soft(p, n)` is smooth noise from 0 to 1, another for each `n` and each seed. */
+export const noiseKit = `float soft(vec2 p, int n) {
+  vec2 c = floor(p);
+  vec2 f = p - c;
+  f = f * f * (3.0 - 2.0 * f);
+  ivec3 i = ivec3(c, n + int(uSeed) * 7);
+  return mix(mix(rnd(i), rnd(i + ivec3(1, 0, 0)), f.x), mix(rnd(i + ivec3(0, 1, 0)), rnd(i + ivec3(1, 1, 0)), f.x), f.y);
+}
+`;
+
+/**
+ * Two bands that slip sideways for a moment, for a painter's `bands`. `often` is the share of turns
+ * that have one and `far` how far it goes, each 0 to 1; `tall` is the height of a row as a share of
+ * the box. A turn lasts 0.8 s, so it never comes more than 3 times a second.
+ */
+export const slips = (age: number, often: number, far: number, tall: number): number[] => {
+  const turn = Math.floor(age / 0.8);
+  const on = age % 0.8 < 0.22 && scatter(turn, 11) < often;
+  return [12, 14].flatMap((salt) => {
+    const foot = scatter(turn, salt);
+    const top = foot + (2 + scatter(turn, salt + 1) * 4) * tall;
+    return [foot, top, on ? (scatter(turn, salt + 3) - 0.5) * 0.5 * far : 0];
+  });
+};
 
 // Shrinks the sheet, then blurs it one way and the other.
 const blurShader = `#version 300 es
@@ -216,7 +242,8 @@ const pace = 11;
 /**
  * A painter that draws with `paint` and finishes it with light. `rest` is the moment its still
  * frame holds, `trail` how many seconds the pointer's trail lasts and `wave` how long a click does.
- * `depth` gives the sheet a depth of its own. Nothing without WebGL2.
+ * `depth` gives the sheet a depth of its own. `floor` is the least share of the canvas's pixels it
+ * may draw, for a background whose marks must stay crisp. Nothing without WebGL2.
  */
 export const lightPainter = <S extends LightLook>(
   canvas: HTMLCanvasElement,
@@ -236,7 +263,15 @@ export const lightPainter = <S extends LightLook>(
     wave = 3,
     depth = false,
     writes = false,
-  }: { rest?: number; trail?: number; wave?: number; depth?: boolean; writes?: boolean } = {},
+    floor = 0,
+  }: {
+    rest?: number;
+    trail?: number;
+    wave?: number;
+    depth?: boolean;
+    writes?: boolean;
+    floor?: number;
+  } = {},
 ): BackgroundPainter<S> | undefined => {
   const surface = shaderSurface(canvas, finishShader);
   const gl = canvas.getContext("webgl2");
@@ -244,6 +279,8 @@ export const lightPainter = <S extends LightLook>(
   const part = blur && setUp(gl);
   if (!surface || !part) return undefined;
 
+  const share = (quality: LightLook["quality"], step: number) =>
+    Math.max(floor, qualityShare(quality) * (eases[step] ?? 1));
   const start = (): LightMoment => ({
     time: rest,
     age: 0,
@@ -355,7 +392,7 @@ export const lightPainter = <S extends LightLook>(
   return {
     ownQuiet: true,
     writes,
-    detail: ({ quality }) => qualityShare(quality) * (eases[eased] ?? 1),
+    detail: ({ quality }) => share(quality, eased),
     colors: part.colors,
     prepare: (scene) => part.prepare?.(scene),
     async ready(settings) {
@@ -366,7 +403,7 @@ export const lightPainter = <S extends LightLook>(
       const colors = part.colors(settings).map((): [number, number, number] => [128, 128, 128]);
       const draw = (step: number) => {
         eased = step;
-        const ratio = pixelRatio() * qualityShare(settings.quality) * (eases[step] ?? 1);
+        const ratio = pixelRatio() * share(settings.quality, step);
         const scene: BackgroundScene<S> = {
           settings,
           palette: { ground: [0, 0, 0], text: [0, 0, 0], muted: [0, 0, 0], dark: true, colors },

@@ -30,6 +30,13 @@ export const controls = z.object({
     .enum(["none", "plus", "dots"])
     .default("none")
     .meta({ label: "Markers", group: "Look" }),
+  glitch: z
+    .number()
+    .min(0)
+    .max(1)
+    .multipleOf(0.05)
+    .default(0)
+    .meta({ label: "Glitch", group: "Look" }),
   scale: z
     .number()
     .min(0.3)
@@ -42,7 +49,7 @@ export const controls = z.object({
     .min(0)
     .max(1)
     .multipleOf(0.05)
-    .default(0.5)
+    .default(0.3)
     .meta({ label: "Detail", group: "Land" }),
   elevation: z
     .number()
@@ -68,11 +75,11 @@ export const controls = z.object({
     .meta({ label: "Nearest row", group: "Land" }),
   color: z
     .enum(["faint-foreground", ...colorTokens])
-    .default("chart-3")
-    .meta({ label: "Low lines", group: "Colour", control: "color-token" }),
-  color2: z
-    .enum(["faint-foreground", ...colorTokens])
     .default("accent")
+    .meta({ label: "Lines", group: "Colour", control: "color-token" }),
+  color2: z
+    .enum(["none", "faint-foreground", ...colorTokens])
+    .default("none")
     .meta({ label: "High lines", group: "Colour", control: "color-token" }),
   brightness: z
     .number()

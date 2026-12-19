@@ -2,7 +2,7 @@
 // the line drawn at each height. The graphics card works out every height, so the land can drift
 // and change shape while only a few numbers are sent to it.
 import { shaderProgram, tokenSeconds } from "../../lib/background/background";
-import { lightFragment, lightKit, lightPainter } from "../../lib/light-pass/light-pass";
+import { lightFragment, lightKit, lightPainter, slips } from "../../lib/light-pass/light-pass";
 import { tokenColor } from "../../system/color";
 import type { ContourLinesLook } from "./styles";
 
@@ -10,8 +10,10 @@ import type { ContourLinesLook } from "./styles";
 const meshes = { low: [150, 130], medium: [240, 210], high: [340, 300] } as const;
 
 /**
- * `land(p)` is the height at a place, about 0 to 1: long hills, smaller ones on them, and fine
- * folds by `detail`. Each layer slides its own way, which is what changes the land's shape.
+ * `land(p)` is the height at a place, about 0 to 1. Round hills stand apart on a plain that barely
+ * rises and falls, one to a square of the land and no two as high; smaller ones and fine folds come
+ * with `detail`. Each hill wanders a little about its square, which is what changes the land's
+ * shape, and a hill never reaches past the squares next to its own, so four are enough to ask.
  * `touch(d, r)` is 1 at a place that is touched and eases to 0 at about `r` from it.
  */
 const ground = `${lightKit}
@@ -20,21 +22,26 @@ uniform vec4 uLand, uTouch;
 uniform float uDraw;
 out vec4 vLand;
 out vec3 vPlace;
-float soft(vec2 p, int layer) {
-  vec2 c = floor(p);
-  vec2 f = p - c;
-  f = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
-  ivec3 i = ivec3(c, layer + int(uSeed) * 7);
-  return mix(mix(rnd(i), rnd(i + ivec3(1, 0, 0)), f.x), mix(rnd(i + ivec3(0, 1, 0)), rnd(i + ivec3(1, 1, 0)), f.x), f.y);
+float hills(vec2 p, float t, int layer) {
+  ivec2 c = ivec2(floor(p - 0.5));
+  float h = 0.0;
+  for (int k = 0; k < 4; k++) {
+    ivec3 i = ivec3(c + ivec2(k & 1, k >> 1), layer + int(uSeed) * 7);
+    float a = rnd(i);
+    float b = rnd(i + ivec3(0, 0, 1));
+    vec2 d = p - vec2(i.xy) - 0.5 - 0.24 * cos(TAU * vec2(a, b) + t * vec2(1.0, 1.3));
+    float r = 0.5 + 0.25 * b;
+    float q = max(1.0 - dot(d, d) / (r * r), 0.0);
+    h += (0.12 + 0.88 * a * a) * q * q * mix(q, 1.0, 0.3);
+  }
+  return h;
 }
 float land(vec2 p) {
-  p = p / uLand.x + uDrift;
-  float t = uTime * uLand.y * 0.09;
-  p += 0.35 * vec2(soft(p * 0.7 + t * 0.5, 5), soft(p * 0.7 - t * 0.4, 6));
-  float h = soft(p * 0.8 + vec2(t, -t * 0.6), 1) * 0.62 + soft(p * 1.7 - vec2(t * 0.8, t), 2) * 0.28;
-  h += (soft(p * 3.9 + vec2(-t, t * 1.3), 3) - 0.4) * 0.13 * uLand.z + (soft(p * 8.3 - t, 4) - 0.4) * 0.05 * uLand.z * max(uLand.z - 0.8, 0.0);
-  h = smoothstep(0.14, 0.88, h);
-  return h * (0.38 + 0.8 * h);
+  p = p / uLand.x + uDrift + uSeed * 0.37;
+  float t = uTime * uLand.y * 0.14;
+  p += 0.13 * sin(p.yx * vec2(2.3, 1.9) + vec2(t, 2.0 - t)) + 0.02 * sin(p.yx * 5.1 - t);
+  float plain = sin(p.x * 2.1 + 1.3 * sin(p.y * 1.3 + t)) * sin(p.y * 2.6 + 1.1 * sin(p.x * 1.7 - t));
+  return hills(p * 1.2, t, 1) + 0.07 + 0.07 * plain + uLand.z * (0.14 * hills(p * 2.6 + 7.0, t, 3) + 0.03 * max(uLand.z - 0.7, 0.0) * sin(p.x * 17.0 + 2.0 * sin(p.y * 9.0)) * sin(p.y * 15.0));
 }
 float touch(vec2 d, float r) { return exp(-dot(d, d) / (r * r)); }
 `;
@@ -92,7 +99,9 @@ export const contourPainter = (
         gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, corners, gl.STATIC_DRAW);
       };
       return {
-        colors: ({ color, color2 }) => [color, color2].map(tokenColor),
+        bands: ({ now, scene: { settings: look, still } }) =>
+          slips(now.age, still || look.glitch === 0 ? 0 : 0.75, look.glitch, 0.025),
+        colors: ({ color, color2 }) => [color, color2 === "none" ? color : color2].map(tokenColor),
         paint({ now, scene, eased, use, sheet }) {
           const { settings: look, still } = scene;
           const [cols, rows] = meshes[look.quality];
@@ -103,7 +112,7 @@ export const contourPainter = (
           const way = { toward: [0, 1], away: [0, -1], left: [1, 0], right: [-1, 0] }[look.heading];
           use(program, {
             uCells: mesh,
-            uDrift: way.map((one) => one * now.time * 0.16),
+            uDrift: way.map((one) => one * now.time * 0.1),
             uLand: [look.scale, look.change, look.detail * 2, 0],
             uLines: [look.lines, look.lineWidth, look.strongLines ? 1 : 0, 0],
             uTouch: [
