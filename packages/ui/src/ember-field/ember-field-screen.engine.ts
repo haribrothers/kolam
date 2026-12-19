@@ -41,7 +41,7 @@ void main() {
 }`;
 
 const screen = (): EmberStyle => {
-  let [channel, since, last] = [0, change, Number.POSITIVE_INFINITY];
+  let [channel, since, last, noise] = [0, change, Number.POSITIVE_INFINITY, 0];
   return {
     paint,
     blocks: true,
@@ -49,16 +49,19 @@ const screen = (): EmberStyle => {
       look.columns,
       (look.columns * height) / width,
     ],
+    // Blocks of static that went on glowing would add up, and light the whole screen.
+    after: () => Math.max(0, 1 - 5 * noise),
     uniforms: ({ now, scene: { settings: look, still }, seconds }) => {
       since += seconds;
       const age = now.waves.at(-1)?.age ?? Number.POSITIVE_INFINITY;
       if (age < last && since >= change) [channel, since] = [channel + 1, 0];
       last = age;
       const far = still ? 1 : Math.min(1, since / change);
+      noise = far < 1 ? Math.sin(Math.PI * far) ** 2 : 0;
       return {
         uScale: look.scale,
         uForm: [look.waveHeight, look.waveCount, look.tones, channel - (far < 0.5 ? 1 : 0)],
-        uSwap: [far, far < 1 ? Math.sin(Math.PI * far) ** 2 : 0],
+        uSwap: [far, noise],
       };
     },
   };

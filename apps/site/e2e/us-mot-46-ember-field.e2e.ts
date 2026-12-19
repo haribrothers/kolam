@@ -79,8 +79,12 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
     for (const value of rounded) expect(value).toBeLessThan(25);
     expect(mean(square)).toBeGreaterThan(mean(rounded) + 20);
     // Some of it is bright, some dim and some off.
-    expect(Math.max(...light)).toBeGreaterThan(80);
-    expect(share(light, (value) => value < 20)).toBeGreaterThan(0.08);
+    const bright = Math.max(...light);
+    expect(bright).toBeGreaterThan(80);
+    expect(share(light, (value) => value < bright / 4)).toBeGreaterThan(0.08);
+    expect(share(light, (value) => value > bright / 3 && value < bright * 0.7)).toBeGreaterThan(
+      0.08,
+    );
   });
 
   test("screen: a click brings another channel, and the screen gets no brighter", async ({
@@ -98,7 +102,7 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
     const after = await settled(field);
     expect(apart(before, after)).toBeGreaterThan(8);
     const usual = Math.max(mean(lightness(before)), mean(lightness(after)));
-    expect(Math.max(...during)).toBeLessThan(usual * 1.15);
+    expect(Math.max(...during)).toBeLessThan(usual * 1.1);
   });
 
   test("currents: pools of glow with the ground between them", async ({ page }) => {

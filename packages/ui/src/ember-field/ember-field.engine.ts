@@ -27,6 +27,8 @@ export interface EmberStyle {
   /** Its pixels are meant to be seen, so they keep their edges. */
   blocks?: boolean;
   uniforms(frame: Frame): Values;
+  /** How much of the afterglow there is just now, 0 to 1. */
+  after?(): number;
   release?(): void;
 }
 
@@ -172,7 +174,9 @@ export const emberPainter = (canvas: HTMLCanvasElement, colors: number, style: E
             const [, before, next] = sheets as [Sheet, Sheet, Sheet];
             bindSheets(gl, before.texture, picture.texture);
             // A frame that follows on from nothing has no glow left, so a still one is always the same.
-            const keep = fresh ? 0 : Math.exp(-seconds / (0.03 + 0.7 * look.afterglow ** 2));
+            const keep = fresh
+              ? 0
+              : Math.exp(-seconds / (0.03 + 0.7 * look.afterglow ** 2)) * (style.after?.() ?? 1);
             fade.set({ uBefore: 0, uPicture: 1, uSize: [w, h], uKeep: keep });
             cover(next);
             sheets = [picture, next, before];

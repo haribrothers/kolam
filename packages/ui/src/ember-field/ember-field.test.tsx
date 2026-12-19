@@ -166,8 +166,15 @@ describe("US-MOT-46 EmberField", () => {
     click();
     // It rolls through static, and the next picture is in place half way.
     let most = 0;
-    for (let frame = 0; frame < 8; frame++) most = Math.max(most, play(0.1).uSwap?.[1] ?? 0);
+    // Static never goes on glowing, as that would light the whole screen.
+    let dark = 1;
+    for (let frame = 0; frame < 8; frame++) {
+      const { uSwap, uKeep } = play(0.1);
+      most = Math.max(most, uSwap?.[1] ?? 0);
+      dark = Math.min(dark, uKeep?.[0] ?? 1);
+    }
     expect(most).toBeGreaterThan(0.9);
+    expect(dark).toBe(0);
     expect(channel()).toBe(1);
     click();
     play(0.6);
