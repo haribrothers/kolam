@@ -80,7 +80,8 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
       expect(content, name).toMatch(/export const \w+Presets = \{/);
       // Only an engine is fetched by a relative path, when the item is first seen.
       expect(content, name).not.toMatch(/from "\.\//);
-      expect(content.includes(`import("./${name}.engine")`), name).toBe(engines.length > 0);
+      const fetched = new RegExp(`import\\("\\./${name}(-[a-z]+)?\\.engine"\\)`);
+      expect(fetched.test(content), name).toBe(engines.length > 0);
     }
   });
 

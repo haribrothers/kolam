@@ -1,0 +1,24 @@
+{
+  "name": "zari-bands",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Zari bands",
+  "summary": "Wide glossy bands, side by side like strips of zari cloth, that ripple and catch the light. Drawn with WebGL2.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": ["webgl"],
+    "reducedMotion": "Shows one still frame of the bands, fully lit. The pointer does nothing.",
+    "keywords": ["zari", "silk", "satin", "ribbon", "stripes", "gloss", "light", "webgl"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the drawing is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "The pointer is never needed: it only moves the light.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it shows one still frame and ignores the pointer."
+  ]
+}

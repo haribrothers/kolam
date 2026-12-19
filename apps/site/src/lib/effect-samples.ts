@@ -206,6 +206,8 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "ember-field": behindHero,
   "kolam-flow": behindHero,
   "fabric-flow": behindHero,
+  "zari-bands": behindHero,
+  "pulli-relief": behindHero,
   fluid: stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,

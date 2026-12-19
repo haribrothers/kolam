@@ -75,6 +75,20 @@ export const galleryEffects: GalleryEffect[] = [
     group: "light-colour",
   },
   {
+    name: "zari-bands",
+    title: "Zari bands",
+    description: "Glossy strips of zari cloth that ripple and catch the light.",
+    family: "backgrounds",
+    group: "light-colour",
+  },
+  {
+    name: "pulli-relief",
+    title: "Pulli relief",
+    description: "Thousands of pulli dots that show light moving over cloth, sea or cloud.",
+    family: "backgrounds",
+    group: "dots-grids",
+  },
+  {
     name: "pattern",
     title: "Pattern",
     description: "Still dots, lines, kolam loops or hexagons that fade at the edges.",

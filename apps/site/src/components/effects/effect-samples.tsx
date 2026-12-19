@@ -40,6 +40,7 @@ import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { PulliRelief } from "@internal/ui/components/pulli-relief";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { RippleLines } from "@internal/ui/components/ripple-lines";
@@ -50,6 +51,7 @@ import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { ZariBands } from "@internal/ui/components/zari-bands";
 import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
@@ -226,6 +228,8 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "ember-field": behindHero(EmberField),
   "kolam-flow": behindHero(KolamFlow),
   "fabric-flow": behindHero(FabricFlow),
+  "zari-bands": behindHero(ZariBands),
+  "pulli-relief": behindHero(PulliRelief),
   fluid: (values) => <StirredFluid values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),
