@@ -128,13 +128,13 @@ const behindHero = {
   ].join("\n"),
 };
 
-/** The water's code has a button that stirs it through its ref. */
+/** The fluid's code has a button that stirs it through its ref. */
 const stirred = {
-  declarations: "const water = useRef(null)",
-  fixed: ["ref={water}"],
+  declarations: "const fluid = useRef(null)",
+  fixed: ["ref={fluid}"],
   children: behindHero.children.replace(
     "</div>",
-    "  <button onClick={() => water.current?.splash()}>Stir</button>\n</div>",
+    "  <button onClick={() => fluid.current?.splash()}>Stir</button>\n</div>",
   ),
 };
 
@@ -206,7 +206,7 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "ember-field": behindHero,
   "kolam-flow": behindHero,
   "fabric-flow": behindHero,
-  "water-rangoli": stirred,
+  fluid: stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,
   "glow-card": {

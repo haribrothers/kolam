@@ -22,6 +22,7 @@ import {
   presetParam,
   presetValues,
 } from "@/lib/live-playground/presets";
+import type { PlaygroundVariants } from "@/lib/live-playground/variants";
 import {
   defaultView,
   type PickedView,
@@ -67,6 +68,8 @@ export interface PlaygroundStateOptions {
   controls: readonly PlaygroundControl[];
   /** The item's named presets; left out, it has none. */
   presets?: readonly EffectPreset[];
+  /** The item's variants: choosing another starts from that one's own preset. */
+  variants?: PlaygroundVariants;
   /** Settings of the stage itself, such as its sample content: Reset leaves them as they are. */
   stage?: readonly PlaygroundControl[];
   /** The themes the Style tab offers; a query string can pick only one of them. */
@@ -96,6 +99,7 @@ const viewKeys = new Set<string>(Object.values(viewParams));
 export function usePlaygroundState({
   controls: props,
   presets = noPresets,
+  variants,
   stage = noStage,
   themes,
   look,
@@ -114,7 +118,8 @@ export function usePlaygroundState({
   useEffect(() => {
     restoreFromBack();
     const query = new URLSearchParams(window.location.search);
-    const named = presetNamed(presets, query.get(presetParam));
+    const variant = variants?.presets[query.get(variants.prop) ?? ""];
+    const named = presetNamed(presets, query.get(presetParam) ?? variant);
     setStarted(named);
     setValues(valuesFromQuery(controls, query, presetValues(props, named)).values);
     setPicked(
@@ -125,7 +130,7 @@ export function usePlaygroundState({
     );
     const known = (key: string) => viewKeys.has(key) || (key === presetParam && presets.length > 0);
     setOthers(new URLSearchParams([...query].filter(([key]) => !known(key))));
-  }, [controls, props, presets, themes]);
+  }, [controls, props, presets, themes, variants]);
 
   const applied = useMemo(
     () =>
@@ -165,10 +170,6 @@ export function usePlaygroundState({
     if (ready) writeQuery(query);
   }, [ready, query]);
 
-  const setValue = useCallback(
-    (prop: string, value: ControlValue) => setValues((current) => ({ ...current, [prop]: value })),
-    [],
-  );
   const setView = useCallback(
     (change: PickedView) => setPicked((current) => ({ ...current, ...change })),
     [],
@@ -186,6 +187,14 @@ export function usePlaygroundState({
       }));
     },
     [props, presets, stage],
+  );
+  const setValue = useCallback(
+    (prop: string, value: ControlValue) => {
+      const own = prop === variants?.prop ? variants.presets[String(value)] : undefined;
+      if (own) choosePreset(own);
+      else setValues((current) => ({ ...current, [prop]: value }));
+    },
+    [variants, choosePreset],
   );
   const first = presets[0]?.name ?? "";
   const resetValues = useCallback(() => choosePreset(first), [choosePreset, first]);
