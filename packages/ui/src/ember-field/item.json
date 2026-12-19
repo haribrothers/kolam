@@ -4,15 +4,27 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Ember field",
-  "summary": "A bed of glowing colour that drifts in currents, waves or swirls behind the content with sparks rising from it, drawn with WebGL2 and loaded when first shown.",
+  "summary": "Glowing colour behind the content in four styles: two neon ribbons that loop through each other, wet paint in one whirl, blocky shapes on an old curved screen, and slow glowing pools. Any of them can go on the old screen. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "shaders",
     "tags": ["webgl"],
-    "reducedMotion": "Holds one still frame of the glow.",
-    "keywords": ["shader", "embers", "fire", "glow", "gradient", "webgl"]
+    "reducedMotion": "Holds one still frame of the glow. The pointer and clicks do nothing.",
+    "keywords": [
+      "shader",
+      "embers",
+      "neon",
+      "ribbon",
+      "paint",
+      "swirl",
+      "screen",
+      "crt",
+      "retro",
+      "glow",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",

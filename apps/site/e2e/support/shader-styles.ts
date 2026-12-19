@@ -55,6 +55,7 @@ const moving = [
   "pointerLag",
   "clickEffect",
   "entrance",
+  "afterglow",
 ];
 
 export function testShaderStyles({

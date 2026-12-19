@@ -1,4 +1,5 @@
 import { controlsByView } from "@internal/ui/contour-lines-views";
+import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
@@ -72,6 +73,19 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       calm: "night-letters",
     },
     controls: controlsByStyle,
+  },
+  "ember-field": {
+    prop: "style",
+    presets: {
+      wave: "ember-tide",
+      swirl: "havan-swirl",
+      screen: "old-television",
+      currents: "hearth",
+    },
+    controls: emberControls,
+    onlyWith: Object.fromEntries(
+      screenControls.map((name) => [name, { prop: "finish", values: ["crt"] }]),
+    ),
   },
   "kolam-flow": {
     prop: "style",

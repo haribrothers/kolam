@@ -140,7 +140,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "ember-field",
     title: "Ember field",
-    description: "Glowing colour that drifts like embers.",
+    description: "Looping neon ribbons, whirled paint, an old screen and slow pools of glow.",
     family: "backgrounds",
     group: "shaders",
   },
