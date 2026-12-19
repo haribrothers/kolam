@@ -101,6 +101,7 @@ export const orbPainter =
       look: GlowOrbLook,
       mood: Mood,
       now: LightMoment,
+      scene: BackgroundScene<GlowOrbLook>,
     ) => Record<string, number | number[]>,
     {
       vertex,
@@ -144,7 +145,7 @@ export const orbPainter =
         uTurn: at.turn,
         uOpen: still || !look.entrance ? 1 : smooth(now.age / opens),
         uOrb: (0.5 * look.size * Math.min(width, height)) / height,
-        ...uniforms(look, at, now),
+        ...uniforms(look, at, now, scene),
       };
       use(one, values);
       cover(sheet);

@@ -485,9 +485,9 @@ export const glowOrbStill = (look: GlowOrbLook): CSSProperties => {
       `${round(0.85)}, ${pale(a)}, transparent 70%) 50% 50% / 100% 0.6cqmin no-repeat`,
       `radial-gradient(${size * 0.42}cqmin ${size * 0.22}cqmin at calc(50% - ${size * 0.4}cqmin) calc(50% - ${size * 0.1}cqmin), ${ink(a, 80)}, transparent)`,
       `radial-gradient(${size * 0.42}cqmin ${size * 0.22}cqmin at calc(50% + ${size * 0.4}cqmin) calc(50% + ${size * 0.1}cqmin), ${ink(b, 80)}, transparent)`,
-      ...(look.glass ? [ring(ink(b, 60), 0.94, 8)] : []),
+      ...(look.glass ? [ring(ink(b, 60), 1.06, 8)] : []),
     ],
-    rings: [ring(a, 0.45, 6), ring(b, 0.65, 5), ring(c, 0.85, 4)],
+    rings: [ring(a, 0.83, 5), ring(b, 1.08, 4), ring(c, 1.33, 3)],
   };
   // The rings are brightest at their sides and gone at the top and the foot.
   const sides = "linear-gradient(90deg, black 20%, transparent 50%, black 80%)";

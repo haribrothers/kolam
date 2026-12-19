@@ -46,7 +46,7 @@ void main() {
   // A mist in the pool, and a faint sheen up the sides, so the ball reads as hollow.
   float in1 = smoothstep(0.0, -0.05, s);
   float pool = smoothstep(-0.25 + 0.9 * uDust.x, -1.0, q.y + 0.2 * (soft(q * 2.0 + t * 0.1, 70) - 0.5) - 0.28 * q.x * q.x);
-  c += mix(uColors[1], uColors[2], soft(q * 1.7 - t * 0.08, 71)) * in1 * uRim.w * (0.75 * pool + 0.1 * pow(r / RIM, 6.0));
+  c += mix(mix(uColors[0], uColors[1], smoothstep(0.6, -0.6, q.x)), uColors[2], 0.5 * soft(q * 1.7 - t * 0.08, 71)) * in1 * uRim.w * (0.75 * pool + 0.1 * pow(r / RIM, 6.0));
   lit(c * uOpen, min(core * 0.85 * heat, 1.6) * uOpen);
 }`;
 
@@ -59,7 +59,7 @@ void main() {
   vec4 u = vec4(rnd(ivec3(id, 1, 0)), rnd(ivec3(id, 2, 0)), rnd(ivec3(id, 3, 0)), rnd(ivec3(id, 4, 0)));
   float t = uTime * uFlow.z;
   vec2 q;
-  float bright, size = 1.0, white = 0.0;
+  float bright, size = 1.0, white = 0.0, side = 0.0;
   if (float(id) < uSparks) {
     // A spark leaves the rim, slows down and goes out.
     float life = fract(u.x + uTime * (0.14 + 0.2 * u.y));
@@ -72,11 +72,14 @@ void main() {
   } else {
     float run = uFlow.x < 0.5 ? t * 0.03 : uFlow.x < 1.5 ? -t * 0.03 : 0.0;
     float v = fract(u.x + run * (0.5 + u.w));
-    float y = -1.0 + 2.0 * pow(v, mix(15.0, 1.2, uDust.x));
+    // Most of it lies in the pool, some clings to the sides, and a little floats above.
+    float kind = rnd(ivec3(id, 5, 0));
+    float up = 0.4 + uDust.x * uDust.x;
+    float y = kind < 0.74 ? -0.97 - 0.42 * up * log(1.0 - 0.96 * v) : kind < 0.965 ? -0.95 + (0.75 + 1.2 * uDust.x) * pow(v, 1.5) : -0.6 + 1.5 * v;
     float seen = smoothstep(0.0, 0.04, v) * smoothstep(1.0, 0.9, v);
     if (uFlow.x > 1.5) seen = 1.0;
     float turn = TAU * u.y + uMood.z * uTurn * (0.5 + 0.5 * u.w) + (uFlow.x > 2.5 ? t * (0.25 + 0.3 * u.w) : 0.0);
-    float out1 = pow(u.z, 0.36);
+    float out1 = kind < 0.74 ? pow(u.z, 0.36) : kind < 0.965 ? 0.97 + 0.03 * u.z : sqrt(u.z) * 0.9;
     if (uFlow.x > 1.5 && uFlow.x < 2.5) {
       y += 0.09 * sin(t * (0.3 + 0.4 * u.w) + u.y * 40.0);
       turn += 0.25 * sin(t * 0.2 + u.x * 30.0);
@@ -103,20 +106,22 @@ void main() {
       q += normalize(d + 1e-5) * hole * (1.0 + 0.15 * x * x - x);
       pushed = min(uPointer.z, 1.0);
     }
-    q *= min(1.0, 0.965 / max(length(q), 1e-4)) * RIM;
-    float white0 = smoothstep(-0.65, 0.3, y);
+    q *= min(1.0, 0.985 / max(length(q), 1e-4)) * RIM * 0.95;
+    float white0 = kind > 0.965 ? 0.9 : 0.75 * smoothstep(-0.2, 0.5, y);
     float front = 0.5 + 0.5 * p.z;
+    // The colour of the rim beside it.
+    side = -p.x + 0.5 * (u.y - 0.5);
     size = mix(1.0, 0.55 + 1.0 * front, uDust.y);
     bright = mix(0.75, 0.25 + 0.75 * front, uDust.y) * (0.5 + 0.8 * u.w);
     bright *= 1.0 - uDust.w * (0.5 + 0.5 * sin(uTime * (1.0 + 2.0 * u.x) + u.z * 60.0));
-    bright = bright * seen * mix(1.5, 1.0, white0) * smoothstep(0.0, 0.5, uOpen) + 0.35 * pushed;
+    bright = bright * seen * mix(1.9 - 0.9 * smoothstep(-0.7, -0.95, y), 1.0, white0) * smoothstep(0.0, 0.5, uOpen) + 0.35 * pushed;
     white = clamp(white0 + 0.5 * pushed + (u.w > 0.96 ? 0.6 : 0.0), 0.0, 1.0);
   }
-  float half1 = max(1.15 * size * uPx, 0.75);
+  float half1 = max(1.25 * size * uPx, 0.75);
   vec2 at = vec2(0.5 * wide() + q.x * uOrb, 0.5 + q.y * uOrb) * uResolution.y;
   gl_PointSize = 2.0 * half1;
   gl_Position = vec4(at / uResolution * 2.0 - 1.0, 0, 1);
-  vec3 hue = mix(mix(uColors[1], uColors[2], u.y), uDark > 0.5 ? vec3(1) : uColors[0] * 0.5, 0.85 * white);
+  vec3 hue = mix(mix(mix(uColors[0], uColors[1], smoothstep(-0.7, 0.7, side)), uColors[2], 0.3 * step(0.55, u.y)), uDark > 0.5 ? vec3(1) : uColors[0] * 0.5, 0.85 * white);
   vHue = vec4(hue, clamp(bright, 0.0, 1.0) * min(1.0, half1));
 }`;
 

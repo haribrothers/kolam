@@ -19,7 +19,7 @@ void main() {
   float near = min(uPointer.z, 2.0);
   float toward = near * exp(-dot(way - normalize(h + 1e-4), way - normalize(h + 1e-4)) * 2.6);
   float bend = 0.34 * sin(2.0 * a + t * 0.9) + 0.22 * sin(3.0 * a - t * 1.3 + 1.0) + 0.12 * sin(5.0 * a + t * 1.7);
-  float edge = 0.95 + 0.012 * sin(uTime * 0.9) + uRing.y * 0.07 * bend + 0.085 * toward;
+  float edge = 0.98 + 0.012 * sin(uTime * 0.9) + uRing.y * 0.07 * bend + 0.085 * toward;
   edge += uMood.w * uLevel * (0.05 * sin(3.0 * a + uTime * 3.1) + 0.03 * sin(7.0 * a - uTime * 4.3));
   edge += uMood.z * 0.015 * sin(2.0 * a - uTurn * 4.0);
   float pulse = 0.0, sent = 0.0;
@@ -46,8 +46,9 @@ void main() {
   float bright = 0.75 + 0.5 * uMood.y * uLevel + 0.35 * max(uLit, near * 0.6) + 0.5 * toward + 0.6 * pulse;
   float px = dot1();
   float line = exp(-pow(max(s, 0.0) / (px * 1.1), 1.4)) * exp(min(s, 0.0) / 0.013);
-  float deep = 0.035 + 0.2 * uRing.x;
-  float glow = s > 0.0 ? 0.5 * exp(-s / 0.018) : (0.7 * exp(s / (deep * 0.36)) + 0.2 * exp(s / (deep * 0.8))) * alive;
+  // How far the light bleeds inward: about a tenth of the ring at the middle setting.
+  float deep = 0.03 + 0.3 * uRing.x;
+  float glow = s > 0.0 ? 0.5 * exp(-s / 0.018) : (0.5 * exp(s / (deep * 0.3)) + 0.62 * exp(-pow(-s / (deep * 1.25), 1.5))) * alive;
   float rim = exp(-abs(s) / 0.05);
   float open = uOpen >= 1.0 ? 1.0 : smoothstep(0.0, 0.5, uOpen * (TAU + 0.5) - mod(a - 0.9, TAU));
   float hot = arc * (line * 1.3 + 0.75 * exp(-abs(s) / 0.022) + 0.2 * (s < 0.0 ? exp(s / (deep * 0.6)) : 0.0));
