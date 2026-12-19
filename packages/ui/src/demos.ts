@@ -49,6 +49,7 @@ import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { FluidDemo } from "./fluid/fluid.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
@@ -140,7 +141,6 @@ import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
-import { WaterRangoliDemo } from "./water-rangoli/water-rangoli.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
@@ -190,6 +190,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  fluid: FluidDemo,
   "glow-card": GlowCardDemo,
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
@@ -281,5 +282,4 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewDemo,
   typewriter: TypewriterDemo,
   typography: TypographyDemo,
-  "water-rangoli": WaterRangoliDemo,
 };

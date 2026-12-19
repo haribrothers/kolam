@@ -1,5 +1,5 @@
-// Runs the water rangoli with WebGL2: a grid fluid solved on the graphics card, the powder it
-// carries, what stirs it, the rangoli laid at the start and the look it is drawn in.
+// Runs the two looks that are a real liquid, ether and rangoli: a grid fluid solved on the graphics
+// card, the colour it carries, what stirs it and how it starts. Each look has its own drawing.
 import {
   type BackgroundPainter,
   type BackgroundScene,
@@ -15,13 +15,15 @@ import {
 } from "../../lib/background/background";
 import { type Kolam, kolamRandom, loopPath, makeKolam } from "../../lib/kolam-lines/kolam-lines";
 import { tokenColor } from "../../system/color";
-import type { WaterRangoliLook } from "./styles";
+import type { FluidLook } from "./styles";
 
 // The water is solved the textbook way, on a grid that wraps round at its edges: forces, curl,
 // viscosity, divergence, a pressure solve in small steps and its slope taken away, then velocity
 // and powder carried along the flow. Distances are in box heights and time in seconds, and up is
 // up. One program does every step: uStep says which, uA, uB and uC are the fields it reads, and
 // uP and uQ its numbers. The powder field holds how much of each colour lies at each point.
+// Step 5 also runs slow currents over the whole box, which repeat at its edges as the grid does,
+// and step 6 brings colour up where the liquid runs fast.
 const solver = `#version 300 es
 precision highp float;
 out vec4 o;
@@ -30,7 +32,8 @@ uniform int uStep;
 uniform vec2 uSize;
 uniform float uAspect, uDt;
 uniform vec4 uP, uQ;
-uniform float uPetals, uRing, uSpin, uCap;
+uniform float uPetals, uRing, uSpin, uCap, uChurn, uWall;
+const float TURN = 6.2831853;
 vec4 near(sampler2D s, float x, float y) { return texture(s, (gl_FragCoord.xy + vec2(x, y)) / uSize); }
 vec4 capped(vec4 c, float cap) {
   float all = c.r + c.g + c.b;
@@ -63,15 +66,15 @@ void main() {
     o = capped(a + uP.x * vec4(texture(uB, uv).rgb * vec3(1, 1.1, 0.9), 0), uCap);
   else if (uStep == 5) {
     vec2 r = (uv - 0.5) * vec2(uAspect, 1);
-    vec2 drift = uP.xy + uP.z * 6.2831853 * vec2(-r.y, r.x) / (1.0 + 2.0 * dot(r, r));
-    vec3 dye = texture(uB, uv).rgb;
-    o = vec4(a.xy + uDt * (uP.w * drift + vec2(0, uQ.x * (dye.r + dye.g + dye.b))), 0, 0);
+    vec2 drift = uP.xy + uP.z * TURN * vec2(-r.y, r.x) / (1.0 + 2.0 * dot(r, r));
+    vec2 churn = vec2(
+      sin(TURN * uv.y + 1.4 * sin(TURN * 2.0 * uv.x + uQ.x * 0.43) + uQ.x * 0.21) + 0.6 * sin(TURN * (2.0 * uv.y - uv.x) - uQ.x * 0.37),
+      sin(TURN * 2.0 * uv.x + 1.2 * sin(TURN * uv.y - uQ.x * 0.39) - uQ.x * 0.27) + 0.6 * sin(TURN * (3.0 * uv.x + uv.y) + uQ.x * 0.31));
+    o = vec4(a.xy + uDt * (uP.w * drift + uChurn * churn), 0, 0);
   } else if (uStep == 6) {
-    float x = uv.x * uAspect;
-    float low = smoothstep(0.08, 0.0, uv.y)
-      * (0.5 + 0.25 * sin(x * 9.0 + uP.x * 0.7) + 0.25 * sin(x * 23.0 - uP.x * 1.1));
-    o = vec4((a.rgb + uDt * low * vec3(0.54, 0.42, 0.24))
-      * (1.0 - uDt * 1.5 * smoothstep(0.7, 1.0, uv.y)), 0);
+    float fast = length(texture(uB, uv).xy);
+    vec3 mixed = 0.5 + 0.5 * cos(TURN * (vec3(0, 0.3333, 0.6667) + uv.x + 0.4 * sin(TURN * uv.y + uP.y * 0.1) + uP.y * 0.02));
+    o = capped(a + vec4(mixed * mixed * uP.x * smoothstep(0.02, 0.5, fast), 0), uCap);
   } else {
     vec4 l = near(uA, -1.0, 0.0);
     vec4 r = near(uA, 1.0, 0.0);
@@ -85,7 +88,15 @@ void main() {
     } else if (uStep == 9) o = mix(a, 0.25 * (l + r + b + t), uP.x);
     else if (uStep == 10)
       o = 0.25 * (l + r + b + t - texture(uB, uv).y / (uSize.y * uSize.y));
-    else o = texture(uB, uv) - 0.5 * uSize.y * vec4(r.x - l.x, t.x - b.x, 0, 0);
+    else {
+      o = texture(uB, uv) - 0.5 * uSize.y * vec4(r.x - l.x, t.x - b.x, 0, 0);
+      if (uWall > 0.5) {
+        vec2 rim = 2.5 / uSize;
+        vec2 inward = abs(o.xy);
+        o.xy = mix(o.xy, inward, vec2(lessThan(uv, rim)));
+        o.xy = mix(o.xy, -inward, vec2(greaterThan(uv, 1.0 - rim)));
+      }
+    }
   }
 }`;
 
@@ -96,7 +107,7 @@ const steps = {
   splat: 3,
   lay: 4,
   force: 5,
-  ground: 6,
+  colour: 6,
   spread: 7,
   swirl: 8,
   thicken: 9,
@@ -104,13 +115,13 @@ const steps = {
   settle: 11,
 };
 
-// Turns the fields into a look. uA is the powder and uB the flow. uLook: glow, shading, grain and
-// opacity. uKey: where the chrome's light comes from.
-const display = `${shaderKit}
+// What both looks read: uA is the colour the liquid carries and uB its flow. uLook: glow, shading,
+// grain and opacity.
+export const display = `${shaderKit}
 uniform sampler2D uA, uB;
-uniform vec2 uTexel, uKey;
+uniform vec2 uTexel, uFinish;
 uniform vec4 uLook;
-uniform int uStyle, uUse;
+uniform int uUse;
 float amountAt(vec2 uv) {
   vec3 d = texture(uA, uv).rgb;
   return d.r + d.g + d.b;
@@ -120,137 +131,19 @@ float softAt(vec2 uv, float r) {
   for (float i = 0.0; i < 8.0; i++) sum += amountAt(uv + vec2(cos(i * 0.785398), sin(i * 0.785398)) * r * uTexel);
   return sum / 9.0;
 }
-vec2 slopeAt(vec2 uv, float r) {
-  vec2 x = vec2(uTexel.x * r, 0);
-  vec2 y = vec2(0, uTexel.y * r);
-  return vec2(amountAt(uv + x) - amountAt(uv - x), amountAt(uv + y) - amountAt(uv - y)) / (2.0 * r);
-}
 float flowAt(vec2 uv) { return length(texture(uB, uv).xy); }
 vec3 ramp(float t) {
   t = clamp(t, 0.0, 1.0) * 2.0;
   return t < 1.0 ? mix(uColors[0], uColors[1], t) : mix(uColors[1], uColors[2], t - 1.0);
 }
-vec4 over(vec4 top, vec4 under) {
-  float a = top.a + under.a * (1.0 - top.a);
-  return vec4((top.rgb * top.a + under.rgb * under.a * (1.0 - top.a)) / max(a, 1e-4), a);
+vec3 wheel(float t) { return 0.55 + 0.45 * cos(TAU * (t + vec3(0.0, 0.67, 0.33))); }
+void finish(vec3 c, float a) {
+  vec2 at = gl_FragCoord.xy / uResolution;
+  vec2 rim = min(at, 1.0 - at) * vec2(uResolution.x / uResolution.y, 1.0);
+  a *= mix(1.0, smoothstep(0.0, 0.5 * uFinish.y + 1e-4, min(rim.x, rim.y)), step(0.001, uFinish.y));
+  show(c * uFinish.x, a * uLook.w);
 }
-float poolAt(vec2 at) {
-  vec2 wide = vec2(uResolution.x / uResolution.y, 1);
-  vec2 p = at * wide;
-  float swell = smoothstep(0.5, 0.85, noise(p * 2.4 + vec2(uTime * 0.045, -uTime * 0.03)))
-    * (0.55 + 0.45 * noise(p * 1.3 - uTime * 0.02));
-  float far = length((uPointer.xy - at) * wide);
-  return clamp(softAt(at, 2.0) * 0.9 + swell * 0.95 + 1.15 * uPointer.z * exp(-far * far / 0.018), 0.0, 1.6);
-}
-float spikes(vec2 px) {
-  vec2 s = vec2(36, 62.35);
-  vec2 a = mod(px, s) - 0.5 * s;
-  vec2 b = mod(px - 0.5 * s, s) - 0.5 * s;
-  vec2 off = dot(a, a) < dot(b, b) ? a : b;
-  float d = sqrt(dot(off, off) / 324.0 + 0.0144) - 0.12;
-  return 14.4 * smoothstep(0.1, 1.1, poolAt((px - off) * uPx / uResolution)) * pow(max(0.0, 1.0 - d), 2.2);
-}
-void main() {
-  vec2 uv = gl_FragCoord.xy / uResolution;
-  vec2 px = gl_FragCoord.xy / uPx;
-  vec3 dye = texture(uA, uv).rgb;
-  float amount = dye.r + dye.g + dye.b;
-  vec2 v = texture(uB, uv).xy;
-  float speed = length(v);
-  vec3 share = dye / max(amount, 1e-4);
-  bool dark = uDark > 0.5;
-  float glow = uLook.x;
-  float shading = uLook.y;
-  vec3 hue = share.r * uColors[0] + share.g * uColors[1] + share.b * uColors[2];
-  if (uUse == 1) hue = ramp(speed * 3.0);
-  if (uUse == 2) hue = blend(dot(share, vec3(0, 0.3333, 0.6667)) + uTime * 0.03);
-  vec3 c = hue;
-  float a = 0.0;
-  vec4 under = vec4(0);
-  if (uStyle == 0) {
-    float grain = uLook.z;
-    float cover = 1.0 - exp(-amount * 2.6);
-    vec2 cell = floor(px / 1.3);
-    float g = hash(cell);
-    float speck = smoothstep(g * 0.7, g * 0.7 + 0.25, cover) * smoothstep(0.0, 0.08, cover);
-    a = mix(cover, max(speck, cover * (0.75 + 0.25 * g)), grain);
-    if (uUse == 0) {
-      vec3 sharp = share * share * share;
-      sharp /= max(sharp.r + sharp.g + sharp.b, 1e-4);
-      float pick = hash(cell + 5.71);
-      c = mix(sharp.r * uColors[0] + sharp.g * uColors[1] + sharp.b * uColors[2],
-        uColors[pick < share.r ? 0 : pick < share.r + share.g ? 1 : 2], 0.5 * grain);
-    }
-    c *= 1.0 + (hash(cell + 17.31) - 0.5) * 0.35 * grain;
-    vec3 n = normalize(vec3(-slopeAt(uv, 1.5) * (3.0 + 9.0 * shading), 1));
-    c *= mix(1.0, 0.72 + 0.4 * dot(n, vec3(-0.451, 0.551, 0.702)), shading);
-    if (dark) {
-      c = mix(c, vec3(1), glow * 0.2);
-      a = max(a, (1.0 - exp(-softAt(uv, 5.0) * 2.0)) * glow * 0.4);
-    }
-    vec2 t = uTexel * 2.0;
-    n = normalize(vec3(18.0 * vec2(flowAt(uv - vec2(t.x, 0)) - flowAt(uv + vec2(t.x, 0)),
-      flowAt(uv - vec2(0, t.y)) - flowAt(uv + vec2(0, t.y))), 1));
-    float glint = pow(max(dot(n, vec3(-0.268, 0.358, 0.894)), 0.0), 90.0);
-    under = dark ? vec4(mix(uColors[2], vec3(1), glint * 0.8), shading * 0.07 + glint * 0.18)
-      : vec4(mix(uColors[2], uGround * 0.4, 0.5), shading * 0.035 + (1.0 - n.z) * 2.5);
-  } else if (uStyle == 1) {
-    a = 1.0 - exp(-mix(amount, softAt(uv, 2.5), 0.5) * 2.4);
-    c = mix(hue, ramp(speed * 3.0), 0.65);
-    if (dark) {
-      c = mix(c, vec3(1), glow * 0.35 * a);
-      a = max(a, (1.0 - exp(-softAt(uv, 7.0) * 1.5)) * glow * 0.6);
-    } else c *= mix(1.0, 0.5, shading * a);
-  } else if (uStyle == 2) {
-    float soft = softAt(uv, 6.0);
-    float ridge = clamp(amount - soft * 0.85, 0.0, 1.0);
-    float heat = clamp(amount * 0.55 + speed * 2.0 + ridge * 1.6, 0.0, 1.4);
-    vec3 base = mix(hue, ramp(min(heat, 1.0)), 0.6);
-    float core = smoothstep(0.12, 0.55, ridge + speed * 1.2) * smoothstep(0.3, 0.9, heat);
-    a = 1.0 - exp(-amount * 2.6);
-    if (dark) {
-      c = mix(base * 1.15, mix(vec3(1, 0.9, 0.62), uColors[0], 0.2), core);
-      a = max(a, core);
-      float spread = 0.75 - 0.75 * exp(-softAt(uv, 12.0) * 2.2);
-      under = vec4(mix(base, uColors[0], 0.5) * 1.2, max(1.0 - exp(-soft * 2.6), spread) * glow);
-    } else {
-      c = mix(base, mix(uColors[0], uColors[1], 0.3) * vec3(0.78, 0.5, 0.22), core * 0.85);
-      under = vec4(mix(base, uColors[0], 0.6), (1.0 - exp(-soft * 2.4)) * glow * 0.9);
-    }
-  } else if (uStyle == 3) {
-    vec3 n = normalize(vec3(-slopeAt(uv, 2.5) * (4.0 + 14.0 * shading), 1));
-    vec3 r = reflect(vec3(0, 0, -1), n);
-    float facing = max(dot(r, normalize(vec3(uKey, 0.9))), 0.0);
-    float room = 0.52 + 0.35 * smoothstep(-0.3, 0.9, r.y) + 0.2 * smoothstep(0.55, 0.95, abs(r.x));
-    vec3 metal = dark ? min(hue * 1.35 + 0.06, 1.0) : hue;
-    c = metal * room + mix(metal, vec3(1), 0.65) * (pow(facing, 36.0) + 0.45 * pow(facing, 6.0)) * (0.7 + glow);
-    a = smoothstep(0.04, 0.3, amount);
-  } else if (uStyle == 4) {
-    float hot = clamp(softAt(uv, 3.0) * 1.4, 0.0, 1.0);
-    vec2 wobble = vec2(noise(px / 26.0 + vec2(0, -uTime * 1.4)), noise(px / 26.0 + vec2(7.1, -uTime * 1.7))) - 0.5;
-    vec2 bend = wobble * hot * (7.0 + 12.0 * shading) + v * 16.0;
-    float dots = smoothstep(2.6, 1.3, length(fract((px + bend) / 28.0) - 0.5) * 28.0);
-    under = vec4(mix(uColors[0], uColors[1], 0.3), dots * (0.16 + 0.4 * hot));
-    float haze = amountAt(uv + bend * uPx / uResolution);
-    c = ramp(haze);
-    c = (dark ? mix(c, vec3(1), glow * 0.3) : c * mix(1.0, 0.85, hot)) * (1.0 + (wobble.x - wobble.y) * 0.9 * hot);
-    a = (1.0 - exp(-haze * 1.6)) * (0.34 + 0.4 * glow);
-  } else {
-    float h = spikes(px);
-    vec3 n = normalize(vec3((h - vec2(spikes(px + vec2(1, 0)), spikes(px + vec2(0, 1)))) * (0.5 + shading), 1));
-    vec3 r = reflect(vec3(0, 0, -1), n);
-    float window = smoothstep(-0.1, 0.9, r.y) * smoothstep(0.0, 0.5, 1.0 - n.z);
-    c = (dark ? hue * 0.06 + 0.012 : hue * 0.04 + 0.009) + (dark ? 0.55 : 0.4) * window
-      + 0.9 * pow(max(dot(r, vec3(-0.252, 0.453, 0.855)), 0.0), 60.0)
-      + uColors[0] * 1.4 * pow(max(dot(r, vec3(-0.492, 0.59, 0.64)), 0.0), 18.0)
-      + uColors[1] * pow(max(dot(r, vec3(0.693, -0.198, 0.693)), 0.0), 10.0)
-      + hue * pow(1.0 - n.z, 1.5) * (0.1 + 0.4 * glow);
-    if (dark) c += hue * glow * 0.12 * clamp(h / 36.0, 0.0, 1.0);
-    a = max(smoothstep(0.2, 0.36, poolAt(uv)) * 0.94, smoothstep(0.5, 4.0, h));
-  }
-  vec4 all = over(vec4(c, a), under);
-  show(all.rgb, all.a * uLook.w);
-}`;
+`;
 
 /**
  * Grid cells down the box for the flow and the powder, and pressure steps, at each quality. The
@@ -272,6 +165,7 @@ const cap = 1.6;
  * the water stirs itself. */
 const laySeconds = 2.6;
 const bloomSeconds = 3;
+const liquidBloomSeconds = 1.5;
 const splashSeconds = 1.1;
 const clearSeconds = 0.6;
 const splashGapSeconds = 0.5;
@@ -341,21 +235,21 @@ const start = () => ({
   stirred: 0,
   auto: 0,
   shown: [0.5, 0.5, 0],
-  key: [-0.35, 0.45],
 });
 
-/** Draws the water rangoli, or nothing without WebGL2 and half-float fields. */
-export const createWaterRangoli = (
+/** A painter for a look that is a real liquid, drawn by `shader`; nothing without WebGL2 and half-float fields. */
+export const createFluid = (
   canvas: HTMLCanvasElement,
-): BackgroundPainter<WaterRangoliLook> | undefined => {
-  const surface = shaderSurface(canvas, display);
+  shader: string,
+): BackgroundPainter<FluidLook> | undefined => {
+  const surface = shaderSurface(canvas, shader);
   const gl = canvas.getContext("webgl2");
   const program: ShaderProgram | undefined = gl ? shaderProgram(gl, solver) : undefined;
   if (!surface || !gl || !program) return undefined;
   if (!gl.getExtension("EXT_color_buffer_float") && !gl.getExtension("EXT_color_buffer_half_float"))
     return undefined;
 
-  type Scene = BackgroundScene<WaterRangoliLook>;
+  type Scene = BackgroundScene<FluidLook>;
   let now = start();
   let flow: Pair | undefined;
   let press: Pair | undefined;
@@ -366,6 +260,10 @@ export const createWaterRangoli = (
   let aspect = 1;
   let picture: WebGLTexture | null = null;
   let design = "";
+  /** The rangoli as drawn, until the graphics card has it. */
+  let sheet: HTMLCanvasElement | undefined;
+  /** Frames left of running the liquid on, two steps at a time. */
+  let warming = 0;
   let settled = "";
 
   const texture = (wrap: number) => {
@@ -435,6 +333,8 @@ export const createWaterRangoli = (
       uRing: 0,
       uSpin: 0,
       uCap: 0,
+      uChurn: 0,
+      uWall: 0,
       ...values,
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -482,83 +382,129 @@ export const createWaterRangoli = (
     [ahead, spread] = [field(wide(rows), rows), field(wide(flowRows), flowRows)];
     drop(before);
     design = "";
+    curves = {};
   };
 
-  /** Draws the seed's rangoli: the line in red, the dots in green, a soft band in blue. */
-  const drawPicture = ({ seed }: WaterRangoliLook, { width, height }: Field) => {
+  /** Each rangoli once it is worked out, as the search for it takes time. */
+  let curves: Record<string, ReturnType<typeof rangoliOf>> = {};
+  const curve = (own: number, { width, height }: { width: number; height: number }) => {
+    curves[own] ??= rangoliOf(own, width, height);
+    return curves[own];
+  };
+
+  /**
+   * Draws the seed's rangoli, line in red, dots in green and a soft band in blue, with a smaller
+   * one toward each corner and loose powder between them, so the whole box has its share.
+   */
+  const drawPicture = ({ seed }: FluidLook, { width, height }: Field) => {
     const key = `${seed} ${width} ${height}`;
     if (key === design) return;
     design = key;
-    const sheet = Object.assign(document.createElement("canvas"), { width, height });
-    const pen = sheet.getContext("2d");
+    sheet = Object.assign(document.createElement("canvas"), { width, height });
+    // Kept off the graphics card, which would otherwise have to finish its queue to hand it back.
+    const pen = sheet.getContext("2d", { willReadFrequently: true });
     if (!pen) return;
-    const { line, dots, spacing, turn, stretch } = rangoliOf(seed, width, height);
     pen.fillStyle = inkOf([0, 0, 0]);
     pen.fillRect(0, 0, width, height);
     pen.globalCompositeOperation = "lighter";
-    pen.translate(width / 2, height / 2);
-    pen.scale(stretch, 1);
-    pen.rotate((turn * Math.PI) / 180);
-    pen.lineJoin = "round";
-    const path = new Path2D(line);
-    for (const [share, strength, part] of [
-      [0.15, 1, 0],
-      [0.6, 0.2, 2],
-      [0.46, 0.22, 2],
-      [0.32, 0.25, 2],
-    ] as const) {
-      pen.lineWidth = Math.max(1.5, spacing * share);
-      pen.strokeStyle = inkOf([part === 0 ? 255 : 0, 0, part === 2 ? 255 : 0], strength);
-      pen.stroke(path);
-    }
-    // Each dot has four grains round it.
-    pen.fillStyle = inkOf([0, 255, 0]);
-    pen.beginPath();
     const dot = (x: number, y: number, radius: number) => {
       pen.moveTo(x + radius, y);
       pen.arc(x, y, radius, 0, Math.PI * 2);
     };
-    for (let i = 0; i < dots.length; i += 2) {
-      const [x, y] = [dots[i] ?? 0, dots[i + 1] ?? 0];
-      dot(x, y, Math.max(1.2, spacing * 0.1));
-      for (const [left, up] of [
+    const stamp = (own: number, x: number, y: number, size: number) => {
+      const { line, dots, spacing, turn, stretch } = curve(own, { width, height });
+      pen.save();
+      pen.translate(x, y);
+      pen.scale(stretch * size, size);
+      pen.rotate((turn * Math.PI) / 180);
+      pen.lineJoin = "round";
+      const path = new Path2D(line);
+      for (const [share, strength, part] of [
+        [0.15, 1, 0],
+        [0.6, 0.2, 2],
+        [0.46, 0.22, 2],
+        [0.32, 0.25, 2],
+      ] as const) {
+        pen.lineWidth = Math.max(1.5, spacing * share);
+        pen.strokeStyle = inkOf([part === 0 ? 255 : 0, 0, part === 2 ? 255 : 0], strength);
+        pen.stroke(path);
+      }
+      // Each dot has four grains round it.
+      pen.fillStyle = inkOf([0, 255, 0]);
+      pen.beginPath();
+      for (let i = 0; i < dots.length; i += 2) {
+        const [left, down] = [dots[i] ?? 0, dots[i + 1] ?? 0];
+        dot(left, down, Math.max(1.2, spacing * 0.1));
+        for (const [a, b] of [
+          [1, 1],
+          [1, -1],
+          [-1, 1],
+          [-1, -1],
+        ] as const)
+          dot(left + a * spacing * 0.14, down + b * spacing * 0.14, spacing * 0.035);
+      }
+      pen.fill();
+      pen.restore();
+    };
+    stamp(seed, width / 2, height / 2, 1);
+    if (width > height * 1.2)
+      for (const [x, y] of [
+        [0, 0],
+        [1, 0],
+        [0, 1],
         [1, 1],
-        [1, -1],
-        [-1, 1],
-        [-1, -1],
       ] as const)
-        dot(x + left * spacing * 0.14, y + up * spacing * 0.14, spacing * 0.035);
+        stamp(seed + 1, x * width, y * height, 0.62);
+    const random = kolamRandom(seed + 5);
+    for (const color of [
+      [255, 0, 0],
+      [0, 255, 0],
+      [0, 0, 255],
+    ] as const) {
+      pen.fillStyle = inkOf(color, 0.8);
+      pen.beginPath();
+      for (let i = 0; i < 130; i++)
+        dot(random() * width, random() * height, height * 0.0035 * (0.4 + random()));
+      pen.fill();
     }
-    pen.fill();
-    gl.activeTexture(gl.TEXTURE0);
-    if (picture) gl.deleteTexture(picture);
-    picture = texture(gl.CLAMP_TO_EDGE);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
   };
-  const lay = (look: WaterRangoliLook, water: Pair, share: number) => {
+  const lay = (look: FluidLook, water: Pair, share: number) => {
     drawPicture(look, water[0]);
+    if (sheet) {
+      gl.activeTexture(gl.TEXTURE0);
+      if (picture) gl.deleteTexture(picture);
+      picture = texture(gl.CLAMP_TO_EDGE);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, sheet);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      sheet = undefined;
+    }
     const reads = { texture: picture } as Field;
-    change("lay", water, { uP: [share, 0, 0, 0], uCap: cap }, reads);
+    // Light needs more of it than powder does to read as bright.
+    const much = look.look === "ether" ? 2.2 : 1;
+    change("lay", water, { uP: [share * much, 0, 0, 0], uCap: cap }, reads);
   };
   /** Opens the bloom from one share of the way to another: a heart, then rings in eight petals. */
-  const bloom = (water: Pair, from: number, to: number) => {
+  const bloom = (water: Pair, from: number, to: number, liquid = false) => {
+    // Liquid opens over the whole box, and needs more to glow than powder does to show.
+    const [much, reach, band] = liquid ? [3.2, 0.75, 0.06] : [1, 0.4, 0.035];
     const at = (from + to) / 2;
     const wide = clamp(aspect * 0.85, 1, 1.6);
     const turn = Math.min(5, at * 5);
     if (at < 0.15)
-      splat(water, [0.5, 0.5, 0.05, wide], powderAt(turn, (to - from) / 0.15), { uCap: cap });
+      splat(water, [0.5, 0.5, 0.05, wide], powderAt(turn, ((to - from) * much) / 0.15), {
+        uCap: cap,
+      });
     else
-      splat(water, [0.5, 0.5, 0.035, wide], powderAt(turn, (to - from) * 2.6), {
-        uRing: 0.02 + 0.4 * at,
+      splat(water, [0.5, 0.5, band, wide], powderAt(turn, (to - from) * 2.6 * much), {
+        uRing: 0.02 + reach * at,
         uPetals: 0.12,
         uCap: cap,
       });
   };
 
   /** Lays the design a step further, once the old powder has cleared. */
-  const layOn = (look: WaterRangoliLook, water: Pair, stream: Pair, dt: number) => {
+  const layOn = (look: FluidLook, water: Pair, stream: Pair, dt: number) => {
     if (now.clearing > 0) {
       now.clearing -= dt;
       const keep = now.clearing <= 0 ? 0 : Math.exp(-dt * 7);
@@ -566,16 +512,23 @@ export const createWaterRangoli = (
     }
     if (now.laying < 0) return;
     const before = now.laying;
-    const whole = look.intro === "bloom" ? bloomSeconds : laySeconds;
-    now.laying += dt;
-    if (look.intro === "none") {
-      lay(look, water, 1);
+    if (look.start === "none") {
       now.laying = -1;
       return;
     }
+    if (look.start === "rangoli") {
+      // One search to a frame, then the drawing in one of its own, so none is long.
+      const missing = [look.seed, look.seed + 1].find((own) => !curves[own]);
+      if (missing) return void curve(missing, water[0]);
+      if (design === "") return drawPicture(look, water[0]);
+    }
+    const liquid = look.look === "ether";
+    const opening = liquid ? liquidBloomSeconds : bloomSeconds;
+    const whole = look.start === "bloom" ? opening : laySeconds;
+    now.laying += dt;
     const [from, to] = [smooth(before / whole), smooth(now.laying / whole)];
-    if (look.intro === "bloom") {
-      bloom(water, from, to);
+    if (look.start === "bloom") {
+      bloom(water, from, to, liquid);
       if (before === 0) splat(stream, [0.5, 0.5, 0.2], [0, 0, 0, 0], { uSpin: 0.12 });
     } else {
       lay(look, water, to - from);
@@ -595,7 +548,7 @@ export const createWaterRangoli = (
   };
 
   /** What the pointer, the idle stirring and the splashes do to the water. */
-  const stir = (scene: Scene, water: Pair, stream: Pair, dt: number) => {
+  const stir = (scene: Scene, water: Pair, stream: Pair, dt: number, free: number) => {
     const { settings: look, pointer, width, height } = scene;
     const [x, y] = [pointer.x / width, 1 - pointer.y / height];
     const moved = pointer.inside && now.shown[2] !== 0 && (x !== now.x || y !== now.y);
@@ -608,10 +561,10 @@ export const createWaterRangoli = (
     const keep = look.momentum * 0.92 ** (dt * 60);
     now.vx = now.vx * keep + push[0] * (1 - keep);
     now.vy = now.vy * keep + push[1] * (1 - keep);
-    if (look.stir && Math.hypot(now.vx, now.vy) > 0.01) {
-      const [brush, force] = [0.045 * look.brushSize, 0.1 * look.force];
+    if (look.followPointer && Math.hypot(now.vx, now.vy) > 0.01) {
+      const [brush, force] = [0.045 * look.pointerSize, 0.1 * look.force * look.pointerPull];
       splat(stream, [now.x, now.y, brush], [now.vx * force, now.vy * force, 0, 0]);
-      const speed = Math.hypot(...push);
+      const speed = Math.hypot(...push) * (look.look === "ether" ? 5 : 1);
       if (look.addPowder && speed > 0.02) {
         now.stirred += dt;
         const grains = powderAt(now.stirred / 2.4, Math.min(0.5, speed * dt * 2.5));
@@ -619,22 +572,29 @@ export const createWaterRangoli = (
       }
     }
 
-    // At rest a slow stick traces a loop round the box.
-    const wanted = look.autoStir && now.idle > idleSeconds ? 1 : 0;
+    // Slow sticks trace loops round the box: several keep the liquid of ether running, and one
+    // stirs the rangoli only while the pointer rests.
+    const liquid = look.look === "ether";
+    const wanted = look.autoStir && (liquid || now.idle > idleSeconds) ? 1 : 0;
     now.auto += (wanted - now.auto) * (1 - Math.exp(-dt));
     if (now.auto > 0.01) {
-      const at = (t: number) =>
-        [
-          0.5 + (0.34 * Math.sin(t * 0.9) + 0.06 * Math.sin(t * 2.3)) / Math.max(1, aspect * 0.8),
-          0.5 + 0.3 * Math.sin(t * 1.3 + 0.7),
-        ] as const;
-      const [here, next] = [at(now.time * 0.35), at(now.time * 0.35 + 0.01)];
-      const force = 7 * look.autoStrength * now.auto;
-      const move = [(next[0] - here[0]) * aspect * force, (next[1] - here[1]) * force, 0, 0];
-      splat(stream, [...here, 0.06], move);
-      if (look.addPowder) {
-        const grains = powderAt(now.time / 4.8, dt * 0.45 * look.autoStrength * now.auto);
-        splat(water, [...here, 0.035], grains, { uCap: cap });
+      const sticks = liquid ? 4 : 1;
+      for (let i = 0; i < sticks; i++) {
+        const own = look.seed * 0.7 + i * 2.4;
+        const at = (t: number) =>
+          [
+            0.5 + 0.4 * Math.sin(t * (0.9 + i * 0.17) + own) + 0.06 * Math.sin(t * 2.3 + own),
+            0.5 + 0.36 * Math.sin(t * (1.3 - i * 0.15) + own * 1.7),
+          ] as const;
+        const t = now.time * (liquid ? 0.55 : 0.35);
+        const [here, next] = [at(t), at(t + 0.01)];
+        const force = (liquid ? 11 : 7) * look.autoStrength * now.auto * free;
+        const move = [(next[0] - here[0]) * aspect * force, (next[1] - here[1]) * force, 0, 0];
+        splat(stream, [...here, liquid ? 0.085 : 0.06], move);
+        if (look.addPowder) {
+          const grains = powderAt(now.time / 4.8 + i, dt * 0.9 * look.autoStrength * now.auto);
+          splat(water, [...here, 0.035], grains, { uCap: cap });
+        }
       }
     }
 
@@ -659,8 +619,6 @@ export const createWaterRangoli = (
       ...to(now.shown.slice(0, 2), [now.x, now.y], ease),
       ...to(now.shown.slice(2), [pointer.inside ? 1 : 0], slow),
     ];
-    const light = pointer.inside ? [(x - 0.5) * aspect * 1.4, (y - 0.5) * 1.4] : [-0.35, 0.45];
-    now.key = to(now.key, light, slow);
   };
 
   /** Moves the water on by one step. */
@@ -679,16 +637,25 @@ export const createWaterRangoli = (
       left: [-speed, 0, 0],
       right: [speed, 0, 0],
     }[look.drift];
-    const heat = look.style === "heat";
-    change(
-      "force",
-      flow,
-      { uDt: dt, uP: [...drift, slowing], uQ: [heat ? 0.5 : 0, 0, 0, 0] },
-      powder[0],
-    );
-    if (heat) change("ground", powder, { uDt: dt, uP: [now.time, 0, 0, 0] });
+    const liquid = look.look === "ether";
+    // A liquid that opens from a drawing holds back until the drawing has been seen.
+    const held = { none: 0, bloom: 0.1, rangoli: 1.6 }[look.start];
+    const free = !liquid || held === 0 ? 1 : smooth((now.time - held) / (held * 0.6 + 1.6));
+    change("force", flow, {
+      uDt: dt,
+      uP: [...drift, slowing],
+      uQ: [now.time + look.seed * 7, 0, 0, 0],
+      uChurn: liquid && look.autoStir ? look.autoStrength * 0.5 * free : 0,
+    });
+    if (liquid)
+      change(
+        "colour",
+        powder,
+        { uP: [dt * 1.9 * free, now.time + look.seed * 7, 0, 0], uCap: 2.4 },
+        flow[0],
+      );
     layOn(look, powder, flow, dt);
-    stir(scene, powder, flow, dt);
+    stir(scene, powder, flow, dt, free);
 
     // Eddies keep their curl, and thick water shares its motion with its neighbours.
     run("spread", spread, [flow[0]]);
@@ -703,7 +670,7 @@ export const createWaterRangoli = (
     run("spread", spread, [flow[0]]);
     change("scale", press, { uP: [0.8, 0, 0, 0] });
     for (let i = 0; i < solves; i++) change("press", press, {}, spread);
-    run("settle", flow[1], [press[0], flow[0]]);
+    run("settle", flow[1], [press[0], flow[0]], { uWall: look.bounceEdges ? 1 : 0 });
     flow.reverse();
 
     // The flow carries itself, then the powder, whose lines are kept sharp on the way.
@@ -711,9 +678,21 @@ export const createWaterRangoli = (
     run("carry", ahead, [flow[0], powder[0]], { uDt: dt });
     run("correct", powder[1], [flow[0], powder[0], ahead], {
       uDt: dt,
-      uP: [Math.exp(-0.5 * calm * calm * dt), 0, 0, 0],
+      uP: [
+        Math.exp(-(liquid ? (0.35 + 2.6 * calm) * Math.max(0.15, free) : 0.5 * calm * calm) * dt),
+        0,
+        0,
+        0,
+      ],
     });
     powder.reverse();
+  };
+
+  /** Runs the liquid on before anything shows, so it is flowing from the first frame. */
+  const runOn = (scene: Scene, count = eased ? 8 : 48) => {
+    const dt = eased ? 0.16 : 1 / 24;
+    now.auto = 1;
+    for (let i = 0; i < count; i++) step(scene, dt);
   };
 
   const begin = (clear: boolean) => {
@@ -758,12 +737,16 @@ export const createWaterRangoli = (
       const pace = Math.min(await work(), await work());
       eased = paces.filter((most) => pace > most).length;
       drop([...small, ...large]);
+      // The look's own drawing is made ready too, or its first frame would wait for it on screen.
+      surface.set({ uResolution: [canvas.width, canvas.height], uA: 0, uB: 1, uPx: 1 });
+      surface.draw();
+      await cardDone(gl);
     },
     colors: ({ color1, color2, color3 }) => [color1, color2, color3].map(tokenColor),
     prepare(scene) {
-      const { seed, intro } = scene.settings;
+      const { seed, start: opening } = scene.settings;
       shapeUp(scene);
-      const key = `${seed} ${intro}`;
+      const key = `${seed} ${opening}`;
       if (settled !== "" && !settled.startsWith(key)) begin(true);
       settled = key;
     },
@@ -775,7 +758,18 @@ export const createWaterRangoli = (
       }
       // Several steps make up for a long frame, unless they are what makes it long.
       const count = eased ? 1 : Math.max(1, Math.ceil(seconds * 30 - 1e-6));
-      if (seconds > 0) for (let i = 0; i < count; i++) step(scene, seconds / count);
+      const moved = seconds * scene.settings.speed;
+      if (moved <= 0) return;
+      if (now.time === 0 && scene.settings.start === "none") {
+        // A slow card gets it over a few frames, as all at once would hold the page up.
+        if (eased) warming = 4;
+        else runOn(scene);
+      }
+      if (warming > 0) {
+        warming--;
+        return runOn(scene, 2);
+      }
+      for (let i = 0; i < count; i++) step(scene, moved / count);
     },
     draw(scene) {
       const { settings: look, palette, still } = scene;
@@ -785,10 +779,13 @@ export const createWaterRangoli = (
         settled += "still";
         change("scale", powder, { uP: [0, 0, 0, 0] });
         change("scale", flow, { uP: [0, 0, 0, 0] });
-        if (look.intro === "bloom")
+        if (look.look === "ether") {
+          now = start();
+          runOn(scene);
+        } else if (look.start === "bloom")
           for (let i = 0; i < 24; i++) bloom(powder, i / 24, (i + 1) / 24);
-        else lay(look, powder, 1);
-        begin(true);
+        else if (look.start === "rangoli") lay(look, powder, 1);
+        begin(look.look !== "ether");
       }
       bind(powder[0].texture, flow[0].texture);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -802,10 +799,9 @@ export const createWaterRangoli = (
         uCount: 3,
         uColors: palette.colors.flat().map((channel) => channel / 255),
         uPointer: still ? [0, 0, 0] : now.shown,
-        uKey: still ? [-0.35, 0.45] : now.key,
         uLook: [look.glow, look.shading, look.grain, look.opacity],
-        uStyle: ["powder", "ether", "molten", "chrome", "heat", "magnetic"].indexOf(look.style),
-        uUse: ["order", "speed", "shift"].indexOf(look.colorUse),
+        uFinish: [look.brightness, look.edgeFade],
+        uUse: ["speed", "order", "shift", "rainbow"].indexOf(look.colorUse),
       });
       surface.draw();
     },

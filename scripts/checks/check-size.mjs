@@ -25,9 +25,19 @@ const dataComponents = new Set(["chart", "data-table"]);
 const ownBudgets = new Map([
   ...[...dataComponents].map((name) => [name, dataComponentLimit]),
   ["powder-drift", 9 * 1024],
-  // Water rangoli simulates a fluid and draws it in six styles, also loaded when first in view.
-  ["water-rangoli", 12 * 1024],
+  // Fluid has six looks, each with a shader or a simulation of its own. An app loads only the look
+  // it shows, so each is measured with the component by itself.
+  ["fluid", 12 * 1024],
 ]);
+/** The engines `import()` names, each loaded only when its part is shown. */
+const enginesOf = (source) => [
+  ...new Set([...source.matchAll(/import\("\.\/([\w-]+\.engine)"\)/g)].map((found) => found[1])),
+];
+/** The component as an app that shows only `engine`'s part loads it, the other engines left out. */
+const withOnly = (source, engine) =>
+  source.replace(/import\("\.\/([\w-]+\.engine)"\)/g, (all, name) =>
+    name === engine ? all : "Promise.resolve({})",
+  );
 const external = [
   "react",
   "react-dom",
@@ -91,16 +101,28 @@ try {
       const folder = path.join(work, entry.name, variant);
       await mkdir(folder, { recursive: true });
       for (const file of code) await writeFile(path.join(folder, file.path), file.content);
-      // The first file is the component; what it loads later counts too.
-      const file = path.join(folder, code[0].path);
+      // The first file is the component; what it loads later counts too. One that splits its
+      // engine is measured once for each part, with the others left out.
+      const main = { name: `${entry.name} (${variant})`, file: path.join(folder, code[0].path) };
+      const engines = enginesOf(code[0].content);
+      const measured = engines.length > 1 ? [] : [main];
+      if (engines.length > 1) {
+        for (const engine of engines) {
+          const file = path.join(folder, `only-${engine}.tsx`);
+          await writeFile(file, withOnly(code[0].content, engine));
+          measured.push({ name: `${main.name} with ${engine}`, file });
+        }
+      }
       const declared = item.packages ?? [];
-      checks.push({
-        name: `${entry.name} (${variant})`,
-        files: [file],
-        ignore: [...external, ...declared],
-        gzip: true,
-        ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
-      });
+      for (const { name, file } of measured) {
+        checks.push({
+          name,
+          files: [file],
+          ignore: [...external, ...declared],
+          gzip: true,
+          ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
+        });
+      }
     }
   }
   const componentCount = checks.length;
@@ -122,7 +144,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, 12 kB for water-rangoli)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
