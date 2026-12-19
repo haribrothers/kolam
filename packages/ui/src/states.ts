@@ -110,6 +110,7 @@ import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
+import { WaterRangoliStates } from "./water-rangoli/water-rangoli.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
@@ -222,4 +223,5 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewStates,
   typewriter: TypewriterStates,
   typography: TypographyStates,
+  "water-rangoli": WaterRangoliStates,
 };

@@ -21,6 +21,7 @@ import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { WaterRangoli, type WaterRangoliHandle } from "@internal/ui/components/water-rangoli";
 import { type ComponentProps, type ComponentType, type ReactNode, useRef } from "react";
 import {
   glowSample,
@@ -60,6 +61,26 @@ const behindHero =
       </Box>
     );
   };
+
+/** The water behind a hero, with a button that splashes it as the pointer can. */
+function StirredWater({ values }: { values: ControlValues }) {
+  const water = useRef<WaterRangoliHandle>(null);
+  return (
+    <WaterRangoli
+      {...values}
+      ref={water}
+      className="flex h-full min-h-full w-full items-center justify-center p-6"
+    >
+      <div data-quiet="" className="flex max-w-sm flex-col items-center gap-2 text-center">
+        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+        <span className="text-muted-foreground">{heroSample.body}</span>
+        <Button variant="outline" size="sm" onClick={() => water.current?.splash()}>
+          Stir
+        </Button>
+      </div>
+    </WaterRangoli>
+  );
+}
 
 /** Two made-up companies joined to a product in the middle of the stage. */
 function Joined({ values }: { values: ControlValues }) {
@@ -111,6 +132,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "powder-drift": behindHero(PowderDrift),
   "pulli-field": behindHero(PulliField),
   "star-streaks": behindHero(StarStreaks),
+  "water-rangoli": (values) => <StirredWater values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),
   marquee: (values) => (

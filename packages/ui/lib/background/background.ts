@@ -42,6 +42,12 @@ export interface BackgroundPalette {
   colors: Rgb[];
 }
 
+/** A place in the box, in CSS pixels from its top left corner. */
+export interface BackgroundPoint {
+  x: number;
+  y: number;
+}
+
 /** What a painter draws into, and what is going on around it. */
 export interface BackgroundScene<S> {
   settings: S;
@@ -85,7 +91,7 @@ export interface BackgroundPainter<S> {
   press?(x: number, y: number, scene: BackgroundScene<S>): boolean;
   letGo?(scene: BackgroundScene<S>): void;
   /** Does something a button or a key asks for, such as "shake". */
-  act?(name: string, scene: BackgroundScene<S>): void;
+  act?(name: string, scene: BackgroundScene<S>, at?: BackgroundPoint): void;
   /** The moment it is at, for another painter to start from. */
   save(): unknown;
   restore(moment: unknown, scene: BackgroundScene<S>): void;
@@ -345,7 +351,7 @@ interface Running<S> {
   update(settings: S, quiet: QuietProps): void;
   /** `running` draws every frame; `still` draws one frame at rest. */
   mode(running: boolean, still: boolean): void;
-  act(name: string): void;
+  act(name: string, at?: BackgroundPoint): void;
   stop(): void;
 }
 
@@ -480,8 +486,8 @@ function runPainter<S>(
       if (changed) look();
       if (running) frame = requestAnimationFrame(tick);
     },
-    act(name) {
-      if (running) painter.act?.(name, scene);
+    act(name, at) {
+      if (running) painter.act?.(name, scene, at);
     },
     stop() {
       cancelAnimationFrame(frame);
@@ -511,7 +517,7 @@ export function useBackground<S extends object>(
   canvas: RefObject<HTMLCanvasElement | null>;
   failed: boolean;
   /** Asks the painter for something, such as "shake". Nothing happens while it rests. */
-  act: (name: string) => void;
+  act: (name: string, at?: BackgroundPoint) => void;
 } {
   const canvas = useRef<HTMLCanvasElement | null>(null);
   const engine = useRef<Running<S> | null>(null);
@@ -574,7 +580,7 @@ export function useBackground<S extends object>(
     engine.current?.mode(running, still);
   }, [running, still]);
 
-  return { canvas, failed, act: (name) => engine.current?.act(name) };
+  return { canvas, failed, act: (name, at) => engine.current?.act(name, at) };
 }
 
 // Painters whose moment is a few numbers, which is most of them.
@@ -655,22 +661,19 @@ void main() {
   gl_Position = vec4(gl_VertexID == 1 ? 3.0 : -1.0, gl_VertexID == 2 ? 3.0 : -1.0, 0.0, 1.0);
 }`;
 
-/**
- * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
- * doesn't run there. Nothing is logged, since the background shows its fallback instead.
- */
-export const shaderSurface = (
-  canvas: HTMLCanvasElement,
+/** One shader ready to run: `set` gives it uniforms by name and makes it the one that draws. */
+export interface ShaderProgram {
+  set(values: Record<string, ShaderValue>): void;
+  release(): void;
+}
+
+/** Makes a program that runs a fragment shader on every pixel. Nothing when it can't be made. */
+export const shaderProgram = (
+  gl: WebGL2RenderingContext,
   fragmentShader: string,
-): ShaderSurface | undefined => {
-  const gl = canvas.getContext("webgl2", {
-    premultipliedAlpha: true,
-    antialias: false,
-    depth: false,
-    powerPreference: "low-power",
-  });
-  const program = gl?.createProgram();
-  if (!gl || !program) return undefined;
+): ShaderProgram | undefined => {
+  const program = gl.createProgram();
+  if (!program) return undefined;
   for (const [type, source] of [
     [gl.VERTEX_SHADER, vertexShader],
     [gl.FRAGMENT_SHADER, fragmentShader],
@@ -685,7 +688,6 @@ export const shaderSurface = (
   }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return undefined;
-  gl.useProgram(program);
   const setters = new Map<string, (value: ShaderValue) => void>();
   for (let i = 0; i < gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS); i++) {
     const info = gl.getActiveUniform(program, i);
@@ -694,6 +696,7 @@ export const shaderSurface = (
     const list = (value: ShaderValue) => (typeof value === "number" ? [value] : value);
     const set = {
       [gl.INT]: (v: ShaderValue) => gl.uniform1iv(at, list(v)),
+      [gl.SAMPLER_2D]: (v: ShaderValue) => gl.uniform1iv(at, list(v)),
       [gl.FLOAT]: (v: ShaderValue) => gl.uniform1fv(at, list(v)),
       [gl.FLOAT_VEC2]: (v: ShaderValue) => gl.uniform2fv(at, list(v)),
       [gl.FLOAT_VEC3]: (v: ShaderValue) => gl.uniform3fv(at, list(v)),
@@ -703,8 +706,31 @@ export const shaderSurface = (
   }
   return {
     set(values) {
+      gl.useProgram(program);
       for (const [name, value] of Object.entries(values)) setters.get(name)?.(value);
     },
+    release: () => gl.deleteProgram(program),
+  };
+};
+
+/**
+ * Sets up a fragment shader over the whole canvas, or nothing when WebGL2 is missing or the shader
+ * doesn't run there. Nothing is logged, since the background shows its fallback instead.
+ */
+export const shaderSurface = (
+  canvas: HTMLCanvasElement,
+  fragmentShader: string,
+): ShaderSurface | undefined => {
+  const gl = canvas.getContext("webgl2", {
+    premultipliedAlpha: true,
+    antialias: false,
+    depth: false,
+    powerPreference: "low-power",
+  });
+  const program = gl && shaderProgram(gl, fragmentShader);
+  if (!gl || !program) return undefined;
+  return {
+    set: program.set,
     draw() {
       if (gl.isContextLost()) return;
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -713,7 +739,7 @@ export const shaderSurface = (
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     },
     release() {
-      gl.deleteProgram(program);
+      program.release();
       // A canvas that stays in the page may get a new painter straight away, so only one that has
       // left the page gives its context back.
       queueMicrotask(() => {

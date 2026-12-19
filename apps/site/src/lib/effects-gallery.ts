@@ -103,6 +103,13 @@ export const galleryEffects: GalleryEffect[] = [
     group: "kolam-originals",
   },
   {
+    name: "water-rangoli",
+    title: "Water rangoli",
+    description: "Rangoli powder on water that the pointer stirs.",
+    family: "backgrounds",
+    group: "kolam-originals",
+  },
+  {
     name: "marquee",
     title: "Marquee",
     description: "Logos that loop past and pause under the pointer or focus.",

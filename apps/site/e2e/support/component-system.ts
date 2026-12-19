@@ -432,6 +432,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "beam-lines": { note: "A background; the section it fills sets its corners." },
   "sikku-weave": { note: "A background; the section it fills sets its corners." },
   "kolam-tiles": { note: "A background; the section it fills sets its corners." },
+  "water-rangoli": { note: "A background; the section it fills sets its corners." },
   "star-streaks": { note: "A background; the section it fills sets its corners." },
   pattern: { note: "A background; the section it fills sets its corners." },
   grain: { note: "A background; the section it fills sets its corners." },

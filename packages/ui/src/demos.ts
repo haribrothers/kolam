@@ -112,6 +112,7 @@ import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
+import { WaterRangoliDemo } from "./water-rangoli/water-rangoli.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
@@ -224,4 +225,5 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewDemo,
   typewriter: TypewriterDemo,
   typography: TypographyDemo,
+  "water-rangoli": WaterRangoliDemo,
 };

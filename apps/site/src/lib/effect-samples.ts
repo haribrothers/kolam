@@ -128,6 +128,16 @@ const behindHero = {
   ].join("\n"),
 };
 
+/** The water's code has a button that stirs it through its ref. */
+const stirred = {
+  declarations: "const water = useRef(null)",
+  fixed: ["ref={water}"],
+  children: behindHero.children.replace(
+    "</div>",
+    "  <button onClick={() => water.current?.splash()}>Stir</button>\n</div>",
+  ),
+};
+
 /** Beam lines join elements by their refs, so its code holds the elements and the pairs. */
 const joined = {
   declarations: [
@@ -154,6 +164,7 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "powder-drift": behindHero,
   "pulli-field": behindHero,
   "star-streaks": behindHero,
+  "water-rangoli": stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,
   "glow-card": {

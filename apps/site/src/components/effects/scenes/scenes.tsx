@@ -20,6 +20,7 @@ import { SikkuWeave } from "@internal/ui/components/sikku-weave";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { WaterRangoli } from "@internal/ui/components/water-rangoli";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { heroSample, sampleLogos } from "../../../lib/effect-samples";
@@ -208,6 +209,18 @@ function KolamTilesScene() {
         body="Cement tiles pressed by hand, made to order in forty colours."
       />
     </KolamTiles>
+  );
+}
+
+/** A festival's hero: rangoli powder floats under the headline, and the button splashes it. */
+function WaterRangoliScene() {
+  return (
+    <WaterRangoli autoStir className={heroBox}>
+      <HeroOverBackground
+        title="Colour on the water at dusk"
+        body="The temple tank festival, ten evenings of lamps and rangoli."
+      />
+    </WaterRangoli>
   );
 }
 
@@ -587,6 +600,7 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   grain: { Scene: GrainScene, plays: 1600 },
   "sikku-weave": { Scene: SikkuWeaveScene, plays: 9000 },
   "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
+  "water-rangoli": { Scene: WaterRangoliScene, plays: 8000 },
   marquee: { Scene: MarqueeScene, plays: 9600 },
   // One pass of the pointer, ending where it rests.
   "glow-card": { Scene: GlowScene, plays: 3000 },

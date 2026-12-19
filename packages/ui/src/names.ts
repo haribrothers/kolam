@@ -111,5 +111,6 @@ export const componentNames = [
   "tree-view",
   "typewriter",
   "typography",
+  "water-rangoli",
 ] as const;
 export type ComponentName = (typeof componentNames)[number];

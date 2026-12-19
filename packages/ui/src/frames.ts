@@ -18,4 +18,5 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "pulli-field": () => import("./pulli-field/frame").then((module) => module.createFrame),
   "sikku-weave": () => import("./sikku-weave/frame").then((module) => module.createFrame),
   "star-streaks": () => import("./star-streaks/frame").then((module) => module.createFrame),
+  "water-rangoli": () => import("./water-rangoli/frame").then((module) => module.createFrame),
 };
