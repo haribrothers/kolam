@@ -33,11 +33,8 @@ import {
   ReferenceLine,
   Sector,
   Tooltip,
-  usePlotArea,
-  useXAxisScale,
   XAxis,
   YAxis,
-  ZIndexLayer,
 } from "recharts";
 import {
   Table,
@@ -171,13 +168,12 @@ function useSolidFill(element: RefObject<HTMLElement | null>): boolean {
  */
 function useChartMotion(element: RefObject<HTMLElement | null>) {
   const [seen, setSeen] = useState(false);
-  const [motion, setMotion] = useState({ animate: false, slow: 320, base: 200 });
+  const [motion, setMotion] = useState({ slow: 320, base: 200 });
   const drawn = useRef(false);
   useEffect(() => {
     const node = element.current;
     if (!node) return;
     setMotion({
-      animate: !prefersReducedMotion(node),
       slow: readDuration(node, "--duration-slow", 320),
       base: readDuration(node, "--duration-base", 200),
     });
@@ -195,18 +191,6 @@ function useChartMotion(element: RefObject<HTMLElement | null>) {
     observer.observe(node);
     return () => observer.disconnect();
   }, [element]);
-  // A setting that turns reduced motion on or off for the page applies to charts already on it.
-  useEffect(() => {
-    if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(() =>
-      setMotion((was) => ({ ...was, animate: !prefersReducedMotion(element.current) })),
-    );
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-reduced-motion"],
-    });
-    return () => observer.disconnect();
-  }, [element]);
   useEffect(() => {
     if (!seen) return;
     const timer = setTimeout(() => {
@@ -216,7 +200,8 @@ function useChartMotion(element: RefObject<HTMLElement | null>) {
   }, [seen, motion.slow]);
   return {
     seen,
-    animate: motion.animate,
+    // Read for each change, so a setting that turns motion off applies to charts on the page too.
+    animate: !prefersReducedMotion(element.current),
     duration: drawn.current ? motion.base : motion.slow,
   };
 }
@@ -241,30 +226,6 @@ export function ChartTooltip({ title, rows, note }: ChartTooltipProps) {
       ))}
       {note ? <span className="text-muted-foreground">{note}</span> : null}
     </div>
-  );
-}
-
-/** Over every layer recharts draws in, whose highest, for labels, is 2000. */
-const aboveMarks = 3000;
-
-/** A tooltip beside a point of the x-axis, on the side with more room: for a point with no pointer on it. */
-function TooltipAt({ at, children }: { at: string | number; children: ReactNode }) {
-  const plot = usePlotArea();
-  const x = useXAxisScale()?.(at, { position: "middle" });
-  if (!plot || x === undefined) return null;
-  const before = x > plot.x + plot.width / 2;
-  return (
-    <foreignObject
-      x={before ? plot.x : x + 10}
-      y={plot.y}
-      width={Math.max(0, before ? x - 10 - plot.x : plot.x + plot.width - x - 10)}
-      height={plot.height}
-      className="pointer-events-none overflow-visible"
-    >
-      <div dir="ltr" className={before ? "flex justify-end" : "flex"}>
-        {children}
-      </div>
-    </foreignObject>
   );
 }
 
@@ -332,12 +293,11 @@ function NamesLegend({
 /** The tick values to label: every point, every nth one from the first, or the ones listed. */
 function tickValues(data: ChartProps["data"], index: string, ticks: ChartProps["ticks"]) {
   const values = data.map((datum) => datum[index] as string | number);
-  if (Array.isArray(ticks)) return values.filter((_, i) => ticks.includes(i));
   const step = ticks === "alternate" ? 2 : typeof ticks === "number" ? Math.max(1, ticks) : 1;
-  return values.filter((_, i) => i % step === 0);
+  return values.filter((_, i) => (Array.isArray(ticks) ? ticks.includes(i) : i % step === 0));
 }
 
-/** The dashes of a series that others compare with. */
+/** The dashes of the grid, and of a series that others compare with. */
 const dash = "4 4";
 
 const axisTick = { fill: "var(--muted-foreground)", fontSize: 12 };
@@ -405,7 +365,7 @@ export function Chart({
   const shown = series
     .map((s, i) => ({
       ...s,
-      color: s.dashed && !s.color ? chartColor(0) : chartColor(s.color ?? i + 1),
+      color: chartColor(s.color ?? (s.dashed ? 0 : i + 1)),
       gradient: `${id}-fill-${i + 1}`,
     }))
     .filter((s) => !hidden.includes(s.key));
@@ -453,7 +413,8 @@ export function Chart({
     ].join(", ");
   };
 
-  const horizontal = type === "bar" && orientation === "horizontal";
+  const bars = type === "bar";
+  const horizontal = bars && orientation === "horizontal";
   const negative = shown.some((s) => data.some((datum) => Number(datum[s.key]) < 0));
   const curveType = curve === "step" ? "step" : "monotone";
   const markIndex = active ?? (highlightLast ? data.length - 1 : null);
@@ -490,10 +451,11 @@ export function Chart({
     onMouseLeave: () => setActive(null),
   };
   const formatTick = formatAxis ?? formatValue;
-  const tooltipFor = (at: string | number) =>
+  // The marked point's, beside the pointer or beside a point marked by the keyboard.
+  const markTooltip =
     headline || markDatum === undefined ? null : (
       <ChartTooltip
-        title={(formatTooltipIndex ?? formatIndex)(at)}
+        title={(formatTooltipIndex ?? formatIndex)(markDatum[index] as string | number)}
         rows={shown.map((s) => ({
           label: s.label,
           value: formatValue(Number(markDatum[s.key])),
@@ -502,23 +464,13 @@ export function Chart({
         note={markIndex === null ? undefined : tooltipNote?.(markIndex)}
       />
     );
-  const keyed = byKeyboard && active !== null ? markDatum?.[index] : undefined;
   const tooltip = (
     <Tooltip
       isAnimationActive={false}
       cursor={false}
-      content={({ active: on, label: at }) =>
-        on && keyed === undefined ? tooltipFor(at as string | number) : null
-      }
+      content={({ active: on }) => (on && !byKeyboard ? markTooltip : null)}
     />
   );
-  // Drawn last, over the marks.
-  const keyedTooltip =
-    keyed !== undefined && !horizontal && !headline ? (
-      <ZIndexLayer zIndex={aboveMarks}>
-        <TooltipAt at={keyed}>{tooltipFor(keyed)}</TooltipAt>
-      </ZIndexLayer>
-    ) : null;
   const axes = horizontal ? (
     <>
       <XAxis type="number" hide domain={domain} />
@@ -540,7 +492,7 @@ export function Chart({
     </>
   ) : (
     <>
-      <CartesianGrid vertical={false} strokeDasharray="4 4" stroke="var(--border)" />
+      <CartesianGrid vertical={false} strokeDasharray={dash} stroke="var(--border)" />
       <XAxis
         dataKey={index}
         ticks={tickValues(data, index, ticks)}
@@ -550,7 +502,7 @@ export function Chart({
         tick={axisTick}
         tickMargin={8}
         interval={0}
-        padding={type === "bar" ? undefined : { left: 8, right: 8 }}
+        padding={bars ? undefined : { left: 8, right: 8 }}
       />
       <YAxis
         hide={!yAxis}
@@ -569,36 +521,48 @@ export function Chart({
   const gradients = (
     <defs>
       {shown.map((s) =>
-        type === "bar" ? (
+        bars ? (
           horizontal ? (
-            <linearGradient key={s.key} id={s.gradient} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor={s.color} stopOpacity={0.15} />
+            <linearGradient key={s.key} id={s.gradient}>
+              <stop stopColor={s.color} stopOpacity={0.15} />
               <stop offset="100%" stopColor={s.color} stopOpacity={1} />
             </linearGradient>
           ) : (
-            <linearGradient key={s.key} id={s.gradient} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={s.color} stopOpacity={1} />
+            <linearGradient key={s.key} id={s.gradient} x2="0" y2="1">
+              <stop stopColor={s.color} stopOpacity={1} />
               <stop offset="100%" stopColor={s.color} stopOpacity={0.15} />
             </linearGradient>
           )
         ) : (
-          <linearGradient key={s.key} id={s.gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={s.color} stopOpacity={0.28} />
+          <linearGradient key={s.key} id={s.gradient} x2="0" y2="1">
+            <stop stopColor={s.color} stopOpacity={0.28} />
             <stop offset="100%" stopColor={s.color} stopOpacity={0} />
           </linearGradient>
         ),
       )}
     </defs>
   );
+  const marked = bars ? [] : shown;
+  const after = Number(active) > data.length / 2;
+  // The marked line's label, which is drawn over every mark. Past the middle it opens to the left.
+  const keyedTooltip = ({ viewBox: { x, y } }: { viewBox: { x: number; y: number } }) => (
+    <foreignObject x={after ? 0 : x + 10} y={y} width={after ? x - 10 : "100%"} height="100%">
+      <div className={after ? "float-right" : "float-left"}>{markTooltip}</div>
+    </foreignObject>
+  );
   const crosshair =
-    markDatum !== undefined && type !== "bar" ? (
+    markDatum !== undefined && !horizontal ? (
       <>
         {active !== null ? (
-          <ReferenceLine x={markDatum[index]} stroke="var(--border)" strokeWidth={1} />
+          <ReferenceLine
+            x={markDatum[index]}
+            stroke={bars ? "none" : "var(--border)"}
+            label={byKeyboard && keyedTooltip}
+          />
         ) : null}
-        {shown.map((s) => (
+        {marked.map((s) => (
           <ReferenceDot
-            key={`halo-${s.key}`}
+            key={s.key}
             x={markDatum[index]}
             y={markY(s.key, markDatum)}
             r={active === null ? 8 : 6}
@@ -607,9 +571,9 @@ export function Chart({
             stroke="none"
           />
         ))}
-        {shown.map((s) => (
+        {marked.map((s) => (
           <ReferenceDot
-            key={`dot-${s.key}`}
+            key={s.key}
             x={markDatum[index]}
             y={markY(s.key, markDatum)}
             r={4}
@@ -635,7 +599,7 @@ export function Chart({
     ) : null;
 
   let plot: ReactNode = null;
-  if (seen && type === "bar") {
+  if (seen && bars) {
     // Gradients fade towards the baseline, so stacks and bars below zero stay solid.
     const fades = !stacked && !negative;
     plot = (
@@ -686,7 +650,7 @@ export function Chart({
             </Bar>
           );
         })}
-        {keyedTooltip}
+        {crosshair}
       </BarChart>
     );
   } else if (seen && type === "line") {
@@ -710,7 +674,6 @@ export function Chart({
           </Line>
         ))}
         {crosshair}
-        {keyedTooltip}
       </LineChart>
     );
   } else if (seen) {
@@ -738,7 +701,6 @@ export function Chart({
           </Area>
         ))}
         {crosshair}
-        {keyedTooltip}
       </AreaChart>
     );
   }
@@ -997,12 +959,12 @@ export function DonutChart({
                 />
                 <span>{s.name}</span>
                 {legendValues ? (
-                  <span className={styles.legendAmount()}>{formatValue(s.value)}</span>
+                  <span className={styles.tooltipValue({ class: "ms-auto" })}>
+                    {formatValue(s.value)}
+                  </span>
                 ) : null}
                 <span
-                  className={styles.legendValue({
-                    class: legendValues ? "ms-0 min-w-8 text-end" : undefined,
-                  })}
+                  className={styles.legendValue({ class: legendValues && "ms-0 w-8 text-end" })}
                 >
                   {percent(s.share)}
                 </span>
@@ -1454,8 +1416,8 @@ export function Sparkline({ data, color = 1, label, className }: SparklineProps)
           margin={{ top: 4, right: 0, bottom: 0, left: 0 }}
         >
           <defs>
-            <linearGradient id={`${id}-spark`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={stroke} stopOpacity={0.28} />
+            <linearGradient id={`${id}-spark`} x2="0" y2="1">
+              <stop stopColor={stroke} stopOpacity={0.28} />
               <stop offset="100%" stopColor={stroke} stopOpacity={0} />
             </linearGradient>
           </defs>

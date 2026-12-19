@@ -26,7 +26,6 @@ export const chartStyles = tv({
       focusRing,
     ],
     legendDot: "size-2 shrink-0 rounded-full",
-    legendAmount: "ms-auto font-medium text-foreground tabular-nums",
     legendValue: "ms-auto font-mono text-muted-foreground text-xs tabular-nums",
     withLegend: "flex flex-col gap-3",
     seriesLegend: "flex flex-wrap gap-x-4 gap-y-1 text-foreground text-xs",
