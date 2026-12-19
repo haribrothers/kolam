@@ -41,7 +41,11 @@ const inUse = (list: readonly number[] = []) =>
     (row) => (row[3] ?? 0) > 1e-6,
   );
 
-beforeEach(() => void stubCanvas());
+beforeEach(() => {
+  stubCanvas();
+  // jsdom has none. The marks' light is drawn to an empty one.
+  vi.stubGlobal("ImageData", class {});
+});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();

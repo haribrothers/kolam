@@ -823,7 +823,7 @@ export const cardDone = async (gl: WebGL2RenderingContext): Promise<number> => {
 /** The shares of the canvas's pixels a slow graphics card comes down to, one after another. */
 const paceShares = [1, 0.75, 0.55, 0.4, 0.3, 0.22];
 /** The most ms a frame may take before it comes down, leaving the page room in a 20 ms frame. */
-const paceMs = 11;
+const paceMs = 9;
 
 /**
  * Finds how many pixels this graphics card can draw in time. `ready` times the drawing at the size

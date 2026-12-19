@@ -271,7 +271,7 @@ export const pulliRelief = (
   /** Pictures of the marks' light, the word and the glyphs, each kept until what it shows changes. */
   const buffer = gl.createFramebuffer();
   const pictures = new Map<number, { key: string; texture?: WebGLTexture | undefined }>();
-  const picture = (unit: number, key: string, make: () => HTMLCanvasElement) => {
+  const picture = (unit: number, key: string, make: () => TexImageSource) => {
     const kept = pictures.get(unit);
     if (kept?.key === key) return;
     if (kept?.texture) gl.deleteTexture(kept.texture);
@@ -346,7 +346,7 @@ export const pulliRelief = (
       Array.from({ length }, (_, i) => all[i] ?? [0, 0, 0, 0]).flat();
     const begun = still || !look.entrance ? 1 : clamp(now.age / look.entranceTime, 0, 1);
     if (pictures.size === 0) prepare(scene);
-    picture(0, `${columns} ${rows}`, () => pictureOf(columns, rows, 1, () => {}));
+    picture(0, `${columns} ${rows}`, () => new ImageData(columns, rows));
     // The small picture is written here, so nothing may read it: unit 0 rests on another.
     const bind = (unit: number, from = unit) => {
       gl.activeTexture(gl.TEXTURE0 + unit);
