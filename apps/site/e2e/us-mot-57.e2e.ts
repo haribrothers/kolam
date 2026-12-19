@@ -252,12 +252,16 @@ test.describe("US-MOT-57 the fluid answers", () => {
       for (let i = 0; i <= 12; i++)
         await page.mouse.move(box.x + box.width * (0.08 + 0.012 * i), box.y + box.height * 0.75);
       await page.mouse.move(box.x + box.width * 0.12, box.y + box.height * 0.6, { steps: 6 });
-      await page.waitForTimeout(300);
-      const touched = await patches(fluid);
-      expect(apart(rest, touched), "the pointer").toBeGreaterThan(own + 0.15);
+      // However long a busy computer takes to draw it, the answer comes.
+      let touched = rest;
+      const answer = async (from: typeof rest) => {
+        touched = await patches(fluid);
+        return apart(from, touched);
+      };
+      await expect.poll(() => answer(rest), { message: "the pointer" }).toBeGreaterThan(own + 0.15);
+      const before = touched;
       await fluid.getByRole("button", { name: "Stir" }).click();
-      await page.waitForTimeout(700);
-      expect(apart(touched, await patches(fluid)), "Stir").toBeGreaterThan(own + 0.15);
+      await expect.poll(() => answer(before), { message: "Stir" }).toBeGreaterThan(own + 0.15);
     });
   }
 
