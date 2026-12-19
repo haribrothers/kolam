@@ -17,27 +17,45 @@ const MotionConfigContext = createContext<Overrides>({ always: false, never: fal
 const reduceQuery = "(prefers-reduced-motion: reduce)";
 
 function subscribe(onChange: () => void): () => void {
-  if (typeof matchMedia !== "function") return () => {};
-  const query = matchMedia(reduceQuery);
-  query.addEventListener("change", onChange);
-  return () => query.removeEventListener("change", onChange);
+  const stops: (() => void)[] = [];
+  if (typeof matchMedia === "function") {
+    const query = matchMedia(reduceQuery);
+    query.addEventListener("change", onChange);
+    stops.push(() => query.removeEventListener("change", onChange));
+  }
+  if (typeof MutationObserver === "function") {
+    const observer = new MutationObserver(onChange);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-reduced-motion"],
+    });
+    stops.push(() => observer.disconnect());
+  }
+  return () => {
+    for (const stop of stops) stop();
+  };
 }
 
-function systemReduced(): boolean {
+/** What the page asks for: `data-reduced-motion` on `<html>`, as a settings page sets it, or the system. */
+function pageReduced(): boolean {
+  const page = document.documentElement.getAttribute("data-reduced-motion");
+  if (page === "always") return true;
+  if (page === "never") return false;
   return typeof matchMedia === "function" && matchMedia(reduceQuery).matches;
 }
 
 /**
  * True when motion should follow the reduced rules here: inside `MotionConfig reducedMotion="always"`,
- * or when the system asks for it and nothing around says `never`. `setting` is the element's own
+ * or when the page (`data-reduced-motion="always"` on `<html>`) or the system asks for it and nothing
+ * around says `never`. `setting` is the element's own
  * setting, applied like a config around it.
  */
 export function useReducedMotion(setting: ReducedMotionSetting = "user"): boolean {
   const overrides = useContext(MotionConfigContext);
-  const system = useSyncExternalStore(subscribe, systemReduced, () => false);
+  const page = useSyncExternalStore(subscribe, pageReduced, () => false);
   if (overrides.always || setting === "always") return true;
   if (overrides.never || setting === "never") return false;
-  return system;
+  return page;
 }
 
 export interface MotionConfigProps {
