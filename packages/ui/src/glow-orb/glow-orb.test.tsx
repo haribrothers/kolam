@@ -204,6 +204,16 @@ describe("US-MOT-54 GlowOrb", () => {
     expect(way()).toBeCloseTo(own, 1);
   });
 
+  it("rings: shows fewer in a small box, and keeps them inside its sides", () => {
+    const shown = (size: number) => {
+      const here = at("rings", {}, { width: size, height: size }).play(0);
+      const [count = 0, , from = 0, step = 0] = here.uRingForm ?? [];
+      return { count, reach: 0.4 * (here.uFit?.[0] ?? 1) * (from + step * (count - 1)) };
+    };
+    expect(shown(64).count).toBeLessThan(shown(800).count);
+    for (const size of [64, 800]) expect(shown(size).reach).toBeLessThan(0.5);
+  });
+
   it("rings: keeps its bright sides at the left and the right, and turns only while it thinks", () => {
     const { scene, play } = at("rings");
     const lean = (seconds: number) => Math.abs(Math.sin(play(seconds).uRingTurn?.[0] ?? 1));

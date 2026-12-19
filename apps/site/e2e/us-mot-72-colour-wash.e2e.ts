@@ -56,7 +56,7 @@ async function pointTo(page: Page, field: Locator, x: number, y: number) {
 test.describe("US-MOT-72 colour-wash: what each style shows", () => {
   test.use({ colorScheme: "dark" });
 
-  test("flow: one gradient over the whole box, from an almost black third to a pale corner", async ({
+  test("flow: one gradient over the whole box, from an almost black third through one family of colour to a pale corner", async ({
     page,
   }) => {
     const picture = await patches(await openAlone(page, "colour-wash", still), across, down);
@@ -73,18 +73,27 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
       );
     expect(part(0, 0.88)).toBeLessThan(40);
     expect(part(0.88, 0)).toBeGreaterThan(170);
-    // Between them it runs through several colours, and nothing is a separate blob: no patch is far
-    // from the one beside it.
-    const hues = new Set(
-      picture
-        .filter((rgb) => Math.max(...rgb) - Math.min(...rgb) > 50)
-        .map((rgb) => `${rgb.indexOf(Math.max(...rgb))}${rgb.indexOf(Math.min(...rgb))}`),
-    );
-    expect(hues.size).toBeGreaterThanOrEqual(3);
+    // Between them its colours are of one warm family, from a deep shade to a light one, and nothing
+    // is a separate blob: no patch is far from the one beside it.
+    const strong = picture.filter((rgb) => Math.max(...rgb) - Math.min(...rgb) > 50);
+    expect(strong.length / picture.length).toBeGreaterThan(0.3);
+    for (const [r = 0, g = 0, b = 0] of strong) expect(r).toBeGreaterThanOrEqual(Math.max(g, b));
+    expect(strong.some((rgb) => Math.max(...rgb) < 130)).toBe(true);
+    expect(strong.some((rgb) => Math.max(...rgb) > 225)).toBe(true);
     const steps = light.filter(
       (value, i) => i % across > 0 && Math.abs(value - (light[i - 1] ?? value)) > 60,
     );
     expect(steps.length / light.length).toBeLessThan(0.01);
+  });
+
+  test("flow: on a light page it starts from the page and deepens toward the other corner", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: "light" });
+    const light = lightness(await patches(await openAlone(page, "colour-wash", still), 24, 12));
+    expect(light[11 * 24]).toBeGreaterThan(240);
+    expect(light[23]).toBeLessThan(110);
+    expect(Math.min(...light)).toBeGreaterThan(25);
   });
 
   test("grain is a fine one, over every style, as large as it is told", async ({ page }) => {

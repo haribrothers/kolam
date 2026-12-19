@@ -168,10 +168,17 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     expect(Math.sign(mean(left.map(({ y }) => y)))).not.toBe(
       Math.sign(mean(right.map(({ y }) => y))),
     );
+    // It is broad, about a third of the ball's height, and goes from wall to wall.
+    const ribbon = lit(() => true);
+    const heights = ribbon.map(({ y }) => y);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeGreaterThan(0.6);
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(1.4);
+    expect(Math.min(...ribbon.map(({ x }) => x))).toBeLessThan(-0.7);
+    expect(Math.max(...ribbon.map(({ x }) => x))).toBeGreaterThan(0.7);
     // The glass has a rim, brighter at its sides, which goes with the glass.
     const rim = (some: Piece[], is: (piece: Piece) => boolean) =>
-      lightOf(some, (one) => one.r > 0.88 && one.r < 0.96 && is(one));
-    const sides = rim(all, ({ x }) => Math.abs(x) > 0.7);
+      lightOf(some, (one) => one.r > 1 && one.r < 1.1 && is(one));
+    const sides = rim(all, ({ x }) => Math.abs(x) > 0.8);
     expect(sides).toBeGreaterThan(rim(all, ({ x }) => Math.abs(x) < 0.3));
     const bare = await pieces(await openAlone(page, "glow-orb", `${query}&glass=false`));
     expect(rim(bare, ({ x, y }) => Math.abs(x) > 0.7 && Math.abs(y) > 0.2)).toBeLessThan(
@@ -179,7 +186,7 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     );
   });
 
-  test("rings: lit at the sides and gone at the top and the foot, at least two at any moment", async ({
+  test("rings: large, brightest at the sides and thin at the top and the foot, at least two at any moment", async ({
     page,
   }) => {
     const field = await openAlone(
@@ -193,12 +200,15 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     const strips = 21;
     for (let moment = 0; moment < 5; moment++) {
       const all = await pieces(field);
-      const ground = lightOf(all, ({ r }) => r > 1.5);
-      const side = lightOf(all, ({ x, y, r }) => Math.abs(x) > 0.35 && Math.abs(y) < 0.2 && r < 1);
-      const foot = lightOf(all, ({ x, y, r }) => Math.abs(y) > 0.35 && Math.abs(x) < 0.12 && r < 1);
-      expect(side - ground).toBeGreaterThan(3);
-      expect(side - ground).toBeGreaterThan((foot - ground) * 4);
-      expect(lightOf(all, ({ r }) => r < 0.22)).toBeLessThan(30);
+      const ground = lightOf(all, ({ r }) => r > 2.9);
+      const part = (is: (piece: Piece) => boolean) =>
+        lightOf(all, (one) => one.r > 0.75 && one.r < 1.25 && is(one)) - ground;
+      const side = part(({ y }) => Math.abs(y) < 0.2);
+      expect(side).toBeGreaterThan(3);
+      // They thin out to a gap there, which only their glow reaches.
+      expect(side).toBeGreaterThan(part(({ x }) => Math.abs(x) < 0.04) * 1.5);
+      // The empty middle is the biggest thing in the picture: two thirds of the box's height.
+      expect(lightOf(all, ({ r }) => r < 0.65)).toBeLessThan(30);
       // Along the line through the middle, each ring is one narrow peak.
       const wide = Math.round(box.width);
       const row = lightness(await patches(field, wide, strips)).slice(
