@@ -3,6 +3,8 @@ import { componentNames } from "../src/names";
 import { looks, primitives } from "./looks";
 
 async function capture(page: Page, url: string, file: string) {
+  // What follows the time of day looks the same whenever this runs.
+  await page.clock.setFixedTime("2026-12-19T09:30:00Z");
   await page.goto(url);
   const states = page.getByTestId("states");
   await expect(states).toBeVisible();
@@ -25,6 +27,17 @@ async function capture(page: Page, url: string, file: string) {
   });
   // What has just come on screen may still be loading the code that draws it.
   if (tall) await page.waitForLoadState("networkidle");
+  // A canvas keeps the browser's own 300 by 150 until its first drawing fits it to its box.
+  await page.waitForFunction(() =>
+    [...document.querySelectorAll("canvas")].every(
+      (canvas) => canvas.width !== 300 || canvas.height !== 150,
+    ),
+  );
+  // A canvas that writes asks for its font only when it first draws, then draws again with it.
+  await page.evaluate(async () => {
+    await new Promise((done) => requestAnimationFrame(done));
+    await document.fonts.ready;
+  });
   await expect(states).toHaveScreenshot(file);
 }
 
