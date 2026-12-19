@@ -67,19 +67,20 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
     expect(meta?.controls).toEqual(effects.get("glow-card")?.controls);
   });
 
-  it("installs the presets inside the item's own file, with any engine beside it", () => {
+  it("installs the presets inside the item's own file, with any engines beside it", () => {
     for (const name of effects.keys()) {
       const files = built.items.find((item) => item.name === name)?.files ?? [];
       const content = files[0]?.content ?? "";
-      expect(
-        files.slice(1).map((file) => file.path),
-        name,
-      ).toEqual(files.length > 1 ? [`${name}.engine.ts`] : []);
+      const engines = files.slice(1).map((file) => file.path);
+      if (engines.length > 0) expect(engines[0], name).toBe(`${name}.engine.ts`);
+      // An item that splits its engine names each part after itself.
+      for (const part of engines.slice(1)) expect(part, name).toMatch(/^[a-z-]+\.engine\.ts$/);
+      for (const part of engines.slice(1)) expect(part.startsWith(`${name}-`), part).toBe(true);
       expect(content, name).toContain("const withPreset");
       expect(content, name).toMatch(/export const \w+Presets = \{/);
-      // Only the engine is fetched by a relative path, when the item is first seen.
+      // Only an engine is fetched by a relative path, when the item is first seen.
       expect(content, name).not.toMatch(/from "\.\//);
-      expect(content.includes(`import("./${name}.engine")`), name).toBe(files.length > 1);
+      expect(content.includes(`import("./${name}.engine")`), name).toBe(engines.length > 0);
     }
   });
 

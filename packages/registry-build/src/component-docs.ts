@@ -2,6 +2,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { tokens } from "@kolamui/tokens";
 import ts from "typescript";
+import { engineFiles } from "./engine-files.ts";
 import { type BuiltOnLibrary, librariesFor } from "./libraries.ts";
 import { readPackageMajors } from "./library-versions.ts";
 
@@ -283,7 +284,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       uses: [...(item.uses ?? [])].sort(),
       files: [
         `components/ui/${name}.tsx`,
-        ...(files.includes(`${name}.engine.ts`) ? [`components/ui/${name}.engine.ts`] : []),
+        ...engineFiles(files, name).map((file) => `components/ui/${file}`),
       ],
       libraries: librariesFor(
         [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()],
