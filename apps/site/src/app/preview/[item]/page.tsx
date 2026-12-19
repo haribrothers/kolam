@@ -1,5 +1,6 @@
 import { componentNames } from "@internal/ui/names";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { galleryBlocks } from "@/lib/blocks";
 import { componentPage } from "@/lib/components/catalog";
@@ -76,6 +77,7 @@ export default async function PreviewPage({
           mode={mode}
           theme={theme}
           dir={block.rtl ? pick(search.dir, directions, "ltr") : "ltr"}
+          sidebarOpen={(await cookies()).get("kolam-sidebar-state")?.value !== "collapsed"}
         />
       </>
     );

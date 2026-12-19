@@ -1,0 +1,21 @@
+{
+  "name": "sidebar-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Collapsible sidebar",
+  "summary": "An app's frame with a sidebar that collapses to icons, by its button or Cmd/Ctrl + B, and stays that way after a reload. Under 640 px it opens as a sheet.",
+  "uses": ["avatar", "icon", "sidebar", "tooltip"],
+  "meta": {
+    "category": "application",
+    "group": "dashboard-shells",
+    "preview": "/preview/sidebar-02",
+    "thumbnail": "/thumbnails/blocks/sidebar-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["dashboard-01", "settings-01"],
+    "keywords": ["sidebar", "app shell", "navigation", "collapse", "side nav", "layout"]
+  }
+}

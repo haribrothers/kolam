@@ -50,6 +50,7 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
     View: dynamic(() => import("./demos/onboarding").then((m) => m.OnboardingDemo)),
     part: true,
   },
+  "sidebar-02": { View: dynamic(() => import("./demos/sidebar").then((m) => m.SidebarDemo)) },
   "data-table-01": { View: () => <DataBlockView name="data-table-01" />, part: true },
   "charts-01": { View: () => <DataBlockView name="charts-01" />, part: true },
 };

@@ -3,6 +3,7 @@
 import { Direction } from "@internal/ui/components/direction";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { blockViews } from "@/components/blocks/block-views";
+import { PreviewState } from "@/components/blocks/preview-state";
 import { readTokensMessage } from "@/lib/block-preview-theme";
 import { previewSizeMessage } from "@/lib/blocks";
 
@@ -16,17 +17,31 @@ export function BlockPage({
   mode: firstMode,
   theme: firstTheme,
   dir,
+  sidebarOpen = true,
 }: {
   item: string;
   title: string;
   mode: "light" | "dark";
   theme: string | undefined;
   dir: "ltr" | "rtl";
+  /** Whether an app shell starts expanded: what its cookie said when the page was asked for. */
+  sidebarOpen?: boolean;
 }) {
   const page = useRef<HTMLElement>(null);
   const tokens = useRef<HTMLStyleElement>(null);
   const [ready, setReady] = useState(false);
   const [{ mode, theme }, setShown] = useState({ mode: firstMode, theme: firstTheme });
+  // A block can switch the page's mode itself, as a settings page does, so what is drawn follows
+  // the root.
+  const [drawnMode, setDrawnMode] = useState(firstMode);
+  useEffect(() => {
+    const html = document.documentElement;
+    const observer = new MutationObserver(() =>
+      setDrawnMode(html.getAttribute("data-mode") === "dark" ? "dark" : "light"),
+    );
+    observer.observe(html, { attributes: true, attributeFilter: ["data-mode"] });
+    return () => observer.disconnect();
+  }, []);
 
   // Popups render at the end of <body>, so the mode, theme and direction go on <html> too.
   useEffect(() => {
@@ -35,6 +50,9 @@ export function BlockPage({
     html.setAttribute("dir", dir);
     if (theme) html.setAttribute("data-theme", theme);
     else html.removeAttribute("data-theme");
+    setDrawnMode(mode);
+    // In a frame as tall as its content, the window's height says nothing about the screen.
+    if (window.parent !== window) page.current?.style.setProperty("--shell-height", "45rem");
     setReady(true);
   }, [mode, theme, dir]);
 
@@ -102,7 +120,7 @@ export function BlockPage({
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: the clicks are the block's own, and a key press on a button is one */}
       <main
         ref={page}
-        data-mode={mode}
+        data-mode={drawnMode}
         data-theme={theme}
         data-ready={ready ? "" : undefined}
         aria-label={`${title} preview`}
@@ -111,7 +129,9 @@ export function BlockPage({
         className={`bg-background text-foreground ${part ? "p-4 sm:p-8" : ""}`}
       >
         {part || section ? <h1 className="sr-only">{title}</h1> : null}
-        <View />
+        <PreviewState value={{ mode, sidebarOpen }}>
+          <View />
+        </PreviewState>
       </main>
     </Direction>
   );
