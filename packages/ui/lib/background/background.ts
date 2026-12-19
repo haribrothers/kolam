@@ -80,7 +80,7 @@ export interface BackgroundPainter<S> {
   /** It writes in the page's font, so it measures again when a font arrives. */
   writes?: boolean;
   /** Anything to finish before the first moving frame, such as timing the graphics card. */
-  ready?(): Promise<void>;
+  ready?(settings?: S): Promise<void>;
   /** Moves on by `seconds`, however many. */
   advance(seconds: number, scene: BackgroundScene<S>): void;
   /** Draws the moment it is at on a cleared canvas. */
@@ -592,7 +592,7 @@ export function useBackground<S extends object>(
       else {
         const warming = (async () => {
           await (warmUps.get(surface)?.() ?? nextTask());
-          if (!stopped) await made.ready?.();
+          if (!stopped) await made.ready?.(latest.current.settings);
         })();
         starting.add(warming);
         surface.style.display = "none";
@@ -760,15 +760,19 @@ export interface ShaderProgram {
   release(): void;
 }
 
-/** Makes a program that runs a fragment shader on every pixel. Nothing when it can't be made. */
+/**
+ * Makes a program that runs a fragment shader on every pixel, or on what a vertex shader of its own
+ * places. Nothing when it can't be made.
+ */
 export const shaderProgram = (
   gl: WebGL2RenderingContext,
   fragmentShader: string,
+  placeShader: string = vertexShader,
 ): ShaderProgram | undefined => {
   const program = gl.createProgram();
   if (!program) return undefined;
   for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertexShader],
+    [gl.VERTEX_SHADER, placeShader],
     [gl.FRAGMENT_SHADER, fragmentShader],
   ] as const) {
     const shader = gl.createShader(type);
