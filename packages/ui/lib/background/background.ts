@@ -80,7 +80,7 @@ export interface BackgroundPainter<S> {
   /** It writes in the page's font, so it measures again when a font arrives. */
   writes?: boolean;
   /** Anything to finish before the first moving frame, such as timing the graphics card. */
-  ready?(): Promise<void>;
+  ready?(settings: S): Promise<void>;
   /** Moves on by `seconds`, however many. */
   advance(seconds: number, scene: BackgroundScene<S>): void;
   /** Draws the moment it is at on a cleared canvas. */
@@ -592,7 +592,7 @@ export function useBackground<S extends object>(
       else {
         const warming = (async () => {
           await (warmUps.get(surface)?.() ?? nextTask());
-          if (!stopped) await made.ready?.();
+          if (!stopped) await made.ready?.(latest.current.settings);
         })();
         starting.add(warming);
         surface.style.display = "none";
@@ -818,6 +818,80 @@ export const cardDone = async (gl: WebGL2RenderingContext): Promise<number> => {
   }
   gl.deleteSync(done);
   return performance.now() - began;
+};
+
+/** The shares of the canvas's pixels a slow graphics card comes down to, one after another. */
+const paceShares = [1, 0.75, 0.55, 0.4, 0.3, 0.22];
+/** The most ms a frame may take before it comes down, leaving the page room in a 20 ms frame. */
+const paceMs = 9;
+
+/**
+ * Finds how many pixels this graphics card can draw in time. `ready` times the drawing at the size
+ * it will have, and `feel` hears how long each frame took, so it comes down when many are late.
+ */
+export const cardPace = <S>(canvas: HTMLCanvasElement) => {
+  let step = 0;
+  let late = 0;
+  // A card with time to spare is never the reason a frame is late, so it keeps its full picture.
+  let quick = false;
+  return {
+    /** The share of the canvas's pixels to draw. */
+    share: () => paceShares[step] ?? 1,
+    feel(seconds: number) {
+      if (quick) return;
+      late = seconds > 0.034 ? late + 1 : Math.max(0, late - 0.5);
+      if (late > 12 && step < paceShares.length - 1) [step, late] = [step + 1, 0];
+    },
+    async ready(settings: S, draw: (scene: BackgroundScene<S>) => void) {
+      const gl = canvas.getContext("webgl2");
+      if (!gl) return;
+      const { clientWidth, clientHeight } = canvas.parentElement ?? {};
+      const [width, height] = [clientWidth || 1, clientHeight || 1];
+      const time = () => {
+        const ratio = pixelRatio() * (paceShares[step] ?? 1);
+        canvas.width = Math.max(1, Math.round(width * ratio));
+        canvas.height = Math.max(1, Math.round(height * ratio));
+        draw({
+          settings,
+          palette: {
+            ground: [0, 0, 0],
+            text: [255, 255, 255],
+            muted: [160, 160, 160],
+            dark: true,
+            colors: Array.from({ length: 6 }, (): Rgb => [200, 120, 60]),
+          },
+          width,
+          height,
+          ratio,
+          rtl: false,
+          still: true,
+          coarse: isCoarse(),
+          pointer: { x: 0, y: 0, vx: 0, vy: 0, inside: false },
+          // With words in the middle, as most have.
+          quiet: {
+            props: { quietZone: "soft", quietPadding: 16, quietFeather: 80, quietShape: "ellipse" },
+            rects: [
+              { left: width * 0.3, top: height * 0.3, right: width * 0.7, bottom: height * 0.7 },
+            ],
+          },
+        });
+        return cardDone(gl);
+      };
+      // From the smallest up, so a slow card never has to draw the big one.
+      step = paceShares.length - 1;
+      await time();
+      while (step > 0) {
+        step--;
+        // The best of a few counts, as the page is still busy starting and holds some of them up.
+        let best = await time();
+        for (let i = 0; i < 4 && best > paceMs; i++) best = Math.min(best, await time());
+        quick = step === 0 && best < paceMs / 2;
+        if (best <= paceMs) continue;
+        step++;
+        break;
+      }
+    },
+  };
 };
 
 /**

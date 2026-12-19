@@ -11,8 +11,10 @@ export interface PlaygroundVariants {
   prop: string;
   /** The preset each choice starts from. */
   presets: Readonly<Record<string, string>>;
-  /** The props each choice uses. */
+  /** The props each choice uses; a choice left out uses them all. */
   controls: Readonly<Record<string, readonly string[]>>;
+  /** Props that mean something only while another one has one of these values. */
+  onlyWith?: Readonly<Record<string, { prop: string; values: readonly string[] }>>;
 }
 
 /** Each such item's variants, by its name. */
@@ -30,6 +32,27 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     },
     controls: controlsByLook,
   },
+  "pulli-relief": {
+    prop: "surface",
+    presets: {
+      cloth: "draped-silk",
+      sea: "marina-swell",
+      pond: "temple-pond",
+      cloud: "monsoon-cloud",
+      flat: "meter-wall",
+    },
+    controls: {},
+    onlyWith: {
+      markHeight: { prop: "mark", values: ["slat"] },
+      lean: { prop: "mark", values: ["slat"] },
+      characters: { prop: "mark", values: ["glyph"] },
+      roundness: {
+        prop: "mark",
+        values: ["slat", "square", "triangle", "diamond", "plus", "shapes"],
+      },
+      tones: { prop: "shading", values: ["dots", "lines", "crosshatch", "speckle"] },
+    },
+  },
 };
 
 /** The controls the chosen variant uses, in their own order; all of them for any other item. */
@@ -39,5 +62,12 @@ export function variantControls(
   values: ControlValues,
 ): readonly PlaygroundControl[] {
   const used = variants?.controls[String(values[variants.prop])];
-  return used ? controls.filter((control) => used.includes(control.prop)) : controls;
+  const only = variants?.onlyWith;
+  if (!used && !only) return controls;
+  return controls.filter(({ prop }) => {
+    const need = only?.[prop];
+    return (
+      (!used || used.includes(prop)) && (!need || need.values.includes(String(values[need.prop])))
+    );
+  });
 }

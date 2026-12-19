@@ -347,7 +347,7 @@ describe("US-MOT-57 a slow graphics card", () => {
       const start = async (pace: number) => {
         const { painter, scene } = at(look);
         clock(pace);
-        await painter.ready?.();
+        await painter.ready?.(scene.settings);
         painter.prepare?.(scene);
         const size = share(painter, scene.settings);
         vi.restoreAllMocks();

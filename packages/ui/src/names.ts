@@ -98,6 +98,7 @@ export const componentNames = [
   "prompt-input",
   "pulli-field",
   "pulli-network",
+  "pulli-relief",
   "questionnaire",
   "radio-group",
   "rain-ripples",
@@ -140,5 +141,6 @@ export const componentNames = [
   "tree-view",
   "typewriter",
   "typography",
+  "zari-bands",
 ] as const;
 export type ComponentName = (typeof componentNames)[number];

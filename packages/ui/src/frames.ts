@@ -37,6 +37,7 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   "powder-drift": () => import("./powder-drift/frame").then((module) => module.createFrame),
   "pulli-field": () => import("./pulli-field/frame").then((module) => module.createFrame),
   "pulli-network": () => import("./pulli-network/frame").then((module) => module.createFrame),
+  "pulli-relief": () => import("./pulli-relief/frame").then((module) => module.createFrame),
   "rain-ripples": () => import("./rain-ripples/frame").then((module) => module.createFrame),
   "rangoli-mandala": () => import("./rangoli-mandala/frame").then((module) => module.createFrame),
   "ripple-lines": () => import("./ripple-lines/frame").then((module) => module.createFrame),
@@ -45,4 +46,5 @@ export const frames: Readonly<Record<string, () => Promise<CreateFrame>>> = {
   spectrum: () => import("./spectrum/frame").then((module) => module.createFrame),
   "star-kolam": () => import("./star-kolam/frame").then((module) => module.createFrame),
   "star-streaks": () => import("./star-streaks/frame").then((module) => module.createFrame),
+  "zari-bands": () => import("./zari-bands/frame").then((module) => module.createFrame),
 };

@@ -1,0 +1,35 @@
+{
+  "name": "pulli-relief",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli relief",
+  "summary": "A dense field of pulli dots, slats or other marks that grow and shrink to show light on draped cloth, a sea, a pond, clouds or a wall of sound. Drawn with WebGL2.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "dots-grids",
+    "tags": ["webgl"],
+    "reducedMotion": "Shows one still frame of the surface. The pointer, clicks and rings do nothing.",
+    "keywords": [
+      "dots",
+      "halftone",
+      "pulli",
+      "cloth",
+      "sea",
+      "clouds",
+      "equalizer",
+      "dither",
+      "webgl"
+    ]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the drawing is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "The pointer is never needed: it only stirs the surface, and autoRing sends rings without a click.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it shows one still frame and ignores the pointer.",
+    "A cutout word is in the page as text too, so screen readers say it."
+  ]
+}

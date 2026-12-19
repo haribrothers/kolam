@@ -97,6 +97,7 @@ import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
+import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
@@ -139,6 +140,7 @@ import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
+import { ZariBandsStates } from "./zari-bands/zari-bands.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
@@ -238,6 +240,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
   "pulli-network": PulliNetworkStates,
+  "pulli-relief": PulliReliefStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "rain-ripples": RainRipplesStates,
@@ -280,4 +283,5 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewStates,
   typewriter: TypewriterStates,
   typography: TypographyStates,
+  "zari-bands": ZariBandsStates,
 };

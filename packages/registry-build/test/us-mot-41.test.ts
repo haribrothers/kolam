@@ -107,7 +107,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
         expect(values.slice(neutrals.length), name).toEqual([...colorTokens]);
         for (const neutral of neutrals) {
           expect(
-            ["transparent", "accent-subtle", "border", "faint-foreground", "muted-foreground"],
+            [
+              "none",
+              "transparent",
+              "accent-subtle",
+              "border",
+              "faint-foreground",
+              "muted-foreground",
+            ],
             name,
           ).toContain(neutral);
         }

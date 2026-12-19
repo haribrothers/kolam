@@ -99,6 +99,7 @@ import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
+import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
@@ -141,6 +142,7 @@ import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
+import { ZariBandsDemo } from "./zari-bands/zari-bands.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
@@ -240,6 +242,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,
   "pulli-network": PulliNetworkDemo,
+  "pulli-relief": PulliReliefDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "rain-ripples": RainRipplesDemo,
@@ -282,4 +285,5 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewDemo,
   typewriter: TypewriterDemo,
   typography: TypographyDemo,
+  "zari-bands": ZariBandsDemo,
 };

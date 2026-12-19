@@ -39,6 +39,7 @@ import { PetalDrift } from "@internal/ui/components/petal-drift";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
+import { PulliRelief } from "@internal/ui/components/pulli-relief";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
 import { RippleLines } from "@internal/ui/components/ripple-lines";
@@ -49,6 +50,7 @@ import { StarKolam } from "@internal/ui/components/star-kolam";
 import { StarStreaks } from "@internal/ui/components/star-streaks";
 import { TextShimmer } from "@internal/ui/components/text-shimmer";
 import { Typewriter } from "@internal/ui/components/typewriter";
+import { ZariBands } from "@internal/ui/components/zari-bands";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { heroSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
@@ -237,6 +239,27 @@ function KolamTilesScene() {
         body="Cement tiles pressed by hand, made to order in forty colours."
       />
     </KolamTiles>
+  );
+}
+
+/** A weaver's shop, with strips of silk behind the headline. */
+function ZariBandsScene() {
+  return (
+    <ZariBands className={heroBox}>
+      <HeroOverBackground
+        title="Silk from the old looms"
+        body="Every sari is woven to order, with real zari."
+      />
+    </ZariBands>
+  );
+}
+
+/** Cloth shown in pulli dots behind a headline. */
+function PulliReliefScene() {
+  return (
+    <PulliRelief cell={6} className={heroBox}>
+      <HeroOverBackground title="Woven at first light" body="One weaver, one loom, forty days." />
+    </PulliRelief>
   );
 }
 
@@ -926,6 +949,8 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "kolam-tiles": { Scene: KolamTilesScene, plays: 8000 },
   fluid: { Scene: FluidScene, plays: 8000 },
   "fabric-flow": { Scene: FabricFlowScene, plays: 7000 },
+  "zari-bands": { Scene: ZariBandsScene, plays: 8000 },
+  "pulli-relief": { Scene: PulliReliefScene, plays: 8000 },
   "kolam-flow": { Scene: KolamFlowScene, plays: 7000 },
   "ember-field": { Scene: EmberFieldScene, plays: 7000 },
   "image-ripple": { Scene: ImageRippleScene, plays: 5000 },
