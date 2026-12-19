@@ -14,7 +14,7 @@ testShaderStyles({
   presets: scanSweepPresets,
   controls,
   controlsByStyle,
-  elsewhere: ["grain"],
+  unseen: ["grain"],
 });
 
 const high = 48;

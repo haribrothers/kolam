@@ -4,21 +4,36 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Glow orb",
-  "summary": "A glowing orb for an assistant that breathes, listens, thinks and speaks, at 64 px or as a full background, drawn with WebGL2.",
+  "summary": "An orb of light for an assistant or a hero, in five styles: a drop that holds a cloud, one ring of light, a dark ball of dust with a crackling rim, a ribbon of light in clear glass and thin rings lit in turn. It rests, listens, thinks and speaks, follows how loud the voice is, and works from 64 px to a full background. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass", "ring-light"],
   "meta": {
     "family": "backgrounds",
     "group": "light-colour",
     "tags": ["webgl"],
-    "reducedMotion": "Shows its state as a still shape.",
-    "keywords": ["orb", "assistant", "voice", "listening", "thinking", "speaking", "glow", "webgl"]
+    "reducedMotion": "Shows its state as a still shape. The pointer and clicks do nothing.",
+    "keywords": [
+      "orb",
+      "assistant",
+      "voice",
+      "listening",
+      "thinking",
+      "speaking",
+      "glow",
+      "ring",
+      "halo",
+      "glass",
+      "sphere",
+      "particles",
+      "webgl"
+    ]
   },
   "accessibility": [
     "The orb is decorative and hidden from screen readers; the content on top reads as usual.",
-    "Add data-quiet to the text on top: the orb is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "Add data-quiet to the text on top: the light is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
     "It only shows the state by its movement and shape. Say it in text as well, such as \"Listening…\" in a live region.",
+    "It never flashes, however fast the pointer clicks.",
     "It stops while it is off screen or the tab is hidden.",
-    "With reduced motion on, it shows its state as a still shape."
+    "With reduced motion on, it shows its state as a still shape and ignores the pointer."
   ]
 }

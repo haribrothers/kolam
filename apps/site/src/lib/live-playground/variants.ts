@@ -1,7 +1,10 @@
+import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
+import { controlsByShape } from "@internal/ui/dawn-glow-looks";
 import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
 import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
+import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
@@ -130,6 +133,41 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "style",
     presets: { round: "lighthouse", lines: "night-tide" },
     controls: scanControls,
+  },
+  "glow-orb": {
+    prop: "style",
+    presets: {
+      soft: "marigold-cloud",
+      halo: "gold-bangle",
+      glass: "storm-lamp",
+      filaments: "silk-thread",
+      rings: "temple-lamps",
+    },
+    controls: orbControls,
+    onlyWith: {
+      level: { prop: "state", values: ["listening", "speaking"] },
+      sensitivity: { prop: "state", values: ["listening", "speaking"] },
+    },
+  },
+  "dawn-glow": {
+    prop: "shape",
+    presets: { curtain: "first-light", wave: "comet-thread", bands: "morning-bands" },
+    controls: controlsByShape,
+  },
+  "colour-wash": {
+    prop: "style",
+    presets: { flow: "sindoor-silk", pools: "rangoli-pools", blinds: "silk-blinds" },
+    controls: washControls,
+    onlyWith: {
+      ...Object.fromEntries(
+        ["stickiness", "stretch", "wobble", "outline", "pointerColor"].map((name) => [
+          name,
+          { prop: "blend", values: ["gooey"] },
+        ]),
+      ),
+      lineWidth: { prop: "outline", values: ["line", "rings"] },
+      ringCount: { prop: "outline", values: ["rings"] },
+    },
   },
 };
 

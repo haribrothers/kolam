@@ -9,7 +9,7 @@ import {
   perPage,
   setHidden,
 } from "./library-rules";
-import { apart, drawing, onStage, patches, settled, speedOf } from "./patches";
+import { apart, apartWhereLit, drawing, onStage, patches, settled, speedOf } from "./patches";
 import { textContrast } from "./quiet";
 
 /** The browser tests every shader background with several styles passes, one set for each item. */
@@ -27,14 +27,18 @@ export interface ShaderStyles {
   controls: z.ZodObject;
   controlsByStyle: Readonly<Record<string, readonly string[]>>;
   /** Controls that mean something only while another prop has this value. */
-  onlyWith?: { prop: string; value: string; controls: readonly string[] };
+  onlyWith?: { prop: string; value: string; controls: readonly string[]; also?: string };
+  /**
+   * Controls that a still frame in coarse patches can't show, such as how it moves or answers, or a
+   * fine grain. The item's own tests look at these.
+   */
+  unseen?: readonly string[];
+  /** The prop that chooses the style. */
+  prop?: string;
+  /** Most of the box is empty, so two pictures are compared where either of them is lit. */
+  sparse?: boolean;
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
-  /**
-   * Controls that a still frame in coarse patches can't show, such as how it leans to the pointer or
-   * a fine grain. The item's own tests look at these.
-   */
-  elsewhere?: readonly string[];
 }
 
 const titled = (name: string) =>
@@ -77,12 +81,14 @@ export function testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith,
+  unseen = [],
+  prop = "style",
+  sparse = false,
   lasting = [],
-  elsewhere = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
-  const kinds = styles.map((name) => ({ name, url: `${address}?style=${name}` }));
+  const kinds = styles.map((name) => ({ name, url: `${address}?${prop}=${name}` }));
   const named = Object.keys(presets).map((name) => ({ name, url: `${address}?preset=${name}` }));
   /** Those controls of a style, or none if its own preset shows them already. */
   const needy = (style: string) => {
@@ -90,6 +96,7 @@ export function testShaderStyles({
     return onlyWith && home?.[onlyWith.prop] !== onlyWith.value ? onlyWith.controls : [];
   };
   const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
+  const unlike = sparse ? apartWhereLit : apart;
 
   test.describe(`${story} ${item}: every style`, () => {
     test.use({ viewport: libraryViewport });
@@ -110,7 +117,7 @@ export function testShaderStyles({
         for (const [i, one] of seen.entries())
           for (const [j, other] of seen.slice(i + 1).entries())
             expect
-              .soft(apart(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
+              .soft(unlike(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
               .toBeGreaterThan(5);
       });
 
@@ -168,13 +175,16 @@ export function testShaderStyles({
       test(`${style}: every control it shows changes the picture`, async ({ page }) => {
         test.slow();
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-        const needed = onlyWith ? `&${onlyWith.prop}=${onlyWith.value}` : "";
+        const needed = onlyWith
+          ? `&${onlyWith.prop}=${onlyWith.value}${onlyWith.also ? `&${onlyWith.also}` : ""}`
+          : "";
         const tries = (controlsByStyle[style] ?? [])
           .filter(
             (name) =>
-              name !== "style" &&
+              name !== prop &&
               !name.startsWith("quiet") &&
-              ![...moving, ...elsewhere].includes(name),
+              !moving.includes(name) &&
+              !unseen.includes(name),
           )
           .flatMap((name) => {
             const field = (controls.shape[name] as z.ZodDefault).unwrap() as {
@@ -191,13 +201,13 @@ export function testShaderStyles({
             return values.map((value) => ({
               name,
               needs: needy(style).includes(name),
-              url: `${address}?style=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
+              url: `${address}?${prop}=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
             }));
           });
         const plain = (needs: boolean) => ({
           name: "",
           needs,
-          url: `${address}?style=${style}&quietZone=off${needs ? needed : ""}`,
+          url: `${address}?${prop}=${style}&quietZone=off${needs ? needed : ""}`,
         });
         const most: Record<string, number> = {};
         const rest = new Map<boolean, number[][]>();
@@ -226,7 +236,7 @@ export function testShaderStyles({
           await drawing(at(frame));
           const picture = await patches(at(frame));
           for (const [other, one] of seen)
-            expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
+            expect.soft(unlike(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
           seen.push([name, picture]);
         }
         await page.unroute("**/library-rules");
@@ -239,7 +249,11 @@ export function testShaderStyles({
 
     for (const style of styles)
       test(`${style} answers them, and eases back`, async ({ page }) => {
-        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const field = await openAlone(
+          page,
+          item,
+          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+        );
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
         const away = () => page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
@@ -291,7 +305,11 @@ export function testShaderStyles({
       });
       const page = await context.newPage();
       for (const style of styles) {
-        const field = await openAlone(page, item, `style=${style}&speed=0&entrance=false&grain=0`);
+        const field = await openAlone(
+          page,
+          item,
+          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+        );
         const rest = await settled(field);
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
@@ -323,12 +341,13 @@ export function testShaderStyles({
       expect(await rail.getByRole("heading", { level: 3 }).count()).toBeGreaterThan(4);
       for (const [index, style] of styles.entries()) {
         if (index > 0) {
-          // Two styles are a pair of buttons side by side, more of them a list.
-          const named = { name: titled(style), exact: true };
-          if (styles.length === 2) await rail.getByRole("radio", named).click();
+          const choice = { name: titled(style), exact: true };
+          // A few choices are buttons side by side, and more of them a list.
+          const side = rail.getByRole("radiogroup", { name: titled(prop), exact: true });
+          if (await side.count()) await side.getByRole("radio", choice).click();
           else {
-            await rail.getByRole("combobox", { name: "Style", exact: true }).click();
-            await page.getByRole("option", named).click();
+            await rail.getByRole("combobox", { name: titled(prop), exact: true }).click();
+            await page.getByRole("option", choice).click();
           }
         }
         await expect(at(page)).toHaveAttribute(mark, style);
@@ -345,8 +364,8 @@ export function testShaderStyles({
         const expected = (controlsByStyle[style] ?? []).filter(
           (name) => !needy(style).includes(name),
         );
-        // The rail follows a moment after the stage.
-        await expect.poll(shown, { message: style }).toEqual([...expected].sort());
+        // Those of the last style may still be on their way out.
+        await expect.poll(shown, style).toEqual([...expected].sort());
       }
       await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
     });

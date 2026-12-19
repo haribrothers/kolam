@@ -221,7 +221,9 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   spectrum: behindHero(Spectrum),
   "scan-sweep": behindHero(ScanSweep),
   // The words sit under the orb, so that its middle shows.
-  "glow-orb": behindHero(GlowOrb, "", "items-end"),
+  // With no level of its own the orb keeps a rhythm, so a level of 0 is none.
+  "glow-orb": ({ level, ...values }) =>
+    behindHero(GlowOrb, "", "items-end")({ ...values, ...(level ? { level } : {}) }),
   "light-corridor": behindHero(LightCorridor),
   "image-morph": (values) => <MorphedImages values={values} />,
   "image-ripple": (values) => <RippledImage values={values} />,

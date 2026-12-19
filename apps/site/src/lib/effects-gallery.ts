@@ -63,14 +63,16 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "colour-wash",
     title: "Colour wash",
-    description: "Three pools of theme colour that drift and flow together.",
+    description:
+      "Theme colours folded like silk, in pools that merge, or on slats lit by one light.",
     family: "backgrounds",
     group: "light-colour",
   },
   {
     name: "dawn-glow",
     title: "Dawn glow",
-    description: "Slow bands of light behind a hero, like the sky at dawn.",
+    description:
+      "A curtain of blended light, or one glowing band across a hero, like the sky at dawn.",
     family: "backgrounds",
     group: "light-colour",
   },
@@ -161,7 +163,7 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "glow-orb",
     title: "Glow orb",
-    description: "An orb that listens, thinks and speaks.",
+    description: "An orb of cloud, glass, dust or rings of light that listens, thinks and speaks.",
     family: "backgrounds",
     group: "light-colour",
   },

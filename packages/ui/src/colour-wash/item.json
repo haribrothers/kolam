@@ -4,21 +4,34 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Colour wash",
-  "summary": "Three soft pools of your theme's colours drifting behind a hero. Let them flow together where they meet, look at them through vertical slats, or add a film grain. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "summary": "Your theme's colours over a whole section, in three styles: one grainy gradient folded like silk, soft pools or solid drops that merge and snap apart, and slanted slats lit by one soft light. The pointer drags the colours, pushes the pools or moves the light, and a click answers. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background", "grain"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "light-colour",
-    "tags": [],
-    "reducedMotion": "The pools rest where they start, and nothing drifts.",
-    "keywords": ["background", "gradient", "blobs", "mesh gradient", "lava lamp", "blinds", "hero"]
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame. The pointer and clicks do nothing.",
+    "keywords": [
+      "background",
+      "gradient",
+      "mesh gradient",
+      "grain",
+      "silk",
+      "blobs",
+      "metaballs",
+      "lava lamp",
+      "blinds",
+      "slats",
+      "hero",
+      "webgl"
+    ]
   },
   "accessibility": [
     "The colours are decorative and hidden from screen readers; the content on top reads as usual.",
-    "Add data-quiet to the text on top: the colour behind it is softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
-    "The pools take several seconds to cross the box, and never flash.",
-    "They stop while the box is off screen or the tab is hidden.",
-    "With reduced motion on, they rest."
+    "Add data-quiet to the text on top: the colour is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It moves slowly and never flashes.",
+    "It stops while the box is off screen or the tab is hidden.",
+    "With reduced motion on, it holds one still frame and ignores the pointer."
   ]
 }

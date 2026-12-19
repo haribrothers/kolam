@@ -15,7 +15,7 @@ testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith: { prop: "print", value: "glyphs", controls: ["printSize"] },
-  elsewhere: ["catchUp", "tileTilt", "lean", "holdToGather"],
+  unseen: ["catchUp", "tileTilt", "lean", "holdToGather"],
 });
 
 const [across, down] = [24, 12];

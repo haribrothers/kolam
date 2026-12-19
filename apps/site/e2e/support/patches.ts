@@ -56,6 +56,16 @@ export const apart = (one: readonly number[][], other: readonly number[][]) =>
     0,
   ) / Math.max(1, one.length);
 
+/** The same over the patches that either picture lights, for one that leaves most of its box empty. */
+export const apartWhereLit = (one: readonly number[][], other: readonly number[][]) => {
+  const [ground = []] = one;
+  const lit = (rgb: readonly number[] = []) =>
+    rgb.some((value, c) => Math.abs(value - (ground[c] ?? 0)) > 8);
+  const places = one.map((_, i) => i).filter((i) => lit(one[i]) || lit(other[i]));
+  const only = (picture: readonly number[][]) => places.map((i) => picture[i] ?? []);
+  return apart(only(one), only(other));
+};
+
 /** Waits until a background that does not move by itself has come in, and returns its picture. */
 export async function settled(background: Locator): Promise<number[][]> {
   let last = await patches(background);
@@ -89,9 +99,11 @@ export async function speedOf(page: Page, background: Locator) {
     observer.disconnect();
     return { fps: (frames * 1000) / (now - start), longest };
   });
-  const size = await background
-    .locator("canvas")
-    .evaluate((canvas: HTMLCanvasElement) => `${canvas.width} by ${canvas.height}`);
+  // A background drawn in plain CSS has no canvas.
+  const size = await background.evaluate((root) => {
+    const canvas = root.querySelector("canvas");
+    return canvas ? `${canvas.width} by ${canvas.height}` : "no canvas";
+  });
   return { ...speed, size };
 }
 

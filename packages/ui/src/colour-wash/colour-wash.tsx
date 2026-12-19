@@ -1,50 +1,102 @@
 "use client";
 
-import { type CSSProperties, useId, useRef } from "react";
-import { useQuietMask } from "../../lib/background/background";
-import { tokenColor } from "../../system/color";
+import { type RefObject, useRef, useState } from "react";
+import { type QuietProps, useBackground, useQuietMask } from "../../lib/background/background";
 import { useOnScreen, useStill } from "../../system/effect";
-import { withPreset } from "../../system/preset";
+import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
-import { Grain } from "../grain";
-import { colourWashPresets } from "./presets";
+import { colourWashHomes, colourWashPresets } from "./presets";
 import {
+  type ColourWashLook,
   type ColourWashProps,
+  colourWashColors,
+  colourWashDefaults,
+  colourWashStill,
   colourWashStyles,
-  washFade,
-  washGap,
-  washGoo,
-  washKeyframes,
-  washPaths,
-  washReach,
 } from "./styles";
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+/** Each style's drawing, fetched when the style is first shown. */
+const engines = {
+  flow: () => import("./colour-wash-flow.engine").then((engine) => engine.createFlow),
+  pools: () => import("./colour-wash-pools.engine").then((engine) => engine.createPools),
+  blinds: () => import("./colour-wash-blinds.engine").then((engine) => engine.createBlinds),
+};
 
-/** A pool of one colour, fading out from its middle. */
-const pool = (color: string) =>
-  `radial-gradient(closest-side, ${washFade
-    .map(
-      ([out, strong]) => `color-mix(in srgb, ${color} ${strong * 100}%, transparent) ${out * 100}%`,
-    )
-    .join(", ")})`;
+/** The least and the most of each number that isn't a share from 0 to 1. */
+const limits: Readonly<Record<string, readonly [number, number]>> = {
+  angle: [-180, 180],
+  bands: [1, 8],
+  scale: [0.4, 2.5],
+  count: [1, 8],
+  size: [0.4, 2],
+  lineWidth: [1, 8],
+  ringCount: [1, 8],
+  slats: [4, 40],
+  minSlatWidth: [8, 120],
+  bend: [-1, 1],
+  contrast: [0, 2],
+  saturation: [0, 2],
+  lightSize: [0.1, 1.5],
+  grainSize: [0.5, 4],
+  speed: [0, 3],
+  colorSpeed: [0, 2],
+  pointerPull: [0, 2],
+  pointerSize: [0.2, 3],
+  seed: [1, 999],
+};
+
+interface DrawingProps {
+  box: RefObject<HTMLDivElement | null>;
+  look: ColourWashLook;
+  quiet: QuietProps;
+  onScreen: boolean;
+  still: boolean;
+  paused: boolean;
+}
+
+/** The layer one style draws on. Each gets a canvas of its own, so none inherits another's. */
+function Drawing({ box, look, quiet, onScreen, still, paused }: DrawingProps) {
+  const layer = useRef<HTMLDivElement | null>(null);
+  const styles = colourWashStyles();
+  // Paused before it ever ran it shows its still frame; paused later it stays where it is.
+  const [ran, setRan] = useState(false);
+  if (onScreen && !paused && !ran) setRan(true);
+  const { canvas, failed } = useBackground(box, engines[look.style], {
+    settings: look,
+    quiet,
+    running: onScreen && !(paused && ran),
+    still: still || (paused && !ran),
+  });
+  // The shader softens its own drawing; the still version needs the mask.
+  useQuietMask(box, layer, colourWashColors(look), quiet, { on: failed });
+  return (
+    <div ref={layer} aria-hidden="true" className={styles.layer()}>
+      {failed ? (
+        <div data-fallback="" className={styles.fallback()} style={colourWashStill(look)} />
+      ) : (
+        <canvas ref={canvas} className={styles.canvas()} />
+      )}
+    </div>
+  );
+}
 
 /**
- * Three pools of theme colour drifting behind its content, seen whole or through soft slats.
- * Behind content marked `data-quiet` they are softened, so text there stays readable. They stop
- * off screen and in a hidden tab; with reduced motion they rest.
+ * Colour behind its content, drawn with WebGL2 in theme colours. `style` picks one of three: one
+ * grainy gradient folded like silk, soft pools that mix like light or solid drops that merge and
+ * snap apart, or wide slats that show only where one soft light falls on them. The pointer drags the
+ * colours, pushes the pools or carries the light, and a click sends a movement through them. Behind
+ * content marked `data-quiet` they are softened, so text there stays readable. It stops off screen
+ * and in a hidden tab; with reduced motion it holds one still frame, and without WebGL2 a still CSS
+ * version shows.
  */
 export function ColourWash(props: ColourWashProps) {
+  const asked: Omit<ColourWashProps, "preset"> = withPreset<ColourWashProps>(
+    props,
+    colourWashPresets,
+  );
+  // What is left open comes from the preset made for the style.
   const {
-    style = "pools",
-    slats = 16,
-    blend = "soft",
-    grain = false,
-    color1 = "chart-1",
-    color2 = "chart-2",
-    color3 = "accent",
-    strength = 0.55,
-    speed = 1,
+    paused = false,
     quietZone = "soft",
     quietPadding = 16,
     quietFeather = 80,
@@ -53,71 +105,34 @@ export function ColourWash(props: ColourWashProps) {
     children,
     ref,
     ...rest
-  } = withPreset(props, colourWashPresets);
+  } = withPreset<ColourWashProps>(
+    { ...asked, preset: colourWashHomes[asked.style ?? "flow"] },
+    colourWashPresets,
+  );
   const own = useRef<HTMLDivElement | null>(null);
-  const layer = useRef<HTMLDivElement | null>(null);
-  const id = useId();
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const styles = colourWashStyles({ style });
-  const colors = [color1, color2, color3].map(tokenColor);
-  const share = clamp(strength, 0.1, 1);
-  const [times, less] = washGoo;
-  useQuietMask(
-    own,
-    layer,
-    colors,
-    { quietZone, quietPadding, quietFeather, quietShape },
-    { most: share },
-  );
+  const { look, others } = splitLook(rest, colourWashDefaults, limits);
+
   return (
     <div
-      {...rest}
+      {...others}
       ref={shareRef(own, ref)}
       data-slot="colour-wash"
+      data-wash={look.style}
       data-still={still ? "" : undefined}
-      data-paused={onScreen ? undefined : ""}
-      className={styles.root({ className })}
+      data-paused={onScreen && !paused ? undefined : ""}
+      className={colourWashStyles().root({ className })}
     >
-      <style href="kolam-wash" precedence="kolam">
-        {washKeyframes}
-      </style>
-      <div ref={layer} aria-hidden="true" className={styles.layer()}>
-        {blend === "gooey" ? (
-          <svg aria-hidden="true" className="absolute size-0">
-            <filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-              <feColorMatrix values={`1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 ${times} ${-less}`} />
-            </filter>
-          </svg>
-        ) : null}
-        <div
-          className={styles.pools()}
-          style={
-            {
-              opacity: share,
-              filter: blend === "gooey" ? `url(#${id})` : undefined,
-              "--k-reach": washReach,
-              "--k-speed": clamp(speed, 0.2, 2),
-              "--k-slats": Math.round(clamp(slats, 6, 40)),
-              "--k-gap": `color-mix(in srgb, black ${washGap * 100}%, transparent)`,
-            } as CSSProperties
-          }
-        >
-          {washPaths.map(([[x, y, scale]], index) => (
-            <span
-              // The pools never reorder, so their place is their identity.
-              key={index}
-              className={styles.pool()}
-              style={{
-                backgroundImage: pool(colors[index] ?? ""),
-                transform: `translate(${x * 100}cqw, ${y * 100}cqh) scale(${scale})`,
-                animationName: `kolam-wash-${index + 1}`,
-              }}
-            />
-          ))}
-        </div>
-        {grain ? <Grain quietZone="off" className="absolute inset-0" /> : null}
-      </div>
+      <Drawing
+        key={look.style}
+        box={own}
+        look={look}
+        quiet={{ quietZone, quietPadding, quietFeather, quietShape }}
+        onScreen={onScreen}
+        still={still}
+        paused={paused}
+      />
       {children}
     </div>
   );

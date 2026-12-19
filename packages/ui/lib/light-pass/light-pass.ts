@@ -20,20 +20,20 @@ import {
 
 type Values = Record<string, number | readonly number[]>;
 
-/** The settings every such background has. */
+/** The settings every such background has. One without a control of its own for some leaves them out. */
 export interface LightLook {
   /** Medium where the background has no such setting. */
   quality?: "low" | "medium" | "high";
-  brightness: number;
-  glow: number;
+  brightness?: number;
+  glow?: number;
   speed: number;
-  grain: number;
-  edgeFade: number;
+  grain?: number;
+  edgeFade?: number;
   opacity: number;
   seed?: number;
   followPointer: boolean;
   pointerPull: number;
-  pointerSize: number;
+  pointerSize?: number;
   /** Seconds it takes to catch up with the pointer, 0.09 unless it says. */
   catchUp?: number;
   clickEffect: boolean;
@@ -266,6 +266,8 @@ const qualityShare = (quality: LightLook["quality"]) =>
 const eases = [1, 0.75, 0.58, 0.45, 0.35];
 /** The most ms a frame may take before it comes down, leaving the page room in a 20 ms frame. */
 const pace = 11;
+/** A box this small, in square px, costs any card too little to come down for. */
+const small = 40_000;
 
 /**
  * A painter that draws with `paint` and finishes it with light. `rest` is the moment its still
@@ -293,6 +295,7 @@ export const lightPainter = <S extends LightLook>(
     writes = false,
     floor = 0,
     holds,
+    own = [],
   }: {
     rest?: number;
     trail?: number;
@@ -302,6 +305,8 @@ export const lightPainter = <S extends LightLook>(
     floor?: number;
     /** Whether a press can be held. */
     holds?: (settings: S) => boolean;
+    /** What its own shader draws, or leaves out, instead of the finish. */
+    own?: readonly ("grain" | "glow")[];
   } = {},
 ): BackgroundPainter<S> | undefined => {
   const surface = shaderSurface(canvas, finishShader);
@@ -360,7 +365,7 @@ export const lightPainter = <S extends LightLook>(
       uTime: moment.time,
       uDark: palette.dark ? 1 : 0,
       uSeed: look.seed ?? 108,
-      uReach: 0.2 * look.pointerSize,
+      uReach: 0.2 * (look.pointerSize ?? 1),
       uCount: Math.max(1, colors.length),
       uColors: Array.from(
         { length: 6 },
@@ -409,8 +414,16 @@ export const lightPainter = <S extends LightLook>(
       uSheet: 0,
       uHalo: 1,
       uBands: part.bands?.(frame) ?? [0, 0, 0, 0, 0, 0],
-      uFinish: [look.brightness, look.grain, look.edgeFade, look.opacity],
-      uLit: [look.glow, still || !look.entrance ? 1 : clamp(moment.age / 0.8, 0, 1) ** 0.7],
+      uFinish: [
+        look.brightness ?? 1,
+        own.includes("grain") ? 0 : (look.grain ?? 0),
+        look.edgeFade ?? 0,
+        look.opacity,
+      ],
+      uLit: [
+        own.includes("glow") ? 0 : (look.glow ?? 0),
+        still || !look.entrance ? 1 : clamp(moment.age / 0.8, 0, 1) ** 0.7,
+      ],
     });
     surface.draw();
   };
@@ -434,6 +447,7 @@ export const lightPainter = <S extends LightLook>(
       // too long, so it starts at a size this card can keep. The canvas is out of the page for now.
       const { clientWidth = 1, clientHeight = 1 } = canvas.parentElement ?? {};
       const colors = part.colors(settings).map((): [number, number, number] => [128, 128, 128]);
+      const first = clientWidth * clientHeight < small ? 0 : eases.length - 1;
       const draw = (step: number) => {
         eased = step;
         const ratio = pixelRatio() * share(settings.quality, step);
@@ -454,13 +468,13 @@ export const lightPainter = <S extends LightLook>(
         };
         canvas.width = Math.round(scene.width * ratio);
         canvas.height = Math.round(scene.height * ratio);
-        if (step === eases.length - 1) part.prepare?.(scene);
+        if (step === first) part.prepare?.(scene);
         // Past its entrance, when everything it ever draws is there: a shader used for the first
         // time later on would hold up the page.
         render(scene, { ...start(), age: rest });
         return cardDone(gl);
       };
-      let step = eases.length - 1;
+      let step = first;
       await draw(step);
       // A busy page can make a frame late on a good card, so a size gets three tries, or two when it
       // is nowhere near.
@@ -476,8 +490,8 @@ export const lightPainter = <S extends LightLook>(
       eased = step;
       fresh = true;
     },
-    advance(seconds, { settings: look, pointer, height }) {
-      late = seconds > 0.034 ? late + 1 : Math.max(0, late - 0.5);
+    advance(seconds, { settings: look, pointer, width, height }) {
+      late = seconds > 0.034 && width * height >= small ? late + 1 : Math.max(0, late - 0.5);
       if (late > 12 && eased < eases.length - 1) [eased, late] = [eased + 1, 0];
       now.time += seconds * look.speed;
       now.age += seconds;
@@ -491,7 +505,7 @@ export const lightPainter = <S extends LightLook>(
         now.x += (x - now.x) * follow;
         now.y += (y - now.y) * follow;
         const last = now.trail.at(-1);
-        if (!last || Math.hypot(now.x - last.x, now.y - last.y) > 0.09 * look.pointerSize)
+        if (!last || Math.hypot(now.x - last.x, now.y - last.y) > 0.09 * (look.pointerSize ?? 1))
           now.trail = [...now.trail, { x: now.x, y: now.y, heat: 1 }].slice(-trailCount);
       }
       now.near += ((here ? 1 : 0) - now.near) * (1 - Math.exp(-seconds * 6));
