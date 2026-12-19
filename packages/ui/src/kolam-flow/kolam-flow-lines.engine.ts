@@ -64,6 +64,7 @@ void main() {
   vInk = vec4(mix(ramp(s * 0.75 + 0.2 * v + 0.12), vec3(1), uDark * min(crowd * 0.75 + 0.3 * lit, 1.0)), a);
   // The line's half width and the strip's, in pixels of the sheet.
   float wide = max(0.5 * uWide * uPx * (0.85 + 0.35 * p.z + 0.4 * crowd), 0.5);
+  vInk.a *= thin();
   float blur = uMore.z * 6.0 * uPx;
   vLine = vec4(side() * (wide + blur + 1.0), wide, blur, crowd);
   lay(p.xy, q.xy, (wide + blur + 1.0) / uResolution.y);
@@ -79,7 +80,10 @@ void main() {
 const lines: FlowStyle = {
   place,
   paint,
-  strips: ({ scene: { settings }, eased }) => [settings.count, eased > 2 ? 110 : 190],
+  strips: ({ scene: { settings }, eased }) => [
+    settings.count,
+    [190, 150, 120, 100, 84][eased] ?? 84,
+  ],
   uniforms: ({ scene: { settings: look } }) => ({
     uThreads: look.count,
     uForm: [look.height, look.gap, look.folds, look.split],

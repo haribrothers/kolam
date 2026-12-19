@@ -75,6 +75,7 @@ void main() {
   a *= mix(1.0, smoothstep(L, L * 0.45, abs(x)), uHalo.y) * (1.0 - 0.6 * here * (who == i ? 0.0 : 1.0));
   vInk = vec4(ramp(uThreads > 1.0 ? i / (uThreads - 1.0) : 0.0), a * (1.0 + 1.2 * mine + 1.5 * run));
   float wide = max(0.5 * uWide * uPx * mix(1.0, close, min(uMore.y, 1.0)) * (1.0 + 2.2 * mine + 1.2 * run), 0.5);
+  vInk.a *= thin();
   float halo = uHalo.x * 46.0 * uPx * uResolution.y / (675.0 * uPx) * (1.0 + 0.5 * mine);
   vLine = vec4(side() * (wide + halo + 1.0), wide, halo, min(hot + 0.55 * mine + 0.7 * run, 1.0));
   lay(vec2(x, y), vec2(x + 0.004, next), (wide + halo + 1.0) / uResolution.y);

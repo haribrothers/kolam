@@ -90,6 +90,7 @@ void main() {
   float white = min(crowd * 0.8 * uLook.x + 0.25 * lit, 1.0);
   vInk = vec4(mix(ramp(hue), uColors[int(uCount)], white), keep * a0 * (0.75 + 1.5 * crowd * uLook.x + lit) * mix(0.55, 1.0, clamp(a.z - 0.4, 0.0, 1.0)));
   vLine = vec4(side() * (wide + blur + 1.0), wide, blur + 0.01, x / uDot.y * 1.0 + uTime * uMore.y * 1.5 + 0.5 * mod(float(gl_InstanceID), 2.0));
+  vInk.a *= thin();
   lay(a.xy, b.xy, (wide + blur + 1.0) / uResolution.y * step(0.5, keep));
 }`;
 

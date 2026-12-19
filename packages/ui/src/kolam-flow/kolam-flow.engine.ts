@@ -21,6 +21,8 @@ mat2 turn() { return mat2(uTurn.x, uTurn.y, -uTurn.y, uTurn.x); }
 float aspect() { return uResolution.x / uResolution.y; }
 float along() { return float(gl_VertexID / 2) / uSteps; }
 float side() { return float(gl_VertexID % 2) * 2.0 - 1.0; }
+// A line can't be narrower than a pixel of the sheet, so where it should be it gets less light.
+float thin() { return min(uWide * uPx, 1.0); }
 float px() { return uPx / uResolution.y; }
 float halfway() { return 0.5 * (aspect() * abs(uTurn.x) + abs(uTurn.y)) / uScale; }
 vec2 toFlow(vec2 p) { return transpose(turn()) * (p - 0.5 * vec2(aspect(), 1.0)) / uScale; }
