@@ -129,9 +129,10 @@ void main() {
 }
 `;
 
-// Each speck of dust has a place of its own that wanders slowly; it shows only as bright as the rays
-// are where it is, so none lie in the dark, and those near the pointer glitter. A click's ring
-// brushes them aside as it passes. They are one draw of points, each a crisp round dot.
+// Each speck of dust has a place of its own in the fan, most of them close to where the light comes
+// from, and wanders slowly; it shows only as bright as the rays are where it is, so none lie in the
+// dark, and those near the pointer glitter. A few are larger, soft and slower. A click's ring brushes
+// them aside as it passes. They are one draw of points, each a crisp round dot.
 const dustPlace = `#version 300 es
 precision highp float;
 #define FW(x) 0.03
@@ -144,14 +145,15 @@ out vec4 vDust;
 void main() {
   float i = float(gl_VertexID), aspect = uResolution.x / uResolution.y;
   float h3 = hash(i * 0.73 + 9.7), h4 = hash(i * 3.7 + 2.9), h5 = hash(i * 0.37 + 7.3);
-  // Of three places it might be, it takes the brightest, so the dust gathers where the light is.
+  float big = step(0.94, h5), slow = 1.0 - 0.7 * big;
+  // Of three places in the fan it might be, it takes the brightest, so the dust gathers where the
+  // light is; it is most often near the source, so it thins down the rays.
   vec2 p;
   float light = -1.0;
   for (int j = 0; j < 3; j++) {
-    float f = float(j) * 17.3;
-    vec2 q = vec2(hash(i * 1.17 + 0.3 + f) * (aspect + 0.1) - 0.05, hash(i * 2.31 + 5.1 + f) * 1.1 - 0.05);
-    q += 0.03 * vec2(sin(uTime * (0.1 + 0.2 * h3) + h4 * TAU), sin(uTime * (0.08 + 0.15 * h4) + h3 * TAU) - uTime * 0.01 * h5);
-    q.y = mod(q.y + 0.05, 1.1) - 0.05;
+    float f = float(j) * 17.3, turn = uAim + (hash(i * 1.17 + 0.3 + f) * 2.0 - 1.0) * uHalfSpread * 1.1;
+    vec2 q = uSource + vec2(sin(turn), cos(turn)) * (uEntry + pow(hash(i * 2.31 + 5.1 + f), 2.2) * (uLength + 0.3));
+    q += 0.03 * vec2(sin(uTime * slow * (0.1 + 0.2 * h3) + h4 * TAU), sin(uTime * slow * (0.08 + 0.15 * h4) + h3 * TAU));
     vec3 hue;
     float s, edge, into = max(length(q - uSource) - uEntry, 0.0);
     float carry = (1.0 - smoothstep(uLength * 0.3, uLength, into)) * exp(-uFade * 2.8 * into);
@@ -172,20 +174,20 @@ void main() {
   vec2 hand = uPointer.xy - p;
   float near = uDust.z * exp(-dot(hand, hand) / (uDust.w * uDust.w));
   float glint = near * pow(0.5 + 0.5 * sin(uTime * (6.0 + 9.0 * h3) + h4 * 40.0), 6.0);
-  float a = smoothstep(0.04, 0.35, light) * (0.5 + 0.5 * h5) * (1.0 + glint * 3.0);
-  float size = uDust.y * uPx * (0.6 + 0.9 * h3 * h3 * h3) * (1.0 + glint);
+  float a = smoothstep(0.02, 0.3, light) * (0.75 + 0.8 * light) * (0.6 + 0.4 * h4) * (1.0 + glint * 3.0) * (1.0 - 0.4 * big);
+  float size = uDust.y * uPx * (0.6 + 0.9 * h3 * h3 * h3 + 3.0 * big) * (1.0 + glint);
   gl_PointSize = a > 0.01 ? max(size, 1.0) : 0.0;
   p.x = mix(p.x, aspect - p.x, uMirror);
   gl_Position = vec4(p.x / aspect * 2.0 - 1.0, 1.0 - p.y * 2.0, 0, 1);
-  vDust = vec4(size, min(a, 1.0), glint, 0);
+  vDust = vec4(size, min(a, 1.0), glint, big);
 }`;
 const dustShine = `${shaderHead}
 uniform vec3 uDustColor;
 in vec4 vDust;
 void main() {
-  // A crisp round dot, smoothed over one pixel at its edge.
+  // A crisp round dot, smoothed over one pixel at its edge, or a soft one for the large few.
   float r = length(gl_PointCoord - 0.5) * vDust.x;
-  float a = clamp(vDust.x * 0.5 - r + 0.5, 0.0, 1.0) * vDust.y;
+  float a = mix(clamp(vDust.x * 0.5 - r + 0.5, 0.0, 1.0), exp(-r * r * 10.0 / (vDust.x * vDust.x)), vDust.w) * vDust.y;
   vec3 c = mix(uDustColor, vec3(1), vDust.z * 0.6);
   // The rays under it already take all the quiet zone allows, so the dust stays out of it.
   a *= 1.0 - quietHere();
