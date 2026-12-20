@@ -128,7 +128,7 @@ for (const { name } of galleryEffects) {
   };
   // An item that is several things shows only the controls the one it starts as uses.
   const start = Object.fromEntries(meta.controls.map((control) => [control.prop, control.default]));
-  servedLabels[name] = controlLabels[name] ?? meta.controls.map((control) => control.label);
+  servedLabels[name] ??= controlLabels[name] ?? meta.controls.map((control) => control.label);
   controlLabels[name] ??= variantControls(playgroundVariants[name], meta.controls, start).map(
     (control) => control.label,
   );
