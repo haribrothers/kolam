@@ -58,7 +58,7 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
     }
     expect([
       ...new Set(effects.get("pulli-field")?.controls.map((control) => control.group)),
-    ]).toEqual(["Shape", "Colour", "Movement", "Pointer", "Text"]);
+    ]).toEqual(["Shape", "Lens", "Colour", "Movement", "Pointer", "Text"]);
   });
 
   it("publishes the presets and groups in the built item", () => {
@@ -90,7 +90,7 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
     const props = docs.find((doc) => doc.name === "glow-card")?.props ?? [];
     expect(props.find((prop) => prop.name === "glowSize")?.default).toBe("60");
     expect(props.find((prop) => prop.name === "preset")).toMatchObject({
-      type: '"lamp" | "ember" | "moonrise"',
+      type: expect.stringMatching(/^"lamp" \| "ember" \| "moonrise" \| /),
       default: '"lamp"',
     });
   });

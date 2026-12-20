@@ -61,14 +61,31 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       ]),
     );
     expect(labels("pulli-field")).toEqual([
+      "Lens",
       "Shape",
       "Columns",
       "Rows",
       "Dot size",
+      "Dot gap",
+      "Arrangement",
+      "Lens size",
+      "Lens strength",
+      "Twist",
+      "Glow",
+      "Glow size",
       "Dot colour",
       "Crest colour",
+      "Colour 1",
+      "Colour 2",
+      "Glow colour",
+      "Colour angle",
+      "Rest opacity",
       "Effect",
       "Wave speed",
+      "Wave height",
+      "Sparkle",
+      "Paused",
+      "Hold to zoom",
       "Click ripple",
       "Quiet zone",
       "Quiet padding",
@@ -76,7 +93,25 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       "Quiet shape",
     ]);
     expect(labels("marquee")).toEqual(["Speed", "Reverse", "Scroll boost", "Gap", "Edges"]);
-    expect(labels("glow-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
+    expect(labels("glow-card")).toEqual([
+      "Light",
+      "Glow size",
+      "Intensity",
+      "Dot shape",
+      "Dot size",
+      "Dot gap",
+      "Middle fade",
+      "Glow colour",
+      "Colour 1",
+      "Colour 2",
+      "Colour 3",
+      "Trigger",
+      "From",
+      "Spread time",
+      "Twinkle",
+      "Swell",
+      "Click effect",
+    ]);
     expect(labels("text-shimmer")).toEqual(["Text", "Element", "Speed"]);
     expect(labels("number-roll")).toEqual(["Value", "Start from", "Format", "Locale"]);
     expect(labels("typewriter")).toEqual(["Text", "Element", "Speed", "Caret"]);
@@ -132,7 +167,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   });
 
   it("matches each control's default to the prop's own default", () => {
-    expect(effects.get("glow-card")?.controls[1]).toEqual({
+    expect(effects.get("glow-card")?.controls[2]).toEqual({
       prop: "intensity",
       label: "Intensity",
       group: "Look",

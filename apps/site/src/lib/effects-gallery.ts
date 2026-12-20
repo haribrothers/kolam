@@ -28,7 +28,8 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "pulli-field",
     title: "Pulli field",
-    description: "A kolam dot grid that ripples in waves behind a section.",
+    description:
+      "A kolam dot grid that ripples in waves, or spreads under a lens, behind a section.",
     family: "backgrounds",
     group: "dots-grids",
   },
@@ -36,13 +37,6 @@ export const galleryEffects: GalleryEffect[] = [
     name: "dawn-rays",
     title: "Dawn rays",
     description: "Soft shafts of light that sway behind a hero and lean to the pointer.",
-    family: "backgrounds",
-    group: "light-colour",
-  },
-  {
-    name: "beam-lines",
-    title: "Beam lines",
-    description: "Light that runs along the lines between your product and its integrations.",
     family: "backgrounds",
     group: "light-colour",
   },
@@ -316,7 +310,8 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "glow-card",
     title: "Glow card",
-    description: "A soft glow that follows the pointer across a card.",
+    description:
+      "A soft glow that follows the pointer, or a shimmer of tiny dots, behind a card's text.",
     family: "cards",
   },
   {
@@ -366,6 +361,12 @@ export const galleryEffects: GalleryEffect[] = [
     name: "image-morph",
     title: "Image morph",
     description: "A slideshow whose pictures melt into each other.",
+    family: "showpieces",
+  },
+  {
+    name: "beam-lines",
+    title: "Beam lines",
+    description: "Light that runs along the lines between your product and its integrations.",
     family: "showpieces",
   },
 ];
