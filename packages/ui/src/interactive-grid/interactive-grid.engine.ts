@@ -1,246 +1,428 @@
-// Draws the grid on a 2D canvas. The grid at rest is drawn once; on top of it, each lit cell is
-// drawn again by how lit it is.
+// What every effect of the grid shares: how the grid lies in the box, what each cell looks like,
+// and how a lit cell shines. One effect uses these for a net drawn pixel by pixel, and another for
+// cells placed one by one, so a cell looks the same whatever moves it.
 import {
   type BackgroundScene,
-  canvasPainter,
-  inkOf,
-  mixRgb,
-  type PainterMoment,
-  pictureOf,
-  type Rgb,
+  type CreatePainter,
+  type ShaderProgram,
   scatter,
+  shaderProgram,
   smooth,
-  tokenSeconds,
 } from "../../lib/background/background";
+import {
+  type LightFrame,
+  lightFragment,
+  lightKit,
+  lightPainter,
+} from "../../lib/light-pass/light-pass";
+import { type Place, type Plane, tiltedPlane } from "../../lib/tilted-plane/tilted-plane";
 import { tokenColor } from "../../system/color";
 import type { InteractiveGridLook } from "./styles";
 
-type Pen = CanvasRenderingContext2D;
-const round = Math.PI * 2;
-const black: Rgb = [0, 0, 0];
-/** How fast a ring spreads, in px a second. */
-const ringSpeed = 170;
+type Scene = BackgroundScene<InteractiveGridLook>;
+type Values = Record<string, number | number[]>;
 
-interface Moment extends PainterMoment {
-  /** How lit each cell is, 0 to 1, a row at a time. */
-  light: number[];
-  cols: number;
-  /** Rings on their way out, each with the seconds since it began. */
-  rings: { x: number; y: number; age: number }[];
-  /** Where the last ring began, and the seconds since. */
-  x: number;
-  y: number;
-  since: number;
-}
-
-/** The grid's place: it is centred, so both edges cut it the same. */
-const gridOf = ({ settings, width, height }: BackgroundScene<InteractiveGridLook>) => {
-  const { size } = settings;
-  const [cols, rows] = [Math.ceil(width / size) + 1, Math.ceil(height / size) + 1];
-  return { size, cols, rows, left: (width - cols * size) / 2, top: (height - rows * size) / 2 };
-};
-
-/** One cell round 0, `lit` from 0 to 1. */
-const drawCell = (pen: Pen, look: InteractiveGridLook, colors: Rgb[], lit: number) => {
-  const [fill = black, edge = black, rest = black] = colors;
-  const { size, cell } = look;
-  pen.strokeStyle = inkOf(mixRgb(rest, edge, lit));
-  pen.lineWidth = look.lineWidth * (1 + 0.5 * lit);
-  pen.lineCap = "round";
-  const strong = look.strength * (0.6 + 0.4 * lit);
-  if (cell === "square") {
-    const half = size / 2;
-    pen.beginPath();
-    pen.roundRect(-half + 1, -half + 1, size - 2, size - 2, size * 0.1);
-    pen.globalAlpha = look.strength * lit;
-    pen.fillStyle = inkOf(fill);
-    if (lit > 0) pen.fill();
-    pen.globalAlpha = strong * (0.6 + 0.4 * lit);
-    pen.stroke();
-  } else if (cell === "dot") {
-    if (lit > 0) {
-      pen.globalAlpha = look.strength * lit * 0.45;
-      pen.fillStyle = inkOf(fill);
-      pen.beginPath();
-      pen.arc(0, 0, size * (0.12 + 0.32 * lit), 0, round);
-      pen.fill();
-    }
-    pen.globalAlpha = strong;
-    pen.fillStyle = inkOf(mixRgb(rest, edge, lit));
-    pen.beginPath();
-    pen.arc(0, 0, Math.max(1, size * (0.06 + 0.12 * lit)), 0, round);
-    pen.fill();
-  } else if (cell === "line") {
-    const half = size * (0.24 + 0.14 * lit);
-    pen.globalAlpha = strong;
-    pen.lineWidth *= 1 + lit;
-    pen.beginPath();
-    pen.moveTo(-half * 0.7, half * 0.7);
-    pen.lineTo(half * 0.7, -half * 0.7);
-    pen.stroke();
-  } else {
-    // A kolam flower: one line that loops out to four sides round a dot.
-    const reach = size * (0.36 + 0.06 * lit);
-    pen.beginPath();
-    for (let petal = 0; petal < 4; petal++) {
-      const at = (turn: number, far: number) =>
-        [Math.cos(turn) * far * reach, Math.sin(turn) * far * reach] as const;
-      const way = (petal / 4) * round;
-      if (petal === 0) pen.moveTo(...at(way - round / 8, 0.3));
-      pen.bezierCurveTo(
-        ...at(way - 0.42, 1.2),
-        ...at(way + 0.42, 1.2),
-        ...at(way + round / 8, 0.3),
-      );
-    }
-    pen.closePath();
-    pen.globalAlpha = look.strength * lit * 0.75;
-    pen.fillStyle = inkOf(fill);
-    if (lit > 0) pen.fill();
-    pen.globalAlpha = strong;
-    pen.stroke();
-    pen.fillStyle = inkOf(mixRgb(rest, edge, lit));
-    pen.beginPath();
-    pen.arc(0, 0, size * 0.045, 0, round);
-    pen.fill();
+/**
+ * How cells are told apart and drawn. uKind: the cell (0 square, 1 dot, 2 line, 3 shape, 4 cube)
+ * and the shape (0 hexagon, 1 triangle, 2 diamond, 3 circle, 4 tile). uInk: line width in px, line
+ * style, gap, roundness. A cell is one across, and `px` is a pixel in cells.
+ *
+ * - `rim(q, up)` is how far inside its outline a place is, below 0 outside, and how far along that
+ *   side it is, -0.5 to 0.5. Most shapes have three, four or six sides that all face the middle.
+ * - `broken` is which part of a side is drawn when lines are dashes, dots, or crosses where they
+ *   meet.
+ * - `marked(q, up, px)` is how much of its line, in x, and of its inside, in y, covers the pixel.
+ *   Where cells touch, each draws its own half of the line between them. A tile has four petals of
+ *   an arc in it, like a cement floor tile.
+ * - `cube` is a solid cube seen from the front, turned by `turn` about the upright and the level
+ *   axis: how much of an edge covers the place, how much of a face, and how lit that face is. Its
+ *   eight corners are put in perspective, and each face that looks this way is measured from its
+ *   sides, going round its four corners and back to the first.
+ */
+const cellKit = `
+uniform vec4 uInk;
+uniform vec2 uKind;
+uniform float uDot;
+vec2 rim(vec2 q, float up) {
+  float half_ = 0.5 - 0.5 * uInk.z;
+  if (uKind.x == 1.0) return vec2(uDot - length(q), 0);
+  if (uKind.x == 3.0 && uKind.y != 4.0) {
+    if (uKind.y == 3.0) return vec2(half_ - length(q), atan(q.y, q.x) / TAU);
+    float sides = uKind.y == 0.0 ? 6.0 : uKind.y == 1.0 ? 3.0 : 4.0, part = TAU / sides;
+    float deep = uKind.y == 1.0 ? 0.57735 * half_ : uKind.y == 2.0 ? 0.70711 * half_ : half_;
+    if (uKind.y == 1.0) q.y *= up;
+    float a = atan(q.y, q.x) + (uKind.y == 1.0 ? part * 0.25 : uKind.y == 2.0 ? part * 0.5 : 0.0);
+    a = mod(a + 0.5 * part, part) - 0.5 * part;
+    vec2 at = length(q) * vec2(cos(a), sin(a));
+    float r = uInk.w * deep * 0.8;
+    float wide = deep * tan(0.5 * part);
+    vec2 e = vec2(at.x - deep + r, abs(at.y) - (deep - r) * tan(0.5 * part));
+    float far = e.y > 0.0 && r > 0.0 ? length(vec2(max(at.x - deep + r, 0.0), e.y)) - r : at.x - deep;
+    return vec2(-far, 0.5 * at.y / wide);
   }
+  vec2 box = uKind.x == 2.0 ? vec2(half_ * 0.72, 0.5 * uInk.x * uDot) : vec2(half_);
+  float r = uKind.x == 2.0 ? min(box.y, uInk.w * box.y + 0.5 * box.y) : uInk.w * half_;
+  vec2 d = abs(q) - box + r;
+  float far = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r;
+  return vec2(-far, 0.5 * (d.x > d.y ? q.y : q.x) / half_);
+}
+float broken(float along, float px) {
+  float x = abs(along), soft_ = 1.5 * px;
+  if (uInk.y < 0.5) return 1.0;
+  if (uInk.y < 1.5) return smoothstep(soft_, -soft_, abs(fract(along * 3.0) - 0.5) / 3.0 - 0.09);
+  if (uInk.y < 2.5) return smoothstep(soft_, -soft_, abs(fract(along * 5.0) - 0.5) / 5.0 - 0.9 * uInk.x * px);
+  return smoothstep(-soft_, soft_, x - 0.32);
+}
+vec2 marked(vec2 q, float up, float px, float wide) {
+  vec2 e = rim(q, up);
+  float inside = clamp(e.x / px + 0.5, 0.0, 1.0);
+  if (uKind.x == 1.0) return vec2(inside, 0);
+  if (uKind.x == 2.0) return vec2(inside * broken(q.x * 0.9, px), 0);
+  float line = clamp(0.5 * wide - abs(e.x) / px + 0.5, 0.0, 1.0) * broken(e.y, px);
+  if (uKind == vec2(3, 4)) {
+    vec2 c = abs(q) - 0.5 + 0.5 * uInk.z;
+    float arc = abs(length(c) - 0.5 + 0.5 * uInk.z);
+    arc = min(arc, abs(length(c) - 0.28 + 0.28 * uInk.z));
+    line = max(line, clamp(0.4 * wide - arc / px + 0.5, 0.0, 1.0) * inside);
+  }
+  return vec2(line, inside);
+}
+vec3 cube(vec2 q, vec2 turn, float px, float wide, float near) {
+  float half_ = 0.31 * (1.0 - uInk.z);
+  if (max(abs(q.x), abs(q.y)) > half_ * 2.05) return vec3(0);
+  vec2 c = cos(turn), s = sin(turn);
+  vec3 X = vec3(c.x, s.x * s.y, -s.x * c.y), Y = vec3(0, c.y, s.y), Z = vec3(s.x, -c.x * s.y, c.x * c.y);
+  vec3 seen = vec3(0);
+  for (int f = 0; f < 6; f++) {
+    float way = f < 3 ? 1.0 : -1.0;
+    int a = f % 3;
+    vec3 n = way * (a == 0 ? X : a == 1 ? Y : Z), u = a == 0 ? Y : a == 1 ? Z : X, v = cross(n, u);
+    float least = 9.0;
+    vec2 last = vec2(0);
+    for (int i = 0; i < 5; i++) {
+      vec3 at = half_ * (n + u * (i == 0 || i == 3 || i == 4 ? -1.0 : 1.0) + v * (i == 2 || i == 3 ? 1.0 : -1.0));
+      vec2 corner = at.xy / (1.0 - at.z * near);
+      if (i > 0) {
+        vec2 side = corner - last;
+        least = min(least, (side.x * (q.y - last.y) - side.y * (q.x - last.x)) / max(length(side), 1e-4));
+      }
+      last = corner;
+    }
+    if (least < -px) continue;
+    float on = clamp(least / px + 0.5, 0.0, 1.0);
+    float edge = clamp(wide - least / px + 0.5, 0.0, 1.0) * on;
+    float lit = 0.35 + 0.65 * max(dot(n, vec3(-0.46, -0.6, 0.65)), 0.0);
+    seen = vec3(max(seen.x, edge), max(seen.y, on), mix(seen.z, lit, on));
+  }
+  return seen;
+}
+`;
+
+/**
+ * Goes before an effect's \`main\`. `shine(m, heat, fill, rest)` colours a cell: `m` is how much of
+ * its line and its inside is here, `heat` how lit it is, and `rest` how strong it is unlit. uCube:
+ * face opacity, shading, nearness; the last colours are the fill, and a cube's faces and edges.
+ */
+// Turns the colour about the line from black to white. The rim of the box is dimmer, so the grid
+// never ends at a hard edge. A cube's faces are solid and stay dark near the light, so its edges
+// draw it; "full" is how much light fills them.
+const shineKit = `${cellKit}
+uniform vec4 uCube;
+uniform vec2 uRest;
+uniform float uRainbow;
+uniform vec3 uFace, uEdge, uFill;
+vec3 hueOf(float t) {
+  vec3 c = ramp(0.5 - 0.5 * cos(t * 3.14159));
+  if (uRainbow < 0.5) return c;
+  float a = t * 5.0 + uTime * 0.6;
+  return clamp(c * cos(a) + cross(vec3(0.57735), c) * sin(a) + dot(c, vec3(0.33333)) * (1.0 - cos(a)), 0.0, 1.0);
+}
+float vignette() {
+  vec2 e = (at() - vec2(0.5 * uResolution.x / uResolution.y, 0.5)) / vec2(0.62 * uResolution.x / uResolution.y, 0.68);
+  return 1.0 - 0.85 * smoothstep(0.35, 1.05, length(e));
+}
+vec4 ink(vec3 hue, float a, float hot) {
+  a = min(a, 1.0);
+  return uDark > 0.5 ? vec4(mix(hue, vec3(1), min(hot, 0.85)) * a, 1) : vec4(mix(hue, hue * 0.35, min(hot, 1.0)) * a, a);
+}
+vec4 over(vec4 a, vec4 b) { return uDark > 0.5 ? a + b * (1.0 - min(max(a.r, max(a.g, a.b)), 1.0)) : a + b * (1.0 - a.a); }
+vec4 shine(vec2 m, float heat, float hot, vec3 hue, float rest) {
+  vec4 line = ink(mix(uColors[2], hue, min(heat * 1.6, 1.0)), m.x * max(rest, heat), hot * m.x);
+  return over(line, ink(mix(uFill, hue, min(heat, 1.0) * 0.6), m.y * uRest.y * heat, 0.0));
+}
+vec4 shineCube(vec3 m, float heat, float full, vec3 hue, float rest) {
+  float lit = mix(0.6, m.z, uCube.y);
+  vec4 line = ink(mix(uEdge, hue, min(heat, 1.0) * 0.6), m.x * max(rest * 1.15, min(heat * 1.3, 1.0)), heat * 0.6 * m.x);
+  return over(line, ink(mix(uFace, hue, min(heat * 1.1, 1.0)), m.y * uCube.x * lit * (0.2 * rest + 0.22 * heat + 0.85 * full), 0.0));
+}
+`;
+
+/** The start of a shader that draws the net pixel by pixel. `grid(p)` is where a place of the box is in the grid. */
+// Which cell a place is in, and where in it. Hexagons stand in rows that are offset by half of
+// one, triangles point up and down in turn, and diamonds stand on their corners. Each has its
+// middle a third of the way up from its flat side.
+export const netFragment = () => `${lightFragment}${shineKit}
+uniform vec3 uGrid[3];
+struct Cell { ivec2 id; vec2 q; float up; };
+vec2 grid(vec2 p) { vec3 g = mat3(uGrid[0], uGrid[1], uGrid[2]) * vec3(p, 1); return g.xy / g.z; }
+Cell cellAt(vec2 g) {
+  if (uKind.x == 3.0 && uKind.y == 0.0) {
+    vec2 row = vec2(1, 1.7320508);
+    vec2 a = mod(g, row) - 0.5 * row, b = mod(g - 0.5 * row, row) - 0.5 * row;
+    vec2 q = dot(a, a) < dot(b, b) ? a : b, m = g - q;
+    return Cell(ivec2(round(m.x * 2.0), round(m.y / 0.8660254)), q, 1.0);
+  }
+  if (uKind.x == 3.0 && uKind.y == 1.0) {
+    float y = g.y / 0.8660254, row = floor(y), in_ = y - row;
+    float x = g.x - 0.5 * mod(row, 2.0);
+    float left = floor(x + 0.5 * in_), right = floor(x - 0.5 * in_);
+    bool up = left == right;
+    float flip = up ? -1.0 : 1.0;
+    float mid = up ? left + 0.5 : left;
+    return Cell(ivec2(round(mid * 2.0 + mod(row, 2.0)), row), vec2(x - mid, (in_ - (up ? 0.33333 : 0.66667)) * 0.8660254), flip);
+  }
+  if (uKind.x == 3.0 && uKind.y == 2.0) {
+    vec2 r = vec2(g.x + g.y, g.y - g.x), c = floor(r) + 0.5, q = r - c;
+    return Cell(ivec2(floor(r)), 0.5 * vec2(q.x - q.y, q.x + q.y), 1.0);
+  }
+  vec2 c = floor(g);
+  return Cell(ivec2(c), g - c - 0.5, 1.0);
+}
+vec2 middleOf(ivec2 id) {
+  if (uKind.x == 3.0 && uKind.y == 0.0) return vec2(id) * vec2(0.5, 0.8660254);
+  if (uKind.x == 3.0 && uKind.y == 1.0) return (vec2(id) + vec2(0, 0.5)) * vec2(0.5, 0.8660254);
+  if (uKind.x == 3.0 && uKind.y == 2.0) return 0.5 * (vec2(id.x - id.y, id.x + id.y) + vec2(0, 1));
+  return vec2(id) + 0.5;
+}
+`;
+
+/**
+ * The start of the two shaders that place cells one by one. Each cell is two pixels of \`uCells\`:
+ * its place, its turn and its light, then how stretched it is each way, or how far a cube has
+ * turned, and what is left for the effect.
+ */
+export const marksVertex = () => `${lightKit}
+uniform highp sampler2D uCells;
+uniform vec3 uBack[3];
+uniform vec2 uKind;
+uniform float uRoom;
+out vec2 vQ, vMore;
+flat out vec4 vState;
+flat out vec2 vPlace;
+void main() {
+  int wide = textureSize(uCells, 0).x;
+  ivec2 c = ivec2(gl_InstanceID * 2 % wide, gl_InstanceID * 2 / wide);
+  vec4 a = texelFetch(uCells, c, 0), b = texelFetch(uCells, c + ivec2(1, 0), 0);
+  vec2 corner = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0;
+  vec2 q = corner * 0.5 * uRoom;
+  vec2 d = uKind.x == 4.0 ? q : q * b.xy;
+  d = mat2(cos(a.z), sin(a.z), -sin(a.z), cos(a.z)) * d;
+  vec3 p = mat3(uBack[0], uBack[1], uBack[2]) * vec3(a.xy + d, 1);
+  gl_Position = vec4(p.x * uResolution.y / uResolution.x * 2.0 - p.z, p.z - p.y * 2.0, 0, p.z);
+  vQ = q;
+  vMore = b.zw;
+  vState = vec4(b.xy, a.zw);
+  vPlace = a.xy;
+}`;
+export const marksFragment = () => `${lightFragment}${shineKit}
+in vec2 vQ, vMore;
+flat in vec4 vState;
+flat in vec2 vPlace;
+`;
+
+const drifts: Record<InteractiveGridLook["drift"], Place> = {
+  none: [0, 0],
+  up: [0, 1],
+  down: [0, -1],
+  left: [1, 0],
+  right: [-1, 0],
+  diagonal: [-0.7, -0.7],
 };
 
-/** Draws the interactive grid. */
-export const createInteractiveGrid = (canvas: HTMLCanvasElement) => {
-  let resting: HTMLCanvasElement | undefined;
-
-  /** Lights the cells within `reach` of a place, less the further off they are. */
-  const shine = (
-    scene: BackgroundScene<InteractiveGridLook>,
-    light: number[],
-    x: number,
-    y: number,
-    reach: number,
-    strong = 1,
-  ) => {
-    const { size, cols, rows, left, top } = gridOf(scene);
-    const first = (from: number, start: number) =>
-      Math.max(0, Math.floor((from - reach - start) / size));
-    const last = (from: number, start: number, count: number) =>
-      Math.min(count - 1, Math.floor((from + reach - start) / size));
-    for (let row = first(y, top); row <= last(y, top, rows); row++) {
-      for (let col = first(x, left); col <= last(x, left, cols); col++) {
-        const far = Math.hypot(left + (col + 0.5) * size - x, top + (row + 0.5) * size - y);
-        const index = row * cols + col;
-        // The cell under it is always fully lit, however short the reach.
-        const near = far < size * 0.71 ? 1 : smooth(1.15 - far / reach);
-        light[index] = Math.max(light[index] ?? 0, near * strong);
-      }
-    }
-  };
-  /** Where the wandering light is. */
-  const wanderAt = (time: number, { width, height }: { width: number; height: number }) =>
-    [
-      width * (0.5 + 0.42 * Math.sin(time * 0.43 + 0.6)),
-      height * (0.5 + 0.4 * Math.sin(time * 0.61 + 2.2)),
-    ] as const;
-
-  return canvasPainter<InteractiveGridLook, Moment>(canvas, {
-    start: () => ({ time: 0, light: [], cols: 0, rings: [], x: -1e4, y: 0, since: 10 }),
-    colors: ({ color, edgeColor, lineColor }) => [color, edgeColor, lineColor].map(tokenColor),
-    prepare(scene, moment) {
-      const { settings: look, palette, ratio, width, height } = scene;
-      const { size, cols, rows, left, top } = gridOf(scene);
-      if (moment.cols !== cols) Object.assign(moment, { cols, light: [] });
-      resting = pictureOf(width, height, ratio, (pen) => {
-        for (let cell = 0; cell < cols * rows; cell++) {
-          pen.save();
-          pen.translate(
-            left + ((cell % cols) + 0.5) * size,
-            top + (Math.floor(cell / cols) + 0.5) * size,
-          );
-          drawCell(pen, look, palette.colors, 0);
-          pen.restore();
-        }
-      });
-    },
-    advance(seconds, scene, moment) {
-      const { settings: look, pointer } = scene;
-      const { size, left, top } = gridOf(scene);
-      const fade = seconds / tokenSeconds(canvas, "--duration-slower", 0.48);
-      for (const [index, light] of moment.light.entries())
-        moment.light[index] = Math.max(0, (light ?? 0) - fade);
-      const on = pointer.inside || look.wander;
-      const [x, y] = pointer.inside ? [pointer.x, pointer.y] : wanderAt(moment.time, scene);
-      if (look.effect !== "ripple") {
-        if (on) shine(scene, moment.light, x, y, look.reach);
-        return;
-      }
-      // A ring starts where the pointer is each time it has gone some way, and not too often.
-      moment.since += seconds;
-      const moved = Math.hypot(x - moment.x, y - moment.y) > size * 2;
-      if (on && moved && moment.since > (pointer.inside ? 0.35 : 0.9)) {
-        moment.rings.push({ x, y, age: 0 });
-        Object.assign(moment, { x, y, since: 0 });
-      }
-      for (const ring of moment.rings) ring.age += seconds;
-      moment.rings = moment.rings.filter(({ age }) => age * ringSpeed < look.reach);
-      for (const { x: cx, y: cy, age } of moment.rings) {
-        const far = age * ringSpeed;
-        const strong = smooth(1.3 - (1.1 * far) / look.reach);
-        const steps = Math.max(1, Math.ceil((round * far) / size) * 2);
-        for (let step = 0; step < steps; step++) {
-          const turn = (step / steps) * round;
-          const col = Math.floor((cx + Math.cos(turn) * far - left) / size);
-          const row = Math.floor((cy + Math.sin(turn) * far - top) / size);
-          const index = row * moment.cols + col;
-          if (col < 0 || col >= moment.cols || row < 0 || (row - 1) * size > scene.height) continue;
-          moment.light[index] = Math.max(moment.light[index] ?? 0, strong);
-        }
-      }
-    },
-    press(x, y, scene, moment) {
-      if (scene.still) return;
-      if (scene.settings.effect === "ripple") moment.rings.push({ x, y, age: 0 });
-      else shine(scene, moment.light, x, y, scene.settings.reach);
-    },
-    paint(pen, scene, _time, moment) {
-      const { settings: look, palette, width, height, still } = scene;
-      const { size, cols, rows, left, top } = gridOf(scene);
-      let { light } = moment;
-      if (still) {
-        // A few cells stay lit, so the still grid isn't an empty one.
-        light = [];
-        for (let spot = 0; spot < 3; spot++) {
-          const [x, y] = wanderAt(spot * 2.9, scene);
-          shine(scene, light, x, y, look.reach * (0.7 + 0.3 * scatter(spot, 1)), 0.8);
-        }
-      }
-      if (resting) pen.drawImage(resting, 0, 0, width, height);
-      const lit = Array.from({ length: cols * rows }, (_, index) => index).filter(
-        (index) => (light[index] ?? 0) > 0.01,
-      );
-      const placeOf = (index: number) =>
-        [
-          left + ((index % cols) + 0.5) * size,
-          top + (Math.floor(index / cols) + 0.5) * size,
-        ] as const;
-      // The cell at rest is wiped first, so a lit one can turn or grow in its place.
-      for (const index of lit) {
-        const [x, y] = placeOf(index);
-        pen.clearRect(x - size / 2, y - size / 2, size, size);
-      }
-      for (const index of lit) {
-        const share = smooth(light[index] ?? 0);
-        pen.save();
-        pen.translate(...placeOf(index));
-        if (look.effect === "turn") {
-          pen.rotate((share * round) / 4);
-          // A square draws in as it turns, so its corners stay clear of its neighbours.
-          if (look.cell === "square") {
-            const room = 1 - 0.28 * Math.sin(share * Math.PI);
-            pen.scale(room, room);
-          }
-        }
-        drawCell(pen, look, palette.colors, share);
-        pen.restore();
-      }
-    },
+const latticeOf = ({ settings: look, width, height }: Scene, time: number): Plane => {
+  const [x, y] = drifts[look.drift];
+  return tiltedPlane({
+    width,
+    height,
+    cell: look.cellSize * look.scale,
+    tiltX: look.tiltX,
+    tiltY: look.tiltY,
+    angle: look.angle,
+    shift: [-x * time * 0.02, -y * time * 0.02],
   });
 };
+
+/** The cells that show, in rows of the same length, each with numbers an effect keeps for it. */
+export interface CellField {
+  columns: number;
+  rows: number;
+  /** Each cell's middle in the grid, and 1 for one that points down or -1 for one that points up. */
+  places: Float32Array;
+  /** The effect's own numbers, `stride` for each cell. */
+  state: Float32Array;
+}
+
+/**
+ * Keeps the cells that show. When the grid drifts or the box changes, each cell that still shows
+ * takes its numbers with it.
+ */
+export const cellField = (stride: number) => {
+  let seen = "";
+  let first = [0, 0];
+  let field: CellField = {
+    columns: 0,
+    rows: 0,
+    places: new Float32Array(0),
+    state: new Float32Array(0),
+  };
+  return ({ settings: look }: Scene, { from, till }: Plane, fresh: boolean): CellField => {
+    const shape = look.cell === "shape" ? look.shape : "square";
+    const leaning = shape === "hexagon" || shape === "triangle";
+    const tall = leaning ? 0.8660254 : shape === "diamond" ? 0.5 : 1;
+    const wide = shape === "triangle" ? 0.5 : 1;
+    const [left, top] = [Math.floor(from[0] / wide) - 1, Math.floor(from[1] / tall) - 1];
+    const columns = Math.ceil(till[0] / wide) + 2 - left;
+    const rows = Math.ceil(till[1] / tall) + 2 - top;
+    const now = [shape, left, top, columns, rows].join();
+    if (now === seen && !fresh) return field;
+    const old = fresh || !seen.startsWith(`${shape},`) ? undefined : field;
+    const places = new Float32Array(columns * rows * 3);
+    const state = new Float32Array(columns * rows * stride);
+    for (let i = 0; i < columns * rows; i++) {
+      const [x, y] = [left + (i % columns), top + Math.floor(i / columns)];
+      const odd = y & 1;
+      const up = (x + odd) & 1;
+      const middle = {
+        square: [x + 0.5, y + 0.5, 1],
+        hexagon: [x + odd / 2, y * tall, 1],
+        triangle: [x / 2, (y + (up ? 1 / 3 : 2 / 3)) * tall, up ? -1 : 1],
+        diamond: [x + odd / 2, (y + 1) / 2, 1],
+        circle: [x + 0.5, y + 0.5, 1],
+        tile: [x + 0.5, y + 0.5, 1],
+      }[shape];
+      places.set(middle, i * 3);
+      if (!old) continue;
+      const [a, b] = [x - (first[0] ?? 0), y - (first[1] ?? 0)];
+      if (a < 0 || b < 0 || a >= old.columns || b >= old.rows) continue;
+      const at = (b * old.columns + a) * stride;
+      state.set(old.state.subarray(at, at + stride), i * stride);
+    }
+    [seen, first] = [now, [left, top]];
+    field = { columns, rows, places, state };
+    return field;
+  };
+};
+
+/** What an effect is given to draw a frame. */
+export interface GridFrame extends LightFrame<InteractiveGridLook> {
+  lattice: Plane;
+  /** Where the light is in the box: the pointer, or the place it wanders to, and how strong. */
+  hand: Place;
+  /** Where it was, or will be, so many seconds from now while it wanders. */
+  astray(later: number): Place;
+  heat: number;
+  /** How far the grid has come in, 0 to 1. */
+  open: number;
+  /** Sets a program's uniforms: the cells' own, and these. */
+  ready(program: ShaderProgram, values: Values): void;
+}
+
+/**
+ * A painter for one effect. `rest` is the moment its still frame holds, `pace` how fast its light
+ * wanders, and `home` keeps that light near the middle.
+ */
+export const gridPainter =
+  (
+    make: (
+      gl: WebGL2RenderingContext,
+      program: (fragment: string, vertex?: string) => ShaderProgram,
+    ) => { paint(frame: GridFrame): void; release?(): void },
+    { rest = 20, wave = 3, home = false, pace = 0.5 } = {},
+  ): CreatePainter<InteractiveGridLook> =>
+  (canvas) =>
+    lightPainter<InteractiveGridLook>(
+      canvas,
+      (gl) => {
+        const programs: ShaderProgram[] = [];
+        let failed = false;
+        const effect = make(gl, (fragment, vertex) => {
+          const one = shaderProgram(gl, fragment, vertex);
+          failed ||= !one;
+          const program = one ?? { set() {}, release() {} };
+          programs.push(program);
+          return program;
+        });
+        if (failed) return undefined;
+        return {
+          colors: (look) =>
+            [
+              look.color,
+              look.color2,
+              look.color3,
+              look.fillColor,
+              look.faceColor,
+              look.edgeColor,
+            ].map(tokenColor),
+          paint(frame) {
+            const { scene, now, use } = frame;
+            const { settings: look, palette, width, height, ratio, still } = scene;
+            const lattice = latticeOf(scene, now.time);
+            const wide = width / height;
+            // Until the pointer comes a light wanders over the grid in wide, slow loops.
+            const far = home ? 0.16 : 0.75;
+            const wander = (later: number): Place => {
+              const t = (now.time + later) * pace + scatter(look.seed) * 9;
+              if (!look.wander) return [wide / 2, 0.5];
+              return [
+                wide * (0.5 + 0.46 * far * Math.sin(t * 0.83)),
+                0.5 + 0.42 * far * Math.sin(t * 1.31 + 0.8),
+              ];
+            };
+            const astray = wander(0);
+            const near = Math.min(1, now.near);
+            // Light jumps to the pointer as it fades in there; what turns glides over to it.
+            const on = home ? smooth(near) : near > 0.02 ? 1 : 0;
+            const colors = palette.colors.map((color) => color.map((one) => one / 255));
+            const shade = (i: number) => colors[i] ?? [0, 0, 0];
+            effect.paint({
+              ...frame,
+              lattice,
+              hand: [astray[0] + (now.x - astray[0]) * on, astray[1] + (now.y - astray[1]) * on],
+              astray: wander,
+              heat: on > 0.5 ? near * look.pointerPull : look.wander ? 0.85 * (1 - near) : 0,
+              open: still || !look.entrance ? 1 : smooth(now.age / 1.6),
+              ready: (program, values) =>
+                use(program, {
+                  uCount: 2,
+                  uGrid: lattice.to,
+                  uBack: lattice.back,
+                  uKind: [
+                    ["square", "dot", "line", "shape", "cube"].indexOf(look.cell),
+                    ["hexagon", "triangle", "diamond", "circle", "tile"].indexOf(look.shape),
+                  ],
+                  uInk: [
+                    look.lineWidth * ratio,
+                    ["solid", "dashed", "dots", "crosses"].indexOf(look.lineStyle),
+                    look.gap,
+                    look.roundness,
+                  ],
+                  // A dot's radius, or what a px of a line's width is, in cells.
+                  uDot: (look.cell === "dot" ? look.dotSize / 2 : 1 / ratio) / lattice.px,
+                  uCube: [look.faceOpacity, look.shading, look.perspective * 1.5, 0],
+                  uRest: [look.restOpacity, look.fillOpacity],
+                  uRainbow: look.rainbow ? 1 : 0,
+                  uFill: shade(3),
+                  uFace: shade(4),
+                  uEdge: shade(5),
+                  ...values,
+                }),
+            });
+          },
+          release() {
+            for (const program of programs) program.release();
+            effect.release?.();
+          },
+        };
+      },
+      { wave, rest, floor: 0.6 },
+    );
