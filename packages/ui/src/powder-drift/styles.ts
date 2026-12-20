@@ -54,7 +54,8 @@ export interface PowderDriftProps extends Omit<ComponentProps<"div">, "style"> {
    */
   fill?: "bowl" | "box";
   /**
-   * How many specks there are: 20 to 1,500, and at most 300 large balls. Touch screens get half.
+   * How many specks there are: 20 to 1,500, and at most 300 large balls. A flight through the stars
+   * adds two faint, far ones for each. Touch screens get half.
    * @default 420
    */
   count?: number;
