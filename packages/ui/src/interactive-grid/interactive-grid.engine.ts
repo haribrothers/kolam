@@ -214,6 +214,24 @@ out vec2 vQ, vMore;
 flat out vec4 vState;
 flat out vec3 vHue;
 out float vRim;
+uniform vec4 uInk, uCube;
+// A cube fills well under its room, however it is turned, so its piece is cut down to the box
+// round its eight corners in perspective, with a little to spare for its edge. A cube at rest
+// then costs a quarter of the pixels, and looks the same.
+vec2 cubeBox(vec2 turn, vec2 corner) {
+  float half_ = 0.31 * (1.0 - uInk.z);
+  vec2 c = cos(turn), s = sin(turn);
+  vec3 X = vec3(c.x, s.x * s.y, -s.x * c.y), Y = vec3(0, c.y, s.y), Z = vec3(s.x, -c.x * s.y, c.x * c.y);
+  vec2 least = vec2(9), most = vec2(-9);
+  for (int i = 0; i < 8; i++) {
+    vec3 at = half_ * ((i % 2 == 0 ? -X : X) + (i / 2 % 2 == 0 ? -Y : Y) + (i / 4 == 0 ? -Z : Z));
+    vec2 p = at.xy / (1.0 - at.z * uCube.z);
+    least = min(least, p);
+    most = max(most, p);
+  }
+  vec2 room = vec2(0.5 * uRoom);
+  return clamp(mix(least - 0.06, most + 0.06, corner * 0.5 + 0.5), -room, room);
+}
 void main() {
   int wide = textureSize(uCells, 0).x;
   ivec2 c = ivec2(gl_VertexID / 6 * 2 % wide, gl_VertexID / 6 * 2 / wide);
@@ -221,6 +239,7 @@ void main() {
   int k = abs(gl_VertexID % 6 - 2);
   vec2 corner = vec2(k % 2, k / 2) * 2.0 - 1.0;
   vec2 q = corner * 0.5 * uRoom;
+  if (uKind.x == 4.0) q = cubeBox(b.xy, corner);
   vec2 d = uKind.x == 4.0 ? q : q * b.xy;
   d = mat2(cos(a.z), sin(a.z), -sin(a.z), cos(a.z)) * d;
   vec3 p = mat3(uBack[0], uBack[1], uBack[2]) * vec3(a.xy + d, 1);
