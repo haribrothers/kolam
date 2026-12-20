@@ -319,7 +319,16 @@ describe("US-MOT-71 a slow graphics card", () => {
 
   it("keeps its full picture on a card with time to spare, however busy the page is", async () => {
     const { painter, scene } = at({ cell: 20 });
+    // The card answers in a millisecond, on a clock of its own, so a busy computer running the
+    // tests can't make it look slow.
+    let time = 0;
+    vi.spyOn(performance, "now").mockImplementation(() => {
+      time += 1;
+      return time;
+    });
     await painter.ready?.(scene.settings);
+    vi.restoreAllMocks();
+    stubCanvas();
     for (let frame = 0; frame < 30; frame++) painter.advance(0.08, scene);
     const { detail } = painter;
     expect(typeof detail === "function" ? detail(scene.settings) : detail).toBe(1);
