@@ -4,20 +4,32 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Pulli field",
-  "summary": "A kolam dot grid behind a hero or a section, with waves rippling out from the centre in your accent colour. Draw it with dots, lines, slats, pixels or glyphs, and mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "summary": "A kolam dot grid behind a hero or a section, with waves rippling out from the centre in your accent colour. Or put it under a lens: a fine field of dots that spread, swell and light up round the pointer, or are drawn in by it. The lens is drawn with WebGL2 and loads only when used. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
     "tags": ["particles"],
-    "reducedMotion": "Every dot rests in the dot colour and no waves or click ripples run.",
-    "keywords": ["background", "dot grid", "kolam", "ripple", "wave", "pattern", "effect"]
+    "reducedMotion": "Every dot rests in the dot colour and no waves or click ripples run. A lens stays where it is.",
+    "keywords": [
+      "background",
+      "dot grid",
+      "kolam",
+      "ripple",
+      "wave",
+      "pattern",
+      "lens",
+      "magnify",
+      "pinch",
+      "effect"
+    ]
   },
   "accessibility": [
     "The dots are decorative and hidden from screen readers; the content on top reads as usual.",
     "Add data-quiet to the text on top: the dots behind it are softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
     "A click ripple also starts from a key press on a control inside, and it changes nothing else.",
     "The waves stop while the field is off screen or the tab is hidden.",
-    "With reduced motion on, every dot rests in the dot colour and nothing moves."
+    "With reduced motion on, every dot rests in the dot colour, a lens stays where it is, and nothing moves."
   ]
 }

@@ -41,6 +41,8 @@
     "./lamp-rings-looks": "./src/lamp-rings/looks.ts",
     "./glow-orb-looks": "./src/glow-orb/looks.ts",
     "./dawn-glow-looks": "./src/dawn-glow/looks.ts",
+    "./pulli-field-looks": "./src/pulli-field/looks.ts",
+    "./glow-card-looks": "./src/glow-card/looks.ts",
     "./colour-wash-looks": "./src/colour-wash/looks.ts",
     "./ripple-lines-looks": "./src/ripple-lines/looks.ts",
     "./interactive-grid-looks": "./src/interactive-grid/looks.ts",

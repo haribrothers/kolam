@@ -4,17 +4,20 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Glow card",
-  "summary": "A card with a soft accent glow that follows the pointer. It shows centred while focus is inside, and stays centred on touch screens and with reduced motion.",
+  "summary": "A card with a soft accent glow that follows the pointer, or a fine powder of twinkling dots that opens over it in a wave on hover, focus or a click, behind its text. The dots are drawn with WebGL2 and load only when they first open. Both answer the keyboard, and hold still with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "cards",
     "tags": ["pointer"],
-    "reducedMotion": "The glow stays centred and doesn't follow the pointer.",
-    "keywords": ["spotlight", "hover glow", "pointer light", "card", "effect"]
+    "reducedMotion": "The glow stays centred and doesn't follow the pointer. The dots show at once and don't twinkle.",
+    "keywords": ["spotlight", "hover glow", "pointer light", "dots", "shimmer", "card", "effect"]
   },
   "accessibility": [
-    "The glow is decorative: the card's content reads as usual.",
-    "The glow also shows, centred, while focus is inside the card, so keyboard users see it.",
+    "The glow and the dots are decorative: the card's content reads as usual.",
+    "The glow also shows, centred, while focus is inside the card, and the dots open on keyboard focus, so keyboard users see them.",
+    "The dots are softened behind the card's own text, which keeps 4.5:1 contrast.",
+    "With trigger=\"click\" the click only opens the light: put anything it should do on a button or a link inside.",
     "On touch screens and with reduced motion the glow stays centred and doesn't follow the pointer."
   ]
 }

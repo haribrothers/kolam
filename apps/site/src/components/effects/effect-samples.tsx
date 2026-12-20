@@ -288,10 +288,13 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   ),
   "glow-card": (values) => (
     <GlowCard
-      glowSize={cast<number>(values.glowSize)}
-      intensity={cast<number>(values.intensity)}
-      glow={cast<Props<typeof GlowCard>["glow"]>(values.glow)}
-      className="flex w-64 flex-col gap-1 p-6"
+      {...values}
+      // The dots need room to open over.
+      className={
+        values.light === "pulli"
+          ? "flex h-72 w-full max-w-lg flex-col justify-end gap-1 p-6"
+          : "flex w-64 flex-col gap-1 p-6"
+      }
     >
       <span className="font-semibold text-foreground">{glowSample.title}</span>
       <span className="text-muted-foreground text-sm">{glowSample.body}</span>

@@ -20,6 +20,7 @@ import {
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
   "pulli-field": [
+    "Lens",
     "Shape",
     "Columns",
     "Rows",
@@ -28,6 +29,7 @@ const controlLabels: Record<string, string[]> = {
     "Crest colour",
     "Effect",
     "Wave speed",
+    "Paused",
     "Click ripple",
     "Quiet zone",
     "Quiet padding",
@@ -35,7 +37,7 @@ const controlLabels: Record<string, string[]> = {
     "Quiet shape",
   ],
   marquee: ["Speed", "Reverse", "Scroll boost", "Gap", "Edges"],
-  "glow-card": ["Glow size", "Intensity", "Glow colour"],
+  "glow-card": ["Light", "Glow size", "Intensity", "Glow colour"],
   "text-shimmer": ["Text", "Element", "Speed"],
   "number-roll": ["Value", "Start from", "Format", "Locale"],
   typewriter: ["Text", "Element", "Speed", "Caret"],
@@ -45,16 +47,69 @@ const controlLabels: Record<string, string[]> = {
 };
 
 /** Every control an item is served with, whether the playground shows it at the start or not. */
-const servedLabels: Record<string, string[]> = {};
+const servedLabels: Record<string, string[]> = {
+  "pulli-field": [
+    "Lens",
+    "Shape",
+    "Columns",
+    "Rows",
+    "Dot size",
+    "Dot gap",
+    "Arrangement",
+    "Lens size",
+    "Lens strength",
+    "Twist",
+    "Glow",
+    "Glow size",
+    "Dot colour",
+    "Crest colour",
+    "Colour 1",
+    "Colour 2",
+    "Glow colour",
+    "Colour angle",
+    "Rest opacity",
+    "Effect",
+    "Wave speed",
+    "Wave height",
+    "Sparkle",
+    "Paused",
+    "Hold to zoom",
+    "Click ripple",
+    "Quiet zone",
+    "Quiet padding",
+    "Quiet feather",
+    "Quiet shape",
+  ],
+  "glow-card": [
+    "Light",
+    "Glow size",
+    "Intensity",
+    "Dot shape",
+    "Dot size",
+    "Dot gap",
+    "Middle fade",
+    "Glow colour",
+    "Colour 1",
+    "Colour 2",
+    "Colour 3",
+    "Trigger",
+    "From",
+    "Spread time",
+    "Twinkle",
+    "Swell",
+    "Click effect",
+  ],
+};
 
 /** Effects whose label is a control: the status they say aloud. */
 const spokenLabels = new Set(["kolam-spinner", "kolam-check"]);
 
 const reducedLines: Record<string, string> = {
   "pulli-field":
-    "Reduced motion: every dot rests in the dot colour and no waves or click ripples run.",
+    "Reduced motion: every dot rests in the dot colour and no waves or click ripples run. A lens stays where it is.",
   marquee: "Reduced motion: the items stand still, side by side, and don't scroll.",
-  "glow-card": "Reduced motion: the glow stays centred and doesn't follow the pointer.",
+  "glow-card":
+    "Reduced motion: the glow stays centred and doesn't follow the pointer. The dots show at once and don't twinkle.",
   "text-shimmer": "Reduced motion: the text is plain foreground, with no sheen.",
   "number-roll": "Reduced motion: the new value shows at once, without rolling.",
   typewriter: "Reduced motion: the full text shows at once and the caret holds still.",
@@ -73,7 +128,7 @@ for (const { name } of galleryEffects) {
   };
   // An item that is several things shows only the controls the one it starts as uses.
   const start = Object.fromEntries(meta.controls.map((control) => [control.prop, control.default]));
-  servedLabels[name] = controlLabels[name] ?? meta.controls.map((control) => control.label);
+  servedLabels[name] ??= controlLabels[name] ?? meta.controls.map((control) => control.label);
   controlLabels[name] ??= variantControls(playgroundVariants[name], meta.controls, start).map(
     (control) => control.label,
   );

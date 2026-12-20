@@ -10,7 +10,7 @@ function Panel({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/** The Pulli field's still frame behind a quiet heading, a smaller grid and the other dot shapes. */
+/** The Pulli field's still frame behind a quiet heading, a smaller grid, the other dot shapes and each lens. */
 export function PulliFieldStates() {
   return (
     <div className="grid max-w-4xl grid-cols-2 gap-6">
@@ -37,6 +37,18 @@ export function PulliFieldStates() {
             dotSize={8}
             className="h-32 rounded-card border border-border bg-background"
           />
+        </Panel>
+      ))}
+      {(["crystal-bead", "honeycomb-glass", "stepwell", "temple-whirl"] as const).map((preset) => (
+        <Panel key={preset} label={`preset: ${preset}`}>
+          <PulliField
+            preset={preset}
+            className="flex h-56 items-center rounded-card border border-border bg-background px-8"
+          >
+            <p data-quiet="" className="font-semibold text-2xl text-foreground">
+              Ship faster
+            </p>
+          </PulliField>
         </Panel>
       ))}
     </div>

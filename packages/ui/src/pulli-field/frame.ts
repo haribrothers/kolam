@@ -1,10 +1,18 @@
 // Draws any moment of the field at any size, for the site's downloads. Never installed.
-import { mixRgb } from "../../lib/background/background";
-import { tokenColor } from "../../system/color";
-import { elementsFrame, ink, phase } from "../../system/frame";
 import {
+  type BackgroundPainter,
+  type BackgroundScene,
+  type CreatePainter,
+  mixRgb,
+} from "../../lib/background/background";
+import { tokenColor } from "../../system/color";
+import { elementsFrame, type FramePainter, ink, phase } from "../../system/frame";
+import { createLens } from "./pulli-field.engine";
+import {
+  type PulliFieldLook,
   type PulliFieldProps,
   pulliDotSizes,
+  pulliLensWays,
   pulliMoment,
   pulliRing,
   pulliWaveSpeeds,
@@ -16,13 +24,15 @@ type Look = Required<
     "shape" | "columns" | "rows" | "dotSize" | "dotColor" | "crest" | "effect" | "waveSpeed"
   >
 > &
-  Pick<PulliFieldProps, "glyphs">;
+  Pick<PulliFieldProps, "glyphs" | "clickRipple"> &
+  PulliFieldLook;
 
 /** How far a dot is lit at a share of its cycle: up, down, then rest. */
 const lit = (at: number, ease: (share: number) => number) =>
   at < 0.12 ? ease(at / 0.12) : at < 0.24 ? 1 - ease((at - 0.12) / 0.12) : 0;
 
-export const createFrame = elementsFrame<Look>({
+/** The grid, drawn the way the component's styles do. */
+const createGrid = elementsFrame<Look>({
   colors: (look) => [tokenColor(look.dotColor), tokenColor(look.crest)],
   period: (look, { loop }) => loop * 2 * pulliWaveSpeeds[look.waveSpeed],
   paint(pen, moment, { settings: look, palette, width, height, coarse }) {
@@ -90,3 +100,51 @@ export const createFrame = elementsFrame<Look>({
     }
   },
 });
+
+/** The playground's settings as a lens takes them. */
+const lensScene = (scene: BackgroundScene<Look>): BackgroundScene<PulliFieldLook> => ({
+  ...scene,
+  settings: {
+    ...scene.settings,
+    ...pulliLensWays,
+    speed: 1 / pulliWaveSpeeds[scene.settings.waveSpeed],
+    clickEffect: scene.settings.clickRipple ?? false,
+  },
+});
+
+/** A painter that becomes the grid or the lens its settings name when it is first given a scene. */
+export const createFrame: CreatePainter<Look> = (canvas) => {
+  let grid: FramePainter<Look> | undefined;
+  let lens: BackgroundPainter<PulliFieldLook> | undefined;
+  const made: FramePainter<Look> = {
+    colors: ({ lens: kind, color1, color2, glowColor, dotColor, crest }) =>
+      (kind === "none" ? [dotColor, crest] : [color1, color2, glowColor, "foreground"]).map(
+        tokenColor,
+      ),
+    ownQuiet: true,
+    prepare(scene) {
+      if (scene.settings.lens === "none") grid ??= createGrid(canvas);
+      else lens ??= createLens(canvas);
+      if (!grid && !lens) throw new Error("This browser can't draw it.");
+      lens?.prepare?.(lensScene(scene));
+    },
+    advance(seconds, scene) {
+      grid?.advance(seconds, scene);
+      lens?.advance(seconds, lensScene(scene));
+    },
+    draw(scene) {
+      grid?.draw(scene);
+      lens?.draw(lensScene(scene));
+    },
+    period: (settings) => grid?.period?.(settings),
+    // The grid is elements, whose moment is read from the page.
+    read: (host) => (createGrid(document.createElement("canvas")) as typeof made)?.read?.(host),
+    save: () => (grid ?? lens)?.save(),
+    restore(moment, scene) {
+      grid?.restore(moment, scene);
+      lens?.restore(moment, lensScene(scene));
+    },
+    release: () => lens?.release?.(),
+  };
+  return made;
+};

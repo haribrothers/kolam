@@ -72,6 +72,7 @@ describe("US-MOT-47 the pages items sit on", () => {
       "/effects/kolam-check": "/interactions/kolam-check",
       "/effects/kolam-pattern": "/interactions/kolam-pattern",
       "/effects/liquid-glass": "/interactions/glass-refraction",
+      "/backgrounds/beam-lines": "/effects/beam-lines",
     });
   });
 });

@@ -6,13 +6,16 @@
 // the size, the theme, the pointer and the quiet zone, and reports when WebGL2 is missing or lost
 // so the background can show its CSS fallback.
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { useOnScreen, useStill } from "../../system/effect";
 import {
   type QuietRect,
   type QuietZoneMode,
   type QuietZoneShape,
   quietClearShare,
   quietGround,
+  quietKeep,
   quietRects,
+  quietShare,
   quietStrength,
   quietTextRatio,
   readQuietColors,
@@ -346,7 +349,58 @@ export const useQuietMask = (
   }, [host, layer, key]);
 };
 
+/** The opacity a layer drawn in `colors` may have behind all of the text in `host`. */
+export const quietOpacity = (
+  host: HTMLElement,
+  layer: Element,
+  colors: readonly string[],
+  mode: QuietZoneMode = "soft",
+): number => quietKeep(host, layer, colors, mode);
+
+/** The middle of each child element of `layer`, in px from its top left, and how far it reaches. */
+export const childPlaces = (layer: Element) =>
+  ([...layer.children] as HTMLElement[]).map((one) => ({
+    one,
+    x: one.offsetLeft + one.offsetWidth / 2,
+    y: one.offsetTop + one.offsetHeight / 2,
+    reach: Math.max(one.offsetWidth, one.offsetHeight) * 0.8,
+  }));
+
+/**
+ * The quiet zone for a background made of many small elements, each softened by itself: every
+ * child of `layer` gets the share of its strength it keeps as `variable`, now and whenever the
+ * zone changes. Returns its clean-up.
+ */
+export const watchQuietPlaces = (
+  host: HTMLElement,
+  layer: Element,
+  colors: readonly string[],
+  props: QuietProps,
+  variable: string,
+) => {
+  const { quietZone, quietPadding: padding, quietFeather: feather, quietShape } = quietProps(props);
+  return watchQuietZone(host, layer, () => {
+    const rects = quietZone === "off" ? [] : quietRects(host, padding);
+    const keep = rects.length > 0 ? quietOpacity(host, layer, colors, quietZone) : 1;
+    // Every element is measured before any is changed, so the page is laid out once.
+    for (const { one, x, y, reach } of childPlaces(layer)) {
+      const kept =
+        1 - quietShare(x, y, rects, { shape: quietShape, padding, feather, reach }) * (1 - keep);
+      if (kept < 1) one.style.setProperty(variable, kept.toFixed(3));
+      else one.style.removeProperty(variable);
+    }
+  });
+};
+
 // The clock and the canvas.
+
+/** Whether a background's box is on screen in a visible tab, and whether it must hold still. */
+export const useBackgroundState = (
+  host: RefObject<HTMLElement | null>,
+): { onScreen: boolean; still: boolean } => ({
+  onScreen: useOnScreen(host),
+  still: useStill(host),
+});
 
 /** The moment each mounted background is at, by its box. */
 const moments = new WeakMap<Element, () => unknown>();

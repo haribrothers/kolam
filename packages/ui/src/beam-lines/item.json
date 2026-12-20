@@ -8,20 +8,10 @@
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background"],
   "meta": {
-    "family": "backgrounds",
-    "group": "light-colour",
+    "family": "showpieces",
     "tags": [],
     "reducedMotion": "Each line holds its light part of the way along, and an arc holds one form.",
-    "keywords": [
-      "background",
-      "beam",
-      "connector",
-      "integrations",
-      "laser",
-      "electric",
-      "line",
-      "svg"
-    ]
+    "keywords": ["beam", "connector", "integrations", "laser", "electric", "line", "svg"]
   },
   "accessibility": [
     "The lines are decorative and hidden from screen readers. If which elements are joined matters, say it in text too.",

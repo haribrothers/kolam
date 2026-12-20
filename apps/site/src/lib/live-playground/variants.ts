@@ -4,6 +4,7 @@ import { controlsByShape } from "@internal/ui/dawn-glow-looks";
 import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
 import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
+import { controlsByLight } from "@internal/ui/glow-card-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-looks";
@@ -14,6 +15,7 @@ import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
 } from "@internal/ui/perspective-grid-looks";
+import { controlsByLens } from "@internal/ui/pulli-field-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
@@ -209,6 +211,16 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     onlyWith: Object.fromEntries(
       Object.entries(controlsByCell).map(([name, values]) => [name, { prop: "cell", values }]),
     ),
+  },
+  "pulli-field": {
+    prop: "lens",
+    presets: { none: "courtyard", magnify: "crystal-bead", pinch: "stepwell" },
+    controls: controlsByLens,
+  },
+  "glow-card": {
+    prop: "light",
+    presets: { soft: "lamp", pulli: "rangoli-powder" },
+    controls: controlsByLight,
   },
   "perspective-grid": {
     prop: "shape",

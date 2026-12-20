@@ -4,7 +4,7 @@ import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
 import { blockRedirects } from "./src/lib/block-redirects.ts";
-import { movedLibraryPages } from "./src/lib/motion-library.ts";
+import { movedLibraryPages, movedPlaygrounds } from "./src/lib/motion-library.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -58,7 +58,12 @@ const config: NextConfig = {
       { source, destination, permanent: true },
       { source: `${source}.md`, destination: `${destination}.md`, permanent: true },
     ]);
-    return [...moved, ...blockRedirects(registryItems() ?? [])];
+    const playgrounds = Object.entries(movedPlaygrounds).map(([source, destination]) => ({
+      source,
+      destination,
+      permanent: true,
+    }));
+    return [...moved, ...playgrounds, ...blockRedirects(registryItems() ?? [])];
   },
   async rewrites() {
     // Every docs page as Markdown: /docs.md and /docs/<slug>.md, every effect, background and

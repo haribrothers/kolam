@@ -19,7 +19,7 @@ function Body() {
   );
 }
 
-/** The Glow card at rest, with the glow centred (focus inside) and under the pointer. */
+/** The Glow card at rest, with the glow centred (focus inside) and under the pointer, and the pulli dots open. */
 export function GlowCardStates() {
   return (
     <div className="grid max-w-4xl grid-cols-3 gap-4">
@@ -41,6 +41,17 @@ export function GlowCardStates() {
           <Body />
         </GlowCard>
       </Panel>
+      {(["rangoli-powder", "mica-dust", "festival-tiles"] as const).map((preset) => (
+        <Panel key={preset} label={`preset: ${preset}, open`}>
+          <GlowCard
+            preset={preset}
+            trigger="always"
+            className="flex h-40 flex-col justify-end gap-1 p-5"
+          >
+            <Body />
+          </GlowCard>
+        </Panel>
+      ))}
     </div>
   );
 }
