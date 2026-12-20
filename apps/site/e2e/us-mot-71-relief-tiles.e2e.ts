@@ -141,7 +141,7 @@ test.describe("US-MOT-71 relief-tiles: its looks and presets", () => {
       const seen: [string, number[][]][] = [];
       // Finer than usual, as the two shapes differ in their outlines more than in their light.
       for (const { name, frame } of opened.frames) {
-        const picture = await patches(at(frame), 96, 54);
+        const picture = await patches(at(frame), 192, 108);
         for (const [other, one] of seen)
           expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(3);
         seen.push([name, picture]);

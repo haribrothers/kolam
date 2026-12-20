@@ -35,13 +35,14 @@ const at = (root: Parameters<typeof onStage>[0]) => onStage(root, "light-pour");
 const still = "entrance=false&flow=0&breathe=0&grain=0&specks=0";
 const [across, down] = [96, 54];
 
-/** Opens the light by itself on its stage; the card keeps its place but can't be seen. */
+/** Opens the light by itself on its stage; the card and the heading keep their places unseen. */
 async function open(page: Page, query: string) {
   await openAnimation(page, `${address}?${query}`);
   const field = at(page);
   await drawing(field);
-  await field.locator("[data-light-target]").evaluate((card: HTMLElement) => {
-    card.style.opacity = "0";
+  await field.evaluate((element) => {
+    for (const child of element.children)
+      if (!child.matches("[aria-hidden=true]")) (child as HTMLElement).style.opacity = "0";
   });
   return field;
 }
