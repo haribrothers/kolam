@@ -4,14 +4,14 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Powder drift",
-  "summary": "Specks of kolam powder drifting behind a hero in your theme's colours. They move away from the pointer, and can fall as petals, shine as stars, gather into a flower ring or pile into a bowl as beads. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "summary": "Specks of kolam powder drifting behind a hero in your theme's colours. They move away from the pointer, and can fall as petals, shine as stars, gather into a flower ring or pile into a bowl as beads. Fuller styles fill a box with shaded balls you can throw, fly through the stars, fall as pixel snow or point dashes round a waving ring. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background", "button"],
+  "uses": ["background", "button", "light-pass", "spring-net"],
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
-    "tags": ["canvas", "particles", "pointer"],
-    "reducedMotion": "One settled frame: the specks rest where they are, the ring is formed and the beads lie in the bowl. The pointer, clicks and the Shake button do nothing.",
+    "tags": ["canvas", "particles", "pointer", "webgl"],
+    "reducedMotion": "One settled frame: the specks rest where they are, the ring is formed, the beads lie in the bowl and the balls in their box. The pointer, clicks and the Shake button do nothing.",
     "keywords": [
       "background",
       "particles",
@@ -21,13 +21,19 @@
       "beads",
       "confetti",
       "rangoli",
-      "kolam"
+      "kolam",
+      "balls",
+      "physics",
+      "starfield",
+      "warp",
+      "snow",
+      "dashes"
     ]
   },
   "accessibility": [
     "The specks are decorative and hidden from screen readers; the content on top reads as usual.",
     "Add data-quiet to the text on top: the specks behind it are softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
-    "The bead bowl can be shaken without a pointer: with its Shake button, or with Space while the bowl has focus.",
+    "The bead bowl and the box of balls can be shaken without a pointer: with the Shake button, or with Space while they have focus.",
     "Twinkling and click bursts brighten and fade slowly, and never flash.",
     "It stops while it is off screen or the tab is hidden.",
     "With reduced motion on, it holds one settled frame and ignores the pointer."
