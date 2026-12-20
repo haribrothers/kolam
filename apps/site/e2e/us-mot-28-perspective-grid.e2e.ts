@@ -137,7 +137,11 @@ test.describe("US-MOT-28 perspective-grid: what each shape shows", () => {
       const line = (along: (i: number) => number) => {
         const values = Array.from({ length: 48 }, (_, i) => light[along(i)] ?? 0);
         const top = Math.max(...values);
-        return top > 110 ? (48 - values.indexOf(top)) / 96 : undefined;
+        if (top <= 110) return undefined;
+        // The middle of the light: a frame near the viewer is several patches wide, all as bright.
+        const weights = values.map((value) => (value / top) ** 12);
+        const whole = weights.reduce((sum, one) => sum + one, 0);
+        return (48 - weights.reduce((sum, one, i) => sum + one * i, 0) / whole) / 96;
       };
       return [
         line((i) => 50 * 96 + i),
