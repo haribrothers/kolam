@@ -35,6 +35,8 @@
     "./ember-field-looks": "./src/ember-field/looks.ts",
     "./kolam-flow-looks": "./src/kolam-flow/looks.ts",
     "./fabric-flow-looks": "./src/fabric-flow/looks.ts",
+    "./powder-drift-looks": "./src/powder-drift/looks.ts",
+    "./dawn-rays-looks": "./src/dawn-rays/looks.ts",
     "./spectrum-looks": "./src/spectrum/looks.ts",
     "./scan-sweep-looks": "./src/scan-sweep/looks.ts",
     "./light-corridor-looks": "./src/light-corridor/looks.ts",

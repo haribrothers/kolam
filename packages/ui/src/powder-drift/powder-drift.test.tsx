@@ -6,9 +6,12 @@ import type { BackgroundScene } from "../../lib/background/background";
 import { stubCanvas } from "../../test/canvas";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { PowderDrift } from ".";
-import { createPowderDrift } from "./powder-drift.engine";
+import { createBowl } from "./powder-drift-bowl.engine";
+import { createPetals } from "./powder-drift-petals.engine";
+import { createPowder } from "./powder-drift-powder.engine";
+import { createStars } from "./powder-drift-stars.engine";
 import { powderDriftPresets } from "./presets";
-import type { PowderDriftLook } from "./styles";
+import { type PowderDriftLook, powderDriftDefaults, powderDriftKind } from "./styles";
 
 beforeEach(() => void stubCanvas());
 afterEach(() => {
@@ -16,38 +19,7 @@ afterEach(() => {
   observeScreen.reset();
 });
 
-const defaults: PowderDriftLook = {
-  style: "powder",
-  count: 420,
-  size: 2,
-  sizeVariety: 0.6,
-  glow: 0.1,
-  twinkle: 0.15,
-  depth: 0.5,
-  links: false,
-  linkDistance: 90,
-  color1: "foreground",
-  color2: "foreground",
-  color3: "chart-4",
-  colorSpread: "random",
-  opacity: 0.85,
-  motion: "drift",
-  speed: 0.35,
-  wind: 0,
-  sway: 0.3,
-  gravity: 1,
-  bounce: 0.35,
-  ringRadius: 150,
-  ringPull: 0.5,
-  petals: 8,
-  autoMove: false,
-  accumulate: false,
-  pointer: "repel",
-  pointerStrength: 0.8,
-  pointerRadius: 130,
-  clickBurst: true,
-  intro: "sprinkle",
-};
+const defaults: PowderDriftLook = powderDriftDefaults;
 
 type Speck = { x: number; y: number; vx: number; vy: number; r: number };
 type Moment = { specks: Speck[]; bursts: unknown[]; pile: unknown[] };
@@ -57,11 +29,19 @@ function drift(
   look: Partial<PowderDriftLook> = {},
   around: Partial<BackgroundScene<PowderDriftLook>> = {},
 ) {
-  const painter = createPowderDrift(document.createElement("canvas"));
+  const settings = { ...defaults, ...look };
+  const kinds = {
+    powder: createPowder,
+    petals: createPetals,
+    stars: createStars,
+    bowl: createBowl,
+  };
+  const create = kinds[powderDriftKind(settings) as keyof typeof kinds];
+  const painter = create(document.createElement("canvas"));
   if (!painter) throw new Error("no painter");
   const black: [number, number, number] = [0, 0, 0];
   const scene: BackgroundScene<PowderDriftLook> = {
-    settings: { ...defaults, ...look },
+    settings,
     palette: {
       ground: [255, 255, 255],
       text: black,

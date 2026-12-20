@@ -7,6 +7,7 @@
 import {
   type BackgroundPainter,
   type BackgroundScene,
+  type CreatePainter,
   cardDone,
   clamp,
   pixelRatio,
@@ -305,7 +306,8 @@ const small = 40_000;
  * A painter that draws with `paint` and finishes it with light. `rest` is the moment its still
  * frame holds, `trail` how many seconds the pointer's trail lasts and `wave` how long a click does.
  * `depth` gives the sheet a depth of its own. `floor` is the least share of the canvas's pixels it
- * may draw, for a background whose marks must stay crisp. Nothing without WebGL2.
+ * may draw, for a background whose marks must stay crisp, and `most` the share of each quality's
+ * pixels it draws, for a soft one that loses nothing at fewer. Nothing without WebGL2.
  */
 export const lightPainter = <S extends LightLook>(
   canvas: HTMLCanvasElement,
@@ -327,6 +329,7 @@ export const lightPainter = <S extends LightLook>(
     depth = false,
     writes = false,
     floor = 0,
+    most = 1,
     holds,
     own = [],
   }: {
@@ -338,6 +341,7 @@ export const lightPainter = <S extends LightLook>(
     depth?: boolean;
     writes?: boolean;
     floor?: number;
+    most?: number;
     /** Whether a press can be held. */
     holds?: (settings: S) => boolean;
     /** What its own shader draws, or leaves out, instead of the finish. */
@@ -351,7 +355,7 @@ export const lightPainter = <S extends LightLook>(
   if (!surface || !part) return undefined;
 
   const share = (quality: LightLook["quality"], step: number) =>
-    Math.max(floor, qualityShare(quality) * (eases[step] ?? 1));
+    Math.max(floor, qualityShare(quality) * (eases[step] ?? 1)) * most;
   const start = (): LightMoment => ({
     time: rest,
     age: 0,
@@ -582,3 +586,75 @@ export const lightPainter = <S extends LightLook>(
     },
   };
 };
+
+/** A part that draws with light and keeps a state of its own, for `statePainter`. */
+export interface StatePart<S, L, M> {
+  paint(frame: LightFrame<S>, state: M): void;
+  prepare?(scene: BackgroundScene<S>, state: M): void;
+  release(): void;
+  /** A press, in box heights. True when it took hold of something. */
+  press?(x: number, y: number, scene: BackgroundScene<L>, state: M): boolean;
+  letGo?(scene: BackgroundScene<L>, state: M): void;
+  act?(state: M, scene: BackgroundScene<L>): void;
+}
+
+/**
+ * A painter with light for a background whose own settings `toLight` tells in the light pass's
+ * names. Its state is `start()`, plain values and lists of numbers only, so a download carries on
+ * from a copy; a press can take hold of something in it.
+ */
+export const statePainter =
+  <L, S extends LightLook, M extends object>(
+    toLight: (look: L) => S,
+    colors: (look: L) => string[],
+    setUp: (gl: WebGL2RenderingContext) => StatePart<S, L, M> | undefined,
+    start: () => M,
+    options: Parameters<typeof lightPainter>[2] = {},
+  ): CreatePainter<L> =>
+  (canvas) => {
+    const state = start();
+    let part: StatePart<S, L, M> | undefined;
+    const painter = lightPainter<S>(
+      canvas,
+      (gl) => {
+        const made = setUp(gl);
+        part = made;
+        return (
+          made && {
+            colors: () => [],
+            paint: (frame) => made.paint(frame, state),
+            prepare: (scene) => made.prepare?.(scene, state),
+            release: made.release,
+          }
+        );
+      },
+      options as never,
+    );
+    if (!painter) return undefined;
+    const lit = (scene: BackgroundScene<L>) => ({ ...scene, settings: toLight(scene.settings) });
+    const { detail, ownQuiet, writes, release } = painter;
+    return {
+      ownQuiet,
+      writes,
+      release,
+      colors,
+      detail: (look) => (typeof detail === "function" ? detail(toLight(look)) : 1),
+      ready: async (look) => painter.ready?.(look && toLight(look)),
+      prepare: (scene) => painter.prepare?.(lit(scene)),
+      advance: (seconds, scene) => painter.advance(seconds, lit(scene)),
+      draw: (scene) => painter.draw(lit(scene)),
+      press(x, y, scene) {
+        // Taking hold of something still sends the click's light out.
+        const held = part?.press?.(x / scene.height, y / scene.height, scene, state) ?? false;
+        return (painter.press?.(x, y, lit(scene)) ?? false) || held;
+      },
+      letGo: (scene) => part?.letGo?.(scene, state),
+      act: (_name, scene) => part?.act?.(state, scene),
+      save: () => structuredClone({ light: painter.save(), state }),
+      restore(saved, scene) {
+        const { light, state: own } = structuredClone(saved) as { light: unknown; state: M };
+        Object.assign(state, own);
+        painter.restore(light, lit(scene));
+      },
+    };
+  };

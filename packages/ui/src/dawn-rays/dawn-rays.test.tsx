@@ -78,6 +78,9 @@ describe("US-MOT-27 DawnRays", () => {
       "courtyard-noon",
       "festival-stage",
       "dusk",
+      "bangle-furnace",
+      "sunlit-granary",
+      "spice-market",
     ]);
   });
 

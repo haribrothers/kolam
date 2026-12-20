@@ -43,6 +43,12 @@ export interface ShaderStyles {
   touch?: string;
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
+  /** Styles drawn on a 2D canvas, which need no WebGL2 and so have no still version. */
+  canvas?: readonly string[];
+  /** Styles that never come back to the same picture, such as specks the pointer pushed away. */
+  restless?: readonly string[];
+  /** Styles of fine specks, whose answer to the pointer is judged where something is lit. */
+  specks?: readonly string[];
 }
 
 const titled = (name: string) =>
@@ -91,6 +97,9 @@ export function testShaderStyles({
   sparse = false,
   touch = "",
   lasting = [],
+  canvas = [],
+  restless = [],
+  specks = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
@@ -152,7 +161,11 @@ export function testShaderStyles({
     test("shows a still version without WebGL2, and no error", async ({ page }) => {
       for (const group of groupsOf(kinds, perPage)) {
         const opened = await openTogether(page, group, { withoutWebGL: true });
-        for (const { name, frame } of opened.frames) {
+        for (const [i, { name, frame }] of opened.frames.entries()) {
+          if (canvas.includes(group[i]?.name ?? "")) {
+            await expect(at(frame).locator("canvas"), name).toHaveCount(1);
+            continue;
+          }
           await expect(at(frame).locator("[data-fallback]"), name).toBeVisible();
           await expect(at(frame).locator("canvas"), name).toHaveCount(0);
         }
@@ -270,28 +283,37 @@ export function testShaderStyles({
         const away = () => page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
         const width = () =>
           field.locator("canvas").evaluate((canvas: HTMLCanvasElement) => canvas.width);
+        // Fine specks are looked at in small patches, where the few that are lit can be seen.
+        const fine = specks.includes(style);
+        const look = () => (fine ? patches(field, 96, 48) : patches(field));
+        const still = async () => {
+          const picture = await settled(field);
+          return fine ? look() : picture;
+        };
         let [rest, touched, size] = [[] as number[][], [] as number[][], 0];
         // Pictures drawn at two sizes can't be compared, so a busy computer that has just come down
         // to a smaller one starts again from there. It never goes back up.
         do {
           await away();
-          rest = await settled(field);
+          rest = await still();
           size = await width();
           await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5);
           await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6, { steps: 8 });
-          touched = await settled(field);
+          touched = await still();
         } while ((await width()) !== size);
-        expect(apart(rest, touched), "the pointer").toBeGreaterThan(0.4);
+        const differ = fine ? apartWhereLit : apart;
+        expect(differ(rest, touched), "the pointer").toBeGreaterThan(0.4);
         const easesBack = async () => {
           await away();
+          if (restless.includes(style)) return;
           await expect
-            .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
-            .toBeLessThan(apart(rest, touched) / 3);
+            .poll(async () => differ(rest, await look()), { timeout: 20_000 })
+            .toBeLessThan(differ(rest, touched) / 3);
         };
         if (lasting.includes(style)) {
           await easesBack();
           await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6);
-          touched = await settled(field);
+          touched = await still();
         }
         // On a busy computer a click can be over before a picture of it is taken, so it's clicked
         // again for each one, unless a click leaves another picture behind.
@@ -301,7 +323,7 @@ export function testShaderStyles({
           .poll(
             async () => {
               if (!lasting.includes(style)) await click();
-              return apart(touched, await patches(field));
+              return differ(touched, await look());
             },
             { message: "a click", intervals: [100], timeout: 15_000 },
           )
@@ -325,12 +347,15 @@ export function testShaderStyles({
           item,
           `${prop}=${style}&speed=0&entrance=false&grain=0${touch && `&${touch}`}`,
         );
-        const rest = await settled(field);
+        const fine = specks.includes(style);
+        const look = () => (fine ? patches(field, 96, 48) : patches(field));
+        const settledOnce = await settled(field);
+        const rest = fine ? await look() : settledOnce;
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
         await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.4);
         await expect
-          .poll(async () => apart(rest, await patches(field)), {
+          .poll(async () => (fine ? apartWhereLit : apart)(rest, await look()), {
             message: style,
             intervals: [100],
             timeout: 3_000,

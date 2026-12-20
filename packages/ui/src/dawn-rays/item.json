@@ -6,7 +6,7 @@
   "title": "Dawn rays",
   "summary": "Soft shafts of light falling into a hero from the top, a corner, the side, the horizon or a lamp, in your theme's colours. They sway slowly and lean towards the pointer. Mark your text to keep it readable. The light rests off screen, in a hidden tab and with reduced motion, and shows a still CSS version where WebGL2 is missing.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "light-colour",
