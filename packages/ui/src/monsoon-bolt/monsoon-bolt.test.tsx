@@ -71,6 +71,9 @@ describe("US-MOT-70 MonsoonBolt", () => {
     expect(play(0.2).uWaves?.every((value) => value === 0)).toBe(true);
     painter.act?.("strike", scene, { x: 600, y: 300 });
     expect(play(0.4).uWaves?.slice(0, 2)).toEqual([1.5, 0.75]);
+    // Half a second has to pass between two strikes.
+    painter.act?.("strike", scene);
+    expect(play(0.2).uWaves?.slice(3, 6)).toEqual([0, 0, 0]);
     painter.act?.("strike", scene);
     const [x = 0, y = 0] = play(0.2).uWaves?.slice(3, 5) ?? [];
     expect(x).toBeGreaterThan(0.3);
