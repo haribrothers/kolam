@@ -365,7 +365,8 @@ const paintBox = (gl: WebGL2RenderingContext) => {
         }
         box = settled;
       } else {
-        ready(box, scene, look.entrance);
+        // With no speed nothing would ever fall in, so the box starts full instead.
+        ready(box, scene, look.entrance && look.speed > 0);
         const asked = !fresh || seconds > 0;
         const here = now.near > 0.02;
         const hand: Hand = here ? { x: now.x, y: now.y, near: now.near } : {};

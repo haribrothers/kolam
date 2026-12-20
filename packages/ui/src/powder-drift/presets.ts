@@ -28,9 +28,9 @@ export const powderDriftPresets = {
   "night-sky": {
     style: "stars",
     count: 170,
-    size: 2.5,
+    size: 3,
     sizeVariety: 0.7,
-    glow: 0.4,
+    glow: 0.8,
     twinkle: 0.6,
     depth: 0.6,
     links: true,
@@ -61,7 +61,7 @@ export const powderDriftPresets = {
     intro: "none",
   },
   "rangoli-ring": {
-    size: 2.5,
+    size: 3.5,
     sizeVariety: 0.5,
     twinkle: 0,
     depth: 0.3,

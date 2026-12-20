@@ -453,8 +453,10 @@ export const createDrift =
         speck.vy += ay;
         speck.x += speck.vx * dt;
         speck.y += speck.vy * dt;
-        speck.turn += speck.spin * dt * (0.4 + speed);
-        speck.flip += (0.6 + Math.abs(speck.spin)) * dt * (0.3 + speed);
+        // Petals tumble a little even when slow, but hold still when the speed is 0.
+        const tumble = dt * Math.min(1, speed * 20);
+        speck.turn += speck.spin * tumble * (0.4 + speed);
+        speck.flip += (0.6 + Math.abs(speck.spin)) * tumble * (0.3 + speed);
         if (motion === "rise") speck.life += speck.lifeRate * dt * (0.3 + 0.5 * speed);
         wrap(speck, look);
       }
@@ -654,7 +656,7 @@ export const createDrift =
         if (!set) continue;
         if (look.glow > 0) place(set.glow, x, y, r * (3 + 4 * look.glow), alpha * look.glow * 0.5);
         const blur =
-          art.solid || petals ? 0 : clamp01(((z - 0.82) / 0.18) * look.depth * look.depthBlur);
+          art.solid || petals ? 0 : clamp01(((z - 1) / 0.18 + look.depthBlur) * look.depth);
         if (blur > 0.02) {
           place(set.near, x, y, r * (1 + 1.8 * blur), alpha * (0.35 + 0.4 * (1 - blur)));
           if (blur > 0.7) continue;

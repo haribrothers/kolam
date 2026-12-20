@@ -75,7 +75,7 @@ export const controlsWith: Readonly<Record<string, { prop: string; values: reado
     ]),
   ),
   ...Object.fromEntries(
-    ["motion", "size", "sizeVariety", "twinkle", "depth", "pointerRadius"].map((name) => [
+    ["motion", "size", "sizeVariety", "twinkle", "pointerRadius"].map((name) => [
       name,
       { prop: "fill", values: ["bowl"] },
     ]),
@@ -100,4 +100,8 @@ export const controlsWith: Readonly<Record<string, { prop: string; values: reado
   gravity: { prop: "motion", values: ["fall", "bowl"] },
   bounce: { prop: "motion", values: ["bowl"] },
   linkDistance: { prop: "links", values: ["true"] },
+  // The bowl and the box lay their beads out in a pile of their own.
+  depth: { prop: "motion", values: [...still, "fly"] },
+  // The flight colours its stars by hue spread instead.
+  colorSpread: { prop: "motion", values: [...still, "bowl"] },
 };
