@@ -2,6 +2,7 @@
 
 import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import {
+  childPlaces,
   clamp,
   type QuietProps,
   useBackground,
@@ -38,15 +39,6 @@ const lensLimits: Readonly<Record<string, readonly [number, number]>> = {
   colorAngle: [0, 360],
   waveHeight: [0, 24],
 };
-
-/** Each dot's middle, in px from the grid's corner, and how far it reaches at the crest. */
-const middles = (grid: Element) =>
-  ([...grid.children] as HTMLElement[]).map((dot) => ({
-    dot,
-    x: dot.offsetLeft + dot.offsetWidth / 2,
-    y: dot.offsetTop + dot.offsetHeight / 2,
-    reach: Math.max(dot.offsetWidth, dot.offsetHeight) * 0.8,
-  }));
 
 /** The field under a lens, whose drawing is fetched when it is first shown. */
 function PulliLens({
@@ -156,14 +148,7 @@ export function PulliField(props: PulliFieldProps) {
     if (!field || !layer) return;
     const colors = [tokenColor(dotColor), tokenColor(crest)];
     const zone = { quietZone, quietPadding, quietFeather, quietShape };
-    return watchQuietPlaces(field, layer, colors, zone, (keepAt) => {
-      // Every dot is measured before any is changed, so the page is laid out once.
-      for (const { dot, x, y, reach } of middles(layer)) {
-        const keep = keepAt(x, y, reach);
-        if (keep < 1) dot.style.setProperty("--k-quiet", keep.toFixed(3));
-        else dot.style.removeProperty("--k-quiet");
-      }
-    });
+    return watchQuietPlaces(field, layer, colors, zone, "--k-quiet");
   }, [
     lens,
     quietZone,
@@ -191,8 +176,8 @@ export function PulliField(props: PulliFieldProps) {
       const x = from.left + from.width / 2 - origin.left;
       const y = from.top + from.height / 2 - origin.top;
       const cell = Math.max(1, Math.min(layer.clientWidth / columns, layer.clientHeight / rows));
-      for (const at of middles(layer)) {
-        at.dot.style.setProperty("--k-tap", (Math.hypot(at.x - x, at.y - y) / cell).toFixed(1));
+      for (const at of childPlaces(layer)) {
+        at.one.style.setProperty("--k-tap", (Math.hypot(at.x - x, at.y - y) / cell).toFixed(1));
       }
       field.dataset.tap = field.dataset.tap === "a" ? "b" : "a";
     };

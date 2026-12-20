@@ -357,26 +357,38 @@ export const quietOpacity = (
   mode: QuietZoneMode = "soft",
 ): number => quietKeep(host, layer, colors, mode);
 
+/** The middle of each child element of `layer`, in px from its top left, and how far it reaches. */
+export const childPlaces = (layer: Element) =>
+  ([...layer.children] as HTMLElement[]).map((one) => ({
+    one,
+    x: one.offsetLeft + one.offsetWidth / 2,
+    y: one.offsetTop + one.offsetHeight / 2,
+    reach: Math.max(one.offsetWidth, one.offsetHeight) * 0.8,
+  }));
+
 /**
- * The quiet zone for a background made of many small elements, each softened by itself. `soften`
- * runs now and whenever the zone changes, with the share of its strength an element keeps at a
- * place, in px, when it reaches so far from there. Returns its clean-up.
+ * The quiet zone for a background made of many small elements, each softened by itself: every
+ * child of `layer` gets the share of its strength it keeps as `variable`, now and whenever the
+ * zone changes. Returns its clean-up.
  */
 export const watchQuietPlaces = (
   host: HTMLElement,
   layer: Element,
   colors: readonly string[],
   props: QuietProps,
-  soften: (keepAt: (x: number, y: number, reach: number) => number) => void,
+  variable: string,
 ) => {
   const { quietZone, quietPadding: padding, quietFeather: feather, quietShape } = quietProps(props);
   return watchQuietZone(host, layer, () => {
     const rects = quietZone === "off" ? [] : quietRects(host, padding);
     const keep = rects.length > 0 ? quietOpacity(host, layer, colors, quietZone) : 1;
-    soften(
-      (x, y, reach) =>
-        1 - quietShare(x, y, rects, { shape: quietShape, padding, feather, reach }) * (1 - keep),
-    );
+    // Every element is measured before any is changed, so the page is laid out once.
+    for (const { one, x, y, reach } of childPlaces(layer)) {
+      const kept =
+        1 - quietShare(x, y, rects, { shape: quietShape, padding, feather, reach }) * (1 - keep);
+      if (kept < 1) one.style.setProperty(variable, kept.toFixed(3));
+      else one.style.removeProperty(variable);
+    }
   });
 };
 
