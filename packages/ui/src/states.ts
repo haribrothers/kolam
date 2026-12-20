@@ -73,6 +73,7 @@ import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
 import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
+import { LampRingsStates } from "./lamp-rings/lamp-rings.states";
 import { LightCorridorStates } from "./light-corridor/light-corridor.states";
 import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
 import { MarkerStates } from "./marker/marker.states";
@@ -81,6 +82,7 @@ import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
+import { MonsoonBoltStates } from "./monsoon-bolt/monsoon-bolt.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
@@ -216,6 +218,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "kolam-spinner": KolamSpinnerStates,
   "kolam-tiles": KolamTilesStates,
   label: LabelStates,
+  "lamp-rings": LampRingsStates,
   "light-corridor": LightCorridorStates,
   "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
@@ -224,6 +227,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
+  "monsoon-bolt": MonsoonBoltStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,

@@ -75,6 +75,7 @@ import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
 import { LabelDemo } from "./label/label.demo";
+import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MarkerDemo } from "./marker/marker.demo";
@@ -83,6 +84,7 @@ import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
+import { MonsoonBoltDemo } from "./monsoon-bolt/monsoon-bolt.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
@@ -218,6 +220,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "kolam-spinner": KolamSpinnerDemo,
   "kolam-tiles": KolamTilesDemo,
   label: LabelDemo,
+  "lamp-rings": LampRingsDemo,
   "light-corridor": LightCorridorDemo,
   "loom-weave": LoomWeaveDemo,
   marker: MarkerDemo,
@@ -226,6 +229,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
+  "monsoon-bolt": MonsoonBoltDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
