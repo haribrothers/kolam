@@ -127,3 +127,63 @@ export async function downloaded(page: Page) {
   }, bytes.toString("base64"));
   return { name: download.suggestedFilename(), light };
 }
+
+/**
+ * Reads a background's canvas after every frame it draws for `ms`, on black, and returns when each
+ * was and how light its patches are, as WCAG measures it, from 0 to 1. For what is over too soon
+ * for `patches`.
+ */
+export const everyFrame = (background: Locator, ms: number, across = 24, down = 12) =>
+  background.locator("canvas").evaluate(
+    (canvas: HTMLCanvasElement, { ms, across, down }) =>
+      new Promise<{ at: number; light: number[] }[]>((done) => {
+        const pen = new OffscreenCanvas(across, down).getContext("2d", {
+          willReadFrequently: true,
+        });
+        const list: { at: number; light: number[] }[] = [];
+        const start = performance.now();
+        const channel = (value = 0) =>
+          value <= 10 ? value / 3294 : ((value / 255 + 0.055) / 1.055) ** 2.4;
+        const look = () => {
+          const at = performance.now();
+          if (pen) {
+            pen.fillStyle = "black";
+            pen.fillRect(0, 0, across, down);
+            pen.imageSmoothingQuality = "high";
+            pen.drawImage(canvas, 0, 0, across, down);
+            const { data } = pen.getImageData(0, 0, across, down);
+            const light = Array.from(
+              { length: across * down },
+              (_, i) =>
+                0.2126 * channel(data[i * 4]) +
+                0.7152 * channel(data[i * 4 + 1]) +
+                0.0722 * channel(data[i * 4 + 2]),
+            );
+            list.push({ at, light });
+          }
+          if (at - start < ms) requestAnimationFrame(look);
+          else done(list);
+        };
+        requestAnimationFrame(look);
+      }),
+    { ms, across, down },
+  );
+
+/**
+ * How far the light of the whole box, and of any one patch, moves in a twentieth of a second at
+ * most, as a share of full light.
+ */
+export const jumps = (frames: readonly { at: number; light: number[] }[]) => {
+  const mean = (light: number[]) => light.reduce((sum, value) => sum + value, 0) / light.length;
+  let [most, patch] = [0, 0];
+  for (const [i, { at, light }] of frames.entries()) {
+    let before = i;
+    while (before > 0 && at - (frames[before]?.at ?? 0) < 50) before--;
+    const from = frames[before] ?? { at, light };
+    const gap = Math.max(1, (at - from.at) / 50);
+    most = Math.max(most, Math.abs(mean(light) - mean(from.light)) / gap);
+    for (const [place, value] of light.entries())
+      patch = Math.max(patch, Math.abs(value - (from.light[place] ?? value)) / gap);
+  }
+  return { most, patch };
+};
