@@ -472,11 +472,15 @@ const paintBox = (gl: WebGL2RenderingContext) => {
           lampDone = true;
         }
         const [dx, dy] = [(x[i] ?? 0) - now.x, (y[i] ?? 0) - now.y];
-        const lit =
-          lamp *
-          Math.exp(-(dx * dx + dy * dy) / (0.3 * look.pointerSize) ** 2) *
-          look.lightStrength;
-        put(i, 0, lit, floorOf(i));
+        let lit = lamp * Math.exp(-(dx * dx + dy * dy) / (0.3 * look.pointerSize) ** 2);
+        // A click's ring lights the balls it passes; the oldest of three fades before a fourth.
+        for (const [k, wave] of (still ? [] : now.waves).entries()) {
+          const front = Math.hypot((x[i] ?? 0) - wave.x, (y[i] ?? 0) - wave.y) - wave.age * 0.6;
+          const newest = now.waves.length === 3 ? (now.waves[2]?.age ?? 1) : 1;
+          const fade = k === 0 && now.waves.length === 3 ? Math.max(0, 1 - newest / 0.48) : 1;
+          lit += Math.exp(-((front / 0.07) ** 2)) * Math.max(0, 1 - wave.age / 2.4) * fade;
+        }
+        put(i, 0, Math.min(1.5, lit) * look.lightStrength, floorOf(i));
       }
       if (!lampDone) {
         numbers.set([now.x, now.y, lampAt[2] ?? 0, 0.09 * look.pointerSize], at * texels * 4);

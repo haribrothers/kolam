@@ -1,6 +1,10 @@
 import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByShape } from "@internal/ui/dawn-glow-looks";
+import {
+  controlsByStyle as raysControls,
+  controlsWith as raysWith,
+} from "@internal/ui/dawn-rays-looks";
 import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
 import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
@@ -14,6 +18,7 @@ import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
 } from "@internal/ui/perspective-grid-looks";
+import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
@@ -171,6 +176,25 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       level: { prop: "state", values: ["listening", "speaking"] },
       sensitivity: { prop: "state", values: ["listening", "speaking"] },
     },
+  },
+  "powder-drift": {
+    prop: "style",
+    presets: {
+      powder: "kolam-powder",
+      petals: "marigold",
+      stars: "night-flight",
+      beads: "goli-marbles",
+      flakes: "himalaya-snow",
+      dashes: "peacock-ring",
+    },
+    controls: powderControls,
+    onlyWith: controlsWith,
+  },
+  "dawn-rays": {
+    prop: "origin",
+    presets: { top: "doorway", pillar: "temple-lamp" },
+    controls: raysControls,
+    onlyWith: raysWith,
   },
   "dawn-glow": {
     prop: "shape",
