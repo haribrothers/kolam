@@ -10,7 +10,7 @@
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
-    "tags": ["canvas", "particles", "pointer", "webgl"],
+    "tags": ["canvas", "particles", "pointer"],
     "reducedMotion": "One settled frame: the specks rest where they are, the ring is formed, the beads lie in the bowl and the balls in their box. The pointer, clicks and the Shake button do nothing.",
     "keywords": [
       "background",
