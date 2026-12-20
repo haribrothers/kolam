@@ -43,6 +43,13 @@ const ownBudgets = new Map([
   ["scan-sweep", 9 * 1024],
   ["dawn-glow", 9 * 1024],
   ["colour-wash", 9 * 1024],
+  // The line, grid, ring and bolt backgrounds too.
+  ["light-corridor", 9 * 1024],
+  ["ripple-lines", 9 * 1024],
+  ["interactive-grid", 9 * 1024],
+  ["perspective-grid", 9 * 1024],
+  ["lamp-rings", 9 * 1024],
+  ["monsoon-bolt", 9 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -159,7 +166,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow and colour-wash with any one style, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings and monsoon-bolt with any one style, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
