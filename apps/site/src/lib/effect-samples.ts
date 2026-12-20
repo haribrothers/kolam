@@ -53,6 +53,8 @@ export const heroSample = { title: "Ship faster", body: "Parts that follow your 
 
 /** The product card the light pour falls on. */
 export const pourSample = {
+  kicker: "Pricing",
+  heading: "One plan for the whole team",
   badge: "New",
   title: "Studio for teams",
   body: "Themes, Figma sync and the builder, shared by everyone.",
@@ -160,6 +162,10 @@ const struck = {
 /** The light pour's code has the card it falls on, marked as its target. */
 const lit = {
   children: [
+    "<div data-quiet>",
+    `  <p>${pourSample.kicker}</p>`,
+    `  <h2>${pourSample.heading}</h2>`,
+    "</div>",
     "<Card data-light-target>",
     "  <CardHeader>",
     `    <Badge variant="accent">${pourSample.badge}</Badge>`,

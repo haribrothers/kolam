@@ -103,11 +103,11 @@ void main() {
   float dots = smoothstep(0.34, 0.16, length(fract(g) - 0.5));
   float softLight = (glow + haze + fringe * 0.9 + sheet + smoke) * mix(1.0, 0.65 + 0.7 * dots, uAir.x * 0.5);
   // Glittering specks drift down in the light.
-  vec2 sg = p * 36.0 + vec2(0.0, -uTime * 0.55);
+  vec2 sg = p * 22.0 + vec2(0.0, -uTime * 0.35);
   ivec3 cell = ivec3(ivec2(floor(sg)), 11);
   float own = rnd(cell);
   vec2 spot = vec2(rnd(cell + ivec3(0, 0, 1)), rnd(cell + ivec3(0, 0, 2))) * 0.7 + 0.15;
-  float size = 0.05 + 0.07 * rnd(cell + ivec3(0, 0, 3));
+  float size = 0.07 + 0.08 * rnd(cell + ivec3(0, 0, 3));
   float speck = smoothstep(size, size * 0.25, length(fract(sg) - spot)) * step(1.0 - 0.3 * uPour.z * uAir.w, own);
   speck *= (0.55 + 0.45 * sin(uTime * (0.8 + own) * 2.0 + own * 50.0)) * clamp((glow + haze + sheet + fringe) * 2.2, 0.0, 1.0);
   vec2 hand = p - uPointer.xy;

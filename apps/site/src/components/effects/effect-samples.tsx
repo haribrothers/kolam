@@ -143,6 +143,10 @@ function LitCard({ values }: { values: ControlValues }) {
       {...values}
       className="flex h-full min-h-full w-full items-end justify-center px-6 pt-40 pb-10"
     >
+      <div data-quiet="" className="absolute top-5 left-5 flex max-w-44 flex-col gap-0.5">
+        <span className="text-muted-foreground text-xs">{pourSample.kicker}</span>
+        <span className="font-semibold text-base text-foreground">{pourSample.heading}</span>
+      </div>
       <Card data-light-target="" className="w-full max-w-sm">
         <CardHeader>
           <Badge variant="accent" className="w-fit">
