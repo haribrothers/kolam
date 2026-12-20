@@ -1,9 +1,22 @@
 import { MotionConfig } from "@kolamui/motion";
-import { act, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { stubCanvas } from "../../test/canvas";
 import { observeScreen, systemReduces } from "../../test/effects";
+import { shaderAt } from "../../test/gl";
 import { PulliField } from ".";
+import { controls } from "./controls";
+import { controlsByLens } from "./looks";
+import { pulliFieldHomes, pulliFieldPresets } from "./presets";
+import { createLens } from "./pulli-field.engine";
+import {
+  type PulliFieldLook,
+  type PulliFieldProps,
+  pulliLensDefaults,
+  pulliLensStill,
+  pulliLensWays,
+} from "./styles";
 
 afterEach(() => observeScreen.reset());
 
@@ -281,5 +294,157 @@ describe("US-MOT-47 PulliField", () => {
       </PulliField>,
     );
     expect(quiet(middle)).toBe(1);
+  });
+});
+
+const lenses = ["magnify", "pinch"] as const;
+/** The look a lens opens with: its own preset over the defaults. */
+const home = (lens: (typeof lenses)[number]): PulliFieldLook => ({
+  ...pulliLensDefaults,
+  ...pulliLensWays,
+  dotSize: 3,
+  speed: 1,
+  clickEffect: true,
+  ...(pulliFieldPresets[pulliFieldHomes[lens]] as Partial<PulliFieldLook>),
+  lens,
+});
+const under = (
+  look: Partial<PulliFieldLook> = {},
+  around: Parameters<typeof shaderAt<PulliFieldLook>>[3] = {},
+) =>
+  shaderAt<PulliFieldLook>(
+    createLens,
+    controls,
+    { ...home(look.lens as "magnify"), ...look },
+    around,
+  );
+const pointer = { x: 200, y: 100, vx: 0, vy: 0, inside: true, down: false };
+
+describe("US-MOT-72 PulliField under a lens", () => {
+  beforeEach(() => void stubCanvas());
+  afterEach(() => vi.restoreAllMocks());
+
+  it("keeps its grid without a lens, the default, and draws one decorative canvas with one", async () => {
+    const { container, rerender } = render(<PulliField data-testid="field" />);
+    expect(dots()).toHaveLength(135);
+    expect(field().querySelector("canvas")).toBeNull();
+    rerender(
+      <PulliField lens="magnify" data-testid="field">
+        <h2>Ship faster</h2>
+      </PulliField>,
+    );
+    expect(dots()).toHaveLength(0);
+    const layer = field().querySelector("[aria-hidden=true]");
+    expect(layer?.querySelector("canvas")).not.toBeNull();
+    expect(layer).toHaveClass("pointer-events-none", "-z-10");
+    expect(field()).toHaveAttribute("data-lens", "magnify");
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("takes its lens from a preset, and a prop beside it wins", () => {
+    const { rerender } = render(<PulliField preset="temple-whirl" data-testid="field" />);
+    expect(field()).toHaveAttribute("data-lens", "pinch");
+    rerender(<PulliField preset="temple-whirl" lens="magnify" data-testid="field" />);
+    expect(field()).toHaveAttribute("data-lens", "magnify");
+    rerender(<PulliField preset="temple-whirl" lens="none" data-testid="field" />);
+    expect(field()).not.toHaveAttribute("data-lens");
+  });
+
+  it("offers at least 2 presets for each lens and 2 without, each whole", () => {
+    const all = Object.entries<PulliFieldProps>(pulliFieldPresets);
+    for (const lens of ["none", ...lenses] as const) {
+      const own = all.filter(([, preset]) => (preset.lens ?? "none") === lens);
+      expect(own.length, lens).toBeGreaterThanOrEqual(2);
+      const [, first = {}] = own.find(([name]) => name === pulliFieldHomes[lens]) ?? [];
+      for (const [name, preset] of own)
+        expect(Object.keys(preset), name).toEqual(expect.arrayContaining(Object.keys(first)));
+    }
+    expect(controls.parse({})).toMatchObject(pulliLensDefaults);
+  });
+
+  it("gives the playground only the controls each lens uses", () => {
+    expect(controlsByLens.none).toContain("columns");
+    expect(controlsByLens.none).not.toContain("lensSize");
+    for (const lens of lenses) {
+      expect(controlsByLens[lens]).toEqual(
+        expect.arrayContaining(["lens", "lensSize", "twist", "holdToZoom", "quietZone"]),
+      );
+      expect(controlsByLens[lens]).not.toContain("columns");
+    }
+  });
+
+  it("fills the box with a dot every 14 px, and half as many on a touch screen", () => {
+    const here = under({ lens: "magnify" });
+    here.painter.prepare?.(here.scene);
+    here.play(0.1);
+    const cells = (800 / 14) * (400 / 14);
+    expect(here.log.points).toBeGreaterThan(cells);
+    const touch = under({ lens: "magnify" }, { coarse: true });
+    touch.painter.prepare?.(touch.scene);
+    touch.play(0.1);
+    expect(touch.log.points / here.log.points).toBeCloseTo(0.5, 0);
+    expect(touch.log.points).toBeLessThan(here.log.points * 0.6);
+  });
+
+  it("spreads the dots with magnify and draws them in with pinch, never past each other", () => {
+    expect(under({ lens: "magnify" }).play(2).uBend?.[0]).toBeGreaterThan(0.5);
+    const pinch = under({ lens: "pinch", lensStrength: 2 }).play(2).uBend?.[0] ?? 0;
+    expect(pinch).toBeLessThan(-0.5);
+    expect(pinch).toBeGreaterThan(-1);
+    // Neighbours keep their order as long as the way out from the middle only ever grows.
+    for (const lensStrength of [0.2, 1, 2]) {
+      const [bend = 0, power = 0] = under({ lens: "magnify", lensStrength }).play(2).uBend ?? [];
+      let last = 0;
+      for (let r = 0.01; r < 4; r += 0.01) {
+        const now = r * (1 + bend * Math.exp(-(r ** power)));
+        expect(now, `${lensStrength} at ${r}`).toBeGreaterThan(last);
+        last = now;
+      }
+    }
+  });
+
+  it("glides after the pointer, and wanders by itself when it leaves", () => {
+    const here = under({ lens: "magnify" }, { pointer });
+    const at = (seconds: number) => here.play(seconds).uLens?.slice(0, 2) ?? [];
+    at(0.1);
+    const [x = 0, y = 0] = at(4);
+    expect(x).toBeCloseTo(200, -1);
+    expect(y).toBeCloseTo(100, -1);
+    here.scene.pointer = { ...pointer, inside: false };
+    const away = at(6);
+    expect(Math.hypot((away[0] ?? 0) - 200, (away[1] ?? 0) - 100)).toBeGreaterThan(60);
+    expect(at(2)).not.toEqual(away);
+  });
+
+  it("holds one still frame with reduced motion, whole", () => {
+    const { play } = under({ lens: "magnify" }, { still: true, pointer });
+    const first = structuredClone(play(0.02));
+    expect(first.uLens?.[3]).toBe(1);
+    expect(play(3)).toEqual(first);
+  });
+
+  it("shows a still version without WebGL2, different for each lens, and logs nothing", async () => {
+    const error = vi.spyOn(console, "error");
+    for (const lens of lenses) {
+      const { unmount } = render(<PulliField lens={lens} data-testid="field" />);
+      act(() => observeScreen.show(field()));
+      await waitFor(() => expect(field().querySelector("[data-fallback]")).not.toBeNull());
+      expect(field().querySelector("canvas")).toBeNull();
+      unmount();
+    }
+    const still = lenses.map((lens) => JSON.stringify(pulliLensStill(home(lens))));
+    expect(new Set(still).size).toBe(2);
+    expect(error).not.toHaveBeenCalled();
+  });
+
+  it("stops when paused, with a lens and without", () => {
+    for (const lens of ["none", "magnify"] as const) {
+      const { rerender, unmount } = render(<PulliField lens={lens} data-testid="field" />);
+      act(() => observeScreen.show(field()));
+      expect(field()).not.toHaveAttribute("data-paused");
+      rerender(<PulliField lens={lens} paused data-testid="field" />);
+      expect(field()).toHaveAttribute("data-paused");
+      unmount();
+    }
   });
 });

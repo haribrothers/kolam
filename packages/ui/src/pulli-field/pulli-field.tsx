@@ -1,24 +1,43 @@
 "use client";
 
-import { type CSSProperties, useEffect, useRef } from "react";
-import { tokenColor } from "../../system/color";
-import { useOnScreen, useStill } from "../../system/effect";
-import { withPreset } from "../../system/preset";
-import { quietKeep, quietRects, quietShare, watchQuietZone } from "../../system/quiet-zone";
-import { shareRef } from "../../system/share-ref";
-import { pulliFieldPresets } from "./presets";
+import { type CSSProperties, type RefObject, useEffect, useRef, useState } from "react";
 import {
+  clamp,
+  type QuietProps,
+  useBackground,
+  useBackgroundState,
+  useQuietMask,
+  watchQuietPlaces,
+} from "../../lib/background/background";
+import { tokenColor } from "../../system/color";
+import { splitLook, withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
+import { pulliFieldHomes, pulliFieldPresets } from "./presets";
+import {
+  type PulliFieldLook,
   type PulliFieldProps,
   pulliDotSizes,
   pulliFieldStyles,
   pulliForms,
   pulliKeyframes,
+  pulliLensDefaults,
+  pulliLensStill,
+  pulliLensWays,
   pulliMoment,
   pulliRing,
   pulliWaveSpeeds,
 } from "./styles";
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+/** The least and the most of each of a lens's numbers that isn't a share from 0 to 1. */
+const lensLimits: Readonly<Record<string, readonly [number, number]>> = {
+  dotGap: [8, 40],
+  lensSize: [80, 480],
+  lensStrength: [0.2, 2],
+  twist: [-180, 180],
+  glowSize: [0.3, 2],
+  colorAngle: [0, 360],
+  waveHeight: [0, 24],
+};
 
 /** Each dot's middle, in px from the grid's corner, and how far it reaches at the crest. */
 const middles = (grid: Element) =>
@@ -29,14 +48,80 @@ const middles = (grid: Element) =>
     reach: Math.max(dot.offsetWidth, dot.offsetHeight) * 0.8,
   }));
 
+/** The field under a lens, whose drawing is fetched when it is first shown. */
+function PulliLens({
+  box,
+  look,
+  quiet,
+  onScreen,
+  still,
+  paused,
+}: {
+  box: RefObject<HTMLDivElement | null>;
+  look: PulliFieldLook;
+  quiet: QuietProps;
+  onScreen: boolean;
+  still: boolean;
+  paused: boolean;
+}) {
+  const layer = useRef<HTMLDivElement | null>(null);
+  const styles = pulliFieldStyles();
+  // Paused before it ever ran it shows its still frame; paused later it stays where it is.
+  const [ran, setRan] = useState(false);
+  if (onScreen && !paused && !ran) setRan(true);
+  const { canvas, failed } = useBackground(
+    box,
+    () => import("./pulli-field.engine").then((engine) => engine.createLens),
+    {
+      settings: look,
+      quiet,
+      running: onScreen && !(paused && ran),
+      still: still || (paused && !ran),
+    },
+  );
+  const colors = [look.color1, look.color2, look.glowColor].map(tokenColor);
+  // The shader softens its own drawing; the still version needs the mask.
+  useQuietMask(box, layer, [...colors, "var(--foreground)"], quiet, { on: failed });
+  return (
+    <div ref={layer} aria-hidden="true" className={styles.layer()}>
+      {failed ? (
+        <div data-fallback="" className={styles.still({ className: "[container-type:size]" })}>
+          {pulliLensStill(look).map((style, index) => (
+            <div key={index} className={styles.still()} style={style} />
+          ))}
+        </div>
+      ) : (
+        <canvas ref={canvas} className={styles.canvas()} />
+      )}
+    </div>
+  );
+}
+
 /**
  * A kolam dot grid behind its content, with waves rippling out from the centre: each crest lights
  * the dots in the crest colour (the accent by default), then they settle back to the dot colour.
+ * With a `lens` it is a fine field of dots drawn with WebGL2 instead: they spread, swell and light
+ * up under a lens that follows the pointer, or are drawn in by it, and press and hold looks closer.
  * Behind content marked `data-quiet` the dots are softened, so text there stays readable. It stops
  * off screen and in a hidden tab; with reduced motion every dot rests.
  */
 export function PulliField(props: PulliFieldProps) {
+  const asked: Omit<PulliFieldProps, "preset"> = withPreset<PulliFieldProps>(
+    props,
+    pulliFieldPresets,
+  );
+  // What is left open comes from the preset made for the lens.
+  const { look, others } = splitLook(
+    withPreset<PulliFieldProps>(
+      { ...asked, preset: pulliFieldHomes[asked.lens ?? "none"] },
+      pulliFieldPresets,
+    ),
+    pulliLensDefaults as Pick<PulliFieldLook, keyof typeof pulliLensDefaults>,
+    lensLimits,
+  );
+  const { lens } = look;
   const {
+    paused = false,
     shape = "pulli",
     glyphs = "+×○",
     columns = 15,
@@ -56,34 +141,31 @@ export function PulliField(props: PulliFieldProps) {
     children,
     ref,
     ...rest
-  } = withPreset(props, pulliFieldPresets);
+  } = others;
   const own = useRef<HTMLDivElement | null>(null);
   const grid = useRef<HTMLDivElement | null>(null);
-  const still = useStill(own);
-  const onScreen = useOnScreen(own);
+  const { onScreen, still } = useBackgroundState(own);
   const styles = pulliFieldStyles({ shape, effect });
   const characters = [...(glyphs.trim() || "+")];
-  const dots = Array.from({ length: columns * rows }, (_, index) =>
+  const dots = Array.from({ length: lens === "none" ? columns * rows : 0 }, (_, index) =>
     pulliRing(index, columns, rows),
   );
 
   useEffect(() => {
     const [field, layer] = [own.current, grid.current];
     if (!field || !layer) return;
-    const padding = clamp(quietPadding, 0, 96);
-    const zone = { shape: quietShape, padding, feather: clamp(quietFeather, 0, 240) };
     const colors = [tokenColor(dotColor), tokenColor(crest)];
-    return watchQuietZone(field, layer, () => {
-      const rects = quietZone === "off" ? [] : quietRects(field, padding);
-      const keep = rects.length > 0 ? quietKeep(field, layer, colors, quietZone) : 1;
+    const zone = { quietZone, quietPadding, quietFeather, quietShape };
+    return watchQuietPlaces(field, layer, colors, zone, (keepAt) => {
       // Every dot is measured before any is changed, so the page is laid out once.
       for (const { dot, x, y, reach } of middles(layer)) {
-        const share = quietShare(x, y, rects, { ...zone, reach });
-        if (share > 0) dot.style.setProperty("--k-quiet", (1 - share * (1 - keep)).toFixed(3));
+        const keep = keepAt(x, y, reach);
+        if (keep < 1) dot.style.setProperty("--k-quiet", keep.toFixed(3));
         else dot.style.removeProperty("--k-quiet");
       }
     });
   }, [
+    lens,
     quietZone,
     quietPadding,
     quietFeather,
@@ -119,15 +201,16 @@ export function PulliField(props: PulliFieldProps) {
       field.removeEventListener("click", ripple);
       delete field.dataset.tap;
     };
-  }, [clickRipple, still, columns, rows]);
+  }, [lens, clickRipple, still, columns, rows]);
 
   return (
     <div
       {...rest}
       ref={shareRef(own, ref)}
       data-slot="pulli-field"
+      data-lens={lens === "none" ? undefined : lens}
       data-still={still ? "" : undefined}
-      data-paused={onScreen ? undefined : ""}
+      data-paused={onScreen && !paused ? undefined : ""}
       className={styles.root({ className })}
       style={
         {
@@ -144,21 +227,39 @@ export function PulliField(props: PulliFieldProps) {
       <style href="kolam-pulli" precedence="kolam">
         {pulliKeyframes}
       </style>
-      <div ref={grid} aria-hidden="true" className={styles.grid()}>
-        {dots.map((ring, index) => (
-          <span
-            // The dots never move or reorder, so their place is their identity.
-            key={index}
-            className={styles.dot({
-              className: shape === "shapes" ? pulliForms[index % pulliForms.length] : undefined,
-              spare: ((index % columns) + Math.floor(index / columns)) % 2 === 1,
-            })}
-            style={{ "--k-ring": ring, "--k-moment": pulliMoment(index) } as CSSProperties}
-          >
-            {shape === "glyph" ? characters[index % characters.length] : null}
-          </span>
-        ))}
-      </div>
+      {lens === "none" ? (
+        <div ref={grid} aria-hidden="true" className={styles.grid()}>
+          {dots.map((ring, index) => (
+            <span
+              // The dots never move or reorder, so their place is their identity.
+              key={index}
+              className={styles.dot({
+                className: shape === "shapes" ? pulliForms[index % pulliForms.length] : undefined,
+                spare: ((index % columns) + Math.floor(index / columns)) % 2 === 1,
+              })}
+              style={{ "--k-ring": ring, "--k-moment": pulliMoment(index) } as CSSProperties}
+            >
+              {shape === "glyph" ? characters[index % characters.length] : null}
+            </span>
+          ))}
+        </div>
+      ) : (
+        <PulliLens
+          key={lens}
+          box={own}
+          look={{
+            ...look,
+            ...pulliLensWays,
+            dotSize: clamp(dotSize, pulliDotSizes.min, pulliDotSizes.max),
+            speed: 1 / pulliWaveSpeeds[waveSpeed],
+            clickEffect: clickRipple,
+          }}
+          quiet={{ quietZone, quietPadding, quietFeather, quietShape }}
+          onScreen={onScreen}
+          still={still}
+          paused={paused}
+        />
+      )}
       {children}
     </div>
   );
