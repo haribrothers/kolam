@@ -12,7 +12,7 @@ const mostBalls = 300;
 const fullest = 0.5;
 /** One step of the simulation, and the smaller steps it takes for contacts. */
 const step = 1 / 60;
-const inner = 4;
+const inner = 2;
 /** How far the eye stands in front of the box, in box heights. */
 const eye = 2.6;
 /** Texels kept for each ball, and balls in a row of the texture. */
@@ -202,6 +202,10 @@ const move = (box: Box, look: PowderDriftLook, wide: number, hand: Hand) => {
   const near = hand.near ?? 0;
   const lamp = 0.09 * look.pointerSize;
   const pull = look.pointerStrength * near;
+  // The balls in order across the box, so each looks only at those near it from left to right.
+  let largest = 0;
+  for (let i = 0; i < n; i++) largest = Math.max(largest, r[i] ?? 0);
+  const order = Array.from({ length: n }, (_, i) => i);
   for (let sub = 0; sub < inner; sub++) {
     for (let i = 0; i < n; i++) {
       if (i === box.held) continue;
@@ -242,12 +246,27 @@ const move = (box: Box, look: PowderDriftLook, wide: number, hand: Hand) => {
       y[i] = (y[i] ?? 0) + (vy[i] ?? 0) * h;
       z[i] = (z[i] ?? 0) + (vz[i] ?? 0) * h;
     }
-    for (let i = 0; i < n; i++) {
+    // They barely move in a step, so sorting by insertion is nearly free.
+    for (let a = 1; a < n; a++) {
+      const one = order[a] ?? 0;
+      const at = x[one] ?? 0;
+      let b = a - 1;
+      while (b >= 0 && (x[order[b] ?? 0] ?? 0) > at) {
+        order[b + 1] = order[b] ?? 0;
+        b--;
+      }
+      order[b + 1] = one;
+    }
+    for (let a = 0; a < n; a++) {
+      const i = order[a] ?? 0;
       const ri = r[i] ?? 0;
-      for (let j = i + 1; j < n; j++) {
+      for (let b = a + 1; b < n; b++) {
+        const j = order[b] ?? 0;
         const rj = r[j] ?? 0;
         const reach = ri + rj;
         const dx = (x[j] ?? 0) - (x[i] ?? 0);
+        // Every ball further on lies further right, too far to touch.
+        if (dx > ri + largest + 0.01) break;
         if (dx > reach || dx < -reach) continue;
         const dy = (y[j] ?? 0) - (y[i] ?? 0);
         if (dy > reach || dy < -reach) continue;
@@ -292,24 +311,22 @@ const move = (box: Box, look: PowderDriftLook, wide: number, hand: Hand) => {
     for (let i = 0; i < n; i++) {
       const ri = r[i] ?? 0;
       if ((y[i] ?? 0) > ri) inside[i] = 1;
-      const walls: [number[], number[], number, number, number][] = [
-        [x, vx, ri, wide - ri, wall],
-        [y, vy, inside[i] ? ri : -99, 1 - ri, bounce],
-        [z, vz, Math.min(ri, deep / 2), Math.max(deep - ri, deep / 2), wall],
-      ];
-      for (const [at, speed, low, high, give] of walls) {
+      const hit = (at: number[], speed: number[], low: number, high: number, give: number) => {
         const now = at[i] ?? 0;
-        if (now >= low && now <= high) continue;
+        if (now >= low && now <= high) return false;
         at[i] = now < low ? low : high;
         const going = speed[i] ?? 0;
         if ((now < low && going < 0) || (now > high && going > 0))
           speed[i] = Math.abs(going) > 0.3 ? -going * give : 0;
-        if (at === y && now > high) {
-          // On the floor it rolls to a stop.
-          vx[i] = (vx[i] ?? 0) * (1 - grip * 0.25);
-          vz[i] = (vz[i] ?? 0) * (1 - grip * 0.25);
-        }
+        return now > high;
+      };
+      hit(x, vx, ri, wide - ri, wall);
+      if (hit(y, vy, inside[i] ? ri : -99, 1 - ri, bounce)) {
+        // On the floor it rolls to a stop.
+        vx[i] = (vx[i] ?? 0) * (1 - grip * 0.25);
+        vz[i] = (vz[i] ?? 0) * (1 - grip * 0.25);
       }
+      hit(z, vz, Math.min(ri, deep / 2), Math.max(deep - ri, deep / 2), wall);
     }
   }
   // Too slow to see, it stops, so a pile never trembles.
@@ -421,6 +438,16 @@ const paintBox = (gl: WebGL2RenderingContext) => {
       const order = Array.from({ length: n }, (_, i) => i).sort(
         (a, b) => (z[b] ?? 0) - (z[a] ?? 0),
       );
+      // Across the box in order, so each ball looks for its neighbours only close by.
+      const across = Array.from({ length: n }, (_, i) => i).sort(
+        (a, b) => (x[a] ?? 0) - (x[b] ?? 0),
+      );
+      const place = new Int32Array(n);
+      across.forEach((i, k) => {
+        place[i] = k;
+      });
+      let largest = 0;
+      for (let i = 0; i < n; i++) largest = Math.max(largest, r[i] ?? 0);
       const dark = palette.dark;
       const pieces = n + (dark ? 0 : n) + (lamp > 0.02 ? 1 : 0);
       const size = Math.ceil(pieces / row) * row * texels * 4;
@@ -442,18 +469,20 @@ const paintBox = (gl: WebGL2RenderingContext) => {
           // The balls nearest it, by how close they come to touching.
           const ri = r[i] ?? 0;
           const found: [number, number, number, number][] = [];
-          for (let j = 0; j < n && found.length < 12; j++) {
-            if (j === i) continue;
-            const [dx, dy, dz] = [
-              (x[j] ?? 0) - (x[i] ?? 0),
-              (y[j] ?? 0) - (y[i] ?? 0),
-              (z[j] ?? 0) - (z[i] ?? 0),
-            ];
-            const far = Math.hypot(dx, dy, dz);
+          const check = (k: number) => {
+            const j = across[k] ?? 0;
+            const dx = (x[j] ?? 0) - (x[i] ?? 0);
+            if (Math.abs(dx) > ri * 1.6 + largest) return false;
+            const [dy, dz] = [(y[j] ?? 0) - (y[i] ?? 0), (z[j] ?? 0) - (z[i] ?? 0)];
+            const far = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
             const gap = far - ri - (r[j] ?? 0);
-            if (gap > ri * 0.6) continue;
-            found.push([dx / far, dy / far, dz / far, Math.max(0, 1 - gap / (ri * 0.6))]);
-          }
+            if (gap <= ri * 0.6 && found.length < 12)
+              found.push([dx / far, dy / far, dz / far, Math.max(0, 1 - gap / (ri * 0.6))]);
+            return true;
+          };
+          const k = place[i] ?? 0;
+          for (let left = k - 1; left >= 0 && check(left); left--);
+          for (let right = k + 1; right < n && check(right); right++);
           found.sort((a, b) => b[3] - a[3]);
           for (let k = 0; k < Math.min(shading, found.length); k++)
             numbers.set(found[k] ?? [0, 0, 0, 0], base + 8 + k * 4);
