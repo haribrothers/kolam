@@ -483,12 +483,12 @@ export const lightPainter = <S extends LightLook>(
       const { clientWidth = 1, clientHeight = 1 } = canvas.parentElement ?? {};
       const colors = part.colors(settings).map((): [number, number, number] => [128, 128, 128]);
       const first = clientWidth * clientHeight < small ? 0 : eases.length - 1;
-      const draw = (step: number) => {
+      const draw = (step: number, dark = true) => {
         eased = step;
         const ratio = pixelRatio() * share(settings.quality, step);
         const scene: BackgroundScene<S> = {
           settings,
-          palette: { ground: [0, 0, 0], text: [0, 0, 0], muted: [0, 0, 0], dark: true, colors },
+          palette: { ground: [0, 0, 0], text: [0, 0, 0], muted: [0, 0, 0], dark, colors },
           width: Math.max(1, clientWidth),
           height: Math.max(1, clientHeight),
           ratio,
@@ -522,6 +522,10 @@ export const lightPainter = <S extends LightLook>(
         return false;
       };
       while (step > 0 && (await keeps(step - 1))) step--;
+      // On a light page colour is laid on in another way than on a dark one. Without a graphics card
+      // the browser gets each way ready the first time it is used, which holds up the page for a
+      // moment, so both are drawn here, while the canvas is still out of the page.
+      await draw(step, false);
       eased = step;
       fresh = true;
     },
