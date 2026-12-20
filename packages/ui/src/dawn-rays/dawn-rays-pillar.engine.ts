@@ -20,6 +20,7 @@ type Look = DawnRaysLook & LightLook;
 // heights. uStrand: the twist, the detail, how far it has turned and how far the strands have
 // streamed. uOpen: how far up it is lit and how wide it has opened. A click's surge rises up it
 // and softens away; the oldest of three fades before a fourth takes its place.
+// The strands are worked out only where the pillar is, as most of the box lies outside it.
 const pillar = `${lightFragment}${noiseKit}
 uniform vec4 uColumn, uStrand;
 uniform vec2 uOpen;
@@ -29,9 +30,9 @@ void main() {
   vec2 d = p - vec2(uColumn.x, 0.5);
   float along = d.x * s + d.y * c, w = max(uColumn.y * uOpen.y, 1e-4);
   float x = (d.x * c - d.y * s) / w;
-  float count = 3.0 + floor(uStrand.y * 6.0), hot = 0.0, glass = 0.0, px = 1.0 / uResolution.y;
+  float count = 3.0 + floor(uStrand.y * 6.0), hot = 0.0, glass = 0.0, threads = 0.0, px = 1.0 / uResolution.y;
   for (float k = 0.0; k < 9.0; k++) {
-    if (k >= count) break;
+    if (k >= count || abs(x) > 1.5) break;
     float phase = k * TAU / count + uStrand.z;
     float turns = (2.0 + 5.0 * uStrand.x) * (0.75 + 0.5 * fract(k * 0.618));
     float a = along * turns + phase;
@@ -43,8 +44,10 @@ void main() {
     hot += exp(-off * off / (thin * thin)) * (0.5 + 0.5 * facing) * stream;
     glass += exp(-off / (w * 0.16)) * (0.55 + 0.45 * facing) * 0.8 / count;
   }
-  float n = soft(vec2(x * 5.0 + uStrand.z * 1.5, along * 1.8 - uStrand.w), 1);
-  float threads = uStrand.y * pow(1.0 - abs(n * 2.0 - 1.0), 8.0) * 0.4;
+  if (abs(x) < 1.5) {
+    float n = soft(vec2(x * 5.0 + uStrand.z * 1.5, along * 1.8 - uStrand.w), 1);
+    threads = uStrand.y * pow(1.0 - abs(n * 2.0 - 1.0), 8.0) * 0.4;
+  }
   float inside = smoothstep(1.5, 0.95, abs(x));
   float body = exp(-x * x * 1.4), halo = exp(-x * x * 0.4) * 0.1;
   vec3 hue = ramp(clamp(0.5 + along * 0.75, 0.0, 1.0));

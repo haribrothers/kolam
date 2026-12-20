@@ -265,6 +265,9 @@ export function createDawnRays(
 
   return {
     ownQuiet: true,
+    // Soft light loses nothing drawn at fewer pixels, so it is drawn at fewer from the start, and
+    // a computer without a graphics card keeps up; the dust's crisp specks keep a few more.
+    detail: ({ dust: on }) => (on ? 0.7 : 0.6),
     colors: ({ color, color2, color3, colors, dust: on, dustColor }) =>
       [
         ...[color, color2, color3].slice(0, Math.min(3, Math.max(1, colors))),
