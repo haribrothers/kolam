@@ -16,21 +16,22 @@ const inner = 2;
 /** How far the eye stands in front of the box, in box heights. */
 const eye = 2.6;
 /** Texels kept for each ball, and balls in a row of the texture. */
-const texels = 6;
+const texels = 5;
 const row = 64;
 /** The nearest balls each one is shaded by. */
-const shading = 4;
+const shading = 3;
 
 const finishes = ["satin", "matte", "gloss", "frosted", "metal"];
 
 // Each ball is a square turned to face the eye; a shadow on the floor is the same square flattened
-// under it, and the ball of light the pointer carries is a larger one.
+// under it, and the ball of light the pointer carries is a larger one. All that is the same across
+// a ball is worked out here once, so each pixel only does what changes across it.
 const place = `${lightKit}
 uniform highp sampler2D uBalls;
 uniform vec4 uView;
 uniform vec3 uLamp;
 out vec2 vQ;
-flat out vec4 vMore, vNear[${shading}];
+flat out vec4 vBall, vMore, vNear[${shading}];
 flat out vec3 vToLamp;
 void main() {
   int piece = gl_VertexID / 6;
@@ -45,68 +46,72 @@ void main() {
   vQ = (vec2(k % 2, k / 2) * 2.0 - 1.0) * grow;
   vec2 p = middle + vQ * a.w * s * (b.w == 2.0 ? vec2(1.0, 0.3) : vec2(1.0));
   gl_Position = vec4(p.x / uView.w * 2.0 - 1.0, 1.0 - p.y * 2.0, 0, 1);
+  // Its colour, and one pixel's width across it, for a smooth edge.
+  vBall = vec4(ramp(b.x), 1.5 / (a.w * s * uResolution.y));
   vMore = b;
-  vToLamp = uLamp - a.xyz;
+  vToLamp = normalize(uLamp - a.xyz);
 }`;
 
 // A ball is shaded as a sphere: a lit top, a dark underside, a shine that suits its finish, and a
-// soft dark where it touches its neighbours or the floor. Metal shows a simple room: a bright window
-// above, a dark floor. On a light ground the balls are paint, so their dark side stays coloured.
+// soft dark where it touches its neighbours or the floor. Metal mirrors a soft room: a bright sky
+// above, a blurred horizon, a warm glow off the floor below, one sharp highlight and a dark rim. On a
+// light ground the balls are paint, so their dark side stays coloured.
 const shade = `${lightFragment}
 in vec2 vQ;
-flat in vec4 vMore, vNear[${shading}];
+flat in vec4 vBall, vMore, vNear[${shading}];
 flat in vec3 vToLamp;
 uniform vec4 uLook;
 uniform vec3 uKey, uLampColor;
-vec3 sky(vec3 r) {
-  float up = -r.y;
-  vec3 c = mix(vec3(0.05), vec3(0.55), smoothstep(-0.35, 0.25, up));
-  c += smoothstep(0.55, 0.9, up) * smoothstep(0.7, 0.2, abs(r.x)) * 1.4;
-  return c + exp(-pow((up + 0.05) * 9.0, 2.0)) * 0.6;
-}
 void main() {
-  float d = length(vQ), px = fwidth(vQ.x), kind = vMore.w;
+  float d2 = dot(vQ, vQ), kind = vMore.w;
   if (kind == 1.0) {
-    float glow = exp(-d * d * 1.6) * 0.55 + smoothstep(0.42, 0.18, d);
+    float d = sqrt(d2), glow = exp(-d2 * 1.6) * 0.55 + smoothstep(0.42, 0.18, d);
     vec3 c = mix(uLampColor, vec3(1), smoothstep(0.42, 0.0, d)) * glow * vMore.y;
     float a = min(1.0, glow * vMore.y);
     o = uDark > 0.5 ? vec4(c, a * 0.6) : vec4(uLampColor * a * 0.7, a * 0.7);
     return;
   }
   if (kind == 2.0) {
-    float a = exp(-d * d * 2.6) * vMore.z * uLook.y * 0.45;
-    o = vec4(0, 0, 0, a);
+    o = vec4(0, 0, 0, exp(-d2 * 2.6) * vMore.z * uLook.y * 0.45);
     return;
   }
-  float edge = smoothstep(1.0, 1.0 - 1.5 * px, d);
-  if (edge <= 0.0) discard;
-  vec3 n = vec3(vQ, -sqrt(max(0.0, 1.0 - d * d)));
-  vec3 v = vec3(0, 0, -1), l = normalize(vec3(-0.5, -0.85, -0.6));
-  vec3 base = ramp(vMore.x);
-  float diffuse = max(dot(n, l), 0.0), wrap = (dot(n, l) + 0.4) / 1.4;
-  float near = 0.0;
-  for (int i = 0; i < ${shading}; i++) near += vNear[i].w * pow(max(dot(n, vNear[i].xyz), 0.0), 2.0);
-  near += vMore.z * pow(max(n.y, 0.0), 2.0);
+  if (d2 >= 1.0) discard;
+  float a = smoothstep(1.0, 1.0 - vBall.w, sqrt(d2));
+  vec3 n = vec3(vQ, -sqrt(1.0 - d2)), base = vBall.rgb;
+  float lit = dot(n, vec3(-0.45, -0.75, -0.5)), diffuse = max(lit, 0.0), wrap = (lit + 0.4) / 1.4;
+  float near = 0.0, t;
+  for (int i = 0; i < ${shading}; i++) {
+    t = max(dot(n, vNear[i].xyz), 0.0);
+    near += vNear[i].w * t * t;
+  }
+  t = max(n.y, 0.0);
+  near += vMore.z * t * t;
   float hide = 1.0 - uLook.y * 0.8 * min(near, 1.0);
   float under = mix(1.0, 0.35 + 0.65 * smoothstep(0.9, -0.4, n.y), uLook.y);
-  float nh = max(dot(n, normalize(l + v)), 0.0), rim = pow(1.0 - max(-n.z, 0.0), 3.0);
-  vec3 key = uKey * uLook.z;
+  float nh = max(dot(n, vec3(-0.27, -0.45, -0.85)), 0.0), rim = 1.0 + n.z;
+  rim *= rim * rim;
+  vec3 key = uKey * uLook.z, c;
   int finish = int(uLook.x);
-  vec3 c;
-  float a = 1.0;
   if (finish == 1) c = base * (0.1 + 0.95 * diffuse) + key * pow(nh, 6.0) * 0.05;
   else if (finish == 2) c = base * (0.06 + 0.85 * diffuse) + key * (pow(nh, 260.0) * 2.4 + pow(nh, 30.0) * 0.2) + rim * 0.35 * key;
   else if (finish == 3) {
     c = base * (0.3 + 0.55 * wrap) + mix(base, vec3(1), 0.5) * rim * 1.1 + key * pow(nh, 12.0) * 0.3;
-    a = 0.8 + 0.2 * rim;
-  } else if (finish == 4) c = base * sky(reflect(v, n)) * 1.5 + key * pow(nh, 90.0) * 1.6;
-  else c = base * (0.14 + 0.88 * wrap) + key * pow(nh, 34.0) * 0.5 + base * rim * 0.25;
+    a *= 0.8 + 0.2 * rim;
+  } else if (finish == 4) {
+    // The eye looks a little down into the box, so the horizon bends across the ball.
+    vec3 r = reflect(normalize(vec3(0, 0.3, 1)), n);
+    float up = -r.y, sky = smoothstep(-0.1, 1.0, up);
+    vec3 above = base * (0.6 + 0.7 * sky) + sky * sky * 0.15;
+    vec3 below = base * vec3(1, 0.75, 0.5) * (0.12 + 0.4 * smoothstep(-0.2, -1.0, up));
+    c = mix(below, above, smoothstep(-0.3, 0.12, up)) * (1.0 - 0.8 * (1.0 + n.z) * (1.0 + n.z));
+    c += key * pow(nh, 220.0) * 2.4;
+  } else c = base * (0.14 + 0.88 * wrap) + key * pow(nh, 34.0) * 0.5 + base * rim * 0.25;
   c *= hide * under;
   if (uDark < 0.5) c = mix(c, base * (0.55 + 0.45 * wrap), 0.35);
-  vec3 toLamp = normalize(vToLamp);
-  float lit = vMore.y;
-  c += uLampColor * lit * (max(dot(n, toLamp), 0.0) * base * 1.1 + pow(max(dot(n, normalize(toLamp + v)), 0.0), 50.0));
-  a *= edge;
+  if (vMore.y > 0.0) {
+    t = pow(max(dot(n, normalize(vToLamp - vec3(0, 0, 1))), 0.0), 50.0);
+    c += uLampColor * vMore.y * (max(dot(n, vToLamp), 0.0) * base * 1.1 + t);
+  }
   o = vec4(c * a, a);
 }`;
 
@@ -459,7 +464,9 @@ const paintBox = (gl: WebGL2RenderingContext) => {
       };
       const above = (i: number) => 1 - (y[i] ?? 0) - (r[i] ?? 0);
       const floorOf = (i: number) => Math.max(0, 1 - above(i) / ((r[i] ?? 1) * 0.8));
-      if (!dark) for (const i of order) put(i, 2, 0, Math.max(0, 1 - above(i) * 3));
+      // Only a ball near the floor casts a shadow that shows.
+      if (!dark)
+        for (const i of order) if (above(i) < 0.33) put(i, 2, 0, Math.max(0, 1 - above(i) * 3));
       // The ball of light goes in among the others at its own depth, once.
       let lampDone = lamp <= 0.02;
       const putLamp = () => {
@@ -534,7 +541,14 @@ const paintBox = (gl: WebGL2RenderingContext) => {
   };
 };
 
-/** Draws the box of balls, or nothing without WebGL2. */
-export const createBox = litPainter(paintBox, start, { rest: 20, floor: 0.6, gap: 0.5 }, (look) => [
-  look.lightColor,
-]);
+/**
+ * Draws the box of balls, or nothing without WebGL2. Smooth balls with edges drawn over a pixel
+ * lose nothing at a little over half the pixels, which a computer without a graphics card needs to
+ * keep up with a full box of them lying in front of one another.
+ */
+export const createBox = litPainter(
+  paintBox,
+  start,
+  { rest: 20, floor: 0.6, most: 0.56, gap: 0.5 },
+  (look) => [look.lightColor],
+);
