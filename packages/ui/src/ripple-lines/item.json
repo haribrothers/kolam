@@ -4,15 +4,27 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Ripple lines",
-  "summary": "Fine parallel lines that swell in slow waves, or drift loose and cross each other, drawn on a canvas.",
+  "summary": "Fine lines of light in two modes: a field of slanted lines that a bright band swells and the pointer bends, or crossing ribbons that pinch and fan out. Drawn with WebGL2, with only the mode shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass", "spring-net"],
   "meta": {
     "family": "backgrounds",
     "group": "shaders",
-    "tags": [],
-    "reducedMotion": "The lines hold one still frame.",
-    "keywords": ["lines", "ripple", "swell", "strings", "line art", "water"]
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame. The pointer and clicks do nothing.",
+    "keywords": [
+      "lines",
+      "ripple",
+      "swell",
+      "strings",
+      "line art",
+      "water",
+      "threads",
+      "curtain",
+      "ribbon",
+      "shader",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",
