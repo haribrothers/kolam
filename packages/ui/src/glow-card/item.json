@@ -9,7 +9,7 @@
   "uses": ["background", "light-pass"],
   "meta": {
     "family": "cards",
-    "tags": ["pointer", "particles", "webgl"],
+    "tags": ["pointer"],
     "reducedMotion": "The glow stays centred and doesn't follow the pointer. The dots show at once and don't twinkle.",
     "keywords": ["spotlight", "hover glow", "pointer light", "dots", "shimmer", "card", "effect"]
   },

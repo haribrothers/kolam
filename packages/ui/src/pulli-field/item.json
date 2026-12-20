@@ -10,7 +10,7 @@
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
-    "tags": ["particles", "pointer", "webgl"],
+    "tags": ["particles"],
     "reducedMotion": "Every dot rests in the dot colour and no waves or click ripples run. A lens stays where it is.",
     "keywords": [
       "background",
