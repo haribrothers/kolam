@@ -7,6 +7,10 @@ import { quietControls } from "../../system/quiet-controls.ts";
 const share = (most = 1) => z.number().min(0).max(most).multipleOf(0.05);
 
 export const controls = z.object({
+  quality: z
+    .enum(["low", "medium", "high"])
+    .default("medium")
+    .meta({ label: "Quality", group: "Shape" }),
   origin: z
     .enum(["top", "corner", "side", "horizon", "pillar"])
     .default("top")
@@ -41,6 +45,29 @@ export const controls = z.object({
     .default(1)
     .meta({ label: "Ray width", group: "Shape" }),
   softness: share().default(0.8).meta({ label: "Softness", group: "Shape" }),
+  pillarWidth: z
+    .number()
+    .min(0.08)
+    .max(0.5)
+    .multipleOf(0.01)
+    .default(0.25)
+    .meta({ label: "Pillar width", group: "Shape" }),
+  pillarHeight: z
+    .number()
+    .min(0.3)
+    .max(1)
+    .multipleOf(0.05)
+    .default(1)
+    .meta({ label: "Pillar height", group: "Shape" }),
+  angle: z
+    .number()
+    .int()
+    .min(-45)
+    .max(45)
+    .default(25)
+    .meta({ label: "Angle", group: "Shape", unit: "°" }),
+  twist: share().default(0.5).meta({ label: "Twist", group: "Shape" }),
+  detail: share().default(0.5).meta({ label: "Detail", group: "Shape" }),
   color: z
     .enum(colorTokens)
     .default("accent")
@@ -65,11 +92,45 @@ export const controls = z.object({
     .default(0.35)
     .meta({ label: "Fade", group: "Light" }),
   saturation: share(1.5).default(1).meta({ label: "Saturation", group: "Light" }),
+  bloom: share().default(0.5).meta({ label: "Bloom", group: "Light" }),
+  grain: share().default(0.15).meta({ label: "Grain", group: "Light" }),
+  dust: z.boolean().default(false).meta({ label: "Dust", group: "Dust" }),
+  dustCount: z
+    .number()
+    .int()
+    .min(200)
+    .max(4000)
+    .multipleOf(100)
+    .default(2500)
+    .meta({ label: "Dust specks", group: "Dust" }),
+  dustSize: z
+    .number()
+    .min(0.5)
+    .max(4)
+    .multipleOf(0.1)
+    .default(1.5)
+    .meta({ label: "Dust size", group: "Dust", unit: "px" }),
+  dustColor: z
+    .enum(colorTokens)
+    .default("foreground")
+    .meta({ label: "Dust colour", group: "Dust", control: "color-token" }),
+  sparkle: share().default(0.6).meta({ label: "Sparkle", group: "Dust" }),
+  sparkleSize: z
+    .number()
+    .int()
+    .min(40)
+    .max(400)
+    .multipleOf(10)
+    .default(140)
+    .meta({ label: "Sparkle size", group: "Dust", unit: "px" }),
   speed: share(3).default(0.6).meta({ label: "Speed", group: "Movement" }),
   sweep: share().default(0.15).meta({ label: "Sweep", group: "Movement" }),
   breathing: z.boolean().default(false).meta({ label: "Breathing", group: "Movement" }),
   shimmer: share().default(0).meta({ label: "Shimmer", group: "Movement" }),
   waver: share().default(0).meta({ label: "Waver", group: "Movement" }),
+  turn: share().default(0.3).meta({ label: "Turn", group: "Movement" }),
+  flow: share().default(0.5).meta({ label: "Flow", group: "Movement" }),
+  paused: z.boolean().default(false).meta({ label: "Paused", group: "Movement" }),
   followPointer: z.boolean().default(true).meta({ label: "Follow pointer", group: "Pointer" }),
   pointerPull: share().default(0.35).meta({ label: "Pointer pull", group: "Pointer" }),
   pointerShadow: z.boolean().default(false).meta({ label: "Pointer shadow", group: "Pointer" }),
