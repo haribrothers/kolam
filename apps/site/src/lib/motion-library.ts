@@ -156,5 +156,9 @@ export const movedLibraryPages: Readonly<Record<string, string>> = {
   "/effects/kolam-pattern": "/interactions/kolam-pattern",
   "/effects/liquid-glass": "/interactions/glass-refraction",
   "/backgrounds/beam-lines": "/effects/beam-lines",
+};
+
+/** The playgrounds of pages that moved since their playground was published, which redirect the same way. */
+export const movedPlaygrounds: Readonly<Record<string, string>> = {
   "/backgrounds/beam-lines/playground": "/effects/beam-lines/playground",
 };
