@@ -156,15 +156,19 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
     await expect
       .poll(async () => spread(await view(field, 96, 48)), { timeout: 5_000 })
       .toBeGreaterThan(0.5);
+    // The streaks light patches the sky behind them left dark: the share of patches brighter than
+    // they were before the click. The glow of the far sky is the same in both, so it doesn't count.
     const sky = await view(field, 96, 48);
+    const lit = (now: number[]) =>
+      now.filter((value, i) => value > (sky.light[i] ?? 0) + 15).length / now.length;
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(400);
-    const streaked = await view(field, 96, 48);
-    expect(filled(streaked.light, 30)).toBeGreaterThan(filled(sky.light, 30) * 1.5);
+    const streaked = lit((await view(field, 96, 48)).light);
+    expect(streaked).toBeGreaterThan(0.1);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
     await expect
-      .poll(async () => filled((await view(field, 96, 48)).light, 30), { timeout: 6_000 })
-      .toBeLessThan(filled(streaked.light, 30));
+      .poll(async () => lit((await view(field, 96, 48)).light), { timeout: 6_000 })
+      .toBeLessThan(streaked * 0.5);
   });
 
   test("flakes: crisp pixel snow with dark between, and drifts along the bottom with accumulate", async ({

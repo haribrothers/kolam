@@ -3,7 +3,7 @@ import { controls } from "../../../packages/ui/src/dawn-rays/controls";
 import { controlsByStyle, controlsWith } from "../../../packages/ui/src/dawn-rays/looks";
 import { dawnRaysHomes, dawnRaysPresets } from "../../../packages/ui/src/dawn-rays/presets";
 import { libraryViewport } from "./support/library-rules";
-import { apart, lightness, patches } from "./support/patches";
+import { apart, drawing, lightness, patches } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
 const homes = {
@@ -108,6 +108,9 @@ test.describe("US-MOT-72 dawn-rays: the pillar and the dust", () => {
     );
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
+    // While it times the graphics card it is out of sight and doesn't hear clicks, which on a busy
+    // computer can take longer than all the clicks below.
+    await drawing(field);
     const before = await view(field);
     // On a busy computer a surge can be over before a picture of it is taken, so it's clicked
     // again for each one.
