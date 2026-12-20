@@ -12,6 +12,8 @@ export function recordGl() {
   const log = {
     draws: 0,
     instances: 0,
+    /** Corners of the last run of triangles, other than one that covers a whole sheet. */
+    corners: 0,
     /** How many points the last draw of points had. */
     points: 0,
     uniforms: {} as Record<string, number[]>,
@@ -72,6 +74,7 @@ export function recordGl() {
           return (kind: unknown, _first: number, count: number) => {
             log.draws++;
             if (kind === "POINTS") log.points = count;
+            if (kind === "TRIANGLES" && count > 3) log.corners = count;
           };
         if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;

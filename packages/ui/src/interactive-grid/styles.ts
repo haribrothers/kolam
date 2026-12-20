@@ -232,7 +232,7 @@ export interface InteractiveGridProps extends Omit<ComponentProps<"div">, "color
   autoRipple?: "center" | "random" | "none";
   /**
    * Seconds between two rings of its own.
-   * @default 3
+   * @default 2
    */
   rippleEvery?: number;
   /**
@@ -447,7 +447,7 @@ export const interactiveGridDefaults: InteractiveGridLook = {
   wander: true,
   twinkle: 0,
   autoRipple: "center",
-  rippleEvery: 3,
+  rippleEvery: 2,
   rippleSpeed: 1,
   rippleSize: 1,
   rippleStrength: 1,

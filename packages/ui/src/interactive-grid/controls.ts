@@ -209,7 +209,7 @@ export const controls = z.object({
     .min(1)
     .max(10)
     .multipleOf(0.1)
-    .default(3)
+    .default(2)
     .meta({ label: "Ring every", group: "Movement", unit: "s" }),
   rippleSpeed: z
     .number()

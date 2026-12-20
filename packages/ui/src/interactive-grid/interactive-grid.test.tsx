@@ -197,7 +197,7 @@ describe("US-MOT-28 InteractiveGrid", () => {
 
   /** The cells an effect that places them one by one has drawn: place, turn, light and size. */
   const placed = ({ log }: ReturnType<typeof at>) =>
-    Array.from({ length: log.instances }, (_, i) => {
+    Array.from({ length: log.corners / 6 }, (_, i) => {
       const [x = 0, y = 0, turn = 0, light = 0, wide = 0, high = 0] = log.numbers.subarray(
         i * 8,
         i * 8 + 8,

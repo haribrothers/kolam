@@ -106,22 +106,48 @@ export const numberSheet = (gl: WebGL2RenderingContext) => {
 /** Pieces in one row of the texture that tells the shader about them. */
 const sheetRow = 256;
 
-/** Draws many small pieces at once: 8 numbers for each, which the vertex shader reads as two pixels. */
+/**
+ * Draws many small pieces at once: 8 numbers for each, which the vertex shader reads as two pixels.
+ * Each is two triangles, so six of `gl_VertexID`. All are one run of triangles and not copies of one
+ * piece: without a graphics card each copy costs as much to start as a drawing of its own.
+ */
 export const markSheet = (gl: WebGL2RenderingContext) => {
   const sheet = numberSheet(gl);
   let numbers = new Float32Array(0);
   return {
-    numbers(count: number): Float32Array {
+    /** Makes room for so many pieces. */
+    room(count: number) {
       const size = Math.ceil(count / sheetRow) * sheetRow * 8;
       if (numbers.length !== size) numbers = new Float32Array(size);
-      return numbers;
+    },
+    /** Sets a piece's numbers one by one, as a list for each of thousands of pieces would cost more than the rest of a frame. */
+    put(
+      piece: number,
+      a: number,
+      b: number,
+      c: number,
+      d: number,
+      e: number,
+      f: number,
+      g: number,
+      h: number,
+    ) {
+      const at = piece * 8;
+      numbers[at] = a;
+      numbers[at + 1] = b;
+      numbers[at + 2] = c;
+      numbers[at + 3] = d;
+      numbers[at + 4] = e;
+      numbers[at + 5] = f;
+      numbers[at + 6] = g;
+      numbers[at + 7] = h;
     },
     draw(count: number) {
       sheet.put(numbers, sheetRow * 2, numbers.length / sheetRow / 8);
       // Pieces that overlap keep the brighter of the two, so a line they share stays even.
       gl.enable(gl.BLEND);
       gl.blendEquation(gl.MAX);
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count);
+      gl.drawArrays(gl.TRIANGLES, 0, count * 6);
       gl.blendEquation(gl.FUNC_ADD);
     },
     release: sheet.release,

@@ -53,7 +53,7 @@ void main() {
   Cell c = cellAt(g);
   float crest = clamp(vWater.z, 0.0, 1.0), trough = clamp(-vWater.z * 2.2, 0.0, 1.0);
   crest *= crest * (3.0 - 2.0 * crest);
-  float rest = uRest.x * vignette() * (1.0 - 0.93 * trough) * uOpen;
+  float rest = uRest.x * rimOf(at()) * (1.0 - 0.93 * trough) * uOpen;
   vec3 hue = hueOf(1.0 - crest);
   if (uKind.x == 4.0) {
     vec2 slope = clamp(vec2(dFdx(vWater.z), -dFdy(vWater.z)) * uResolution.y * 0.12, -1.0, 1.0);
@@ -121,5 +121,5 @@ export const createRipple = gridPainter(
     };
   },
   // It opens on a ring that has just left the middle.
-  { rest: 21.7, wave: 4 },
+  { rest: 20.7, wave: 4 },
 );

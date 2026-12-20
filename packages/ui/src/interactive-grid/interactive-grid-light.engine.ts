@@ -79,7 +79,7 @@ void main() {
   if (net && side.x < px * 4.0) heat = max(heat, heatOf(cellAt(g + outward(c.q, c.up) * (2.0 * side.x + 0.04)).id));
   float far = length(p - vec2(0.5 * uResolution.x / uResolution.y, 0.5));
   float in_ = uOpen < 1.0 ? smoothstep(0.0, 0.2, uOpen * 1.5 - far - 0.2 * rnd(ivec3(c.id, 2))) : 1.0;
-  float rest = uRest.x * vignette() * in_;
+  float rest = uRest.x * rimOf(at()) * in_;
   vec3 hue = hueOf(uRainbow > 0.5 ? far * 1.6 : 1.0 - heat);
   if (uKind.x == 4.0) {
     o = shineCube(cube(c.q, vec2(0.5, -0.42) * (1.0 + 0.35 * own), px, uInk.x, uCube.z), own * in_, own * own * 0.6, hue, rest);

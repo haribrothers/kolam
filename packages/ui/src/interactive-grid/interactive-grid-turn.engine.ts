@@ -14,10 +14,9 @@ float segment(vec2 p, vec2 a, vec2 b) {
 }
 void main() {
   float px = 0.5 * (length(dFdx(vQ)) + length(dFdy(vQ)));
-  float heat = vState.w, rest = uRest.x * vignette() * vMore.y;
-  vec3 hue = hueOf(uRainbow > 0.5 ? vState.z / 3.14159 : 1.0 - heat);
+  float heat = vState.w, rest = uRest.x * vRim * vMore.y;
   if (uKind.x == 4.0) {
-    o = shineCube(cube(vQ, vState.xy, px, uInk.x, uCube.z), heat * vMore.y, vMore.x, hue, rest);
+    o = shineCube(cube(vQ, vState.xy, px, uInk.x, uCube.z), heat * vMore.y, vMore.x, vHue, rest);
     return;
   }
   float lit = heat * vMore.y, wide = uInk.x * (1.0 + 0.9 * heat);
@@ -35,7 +34,8 @@ void main() {
       far = min(far, min(segment(q, vec2(long_, 0), vec2(long_ - 0.2, 0.15)), segment(q, vec2(long_, 0), vec2(long_ - 0.2, -0.15))) - thick);
     m = vec2(clamp(0.5 - far / px, 0.0, 1.0) * broken(0.5 * q.x / long_, px), 0);
   }
-  o = shine(m, lit, heat * heat * 0.8, hue, min(rest, 1.0));
+  if (m.x + m.y <= 0.0) discard;
+  o = shine(m, lit, heat * heat * 0.8, vHue, min(rest, 1.0));
 }`;
 
 /** How far apart two turns of a cell are that look the same. */
@@ -52,7 +52,7 @@ const stride = 6;
 
 export const createTurn = gridPainter(
   (gl, program) => {
-    const marks = program(turn, marksVertex());
+    const marks = program(turn, marksVertex("a.z / 3.14159"));
     const sheet = markSheet(gl);
     const clock = springClock();
     const cells = cellField(stride);
@@ -151,17 +151,15 @@ export const createTurn = gridPainter(
         }
         aged = rings.map(({ front }) => front);
 
-        const numbers = sheet.numbers(count);
+        sheet.room(count);
         const round = look.cell === "dot" || (look.cell === "shape" && look.shape === "circle");
         // Cells that turn need room for their corners.
         const size = look.cell === "line" ? 1 : look.cell === "dot" ? 1.5 : 0.7;
         const middle = apply(lattice.to, [scene.width / scene.height / 2, 0.5]);
         for (let i = 0; i < count; i++) {
-          const [x = 0, y = 0, up = 1] = places.subarray(i * 3, i * 3 + 3);
-          const [angle = 0, , light = 0, level = 0, , full = 0] = state.subarray(
-            i * stride,
-            (i + 1) * stride,
-          );
+          const [x, y] = [places[i * 3] ?? 0, places[i * 3 + 1] ?? 0];
+          const own = i * stride;
+          const [angle, light] = [state[own] ?? 0, state[own + 2] ?? 0];
           const long =
             look.cell === "line"
               ? look.markLength * (1 + look.stretch * 0.45 * light) * 1.2
@@ -171,25 +169,25 @@ export const createTurn = gridPainter(
           const far = Math.hypot(x - middle[0], y - middle[1]) * lattice.cell;
           const shown = open < 1 ? Math.min(1, Math.max(0, (open * 1.5 - far) * 4)) : 1;
           const flat = look.cell === "line" ? 1 : long;
-          numbers.set(
-            cubes
-              ? [x, y, 0, light, angle, level, full, shown]
-              : [
-                  x + Math.cos(angle) * aside,
-                  y + Math.sin(angle) * aside,
-                  round ? 0 : angle,
-                  light,
-                  long * shown,
-                  flat,
-                  up,
-                  shown,
-                ],
-            i * 8,
-          );
+          if (cubes)
+            sheet.put(i, x, y, 0, light, angle, state[own + 3] ?? 0, state[own + 5] ?? 0, shown);
+          else
+            sheet.put(
+              i,
+              x + Math.cos(angle) * aside,
+              y + Math.sin(angle) * aside,
+              round ? 0 : angle,
+              light,
+              long * shown,
+              flat,
+              places[i * 3 + 2] ?? 1,
+              shown,
+            );
         }
         ready(marks, {
           uCells: 0,
-          uRoom: cubes ? 1.5 : 1.12,
+          // A cube never reaches past this, however it is turned.
+          uRoom: cubes ? 1.28 : 1.12,
           uMark: ["line", "arrow", "needle"].indexOf(look.mark),
         });
         sheet.draw(count);

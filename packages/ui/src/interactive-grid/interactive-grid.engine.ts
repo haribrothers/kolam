@@ -36,7 +36,7 @@ type Values = Record<string, number | number[]>;
  *   an arc in it, like a cement floor tile.
  * - `cube` is a solid cube seen from the front, turned by `turn` about the upright and the level
  *   axis: how much of an edge covers the place, how much of a face, and how lit that face is. Its
- *   eight corners are put in perspective, and each face that looks this way is measured from its
+ *   eight corners are put in perspective, and each face that looks this way, which is three at most, is measured from its
  *   sides, going round its four corners and back to the first.
  */
 const cellKit = `
@@ -94,9 +94,10 @@ vec3 cube(vec2 q, vec2 turn, float px, float wide, float near) {
   vec3 X = vec3(c.x, s.x * s.y, -s.x * c.y), Y = vec3(0, c.y, s.y), Z = vec3(s.x, -c.x * s.y, c.x * c.y);
   vec3 seen = vec3(0);
   for (int f = 0; f < 6; f++) {
-    float way = f < 3 ? 1.0 : -1.0;
     int a = f % 3;
-    vec3 n = way * (a == 0 ? X : a == 1 ? Y : Z), u = a == 0 ? Y : a == 1 ? Z : X, v = cross(n, u);
+    vec3 n = (f < 3 ? 1.0 : -1.0) * (a == 0 ? X : a == 1 ? Y : Z);
+    if (n.z <= half_ * near) continue;
+    vec3 u = a == 0 ? Y : a == 1 ? Z : X, v = cross(n, u);
     float least = 9.0;
     vec2 last = vec2(0);
     for (int i = 0; i < 5; i++) {
@@ -126,21 +127,23 @@ vec3 cube(vec2 q, vec2 turn, float px, float wide, float near) {
 // Turns the colour about the line from black to white. The rim of the box is dimmer, so the grid
 // never ends at a hard edge. A cube's faces are solid and stay dark near the light, so its edges
 // draw it; "full" is how much light fills them.
-const shineKit = `${cellKit}
-uniform vec4 uCube;
-uniform vec2 uRest;
+const hueKit = `
 uniform float uRainbow;
-uniform vec3 uFace, uEdge, uFill;
 vec3 hueOf(float t) {
   vec3 c = ramp(0.5 - 0.5 * cos(t * 3.14159));
   if (uRainbow < 0.5) return c;
   float a = t * 5.0 + uTime * 0.6;
   return clamp(c * cos(a) + cross(vec3(0.57735), c) * sin(a) + dot(c, vec3(0.33333)) * (1.0 - cos(a)), 0.0, 1.0);
 }
-float vignette() {
-  vec2 e = (at() - vec2(0.5 * uResolution.x / uResolution.y, 0.5)) / vec2(0.62 * uResolution.x / uResolution.y, 0.68);
+float rimOf(vec2 p) {
+  vec2 e = (p - vec2(0.5 * uResolution.x / uResolution.y, 0.5)) / vec2(0.62 * uResolution.x / uResolution.y, 0.68);
   return 1.0 - 0.85 * smoothstep(0.35, 1.05, length(e));
 }
+`;
+const shineKit = `${cellKit}
+uniform vec4 uCube;
+uniform vec2 uRest;
+uniform vec3 uFace, uEdge, uFill;
 vec4 ink(vec3 hue, float a, float hot) {
   a = min(a, 1.0);
   return uDark > 0.5 ? vec4(mix(hue, vec3(1), min(hot, 0.85)) * a, 1) : vec4(mix(hue, hue * 0.35, min(hot, 1.0)) * a, a);
@@ -161,7 +164,7 @@ vec4 shineCube(vec3 m, float heat, float full, vec3 hue, float rest) {
 // Which cell a place is in, and where in it. Hexagons stand in rows that are offset by half of
 // one, triangles point up and down in turn, and diamonds stand on their corners. Each has its
 // middle a third of the way up from its flat side.
-export const netFragment = () => `${lightFragment}${shineKit}
+export const netFragment = () => `${lightFragment}${hueKit}${shineKit}
 uniform vec3 uGrid[3];
 struct Cell { ivec2 id; vec2 q; float up; };
 vec2 grid(vec2 p) { vec3 g = mat3(uGrid[0], uGrid[1], uGrid[2]) * vec3(p, 1); return g.xy / g.z; }
@@ -199,21 +202,24 @@ vec2 middleOf(ivec2 id) {
 /**
  * The start of the two shaders that place cells one by one. Each cell is two pixels of \`uCells\`:
  * its place, its turn and its light, then how stretched it is each way, or how far a cube has
- * turned, and what is left for the effect.
+ * turned, and what is left for the effect. Its colour and how dim the rim of the box makes it are
+ * found here, once for a cell and not for each of its pixels. `rainbow` is where it is on a rainbow.
  */
-export const marksVertex = () => `${lightKit}
+export const marksVertex = (rainbow: string) => `${lightKit}${hueKit}
 uniform highp sampler2D uCells;
 uniform vec3 uBack[3];
 uniform vec2 uKind;
 uniform float uRoom;
 out vec2 vQ, vMore;
 flat out vec4 vState;
-flat out vec2 vPlace;
+flat out vec3 vHue;
+out float vRim;
 void main() {
   int wide = textureSize(uCells, 0).x;
-  ivec2 c = ivec2(gl_InstanceID * 2 % wide, gl_InstanceID * 2 / wide);
+  ivec2 c = ivec2(gl_VertexID / 6 * 2 % wide, gl_VertexID / 6 * 2 / wide);
   vec4 a = texelFetch(uCells, c, 0), b = texelFetch(uCells, c + ivec2(1, 0), 0);
-  vec2 corner = vec2(gl_VertexID % 2, gl_VertexID / 2) * 2.0 - 1.0;
+  int k = abs(gl_VertexID % 6 - 2);
+  vec2 corner = vec2(k % 2, k / 2) * 2.0 - 1.0;
   vec2 q = corner * 0.5 * uRoom;
   vec2 d = uKind.x == 4.0 ? q : q * b.xy;
   d = mat2(cos(a.z), sin(a.z), -sin(a.z), cos(a.z)) * d;
@@ -222,12 +228,14 @@ void main() {
   vQ = q;
   vMore = b.zw;
   vState = vec4(b.xy, a.zw);
-  vPlace = a.xy;
+  vHue = hueOf(uRainbow > 0.5 ? ${rainbow} : 1.0 - a.w);
+  vRim = rimOf(p.xy / p.z);
 }`;
 export const marksFragment = () => `${lightFragment}${shineKit}
 in vec2 vQ, vMore;
 flat in vec4 vState;
-flat in vec2 vPlace;
+flat in vec3 vHue;
+in float vRim;
 `;
 
 const drifts: Record<InteractiveGridLook["drift"], Place> = {
