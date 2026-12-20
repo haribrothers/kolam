@@ -171,7 +171,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
       .toBeLessThan(streaked * 0.5);
   });
 
-  test("flakes: crisp pixel snow with dark between, and drifts along the bottom with accumulate", async ({
+  test("flakes: crisp square snowflakes with dark between, and drifts along the bottom with accumulate", async ({
     page,
   }) => {
     const field = await openAlone(page, "powder-drift", "style=flakes&quietZone=off");

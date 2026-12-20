@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Powder drift",
-  "summary": "Specks of kolam powder drifting behind a hero in your theme's colours. They move away from the pointer, and can fall as petals, shine as stars, gather into a flower ring or pile into a bowl as beads. Fuller styles fill a box with shaded balls you can throw, fly through the stars, fall as pixel snow or point dashes round a waving ring. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "summary": "Specks of kolam powder drifting behind a hero in your theme's colours. They move away from the pointer, and can fall as petals, shine as stars, gather into a flower ring or pile into a bowl as beads. Fuller styles fill a box with shaded balls you can throw, fly through the stars, fall as square snowflakes or point dashes round a waving ring. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background", "button", "light-pass", "spring-net"],
   "meta": {
