@@ -202,10 +202,6 @@ const move = (box: Box, look: PowderDriftLook, wide: number, hand: Hand) => {
   const near = hand.near ?? 0;
   const lamp = 0.09 * look.pointerSize;
   const pull = look.pointerStrength * near;
-  // The balls in order across the box, so each looks only at those near it from left to right.
-  let largest = 0;
-  for (let i = 0; i < n; i++) largest = Math.max(largest, r[i] ?? 0);
-  const order = Array.from({ length: n }, (_, i) => i);
   for (let sub = 0; sub < inner; sub++) {
     for (let i = 0; i < n; i++) {
       if (i === box.held) continue;
@@ -246,27 +242,12 @@ const move = (box: Box, look: PowderDriftLook, wide: number, hand: Hand) => {
       y[i] = (y[i] ?? 0) + (vy[i] ?? 0) * h;
       z[i] = (z[i] ?? 0) + (vz[i] ?? 0) * h;
     }
-    // They barely move in a step, so sorting by insertion is nearly free.
-    for (let a = 1; a < n; a++) {
-      const one = order[a] ?? 0;
-      const at = x[one] ?? 0;
-      let b = a - 1;
-      while (b >= 0 && (x[order[b] ?? 0] ?? 0) > at) {
-        order[b + 1] = order[b] ?? 0;
-        b--;
-      }
-      order[b + 1] = one;
-    }
-    for (let a = 0; a < n; a++) {
-      const i = order[a] ?? 0;
+    for (let i = 0; i < n; i++) {
       const ri = r[i] ?? 0;
-      for (let b = a + 1; b < n; b++) {
-        const j = order[b] ?? 0;
+      for (let j = i + 1; j < n; j++) {
         const rj = r[j] ?? 0;
         const reach = ri + rj;
         const dx = (x[j] ?? 0) - (x[i] ?? 0);
-        // Every ball further on lies further right, too far to touch.
-        if (dx > ri + largest + 0.01) break;
         if (dx > reach || dx < -reach) continue;
         const dy = (y[j] ?? 0) - (y[i] ?? 0);
         if (dy > reach || dy < -reach) continue;
@@ -438,16 +419,7 @@ const paintBox = (gl: WebGL2RenderingContext) => {
       const order = Array.from({ length: n }, (_, i) => i).sort(
         (a, b) => (z[b] ?? 0) - (z[a] ?? 0),
       );
-      // Across the box in order, so each ball looks for its neighbours only close by.
-      const across = Array.from({ length: n }, (_, i) => i).sort(
-        (a, b) => (x[a] ?? 0) - (x[b] ?? 0),
-      );
-      const place = new Int32Array(n);
-      across.forEach((i, k) => {
-        place[i] = k;
-      });
-      let largest = 0;
-      for (let i = 0; i < n; i++) largest = Math.max(largest, r[i] ?? 0);
+
       const dark = palette.dark;
       const pieces = n + (dark ? 0 : n) + (lamp > 0.02 ? 1 : 0);
       const size = Math.ceil(pieces / row) * row * texels * 4;
@@ -469,38 +441,35 @@ const paintBox = (gl: WebGL2RenderingContext) => {
           // The balls nearest it, by how close they come to touching.
           const ri = r[i] ?? 0;
           const found: [number, number, number, number][] = [];
-          const check = (k: number) => {
-            const j = across[k] ?? 0;
+          for (let j = 0; j < n && found.length < 12; j++) {
             const dx = (x[j] ?? 0) - (x[i] ?? 0);
-            if (Math.abs(dx) > ri * 1.6 + largest) return false;
+            // Most are too far across to matter, and cheap to pass over.
+            if (j === i || Math.abs(dx) > ri * 1.6 + 0.2) continue;
             const [dy, dz] = [(y[j] ?? 0) - (y[i] ?? 0), (z[j] ?? 0) - (z[i] ?? 0)];
             const far = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-6;
             const gap = far - ri - (r[j] ?? 0);
-            if (gap <= ri * 0.6 && found.length < 12)
+            if (gap <= ri * 0.6)
               found.push([dx / far, dy / far, dz / far, Math.max(0, 1 - gap / (ri * 0.6))]);
-            return true;
-          };
-          const k = place[i] ?? 0;
-          for (let left = k - 1; left >= 0 && check(left); left--);
-          for (let right = k + 1; right < n && check(right); right++);
+          }
           found.sort((a, b) => b[3] - a[3]);
           for (let k = 0; k < Math.min(shading, found.length); k++)
             numbers.set(found[k] ?? [0, 0, 0, 0], base + 8 + k * 4);
         }
         at++;
       };
-      const floorOf = (i: number) =>
-        Math.max(0, 1 - (1 - (y[i] ?? 0) - (r[i] ?? 0)) / ((r[i] ?? 1) * 0.8));
-      if (!dark)
-        for (const i of order) put(i, 2, 0, Math.max(0, 1 - (1 - (y[i] ?? 0) - (r[i] ?? 0)) * 3));
+      const above = (i: number) => 1 - (y[i] ?? 0) - (r[i] ?? 0);
+      const floorOf = (i: number) => Math.max(0, 1 - above(i) / ((r[i] ?? 1) * 0.8));
+      if (!dark) for (const i of order) put(i, 2, 0, Math.max(0, 1 - above(i) * 3));
+      // The ball of light goes in among the others at its own depth, once.
       let lampDone = lamp <= 0.02;
+      const putLamp = () => {
+        numbers.set([now.x, now.y, lampAt[2] ?? 0, 0.09 * look.pointerSize], at * texels * 4);
+        numbers.set([0, lamp * look.lightStrength, 0, 1], at * texels * 4 + 4);
+        at++;
+        lampDone = true;
+      };
       for (const i of order) {
-        if (!lampDone && (z[i] ?? 0) < (lampAt[2] ?? 0)) {
-          numbers.set([now.x, now.y, lampAt[2] ?? 0, 0.09 * look.pointerSize], at * texels * 4);
-          numbers.set([0, lamp * look.lightStrength, 0, 1], at * texels * 4 + 4);
-          at++;
-          lampDone = true;
-        }
+        if (!lampDone && (z[i] ?? 0) < (lampAt[2] ?? 0)) putLamp();
         const [dx, dy] = [(x[i] ?? 0) - now.x, (y[i] ?? 0) - now.y];
         let lit = lamp * Math.exp(-(dx * dx + dy * dy) / (0.3 * look.pointerSize) ** 2);
         // A click's ring lights the balls it passes; the oldest of three fades before a fourth.
@@ -512,11 +481,7 @@ const paintBox = (gl: WebGL2RenderingContext) => {
         }
         put(i, 0, Math.min(1.5, lit) * look.lightStrength, floorOf(i));
       }
-      if (!lampDone) {
-        numbers.set([now.x, now.y, lampAt[2] ?? 0, 0.09 * look.pointerSize], at * texels * 4);
-        numbers.set([0, lamp * look.lightStrength, 0, 1], at * texels * 4 + 4);
-        at++;
-      }
+      if (!lampDone) putLamp();
       sheet.put(numbers, row * texels, numbers.length / (row * texels * 4));
       const colors = palette.colors.map((c) => c.map((v) => v / 255));
       use(program, {
