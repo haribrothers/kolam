@@ -5,7 +5,7 @@ import { controlsByLens } from "../../../packages/ui/src/pulli-field/looks";
 import { pulliFieldHomes, pulliFieldPresets } from "../../../packages/ui/src/pulli-field/presets";
 import { expectCode, openAnimation, showRail } from "./support/animation-playground";
 import { libraryViewport } from "./support/library-rules";
-import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
+import { apart, drawing, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
 
@@ -322,7 +322,13 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
     const { field, box } = await open(page);
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
     await page.waitForTimeout(3_000);
-    const area = async () => lensAt(await look(field)).count;
+    // In 4 px patches, so a lens a pixel to one side counts the same.
+    const area = async () => {
+      const box = await field.boundingBox();
+      const across = Math.round((box?.width ?? 4) / 4);
+      const down = Math.round((box?.height ?? 4) / 4);
+      return lightness(await patches(field, across, down)).filter((value) => value > 110).length;
+    };
     const rest = await area();
     await page.mouse.down();
     await expect.poll(area, { timeout: 5_000 }).toBeGreaterThan(rest * 1.3);
