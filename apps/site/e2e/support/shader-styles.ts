@@ -28,6 +28,8 @@ export interface ShaderStyles {
   controlsByStyle: Readonly<Record<string, readonly string[]>>;
   /** Controls that mean something only while another prop has this value. */
   onlyWith?: { prop: string; value: string; controls: readonly string[]; also?: string };
+  /** For each style, the controls it hides until the address says this too, such as `cell=cube`. */
+  needs?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   /**
    * Controls that a still frame in coarse patches can't show, such as how it moves or answers, or a
    * fine grain. The item's own tests look at these.
@@ -81,6 +83,7 @@ export function testShaderStyles({
   controls,
   controlsByStyle,
   onlyWith,
+  needs: alsoNeeds = {},
   unseen = [],
   prop = "style",
   sparse = false,
@@ -94,6 +97,13 @@ export function testShaderStyles({
   const needy = (style: string) => {
     const home = presets[homes[style] ?? ""] as Record<string, unknown> | undefined;
     return onlyWith && home?.[onlyWith.prop] !== onlyWith.value ? onlyWith.controls : [];
+  };
+  /** What the address must say for a control of a style to show, or nothing. */
+  const asks = (style: string, name: string) => {
+    if (onlyWith && needy(style).includes(name))
+      return `&${onlyWith.prop}=${onlyWith.value}${onlyWith.also ? `&${onlyWith.also}` : ""}`;
+    const own = alsoNeeds[style]?.[name];
+    return own ? `&${own}` : "";
   };
   const at = (root: Parameters<typeof onStage>[0]) => onStage(root, item);
   const unlike = sparse ? apartWhereLit : apart;
@@ -175,9 +185,6 @@ export function testShaderStyles({
       test(`${style}: every control it shows changes the picture`, async ({ page }) => {
         test.slow();
         await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" });
-        const needed = onlyWith
-          ? `&${onlyWith.prop}=${onlyWith.value}${onlyWith.also ? `&${onlyWith.also}` : ""}`
-          : "";
         const tries = (controlsByStyle[style] ?? [])
           .filter(
             (name) =>
@@ -200,22 +207,22 @@ export function testShaderStyles({
                   : [true, false]));
             return values.map((value) => ({
               name,
-              needs: needy(style).includes(name),
-              url: `${address}?${prop}=${style}&quietZone=off&${name}=${value}${needy(style).includes(name) ? needed : ""}`,
+              needs: asks(style, name),
+              url: `${address}?${prop}=${style}&quietZone=off&${name}=${value}${asks(style, name)}`,
             }));
           });
-        const plain = (needs: boolean) => ({
+        const plain = (needs: string) => ({
           name: "",
           needs,
-          url: `${address}?${prop}=${style}&quietZone=off${needs ? needed : ""}`,
+          url: `${address}?${prop}=${style}&quietZone=off${needs}`,
         });
         const most: Record<string, number> = {};
-        const rest = new Map<boolean, number[][]>();
-        const first = needy(style).length > 0 ? [plain(false), plain(true)] : [plain(false)];
+        const rest = new Map<string, number[][]>();
+        const first = [...new Set(["", ...tries.map(({ needs }) => needs)])].map(plain);
         for (const group of groupsOf([...first, ...tries], perPage)) {
           const opened = await openTogether(page, group);
           for (const [i, { name, frame }] of opened.frames.entries()) {
-            const needs = group[i]?.needs ?? false;
+            const needs = group[i]?.needs ?? "";
             await drawing(at(frame));
             const picture = await patches(at(frame));
             if (name) most[name] = Math.max(most[name] ?? 0, apart(rest.get(needs) ?? [], picture));
@@ -361,9 +368,7 @@ export function testShaderStyles({
               .filter((name) => name !== "preset")
               .sort(),
           );
-        const expected = (controlsByStyle[style] ?? []).filter(
-          (name) => !needy(style).includes(name),
-        );
+        const expected = (controlsByStyle[style] ?? []).filter((name) => asks(style, name) === "");
         // Those of the last style may still be on their way out.
         await expect.poll(shown, style).toEqual([...expected].sort());
       }
