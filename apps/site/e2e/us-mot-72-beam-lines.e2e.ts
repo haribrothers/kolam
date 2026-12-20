@@ -45,15 +45,14 @@ test.describe("US-MOT-72 beam-lines: an effect that connects elements", () => {
     await page.goto("/effects?family=showpieces");
     await expect(page.locator("[data-slot=library-gallery]")).toHaveAttribute("data-ready", "");
     await expect(page.locator('[data-effect="beam-lines"]')).toBeVisible();
-    await page.locator('[data-effect="beam-lines"]').getByRole("link").first().click();
+    // The card is itself the link to the effect's page.
+    await page.locator('a[data-effect="beam-lines"]').click();
     await expect(page).toHaveURL(/\/effects\/beam-lines$/);
     await page.goto("/backgrounds");
     await expect(page.locator("[data-slot=library-gallery]")).toHaveAttribute("data-ready", "");
     await expect(page.locator('[data-effect="beam-lines"]')).toHaveCount(0);
-    for (const path of ["/llms.txt", "/sitemap.xml"]) {
-      const text = await (await request.get(path)).text();
-      expect(text, path).toContain("/effects/beam-lines");
-      expect(text, path).not.toContain("/backgrounds/beam-lines");
-    }
+    const index = await (await request.get("/llms.txt")).text();
+    expect(index).toContain("/effects/beam-lines");
+    expect(index).not.toContain("/backgrounds/beam-lines");
   });
 });

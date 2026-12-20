@@ -41,19 +41,40 @@ async function covered(card: Locator, ground: number[][]) {
   return lit.length / now.length;
 }
 
-/** The share lit on each side of the card. */
-async function sides(card: Locator, ground: number[][]) {
-  const now = await bare(card, 24, 12);
-  const side = (from: number, to: number) => {
-    let [lit, count] = [0, 0];
-    for (const [i, rgb] of now.entries())
-      if (i % 24 >= from && i % 24 < to) {
-        count++;
-        if (apart([rgb], [ground[i] ?? rgb]) > 6) lit++;
-      }
-    return lit / count;
-  };
-  return { left: side(0, 6), middle: side(9, 15), right: side(18, 24) };
+/**
+ * How much fine dot detail each part of the card shows: the mean step in lightness between
+ * neighbouring pixels. Dots make it high; a smooth light, however bright, leaves it near nought.
+ */
+async function sparkle(card: Locator) {
+  await card.evaluate((element) => {
+    for (const child of element.children)
+      if (!child.matches("[aria-hidden=true]")) (child as HTMLElement).style.opacity = "0";
+  });
+  const shot = await card.screenshot({ animations: "allow", scale: "css" });
+  await card.evaluate((element) => {
+    for (const child of element.children) (child as HTMLElement).style.removeProperty("opacity");
+  });
+  return card.evaluate(async (_, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const [w, h] = [image.width, image.height];
+    const pen = new OffscreenCanvas(w, h).getContext("2d") as OffscreenCanvasRenderingContext2D;
+    pen.drawImage(image, 0, 0);
+    const { data } = pen.getImageData(0, 0, w, h);
+    const light = (i: number) =>
+      0.3 * (data[i] ?? 0) + 0.6 * (data[i + 1] ?? 0) + 0.1 * (data[i + 2] ?? 0);
+    const part = (from: number, to: number) => {
+      let [sum, count] = [0, 0];
+      for (let y = Math.round(h * 0.1); y < h * 0.9; y++)
+        for (let x = Math.round(w * from); x < w * to - 1; x++) {
+          const i = (y * w + x) * 4;
+          sum += Math.abs(light(i) - light(i + 4));
+          count++;
+        }
+      return sum / count;
+    };
+    return { left: part(0.02, 0.25), middle: part(0.375, 0.625), right: part(0.75, 0.98) };
+  }, shot.toString("base64"));
 }
 
 /** Puts the pointer just outside the card, then in it at a share of its width and height. */
@@ -92,37 +113,45 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     page,
   }) => {
     const card = await open(page, "light=pulli&spreadTime=3");
-    const ground = await bare(card);
     await enter(page, card);
     // Part way, the middle shows dots and the far sides don't yet.
     await expect
-      .poll(async () => (await sides(card, ground)).middle, { timeout: 10_000 })
-      .toBeGreaterThan(0.4);
-    const early = await sides(card, ground);
+      .poll(async () => (await sparkle(card)).middle, { timeout: 10_000, intervals: [50] })
+      .toBeGreaterThan(1.5);
+    const early = await sparkle(card);
     expect(early.left + early.right).toBeLessThan(early.middle);
-    await expect.poll(() => covered(card, ground), { timeout: 10_000 }).toBeGreaterThan(0.6);
+    await expect
+      .poll(
+        async () => {
+          const now = await sparkle(card);
+          return Math.min(now.left, now.right);
+        },
+        { timeout: 10_000 },
+      )
+      .toBeGreaterThan(1.5);
     await leave(page, card);
     // Closing, the sides empty before the middle.
     await expect
       .poll(
         async () => {
-          const now = await sides(card, ground);
+          const now = await sparkle(card);
           return now.middle - (now.left + now.right) / 2;
         },
-        { timeout: 10_000 },
+        { timeout: 10_000, intervals: [50] },
       )
-      .toBeGreaterThan(0.2);
-    await expect.poll(() => covered(card, ground), { timeout: 10_000 }).toBeLessThan(0.05);
+      .toBeGreaterThan(1);
+    await expect
+      .poll(async () => Math.max(...Object.values(await sparkle(card))), { timeout: 10_000 })
+      .toBeLessThan(0.2);
   });
 
   test("from pointer, they spread from where the pointer came in", async ({ page }) => {
     const card = await open(page, "light=pulli&spreadTime=3&from=pointer");
-    const ground = await bare(card);
     await enter(page, card, 0.08, 0.5);
     await expect
-      .poll(async () => (await sides(card, ground)).left, { timeout: 10_000 })
-      .toBeGreaterThan(0.4);
-    const early = await sides(card, ground);
+      .poll(async () => (await sparkle(card)).left, { timeout: 10_000, intervals: [50] })
+      .toBeGreaterThan(1.5);
+    const early = await sparkle(card);
     expect(early.right).toBeLessThan(early.left);
   });
 
@@ -176,11 +205,15 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     page,
   }) => {
     const card = await open(page, "light=pulli&trigger=always&twinkle=0");
+    const at = (picture: number[], x: number, y: number) =>
+      picture[Math.round(y * 11) * 24 + Math.round(x * 23)] ?? 0;
+    await leave(page, card);
+    await page.waitForTimeout(1_500);
+    const away = lightness(await bare(card, 24, 12));
     const box = await enter(page, card, 0.75, 0.3);
     await page.waitForTimeout(1_500);
-    const picture = lightness(await bare(card, 24, 12));
-    const at = (x: number, y: number) => picture[Math.round(y * 11) * 24 + Math.round(x * 23)] ?? 0;
-    expect(at(0.75, 0.3)).toBeGreaterThan(at(0.15, 0.3) + 10);
+    const near = lightness(await bare(card, 24, 12));
+    expect(at(near, 0.75, 0.3)).toBeGreaterThan(at(away, 0.75, 0.3) + 15);
     const before = await bare(card, 24, 12);
     await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.3);
     await page.waitForTimeout(250);
@@ -192,6 +225,11 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
       await page.emulateMedia({ colorScheme: scheme });
       for (const name of dotted) {
         const card = await open(page, `preset=${name}&trigger=always`);
+        // Each line as wide as its words, so what is measured is what sits under the text.
+        await card.evaluate((element) => {
+          for (const line of element.querySelectorAll<HTMLElement>(":scope > span"))
+            line.style.alignSelf = "flex-start";
+        });
         await page.waitForTimeout(1_500);
         for (const index of [0, 1]) {
           await card.evaluate((element, i) => {

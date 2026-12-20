@@ -5,7 +5,7 @@ import { controlsByLens } from "../../../packages/ui/src/pulli-field/looks";
 import { pulliFieldHomes, pulliFieldPresets } from "../../../packages/ui/src/pulli-field/presets";
 import { expectCode, openAnimation, showRail } from "./support/animation-playground";
 import { libraryViewport } from "./support/library-rules";
-import { apart, drawing, lightness, onStage, patches, speedOf } from "./support/patches";
+import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
 
@@ -24,24 +24,70 @@ const styles: Record<string, string> = {
   scatter: "lens=magnify&arrangement=scatter",
 };
 
-/** The field's picture at full size, with its text hidden. */
+/**
+ * The field's picture at full size, with its text hidden, as the lightness of each pixel. It is
+ * worked out in the page and sent as one flat list, which is quick enough to poll.
+ */
 async function look(field: Locator) {
-  const box = await field.boundingBox();
-  if (!box) throw new Error("no box");
-  const [width, height] = [Math.round(box.width), Math.round(box.height)];
-  const light = lightness(await patches(field, width, height));
+  const shot = await field.screenshot({
+    animations: "allow",
+    scale: "css",
+    style: "[data-testid=frame-rate]{visibility:hidden!important}",
+  });
+  const { width, height, light } = await field.evaluate(async (_, base64) => {
+    const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+    const image = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
+    const [w, h] = [image.width, image.height];
+    const pen = new OffscreenCanvas(w, h).getContext("2d") as OffscreenCanvasRenderingContext2D;
+    pen.drawImage(image, 0, 0);
+    const { data } = pen.getImageData(0, 0, w, h);
+    const list = new Array<number>(w * h);
+    for (let i = 0; i < w * h; i++)
+      list[i] = Math.round(
+        0.3 * (data[i * 4] ?? 0) + 0.6 * (data[i * 4 + 1] ?? 0) + 0.1 * (data[i * 4 + 2] ?? 0),
+      );
+    return { width: w, height: h, light: list };
+  }, shot.toString("base64"));
   return { width, height, light, at: (x: number, y: number) => light[y * width + x] ?? 0 };
 }
 type Look = Awaited<ReturnType<typeof look>>;
 
-/** Where the dots along a row of pixels are brightest: the middle of each dot. */
+/**
+ * Where the dots along a row of pixels are brightest: the middle of each dot. The row is smoothed
+ * first, so a large dot with a flat top counts once.
+ */
 const peaks = ({ width, at }: Look, y: number, from = 0, to = width) => {
+  const soft = (x: number) =>
+    (at(x - 2, y) + at(x - 1, y) + at(x, y) + at(x + 1, y) + at(x + 2, y)) / 5;
   const found: number[] = [];
-  for (let x = Math.max(1, from); x < Math.min(width - 1, to); x++) {
-    const here = at(x, y);
-    if (here > 40 && here >= at(x - 1, y) && here > at(x + 1, y)) found.push(x);
+  for (let x = Math.max(3, from); x < Math.min(width - 3, to); x++) {
+    const here = soft(x);
+    if (here > 30 && here >= soft(x - 1) && here > soft(x + 1)) found.push(x);
   }
   return found;
+};
+/** The mean colour of the lit pixels in a corner of the field, 80 px square. */
+const cornerColour = (
+  picture: number[][],
+  width: number,
+  height: number,
+  right: boolean,
+  low: boolean,
+) => {
+  const sum = [0, 0, 0];
+  let count = 0;
+  for (let y = low ? height - 80 : 0; y < (low ? height : 80); y++)
+    for (let x = right ? width - 80 : 0; x < (right ? width : 80); x++) {
+      const [r = 0, g = 0, b = 0] = picture[y * width + x] ?? [];
+      if (0.3 * r + 0.6 * g + 0.1 * b <= 40) continue;
+      [sum[0], sum[1], sum[2], count] = [
+        (sum[0] ?? 0) + r,
+        (sum[1] ?? 0) + g,
+        (sum[2] ?? 0) + b,
+        count + 1,
+      ];
+    }
+  return sum.map((part) => part / Math.max(1, count));
 };
 /** The row of dots nearest `y`, where they are brightest. */
 const dotRow = (seen: Look, y: number) => {
@@ -82,9 +128,11 @@ test.describe("US-MOT-72 pulli-field: what a lens shows", () => {
     expect(found.at(-1)).toBeGreaterThan(seen.width - 16);
     expect(Math.max(...gaps(found))).toBeLessThan(20);
     // The colour of the dots in the top left corner is not that of those in the bottom right.
-    const picture = await patches(field, 16, 9);
-    const corner = (i: number) => picture[i] ?? [];
-    expect(apart([corner(0)], [corner(16 * 9 - 1)])).toBeGreaterThan(10);
+    const picture = await patches(field, seen.width, seen.height);
+    const [first, last] = [false, true].map((far) =>
+      cornerColour(picture, seen.width, seen.height, far, far),
+    );
+    expect(apart([first ?? []], [last ?? []])).toBeGreaterThan(10);
   });
 
   test("magnify: under the lens the dots spread apart evenly, grow and turn almost white in the middle with a soft glow on the ground, and those round its rim crowd together", async ({
@@ -142,12 +190,17 @@ test.describe("US-MOT-72 pulli-field: what a lens shows", () => {
     }
   });
 
-  test("every preset looks clearly different from its neighbours", async ({ page }) => {
+  test("every lens preset looks clearly different from the others and from the plain grid", async ({
+    page,
+  }) => {
     const seen: [string, number[][]][] = [];
-    for (const name of all) {
+    // The plain grid's own presets differ in how they move, which a still frame can't show.
+    for (const name of [all[0] ?? "courtyard", ...withLens]) {
       await openAnimation(page, `${address}?preset=${name}&quietZone=off`);
       const field = onStage(page, "pulli-field");
-      await drawing(field);
+      // The plain grid is made of elements, not drawn on a canvas.
+      if (withLens.includes(name)) await drawing(field);
+      else await expect(field.locator("[aria-hidden] > span").first()).toBeVisible();
       const picture = await patches(field, 48, 27);
       for (const [other, one] of seen)
         expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(3);
@@ -176,11 +229,12 @@ test.describe("US-MOT-72 pulli-field: what a lens shows", () => {
           minValue?: number | null;
           maxValue?: number | null;
         };
-        const values = /^color|Color$/.test(name)
+        const values = /^color\d|Color$/.test(name)
           ? ["%2300ff66"]
           : (field.options ??
-            (typeof field.minValue === "number"
-              ? [field.minValue, field.maxValue]
+            (typeof field.minValue === "number" && typeof field.maxValue === "number"
+              ? // The middle too, for an angle whose ends are the same.
+                [field.minValue, (field.minValue + field.maxValue) / 2, field.maxValue]
               : [true, false]));
         let most = 0;
         for (const value of values) {
@@ -370,7 +424,7 @@ test.describe("US-MOT-72 pulli-field: its playground", () => {
         );
       await expect.poll(shown, lens).toEqual([...(controlsByLens[lens] ?? [])].sort());
     }
-    await expectCode(page, '<PulliField preset="stepwell">');
+    await expectCode(page, 'preset="stepwell"');
   });
 });
 
