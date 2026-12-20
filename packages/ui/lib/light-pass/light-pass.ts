@@ -124,6 +124,38 @@ export const noiseKit = `float soft(vec2 p, int n) {
 `;
 
 /**
+ * For a part that softens its own drawing behind the quiet zone, before the pass checks the text's
+ * contrast: `hush(p)` is how far a point, in CSS pixels from the top left, lies in the zone, 0 to
+ * 1. It reaches as far as the pass's rounder zone does, so what the pass would still have to
+ * darken there is already faint, and eases out over twice the zone's feather, so
+ * its edge never shows as a shape. Set its uniforms with `hushValues`.
+ */
+export const hushKit = `uniform vec4 uHush[4];
+uniform vec2 uHushOf;
+float hush(vec2 p) {
+  float h = 0.0;
+  for (int i = 0; i < 4; i++) if (float(i) < uHushOf.x) {
+    vec4 r = uHush[i];
+    vec2 e = max(abs(p - 0.5 * (r.xy + r.zw)) - 0.6 * (r.zw - r.xy), 0.0);
+    h = max(h, 1.0 - smoothstep(0.0, 2.0 * uHushOf.y, length(e)));
+  }
+  return h;
+}
+`;
+
+/** The uniforms `hushKit` reads, from the scene's quiet zone. */
+export const hushValues = ({ quiet }: BackgroundScene<unknown>): Record<string, number[]> => ({
+  uHush: [0, 1, 2, 3].flatMap((i) => {
+    const rect = quiet.rects[i];
+    return rect ? [rect.left, rect.top, rect.right, rect.bottom] : [0, 0, 0, 0];
+  }),
+  uHushOf: [
+    quiet.props.quietZone === "off" ? 0 : Math.min(4, quiet.rects.length),
+    Math.max(1, quiet.props.quietFeather),
+  ],
+});
+
+/**
  * Two bands that slip sideways for a moment, for a painter's `bands`. `often` is the share of turns
  * that have one and `far` how far it goes, each 0 to 1; `tall` is the height of a row as a share of
  * the box. A turn lasts 0.8 s, so it never comes more than 3 times a second.

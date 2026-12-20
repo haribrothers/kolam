@@ -6,14 +6,20 @@ import {
   shaderProgram,
   smooth,
 } from "../../lib/background/background";
-import { lightFragment, lightKit, lightPainter } from "../../lib/light-pass/light-pass";
+import {
+  hushKit,
+  hushValues,
+  lightFragment,
+  lightKit,
+  lightPainter,
+} from "../../lib/light-pass/light-pass";
 import { tokenColor } from "../../system/color";
 import type { PulliFieldLook } from "./styles";
 
 // The bend fades as e^-(r^p): flat in the middle, so the dots there spread evenly, then steep, so
 // those round the rim crowd together, and gone at the edge. uBend: strength, p, twist and glow.
 // With sparkle each dot twinkles at its own pace, and flares for a moment now and then.
-const dotVertex = `${lightKit}
+const dotVertex = `${lightKit}${hushKit}
 in vec3 aDot;
 uniform vec4 uLens, uBend, uDot;
 uniform vec2 uAlong, uSpark;
@@ -42,8 +48,9 @@ void main() {
   float beat = sin(uTime * (0.7 + 1.6 * own) + own * 91.0);
   float flare = uSpark.x * pow(max(beat, 0.0), 12.0) * step(0.55, fract(own * 17.0));
   float shown = uSpark.x * 0.45 * beat;
-  float white = max(smoothstep(0.3, 0.95, s) * 0.92, max(ring * 0.5, flare * 0.8));
-  vInk = vec4(mix(ramp(t), uColors[3], white), clamp(uDot.y * (1.0 + shown + 0.35 * swell * step(0.5, uDot.z)) + lit + ring + flare, 0.0, 1.0));
+  float h = hush(p);
+  float white = max(smoothstep(0.3, 0.95, s) * 0.92, max(ring * 0.5, flare * 0.8)) * (1.0 - h);
+  vInk = vec4(mix(ramp(t), uColors[3], white), clamp(uDot.y * (1.0 + shown + 0.35 * swell * step(0.5, uDot.z)) + lit + ring + flare, 0.0, 1.0) * (1.0 - 0.7 * h));
   vSize = uDot.x * (1.0 + uBend.w * s + 0.5 * ring + 0.7 * flare) * mix(1.0, 0.55 + 0.9 * own, uSpark.y) * uPx;
   gl_Position = vec4(p / uDot.w / vec2(uResolution.x / uResolution.y, 1.0) * vec2(2, -2) + vec2(-1, 1), 0, 1);
   gl_PointSize = vSize + 2.0;
@@ -57,11 +64,11 @@ void main() {
   o = vec4(vInk.rgb * a, a);
 }`;
 // The light the lens throws on the ground under it.
-const groundFragment = `${lightFragment}
+const groundFragment = `${lightFragment}${hushKit}
 uniform vec4 uLens;
 void main() {
   vec2 d = at() - uLens.xy;
-  float a = uLens.w * exp(-dot(d, d) / (uLens.z * uLens.z));
+  float a = uLens.w * exp(-dot(d, d) / (uLens.z * uLens.z)) * (1.0 - 0.8 * hush(at() * uResolution.y / uPx));
   o = vec4(uColors[2] * a, a);
 }`;
 
@@ -111,13 +118,17 @@ export const createLens = (
       const ground = shaderProgram(gl, groundFragment);
       if (!dots || !ground) return undefined;
       const buffer = gl.createBuffer();
-      let [count, zoom] = [0, 0];
+      let [count, zoom, placed] = [0, 0, ""];
       return {
         colors: ({ color1, color2, glowColor }) =>
           [color1, color2, glowColor, "foreground"].map(tokenColor),
         prepare({ settings: { arrangement, dotGap }, width, height, coarse }) {
-          // A touch screen gets half as many.
-          const places = placeDots(arrangement, dotGap * (coarse ? 1.42 : 1), width, height);
+          // A touch screen gets half as many. A new pixel ratio alone leaves them where they are.
+          const gap = dotGap * (coarse ? 1.42 : 1);
+          const key = [arrangement, gap, width, height].join();
+          if (key === placed) return;
+          placed = key;
+          const places = placeDots(arrangement, gap, width, height);
           count = places.length / 3;
           gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
           gl.bufferData(gl.ARRAY_BUFFER, places, gl.STATIC_DRAW);
@@ -142,6 +153,7 @@ export const createLens = (
           const glow = look.glow * (palette.dark ? 0.42 : 0.3) * (1 + 0.3 * zoom) * open;
           if (glow > 0) {
             use(ground, {
+              ...hushValues(scene),
               uLens: [x / height, y / height, (size * 0.75 * look.glowSize) / height, glow],
             });
             cover(sheet);
@@ -155,6 +167,7 @@ export const createLens = (
           const [ax, ay] = [Math.cos(angle), Math.sin(angle)];
           const long = Math.abs((ax * width) / height) + Math.abs(ay);
           use(dots, {
+            ...hushValues(scene),
             uCount: 2,
             uLens: [x, y, size * 0.62, open],
             uBend: [
