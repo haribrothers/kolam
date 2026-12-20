@@ -4,15 +4,28 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Light corridor",
-  "summary": "A corridor of light rings that recedes toward a point that leans to the pointer, with spiral, fall and road looks, drawn with WebGL2.",
+  "summary": "Light in depth in four styles: a tube of fine fibres with pulses racing along them, a spiral of thin glowing arms, rain that curves toward you like inside a dome, and the light trails of a night road winding to the horizon. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass"],
   "meta": {
     "family": "backgrounds",
     "group": "light-colour",
     "tags": ["webgl"],
-    "reducedMotion": "Holds one still frame that doesn't lean to the pointer.",
-    "keywords": ["shader", "tunnel", "corridor", "light", "depth", "pointer", "webgl"]
+    "reducedMotion": "Holds one still frame of the light. The pointer, clicks and a held press do nothing.",
+    "keywords": [
+      "shader",
+      "tunnel",
+      "corridor",
+      "spiral",
+      "vortex",
+      "rain",
+      "road",
+      "traffic",
+      "light trails",
+      "depth",
+      "pointer",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",
