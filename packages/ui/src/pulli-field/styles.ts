@@ -212,23 +212,50 @@ export interface PulliFieldProps extends ComponentProps<"div"> {
    * @default "none"
    */
   lens?: "none" | "magnify" | "pinch";
-  /** What each dot is drawn as. "shapes" takes turns between a dot, a square, a diamond and a triangle. */
+  /**
+   * What each dot is drawn as. "shapes" takes turns between a dot, a square, a diamond and a triangle.
+   * @default "pulli"
+   */
   shape?: "pulli" | "line" | "slat" | "square" | "pixel" | "glyph" | "shapes";
-  /** The characters the "glyph" shape draws, one to a cell, over and over. */
+  /**
+   * The characters the "glyph" shape draws, one to a cell, over and over.
+   * @default "+×○"
+   */
   glyphs?: string;
-  /** Dots across. */
+  /**
+   * Dots across.
+   * @default 15
+   */
   columns?: number;
-  /** Dots down. */
+  /**
+   * Dots down.
+   * @default 9
+   */
   rows?: number;
-  /** How large each resting dot is, in px: 2 to 12. A dot never grows larger than its cell. */
+  /**
+   * How large each resting dot is, in px: 2 to 12. A dot never grows larger than its cell.
+   * @default 6
+   */
   dotSize?: number;
-  /** The colour of the resting dots: a theme colour, or any CSS colour. */
+  /**
+   * The colour of the resting dots: a theme colour, or any CSS colour.
+   * @default "faint-foreground"
+   */
   dotColor?: "faint-foreground" | "muted-foreground" | "border" | ColorToken | CssColor;
-  /** Waves that ripple out from the centre, or dots that light up here and there. */
+  /**
+   * Waves that ripple out from the centre, or dots that light up here and there.
+   * @default "wave"
+   */
   effect?: "wave" | "stipple";
-  /** How fast the waves travel outward. */
+  /**
+   * How fast the waves travel outward.
+   * @default "normal"
+   */
   waveSpeed?: "slow" | "normal" | "fast";
-  /** The colour the dots light up in as a wave passes: a theme colour, or any CSS colour. */
+  /**
+   * The colour the dots light up in as a wave passes: a theme colour, or any CSS colour.
+   * @default "accent"
+   */
   crest?: ColorToken | CssColor;
   /**
    * With a lens: how far apart the dots are, in px: 8 to 40.
@@ -305,16 +332,34 @@ export interface PulliFieldProps extends ComponentProps<"div"> {
    * @default true
    */
   holdToZoom?: boolean;
-  /** Holds the field at the moment it is at. */
+  /**
+   * Holds the field at the moment it is at.
+   * @default false
+   */
   paused?: boolean;
-  /** A click sends a ring out from where it lands. */
+  /**
+   * A click sends a ring out from where it lands.
+   * @default false
+   */
   clickRipple?: boolean;
-  /** How far the dots are softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected. */
+  /**
+   * How far the dots are softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected.
+   * @default "soft"
+   */
   quietZone?: "soft" | "clear" | "off";
-  /** How far the quiet zone reaches past the marked content, in px: 0 to 96. */
+  /**
+   * How far the quiet zone reaches past the marked content, in px: 0 to 96.
+   * @default 16
+   */
   quietPadding?: number;
-  /** How far the dots take to come back to full strength, in px: 0 to 240. */
+  /**
+   * How far the dots take to come back to full strength, in px: 0 to 240.
+   * @default 80
+   */
   quietFeather?: number;
-  /** The quiet zone's outline. */
+  /**
+   * The quiet zone's outline.
+   * @default "ellipse"
+   */
   quietShape?: "ellipse" | "box";
 }
