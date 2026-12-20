@@ -16,6 +16,8 @@ export function recordGl() {
     points: 0,
     uniforms: {} as Record<string, number[]>,
     sources: [] as string[],
+    /** The last numbers a painter sent as a texture. */
+    numbers: new Float32Array(0) as Float32Array,
   };
   const names: string[] = [];
   const gl = new Proxy(
@@ -55,6 +57,11 @@ export function recordGl() {
         if (/^uniform\d[fi]v$/.test(name))
           return (own: string, value: number[]) => {
             log.uniforms[own] = [...value];
+          };
+        if (name === "texImage2D")
+          return (...told: unknown[]) => {
+            const last = told.at(-1);
+            if (last instanceof Float32Array) log.numbers = last;
           };
         if (name === "drawArraysInstanced")
           return (...told: number[]) => {
