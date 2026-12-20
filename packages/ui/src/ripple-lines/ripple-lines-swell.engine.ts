@@ -1,6 +1,8 @@
 // Lines side by side over the whole box that bend together, with a band of light running through
 // them that thickens them and draws them close. With the light turned down they are the threads of a
-// hanging curtain instead, which gather into folds and are dragged along by the pointer.
+// hanging curtain instead, which the pointer drags along. The curtain moves like cloth over the whole
+// box: `a` and `b` bend each thread along its length, a little later than the one beside it, and `f`
+// and `g` crowd and part them in broad areas that lean, so folds cross the box at a slant.
 import { clamp } from "../../lib/background/background";
 import { numberSheet, springClock, springNet, springOf } from "../../lib/spring-net/spring-net";
 import { linePainter } from "./ripple-lines.engine";
@@ -34,6 +36,7 @@ vec2 bands(float u, float v, out float middle) {
   float two = (v - middle + broad * (0.78 + 0.1 * sin(t)) - 0.07 * sin(u * 1.7 + t)) / (broad * 0.085 * uShine.y);
   return vec2(exp(-one * one), 0.75 * exp(-two * two)) * uShine.x;
 }
+float cloth() { return max(1.0 - uShine.x, 0.0); }
 // Where a point of a line lies, before it is turned and dragged: u along the line, v across.
 vec2 lie(float u, float v) {
   float k = uWave.y, t = uTime * 0.3, own = v * uWave.z;
@@ -41,11 +44,12 @@ vec2 lie(float u, float v) {
   float middle;
   vec2 l = bands(u, v, middle);
   y -= (v - middle) * 0.42 * l.x;
-  // With no band of light the lines gather into two slow folds.
-  for (float i = 0.0; i < 2.0; i++) {
-    float at = broad * (0.55 * sin(t * 0.5 + seed(4) + i * 2.6) + (i - 0.5) * 0.7) + 0.13 * sin(u * 2.6 * k + t * 1.2 + i * 2.0);
-    float d = (v - at) / (0.24 - 0.08 * i);
-    y -= (v - at) * (0.84 - 0.12 * i) * min(uWave.x, 1.3) * (1.0 - uShine.x) * exp(-d * d);
+  float c = cloth();
+  if (c > 0.0) {
+    float w = v / broad, high = min(uWave.x, 1.3) * broad * c;
+    float a = u * 9.4 * k + w * 1.8 - t * 2.2 + seed(4), b = u * 14.5 * k - w * 1.2 - t * 1.5 + seed(5);
+    float f = w * 7.4 + u * 3.2 + 0.9 * sin(u * 3.1 + t) - t * 1.1 + seed(6), g = w * 4.3 - u * 1.2 + t * 0.7 + seed(7);
+    y += high * (0.086 * sin(a) + 0.014 * sin(b) + 0.066 * sin(f) + 0.055 * sin(g));
   }
   return spin(uLay.x) * vec2(u, y);
 }
@@ -69,7 +73,7 @@ vec2 moved(vec2 p, out float lit) {
 void main() {
   broad = uLay.z;
   float u = (along() * 2.0 - 1.0) * (uLay.y + 0.22);
-  float gap = 2.0 * broad * 1.16 / uLay.w;
+  float gap = 2.0 * broad * (1.16 + 0.14 * cloth()) / uLay.w;
   float v = (float(gl_InstanceID) + 0.5 - 0.5 * uLay.w) * gap;
   float lit, off;
   vec2 a = moved(lie(u, v), lit);

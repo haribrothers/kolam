@@ -94,6 +94,70 @@ test.describe("US-MOT-28 ripple-lines: what each mode shows", () => {
     expect(mean(on)).toBeGreaterThan(mean(off) + 5);
   });
 
+  test("thread-curtain: at rest every thread hangs in slow bends, some crowded and some apart, and drifts", async ({
+    page,
+  }) => {
+    const field = await open(page, "preset=thread-curtain");
+    const box = await field.boundingBox();
+    if (!box) throw new Error("no box");
+    const [wide, high] = [Math.round(box.width), Math.round(box.height)];
+    const light = lightness(await patches(field, wide, high));
+    const at = (x: number, y: number) => light[y * wide + x] ?? 0;
+    const ground = light.reduce((least, value) => Math.min(least, value), 255);
+    const tops = (y: number) =>
+      Array.from({ length: wide }, (_, x) => x).filter(
+        (x) =>
+          at(x, y) > ground + 8 &&
+          at(x, y) >= at(x - 1, y) &&
+          at(x, y) > at(Math.min(x + 1, wide - 1), y),
+      );
+
+    // Follows threads from the middle row, up and down, to the nearest light of the next row.
+    const middle = Math.round(high / 2);
+    const swings: number[] = [];
+    for (const start of tops(middle).filter((x) => x > wide * 0.15 && x < wide * 0.85)) {
+      const path = (way: number) => {
+        const places = [start];
+        for (let y = middle + way; y > 4 && y < high - 5; y += way) {
+          const [last = 0, before = last] = [places.at(-1), places.at(-6)];
+          const guess = last + (last - before) / 5;
+          const near = [-2, -1, 0, 1, 2].map((d) => Math.round(guess) + d);
+          const whole = near.reduce((sum, x) => sum + (at(x, y) - ground) ** 2, 0);
+          const found = near.reduce((sum, x) => sum + x * (at(x, y) - ground) ** 2, 0) / whole;
+          places.push(whole > 0 ? found : guess);
+        }
+        return places;
+      };
+      const thread = [...path(-1).reverse(), ...path(1).slice(1)];
+      // How far it bends to either side of a straight line from its top to its bottom.
+      const [top = 0, foot = 0] = [thread[0], thread.at(-1)];
+      const off = thread.map((x, i) => x - top - ((foot - top) * i) / (thread.length - 1));
+      swings.push((Math.max(...off) - Math.min(...off)) / wide);
+    }
+    expect(swings.length).toBeGreaterThan(20);
+    const sorted = [...swings].sort((a, b) => a - b);
+    expect(sorted[Math.floor(sorted.length * 0.1)], "the straightest threads").toBeGreaterThan(
+      0.02,
+    );
+    expect(sorted[Math.floor(sorted.length / 2)], "most threads").toBeGreaterThan(0.04);
+
+    // Gaps in one row run from crowded to wide.
+    const row = tops(middle);
+    const gaps = row
+      .slice(1)
+      .map((x, i) => x - (row[i] ?? 0))
+      .sort((a, b) => a - b);
+    const tenth = Math.ceil(gaps.length / 10);
+    expect(mean(gaps.slice(-tenth))).toBeGreaterThan(mean(gaps.slice(0, tenth)) * 2.5);
+
+    // Left alone, it moves on.
+    const moving = await openAlone(page, "ripple-lines", "preset=thread-curtain&entrance=false");
+    const first = await patches(moving, 48, 24);
+    await expect
+      .poll(async () => apart(first, await patches(moving, 48, 24)), { timeout: 10_000 })
+      .toBeGreaterThan(1.5);
+  });
+
   test("thread-curtain: a moving pointer gathers the threads into a bright fold", async ({
     page,
   }) => {
