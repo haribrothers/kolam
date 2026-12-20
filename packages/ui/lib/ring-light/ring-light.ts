@@ -32,6 +32,7 @@ export interface RingLook {
 export const ringLight = `
 uniform vec4 uRingForm, uRingMove, uRingHand;
 uniform vec3 uRingTurn, uKnocks;
+uniform vec2 uRingOpen;
 vec3 rings(vec2 q, vec2 h, float near, float dot1, out float hot) {
   const float LAP = 6.2831853;
   float many = uRingForm.x;
@@ -85,9 +86,13 @@ vec3 rings(vec2 q, vec2 h, float near, float dot1, out float hot) {
     // The innermost is nearly whole; the further out a ring is, the shorter it is.
     float flat1 = 0.004 + uRingMove.w * (0.14 + 0.2 * n);
     float shape = pow(side * side * (1.0 + flat1) / (side * side + flat1), 1.0 + 1.7 * uRingMove.w * n);
+    // A ring a click sends may be whole, and so may all of them without a taper.
+    shape = mix(shape, 1.0, uRingOpen.y * (sent ? 0.85 : smoothstep(0.1, 0.0, uRingMove.w)));
     // Never thinner than a small orb can show.
     float wide1 = max(0.002 + 0.022 * uRingForm.y, 0.9 * dot1) * shape * (0.4 + 0.6 * min(glow, 1.2)) * (1.0 + 1.4 * uRingHand.x * min(local, 1.0));
-    float bright = shape * min((0.07 + glow) * (1.0 + 1.1 * uRingHand.y * local), 1.5);
+    // They open one by one, from the inside out.
+    if (!sent) glow *= clamp(uRingOpen.x - i, 0.0, 1.0);
+    float bright = (sent ? 1.0 : clamp(uRingOpen.x - i, 0.0, 1.0)) * shape * min((0.07 + glow) * (1.0 + 1.1 * uRingHand.y * local), 1.5);
     float s = r - r0 - 0.03 * uRingHand.x * local;
     float px = dot1 * mix(1.0, 1.0 / lean, abs(p.y) / max(r, 1e-4));
     vec3 d = abs(s + vec3(-1, 0, 1) * uRingHand.w * 0.022);
@@ -112,12 +117,17 @@ export const ringReach = ({ radius, spacing, count }: RingLook) => {
 
 const motions = ["pulse", "ripple", "breathe"];
 
-/** The uniforms of `ringLight` at a moment. `clicks` are the ages of the clicks in seconds. */
+/**
+ * The uniforms of `ringLight` at a moment. `clicks` are the ages of the clicks in seconds, `open`
+ * is how many of the rings have come in, and `whole` closes the rings of the clicks, and those with
+ * no taper, at the top and the foot.
+ */
 export const ringUniforms = (
   look: RingLook,
   time: number,
   clicks: readonly number[],
   turn = 0,
+  { open = 99, whole = false } = {},
 ): Record<string, number | number[]> => ({
   uRingForm: [look.count, look.thickness, ringReach(look).from, ringReach(look).step],
   uRingMove: [motions.indexOf(look.motion), time * 0.2 + 0.35, look.expansion, look.taper],
@@ -128,4 +138,5 @@ export const ringUniforms = (
     Math.sin((look.tilt * Math.PI) / 180),
   ],
   uKnocks: [0, 1, 2].map((i) => clicks[i] ?? 0),
+  uRingOpen: [open, whole ? 1 : 0],
 });

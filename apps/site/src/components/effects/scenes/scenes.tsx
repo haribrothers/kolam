@@ -29,9 +29,11 @@ import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LampRings } from "@internal/ui/components/lamp-rings";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
+import { MonsoonBolt } from "@internal/ui/components/monsoon-bolt";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
@@ -379,6 +381,27 @@ function ScanSweepScene() {
         body="Know in seconds when one goes quiet."
       />
     </ScanSweep>
+  );
+}
+
+/** A concert's hero: the lamps round the stage are lit one after another. */
+function LampRingsScene() {
+  return (
+    <LampRings className={heroBox}>
+      <HeroOverBackground
+        title="The lamps are lit"
+        body="An evening of music by the temple tank."
+      />
+    </LampRings>
+  );
+}
+
+/** A weather app's hero: one bolt stands beyond the headline. */
+function MonsoonBoltScene() {
+  return (
+    <MonsoonBolt className={heroBox}>
+      <HeroOverBackground title="The rains are here" body="Know an hour before it pours." />
+    </MonsoonBolt>
   );
 }
 
@@ -959,6 +982,8 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "light-corridor": { Scene: LightCorridorScene, plays: 7000 },
   "glow-orb": { Scene: GlowOrbScene, plays: 7000 },
   "scan-sweep": { Scene: ScanSweepScene, plays: 8000 },
+  "lamp-rings": { Scene: LampRingsScene, plays: 8000 },
+  "monsoon-bolt": { Scene: MonsoonBoltScene, plays: 8000 },
   "rangoli-mandala": { Scene: RangoliMandalaScene, plays: 8000 },
   "kolam-border": { Scene: KolamBorderScene, plays: 5000 },
   "star-kolam": { Scene: StarKolamScene, plays: 9000 },

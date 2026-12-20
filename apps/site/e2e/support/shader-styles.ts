@@ -39,6 +39,8 @@ export interface ShaderStyles {
   prop?: string;
   /** Most of the box is empty, so two pictures are compared where either of them is lit. */
   sparse?: boolean;
+  /** Settings its pointer and click tests start from, such as one that turns the pointer on. */
+  touch?: string;
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
 }
@@ -87,6 +89,7 @@ export function testShaderStyles({
   unseen = [],
   prop = "style",
   sparse = false,
+  touch = "",
   lasting = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
@@ -199,7 +202,8 @@ export function testShaderStyles({
               minValue?: number | null;
               maxValue?: number | null;
             };
-            const values = /^color|Color$/.test(name)
+            // Every colour control offers the theme's colours by name.
+            const values = field.options?.includes("accent")
               ? ["%2300ff66"]
               : (field.options ??
                 (typeof field.minValue === "number"
@@ -259,7 +263,7 @@ export function testShaderStyles({
         const field = await openAlone(
           page,
           item,
-          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+          `${prop}=${style}&speed=0&entrance=false&grain=0${touch && `&${touch}`}`,
         );
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
@@ -289,14 +293,18 @@ export function testShaderStyles({
           await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6);
           touched = await settled(field);
         }
-        await page.mouse.down();
-        await page.mouse.up();
+        // On a busy computer a click can be over before a picture of it is taken, so it's clicked
+        // again for each one, unless a click leaves another picture behind.
+        const click = () => page.mouse.down().then(() => page.mouse.up());
+        await click();
         await expect
-          .poll(async () => apart(touched, await patches(field)), {
-            message: "a click",
-            intervals: [100],
-            timeout: 3_000,
-          })
+          .poll(
+            async () => {
+              if (!lasting.includes(style)) await click();
+              return apart(touched, await patches(field));
+            },
+            { message: "a click", intervals: [100], timeout: 15_000 },
+          )
           .toBeGreaterThan(0.4);
         if (lasting.includes(style)) return;
         await easesBack();
@@ -315,7 +323,7 @@ export function testShaderStyles({
         const field = await openAlone(
           page,
           item,
-          `${prop}=${style}&speed=0&entrance=false&grain=0`,
+          `${prop}=${style}&speed=0&entrance=false&grain=0${touch && `&${touch}`}`,
         );
         const rest = await settled(field);
         const box = await field.boundingBox();
@@ -372,7 +380,9 @@ export function testShaderStyles({
         // Those of the last style may still be on their way out.
         await expect.poll(shown, style).toEqual([...expected].sort());
       }
-      await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
+      // An item with one style has nothing to choose.
+      if (styles.length > 1)
+        await expectCode(page, `<${component} preset="${homes[styles.at(-1) ?? ""]}">`);
     });
   });
 

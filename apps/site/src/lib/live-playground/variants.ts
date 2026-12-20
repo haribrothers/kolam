@@ -8,6 +8,8 @@ import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
 import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
+import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
+import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
 import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
@@ -139,6 +141,21 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "style",
     presets: { round: "lighthouse", lines: "night-tide" },
     controls: scanControls,
+  },
+  "light-corridor": {
+    prop: "style",
+    presets: {
+      corridor: "pillared-hall",
+      spiral: "conch",
+      fall: "monsoon-dome",
+      road: "ghat-road",
+    },
+    controls: corridorControls,
+  },
+  "lamp-rings": {
+    prop: "motion",
+    presets: { pulse: "temple-lamps", ripple: "tank-ripple", breathe: "still-flame" },
+    controls: ringControls,
   },
   "glow-orb": {
     prop: "style",

@@ -291,6 +291,7 @@ export const lightPainter = <S extends LightLook>(
     rest = 20,
     trail = 1.4,
     wave = 3,
+    gap = 0.35,
     depth = false,
     writes = false,
     floor = 0,
@@ -300,6 +301,8 @@ export const lightPainter = <S extends LightLook>(
     rest?: number;
     trail?: number;
     wave?: number;
+    /** Seconds before another click counts. */
+    gap?: number;
     depth?: boolean;
     writes?: boolean;
     floor?: number;
@@ -431,7 +434,7 @@ export const lightPainter = <S extends LightLook>(
   const strike = (x: number, y: number) => {
     // Quick clicks never pile up into a flash.
     const last = now.waves.at(-1);
-    if (last && last.age < 0.35) return;
+    if (last && last.age < gap) return;
     now.waves = [...now.waves, { x, y, age: 0 }].slice(-waveCount);
   };
 
@@ -528,6 +531,11 @@ export const lightPainter = <S extends LightLook>(
     },
     letGo() {
       now.held = false;
+    },
+    // Asked by a button, a click comes wherever it is told, or somewhere in the middle of the box.
+    act(_name, { width, height }, at) {
+      const [x, y] = [0.2 + 0.6 * scatter(now.time * 9), 0.45 + 0.4 * scatter(now.time * 9, 1)];
+      strike(at ? at.x / height : (x * width) / height, at ? at.y / height : y);
     },
     save: () => structuredClone(now),
     restore(saved) {
