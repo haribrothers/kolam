@@ -131,7 +131,8 @@ export const createLens = (
           const to = (rest: number, at: number) => rest + (at * height - rest) * here;
           const x = to(width * (0.5 + 0.27 * Math.cos(now.time * 0.21 - 4.2)), now.x);
           const y = to(height * (0.5 + 0.16 * Math.sin(now.time * 0.33 - 6.2)), now.y);
-          const size = Math.min(look.lensSize, Math.min(width, height) / 2);
+          // Holding brings the glass closer: it grows as well as bending harder.
+          const size = Math.min(look.lensSize, Math.min(width, height) / 2) * (1 + 0.22 * zoom);
           const open = still ? 1 : smooth((now.age - 0.15) / 1.1);
           const pinched = look.lens === "pinch";
           const strong = look.lensStrength * (1 + 0.85 * zoom);
