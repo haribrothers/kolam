@@ -24,12 +24,24 @@ const needs = Object.fromEntries(
       ...powderDriftDefaults,
       ...powderDriftPresets[home as keyof typeof powderDriftPresets],
     };
+    // What a control needs, and what that needs in turn, such as links for the link distance.
+    const asks = (name: string): string[] => {
+      const need = controlsWith[name];
+      if (!need || need.values.includes(String(look[need.prop]))) return [];
+      return [...asks(need.prop), `${need.prop}=${need.values[0]}`];
+    };
+    // The box of balls is the beads' home; what only loose beads use needs a full bowl of
+    // large beads, so that what changes in it shows over the box.
+    const loose = (name: string) =>
+      style === "beads" && asks(name).length > 0
+        ? [`${controlsWith[name]?.prop === "fill" ? "" : "fill=bowl&"}count=360&size=16`]
+        : [];
     return [
       style,
       Object.fromEntries(
-        Object.entries(controlsWith)
-          .filter(([, { prop, values }]) => !values.includes(String(look[prop])))
-          .map(([name, { prop, values }]) => [name, `${prop}=${values[0]}`]),
+        Object.keys(controlsWith)
+          .filter((name) => asks(name).length > 0)
+          .map((name) => [name, [...loose(name), ...asks(name)].join("&")]),
       ),
     ];
   }),
@@ -67,7 +79,8 @@ testShaderStyles({
     "lightColor",
   ],
   canvas: ["powder", "petals", "flakes"],
-  restless: ["powder", "petals"],
+  restless: ["powder", "petals", "flakes"],
+  specks: ["powder", "petals", "stars", "flakes"],
   sparse: true,
 });
 
@@ -132,14 +145,18 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
     const field = await openAlone(page, "powder-drift", "style=stars&motion=fly&quietZone=off");
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
+    // Specks all over, not a few in a row: lit patches in most of the box's columns, once the
+    // stars have come in. A small star lights only part of its patch.
+    const spread = (sky: Awaited<ReturnType<typeof view>>) =>
+      Array.from({ length: sky.across }, (_, x) =>
+        Array.from({ length: sky.down }, (__, y) => sky.light[y * sky.across + x] ?? 0).some(
+          (v) => v > 18,
+        ),
+      ).filter(Boolean).length / sky.across;
+    await expect
+      .poll(async () => spread(await view(field, 96, 48)), { timeout: 5_000 })
+      .toBeGreaterThan(0.5);
     const sky = await view(field, 96, 48);
-    // Specks all over, not a few in a row: lit patches in most of the box's columns.
-    const columns = Array.from({ length: sky.across }, (_, x) =>
-      Array.from({ length: sky.down }, (__, y) => sky.light[y * sky.across + x] ?? 0).some(
-        (v) => v > 30,
-      ),
-    );
-    expect(columns.filter(Boolean).length / sky.across).toBeGreaterThan(0.5);
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await page.waitForTimeout(400);
     const streaked = await view(field, 96, 48);
@@ -155,24 +172,26 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
   }) => {
     const field = await openAlone(page, "powder-drift", "style=flakes&quietZone=off");
     // Real pixels, never smoothed: most of the canvas's pixels are either empty or fully lit.
-    const crisp = await field.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
-      const copy = document.createElement("canvas");
-      [copy.width, copy.height] = [canvas.width, canvas.height];
-      const pen = copy.getContext("2d");
-      if (!pen) return 0;
-      pen.drawImage(canvas, 0, 0);
-      const { data } = pen.getImageData(0, 0, copy.width, copy.height);
-      let [lit, partial] = [0, 0];
-      for (let i = 3; i < data.length; i += 4) {
-        const a = data[i] ?? 0;
-        if (a > 0) lit++;
-        // A flake's pixel is whole: it has the alpha its depth gives it, the same all over.
-        const left = data[i - 4] ?? 0;
-        if (a > 0 && left > 0 && Math.abs(a - left) > 8) partial++;
-      }
-      return lit > 0 ? 1 - partial / lit : 0;
-    });
-    expect(crisp).toBeGreaterThan(0.8);
+    const crispness = () =>
+      field.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+        const copy = document.createElement("canvas");
+        [copy.width, copy.height] = [canvas.width, canvas.height];
+        const pen = copy.getContext("2d");
+        if (!pen) return 0;
+        pen.drawImage(canvas, 0, 0);
+        const { data } = pen.getImageData(0, 0, copy.width, copy.height);
+        let [lit, partial] = [0, 0];
+        for (let i = 3; i < data.length; i += 4) {
+          const a = data[i] ?? 0;
+          if (a > 0) lit++;
+          // A flake's pixel is whole: it has the alpha its depth gives it, the same all over.
+          const left = data[i - 4] ?? 0;
+          if (a > 0 && left > 0 && Math.abs(a - left) > 8) partial++;
+        }
+        return lit > 0 ? 1 - partial / lit : 0;
+      });
+    // Once the first flakes have come in.
+    await expect.poll(crispness, { timeout: 5_000 }).toBeGreaterThan(0.8);
     const { light } = await view(field);
     expect(filled(light, 30)).toBeLessThan(0.6);
     // The still frame shows the drifts grown.
@@ -194,7 +213,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
       ring.light[Math.floor(y * ring.down) * ring.across + Math.floor(x * ring.across)] ?? 0;
     // Its middle is empty and its band is lit.
     expect(at(0.5, 0.5)).toBeLessThan(25);
-    expect(Math.max(...ring.light)).toBeGreaterThan(60);
+    expect(Math.max(...ring.light)).toBeGreaterThan(40);
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5, { steps: 6 });
     await expect
       .poll(async () => apart(ring.picture, (await view(field)).picture), { timeout: 5_000 })

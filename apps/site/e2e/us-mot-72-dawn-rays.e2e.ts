@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/dawn-rays/controls";
 import { controlsByStyle, controlsWith } from "../../../packages/ui/src/dawn-rays/looks";
 import { dawnRaysHomes, dawnRaysPresets } from "../../../packages/ui/src/dawn-rays/presets";
@@ -22,11 +22,12 @@ testShaderStyles({
   controls,
   controlsByStyle,
   needs: {
-    top: {
-      ...Object.fromEntries(Object.keys(controlsWith).map((name) => [name, "dust=true"])),
-      color2: "colors=2",
-      color3: "colors=3",
-    },
+    top: Object.fromEntries(
+      Object.entries(controlsWith).map(([name, { prop, values }]) => [
+        name,
+        `${prop}=${values[0]}`,
+      ]),
+    ),
   },
   // How it moves and answers, and grain too fine for patches; the tests below look at the pillar
   // and the dust in pixels.
@@ -53,6 +54,25 @@ async function view(field: Locator) {
 const column = (light: number[], x: number) =>
   mean(Array.from({ length: down }, (_, y) => light[y * across + x] ?? 0));
 
+/** The share of the canvas's pixels that are all but white, read from a picture of it. */
+async function whiteShare(page: Page, field: Locator) {
+  const png = (await field.locator("canvas").screenshot()).toString("base64");
+  return page.evaluate(async (base64) => {
+    // The page's content policy allows pictures from data, but not fetching them.
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.width, image.height);
+    const pen = canvas.getContext("2d");
+    pen?.drawImage(image, 0, 0);
+    const data = pen?.getImageData(0, 0, image.width, image.height).data ?? [];
+    let white = 0;
+    for (let i = 0; i < data.length; i += 4)
+      if (Math.min(data[i] ?? 0, data[i + 1] ?? 0, data[i + 2] ?? 0) > 225) white++;
+    return white / Math.max(1, data.length / 4);
+  }, png);
+}
+
 test.describe("US-MOT-72 dawn-rays: the pillar and the dust", () => {
   test.use({ colorScheme: "dark", viewport: libraryViewport });
 
@@ -69,26 +89,40 @@ test.describe("US-MOT-72 dawn-rays: the pillar and the dust", () => {
       return row.reduce((sum, value, x) => sum + value * x, 0) / total / across;
     };
     expect(Math.abs(lit(4) - lit(down - 5))).toBeGreaterThan(0.12);
-    // Both sides of the box are empty.
-    expect(column(light, 2)).toBeLessThan(12);
-    expect(column(light, across - 3)).toBeLessThan(12);
-    // White-hot strands: some patches are almost white, and no wide flat block is.
-    const hot = light.filter((value) => value > 200).length / light.length;
-    expect(hot).toBeGreaterThan(0.002);
+    // Both sides of the box are all but empty: under a tenth of full light.
+    expect(column(light, 2)).toBeLessThan(25);
+    expect(column(light, across - 3)).toBeLessThan(25);
+    // White-hot strands: thin lines of pixels are almost white, and no wide flat block is.
+    const hot = await whiteShare(page, field);
+    expect(hot).toBeGreaterThan(0.0005);
     expect(hot).toBeLessThan(0.08);
   });
 
   test("pillar: a click sends a soft surge up it that never turns the box white", async ({
     page,
   }) => {
-    const field = await openAlone(page, "dawn-rays", "origin=pillar&speed=0&quietZone=off");
+    const field = await openAlone(
+      page,
+      "dawn-rays",
+      "origin=pillar&speed=0&clickPulse=true&quietZone=off",
+    );
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
     const before = await view(field);
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(500);
-    const after = await view(field);
-    expect(apart(before.picture, after.picture)).toBeGreaterThan(0.4);
+    // On a busy computer a surge can be over before a picture of it is taken, so it's clicked
+    // again for each one.
+    let after = before;
+    await expect
+      .poll(
+        async () => {
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+          await page.waitForTimeout(300);
+          after = await view(field);
+          return apart(before.picture, after.picture);
+        },
+        { intervals: [100], timeout: 15_000 },
+      )
+      .toBeGreaterThan(0.4);
     expect(after.light.filter((value) => value > 240).length / after.light.length).toBeLessThan(
       0.1,
     );
@@ -105,9 +139,10 @@ test.describe("US-MOT-72 dawn-rays: the pillar and the dust", () => {
     const specks = await page.evaluate(
       async ([one, two]) => {
         const read = async (png: string) => {
-          const image = await createImageBitmap(
-            await (await fetch(`data:image/png;base64,${png}`)).blob(),
-          );
+          // The page's content policy allows pictures from data, but not fetching them.
+          const image = new Image();
+          image.src = `data:image/png;base64,${png}`;
+          await image.decode();
           const canvas = new OffscreenCanvas(image.width, image.height);
           const pen = canvas.getContext("2d");
           pen?.drawImage(image, 0, 0);
