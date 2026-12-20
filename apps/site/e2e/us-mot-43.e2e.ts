@@ -102,10 +102,17 @@ test.describe("US-MOT-43 items hold a still frame with reduced motion", () => {
           .catch(() => undefined);
       }
       await page.waitForTimeout(200);
-      // A spinner waits a moment before it shows, so on a slow page it could appear between the
-      // two pictures. They are taken once every spinner is in place.
+      // Colours that settle as a page loads (a button's border easing to its theme) are not motion,
+      // so the pictures are taken once those short fades have ended.
       for (const { frame } of opened.frames)
-        await expect(frame.locator("[data-slot=kolam-spinner]:not([data-shown])")).toHaveCount(0);
+        await frame.evaluate(() =>
+          Promise.all(
+            document
+              .getAnimations()
+              .filter((one) => one instanceof CSSTransition)
+              .map((one) => one.finished.catch(() => undefined)),
+          ),
+        );
       const pictures = () =>
         Promise.all(
           opened.frames.map(async ({ frame }, index) => {
