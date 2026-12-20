@@ -14,6 +14,8 @@ export function recordGl() {
     instances: 0,
     /** How many points the last draw of points had. */
     points: 0,
+    /** How many corners the last draw of a strip had. */
+    corners: 0,
     uniforms: {} as Record<string, number[]>,
     sources: [] as string[],
   };
@@ -65,6 +67,7 @@ export function recordGl() {
           return (kind: unknown, _first: number, count: number) => {
             log.draws++;
             if (kind === "POINTS") log.points = count;
+            if (kind === "TRIANGLE_STRIP") log.corners = count;
           };
         if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;
