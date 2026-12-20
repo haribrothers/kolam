@@ -63,7 +63,7 @@ function stillLight(look: DawnRaysLook): CSSProperties[] {
     return [
       {
         backgroundImage: `linear-gradient(${tokenColor(look.color)}, ${tokenColor(look.color2)})`,
-        maskImage: `linear-gradient(${lean}deg, transparent ${50 - half * 2}%, rgb(0 0 0 / 0.35) ${50 - half}%, black 50%, rgb(0 0 0 / 0.35) ${50 + half}%, transparent ${50 + half * 2}%)`,
+        maskImage: `linear-gradient(${lean}deg, transparent ${50 - half * 2}%, color-mix(in srgb, black 35%, transparent) ${50 - half}%, black 50%, color-mix(in srgb, black 35%, transparent) ${50 + half}%, transparent ${50 + half * 2}%)`,
       },
     ];
   }
@@ -200,6 +200,7 @@ export function DawnRays(props: DawnRaysProps) {
       {...others}
       ref={shareRef(own, ref)}
       data-slot="dawn-rays"
+      data-origin={look.origin}
       data-still={still ? "" : undefined}
       data-paused={onScreen && !paused ? undefined : ""}
       className={styles.root({ className })}

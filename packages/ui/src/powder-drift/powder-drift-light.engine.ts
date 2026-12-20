@@ -67,8 +67,9 @@ export const litPainter =
       advance: (seconds, scene) => painter.advance(seconds, lit(scene)),
       draw: (scene) => painter.draw(lit(scene)),
       press(x, y, scene) {
-        if (part?.press?.(x / scene.height, y / scene.height, scene, state)) return true;
-        return painter.press?.(x, y, lit(scene)) ?? false;
+        // Taking hold of something still sends the click's light out.
+        const held = part?.press?.(x / scene.height, y / scene.height, scene, state) ?? false;
+        return (painter.press?.(x, y, lit(scene)) ?? false) || held;
       },
       letGo: (scene) => part?.letGo?.(scene, state),
       act: (_name, scene) => part?.act?.(state, scene),

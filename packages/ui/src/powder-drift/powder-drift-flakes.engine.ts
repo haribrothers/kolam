@@ -5,6 +5,7 @@ import {
   type BackgroundScene,
   type CreatePainter,
   canvasPainter,
+  inkOf,
   type Rgb,
   scatter,
 } from "../../lib/background/background";
@@ -75,7 +76,7 @@ const stampOf = (rows: string[], unit: number, color: Rgb) => {
   rows.forEach((line, y) => {
     [...line].forEach((mark, x) => {
       if (!pen || mark === ".") return;
-      pen.fillStyle = `rgba(${color.join(",")},${mark === "#" ? 1 : 0.5})`;
+      pen.fillStyle = inkOf(color, mark === "#" ? 1 : 0.5);
       pen.fillRect(x * unit, y * unit, unit, unit);
     });
   });
@@ -252,7 +253,7 @@ export const createFlakes: CreatePainter<PowderDriftLook> = (canvas) =>
           const left = Math.round(((c / columns) * W) / unit) * unit;
           const right = Math.round((((c + 1) / columns) * W) / unit) * unit;
           pen.globalAlpha = look.opacity * 0.85;
-          pen.fillStyle = `rgb(${color.join(",")})`;
+          pen.fillStyle = inkOf(color);
           pen.fillRect(left, H - tall, right - left, unit);
           pen.globalAlpha = look.opacity * 0.5;
           pen.fillRect(left, H - tall + unit, right - left, tall - unit);
