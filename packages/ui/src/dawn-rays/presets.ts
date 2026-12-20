@@ -22,6 +22,7 @@ export const dawnRaysPresets = {
   },
   "temple-lamp": {
     origin: "pillar",
+    colors: 2,
     color: "chart-4",
     color2: "accent",
     pillarWidth: 0.25,
@@ -95,6 +96,7 @@ export const dawnRaysPresets = {
   },
   "bangle-furnace": {
     origin: "pillar",
+    colors: 2,
     color: "chart-5",
     color2: "chart-3",
     pillarWidth: 0.34,

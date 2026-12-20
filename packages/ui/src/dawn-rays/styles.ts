@@ -36,19 +36,38 @@ export interface DawnRaysProps extends Omit<ComponentProps<"div">, "color"> {
   /**
    * Where the light comes from. "corner" and "side" turn round on right-to-left pages; "pillar" is
    * one leaning column of twisting strands instead of rays.
+   * @default "top"
    */
   origin?: "top" | "corner" | "side" | "horizon" | "pillar";
-  /** How wide the rays fan out, in degrees: 4 to 160. */
+  /**
+   * How wide the rays fan out, in degrees: 4 to 160.
+   * @default 64
+   */
   spread?: number;
-  /** How far the rays reach into the box, in box heights. */
+  /**
+   * How far the rays reach into the box, in box heights.
+   * @default 1.1
+   */
   length?: number;
-  /** Turns the whole fan, in degrees: -45 to 45. */
+  /**
+   * Turns the whole fan, in degrees: -45 to 45.
+   * @default 0
+   */
   tilt?: number;
-  /** How many rays there are: 1 to 40. */
+  /**
+   * How many rays there are: 1 to 40.
+   * @default 9
+   */
   rayCount?: number;
-  /** How wide each ray is, as a share of its natural width. */
+  /**
+   * How wide each ray is, as a share of its natural width.
+   * @default 1
+   */
   rayWidth?: number;
-  /** How soft the rays' edges are: 0 crisp, 1 soft. */
+  /**
+   * How soft the rays' edges are: 0 crisp, 1 soft.
+   * @default 0.8
+   */
   softness?: number;
   /**
    * The pillar's width, as a share of the box's width: 0.08 to 0.5.
@@ -75,23 +94,50 @@ export interface DawnRaysProps extends Omit<ComponentProps<"div">, "color"> {
    * @default 0.5
    */
   detail?: number;
-  /** The light's colour, at the top of a pillar: a theme colour, or any CSS colour. */
+  /**
+   * The light's colour, at the top of a pillar: a theme colour, or any CSS colour.
+   * @default "accent"
+   */
   color?: ColorToken | CssColor;
-  /** How many of the three colours the rays mix: 1 to 3. */
+  /**
+   * How many of the three colours the rays mix: 1 to 3. A pillar uses the first two when it is 2 or more.
+   * @default 1
+   */
   colors?: number;
-  /** The second colour, used when `colors` is 2 or more, and at the bottom of a pillar. */
+  /**
+   * The second colour, used when `colors` is 2 or more, and then at the foot of a pillar.
+   * @default "chart-4"
+   */
   color2?: ColorToken | CssColor;
-  /** The third colour, used when `colors` is 3. */
+  /**
+   * The third colour, used when `colors` is 3.
+   * @default "chart-2"
+   */
   color3?: ColorToken | CssColor;
-  /** How strong the light is. */
+  /**
+   * How strong the light is.
+   * @default 1
+   */
   strength?: number;
-  /** How bright the bloom is where the light comes in. */
+  /**
+   * How bright the bloom is where the light comes in.
+   * @default 0.45
+   */
   glow?: number;
-  /** How much light hangs in the air between the rays. */
+  /**
+   * How much light hangs in the air between the rays.
+   * @default 0.3
+   */
   haze?: number;
-  /** How fast the light thins with distance. */
+  /**
+   * How fast the light thins with distance.
+   * @default 0.35
+   */
   fade?: number;
-  /** How rich the colours are: 0 is grey. */
+  /**
+   * How rich the colours are: 0 is grey.
+   * @default 1
+   */
   saturation?: number;
   /**
    * How wide and bright the glow round the pillar is.
@@ -133,15 +179,30 @@ export interface DawnRaysProps extends Omit<ComponentProps<"div">, "color"> {
    * @default 140
    */
   sparkleSize?: number;
-  /** How fast the light moves. */
+  /**
+   * How fast the light moves.
+   * @default 0.6
+   */
   speed?: number;
-  /** How far the rays sway. */
+  /**
+   * How far the rays sway.
+   * @default 0.15
+   */
   sweep?: number;
-  /** The light slowly brightens and dims. */
+  /**
+   * The light slowly brightens and dims.
+   * @default false
+   */
   breathing?: boolean;
-  /** Fine grain drifting along the rays. */
+  /**
+   * Fine grain drifting along the rays.
+   * @default 0
+   */
   shimmer?: number;
-  /** Bends the rays, as if through water or warm air. */
+  /**
+   * Bends the rays, as if through water or warm air.
+   * @default 0
+   */
   waver?: number;
   /**
    * How fast the pillar turns.
@@ -158,23 +219,50 @@ export interface DawnRaysProps extends Omit<ComponentProps<"div">, "color"> {
    * @default false
    */
   paused?: boolean;
-  /** The light leans towards the pointer. */
+  /**
+   * The light leans towards the pointer.
+   * @default true
+   */
   followPointer?: boolean;
-  /** How far it leans. */
+  /**
+   * How far it leans.
+   * @default 0.35
+   */
   pointerPull?: number;
-  /** The pointer casts a soft shadow in the light. */
+  /**
+   * The pointer casts a soft shadow in the light.
+   * @default false
+   */
   pointerShadow?: boolean;
-  /** A click sends a soft ring of light out from the source, or a surge up the pillar. */
+  /**
+   * A click sends a soft ring of light out from the source, or a surge up the pillar.
+   * @default false
+   */
   clickPulse?: boolean;
-  /** How far the light is softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected. */
+  /**
+   * How far the light is softened behind content marked data-quiet, so text there stays readable. "clear" softens further; "off" leaves the text unprotected.
+   * @default "soft"
+   */
   quietZone?: "soft" | "clear" | "off";
-  /** How far the quiet zone reaches past the marked content, in px: 0 to 96. */
+  /**
+   * How far the quiet zone reaches past the marked content, in px: 0 to 96.
+   * @default 16
+   */
   quietPadding?: number;
-  /** How far the light takes to come back to full strength, in px: 0 to 240. */
+  /**
+   * How far the light takes to come back to full strength, in px: 0 to 240.
+   * @default 80
+   */
   quietFeather?: number;
-  /** The quiet zone's outline. */
+  /**
+   * The quiet zone's outline.
+   * @default "ellipse"
+   */
   quietShape?: "ellipse" | "box";
-  /** The light rises when the background first shows. */
+  /**
+   * The light rises when the background first shows.
+   * @default true
+   */
   fadeIn?: boolean;
 }
 

@@ -25,7 +25,7 @@ const engines = {
 /** The colours in use, as CSS values. */
 const inUse = ({ origin, color, color2, color3, colors }: DawnRaysLook) =>
   (origin === "pillar"
-    ? [color, color2]
+    ? [color, colors > 1 ? color2 : color]
     : [color, color2, color3].slice(0, Math.min(3, Math.max(1, colors)))
   ).map(tokenColor);
 
@@ -62,7 +62,7 @@ function stillLight(look: DawnRaysLook): CSSProperties[] {
     const half = look.pillarWidth * 50;
     return [
       {
-        backgroundImage: `linear-gradient(${tokenColor(look.color)}, ${tokenColor(look.color2)})`,
+        backgroundImage: `linear-gradient(${tokenColor(look.color)}, ${tokenColor(look.colors > 1 ? look.color2 : look.color)})`,
         maskImage: `linear-gradient(${lean}deg, transparent ${50 - half * 2}%, color-mix(in srgb, black 35%, transparent) ${50 - half}%, black 50%, color-mix(in srgb, black 35%, transparent) ${50 + half}%, transparent ${50 + half * 2}%)`,
       },
     ];

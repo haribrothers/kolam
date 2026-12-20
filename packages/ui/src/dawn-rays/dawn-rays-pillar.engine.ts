@@ -78,7 +78,9 @@ const paintPillar = (gl: WebGL2RenderingContext) => {
   // How far it leans toward the pointer and has turned, and how far the strands have streamed.
   let [lean, spin, flow] = [0, 0, 0];
   return {
-    colors: ({ color, color2 }: Look) => [color, color2].map(tokenColor),
+    // With one colour the whole pillar is that colour; with two it runs from the second at its foot.
+    colors: ({ color, color2, colors }: Look) =>
+      [color, colors > 1 ? color2 : color].map(tokenColor),
     paint({ now, scene, seconds, use, cover, sheet }: LightFrame<Look>) {
       const { settings: look, width, height, still } = scene;
       const wide = width / height;

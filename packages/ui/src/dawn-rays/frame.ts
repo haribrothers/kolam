@@ -10,7 +10,7 @@ export const createFrame = painterByChoice<DawnRaysLook>(
   (look) => (dawnRaysKind(look) === "pillar" ? createPillar : createDawnRays),
   (look) =>
     dawnRaysKind(look) === "pillar"
-      ? [look.color, look.color2].map(tokenColor)
+      ? [look.color, look.colors > 1 ? look.color2 : look.color].map(tokenColor)
       : [
           ...[look.color, look.color2, look.color3].slice(0, Math.min(3, Math.max(1, look.colors))),
           ...(look.dust ? [look.dustColor] : []),

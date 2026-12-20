@@ -21,7 +21,6 @@ const rays = [
   "rayCount",
   "rayWidth",
   "softness",
-  "colors",
   "color3",
   "glow",
   "haze",
@@ -52,11 +51,14 @@ export const controlsByStyle: Readonly<Record<string, readonly string[]>> = Obje
     ]),
 );
 
-/** The dust's own controls show while it is on. */
-export const controlsWith: Readonly<Record<string, { prop: string; values: readonly string[] }>> =
-  Object.fromEntries(
+/** The dust's own controls show while it is on, and the later colours while they are used. */
+export const controlsWith: Readonly<Record<string, { prop: string; values: readonly string[] }>> = {
+  ...Object.fromEntries(
     ["dustCount", "dustSize", "dustColor", "sparkle", "sparkleSize"].map((name) => [
       name,
       { prop: "dust", values: ["true"] },
     ]),
-  );
+  ),
+  color2: { prop: "colors", values: ["2", "3"] },
+  color3: { prop: "colors", values: ["3"] },
+};

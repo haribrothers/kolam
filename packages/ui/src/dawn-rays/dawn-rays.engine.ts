@@ -187,7 +187,8 @@ void main() {
   float r = length(gl_PointCoord - 0.5) * vDust.x;
   float a = clamp(vDust.x * 0.5 - r + 0.5, 0.0, 1.0) * vDust.y;
   vec3 c = mix(uDustColor, vec3(1), vDust.z * 0.6);
-  a = quietened(c, a);
+  // The rays under it already take all the quiet zone allows, so the dust stays out of it.
+  a *= 1.0 - quietHere();
   outColor = vec4(c * a, a);
 }`;
 
