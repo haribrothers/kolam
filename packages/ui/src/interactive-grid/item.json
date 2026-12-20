@@ -4,15 +4,29 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Interactive grid",
-  "summary": "A grid of squares, dots, dashes or kolam flowers that lights up, ripples or turns under the pointer, drawn on a canvas.",
+  "summary": "A grid of squares, dots, strokes, shapes or solid cubes that answers the pointer in four ways: its cells light up, its lines ripple like a net on water, its cells turn, or they are pushed along and spring back. Drawn with WebGL2, with only the effect shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["background"],
+  "uses": ["background", "light-pass", "spring-net", "tilted-plane"],
   "meta": {
     "family": "backgrounds",
     "group": "dots-grids",
-    "tags": [],
-    "reducedMotion": "Holds still, and ignores the pointer.",
-    "keywords": ["grid", "pointer", "cells", "hover", "dots", "squares"]
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame. The pointer and clicks do nothing.",
+    "keywords": [
+      "grid",
+      "pointer",
+      "cells",
+      "hover",
+      "dots",
+      "squares",
+      "cubes",
+      "hexagons",
+      "ripple",
+      "spring",
+      "magnet",
+      "shader",
+      "webgl"
+    ]
   },
   "accessibility": [
     "It is decorative and hidden from screen readers; the content on top reads as usual.",

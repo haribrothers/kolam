@@ -12,10 +12,14 @@ export function recordGl() {
   const log = {
     draws: 0,
     instances: 0,
+    /** Corners of the last run of triangles, other than one that covers a whole sheet. */
+    corners: 0,
     /** How many points the last draw of points had. */
     points: 0,
     uniforms: {} as Record<string, number[]>,
     sources: [] as string[],
+    /** The last numbers a painter sent as a texture. */
+    numbers: new Float32Array(0) as Float32Array,
   };
   const names: string[] = [];
   const gl = new Proxy(
@@ -56,6 +60,11 @@ export function recordGl() {
           return (own: string, value: number[]) => {
             log.uniforms[own] = [...value];
           };
+        if (name === "texImage2D")
+          return (...told: unknown[]) => {
+            const last = told.at(-1);
+            if (last instanceof Float32Array) log.numbers = last;
+          };
         if (name === "drawArraysInstanced")
           return (...told: number[]) => {
             log.draws++;
@@ -65,6 +74,7 @@ export function recordGl() {
           return (kind: unknown, _first: number, count: number) => {
             log.draws++;
             if (kind === "POINTS") log.points = count;
+            if (kind === "TRIANGLES" && count > 3) log.corners = count;
           };
         if (/^draw(Arrays|Elements)/.test(name)) return () => void log.draws++;
         if (name === "isContextLost") return () => false;

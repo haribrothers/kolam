@@ -40,6 +40,9 @@
     "./glow-orb-looks": "./src/glow-orb/looks.ts",
     "./dawn-glow-looks": "./src/dawn-glow/looks.ts",
     "./colour-wash-looks": "./src/colour-wash/looks.ts",
+    "./ripple-lines-looks": "./src/ripple-lines/looks.ts",
+    "./interactive-grid-looks": "./src/interactive-grid/looks.ts",
+    "./perspective-grid-looks": "./src/perspective-grid/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

@@ -529,7 +529,7 @@ function GlyphFieldScene() {
 /** A developer tool's hero: the grid lights up where the pointer goes. */
 function InteractiveGridScene() {
   return (
-    <InteractiveGrid size={32} className={heroBox}>
+    <InteractiveGrid className={heroBox}>
       <HeroOverBackground title="Every cell is an API" body="Read it, write it, watch it change." />
     </InteractiveGrid>
   );
@@ -538,7 +538,7 @@ function InteractiveGridScene() {
 /** A music school's hero: lines swell behind the headline. */
 function RippleLinesScene() {
   return (
-    <RippleLines lines={26} color="chart-4" color2="accent" className={heroBox}>
+    <RippleLines preset="veena-strings" className={heroBox}>
       <HeroOverBackground
         title="Learn the veena"
         body="One teacher, six students, every Saturday."
@@ -550,7 +550,7 @@ function RippleLinesScene() {
 /** A developer conference's hero: the floor runs to the horizon. */
 function PerspectiveGridScene() {
   return (
-    <PerspectiveGrid scan size={60} className={heroBox}>
+    <PerspectiveGrid scan className={heroBox}>
       <HeroOverBackground
         title="Two days in Chennai"
         body="Thirty talks on building for the web."
