@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 import {
   activity,
   drawn,
@@ -23,6 +23,37 @@ const previews = (list: readonly LibraryItem[], query = "") =>
   list.map(({ name, preview }) => ({ name, url: `${preview}${query}` }));
 const tagged = (...tags: string[]) =>
   items.filter((item) => item.tags.some((tag) => tags.includes(tag)));
+
+/**
+ * How many pixels differ by more than a trace between two pictures. A hidden spinner that keeps
+ * turning makes the browser redraw the edges around it, which can round a pixel one shade apart:
+ * that is not movement anyone sees, while anything that moves changes far more than that.
+ */
+const changedPixels = (page: Page, one: Buffer | undefined, two: Buffer | undefined) =>
+  page.evaluate(
+    async ([a, b]) => {
+      const read = async (data: string) => {
+        const image = await createImageBitmap(await (await fetch(data)).blob());
+        const canvas = new OffscreenCanvas(image.width, image.height);
+        const context = canvas.getContext("2d") as OffscreenCanvasRenderingContext2D;
+        context.drawImage(image, 0, 0);
+        return context.getImageData(0, 0, image.width, image.height);
+      };
+      const [x, y] = await Promise.all([read(a ?? ""), read(b ?? "")]);
+      if (x.width !== y.width || x.height !== y.height) return x.width * x.height;
+      let changed = 0;
+      for (let i = 0; i < x.data.length; i += 4)
+        for (let c = 0; c < 4; c++)
+          if (Math.abs((x.data[i + c] ?? 0) - (y.data[i + c] ?? 0)) > 2) {
+            changed++;
+            break;
+          }
+      return changed;
+    },
+    [one, two].map(
+      (shot) => `data:image/png;base64,${(shot ?? Buffer.alloc(0)).toString("base64")}`,
+    ),
+  );
 
 /** A component effect's playground has a frame counter of its own, which asks for one per frame. */
 const framesOfPage = (item: LibraryItem | undefined, beats: number) =>
@@ -102,17 +133,6 @@ test.describe("US-MOT-43 items hold a still frame with reduced motion", () => {
           .catch(() => undefined);
       }
       await page.waitForTimeout(200);
-      // Colours that settle as a page loads (a button's border easing to its theme) are not motion,
-      // so the pictures are taken once those short fades have ended.
-      for (const { frame } of opened.frames)
-        await frame.evaluate(() =>
-          Promise.all(
-            document
-              .getAnimations()
-              .filter((one) => one instanceof CSSTransition)
-              .map((one) => one.finished.catch(() => undefined)),
-          ),
-        );
       const pictures = () =>
         Promise.all(
           opened.frames.map(async ({ frame }, index) => {
@@ -140,8 +160,8 @@ test.describe("US-MOT-43 items hold a still frame with reduced motion", () => {
       }
       const after = await pictures();
       for (const [index, { name, frame }] of opened.frames.entries()) {
-        const still = after[index]?.equals(before[index] ?? Buffer.alloc(0));
-        expect.soft(still, `${name}: the picture stays the same`).toBe(true);
+        const changed = await changedPixels(page, before[index], after[index]);
+        expect.soft(changed, `${name}: pixels that changed`).toBe(0);
         // The still frame shows the item, not an empty box.
         const shown = await frame.locator("main").first().innerHTML();
         expect.soft(shown.length, `${name}: something shows`).toBeGreaterThan(50);
