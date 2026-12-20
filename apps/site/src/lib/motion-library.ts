@@ -155,4 +155,6 @@ export const movedLibraryPages: Readonly<Record<string, string>> = {
   "/effects/kolam-check": "/interactions/kolam-check",
   "/effects/kolam-pattern": "/interactions/kolam-pattern",
   "/effects/liquid-glass": "/interactions/glass-refraction",
+  "/backgrounds/beam-lines": "/effects/beam-lines",
+  "/backgrounds/beam-lines/playground": "/effects/beam-lines/playground",
 };
