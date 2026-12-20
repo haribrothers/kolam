@@ -199,6 +199,22 @@ vec2 middleOf(ivec2 id) {
 }
 `;
 
+// A cube fills well under its room, however it is turned, so its piece is cut down to the box
+// round its eight corners in perspective, with a little to spare for its edge. A cube at rest
+// then costs a quarter of the pixels, and looks the same.
+const cubeBox = `uniform vec4 uInk, uCube;
+vec2 cubeBox(vec2 t, vec2 k) {
+  vec2 c = cos(t), s = sin(t), lo = vec2(9), hi = -lo;
+  for (int i = 0; i < 8; i++) {
+    vec3 a = 0.31 * (1.0 - uInk.z) * (vec3(c.x, s.x * s.y, -s.x * c.y) * float(i % 2 * 2 - 1) + vec3(0, c.y, s.y) * float(i / 2 % 2 * 2 - 1) + vec3(s.x, -c.x * s.y, c.x * c.y) * float(i / 4 * 2 - 1));
+    vec2 p = a.xy / (1.0 - a.z * uCube.z);
+    lo = min(lo, p);
+    hi = max(hi, p);
+  }
+  return clamp(mix(lo, hi, k * 0.5 + 0.5) + k * 0.06, -0.5 * uRoom, 0.5 * uRoom);
+}
+`;
+
 /**
  * The start of the two shaders that place cells one by one. Each cell is two pixels of \`uCells\`:
  * its place, its turn and its light, then how stretched it is each way, or how far a cube has
@@ -214,25 +230,7 @@ out vec2 vQ, vMore;
 flat out vec4 vState;
 flat out vec3 vHue;
 out float vRim;
-uniform vec4 uInk, uCube;
-// A cube fills well under its room, however it is turned, so its piece is cut down to the box
-// round its eight corners in perspective, with a little to spare for its edge. A cube at rest
-// then costs a quarter of the pixels, and looks the same.
-vec2 cubeBox(vec2 turn, vec2 corner) {
-  float half_ = 0.31 * (1.0 - uInk.z);
-  vec2 c = cos(turn), s = sin(turn);
-  vec3 X = vec3(c.x, s.x * s.y, -s.x * c.y), Y = vec3(0, c.y, s.y), Z = vec3(s.x, -c.x * s.y, c.x * c.y);
-  vec2 least = vec2(9), most = vec2(-9);
-  for (int i = 0; i < 8; i++) {
-    vec3 at = half_ * ((i % 2 == 0 ? -X : X) + (i / 2 % 2 == 0 ? -Y : Y) + (i / 4 == 0 ? -Z : Z));
-    vec2 p = at.xy / (1.0 - at.z * uCube.z);
-    least = min(least, p);
-    most = max(most, p);
-  }
-  vec2 room = vec2(0.5 * uRoom);
-  return clamp(mix(least - 0.06, most + 0.06, corner * 0.5 + 0.5), -room, room);
-}
-void main() {
+${cubeBox}void main() {
   int wide = textureSize(uCells, 0).x;
   ivec2 c = ivec2(gl_VertexID / 6 * 2 % wide, gl_VertexID / 6 * 2 / wide);
   vec4 a = texelFetch(uCells, c, 0), b = texelFetch(uCells, c + ivec2(1, 0), 0);
