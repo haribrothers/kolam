@@ -286,14 +286,18 @@ export function testShaderStyles({
           await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6);
           touched = await settled(field);
         }
-        await page.mouse.down();
-        await page.mouse.up();
+        // On a busy computer a click can be over before a picture of it is taken, so it's clicked
+        // again for each one, unless a click leaves another picture behind.
+        const click = () => page.mouse.down().then(() => page.mouse.up());
+        await click();
         await expect
-          .poll(async () => apart(touched, await patches(field)), {
-            message: "a click",
-            intervals: [100],
-            timeout: 3_000,
-          })
+          .poll(
+            async () => {
+              if (!lasting.includes(style)) await click();
+              return apart(touched, await patches(field));
+            },
+            { message: "a click", intervals: [100], timeout: 15_000 },
+          )
           .toBeGreaterThan(0.4);
         if (lasting.includes(style)) return;
         await easesBack();

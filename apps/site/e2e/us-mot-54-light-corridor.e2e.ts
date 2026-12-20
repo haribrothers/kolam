@@ -131,7 +131,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
       ).toBeGreaterThan(0.01);
   });
 
-  test("fall: streaks stand upright at the top and lie over at the sides, spread evenly on the dark", async ({
+  test("fall: streaks fall straight in the upper half and lie over at the sides below, spread evenly on the dark", async ({
     page,
   }) => {
     const { light, wide, high, where } = await seen(
@@ -150,7 +150,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
         }
       return across / (across + down);
     };
-    expect(upright((x, y) => y < 0.12 && x > 0.25 && x < 0.75)).toBeGreaterThan(0.75);
+    expect(upright((_, y) => y < 0.38)).toBeGreaterThan(0.85);
     expect(upright((x, y) => y > 0.6 && (x < 0.2 || x > 0.8))).toBeLessThan(0.6);
     for (let column = 0; column < 6; column++)
       for (let row = 0; row < 3; row++)
@@ -169,6 +169,75 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
         30,
       ),
     ).toBeLessThan(0.15);
+  });
+
+  test("fall: long tails, with a nearly white end and colour above it", async ({ page }) => {
+    const query = `style=fall&${still}&skyGlow=0&twinkle=0`;
+    const { picture, wide, high } = await seen(await openAlone(page, "light-corridor", query), 600);
+    const at = (x: number, y: number) => picture[y * wide + x] ?? [0, 0, 0];
+    const top = (x: number, y: number) => Math.max(...at(x, y));
+    /** How long the lit run up from each white point is, in the straight part, as a share. */
+    const tails: number[] = [];
+    let coloured = 0;
+    for (let x = 1; x < wide - 1; x++)
+      for (let y = Math.round(high * 0.2); y < high * 0.4; y++) {
+        const white = Math.min(...at(x, y)) > 190;
+        if (!white || Math.min(...at(x, y + 5)) > 60) continue;
+        let up = y;
+        while (up > 0 && Math.max(top(x - 1, up), top(x, up), top(x + 1, up)) > 34) up--;
+        tails.push((y - up) / high);
+        const [r = 0, g = 0, b = 0] = at(x, Math.round(y - (y - up) * 0.6));
+        if (Math.max(r, g, b) - Math.min(r, g, b) > 20) coloured++;
+        y += 8;
+      }
+    expect(tails.length).toBeGreaterThan(12);
+    const middle = tails.sort((a, b) => a - b)[Math.floor(tails.length / 2)] ?? 0;
+    expect(middle).toBeGreaterThan(0.07);
+    expect(middle).toBeLessThan(0.24);
+    expect(coloured / tails.length).toBeGreaterThan(0.6);
+  });
+
+  test("fall: the box is filled to its foot within the first second", async ({ page }) => {
+    const field = await openAlone(page, "light-corridor", "style=fall&quietZone=off&grain=0");
+    await page.waitForTimeout(1_000);
+    const { where } = await seen(field);
+    expect(
+      share(
+        where((_, y) => y > 0.75),
+        40,
+      ),
+    ).toBeGreaterThan(0.02);
+  });
+
+  test("fall: streaks part round the pointer and light up beside it, and a click's ring does too", async ({
+    page,
+  }) => {
+    const field = await openAlone(page, "light-corridor", `style=fall&${still}&skyGlow=0`);
+    await settled(field);
+    const { box, where: calm } = await seen(field);
+    const tall = box.width / box.height;
+    const ring = (from: number, to: number) => (x: number, y: number) => {
+      const off = Math.hypot((x - 0.5) * tall, y - 0.6);
+      return off >= from && off < to;
+    };
+    await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.6, { steps: 4 });
+    await settled(field);
+    const { where: touched } = await seen(field);
+    expect(mean(touched(ring(0, 0.07)))).toBeLessThan(mean(calm(ring(0, 0.07))));
+    expect(mean(touched(ring(0.1, 0.24)))).toBeGreaterThan(mean(calm(ring(0.1, 0.24))) * 1.2);
+    // Far from it nothing changes.
+    expect(Math.abs(mean(touched(ring(0.6, 2))) - mean(calm(ring(0.6, 2))))).toBeLessThan(1);
+    const outer = ring(0.3, 0.6);
+    const rest = mean(touched(outer));
+    let best = 0;
+    await expect
+      .poll(async () => {
+        await page.mouse.down();
+        await page.mouse.up();
+        best = Math.max(best, mean((await seen(field, 100)).where(outer)));
+        return best;
+      })
+      .toBeGreaterThan(rest * 1.15);
   });
 
   test("road: two colours of traffic under an empty sky, up to a horizon a third of the way down", async ({
