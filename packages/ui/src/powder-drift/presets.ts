@@ -159,7 +159,7 @@ export const powderDriftPresets = {
     style: "stars",
     motion: "fly",
     count: 1500,
-    size: 1.2,
+    size: 1,
     sizeVariety: 1,
     glow: 0.9,
     twinkle: 0.6,
