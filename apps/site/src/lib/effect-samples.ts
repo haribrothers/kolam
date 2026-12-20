@@ -138,6 +138,16 @@ const stirred = {
   ),
 };
 
+/** The bolt's code has a button that brings one down through its ref. */
+const struck = {
+  declarations: "const bolt = useRef(null)",
+  fixed: ["ref={bolt}"],
+  children: behindHero.children.replace(
+    "</div>",
+    "  <button onClick={() => bolt.current?.strike()}>Strike</button>\n</div>",
+  ),
+};
+
 /** An image that ripples, with the photo the stage shows. */
 const rippled = {
   fixed: ['src="/samples/images/shore.webp"', 'alt="Waves on a black sand beach"'],
@@ -201,6 +211,8 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "scan-sweep": behindHero,
   "glow-orb": behindHero,
   "light-corridor": behindHero,
+  "lamp-rings": behindHero,
+  "monsoon-bolt": struck,
   "image-morph": morphed,
   "image-ripple": rippled,
   "ember-field": behindHero,

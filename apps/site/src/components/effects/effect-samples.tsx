@@ -30,9 +30,11 @@ import { KolamFlow } from "@internal/ui/components/kolam-flow";
 import { KolamPattern } from "@internal/ui/components/kolam-pattern";
 import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
+import { LampRings } from "@internal/ui/components/lamp-rings";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
 import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
+import { MonsoonBolt, type MonsoonBoltHandle } from "@internal/ui/components/monsoon-bolt";
 import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
@@ -120,6 +122,26 @@ function StirredFluid({ values }: { values: ControlValues }) {
         </div>
       </Fluid>
     </div>
+  );
+}
+
+/** The bolt behind a hero, with a button that brings another one down. */
+function StruckBolt({ values }: { values: ControlValues }) {
+  const bolt = useRef<MonsoonBoltHandle>(null);
+  return (
+    <MonsoonBolt
+      {...values}
+      ref={bolt}
+      className="flex h-full min-h-full w-full items-center justify-center p-6"
+    >
+      <div data-quiet="" className="flex max-w-sm flex-col items-center gap-2 text-center">
+        <span className="font-semibold text-3xl text-foreground">{heroSample.title}</span>
+        <span className="text-muted-foreground">{heroSample.body}</span>
+        <Button variant="outline" size="sm" onClick={() => bolt.current?.strike()}>
+          Strike
+        </Button>
+      </div>
+    </MonsoonBolt>
   );
 }
 
@@ -225,6 +247,8 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "glow-orb": ({ level, ...values }) =>
     behindHero(GlowOrb, "", "items-end")({ ...values, ...(level ? { level } : {}) }),
   "light-corridor": behindHero(LightCorridor),
+  "lamp-rings": behindHero(LampRings),
+  "monsoon-bolt": (values) => <StruckBolt values={values} />,
   "image-morph": (values) => <MorphedImages values={values} />,
   "image-ripple": (values) => <RippledImage values={values} />,
   "ember-field": behindHero(EmberField),
