@@ -6,7 +6,13 @@ import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-look
 import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
+import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
+import {
+  controlsByShape as gridControls,
+  scanControls as gridScanControls,
+} from "@internal/ui/perspective-grid-looks";
+import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
@@ -168,6 +174,32 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       lineWidth: { prop: "outline", values: ["line", "rings"] },
       ringCount: { prop: "outline", values: ["rings"] },
     },
+  },
+  "ripple-lines": {
+    prop: "mode",
+    presets: { swell: "backwaters", float: "veena-strings" },
+    controls: controlsByMode,
+  },
+  "interactive-grid": {
+    prop: "effect",
+    presets: {
+      light: "courtyard-stones",
+      ripple: "pulli-ripple",
+      turn: "reed-field",
+      spring: "mustard-seeds",
+    },
+    controls: controlsByEffect,
+    onlyWith: Object.fromEntries(
+      Object.entries(controlsByCell).map(([name, values]) => [name, { prop: "cell", values }]),
+    ),
+  },
+  "perspective-grid": {
+    prop: "shape",
+    presets: { floor: "temple-courtyard", room: "long-corridor" },
+    controls: gridControls,
+    onlyWith: Object.fromEntries(
+      gridScanControls.map((name) => [name, { prop: "scan", values: ["true"] }]),
+    ),
   },
 };
 
