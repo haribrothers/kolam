@@ -43,6 +43,10 @@ export interface ShaderStyles {
   touch?: string;
   /** Styles whose click leaves another picture behind, such as a new channel. */
   lasting?: readonly string[];
+  /** Styles drawn on a 2D canvas, which need no WebGL2 and so have no still version. */
+  canvas?: readonly string[];
+  /** Styles that never come back to the same picture, such as specks the pointer pushed away. */
+  restless?: readonly string[];
 }
 
 const titled = (name: string) =>
@@ -91,6 +95,8 @@ export function testShaderStyles({
   sparse = false,
   touch = "",
   lasting = [],
+  canvas = [],
+  restless = [],
 }: ShaderStyles) {
   const address = `/backgrounds/${item}/playground`;
   const styles = Object.keys(homes);
@@ -152,7 +158,11 @@ export function testShaderStyles({
     test("shows a still version without WebGL2, and no error", async ({ page }) => {
       for (const group of groupsOf(kinds, perPage)) {
         const opened = await openTogether(page, group, { withoutWebGL: true });
-        for (const { name, frame } of opened.frames) {
+        for (const [i, { name, frame }] of opened.frames.entries()) {
+          if (canvas.includes(group[i]?.name ?? "")) {
+            await expect(at(frame).locator("canvas"), name).toHaveCount(1);
+            continue;
+          }
           await expect(at(frame).locator("[data-fallback]"), name).toBeVisible();
           await expect(at(frame).locator("canvas"), name).toHaveCount(0);
         }
@@ -284,6 +294,7 @@ export function testShaderStyles({
         expect(apart(rest, touched), "the pointer").toBeGreaterThan(0.4);
         const easesBack = async () => {
           await away();
+          if (restless.includes(style)) return;
           await expect
             .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
             .toBeLessThan(apart(rest, touched) / 3);
