@@ -131,7 +131,8 @@ export async function downloaded(page: Page) {
 /**
  * Reads a background's canvas after every frame it draws for `ms`, on black, and returns when each
  * was and how light its patches are, as WCAG measures it, from 0 to 1. For what is over too soon
- * for `patches`.
+ * for `patches`. It goes on until it has read enough frames: on a busy computer there are fewer of
+ * them, and the background moves by no more than a tenth of a second in each.
  */
 export const everyFrame = (background: Locator, ms: number, across = 24, down = 12) =>
   background.locator("canvas").evaluate(
@@ -161,7 +162,7 @@ export const everyFrame = (background: Locator, ms: number, across = 24, down = 
             );
             list.push({ at, light });
           }
-          if (at - start < ms) requestAnimationFrame(look);
+          if (at - start < ms || list.length < 80) requestAnimationFrame(look);
           else done(list);
         };
         requestAnimationFrame(look);

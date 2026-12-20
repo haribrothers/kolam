@@ -237,10 +237,12 @@ test.describe("US-MOT-70 monsoon-bolt never flashes", () => {
       if (!box) throw new Error("no box");
       const watched = everyFrame(field, 5_000);
       const clicks = when.includes("quick") ? 24 : when.includes("click") ? 1 : 0;
+      // The pointer stays in one place: one that jumps about pulls the bolts with it, which isn't
+      // a flash. The button is pressed from the keyboard.
       for (let i = 0; i < clicks; i++) {
-        await page.mouse.click(box.x + box.width * (0.3 + 0.4 * (i % 2)), box.y + box.height * 0.7);
+        await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.7);
         if (clicks > 1) {
-          await field.getByRole("button", { name: "Strike" }).click();
+          await field.getByRole("button", { name: "Strike" }).press("Enter");
           await page.waitForTimeout(90);
         }
       }

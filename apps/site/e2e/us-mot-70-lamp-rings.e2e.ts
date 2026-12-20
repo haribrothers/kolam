@@ -170,14 +170,22 @@ test.describe("US-MOT-70 lamp-rings: what it shows", () => {
   });
 
   test("a click sends one complete ring outward", async ({ page }) => {
+    // The ring crosses the box in a third of a second, so time is stepped by hand: however slow
+    // the computer, each frame comes a sixtieth of a second after the one before.
+    await page.clock.install();
     const field = await openAlone(page, "lamp-rings", still);
     await settled(field);
     const box = await field.boundingBox();
     if (!box) throw new Error("no box");
     // At the top and the foot, where the rings at rest show nothing.
     const [across, down] = [120, 60];
-    const watched = everyFrame(field, 2_500, across, down);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+    let done = false;
+    const watched = everyFrame(field, 2_500, across, down).finally(() => {
+      done = true;
+    });
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    while (!done) await page.clock.runFor(100);
     const frames = await watched;
     const places: number[] = [];
     let least = 1;
