@@ -1,9 +1,17 @@
 "use client";
 
 import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
+import { Badge } from "@internal/ui/components/badge";
 import { BeamLines } from "@internal/ui/components/beam-lines";
 import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@internal/ui/components/card";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
@@ -32,6 +40,7 @@ import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
 import { LampRings } from "@internal/ui/components/lamp-rings";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LightPour } from "@internal/ui/components/light-pour";
 import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { MonsoonBolt, type MonsoonBoltHandle } from "@internal/ui/components/monsoon-bolt";
@@ -45,6 +54,7 @@ import { PulliNetwork } from "@internal/ui/components/pulli-network";
 import { PulliRelief } from "@internal/ui/components/pulli-relief";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { ReliefTiles } from "@internal/ui/components/relief-tiles";
 import { RippleLines } from "@internal/ui/components/ripple-lines";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
@@ -58,6 +68,7 @@ import { type ComponentProps, type ComponentType, type ReactNode, useRef } from 
 import {
   glowSample,
   heroSample,
+  pourSample,
   sampleImageSize,
   sampleImages,
   sampleLogos,
@@ -122,6 +133,30 @@ function StirredFluid({ values }: { values: ControlValues }) {
         </div>
       </Fluid>
     </div>
+  );
+}
+
+/** A product card the light falls on, made of the kit's own card, badge and button. */
+function LitCard({ values }: { values: ControlValues }) {
+  return (
+    <LightPour
+      {...values}
+      className="flex h-full min-h-full w-full items-end justify-center px-6 pt-40 pb-10"
+    >
+      <Card data-light-target="" className="w-full max-w-sm">
+        <CardHeader>
+          <Badge variant="accent" className="w-fit">
+            {pourSample.badge}
+          </Badge>
+          <CardTitle>{pourSample.title}</CardTitle>
+          <CardDescription>{pourSample.body}</CardDescription>
+        </CardHeader>
+        <CardFooter className="justify-between">
+          <span className="font-semibold text-foreground text-lg">{pourSample.price}</span>
+          <Button size="sm">{pourSample.action}</Button>
+        </CardFooter>
+      </Card>
+    </LightPour>
   );
 }
 
@@ -248,6 +283,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
     behindHero(GlowOrb, "", "items-end")({ ...values, ...(level ? { level } : {}) }),
   "light-corridor": behindHero(LightCorridor),
   "lamp-rings": behindHero(LampRings),
+  "light-pour": (values) => <LitCard values={values} />,
   "monsoon-bolt": (values) => <StruckBolt values={values} />,
   "image-morph": (values) => <MorphedImages values={values} />,
   "image-ripple": (values) => <RippledImage values={values} />,
@@ -256,6 +292,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "fabric-flow": behindHero(FabricFlow),
   "zari-bands": behindHero(ZariBands),
   "pulli-relief": behindHero(PulliRelief),
+  "relief-tiles": behindHero(ReliefTiles),
   fluid: (values) => <StirredFluid values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),

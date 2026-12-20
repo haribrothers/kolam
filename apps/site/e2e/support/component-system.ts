@@ -446,6 +446,8 @@ export const componentSystem: Record<string, SystemRow> = {
   "scan-sweep": { note: "A background; the section it fills sets its corners." },
   "lamp-rings": { note: "A background; the section it fills sets its corners." },
   "monsoon-bolt": { note: "A background; the section it fills sets its corners." },
+  "light-pour": { note: "A background; the section it fills sets its corners." },
+  "relief-tiles": { note: "A background; the section it fills sets its corners." },
   "rangoli-mandala": { note: "A background; the section it fills sets its corners." },
   "kolam-border": { note: "A background; the section it fills sets its corners." },
   "star-kolam": { note: "A background; the section it fills sets its corners." },

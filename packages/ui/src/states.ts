@@ -75,6 +75,7 @@ import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
 import { LampRingsStates } from "./lamp-rings/lamp-rings.states";
 import { LightCorridorStates } from "./light-corridor/light-corridor.states";
+import { LightPourStates } from "./light-pour/light-pour.states";
 import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
@@ -105,6 +106,7 @@ import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
 import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
+import { ReliefTilesStates } from "./relief-tiles/relief-tiles.states";
 import { ResizableStates } from "./resizable/resizable.states";
 import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
@@ -227,7 +229,9 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
+  "light-pour": LightPourStates,
   "monsoon-bolt": MonsoonBoltStates,
+  "relief-tiles": ReliefTilesStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
