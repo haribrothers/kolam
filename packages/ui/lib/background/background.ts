@@ -6,13 +6,16 @@
 // the size, the theme, the pointer and the quiet zone, and reports when WebGL2 is missing or lost
 // so the background can show its CSS fallback.
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { useOnScreen, useStill } from "../../system/effect";
 import {
   type QuietRect,
   type QuietZoneMode,
   type QuietZoneShape,
   quietClearShare,
   quietGround,
+  quietKeep,
   quietRects,
+  quietShare,
   quietStrength,
   quietTextRatio,
   readQuietColors,
@@ -346,7 +349,46 @@ export const useQuietMask = (
   }, [host, layer, key]);
 };
 
+/** The opacity a layer drawn in `colors` may have behind all of the text in `host`. */
+export const quietOpacity = (
+  host: HTMLElement,
+  layer: Element,
+  colors: readonly string[],
+  mode: QuietZoneMode = "soft",
+): number => quietKeep(host, layer, colors, mode);
+
+/**
+ * The quiet zone for a background made of many small elements, each softened by itself. `soften`
+ * runs now and whenever the zone changes, with the share of its strength an element keeps at a
+ * place, in px, when it reaches so far from there. Returns its clean-up.
+ */
+export const watchQuietPlaces = (
+  host: HTMLElement,
+  layer: Element,
+  colors: readonly string[],
+  props: QuietProps,
+  soften: (keepAt: (x: number, y: number, reach: number) => number) => void,
+) => {
+  const { quietZone, quietPadding: padding, quietFeather: feather, quietShape } = quietProps(props);
+  return watchQuietZone(host, layer, () => {
+    const rects = quietZone === "off" ? [] : quietRects(host, padding);
+    const keep = rects.length > 0 ? quietOpacity(host, layer, colors, quietZone) : 1;
+    soften(
+      (x, y, reach) =>
+        1 - quietShare(x, y, rects, { shape: quietShape, padding, feather, reach }) * (1 - keep),
+    );
+  });
+};
+
 // The clock and the canvas.
+
+/** Whether a background's box is on screen in a visible tab, and whether it must hold still. */
+export const useBackgroundState = (
+  host: RefObject<HTMLElement | null>,
+): { onScreen: boolean; still: boolean } => ({
+  onScreen: useOnScreen(host),
+  still: useStill(host),
+});
 
 /** The moment each mounted background is at, by its box. */
 const moments = new WeakMap<Element, () => unknown>();
