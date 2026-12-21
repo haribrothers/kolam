@@ -1,0 +1,29 @@
+{
+  "name": "ai-prompt-input",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Prompt input",
+  "summary": "Where people write to an assistant: files, the model and how hard it thinks, a context ring, dictation and @ mentions that go in as chips.",
+  "uses": [
+    "ai-context",
+    "ai-model-selector",
+    "attachment",
+    "button",
+    "icon",
+    "textarea",
+    "tooltip"
+  ],
+  "meta": {
+    "category": "ai",
+    "group": "conversation",
+    "preview": "/preview/ai-prompt-input",
+    "thumbnail": "/thumbnails/blocks/ai-prompt-input.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-model-selector", "ai-context", "ai-chat"],
+    "keywords": ["ai", "prompt", "composer", "chat input", "mentions", "voice", "attachments"]
+  }
+}
