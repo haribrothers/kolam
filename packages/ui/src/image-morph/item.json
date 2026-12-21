@@ -4,20 +4,34 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Image morph",
-  "summary": "A slideshow whose images melt into each other, by its buttons, the arrow keys or a swipe, drawn with WebGL2 over the real images.",
+  "summary": "A slideshow whose images melt, wipe, ripple or whirl into each other, or bend behind a tall edge of glass the hand drags, by its buttons, the arrow keys or a swipe. Drawn with WebGL2 over the real slides, with only the transition shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background", "button", "icon"],
   "meta": {
     "family": "showpieces",
-    "tags": ["webgl"],
+    "tags": ["webgl", "drag"],
     "reducedMotion": "The images cross-fade.",
-    "keywords": ["image", "slider", "slideshow", "carousel", "morph", "melt", "webgl"]
+    "keywords": [
+      "image",
+      "slider",
+      "slideshow",
+      "carousel",
+      "morph",
+      "melt",
+      "wipe",
+      "ripple",
+      "whirl",
+      "glass",
+      "drag",
+      "webgl"
+    ]
   },
   "accessibility": [
-    "The slideshow is a named group; only the image on show is read out, with its alt text.",
-    "The Previous and Next buttons work from the keyboard, and the arrow keys turn the images while one of them has focus. On right-to-left pages the arrows swap.",
-    "A change of image is announced politely as its number and its alt text.",
-    "Nothing moves until someone asks: it never turns on its own.",
-    "With reduced motion on, or without WebGL2, the images cross-fade."
+    "The slideshow is a named group; only the slide on show is read out, with its alt text and its title.",
+    "The Previous and Next buttons work from the keyboard, and the arrow keys turn the slides while one of them has focus. On right-to-left pages the arrows swap.",
+    "A change of slide is announced politely as its number and its alt text.",
+    "With autoplay on, a button pauses it, and it stops while it is off screen; without autoplay nothing moves until someone asks.",
+    "Dragging the glass of the bend transition has the same result as the Next and Previous buttons and the arrow keys.",
+    "With reduced motion on, or without WebGL2, the slides cross-fade."
   ]
 }
