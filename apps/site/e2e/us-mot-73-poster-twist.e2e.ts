@@ -22,23 +22,21 @@ const lightAt = (picture: number[][], x: number, y: number) => {
 };
 
 test.describe("US-MOT-73 poster twist", () => {
-  test("lies flat in the middle and wrings narrower above and below it", async ({ page }) => {
-    // With no twist, the poster above the middle is as wide as the middle; with it, narrower.
-    const width = async (query: string) => {
+  test("lies flat in the middle and wrings the posters above and below it", async ({ page }) => {
+    const rows = async (query: string) => {
       await open(page, query);
+      // The column at rest, its middle poster settled.
+      await page.waitForTimeout(800);
       const picture = await patches(columnIn(page), 24, 12);
-      const ground = lightAt(picture, 0, 6);
-      const across = (row: number) =>
-        Array.from(
-          { length: 24 },
-          (_, x) => Math.abs(lightAt(picture, x, row) - ground) > 12,
-        ).filter(Boolean).length;
-      return { middle: across(6), top: across(1) };
+      return {
+        edges: [...picture.slice(0, 24), ...picture.slice(-24)],
+        middle: picture.slice(5 * 24, 7 * 24),
+      };
     };
-    const still = await width("twist=0");
-    const wrung = await width("twist=1&turn=180");
-    expect(wrung.middle, "the middle stays as wide").toBeGreaterThanOrEqual(still.middle - 1);
-    expect(wrung.top, "the poster coming in is narrower").toBeLessThan(still.top);
+    const flat = await rows("twist=0");
+    const wrung = await rows("twist=1&turn=180");
+    expect(apart(flat.middle, wrung.middle), "the middle poster stays flat").toBeLessThan(3);
+    expect(apart(flat.edges, wrung.edges), "the posters at the ends are wrung").toBeGreaterThan(8);
   });
 
   test("moves a poster with Next and the Down key, and says which one politely", async ({
@@ -65,9 +63,11 @@ test.describe("US-MOT-73 poster twist", () => {
     const column = await open(page);
     const before = await patches(column);
     await column.hover();
-    const top = await page.evaluate(() => window.scrollY);
+    const top = async () => (await column.boundingBox())?.y ?? 0;
+    const was = await top();
     await page.mouse.wheel(0, 300);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(top);
+    // The wheel scrolls what holds the column, so the column goes up the screen.
+    await expect.poll(top).toBeLessThan(was);
     await page.waitForTimeout(400);
     expect(apart(before, await patches(column))).toBeGreaterThan(1);
   });

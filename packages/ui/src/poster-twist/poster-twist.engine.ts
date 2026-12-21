@@ -79,7 +79,8 @@ interface Column {
   hold: { y: number; at: number; moved: number } | undefined;
   /** The poster in the middle, as last told. */
   middle: number;
-  scrolled: number;
+  /** Moved by a scroll, it stays where the scroll left it rather than settling on a poster. */
+  loose: boolean;
 }
 
 /** Draws the posters, or nothing without WebGL2. */
@@ -98,7 +99,7 @@ export const createPosterTwist = (
     aim: undefined,
     hold: undefined,
     middle: 0,
-    scrolled: window.scrollY,
+    loose: false,
   };
   const pitch = (look: PosterTwistLook) => look.height + look.gap;
   const tell = (name: string, detail: number) =>
@@ -167,22 +168,23 @@ export const createPosterTwist = (
     return true;
   };
 
-  const scrolled = () => {
-    column.scrolled = window.scrollY;
-  };
-  let page = window.scrollY;
-  window.addEventListener("scroll", scrolled, { passive: true });
+  // Where the box was on screen: when the page, or any box round it, scrolls, the box moves.
+  let top = root.getBoundingClientRect().top;
 
   return {
     ownQuiet: true,
     colors: () => [],
     advance(seconds, { settings: look, pointer }) {
       const step = pitch(look);
-      // The page's scroll moves the column with it.
-      // A jump bigger than the screen came while it was off screen, and doesn't count.
-      const scroll = column.scrolled - page;
-      if (Math.abs(scroll) < window.innerHeight) column.at += scroll * look.pageScroll;
-      page = column.scrolled;
+      // The page's scroll moves the column with it. A jump bigger than the screen came while it
+      // was off screen, and doesn't count.
+      const now = root.getBoundingClientRect().top;
+      const scroll = top - now;
+      if (scroll !== 0 && Math.abs(scroll) < window.innerHeight && look.pageScroll > 0) {
+        column.at += scroll * look.pageScroll;
+        [column.aim, column.loose] = [undefined, true];
+      }
+      top = now;
       const hold = column.hold;
       if (hold) {
         // The column glides after the hand.
@@ -203,7 +205,7 @@ export const createPosterTwist = (
       } else {
         column.speed *= Math.exp(-seconds / (0.15 + look.glide * 1.1));
         // Slow enough, it settles on the nearest poster.
-        if (Math.abs(column.speed) < 90 && !look.speed)
+        if (Math.abs(column.speed) < 90 && !look.speed && !column.loose)
           column.aim = Math.round(column.at / step) * step;
         if (look.speed && !look.paused) column.at += look.speed * 40 * seconds;
       }
@@ -216,6 +218,7 @@ export const createPosterTwist = (
     },
     press(_x, y) {
       column.hold = { y, at: column.at, moved: 0 };
+      column.loose = false;
       column.aim = undefined;
       return true;
     },
@@ -230,6 +233,7 @@ export const createPosterTwist = (
     },
     act(name, { settings: look }) {
       const step = pitch(look);
+      column.loose = false;
       const from = column.aim ?? Math.round(column.at / step) * step;
       column.aim = from + (name === "next" ? step : -step);
     },
@@ -290,7 +294,6 @@ export const createPosterTwist = (
       Object.assign(column, saved);
     },
     release() {
-      window.removeEventListener("scroll", scrolled);
       root.removeAttribute("data-drawn");
       gl.deleteTexture(texture);
       program.release();

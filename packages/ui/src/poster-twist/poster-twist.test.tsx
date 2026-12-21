@@ -201,13 +201,12 @@ describe("US-MOT-73 PosterTwist", () => {
     expect(at() % 424).toBe(0);
   });
 
-  it("moves with the page's scroll", () => {
-    const { play, at } = painterFor();
+  it("moves with the scroll of the page or of any box round it", () => {
+    const { play, at, root } = painterFor();
     play(0.1);
-    window.scrollY = 120;
-    window.dispatchEvent(new Event("scroll"));
+    // The box goes 120 px up the screen, as a scroll moves it.
+    vi.spyOn(root, "getBoundingClientRect").mockReturnValue({ top: -120 } as DOMRect);
     play(0.02);
     expect(at()).toBeGreaterThan(100);
-    window.scrollY = 0;
   });
 });

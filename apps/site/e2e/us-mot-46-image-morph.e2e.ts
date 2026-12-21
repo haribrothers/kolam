@@ -87,7 +87,8 @@ test.describe("US-MOT-46 the transitions of image morph", () => {
 
   test("turns by the arrow keys, and cross-fades with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const show = await open(page, "transition=melt");
+    await openAnimation(page, `${address}?transition=melt`);
+    const show = showIn(page);
     await expect(show).toHaveAttribute("data-still", "");
     await show.getByRole("button", { name: "Next image" }).focus();
     await page.keyboard.press("ArrowRight");

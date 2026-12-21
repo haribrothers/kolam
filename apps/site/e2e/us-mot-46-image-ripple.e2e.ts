@@ -1,6 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
-import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
+import { apart, apartWhereLit, drawing, onStage, patches, speedOf } from "./support/patches";
 
 const address = "/effects/image-ripple/playground";
 /** Each style with its presets, its own first. */
@@ -50,7 +50,9 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
       const rest = await patches(image);
       await sweep(page, image);
       const swept = await patches(image);
-      expect(apart(rest, swept), "how far the sweep moves it").toBeGreaterThan(1.5);
+      // The words fill little of their box, so they are judged where they are.
+      const moved = kind === "text" ? apartWhereLit(rest, swept) : apart(rest, swept);
+      expect(moved, "how far the sweep moves it").toBeGreaterThan(1.5);
       await away(page, image);
       await expect
         .poll(async () => apart(rest, await patches(image)), { timeout: 4_000 })
@@ -88,7 +90,8 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    const image = await open(page, "style=ripple");
+    await openAnimation(page, `${address}?style=ripple`);
+    const image = imageIn(page);
     await expect(image).toHaveAttribute("data-still", "");
     await expect(image.getByRole("img", { name: "Waves on a black sand beach" })).toBeVisible();
     await expect(image.locator("canvas")).toHaveCount(0);
