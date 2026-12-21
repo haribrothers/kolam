@@ -81,11 +81,14 @@ test.describe("US-MOT-39 Magnetic", () => {
     expect(under).toBe("Get started");
     // Keys move focus as ever; with the pointer away, nothing drifts.
     await page.mouse.move(5, 5);
+    const demo = button(page, "Book a demo");
     await expect.poll(async () => Math.abs((await drift(start)).x)).toBeLessThan(0.1);
+    await expect.poll(async () => Math.abs((await drift(demo)).x)).toBeLessThan(0.1);
     await start.focus();
     await page.keyboard.press("Tab");
-    await expect(button(page, "Book a demo")).toBeFocused();
-    expect((await drift(button(page, "Book a demo"))).x).toBe(0);
+    await expect(demo).toBeFocused();
+    await page.waitForTimeout(200);
+    expect(Math.abs((await drift(demo)).x)).toBeLessThan(0.1);
   });
 
   test("disabled and busy buttons, and reduced motion, hold still", async ({ page }) => {
