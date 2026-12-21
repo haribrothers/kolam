@@ -91,7 +91,7 @@ export function SwipeActions(props: SwipeActionsProps) {
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     // Only a touch swipes; a mouse and the keyboard use the menu.
     if (event.pointerType !== "touch") return;
-    row.current?.getAnimations?.().forEach((animation) => animation.cancel());
+    for (const animation of row.current?.getAnimations?.() ?? []) animation.cancel();
     drag.current = {
       id: event.pointerId,
       x: event.clientX,
@@ -132,6 +132,7 @@ export function SwipeActions(props: SwipeActionsProps) {
 
   const styles = swipeActionsStyles();
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: Escape comes from the actions inside it.
     <div
       {...rest}
       ref={own}

@@ -218,6 +218,7 @@ export function RangoliBloom(props: RangoliBloomProps) {
       <div aria-hidden="true" className={styles.layer()}>
         <svg
           ref={art}
+          aria-hidden="true"
           width={box}
           height={box}
           viewBox={`${-box / 2} ${-box / 2} ${box} ${box}`}
