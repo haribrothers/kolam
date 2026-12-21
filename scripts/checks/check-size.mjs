@@ -163,7 +163,10 @@ try {
     const folder = path.join(work, "blocks", entry.name);
     await mkdir(folder, { recursive: true });
     for (const file of code) {
-      const own = file.content.replace(/from "\.\.\/(ai-[a-z-]+)\//g, 'from "@/components/blocks/$1/');
+      const own = file.content.replace(
+        /from "\.\.\/(ai-[a-z-]+)\//g,
+        'from "@/components/blocks/$1/',
+      );
       await writeFile(path.join(folder, file.path), own);
     }
     const main = code.find((file) => file.path === `${entry.name}.tsx`) ?? code[0];
