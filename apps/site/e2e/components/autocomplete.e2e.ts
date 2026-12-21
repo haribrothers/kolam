@@ -33,14 +33,26 @@ for (const primitives of ["base-ui", "radix"] as const) {
       const input = page.getByRole("combobox", { name: "Meeting place" });
       await input.pressSequentially("Mar");
       await expect(page.getByRole("listbox")).toBeVisible();
-      // Measured once it has finished growing in.
-      await page
-        .locator("[data-slot=autocomplete-popup]")
-        .evaluate((el) => Promise.all(el.getAnimations().map((a) => a.finished)).then(() => {}));
+      // Measured once it has finished growing in: it enters 4 px nearer the field and scaled down,
+      // and its transition may not have started yet when the list first shows.
+      const popupLocator = page.locator("[data-slot=autocomplete-popup]");
+      await expect
+        .poll(() =>
+          popupLocator.evaluate((el) => {
+            const style = getComputedStyle(el);
+            return (
+              !el.hasAttribute("data-starting-style") &&
+              el.getAnimations().length === 0 &&
+              style.translate === "none" &&
+              style.scale === "none"
+            );
+          }),
+        )
+        .toBe(true);
       const field = await input.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
-      const popup = await page
-        .locator("[data-slot=autocomplete-popup]")
-        .evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+      const popup = await popupLocator.evaluate(
+        (el) => el.getBoundingClientRect().toJSON() as DOMRect,
+      );
       expect(popup.top).toBeGreaterThanOrEqual(field.bottom);
       expect(Math.abs(popup.width - field.width)).toBeLessThanOrEqual(1);
     });
