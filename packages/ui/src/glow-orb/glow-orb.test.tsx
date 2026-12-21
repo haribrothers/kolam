@@ -290,6 +290,18 @@ describe("US-MOT-54 GlowOrb", () => {
       expect(after.uWaves?.every((value) => value === 0)).toBe(true);
     });
 
+    it(`${style}: lets the oldest of three quick rings finish before a fourth click comes`, () => {
+      const here = at(style, {}, { pointer });
+      const rings = (seconds: number) =>
+        (here.play(seconds).uWaves ?? []).filter((_, index) => index % 3 === 2 && _ > 0).length;
+      for (const x of [200, 400, 600]) {
+        here.painter.press?.(x, 100, here.scene);
+        here.play(0.36);
+      }
+      // The soonest a fourth click may come, the first ring has already faded out.
+      expect(rings(0)).toBe(2);
+    });
+
     it(`${style}: leaves the pointer and the click alone when told to`, () => {
       const here = at(style, { followPointer: false, clickEffect: false }, { pointer });
       expect(here.play(1).uPointer?.[2]).toBe(0);

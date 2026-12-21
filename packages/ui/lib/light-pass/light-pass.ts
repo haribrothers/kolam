@@ -556,8 +556,14 @@ export const lightPainter = <S extends LightLook>(
       now.trail = now.trail
         .map((one) => ({ ...one, heat: one.heat * cool }))
         .filter(({ heat }) => heat > 0.02);
+      // With every ring in use, the oldest hurries through its fade within one gap, so the soonest
+      // next click finds it already gone instead of cutting off a bright ring.
+      const full = now.waves.length >= waveCount;
       now.waves = now.waves
-        .map((one) => ({ ...one, age: one.age + seconds }))
+        .map((one, index) => {
+          const hurry = full && index === 0 ? Math.max(1, wave / gap) : 1;
+          return { ...one, age: one.age + seconds * hurry };
+        })
         .filter(({ age }) => age < wave);
     },
     draw(scene) {
