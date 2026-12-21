@@ -32,7 +32,11 @@
   inset: calc(var(--focus-glow-size, 6px) / -2);
   border: calc(var(--focus-glow-size, 6px) / 2) solid
     color-mix(in srgb, var(--focus-glow-color, var(--accent)) 30%, transparent);
-  border-radius: calc(var(--focus-glow-radius, var(--radius-control)) + var(--focus-glow-size, 6px) / 2);
+  border-radius: calc(
+    var(--focus-glow-radius, var(--radius-control)) +
+    var(--focus-glow-size, 6px) /
+    2
+  );
   filter: blur(calc(var(--focus-glow-size, 6px) / 2));
 }
 [data-slot="focus-glow"][data-on] {
