@@ -410,6 +410,10 @@ function LampRingsScene() {
 function LightPourScene() {
   return (
     <LightPour className="absolute inset-0 flex items-end justify-center px-6 pb-6">
+      <span data-quiet="" className="absolute top-4 left-4 flex max-w-40 flex-col gap-0.5">
+        <span className="text-muted-foreground text-xs">{pourSample.kicker}</span>
+        <span className="font-semibold text-foreground text-sm">{pourSample.heading}</span>
+      </span>
       <Card data-light-target="" padding="md" className="w-full max-w-72">
         <CardHeader>
           <Badge variant="accent" className="w-fit">
