@@ -363,9 +363,9 @@ export const momentDemos: Readonly<Record<string, MomentDemo>> = {
     ),
   },
   "tooltip-warm-window": {
-    value: "1500ms",
+    value: "var(--duration-slower)",
     demo: (
-      <div className="flex gap-2 [--tooltip-warm-window:1500ms]">
+      <div className="flex gap-2 [--tooltip-warm-window:var(--duration-slower)]">
         {["Bold", "Italic", "Underline"].map((name) => (
           <Tooltip key={name} content={name}>
             <Button variant="outline" size="sm">
