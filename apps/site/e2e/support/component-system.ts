@@ -507,5 +507,11 @@ export const componentSystem: Record<string, SystemRow> = {
   "secret-reveal": { note: "A key in a field, with the copy button's own corners." },
   "arc-input": {
     note: "A field drawn along an arc; under 640 px it is the input with its corners.",
+    focusExceptions: [
+      [
+        `${s("arc-input")}:not([data-straight]) input`,
+        "The bowed field draws its accent border and halo as strokes along the arc, not as a box shadow.",
+      ],
+    ],
   },
 };

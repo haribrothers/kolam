@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import { tv } from "tailwind-variants";
 import type { ColorToken, CssColor } from "../../system/color";
+import { focusRing } from "../../system/control";
 
 export const imageMorphStyles = tv({
   slots: {
@@ -25,7 +26,7 @@ export const imageMorphStyles = tv({
     count:
       "rounded-control border border-border bg-surface px-2 py-1 text-foreground text-sm tabular-nums",
     dots: "flex items-center gap-1 rounded-control bg-surface px-2 py-1",
-    dot: "size-2.5 rounded-full bg-border data-[current]:bg-foreground",
+    dot: ["size-2.5 rounded-full bg-border data-[current]:bg-foreground", focusRing],
     status: "sr-only",
   },
 });
