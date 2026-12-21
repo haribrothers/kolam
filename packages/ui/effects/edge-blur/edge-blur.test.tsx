@@ -89,11 +89,11 @@ describe("US-MOT-39 edge-blur", () => {
   it("fades and blurs a ScrollArea's edge over 32 px, with three blurs growing toward the edge", () => {
     expect(edgeBlur).toMatchObject({ id: "edge-blur", reducedMotion: "still" });
     expect(css).toContain("--edge-blur-top: var(--edge-blur-size, 32px);");
-    expect(css).toMatch(/backdrop-filter: blur\(1px\)/);
-    expect(css).toMatch(/backdrop-filter: blur\(2px\)/);
-    expect(css).toMatch(/backdrop-filter: blur\(4px\)/);
+    expect(css).toContain("--edge-blur-soft: blur(calc(var(--edge-blur-size, 32px) / 32));");
+    expect(css).toContain("--edge-blur-mid: blur(calc(var(--edge-blur-size, 32px) / 16));");
+    expect(css).toContain("--edge-blur-hard: blur(calc(var(--edge-blur-size, 32px) / 8));");
     expect(css).toMatch(
-      /@supports not \(backdrop-filter: blur\(1px\)\) \{\s+\[data-slot="edge-blur"\] \{\s+display: none;/,
+      /@supports not \(backdrop-filter: none\) \{\s+\[data-slot="edge-blur"\] \{\s+display: none;/,
     );
     const { container } = render(
       <ScrollArea className="h-50" aria-label="Notes">

@@ -83,7 +83,11 @@
   z-index: 0;
   pointer-events: none;
   opacity: 0;
-  backdrop-filter: blur(1px);
+  /* Three blurs, 1, 2 and 4 px at the 32 px default, growing with the size. */
+  --edge-blur-soft: blur(calc(var(--edge-blur-size, 32px) / 32));
+  --edge-blur-mid: blur(calc(var(--edge-blur-size, 32px) / 16));
+  --edge-blur-hard: blur(calc(var(--edge-blur-size, 32px) / 8));
+  backdrop-filter: var(--edge-blur-soft);
   transition: opacity var(--duration-base) var(--ease-standard);
 }
 /* Two more blurs inside it, stronger and closer to the edge. */
@@ -94,10 +98,10 @@
   inset: 0;
 }
 [data-slot="edge-blur"]::before {
-  backdrop-filter: blur(2px);
+  backdrop-filter: var(--edge-blur-mid);
 }
 [data-slot="edge-blur"]::after {
-  backdrop-filter: blur(4px);
+  backdrop-filter: var(--edge-blur-hard);
 }
 [data-slot="edge-blur"][data-side="top"],
 [data-slot="edge-blur"][data-side="bottom"] {
@@ -176,7 +180,7 @@
 }
 
 /* Where backdrop-filter is missing it is a plain fade. */
-@supports not (backdrop-filter: blur(1px)) {
+@supports not (backdrop-filter: none) {
   [data-slot="edge-blur"] {
     display: none;
   }
