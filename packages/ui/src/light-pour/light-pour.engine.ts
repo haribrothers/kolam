@@ -50,14 +50,23 @@ void main() {
   float card = uShape.y > 0.5 ? outline(p) : 1.0;
   float above = t - p.y, d = p.x - x0, ad = abs(d);
   // Brighter as it nears where it lands.
-  float down = 0.45 + 0.55 * smoothstep(0.0, max(t, 0.05), p.y);
-  // Narrow all the way down, then flaring like a trumpet just above the card.
+  float fell = smoothstep(0.0, max(t, 0.05), p.y), down = 0.65 + 0.35 * fell;
+  // A white-hot thread at the top that thickens as it falls, then flares like a trumpet just
+  // above the card.
   float bellOf = pow(0.05 / (max(above, 0.0) + 0.05), 1.5);
-  float w = uBeam.y * (1.0 + 2.0 * bellOf);
+  float w = uBeam.y * (0.7 + 1.3 * fell) * (1.0 + 1.5 * bellOf), wide = uBeam.y / 0.0016;
   float inBeam = smoothstep(-0.004, 0.002, above) * shown(p.y);
   float ray = 1.0 + 1.4 * waveAt(p.y);
   float core = bell(d / w) * inBeam * down * ray;
-  float glow = (0.6 * bell(d / (w * 4.0 + 0.003)) + 0.1 * exp(-ad / 0.035)) * inBeam * down * ray;
+  // A coloured glow some 60 px across round the core, all the way up, and the top of the box
+  // above the beam lit by it.
+  float glow = (0.55 * bell(d / (w * 3.0 + 0.004)) + 0.4 * exp(-ad / (0.022 * sqrt(wide)))) * smoothstep(-0.05, 0.004, above) * shown(p.y) * down * ray;
+  glow += 0.3 * exp(-p.y / 0.2) * exp(-ad / 0.3) * shown(0.0);
+  // Where it lands it blooms: a fan of light above the card, as wide as it and a third of the
+  // box high, brightest where the beam strikes.
+  float spanAll = max(r - l, 0.05);
+  vec2 fan = vec2(d / (0.5 * spanAll * (0.5 + 0.5 * uBeam.w)), max(above, 0.0) / (0.06 + 0.24 * uBeam.z));
+  float bloom = (0.55 * exp(-3.0 * length(fan)) + 0.9 * exp(-length(vec2(d, above * 1.4)) / 0.025)) * smoothstep(-0.05, 0.004, above) * min(uBeam.z, 1.5) * shown(t) * ray;
   // Just above the card the beam opens like a trumpet, hot in its middle.
   float trumpet = uBeam.z * bellOf * bell(d / (0.003 + 0.08 * uBeam.z * bellOf * bellOf + 0.6 * uBeam.y)) * inBeam * ray;
   // The line along the top: brightest where the beam lands, and still lit at the corners.
@@ -65,8 +74,10 @@ void main() {
   float run = exp(-along / (0.28 * uBeam.w * span + 0.02));
   float onTop = smoothstep(l - 0.012, l + 0.004, p.x) * smoothstep(r + 0.012, r - 0.004, p.x);
   float topLit = (1.0 + 1.6 * waveAt(t + along)) * shown(t + along);
-  float line = (bell(dy / 0.003) + 0.35 * exp(-abs(dy) / 0.008)) * (0.35 + 0.65 * run) * onTop * topLit;
-  float fringe = exp(-max(-dy, 0.0) / (0.01 + 0.035 * run * uBeam.w)) * smoothstep(0.004, -0.002, dy) * (0.15 + 0.85 * run) * onTop * topLit;
+  // White across the whole edge, fading only toward the corners, with a coloured halo above.
+  float corner = 0.45 + 0.55 * smoothstep(0.0, 0.15 * span, min(p.x - l, r - p.x));
+  float line = (bell(dy / 0.0032) + 0.35 * exp(-abs(dy) / 0.008)) * (0.7 + 0.3 * run) * corner * onTop * topLit;
+  float fringe = exp(-max(-dy, 0.0) / (0.014 + 0.035 * run * uBeam.w)) * smoothstep(0.004, -0.002, dy) * (0.45 + 0.55 * run) * onTop * topLit;
   fringe *= mix(1.0, 0.35 + 1.3 * soft(vec2(along * 14.0 - uTime * 0.7, dy * 260.0), 4), min(uPour.w * 0.6, 1.0));
   // Over each corner and down the side as a sheet that widens and fades as it falls; the side
   // nearer the beam has more.
@@ -79,11 +90,12 @@ void main() {
     float fall = p.y - t;
     float s = t + near + max(fall, 0.0);
     float lit = (1.0 + 1.6 * waveAt(s)) * shown(s) * power;
-    float wide = 0.006 + (0.08 + 0.08 * uPour.x) * max(fall, 0.0);
-    float across = exp(-max(outside, 0.0) / wide) * smoothstep(-0.006, 0.0015, outside);
+    // On a light page the sheets are drawn narrower, so they stay crisp as ink.
+    float spread = (0.006 + (0.08 + 0.08 * uPour.x) * max(fall, 0.0)) * (uDark > 0.5 ? 1.0 : 0.5);
+    float across = exp(-max(outside, 0.0) / spread) * smoothstep(-0.006, 0.0015, outside);
     float hang = smoothstep(-0.006, 0.01, fall) * exp(-max(fall, 0.0) / (0.06 + 0.32 * uPour.x));
     float streak = soft(vec2(outside * 240.0 / (1.0 + 8.0 * max(fall, 0.0)), fall * 5.0 - uTime * 0.9), 3);
-    sheet += 2.6 * across * hang * lit * mix(1.0, 0.35 + 1.3 * streak * streak, min(uPour.w * 0.6, 1.0));
+    sheet += 2.6 * (1.0 + 0.8 * exp(-max(fall, 0.0) / 0.05)) * across * hang * lit * mix(1.0, 0.35 + 1.3 * streak * streak, min(uPour.w * 0.6, 1.0));
     bend += exp(-length((p - vec2(edge, t)) * vec2(1.0, 0.6)) / 0.02) * lit;
     sideRim += smoothstep(0.0, 0.01, fall) * exp(-max(fall, 0.0) / (0.1 + 0.3 * uPour.x)) * lit * step(0.0, (k == 0 ? -1.0 : 1.0) * (p.x - 0.5 * (l + r)));
   }
@@ -92,16 +104,16 @@ void main() {
   // A soft haze round the beam and the splash, and thin smoke lit beside the beam.
   float haze = uPour.y * (0.22 * exp(-ad / 0.07) * inBeam * down + 0.35 * exp(-length(vec2(along / (1.0 + uBeam.w), dy * 2.2)) / 0.09) * shown(t));
   float smoke = 0.0;
-  if (ad < 0.5 && above > -0.15) {
-    // Thin wisps: the ridges of a slowly rising, swirled noise.
-    vec2 q = vec2(d * 9.0, p.y * 2.4 - uTime * 0.08);
-    float n = soft(q + 1.6 * vec2(soft(q * 1.5, 6), soft(q * 1.2 + 3.0, 7)), 5);
-    smoke = pow(1.0 - abs(2.0 * n - 1.0), 7.0) * exp(-ad / 0.08) * smoothstep(-0.15, -0.02, above) * down * shown(p.y) * uPour.y * 1.8;
+  if (ad < 0.6 && above > -0.15) {
+    // Soft clouds of lit smoke in a band round the beam: a slowly rising, swirled noise.
+    vec2 q = vec2(d * 4.5, p.y * 2.2 - uTime * 0.08);
+    float n = soft(q + 1.4 * vec2(soft(q * 1.3, 6), soft(q * 1.1 + 3.0, 7)), 5);
+    smoke = smoothstep(0.25, 0.7, n) * exp(-ad / 0.15) * smoothstep(-0.15, -0.02, above) * down * shown(p.y) * uPour.y * (uDark > 0.5 ? 2.4 : 0.8);
   }
   // The dots of a faint texture in the glow, a few px apart.
   vec2 g = p * uBox / 5.0;
   float dots = smoothstep(0.34, 0.16, length(fract(g) - 0.5));
-  float softLight = (glow + haze + fringe * 0.9 + sheet + smoke) * mix(1.0, 0.65 + 0.7 * dots, uAir.x * 0.5);
+  float softLight = (glow + bloom + haze + fringe * 0.9 + sheet + smoke) * mix(1.0, 0.65 + 0.7 * dots, uAir.x * 0.5);
   // Glittering specks drift down in the light.
   vec2 sg = p * 22.0 + vec2(0.0, -uTime * 0.35);
   ivec3 cell = ivec3(ivec2(floor(sg)), 11);
@@ -113,8 +125,8 @@ void main() {
   vec2 hand = p - uPointer.xy;
   float near = exp(-dot(hand, hand) / (uReach * uReach * 2.0)) * min(uPointer.z, 1.5);
   softLight *= 1.0 + 0.9 * near;
-  float hot = clamp(core + trumpet + line + 0.6 * bend + 0.4 * rim, 0.0, 1.0);
-  float light = (core * 1.2 + trumpet * 1.3 + line * 2.0 + bend * 0.7 + rim + softLight + speck * (1.4 + 2.0 * near)) * uAir.z;
+  float hot = clamp(core + trumpet + line + 0.6 * bend + 0.4 * rim + 0.5 * bloom * bloom, 0.0, 1.0);
+  float light = (core * 1.2 + trumpet * 1.3 + line * 2.0 + bend * 1.1 + rim + softLight + speck * (1.4 + 2.0 * near)) * uAir.z;
   light *= 1.0 - 0.9 * hush(p * uBox);
   // Nothing falls on the card: it stays dark and sharp under its own content.
   light *= smoothstep(-0.0015, 0.0015, card);

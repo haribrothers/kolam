@@ -46,7 +46,7 @@ export const lightPourPresets = {
     position: 0.7,
     spread: 2,
     haze: 1,
-    brightness: 1.3,
+    brightness: 1.1,
     streaks: 2,
     specks: 0.7,
     dotTexture: 1,
