@@ -1,6 +1,7 @@
 "use client";
 
 import { ArcInput } from "@internal/ui/components/arc-input";
+import { Button } from "@internal/ui/components/button";
 import { Dial } from "@internal/ui/components/dial";
 import { DismissEffect, type DismissEffectHandle } from "@internal/ui/components/dismiss-effect";
 import { IconToggle } from "@internal/ui/components/icon-toggle";
@@ -92,16 +93,35 @@ function StatusScene({ playing }: SceneProps) {
       <span className="font-semibold text-foreground text-xs">
         {status === "done" ? "Theme published" : "Publishing theme…"}
       </span>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() => setStatus((now) => (now === "done" ? "working" : "done"))}
+      >
+        {status === "done" ? "Publish again" : "Finish"}
+      </Button>
     </AppCard>
   );
 }
 
 /** A page loading behind a row of pulli dots that light up in a wave. */
-function LoaderScene() {
+function LoaderScene({ playing }: SceneProps) {
+  const [loading, setLoading] = useState(true);
   return (
     <AppCard>
-      <PulliLoader delay={0} />
-      <span className="text-muted-foreground text-xs">Loading your patterns</span>
+      {/* The wave is essential motion, so it goes on (slower) when motion is reduced; the poster holds it paused instead. */}
+      <span
+        data-poster={playing ? undefined : ""}
+        className="flex data-poster:[&_*]:[animation-play-state:paused]"
+      >
+        {loading ? <PulliLoader delay={0} /> : <Bar w="w-16" tone="strong" />}
+      </span>
+      <span className="text-muted-foreground text-xs">
+        {loading ? "Loading your patterns" : "Stopped"}
+      </span>
+      <Button size="sm" variant="outline" onClick={() => setLoading((on) => !on)}>
+        {loading ? "Cancel" : "Load again"}
+      </Button>
     </AppCard>
   );
 }
@@ -162,7 +182,9 @@ function DismissScene({ playing }: SceneProps) {
         <div className="flex w-64 flex-col gap-2 rounded-card border border-border bg-background p-3">
           <span className="font-semibold text-foreground text-xs">Draft: Pongal kolam set</span>
           <Bar w="w-40" />
-          <Bar w="w-28" />
+          <Button size="sm" variant="outline" className="self-start" data-dismiss="">
+            Discard
+          </Button>
         </div>
       </DismissEffect>
     </AppCard>
@@ -180,6 +202,7 @@ function WheelScene({ playing }: SceneProps) {
   return (
     <AppCard>
       <WheelPicker options={days} value={day} onValueChange={setDay} label="Day" visible={5} />
+      <Button size="sm">Book {day}</Button>
     </AppCard>
   );
 }
@@ -191,6 +214,9 @@ function DialScene({ playing }: SceneProps) {
   return (
     <AppCard>
       <Dial value={level} onValueChange={setLevel} trail />
+      <Button size="sm" variant="outline" onClick={() => setLevel(0)}>
+        Mute
+      </Button>
     </AppCard>
   );
 }
@@ -224,6 +250,7 @@ function ArcScene({ playing }: SceneProps) {
     <AppCard wide>
       <span className="font-semibold text-foreground text-sm">Welcome in</span>
       <ArcInput value={typed} onChange={(event) => setTyped(event.target.value)} />
+      <Button size="sm">Continue</Button>
     </AppCard>
   );
 }

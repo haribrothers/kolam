@@ -246,6 +246,7 @@ export function DismissEffect(props: DismissEffectProps) {
       {...rest}
       ref={root}
       data-slot="dismiss-effect"
+      data-still={still ? "" : undefined}
       data-style={style}
       data-leaving={leaving ? "" : undefined}
       className={styles.root({ className })}

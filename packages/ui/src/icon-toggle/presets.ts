@@ -6,7 +6,7 @@ import type { IconToggleProps } from "./styles";
  */
 export const iconTogglePresets = {
   like: {},
-  follow: { icon: "bell", label: "Follow", showLabel: true },
-  favourite: { icon: "star", label: "Favourite", color: "chart-4" },
-  save: { icon: "bookmark", label: "Save", burst: false, color: "foreground" },
+  follow: { icon: "bell", showLabel: true },
+  favourite: { icon: "star", color: "chart-4" },
+  save: { icon: "bookmark", burst: false, color: "foreground" },
 } as const satisfies Record<NonNullable<IconToggleProps["preset"]>, Partial<IconToggleProps>>;

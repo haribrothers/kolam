@@ -6,6 +6,6 @@ import type { SendFlightProps } from "./styles";
  */
 export const sendFlightPresets = {
   message: {},
-  invite: { label: "Send invite", doneLabel: "Invite sent", flight: "straight" },
-  share: { label: "Share", doneLabel: "Shared", retryLabel: "Try again", hold: 0 },
+  invite: { doneLabel: "Invite sent", flight: "straight" },
+  share: { doneLabel: "Shared", retryLabel: "Try again", hold: 0 },
 } as const satisfies Record<NonNullable<SendFlightProps["preset"]>, Partial<SendFlightProps>>;

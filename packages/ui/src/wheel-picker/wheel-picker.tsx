@@ -309,6 +309,7 @@ export function WheelPicker(props: WheelPickerProps) {
       aria-activedescendant={count > 0 ? optionId(chosen) : undefined}
       aria-disabled={disabled || undefined}
       data-slot="wheel-picker"
+      data-still={still ? "" : undefined}
       data-disabled={disabled ? "" : undefined}
       className={styles.root({ className })}
       style={{ height: `calc(var(--k-row) * ${visible})`, ...style }}

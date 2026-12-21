@@ -19,5 +19,4 @@ export const controls = z.object({
       group: "Look",
       optionLabels: { "•": "Bullet", "*": "Star", "·": "Dot", "●": "Disc" },
     }),
-  label: z.string().min(1).max(30).default("API key").meta({ label: "Label", group: "Text" }),
 });

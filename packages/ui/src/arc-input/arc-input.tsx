@@ -184,6 +184,7 @@ export function ArcInput(props: ArcInputProps) {
     <div
       className={styles.root({ className })}
       data-slot="arc-input"
+      data-still={still ? "" : undefined}
       data-straight={straight ? "" : undefined}
     >
       <label htmlFor={id} className={styles.label()}>

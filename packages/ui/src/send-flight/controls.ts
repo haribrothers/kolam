@@ -3,7 +3,6 @@
 import { z } from "zod";
 
 export const controls = z.object({
-  label: z.string().min(1).max(30).default("Send").meta({ label: "Label", group: "Text" }),
   doneLabel: z.string().min(1).max(30).default("Sent").meta({ label: "Done label", group: "Text" }),
   retryLabel: z
     .string()

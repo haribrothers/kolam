@@ -166,7 +166,14 @@ export function SendFlight(props: SendFlightProps) {
       <style href="send-flight" precedence="kolam">
         {sendFlightKeyframes}
       </style>
-      <span ref={sheet} aria-hidden="true" className={styles.sheet()} />
+      <span
+        ref={sheet}
+        // The button names its own root, so the effect is marked on the sheet that folds.
+        data-slot="send-flight"
+        data-still={still ? "" : undefined}
+        aria-hidden="true"
+        className={styles.sheet()}
+      />
       <span key={shown} className={styles.label()}>
         {phase === "sent" ? (
           <Icon name="check" />

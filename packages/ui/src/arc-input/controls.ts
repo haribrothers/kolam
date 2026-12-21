@@ -14,5 +14,4 @@ export const controls = z.object({
     .enum(["arch", "smile"])
     .default("arch")
     .meta({ label: "Bend", group: "Arc", optionLabels: { arch: "Arch", smile: "Smile" } }),
-  label: z.string().min(1).max(30).default("Your name").meta({ label: "Label", group: "Text" }),
 });

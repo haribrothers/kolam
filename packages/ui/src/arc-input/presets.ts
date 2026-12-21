@@ -7,5 +7,5 @@ import type { ArcInputProps } from "./styles";
 export const arcInputPresets = {
   welcome: {},
   "flat-ish": { curve: 0.06 },
-  smile: { curve: 0.22, bend: "smile", label: "Name on the card" },
+  smile: { curve: 0.22, bend: "smile" },
 } as const satisfies Record<NonNullable<ArcInputProps["preset"]>, Partial<ArcInputProps>>;

@@ -16,7 +16,6 @@ export const controls = z.object({
   min: z.number().int().min(-100).max(0).default(0).meta({ label: "Lowest", group: "Value" }),
   max: z.number().int().min(1).max(200).default(100).meta({ label: "Highest", group: "Value" }),
   unit: z.string().max(6).default("").meta({ label: "Unit", group: "Value" }),
-  label: z.string().min(1).max(30).default("Volume").meta({ label: "Label", group: "Text" }),
   size: z
     .enum(["sm", "md", "lg"])
     .default("md")

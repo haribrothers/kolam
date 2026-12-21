@@ -13,5 +13,4 @@ export const controls = z.object({
       group: "Look",
       optionLabels: { band: "Band", lines: "Lines", accent: "Accent" },
     }),
-  label: z.string().min(1).max(30).default("Choose").meta({ label: "Label", group: "Text" }),
 });

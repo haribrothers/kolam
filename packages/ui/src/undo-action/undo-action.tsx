@@ -128,6 +128,7 @@ export function UndoAction(props: UndoActionProps) {
       {...rest}
       ref={shareRef(own, ref)}
       data-slot="undo-action"
+      data-still={still ? "" : undefined}
       data-leaving={leaving ? "" : undefined}
       data-paused={paused ? "" : undefined}
       className={styles.root({ className })}

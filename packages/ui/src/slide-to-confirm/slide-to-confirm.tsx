@@ -5,7 +5,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
-  type ReactNode,
   useEffect,
   useId,
   useLayoutEffect,
@@ -16,6 +15,7 @@ import { tokenColor } from "../../system/color";
 import { useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
 import { readSpringToken, tokenMs } from "../../system/spring-curve";
+import { Icon } from "../icon";
 import { KolamCheck } from "../kolam-check";
 import { KolamSpinner } from "../kolam-spinner";
 import { slideToConfirmPresets } from "./presets";
@@ -55,18 +55,6 @@ const paint = (color: string) =>
  */
 const inkOn = (color: string, quiet = false) =>
   `var(--${pairs[color] ?? (quiet ? "foreground" : "background")})`;
-
-const icons: Record<string, ReactNode> = {
-  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
-  chevrons: <path d="M5 6l6 6-6 6M12 6l6 6-6 6" />,
-  dot: (
-    <>
-      <circle cx={12} cy={12} r={2.6} className="fill-current" />
-      <circle cx={12} cy={12} r={7.5} />
-    </>
-  ),
-  alert: <path d="M12 3a9 9 0 1 1 0 18a9 9 0 1 1 0-18M12 7.5v5.5M12 16.5v.1" />,
-};
 
 /**
  * A button for a deliberate action. In the slide style the handle is dragged to the end of its
@@ -469,12 +457,28 @@ export function SlideToConfirm(props: SlideToConfirmProps) {
   const onSuccess = inkOn(successColor);
   // The danger colour's text tone where the theme has one, so the error reads on the track.
   const errorInk = dangerColor === "danger" ? "var(--danger-text)" : paint(dangerColor);
-  const mark = (name: string, extra = "") =>
-    icons[name] ? (
-      <svg viewBox="0 0 24 24" aria-hidden="true" className={`${styles.icon()} ${extra}`}>
-        {icons[name]}
-      </svg>
+  // The marks come from the project's icons; the kolam dot is a drawing of its own.
+  const mark = (name: string, extra = "") => {
+    const className = `${styles.icon()} ${extra}`;
+    if (name === "dot")
+      return (
+        <svg viewBox="0 0 24 24" aria-hidden="true" className={className}>
+          <circle cx={12} cy={12} r={2.6} className="fill-current" />
+          <circle cx={12} cy={12} r={7.5} />
+        </svg>
+      );
+    if (name === "chevrons")
+      return (
+        <span className={`flex -space-x-3.5 ${extra}`}>
+          <Icon name="chevron-right" className={className} />
+          <Icon name="chevron-right" className={className} />
+        </span>
+      );
+    const named = { arrow: "arrow-right", alert: "alert-circle" } as const;
+    return name in named ? (
+      <Icon name={named[name as keyof typeof named]} className={className} />
     ) : null;
+  };
   const art = (fill: 24 | 40) =>
     phase === "working" ? (
       <span aria-hidden="true" className={styles.fade()} key="working">
@@ -537,6 +541,7 @@ export function SlideToConfirm(props: SlideToConfirmProps) {
       {...rest}
       ref={root}
       data-slot="slide-to-confirm"
+      data-still={still ? "" : undefined}
       data-phase={phase}
       data-style={style}
       className={styles.root({ className })}

@@ -74,7 +74,7 @@ function playOff(stack: HTMLElement) {
 export function IconToggle(props: IconToggleProps) {
   const {
     icon = "heart",
-    label = "Like",
+    label: named,
     burst = true,
     color = "accent",
     size = "md",
@@ -84,6 +84,9 @@ export function IconToggle(props: IconToggleProps) {
     style,
     ...rest
   } = withPreset(props, iconTogglePresets);
+  // Each icon has the name it usually goes with, unless one is given.
+  const label =
+    named ?? { heart: "Like", bell: "Follow", star: "Favourite", bookmark: "Save" }[icon];
   const stack = useRef<HTMLSpanElement | null>(null);
   const dots = useRef<HTMLSpanElement | null>(null);
   const still = useStill(stack);
@@ -106,7 +109,14 @@ export function IconToggle(props: IconToggleProps) {
       className={styles.root({ className })}
       style={{ "--k-fill": tokenColor(color), ...style } as CSSProperties}
     >
-      <span ref={stack} className={styles.stack()} aria-hidden="true">
+      <span
+        ref={stack}
+        // The toggle names its own root, so the effect is marked on the icon it moves.
+        data-slot="icon-toggle"
+        data-still={still ? "" : undefined}
+        className={styles.stack()}
+        aria-hidden="true"
+      >
         <span className={styles.outline()}>
           <Icon name={icon} />
         </span>

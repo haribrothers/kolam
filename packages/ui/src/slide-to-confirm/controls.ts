@@ -154,7 +154,7 @@ export const controls = z.object({
     .int()
     .min(40)
     .max(200)
-    .multipleOf(4)
+    .multipleOf(2)
     .default(110)
     .meta({ label: "Longest pull", group: "Sling", unit: "px" }),
   recoil: z

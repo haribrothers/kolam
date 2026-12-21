@@ -120,7 +120,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   it("never makes an accessibility prop such as label a control, except a spoken status", () => {
     // The kolam spinner and check say what is loading or what finished: their label is the
     // message itself, so their playgrounds set it.
-    const spoken = new Set(["kolam-spinner", "kolam-check"]);
+    // So do kolam status and the pulli loader; slide to confirm's label is the words on its track.
+    const spoken = new Set([
+      "kolam-spinner",
+      "kolam-check",
+      "kolam-status",
+      "pulli-loader",
+      "slide-to-confirm",
+    ]);
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         const pattern = spoken.has(name)
@@ -149,6 +156,14 @@ describe("US-MOT-41 effect controls from the props schema", () => {
               "border",
               "faint-foreground",
               "muted-foreground",
+              // Slide to confirm's track, handle and outcome colours are surfaces with text of
+              // their own on them.
+              "muted",
+              "primary",
+              "success",
+              "danger",
+              "success-subtle",
+              "danger-subtle",
             ],
             name,
           ).toContain(neutral);

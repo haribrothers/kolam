@@ -6,6 +6,6 @@ import type { DialProps } from "./styles";
  */
 export const dialPresets = {
   studio: {},
-  amp: { trail: true, size: "lg", label: "Gain", unit: " dB", max: 11, step: 0.5 },
-  fine: { trail: true, size: "sm", ticks: false, label: "Opacity", unit: "%" },
+  amp: { trail: true, size: "lg", unit: " dB", max: 11, step: 0.5 },
+  fine: { trail: true, size: "sm", ticks: false, unit: "%" },
 } as const satisfies Record<NonNullable<DialProps["preset"]>, Partial<DialProps>>;

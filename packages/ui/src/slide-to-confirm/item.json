@@ -6,7 +6,7 @@
   "title": "Slide to confirm",
   "summary": "A control for a deliberate action: drag the handle to the end of its track, or pull it back and let go like a sling. Kolam's spinner shows while the action runs, then the kolam check draws with the done label, or the error label shows and the handle comes back.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
-  "uses": ["kolam-spinner", "kolam-check"],
+  "uses": ["icon", "kolam-spinner", "kolam-check"],
   "meta": {
     "family": "feedback",
     "tags": [],

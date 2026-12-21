@@ -42,7 +42,8 @@ export interface IconToggleProps
    */
   icon?: "heart" | "bell" | "star" | "bookmark";
   /**
-   * What it does, its name for screen readers ("Like"). It stays the same on and off.
+   * What it does, its name for screen readers. It stays the same on and off. By default it goes
+   * with the icon: Like, Follow, Favourite or Save.
    * @default "Like"
    */
   label?: string;

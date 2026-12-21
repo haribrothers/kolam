@@ -183,6 +183,7 @@ export function Dial(props: DialProps) {
       {...rest}
       ref={ref}
       data-slot="dial"
+      data-still={still ? "" : undefined}
       className={styles.root({ className })}
       style={{ "--k-trail": tokenColor(color), ...style } as CSSProperties}
     >

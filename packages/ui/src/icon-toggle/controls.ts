@@ -8,7 +8,6 @@ export const controls = z.object({
     .enum(["heart", "bell", "star", "bookmark"])
     .default("heart")
     .meta({ label: "Icon", group: "Content" }),
-  label: z.string().min(1).max(30).default("Like").meta({ label: "Label", group: "Content" }),
   showLabel: z.boolean().default(false).meta({ label: "Show the label", group: "Content" }),
   burst: z.boolean().default(true).meta({ label: "Burst of dots", group: "Feel" }),
   color: z

@@ -6,6 +6,6 @@ import type { SecretRevealProps } from "./styles";
  */
 export const secretRevealPresets = {
   "api-key": {},
-  quick: { speed: 240, mask: "*" },
+  quick: { speed: 250, mask: "*" },
   "slow-reveal": { speed: 1200, mask: "·" },
 } as const satisfies Record<NonNullable<SecretRevealProps["preset"]>, Partial<SecretRevealProps>>;
