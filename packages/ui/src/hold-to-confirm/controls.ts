@@ -26,6 +26,6 @@ export const controls = z.object({
     .min(1)
     .max(40)
     .default("Hold to archive")
-    .meta({ label: "Label", group: "Text" }),
+    .meta({ label: "Button text", group: "Text" }),
   doneLabel: z.string().max(40).default("").meta({ label: "Done label", group: "Text" }),
 });

@@ -37,11 +37,16 @@ function Bloom({ values }: { values: ControlValues }) {
   }, [settings]);
   return (
     <RangoliBloom {...props<ComponentProps<typeof RangoliBloom>>(values)} ref={bloom}>
+      {/* The words and the button sit over the drawing, so the rangoli opens around them. */}
       <Card>
-        <span className="font-semibold text-foreground">Your first theme is ready</span>
-        <span className="text-muted-foreground text-sm">Monsoon Teal · 14 tokens changed</span>
+        <span className="relative z-20 font-semibold text-foreground">
+          Your first theme is ready
+        </span>
+        <span className="relative z-20 text-muted-foreground text-sm">
+          Monsoon Teal · 14 tokens changed
+        </span>
         <Button
-          className="mt-2"
+          className="relative z-20 mt-2"
           onClick={(event) => {
             bloom.current?.bloom(event);
             setSaid("Theme published");
@@ -49,7 +54,7 @@ function Bloom({ values }: { values: ControlValues }) {
         >
           Publish theme
         </Button>
-        <span className="min-h-5 text-muted-foreground text-sm" aria-live="polite">
+        <span className="relative z-20 min-h-5 text-muted-foreground text-sm" aria-live="polite">
           {said}
         </span>
       </Card>

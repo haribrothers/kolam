@@ -42,8 +42,12 @@ function BloomScene({ playing }: SceneProps) {
       <MotionConfig reducedMotion={playing ? "user" : "always"}>
         <RangoliBloom ref={bloom} size="sm" className="mt-6">
           <div className="flex w-52 flex-col items-center gap-2 rounded-card border border-border bg-surface px-4 py-5">
-            <span className="font-semibold text-foreground text-xs">Theme ready</span>
-            <Button size="sm" onClick={(event) => bloom.current?.bloom(event)}>
+            <span className="relative z-20 font-semibold text-foreground text-xs">Theme ready</span>
+            <Button
+              size="sm"
+              className="relative z-20"
+              onClick={(event) => bloom.current?.bloom(event)}
+            >
               Publish
             </Button>
           </div>
