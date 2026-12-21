@@ -15,6 +15,14 @@ export const controls = z.object({
     .enum(["snappy", "gentle", "bouncy"])
     .default("snappy")
     .meta({ label: "Spring", group: "Feel" }),
+  pointers: z
+    .enum(["touch", "any"])
+    .default("touch")
+    .meta({
+      label: "Swiped by",
+      group: "Feel",
+      optionLabels: { touch: "Touch only", any: "Touch, mouse and pen" },
+    }),
   moreLabel: z
     .string()
     .min(1)

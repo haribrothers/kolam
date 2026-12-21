@@ -35,6 +35,8 @@ export interface SwipeActionsProps extends Omit<ComponentProps<"div">, "children
   actions: readonly SwipeAction[];
   /** How far a touch swipe toward the start edge must go to show the actions, in px: 40 to 160. */
   threshold?: number;
+  /** What can swipe the row: a touch only, or a mouse and pen too. */
+  pointers?: "touch" | "any";
   /** The spring the row settles on when it is let go. */
   spring?: "snappy" | "gentle" | "bouncy";
   /** What the row's "More actions" button is called for screen readers; name the row in it. */

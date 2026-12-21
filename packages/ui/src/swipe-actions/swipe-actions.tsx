@@ -24,6 +24,7 @@ export function SwipeActions(props: SwipeActionsProps) {
     actions,
     threshold: thresholdProp = 80,
     spring = "snappy",
+    pointers = "touch",
     moreLabel = "More actions",
     className,
     children,
@@ -89,8 +90,8 @@ export function SwipeActions(props: SwipeActionsProps) {
   }, [open, settle]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // Only a touch swipes; a mouse and the keyboard use the menu.
-    if (event.pointerType !== "touch") return;
+    // Only a touch swipes, unless `pointers` lets a mouse and pen too; the keyboard uses the menu.
+    if (event.pointerType !== "touch" && (pointers !== "any" || event.button !== 0)) return;
     for (const animation of row.current?.getAnimations?.() ?? []) animation.cancel();
     drag.current = {
       id: event.pointerId,

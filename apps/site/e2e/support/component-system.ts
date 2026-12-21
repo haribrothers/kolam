@@ -479,4 +479,8 @@ export const componentSystem: Record<string, SystemRow> = {
   "kolam-check": { note: "A line drawing that announces a status." },
   "kolam-pattern": { note: "A decorative line drawing." },
   "kolam-spinner": { note: "A line drawing that turns." },
+  "rangoli-bloom": { note: "A drawing over its content; its petals have no corners." },
+  "petal-burst": { note: "Petals over its content, gone after a burst." },
+  "hold-to-confirm": { corners: [[s("button"), "control"]] },
+  "swipe-actions": { note: "A list row; the list it sits in sets its corners." },
 };

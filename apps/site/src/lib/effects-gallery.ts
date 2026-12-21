@@ -379,6 +379,31 @@ export const galleryEffects: GalleryEffect[] = [
     family: "feedback",
   },
   {
+    name: "rangoli-bloom",
+    title: "Rangoli bloom",
+    description: "Rings of petals open round a point once, when something succeeds.",
+    family: "feedback",
+    tags: ["kolam"],
+  },
+  {
+    name: "petal-burst",
+    title: "Petal burst",
+    description: "Petals burst from a press, flutter and fall away within a second.",
+    family: "feedback",
+  },
+  {
+    name: "hold-to-confirm",
+    title: "Hold to confirm",
+    description: "A button that fills while held and confirms only when full.",
+    family: "feedback",
+  },
+  {
+    name: "swipe-actions",
+    title: "Swipe actions",
+    description: "Swipe a list row on touch to show its actions; a menu holds them too.",
+    family: "feedback",
+  },
+  {
     name: "kolam-pattern",
     title: "Kolam pattern",
     description:
