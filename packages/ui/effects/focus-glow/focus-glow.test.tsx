@@ -40,8 +40,9 @@ describe("US-MOT-39 focus-glow", () => {
   it("is a soft accent glow at 30% spreading 6 px beyond the ring, the ring unchanged", () => {
     expect(focusGlow).toMatchObject({ id: "focus-glow", reducedMotion: "still" });
     expect(css).toMatch(
-      /box-shadow: 0 0 var\(--focus-glow-size, 6px\) calc\(var\(--focus-glow-size, 6px\) \/ 2\)\s+color-mix\(in srgb, var\(--focus-glow-color, var\(--accent\)\) 30%, transparent\)/,
+      /border: calc\(var\(--focus-glow-size, 6px\) \/ 2\) solid\s+color-mix\(in srgb, var\(--focus-glow-color, var\(--accent\)\) 30%, transparent\)/,
     );
+    expect(css).toMatch(/filter: blur\(calc\(var\(--focus-glow-size, 6px\) \/ 2\)\)/);
     render(<Button>Save</Button>);
     const button = screen.getByRole("button");
     const before = button.className;
@@ -86,7 +87,7 @@ describe("US-MOT-39 focus-glow", () => {
     render(<Button style={{ "--focus-glow-style": "brackets" } as never}>Save</Button>);
     keyboardFocus(screen.getByRole("button"));
     expect(glow()).toHaveAttribute("data-brackets");
-    expect(css).toMatch(/\[data-slot="focus-glow"\]\[data-brackets\] \{\s+box-shadow: none;/);
+    expect(css).toMatch(/\[data-slot="focus-glow"\]\[data-brackets\]::before \{\s+display: none;/);
   });
 
   it("is off in high contrast and shows still, with no fade, under reduced motion", () => {

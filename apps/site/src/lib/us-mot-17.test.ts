@@ -42,12 +42,17 @@ describe("US-MOT-17 component effects on the site", () => {
     );
   });
 
-  it("lists ripple, then glass refraction and specular, none of them marked soon", () => {
+  it("lists ripple, then glass refraction and specular, then the newer effects, none of them marked soon", () => {
     const cards = componentEffectCards(docs);
     expect(cards.map((card) => [card.name, card.soon])).toEqual([
       ["ripple", false],
       ["glass-refraction", false],
       ["specular", false],
+      ["magnetic", false],
+      ["shine", false],
+      ["focus-glow", false],
+      ["click-burst", false],
+      ["edge-blur", false],
     ]);
     expect(soonComponentEffects).toEqual([]);
     expect(cards[0]).toMatchObject({
@@ -70,16 +75,21 @@ describe("US-MOT-17 component effects on the site", () => {
       "ripple",
       "glass-refraction",
       "specular",
+      "magnetic",
+      "shine",
+      "focus-glow",
+      "click-burst",
+      "edge-blur",
       "glow",
     ]);
-    expect(cards[3]?.description).toBe(
+    expect(cards[8]?.description).toBe(
       "Ink spreads from where you press a button, in the button's own text colour.",
     );
-    expect(cards[3]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
+    expect(cards[8]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
   });
 
   it("counts only the effects that are out as effects", () => {
-    expect(componentEffectCount(componentEffectCards(docs))).toBe("3 effects");
+    expect(componentEffectCount(componentEffectCards(docs))).toBe("8 effects");
     expect(componentEffectCount([{ soon: false }, { soon: true }])).toBe("1 effect · 1 soon");
     expect(componentEffectCount([{ soon: true }])).toBe("0 effects · 1 soon");
   });
@@ -93,6 +103,11 @@ describe("US-MOT-17 component effects on the site", () => {
           { name: "ripple", title: "Ripple" },
           { name: "glass-refraction", title: "Glass refraction" },
           { name: "specular", title: "Specular" },
+          { name: "magnetic", title: "Magnetic" },
+          { name: "shine", title: "Shine" },
+          { name: "focus-glow", title: "Focus glow" },
+          { name: "click-burst", title: "Click burst" },
+          { name: "edge-blur", title: "Edge blur" },
         ],
       },
     ]);

@@ -186,6 +186,7 @@ export function HoldToConfirm(props: HoldToConfirmProps) {
         <span
           ref={fill}
           aria-hidden="true"
+          data-slot="hold-to-confirm"
           data-motion-essential=""
           className={styles.fill()}
           style={{ transform: "scaleX(0)" }}

@@ -42,15 +42,15 @@
     linear-gradient(
       to bottom,
       transparent,
-      #000 var(--edge-blur-top),
-      #000 calc(100% - var(--edge-blur-bottom)),
+      black var(--edge-blur-top),
+      black calc(100% - var(--edge-blur-bottom)),
       transparent
     ),
     linear-gradient(
       to right,
       transparent,
-      #000 var(--edge-blur-left),
-      #000 calc(100% - var(--edge-blur-right)),
+      black var(--edge-blur-left),
+      black calc(100% - var(--edge-blur-right)),
       transparent
     );
   mask-composite: intersect;
@@ -107,13 +107,13 @@
 }
 [data-slot="edge-blur"][data-side="top"] {
   top: var(--edge-blur-inset-top, 0px);
-  mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, black, transparent);
 }
 [data-slot="edge-blur"][data-side="top"]::before {
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 66%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 66%);
 }
 [data-slot="edge-blur"][data-side="top"]::after {
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 33%);
+  mask-image: linear-gradient(to bottom, black 0%, transparent 33%);
 }
 [data-slot="edge-blur"][data-side="bottom"] {
   top: calc(
@@ -121,13 +121,13 @@
     var(--edge-blur-inset-height, 100%) -
     var(--edge-blur-size, 32px)
   );
-  mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, black, transparent);
 }
 [data-slot="edge-blur"][data-side="bottom"]::before {
-  mask-image: linear-gradient(to top, #000 0%, transparent 66%);
+  mask-image: linear-gradient(to top, black 0%, transparent 66%);
 }
 [data-slot="edge-blur"][data-side="bottom"]::after {
-  mask-image: linear-gradient(to top, #000 0%, transparent 33%);
+  mask-image: linear-gradient(to top, black 0%, transparent 33%);
 }
 [data-slot="edge-blur"][data-side="left"],
 [data-slot="edge-blur"][data-side="right"] {
@@ -137,13 +137,13 @@
 }
 [data-slot="edge-blur"][data-side="left"] {
   left: var(--edge-blur-inset-left, 0px);
-  mask-image: linear-gradient(to right, #000, transparent);
+  mask-image: linear-gradient(to right, black, transparent);
 }
 [data-slot="edge-blur"][data-side="left"]::before {
-  mask-image: linear-gradient(to right, #000 0%, transparent 66%);
+  mask-image: linear-gradient(to right, black 0%, transparent 66%);
 }
 [data-slot="edge-blur"][data-side="left"]::after {
-  mask-image: linear-gradient(to right, #000 0%, transparent 33%);
+  mask-image: linear-gradient(to right, black 0%, transparent 33%);
 }
 [data-slot="edge-blur"][data-side="right"] {
   left: calc(
@@ -151,13 +151,13 @@
     var(--edge-blur-inset-width, 100%) -
     var(--edge-blur-size, 32px)
   );
-  mask-image: linear-gradient(to left, #000, transparent);
+  mask-image: linear-gradient(to left, black, transparent);
 }
 [data-slot="edge-blur"][data-side="right"]::before {
-  mask-image: linear-gradient(to left, #000 0%, transparent 66%);
+  mask-image: linear-gradient(to left, black 0%, transparent 66%);
 }
 [data-slot="edge-blur"][data-side="right"]::after {
-  mask-image: linear-gradient(to left, #000 0%, transparent 33%);
+  mask-image: linear-gradient(to left, black 0%, transparent 33%);
 }
 [data-edge-blur-top] > [data-slot="edge-blur"][data-side="top"],
 [data-edge-blur-bottom] > [data-slot="edge-blur"][data-side="bottom"],

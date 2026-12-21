@@ -213,7 +213,7 @@ export function RangoliBloom(props: RangoliBloomProps) {
 
   const styles = rangoliBloomStyles();
   return (
-    <div {...rest} ref={own} data-slot="rangoli-bloom" className={styles.root({ className })}>
+    <div {...rest} ref={own} data-slot="rangoli-bloom" data-still={still ? "" : undefined} className={styles.root({ className })}>
       {children}
       <div aria-hidden="true" className={styles.layer()}>
         <svg

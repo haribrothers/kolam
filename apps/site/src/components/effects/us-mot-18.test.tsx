@@ -33,6 +33,12 @@ beforeAll(() => {
     removeEventListener() {},
   })) as unknown as typeof window.matchMedia;
   Element.prototype.scrollIntoView ??= () => {};
+  // The edge blur card's scroll area watches its size.
+  globalThis.ResizeObserver ??= class {
+    observe() {}
+    disconnect() {}
+    unobserve() {}
+  } as unknown as typeof ResizeObserver;
 });
 afterEach(() => cleanup());
 
@@ -40,15 +46,20 @@ describe("US-MOT-18 the gallery's Component effects section", () => {
   it("links ripple, glass refraction and specular to their pages, with nothing marked Soon", () => {
     render(<EffectsGallery page="interactions" effects={[]} componentEffects={cards} />);
     const section = screen.getByTestId("component-effects");
-    expect(screen.getByTestId("component-effect-count").textContent).toBe("3 effects");
+    expect(screen.getByTestId("component-effect-count").textContent).toBe("8 effects");
     const shown = within(section).getAllByTestId("component-effect-card");
     expect(shown.map((card) => within(card).getByRole("link").getAttribute("href"))).toEqual([
       "/interactions/ripple",
       "/interactions/glass-refraction",
       "/interactions/specular",
+      "/interactions/magnetic",
+      "/interactions/shine",
+      "/interactions/focus-glow",
+      "/interactions/click-burst",
+      "/interactions/edge-blur",
     ]);
     expect(section.querySelector('[data-slot="soon"], [data-soon]')).toBeNull();
-    const glass = shown.slice(1).map((card) => ({
+    const glass = shown.slice(1, 3).map((card) => ({
       reduced: card.querySelector('[data-slot="effect-reduced-motion"]')?.textContent,
       browsers: card.querySelector('[data-slot="effect-browsers"]')?.textContent,
     }));

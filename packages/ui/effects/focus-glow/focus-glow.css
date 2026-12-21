@@ -20,17 +20,28 @@
   border-radius: var(--focus-glow-radius, var(--radius-control));
   pointer-events: none;
   opacity: 0;
-  box-shadow: 0 0 var(--focus-glow-size, 6px) calc(var(--focus-glow-size, 6px) / 2)
-    color-mix(in srgb, var(--focus-glow-color, var(--accent)) 30%, transparent);
   transition: opacity var(--duration-fast) var(--ease-enter);
+}
+/*
+ * The glow: a band of the accent at 30% just outside the ring, half the spread wide, softened by
+ * a blur of half the spread, so it fades out 6 px (--focus-glow-size) beyond the ring.
+ */
+[data-slot="focus-glow"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--focus-glow-size, 6px) / -2);
+  border: calc(var(--focus-glow-size, 6px) / 2) solid
+    color-mix(in srgb, var(--focus-glow-color, var(--accent)) 30%, transparent);
+  border-radius: calc(var(--focus-glow-radius, var(--radius-control)) + var(--focus-glow-size, 6px) / 2);
+  filter: blur(calc(var(--focus-glow-size, 6px) / 2));
 }
 [data-slot="focus-glow"][data-on] {
   opacity: 1;
 }
 
 /* Brackets: no glow, four corners drawn 3 px outside the ring, that close in as they show. */
-[data-slot="focus-glow"][data-brackets] {
-  box-shadow: none;
+[data-slot="focus-glow"][data-brackets]::before {
+  display: none;
 }
 [data-slot="focus-glow"] > [data-bracket] {
   display: none;
@@ -48,7 +59,7 @@
   top: -3px;
   border-left-width: 2px;
   border-top-width: 2px;
-  border-top-left-radius: 3px;
+  border-top-left-radius: var(--radius-xs);
   translate: -4px -4px;
 }
 [data-bracket="end-top"] {
@@ -56,7 +67,7 @@
   top: -3px;
   border-right-width: 2px;
   border-top-width: 2px;
-  border-top-right-radius: 3px;
+  border-top-right-radius: var(--radius-xs);
   translate: 4px -4px;
 }
 [data-bracket="start-bottom"] {
@@ -64,7 +75,7 @@
   bottom: -3px;
   border-left-width: 2px;
   border-bottom-width: 2px;
-  border-bottom-left-radius: 3px;
+  border-bottom-left-radius: var(--radius-xs);
   translate: -4px 4px;
 }
 [data-bracket="end-bottom"] {
@@ -72,7 +83,7 @@
   bottom: -3px;
   border-right-width: 2px;
   border-bottom-width: 2px;
-  border-bottom-right-radius: 3px;
+  border-bottom-right-radius: var(--radius-xs);
   translate: 4px 4px;
 }
 [data-slot="focus-glow"][data-on] > [data-bracket] {

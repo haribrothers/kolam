@@ -100,6 +100,7 @@ function HoldScene({ playing }: SceneProps) {
     <AppCard>
       <div
         ref={box}
+        data-poster={playing ? undefined : ""}
         className="mt-6 flex w-52 flex-col items-center gap-2 rounded-card border border-border bg-surface px-4 py-5"
       >
         <span className="font-semibold text-foreground text-xs">Autumn menu</span>

@@ -5,18 +5,6 @@ import { z } from "zod";
 
 export const controls = z.object({
   count: z.number().int().min(8).max(48).default(24).meta({ label: "Petals", group: "Burst" }),
-  palette: z
-    .enum(["festival", "marigold", "jasmine"])
-    .default("festival")
-    .meta({
-      label: "Colours",
-      group: "Colour",
-      optionLabels: {
-        festival: "Charts 1 to 5 and accent",
-        marigold: "Marigold",
-        jasmine: "Jasmine",
-      },
-    }),
   spread: z
     .number()
     .int()
@@ -33,4 +21,16 @@ export const controls = z.object({
     .multipleOf(10)
     .default(110)
     .meta({ label: "Power", group: "Burst", unit: "px" }),
+  palette: z
+    .enum(["festival", "marigold", "jasmine"])
+    .default("festival")
+    .meta({
+      label: "Colours",
+      group: "Colour",
+      optionLabels: {
+        festival: "Charts 1 to 5 and accent",
+        marigold: "Marigold",
+        jasmine: "Jasmine",
+      },
+    }),
 });

@@ -142,7 +142,7 @@ export function PetalBurst(props: PetalBurstProps) {
 
   const styles = petalBurstStyles();
   return (
-    <div {...rest} ref={own} data-slot="petal-burst" className={styles.root({ className })}>
+    <div {...rest} ref={own} data-slot="petal-burst" data-still={still ? "" : undefined} className={styles.root({ className })}>
       {children}
       <div ref={layer} aria-hidden="true" className={styles.layer()} />
     </div>

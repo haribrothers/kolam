@@ -27,7 +27,7 @@ export const petalBurstStyles = tv({
     root: "relative",
     layer: "pointer-events-none absolute inset-0 z-10 overflow-visible",
     petal:
-      "absolute top-0 left-0 block h-[11px] w-[7px] rounded-[50%_50%_50%_50%/60%_60%_40%_40%] will-change-transform",
+      "absolute top-0 left-0 block h-2.75 w-1.75 rounded-[50%_50%_50%_50%/60%_60%_40%_40%] will-change-transform",
   },
 });
 

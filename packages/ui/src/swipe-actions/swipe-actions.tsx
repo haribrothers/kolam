@@ -138,6 +138,7 @@ export function SwipeActions(props: SwipeActionsProps) {
       {...rest}
       ref={own}
       data-slot="swipe-actions"
+      data-still={still ? "" : undefined}
       data-open={open ? "" : undefined}
       className={styles.root({ className })}
       onKeyDown={(event) => {
@@ -148,8 +149,8 @@ export function SwipeActions(props: SwipeActionsProps) {
       <div
         ref={tray}
         className={styles.tray()}
-        // Behind the row until a swipe shows it; the menu holds the same actions for everyone else.
-        inert={!open}
+        // Behind the row, out of the tab order and hidden from screen readers until a swipe shows
+        // it; the menu holds the same actions for everyone else.
         aria-hidden={!open}
       >
         {ordered.map((action) => (

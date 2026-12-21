@@ -6,6 +6,7 @@ import { z } from "zod";
 export const controls = z.object({
   rings: z.number().int().min(1).max(4).default(3).meta({ label: "Rings", group: "Shape" }),
   petals: z.number().int().min(6).max(12).default(8).meta({ label: "Petals", group: "Shape" }),
+  dots: z.boolean().default(true).meta({ label: "Pulli dots", group: "Shape" }),
   size: z
     .enum(["md", "sm", "lg"])
     .default("md")
@@ -34,5 +35,4 @@ export const controls = z.object({
     .max(45)
     .default(12)
     .meta({ label: "Twist", group: "Movement", unit: "°" }),
-  dots: z.boolean().default(true).meta({ label: "Pulli dots", group: "Shape" }),
 });
