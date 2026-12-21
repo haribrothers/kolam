@@ -80,7 +80,7 @@ export function Rating({
   );
 
   if (readOnly) {
-    return (
+    const picture = (
       <div
         {...props}
         id={id}
@@ -89,13 +89,21 @@ export function Rating({
         aria-describedby={describedBy}
         data-slot="rating"
         data-readonly=""
-        className={styles.root({ className })}
+        className={styles.root({ className: shownLabel ? undefined : className })}
       >
         {stars.map((star) => (
           <span key={star} data-slot="rating-star" data-star={star} className={styles.star()}>
             {drawStar(star)}
           </span>
         ))}
+      </div>
+    );
+    if (!shownLabel) return picture;
+    // The label still shows above a read-only score; the picture names itself with the score.
+    return (
+      <div data-slot="rating-field" className={styles.field({ className })}>
+        <span className={styles.label()}>{label}</span>
+        {picture}
       </div>
     );
   }
@@ -147,7 +155,10 @@ export function Rating({
   );
 
   return (
-    <div data-slot="rating-field" className={shownLabel ? styles.field({ className }) : "contents"}>
+    <div
+      data-slot="rating-field"
+      className={styles.field({ className: shownLabel ? className : undefined })}
+    >
       {shownLabel ? (
         <span id={rating.ids.label} className={styles.label()}>
           {label}
