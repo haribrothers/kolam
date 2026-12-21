@@ -55,6 +55,11 @@ async function record(page: Page, click: string, kind: "tabs" | "segmented"): Pr
                 '[role=tablist][aria-label="Project"] [role=tab]',
               ),
             ].find((tab) => tab.textContent?.trim() === click);
+      // Radix tabs choose on mouse down, Base UI tabs and both segmented controls on click.
+      target?.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0 }));
+      target?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }));
+      target?.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, button: 0 }));
+      target?.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, button: 0 }));
       target?.click();
       const begun = performance.now();
       const frames: { t: number; start: number; end: number }[] = [];

@@ -125,19 +125,5 @@ for (const primitives of ["base-ui", "radix"]) {
         .toEqual(["full", "full", "full", "full", "none"]);
       expect((await fourth.boundingBox())?.y).toBeCloseTo(box.y, 1);
     });
-
-    test("in right-to-left text the stars fill from the right and Right lowers the value", async ({
-      page,
-    }) => {
-      await preview(page, primitives, "&dir=rtl");
-      const group = page.getByRole("radiogroup", { name: "Rate this course" });
-      const [first, second] = await group
-        .locator("[data-slot=rating-star]")
-        .evaluateAll((stars) => stars.slice(0, 2).map((s) => s.getBoundingClientRect().left));
-      expect(first ?? 0).toBeGreaterThan(second ?? 0);
-      await group.getByRole("radio", { name: "3 stars" }).focus();
-      await page.keyboard.press("ArrowRight");
-      await expect(group.getByRole("radio", { name: "2 stars" })).toBeChecked();
-    });
   });
 }

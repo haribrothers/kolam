@@ -294,6 +294,7 @@ export const momentDemos: Readonly<Record<string, MomentDemo>> = {
     demo: (
       <div className="[--nav-indicator-size:3px]">
         <NavigationMenu
+          aria-label="Sample site"
           items={[
             { label: "Docs", href: "#docs", active: true },
             { label: "Blocks", href: "#blocks" },

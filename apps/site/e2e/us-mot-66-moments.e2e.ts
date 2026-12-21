@@ -33,6 +33,7 @@ const demo = (page: Page, name: string): Locator =>
 
 /** Drags from the centre of one element by dx px, in steps, and returns a reading mid-drag. */
 async function drag<T>(page: Page, from: Locator, dx: number, read: () => Promise<T>) {
+  await from.scrollIntoViewIfNeeded();
   const box = await from.boundingBox();
   if (!box) throw new Error("nothing to drag");
   const x = box.x + box.width / 2;
@@ -119,7 +120,7 @@ test.describe("US-MOT-66 the eleven component moments", () => {
     page,
   }) => {
     await interactions(page);
-    const thumb = demo(page, "slider-overdrag").getByRole("slider");
+    const thumb = demo(page, "slider-overdrag").locator("[data-slot=slider-thumb]");
     const scale = await drag(page, thumb, 160, () =>
       demo(page, "slider-overdrag")
         .locator("[data-slot=slider-thumb]")
@@ -131,12 +132,15 @@ test.describe("US-MOT-66 the eleven component moments", () => {
         }),
     );
     expect(Number.parseFloat(scale)).toBeGreaterThan(1);
-    await expect(thumb).toHaveAttribute("aria-valuenow", "100");
+    await expect(demo(page, "slider-overdrag").getByRole("slider")).toHaveAttribute(
+      "aria-valuenow",
+      "100",
+    );
   });
 
   test("--slider-wake-opacity trails a wake behind the dragged thumb", async ({ page }) => {
     await interactions(page);
-    const thumb = demo(page, "slider-wake-opacity").getByRole("slider");
+    const thumb = demo(page, "slider-wake-opacity").locator("[data-slot=slider-thumb]");
     const opacity = await drag(page, thumb, 60, () =>
       demo(page, "slider-wake-opacity")
         .locator("[data-slot=slider-wake]")
@@ -178,11 +182,13 @@ test.describe("US-MOT-66 the eleven component moments", () => {
     await interactions(page);
     const row = demo(page, "tooltip-warm-window");
     await row.getByRole("button", { name: "B" }).hover();
-    await expect(page.getByRole("tooltip", { name: "Bold" })).toBeVisible();
+    const tooltip = page.locator("[data-slot=tooltip]");
+    await expect(tooltip.filter({ hasText: "Bold" })).toBeVisible();
     await row.getByRole("button", { name: "I" }).hover();
-    const italic = page.getByRole("tooltip", { name: "Italic" });
-    await expect(italic).toBeVisible({ timeout: 150 });
-    await expect(page.locator("[data-instant]").first()).toBeAttached();
+    // Well inside the 600 ms the demo's default delay would take.
+    const italic = tooltip.filter({ hasText: "Italic" });
+    await expect(italic).toBeVisible({ timeout: 250 });
+    await expect(italic).toHaveAttribute("data-instant", "");
   });
 
   test("--branch-trace-duration draws the guide line down to the children", async ({ page }) => {
@@ -226,7 +232,7 @@ test.describe("US-MOT-66 the eleven component moments", () => {
   test("with reduced motion the wake, the over-drag and the wave don't show", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await interactions(page);
-    const thumb = demo(page, "slider-overdrag").getByRole("slider");
+    const thumb = demo(page, "slider-overdrag").locator("[data-slot=slider-thumb]");
     const scale = await drag(page, thumb, 160, () =>
       demo(page, "slider-overdrag").evaluate(
         (el) =>
@@ -234,7 +240,7 @@ test.describe("US-MOT-66 the eleven component moments", () => {
       ),
     );
     expect(scale).toBe("");
-    const wakeThumb = demo(page, "slider-wake-opacity").getByRole("slider");
+    const wakeThumb = demo(page, "slider-wake-opacity").locator("[data-slot=slider-thumb]");
     const wakes = await drag(page, wakeThumb, 60, () =>
       demo(page, "slider-wake-opacity")
         .locator("[data-slot=slider-wake]")

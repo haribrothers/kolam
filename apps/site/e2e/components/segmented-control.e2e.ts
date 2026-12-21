@@ -51,6 +51,8 @@ for (const primitives of ["base-ui", "radix"]) {
       page,
     }) => {
       const highlight = indicator(page, "Calendar range");
+      // The edges' timing is set as the move starts.
+      await page.getByRole("radiogroup", { name: "Calendar range" }).getByText("Month").click();
       const timing = await highlight.evaluate((el) => {
         const style = getComputedStyle(el);
         const seconds = (list: string) => list.split(",").map((part) => Number.parseFloat(part));
@@ -63,7 +65,6 @@ for (const primitives of ["base-ui", "radix"]) {
       expect(timing.property).toMatch(/--indicator-start.*--indicator-end/);
       // --indicator-duration defaults to --duration-base.
       expect(timing.end).toBeCloseTo(0.2, 3);
-      await page.getByRole("radiogroup", { name: "Calendar range" }).getByText("Month").click();
       // Mid-slide the highlight is still on its way; at rest it sits under Month.
       const month = await rect(page, "Calendar range", "Month");
       await expect
