@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
 import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
+import { ArcInputStates } from "./arc-input/arc-input.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
 import { AthangudiTilesStates } from "./athangudi-tiles/athangudi-tiles.states";
 import { AttachmentStates } from "./attachment/attachment.states";
@@ -37,8 +38,10 @@ import { DateRangePickerStates } from "./date-range-picker/date-range-picker.sta
 import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
 import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
 import { DaySkyStates } from "./day-sky/day-sky.states";
+import { DialStates } from "./dial/dial.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
+import { DismissEffectStates } from "./dismiss-effect/dismiss-effect.states";
 import { DiyaLightsStates } from "./diya-lights/diya-lights.states";
 import { DrawerStates } from "./drawer/drawer.states";
 import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
@@ -54,6 +57,7 @@ import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
+import { IconToggleStates } from "./icon-toggle/icon-toggle.states";
 import { IkatBandsStates } from "./ikat-bands/ikat-bands.states";
 import { IllustrationStates } from "./illustration/illustration.states";
 import { ImageMorphStates } from "./image-morph/image-morph.states";
@@ -71,6 +75,7 @@ import { KolamCheckStates } from "./kolam-check/kolam-check.states";
 import { KolamFlowStates } from "./kolam-flow/kolam-flow.states";
 import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
+import { KolamStatusStates } from "./kolam-status/kolam-status.states";
 import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
 import { LabelStates } from "./label/label.states";
 import { LampRingsStates } from "./lamp-rings/lamp-rings.states";
@@ -100,6 +105,7 @@ import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
+import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
@@ -112,13 +118,16 @@ import { ResizableStates } from "./resizable/resizable.states";
 import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
+import { SecretRevealStates } from "./secret-reveal/secret-reveal.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
+import { SendFlightStates } from "./send-flight/send-flight.states";
 import { SeparatorStates } from "./separator/separator.states";
 import { SheetStates } from "./sheet/sheet.states";
 import { SidebarStates } from "./sidebar/sidebar.states";
 import { SikkuWeaveStates } from "./sikku-weave/sikku-weave.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
+import { SlideToConfirmStates } from "./slide-to-confirm/slide-to-confirm.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpectrumStates } from "./spectrum/spectrum.states";
@@ -145,6 +154,8 @@ import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
+import { UndoActionStates } from "./undo-action/undo-action.states";
+import { WheelPickerStates } from "./wheel-picker/wheel-picker.states";
 import { ZariBandsStates } from "./zari-bands/zari-bands.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
@@ -152,6 +163,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   accordion: AccordionStates,
   alert: AlertStates,
   "alert-dialog": AlertDialogStates,
+  "arc-input": ArcInputStates,
   "aspect-ratio": AspectRatioStates,
   "athangudi-tiles": AthangudiTilesStates,
   attachment: AttachmentStates,
@@ -185,8 +197,10 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "dawn-glow": DawnGlowStates,
   "dawn-rays": DawnRaysStates,
   "day-sky": DaySkyStates,
+  dial: DialStates,
   dialog: DialogStates,
   direction: DirectionStates,
+  "dismiss-effect": DismissEffectStates,
   "diya-lights": DiyaLightsStates,
   drawer: DrawerStates,
   "dropdown-menu": DropdownMenuStates,
@@ -202,6 +216,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   grain: GrainStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
+  "icon-toggle": IconToggleStates,
   "ikat-bands": IkatBandsStates,
   illustration: IllustrationStates,
   "image-morph": ImageMorphStates,
@@ -219,10 +234,12 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "kolam-flow": KolamFlowStates,
   "kolam-pattern": KolamPatternStates,
   "kolam-spinner": KolamSpinnerStates,
+  "kolam-status": KolamStatusStates,
   "kolam-tiles": KolamTilesStates,
   label: LabelStates,
   "lamp-rings": LampRingsStates,
   "light-corridor": LightCorridorStates,
+  "light-pour": LightPourStates,
   "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
@@ -230,9 +247,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
-  "light-pour": LightPourStates,
   "monsoon-bolt": MonsoonBoltStates,
-  "relief-tiles": ReliefTilesStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
@@ -249,6 +264,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
+  "pulli-loader": PulliLoaderStates,
   "pulli-network": PulliNetworkStates,
   "pulli-relief": PulliReliefStates,
   questionnaire: QuestionnaireStates,
@@ -256,17 +272,21 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "rain-ripples": RainRipplesStates,
   "rangoli-mandala": RangoliMandalaStates,
   "recurrence-editor": RecurrenceEditorStates,
+  "relief-tiles": ReliefTilesStates,
   resizable: ResizableStates,
   "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,
+  "secret-reveal": SecretRevealStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
+  "send-flight": SendFlightStates,
   separator: SeparatorStates,
   sheet: SheetStates,
   sidebar: SidebarStates,
   "sikku-weave": SikkuWeaveStates,
   skeleton: SkeletonStates,
+  "slide-to-confirm": SlideToConfirmStates,
   slider: SliderStates,
   sortable: SortableStates,
   spectrum: SpectrumStates,
@@ -293,5 +313,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewStates,
   typewriter: TypewriterStates,
   typography: TypographyStates,
+  "undo-action": UndoActionStates,
+  "wheel-picker": WheelPickerStates,
   "zari-bands": ZariBandsStates,
 };
