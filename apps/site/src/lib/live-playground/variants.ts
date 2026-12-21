@@ -1,3 +1,6 @@
+// First, before the looks below build their control schemas in the browser: Zod set to never try
+// eval, which the site's Content Security Policy blocks and reports.
+import "../zod.ts";
 import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByShape } from "@internal/ui/dawn-glow-looks";
