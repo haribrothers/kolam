@@ -5,7 +5,10 @@ import type { ColorToken, CssColor } from "../../system/color";
 export const imageRippleStyles = tv({
   slots: {
     root: "relative isolate block",
-    image: "block size-full object-cover group-data-[rippling]/ripple:opacity-0",
+    // The real image stays under folds and blocks, which leave nothing open; it goes while a card
+    // is torn, so the page shows through the tears.
+    image:
+      "block size-full object-cover [[data-ripple-style=turbulence][data-rippling]>&]:opacity-0",
     text: "flex size-full items-center justify-center whitespace-nowrap text-center font-bold text-7xl tracking-tight group-data-[rippling]/ripple:opacity-0",
     layer: "pointer-events-none absolute inset-0",
     canvas: "block size-full",

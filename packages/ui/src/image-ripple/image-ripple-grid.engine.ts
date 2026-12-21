@@ -21,7 +21,8 @@ void main() {
   float lit = max(exp(-f.x / 1.2), exp(-f.y / 1.2));
   float shade = max(exp(-(uGrid.x - f.x) / 2.0), exp(-(uGrid.x - f.y) / 2.0));
   c.rgb = c.rgb * (1.0 - 0.4 * shade * lift) + lit * lift * 0.3 * c.a;
-  o = c * max(smoothstep(0.05, 0.4, length(d)), step(0.004, lift));
+  // Every block is drawn, still or not: the real image is hidden while the drawing shows.
+  o = c;
 }`;
 
 interface Blocks {

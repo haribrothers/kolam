@@ -13,14 +13,15 @@ void main() {
   vec2 a = p - uLens.xy;
   float r = length(a);
   float f = smoothstep(1.0, 0.0, r / uLens.w) * uLens.z * uStrength;
-  vec2 d = uWarp.z < 0.5 ? a * 0.42 * f : uWarp.z < 1.5 ? -a * 0.3 * f
+  vec2 d = uWarp.z < 0.5 ? a * 0.5 * f : uWarp.z < 1.5 ? -a * 0.3 * f
     : a - mat2(cos(1.3 * f), sin(1.3 * f), -sin(1.3 * f), cos(1.3 * f)) * a;
   float w = 6.2832 / uWarp.y;
   d += uWarp.x * vec2(sin(p.y * w + uTime * 0.9), sin(p.x * w * 0.7 + uTime * 0.7 + 1.3));
   for (int i = 0; i < 3; i++) if (uRings[i].z > 0.0) {
     vec2 b = p - uRings[i].xy;
-    float g = length(b) - uRings[i].z * 520.0;
-    d += b / max(length(b), 1.0) * 12.0 * uStrength * exp(-g * g / 700.0) * (1.0 - uRings[i].z / 1.4);
+    float g = length(b) - uRings[i].z * 380.0;
+    // A wide swell, so the letters it passes bow rather than shiver.
+    d += b / max(length(b), 1.0) * 28.0 * uStrength * exp(-g * g / 1800.0) * (1.0 - uRings[i].z / 1.4);
   }
   vec4 c = bent(p, d);
   float edge = clamp(length(vec2(dFdx(c.a), dFdy(c.a))) * 1.5, 0.0, 1.0);
