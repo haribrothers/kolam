@@ -446,7 +446,7 @@ export function AiPromptInput({
                     style={{
                       transform: `scale(${1 + Math.min(1, Math.max(0, voiceLevel)) * 0.3})`,
                     }}
-                    className="absolute inset-0.5 rounded-full border-2 border-accent transition-transform duration-(--duration-fast) ease-standard motion-reduce:transform-none! motion-reduce:transition-none"
+                    className="absolute inset-0.5 rounded-full border-[length:var(--ai-prompt-input-level-width,2px)] border-accent transition-transform duration-(--duration-fast) ease-standard motion-reduce:transform-none! motion-reduce:transition-none"
                   />
                 ) : null}
                 <Icon name="mic" />

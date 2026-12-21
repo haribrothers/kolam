@@ -12,7 +12,7 @@ import { type RouteAgent, type RouteHandoff, routingSample } from "./sample-data
 export type { RouteAgent, RouteHandoff } from "./sample-data";
 
 export interface AiAgentRoutingProps {
-  /** The request, such as "Refund order #4821". */
+  /** The request, such as "Refund order 4821". */
   title?: string;
   /** While false no spinner shows, even on a working agent. */
   running?: boolean;

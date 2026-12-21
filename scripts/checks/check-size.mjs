@@ -153,6 +153,28 @@ try {
     }
   }
   const componentCount = checks.length;
+  // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
+  // pieces. The other AI blocks it imports install as items of their own, so they are left out.
+  for (const entry of index.items.filter(
+    (item) => item.kind === "block" && item.name.startsWith("ai-"),
+  )) {
+    const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
+    const code = item.files.filter((f) => /\.[jt]sx?$/.test(f.path));
+    const folder = path.join(work, "blocks", entry.name);
+    await mkdir(folder, { recursive: true });
+    for (const file of code) {
+      const own = file.content.replace(/from "\.\.\/(ai-[a-z-]+)\//g, 'from "@/components/blocks/$1/');
+      await writeFile(path.join(folder, file.path), own);
+    }
+    const main = code.find((file) => file.path === `${entry.name}.tsx`) ?? code[0];
+    checks.push({
+      name: `${entry.name} (block)`,
+      files: [path.join(folder, main.path)],
+      ignore: [...external, ...(item.packages ?? [])],
+      gzip: true,
+    });
+  }
+  const blockCount = checks.length - componentCount;
   for (const pkg of packageChecks) checks.push(pkg);
   const results = await sizeLimit([esbuildPlugin, filePlugin], { checks, cwd: root });
   const over = [];
@@ -173,6 +195,7 @@ try {
     console.log(
       `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 12 kB for fluid with any one look)`,
     );
+    console.log(`✔ ${blockCount} AI blocks are within 6 kB each`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
 } finally {

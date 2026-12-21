@@ -30,7 +30,7 @@ export interface RouteHandoff {
 
 /** What the block shows for each prop it doesn't get. */
 export const routingSample = {
-  title: "Refund order #4821",
+  title: "Refund order 4821",
   running: true,
   agents: [
     {
@@ -44,7 +44,7 @@ export const routingSample = {
         {
           id: "t2",
           title: "Matched it to billing",
-          description: "Order #4821, paid by card",
+          description: "Order 4821, paid by card",
           status: "done",
           duration: "0.9 s",
         },
@@ -59,7 +59,7 @@ export const routingSample = {
       steps: [
         {
           id: "b1",
-          title: "Looked up order #4821",
+          title: "Looked up order 4821",
           description: "₹4,800 · paid 2 Dec",
           status: "done",
           duration: "0.6 s",
