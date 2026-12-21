@@ -536,6 +536,9 @@ export function SlideToConfirm(props: SlideToConfirmProps) {
     </button>
   );
 
+  // The gradient only belongs while it is clipped to the letters; on its own it paints a solid block.
+  const shimmering = labelEffect === "shimmer" && !still && phase === "idle";
+
   return (
     <div
       {...rest}
@@ -645,13 +648,12 @@ export function SlideToConfirm(props: SlideToConfirmProps) {
                 <span
                   key={error ? "error" : "label"}
                   className={styles.fade({
-                    className:
-                      labelEffect === "shimmer" && !still && phase === "idle"
-                        ? "bg-[length:250%_100%] bg-clip-text text-transparent animate-[slide-confirm-shimmer_var(--duration-loop)_linear_infinite]"
-                        : "",
+                    className: shimmering
+                      ? "bg-[length:250%_100%] bg-clip-text text-transparent animate-[slide-confirm-shimmer_var(--duration-loop)_linear_infinite]"
+                      : "",
                   })}
                   style={
-                    labelEffect === "shimmer"
+                    shimmering
                       ? {
                           backgroundImage: `linear-gradient(100deg,${onTrack} 35%,color-mix(in oklab,${onTrack} 55%,${paint(trackColor)}) 50%,${onTrack} 65%)`,
                         }
