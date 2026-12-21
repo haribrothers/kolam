@@ -52,6 +52,7 @@ import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
+import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IkatBandsStates } from "./ikat-bands/ikat-bands.states";
@@ -91,6 +92,7 @@ import { NumberRollStates } from "./number-roll/number-roll.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PatternStates } from "./pattern/pattern.states";
 import { PerspectiveGridStates } from "./perspective-grid/perspective-grid.states";
+import { PetalBurstStates } from "./petal-burst/petal-burst.states";
 import { PetalDriftStates } from "./petal-drift/petal-drift.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
@@ -105,6 +107,7 @@ import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
+import { RangoliBloomStates } from "./rangoli-bloom/rangoli-bloom.states";
 import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ReliefTilesStates } from "./relief-tiles/relief-tiles.states";
@@ -127,6 +130,7 @@ import { StarKolamStates } from "./star-kolam/star-kolam.states";
 import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
+import { SwipeActionsStates } from "./swipe-actions/swipe-actions.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
 import { TabsStates } from "./tabs/tabs.states";
@@ -200,6 +204,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbStates,
   "glyph-field": GlyphFieldStates,
   grain: GrainStates,
+  "hold-to-confirm": HoldToConfirmStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
   "ikat-bands": IkatBandsStates,
@@ -223,6 +228,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   label: LabelStates,
   "lamp-rings": LampRingsStates,
   "light-corridor": LightCorridorStates,
+  "light-pour": LightPourStates,
   "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
@@ -230,9 +236,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
-  "light-pour": LightPourStates,
   "monsoon-bolt": MonsoonBoltStates,
-  "relief-tiles": ReliefTilesStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
@@ -240,6 +244,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   pagination: PaginationStates,
   pattern: PatternStates,
   "perspective-grid": PerspectiveGridStates,
+  "petal-burst": PetalBurstStates,
   "petal-drift": PetalDriftStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
@@ -254,8 +259,10 @@ export const states: Readonly<Record<string, ComponentType>> = {
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "rain-ripples": RainRipplesStates,
+  "rangoli-bloom": RangoliBloomStates,
   "rangoli-mandala": RangoliMandalaStates,
   "recurrence-editor": RecurrenceEditorStates,
+  "relief-tiles": ReliefTilesStates,
   resizable: ResizableStates,
   "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,
@@ -275,6 +282,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
+  "swipe-actions": SwipeActionsStates,
   switch: SwitchStates,
   table: TableStates,
   tabs: TabsStates,

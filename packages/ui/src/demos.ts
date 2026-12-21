@@ -54,6 +54,7 @@ import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
 import { GrainDemo } from "./grain/grain.demo";
+import { HoldToConfirmDemo } from "./hold-to-confirm/hold-to-confirm.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
 import { IkatBandsDemo } from "./ikat-bands/ikat-bands.demo";
@@ -93,6 +94,7 @@ import { NumberRollDemo } from "./number-roll/number-roll.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PatternDemo } from "./pattern/pattern.demo";
 import { PerspectiveGridDemo } from "./perspective-grid/perspective-grid.demo";
+import { PetalBurstDemo } from "./petal-burst/petal-burst.demo";
 import { PetalDriftDemo } from "./petal-drift/petal-drift.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
@@ -107,6 +109,7 @@ import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
+import { RangoliBloomDemo } from "./rangoli-bloom/rangoli-bloom.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
@@ -129,6 +132,7 @@ import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
 import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
+import { SwipeActionsDemo } from "./swipe-actions/swipe-actions.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TabsDemo } from "./tabs/tabs.demo";
@@ -202,6 +206,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
   grain: GrainDemo,
+  "hold-to-confirm": HoldToConfirmDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
   "ikat-bands": IkatBandsDemo,
@@ -225,6 +230,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   label: LabelDemo,
   "lamp-rings": LampRingsDemo,
   "light-corridor": LightCorridorDemo,
+  "light-pour": LightPourDemo,
   "loom-weave": LoomWeaveDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
@@ -232,9 +238,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
-  "light-pour": LightPourDemo,
   "monsoon-bolt": MonsoonBoltDemo,
-  "relief-tiles": ReliefTilesDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
@@ -242,6 +246,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   pagination: PaginationDemo,
   pattern: PatternDemo,
   "perspective-grid": PerspectiveGridDemo,
+  "petal-burst": PetalBurstDemo,
   "petal-drift": PetalDriftDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
@@ -256,8 +261,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "rain-ripples": RainRipplesDemo,
+  "rangoli-bloom": RangoliBloomDemo,
   "rangoli-mandala": RangoliMandalaDemo,
   "recurrence-editor": RecurrenceEditorDemo,
+  "relief-tiles": ReliefTilesDemo,
   resizable: ResizableDemo,
   "ripple-lines": RippleLinesDemo,
   "scan-sweep": ScanSweepDemo,
@@ -277,6 +284,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,
+  "swipe-actions": SwipeActionsDemo,
   switch: SwitchDemo,
   table: TableDemo,
   tabs: TabsDemo,
