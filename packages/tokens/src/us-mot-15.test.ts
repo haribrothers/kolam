@@ -118,7 +118,13 @@ describe("US-MOT-15 motion schemes in the token output", () => {
     const view = withMotionScheme(tokens, scheme);
     expect(view.motion.stagger).toEqual(tokens.motion.stagger);
     expect(view.motion.depth).toEqual(tokens.motion.depth);
-    expect(view.motion.moments).toEqual(tokens.motion.moments);
+    // Only the moments the scheme names change; every other moment keeps its default.
+    const own = tokens.motion.schemes[scheme].moments ?? {};
+    for (const [i, moment] of view.motion.moments.tokens.entries()) {
+      const before = tokens.motion.moments.tokens[i];
+      expect(moment.name).toBe(before?.name);
+      expect(moment.value, moment.name).toBe(own[moment.name] ?? before?.value);
+    }
     const block = generateThemeBlock(tokens, { motion: scheme });
     expect(block).toContain("--stagger: var(--k-stagger);");
     expect(block).toContain("--perspective-near: var(--k-perspective-near);");
@@ -131,8 +137,12 @@ describe("US-MOT-15 motion schemes in the token output", () => {
       const lines = generateThemeBlock(tokens, { motion: scheme }).split("\n");
       expect(lines).toHaveLength(standard.length);
       const changed = lines.filter((line, i) => line !== standard[i]);
+      const own = Object.keys(tokens.motion.schemes[scheme].moments ?? {});
       for (const line of changed) {
-        expect(line).toMatch(/--k-(duration|ease)-|--spring-|Project settings from kolam.json/);
+        const moment = own.some((name) => line.startsWith(`  --${name}: `));
+        if (!moment) {
+          expect(line).toMatch(/--k-(duration|ease)-|--spring-|Project settings from kolam.json/);
+        }
       }
     }
     // The reduced-motion variants are the same rules in every scheme.
