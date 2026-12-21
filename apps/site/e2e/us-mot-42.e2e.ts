@@ -1,11 +1,17 @@
+import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { componentEffectCards } from "../src/lib/component-effects";
 import { galleryEffectsOn } from "../src/lib/effects-gallery";
 import { type LibraryPageId, libraryPages } from "../src/lib/motion-library";
 import { libraryItems } from "./support/library-rules";
 
-/** The three component effects have cards of their own on Interactions. */
-const componentEffects = 3;
+/** The component effects this build lists have cards of their own on Interactions. */
+const componentEffects = componentEffectCards(
+  JSON.parse(
+    await readFile(new URL("../.generated/component-effects.json", import.meta.url), "utf8"),
+  ),
+).length;
 
 const released: Record<LibraryPageId, number> = {
   effects: galleryEffectsOn("effects").length,
@@ -88,7 +94,9 @@ test.describe("US-MOT-42 the three pages", () => {
     await chip(page, "Component effects").click();
     await expect(cards(page)).toHaveCount(componentEffects);
     await chip(page, "Feedback").click();
-    await expect(cards(page)).toHaveCount(released.interactions - componentEffects);
+    await expect(cards(page)).toHaveCount(
+      galleryEffectsOn("interactions").filter(({ family }) => family === "feedback").length,
+    );
     await expect(page.getByTestId("component-effects")).toHaveCount(0);
   });
 

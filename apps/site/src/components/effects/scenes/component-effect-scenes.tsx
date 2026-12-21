@@ -5,6 +5,7 @@ import { ScrollArea } from "@internal/ui/components/scroll-area";
 import { Toggle } from "@internal/ui/components/toggle";
 import { clickBurst } from "@internal/ui/effects/click-burst";
 import { edgeBlur } from "@internal/ui/effects/edge-blur";
+import { focusGlow } from "@internal/ui/effects/focus-glow";
 import { glassRefraction } from "@internal/ui/effects/glass-refraction";
 import { magnetic } from "@internal/ui/effects/magnetic";
 import { ripple } from "@internal/ui/effects/ripple";
@@ -188,12 +189,14 @@ function ShineScene({ playing }: SceneProps) {
 
 /**
  * An email field with keyboard focus: its ring, and the soft accent glow round it, drawn as the
- * effect draws it, so the card shows the look without taking the page's focus.
+ * effect draws it, so the card shows the look without taking the page's focus. Playing, the real
+ * focus glow runs, so tabbing to the "Subscribe" button under it shows the glow round that.
  */
-function FocusGlowScene() {
+function FocusGlowScene({ playing, ready = false }: SceneProps) {
+  useEffectWhile(focusGlow.install, playing || ready);
   return (
     <div className="absolute inset-0 flex items-center justify-center">
-      <div className="flex w-52 flex-col gap-2">
+      <div className="flex w-52 flex-col items-start gap-2">
         <span className="font-medium text-foreground text-xs">Email</span>
         <span className="relative flex h-9 items-center rounded-[var(--radius-control)] border border-input bg-surface px-3 text-muted-foreground text-sm shadow-focus-ring">
           asha@saffron.cafe
@@ -202,6 +205,9 @@ function FocusGlowScene() {
             className="pointer-events-none absolute -inset-1 rounded-[calc(var(--radius-control)+4px)] shadow-[0_0_6px_3px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
           />
         </span>
+        <Button size="sm" className="mt-1">
+          Subscribe
+        </Button>
       </div>
     </div>
   );
@@ -246,10 +252,26 @@ const notes = [
   "Saturday rota",
 ];
 
-/** A list of notes in a scroll area, its bottom edge faded and blurred. Playing, it scrolls down. */
+/**
+ * A list of notes in a scroll area, its bottom edge faded and blurred. Playing, it scrolls down;
+ * its button takes the list to the other end, by pointer or keyboard.
+ */
 function EdgeBlurScene({ playing }: SceneProps) {
   const stage = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(false);
   useEffectWhile(edgeBlur.install, true);
+  const jump = () => {
+    const viewport = stage.current?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    );
+    if (!viewport) return;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    viewport.scrollTo({
+      top: atEnd ? 0 : viewport.scrollHeight,
+      behavior: still ? "auto" : "smooth",
+    });
+    setAtEnd(!atEnd);
+  };
   useEffect(() => {
     const viewport = stage.current?.querySelector<HTMLElement>(
       '[data-slot="scroll-area-viewport"]',
@@ -273,6 +295,11 @@ function EdgeBlurScene({ playing }: SceneProps) {
             ))}
           </ul>
         </ScrollArea>
+        <div className="flex justify-end border-border border-t p-1.5">
+          <Button size="sm" variant="ghost" onClick={jump}>
+            {atEnd ? "Back to the top" : "To the end"}
+          </Button>
+        </div>
       </div>
     </div>
   );

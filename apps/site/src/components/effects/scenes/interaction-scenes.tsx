@@ -126,11 +126,35 @@ function LoaderScene({ playing }: SceneProps) {
   );
 }
 
-/** A deleted theme, its undo ring counting down. */
-function UndoScene() {
+/** Where the poster holds the countdown, in ms of its 6 s. */
+const undoPoster = 1800;
+
+/**
+ * A deleted theme, its undo ring counting down while the scene plays. At rest the poster holds
+ * the ring part way, so nothing moves and the bar never runs out and leaves.
+ */
+function UndoScene({ playing }: SceneProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (playing) return;
+    // The bar's own effects have started its clock by now; the poster stops it where it shows.
+    const root = stage.current;
+    if (!root || typeof root.getAnimations !== "function") return;
+    for (const animation of root.getAnimations({ subtree: true })) {
+      if (typeof CSSAnimation !== "undefined" && animation instanceof CSSAnimation) {
+        animation.finish();
+      } else {
+        animation.pause();
+        animation.currentTime = undoPoster;
+      }
+    }
+  }, [playing]);
   return (
     <AppCard wide>
-      <UndoAction message="Theme deleted" duration={6000} />
+      <div ref={stage} className="contents">
+        {/* Each play starts a fresh countdown. */}
+        <UndoAction key={playing ? "playing" : "poster"} message="Theme deleted" duration={6000} />
+      </div>
     </AppCard>
   );
 }
