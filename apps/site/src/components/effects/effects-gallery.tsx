@@ -341,6 +341,8 @@ export function EffectsGallery({
   const [filter, setFilter] = useState<LibraryFilter>(noFilter);
   // False until the address has been read, so the first render matches the served page.
   const [ready, setReady] = useState(false);
+  // The chips fade between states, but not into the ones the address asked for on arrival.
+  const [settled, setSettled] = useState(false);
   const { family, depth, query } = filter;
 
   useEffect(() => {
@@ -352,6 +354,12 @@ export function EffectsGallery({
     );
     setReady(true);
   }, [page]);
+
+  useEffect(() => {
+    if (!ready) return;
+    const frame = requestAnimationFrame(() => setSettled(true));
+    return () => cancelAnimationFrame(frame);
+  }, [ready]);
 
   useEffect(() => {
     if (!ready) return;
@@ -421,9 +429,10 @@ export function EffectsGallery({
 
   return (
     <div
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 not-data-settled:[&_[data-slot=toggle-group-item]]:transition-none"
       data-slot="library-gallery"
       data-ready={ready ? "" : undefined}
+      data-settled={settled ? "" : undefined}
     >
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
