@@ -1,0 +1,25 @@
+{
+  "name": "shine",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Shine",
+  "summary": "A sheen of light passes across a primary button once when it is hovered or gets keyboard focus. Install it once and every primary Button in your app catches the light. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["button"],
+  "reducedMotion": "No sheen passes. The button's own hover and focus look still show.",
+  "browsers": "Every modern browser. It needs no WebGL and no extra packages; the sheen is a CSS gradient.",
+  "howItWorks": [
+    "The effect finds primary buttons, the Button's default variant filled with `primary`, by `[data-slot=\"button\"]`, so it adds nothing to `button.tsx` and `kolam add button` still merges with no conflict. Mark any other button or toggle with `data-shine` to make it shine too, or a primary one with `data-shine=\"off\"` to keep it plain.",
+    "On hover, or when keyboard focus lands on it, a soft diagonal band of `--shine-color` (white) crosses the button once over `--duration-slower`, clipped to its corners and behind its label. It passes again only after the pointer or focus has left and come back. In a right-to-left page it crosses from the right.",
+    "Disabled and busy buttons never shine. Take it out of `effects`, or unmount `ThemeProvider`, and its listeners and any sheen are removed."
+  ],
+  "meta": {
+    "keywords": ["sheen", "gleam", "glint", "light", "hover", "button", "component effect"]
+  },
+  "accessibility": [
+    "The sheen is decoration: it is hidden from screen readers and never takes a click.",
+    "It passes once and never flashes, and it stays behind the label, so the text keeps its contrast.",
+    "With reduced motion no sheen passes."
+  ]
+}

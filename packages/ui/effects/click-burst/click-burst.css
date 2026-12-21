@@ -1,0 +1,54 @@
+/*
+ * click-burst: short lines that burst from where a button is pressed. click-burst.ts adds a burst
+ * at the press point, over the page, and removes it once it has flown; this file draws it. Each
+ * line leaves the point along its own angle, grows, then thins and fades as it reaches
+ * --click-burst-reach (18 px), over --duration-base.
+ *
+ * The options are custom properties, set on the page or on one button:
+ *   --click-burst-lines: 8     how many lines (4 to 16)
+ *   --click-burst-color        their colour (the accent by default)
+ *   --click-burst-reach: 18px  how far they fly
+ */
+@keyframes kolam-click-burst {
+  from {
+    transform: rotate(var(--click-burst-angle)) translateX(4px) scaleX(0.3);
+    opacity: 1;
+  }
+  45% {
+    transform: rotate(var(--click-burst-angle))
+      translateX(calc(var(--click-burst-reach, 18px) * 0.55)) scaleX(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--click-burst-angle)) translateX(var(--click-burst-reach, 18px))
+      scaleX(0.15);
+    opacity: 0;
+  }
+}
+
+[data-slot="click-burst"] {
+  position: fixed;
+  z-index: 2147483000;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+[data-slot="click-burst"] > span {
+  position: absolute;
+  left: 0;
+  top: -1px;
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--click-burst-color, var(--accent));
+  transform-origin: 0 50%;
+  animation: kolam-click-burst var(--click-burst-duration, var(--duration-base)) var(--ease-enter)
+    both;
+}
+
+/* Reduced motion: no burst. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="click-burst"] {
+    display: none;
+  }
+}

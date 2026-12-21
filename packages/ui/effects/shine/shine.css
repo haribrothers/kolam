@@ -1,0 +1,53 @@
+/*
+ * shine: a sheen that passes across a primary button once, on hover or keyboard focus. shine.ts
+ * adds the sheen and removes it after its pass; this file draws it: a soft diagonal band of
+ * --shine-color (white) that crosses from the start edge to the end edge over --duration-slower,
+ * fastest in the middle. Set --shine-color to a theme colour, such as var(--accent), to tint it.
+ */
+@keyframes kolam-shine {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
+/* The button clips its sheen only while it passes, and holds it behind the label. */
+[data-shining] {
+  contain: paint;
+}
+
+[data-slot="shine-sheen"] {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 20%,
+    color-mix(in srgb, var(--shine-color, white) 10%, transparent) 38%,
+    color-mix(in srgb, var(--shine-color, white) 42%, transparent) 50%,
+    color-mix(in srgb, var(--shine-color, white) 10%, transparent) 62%,
+    transparent 80%
+  );
+  animation: kolam-shine var(--shine-duration, var(--duration-slower)) var(--ease-in-out) both;
+}
+
+/* In a right-to-left page it crosses from the right. */
+[data-slot="shine-sheen"]:dir(rtl) {
+  animation-direction: reverse;
+}
+
+/* Reduced motion: no sheen. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="shine-sheen"]:not(
+    :where([data-reduced-motion="never"], [data-reduced-motion="never"] *)
+  ) {
+    display: none;
+  }
+}
+[data-slot="shine-sheen"]:where([data-reduced-motion="always"], [data-reduced-motion="always"] *) {
+  display: none;
+}

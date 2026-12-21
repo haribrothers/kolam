@@ -1,0 +1,25 @@
+{
+  "name": "magnetic",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Magnetic",
+  "summary": "Buttons and toggles drift a few pixels toward the pointer as it comes near, then spring back when it leaves. Install it once and every Button in your app answers the pointer. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["button", "toggle"],
+  "reducedMotion": "Nothing moves. Buttons stay where the layout puts them.",
+  "browsers": "Every modern browser with a mouse, pen or trackpad. It needs no WebGL and no extra packages. On a touch screen it does nothing.",
+  "howItWorks": [
+    "The effect finds buttons and toggles by `[data-slot=\"button\"]` and `[data-slot=\"toggle\"]`, so it adds nothing to their files and `kolam add button` still merges with no conflict. When the pointer comes within `--magnetic-reach` (24 px) of one, the control drifts toward it, up to `--magnetic-pull` (6 px), on a real spring with `--spring-snappy`'s stiffness and damping, and springs back when the pointer leaves. It moves the control with the CSS `translate` property, so its own transform, press scale and focus ring are untouched.",
+    "Set `--magnetic-direction: away` and controls lean away from the pointer instead. The lean is strongest half way in and gone by the time the pointer reaches the control, so it is always back in place to be clicked. The options are custom properties: set them on the page, or on one control to change only that one.",
+    "Disabled and busy controls hold still, keyboard use is unchanged, and on `pointer: coarse` it does nothing. Take it out of `effects`, or unmount `ThemeProvider`, and every control returns to its place."
+  ],
+  "meta": {
+    "keywords": ["magnet", "attract", "pointer", "hover", "button", "spring", "component effect"]
+  },
+  "accessibility": [
+    "Only the pointer moves controls. Focus, the keyboard and screen readers see no change.",
+    "The drift is at most 6 px and every control is back in place under the pointer, so nothing becomes hard to click, also with `away`.",
+    "With reduced motion nothing moves."
+  ]
+}
