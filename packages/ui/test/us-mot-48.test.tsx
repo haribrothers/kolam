@@ -36,6 +36,7 @@ const needs: Record<string, Props> = {
   typewriter: { text: "Text" },
   "beam-lines": { pairs: [] },
   "image-morph": { images: [{ src: "/a.webp", alt: "A" }] },
+  "poster-twist": { items: [{ src: "/a.webp", alt: "A" }] },
 };
 const items = Object.entries(presetModules).map(([file, exported]) => {
   const name = file.split("/")[2] as string;

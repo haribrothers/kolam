@@ -95,6 +95,7 @@ export const componentNames = [
   "phone-input",
   "placeholder",
   "popover",
+  "poster-twist",
   "powder-drift",
   "progress",
   "prompt-input",
