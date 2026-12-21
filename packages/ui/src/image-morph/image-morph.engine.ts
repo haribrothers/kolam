@@ -98,7 +98,8 @@ const drawSlide = (slide: Element, box: DOMRect, canvas: HTMLCanvasElement, rati
       range.setEnd(text, i + 1);
       const [rect] = range.getClientRects();
       if (!rect) continue;
-      if (Math.abs(rect.top - top) > 2) {
+      // A new line where the letter sits lower than the last; the first letter starts one.
+      if (!(Math.abs(rect.top - top) <= 2)) {
         write();
         [line, top, left] = ["", rect.top, rect.left];
       }
