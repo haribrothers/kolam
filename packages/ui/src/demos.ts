@@ -108,6 +108,7 @@ import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
+import { RatingDemo } from "./rating/rating.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
@@ -225,6 +226,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   label: LabelDemo,
   "lamp-rings": LampRingsDemo,
   "light-corridor": LightCorridorDemo,
+  "light-pour": LightPourDemo,
   "loom-weave": LoomWeaveDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
@@ -232,9 +234,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
-  "light-pour": LightPourDemo,
   "monsoon-bolt": MonsoonBoltDemo,
-  "relief-tiles": ReliefTilesDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
@@ -257,7 +257,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupDemo,
   "rain-ripples": RainRipplesDemo,
   "rangoli-mandala": RangoliMandalaDemo,
+  rating: RatingDemo,
   "recurrence-editor": RecurrenceEditorDemo,
+  "relief-tiles": ReliefTilesDemo,
   resizable: ResizableDemo,
   "ripple-lines": RippleLinesDemo,
   "scan-sweep": ScanSweepDemo,

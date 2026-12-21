@@ -106,6 +106,7 @@ import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
 import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
+import { RatingStates } from "./rating/rating.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ReliefTilesStates } from "./relief-tiles/relief-tiles.states";
 import { ResizableStates } from "./resizable/resizable.states";
@@ -223,6 +224,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   label: LabelStates,
   "lamp-rings": LampRingsStates,
   "light-corridor": LightCorridorStates,
+  "light-pour": LightPourStates,
   "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
@@ -230,9 +232,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
-  "light-pour": LightPourStates,
   "monsoon-bolt": MonsoonBoltStates,
-  "relief-tiles": ReliefTilesStates,
   "native-select": NativeSelectStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
@@ -255,7 +255,9 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "radio-group": RadioGroupStates,
   "rain-ripples": RainRipplesStates,
   "rangoli-mandala": RangoliMandalaStates,
+  rating: RatingStates,
   "recurrence-editor": RecurrenceEditorStates,
+  "relief-tiles": ReliefTilesStates,
   resizable: ResizableStates,
   "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,

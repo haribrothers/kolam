@@ -107,6 +107,7 @@ export const componentNames = [
   "radio-group",
   "rain-ripples",
   "rangoli-mandala",
+  "rating",
   "recurrence-editor",
   "relief-tiles",
   "resizable",
