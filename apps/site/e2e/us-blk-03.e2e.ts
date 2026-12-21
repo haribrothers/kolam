@@ -111,7 +111,9 @@ test.describe("US-BLK-03 Search and sort blocks", () => {
     await field(page).fill("0");
     await expect(sort(page)).toHaveText("Newest");
     const byName = (a: Item, b: Item) => a.name.localeCompare(b.name, "en", { numeric: true });
-    const newest = [...blocks].sort(
+    // "0" finds the numbered blocks; the AI blocks' names have no number.
+    const numbered = blocks.filter((block) => `${block.name} ${block.title}`.includes("0"));
+    const newest = [...numbered].sort(
       (a, b) => (b.meta?.updatedAt ?? "").localeCompare(a.meta?.updatedAt ?? "") || byName(a, b),
     );
     await expect.poll(() => results(page)).toEqual(newest.map((block) => block.name));
@@ -124,7 +126,7 @@ test.describe("US-BLK-03 Search and sort blocks", () => {
     await page.getByRole("option", { name: "Name (A–Z)" }).click();
     await expect
       .poll(() => results(page))
-      .toEqual([...blocks].sort(byName).map((block) => block.name));
+      .toEqual([...numbered].sort(byName).map((block) => block.name));
   });
 
   test("keeps the search and the order in the address, and the sidebar clears them", async ({
