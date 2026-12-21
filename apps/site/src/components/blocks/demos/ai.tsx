@@ -19,6 +19,7 @@ import { messageSample } from "@internal/ui/blocks/ai-message/sample-data";
 import { AiModelSelector, type Effort } from "@internal/ui/blocks/ai-model-selector";
 import { AiPlan } from "@internal/ui/blocks/ai-plan";
 import { AiPromptInput } from "@internal/ui/blocks/ai-prompt-input";
+import { promptSample } from "@internal/ui/blocks/ai-prompt-input/sample-data";
 import { AiQueue, type QueueItem } from "@internal/ui/blocks/ai-queue";
 import { AiReasoning } from "@internal/ui/blocks/ai-reasoning";
 import { reasoningSample } from "@internal/ui/blocks/ai-reasoning/sample-data";
@@ -87,6 +88,21 @@ function useStreamedText(full: string, running: boolean, { every = 60, words = 2
   return { text: full.slice(0, length), done: length >= full.length };
 }
 
+/** A long thread, for checking that streaming stays smooth with 200 messages above it. */
+function longThread(): ChatMessage[] {
+  return Array.from({ length: 100 }, (_, index) => [
+    {
+      id: `long-${index}-q`,
+      role: "user" as const,
+      parts: [{ type: "text" as const, text: `What changes for a team of ${index + 5} seats?` }],
+    },
+    {
+      ...messageSample,
+      id: `long-${index}-a`,
+    },
+  ]).flat();
+}
+
 const replyText =
   "Here's a hero for the Team plan:\n\n**Pay for the people who use it.** Team is $12 per seat a month, and seats you add mid-month are charged only for the days left [1].\n\nUnder it, one line: \"Billed yearly, it's $9.60 a seat.\"";
 
@@ -102,6 +118,10 @@ export function ChatDemo() {
     if (state === "empty") setMessages([]);
     if (state === "error") setStatus("error");
     if (state === "streaming") send("Draft the hero copy");
+    if (state === "long") {
+      setMessages(longThread());
+      send("Draft the hero copy");
+    }
   }, [state]);
 
   // The streamed text goes into the last reply as it arrives.
@@ -205,6 +225,11 @@ export function PromptInputDemo() {
   const [level, setLevel] = useState(0);
   const [dictating, setDictating] = useState(false);
   const [note, setNote] = useState("");
+  // The empty state starts with nothing typed; either way the field stays the person's to edit.
+  const [text, setText] = useState(promptSample.value);
+  useEffect(() => {
+    if (state === "empty") setText("");
+  }, [state]);
   useEffect(() => {
     if (!dictating) return;
     const timer = setInterval(() => setLevel(Math.random()), 120);
@@ -214,7 +239,8 @@ export function PromptInputDemo() {
     <Stage width="max-w-190">
       <AiPromptInput
         status={state === "streaming" ? "streaming" : "ready"}
-        value={state === "empty" ? "" : undefined}
+        value={text}
+        onValueChange={setText}
         attachments={state === "empty" ? [] : undefined}
         onAttach={() => {}}
         onRemoveAttachment={() => {}}
