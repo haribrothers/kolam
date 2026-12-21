@@ -12,7 +12,9 @@ import type { PosterTwistLook } from "./styles";
 
 /** The most posters drawn at once, and the rows of each along the line it winds round. */
 const most = 24;
-const rows = 32;
+const rows = 48;
+/** Strips across each row, so the picture keeps its perspective as the row turns. */
+const across = 8;
 
 // uPost: each poster's middle in px from the box's middle, its picture and how far it is on its
 // way, -1 leaving at the top to 1 coming in at the foot. uSize: a poster's size, its corners and
@@ -67,6 +69,8 @@ void main() {
   // The side that turns away is shaded; its back is dark, like the back of a print.
   float lit = mix(1.0, abs(vLit.x), uShading);
   c.rgb *= vLit.x > 0.0 ? lit : 0.16 * lit;
+  // Where a row turns edge-on its picture would smear into streaks, so it goes dark as a fold.
+  c.rgb *= smoothstep(0.0, 0.3, abs(vLit.x));
   o = c * a;
 }`;
 
@@ -267,7 +271,11 @@ export const createPosterTwist = (
         }
       }
       const mesh =
-        look.axis === "upright" ? [1, rows] : look.axis === "level" ? [rows, 1] : [rows, rows];
+        look.axis === "upright"
+          ? [across, rows]
+          : look.axis === "level"
+            ? [rows, across]
+            : [rows / 2, rows / 2];
       program.set({
         uPost: posts,
         uSize: [wide, look.height, Math.min(look.radius, wide / 2), look.perspective],

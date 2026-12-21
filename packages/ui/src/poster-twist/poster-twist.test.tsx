@@ -152,11 +152,12 @@ describe("US-MOT-73 PosterTwist", () => {
   });
 
   it("draws every poster in one go, with at least 24 rows along its axis", async () => {
+    const per = 8 * 48 * 6;
     const { log, play } = painterFor();
     play(0.1);
-    // Six posters of 32 rows, each row two triangles; some show more than once.
-    expect(log.corners % (32 * 6)).toBe(0);
-    expect(log.corners / (32 * 6)).toBeGreaterThanOrEqual(2);
+    // Posters of 48 rows of 8 strips, each strip two triangles; some show more than once.
+    expect(log.corners % per).toBe(0);
+    expect(log.corners / per).toBeGreaterThanOrEqual(2);
     expect(log.uniforms.uWind?.[0]).toBeCloseTo((0.6 * 180 * Math.PI) / 180);
   });
 
