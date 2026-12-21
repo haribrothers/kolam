@@ -118,14 +118,15 @@ export function PosterTwist(props: PosterTwistProps) {
 
   return (
     <section
-      {...others}
-      ref={shareRef(own, ref)}
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the column takes the Up and Down keys
       tabIndex={0}
+      {...others}
+      ref={shareRef(own, ref)}
       aria-label={label}
       aria-roledescription="carousel"
       data-slot="poster-twist"
       data-still={still ? "" : undefined}
+      data-fallback={failed ? "" : undefined}
       data-paused={onScreen && !asked.paused ? undefined : ""}
       onKeyDown={keyed}
       className={styles.root({ className: ["group/posters", className] })}
