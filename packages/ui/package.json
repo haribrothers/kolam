@@ -49,6 +49,8 @@
     "./ripple-lines-looks": "./src/ripple-lines/looks.ts",
     "./interactive-grid-looks": "./src/interactive-grid/looks.ts",
     "./perspective-grid-looks": "./src/perspective-grid/looks.ts",
+    "./image-ripple-looks": "./src/image-ripple/looks.ts",
+    "./image-morph-looks": "./src/image-morph/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

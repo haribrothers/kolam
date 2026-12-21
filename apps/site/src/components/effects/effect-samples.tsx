@@ -39,6 +39,7 @@ import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
 import { PetalDrift } from "@internal/ui/components/petal-drift";
+import { PosterTwist } from "@internal/ui/components/poster-twist";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
@@ -58,6 +59,8 @@ import { type ComponentProps, type ComponentType, type ReactNode, useRef } from 
 import {
   glowSample,
   heroSample,
+  morphSlides,
+  posterSamples,
   sampleImageSize,
   sampleImages,
   sampleLogos,
@@ -159,14 +162,26 @@ function RippledImage({ values }: { values: ControlValues }) {
   );
 }
 
-/** Four photos that melt into each other. */
+/** Four photos that melt into each other; with bend, each slide has its title and ground. */
 function MorphedImages({ values }: { values: ControlValues }) {
   return (
     <ImageMorph
       {...values}
-      images={sampleImages.slice(5, 9)}
+      images={morphSlides}
       label="Photos"
       className="aspect-3/2 w-full max-w-2xl rounded-card"
+    />
+  );
+}
+
+/** Six photos in a column that twists as it moves. */
+function TwistedPosters({ values }: { values: ControlValues }) {
+  return (
+    <PosterTwist
+      {...values}
+      items={posterSamples}
+      label="Posters"
+      className="h-[32rem] w-full max-w-3xl"
     />
   );
 }
@@ -251,6 +266,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   "monsoon-bolt": (values) => <StruckBolt values={values} />,
   "image-morph": (values) => <MorphedImages values={values} />,
   "image-ripple": (values) => <RippledImage values={values} />,
+  "poster-twist": (values) => <TwistedPosters values={values} />,
   "ember-field": behindHero(EmberField),
   "kolam-flow": behindHero(KolamFlow),
   "fabric-flow": behindHero(FabricFlow),

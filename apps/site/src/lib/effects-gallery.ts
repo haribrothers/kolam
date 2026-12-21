@@ -322,6 +322,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "carousels",
   },
   {
+    name: "poster-twist",
+    title: "Poster twist",
+    description: "Posters in a looping column that wring like cloth as they come and go.",
+    family: "carousels",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:
@@ -368,13 +374,13 @@ export const galleryEffects: GalleryEffect[] = [
   {
     name: "image-ripple",
     title: "Image ripple",
-    description: "A picture that ripples like water under the pointer.",
+    description: "A picture that folds like marbled paper, steps out in blocks or tears and heals.",
     family: "showpieces",
   },
   {
     name: "image-morph",
     title: "Image morph",
-    description: "A slideshow whose pictures melt into each other.",
+    description: "A slideshow whose slides melt, whirl or bend in under a drag of glass.",
     family: "showpieces",
   },
   {

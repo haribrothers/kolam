@@ -11,6 +11,11 @@ import { controlsByLook } from "@internal/ui/fluid-looks";
 import { controlsByLight } from "@internal/ui/glow-card-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
+import { controlsByTransition as morphControls } from "@internal/ui/image-morph-looks";
+import {
+  controlsByStyle as imageRippleControls,
+  controlsWith as imageRippleWith,
+} from "@internal/ui/image-ripple-looks";
 import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-looks";
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
@@ -131,6 +136,23 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       drape: "kasavu-drape",
     },
     controls: fabricControls,
+  },
+  "image-ripple": {
+    prop: "style",
+    presets: { ripple: "temple-tank", grid: "tiled-pool", turbulence: "palm-leaf" },
+    controls: imageRippleControls,
+    onlyWith: imageRippleWith,
+  },
+  "image-morph": {
+    prop: "transition",
+    presets: {
+      melt: "wet-paint",
+      wipe: "shore-wave",
+      bend: "glass-sheet",
+      ripple: "temple-bell",
+      whirl: "conch-shell",
+    },
+    controls: morphControls,
   },
   spectrum: {
     prop: "style",
