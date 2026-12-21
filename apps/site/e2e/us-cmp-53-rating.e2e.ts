@@ -92,6 +92,28 @@ for (const primitives of ["base-ui", "radix"]) {
         .toEqual(["full", "full", "half", "none", "none"]);
     });
 
+    test.describe("on a touch screen", () => {
+      test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+
+      test("with allowHalf each star is one 44 px target, and a tap on its starting half gives the half", async ({
+        page,
+      }) => {
+        await preview(page, primitives);
+        const group = page.getByRole("radiogroup", { name: "Half stars" });
+        const third = await group.locator("[data-slot=rating-star]").nth(2).boundingBox();
+        if (!third) throw new Error("no star");
+        expect(third.width).toBeGreaterThanOrEqual(44);
+        expect(third.height).toBeGreaterThanOrEqual(44);
+        await page.touchscreen.tap(third.x + third.width * 0.25, third.y + third.height / 2);
+        await expect(group.getByRole("radio", { name: "2.5 stars" })).toBeChecked();
+        await page.touchscreen.tap(third.x + third.width * 0.75, third.y + third.height / 2);
+        await expect(group.getByRole("radio", { name: "3 stars" })).toBeChecked();
+        await expect
+          .poll(() => fills(page, "Half stars"))
+          .toEqual(["full", "full", "full", "none", "none"]);
+      });
+    });
+
     test("clearable: a click on the checked star clears it and the group reads No rating", async ({
       page,
     }) => {

@@ -75,11 +75,16 @@ export const ratingStyles = tv({
 /** The star sizes in px, for the icon. */
 export const starSize = { sm: 16, md: 20, lg: 24 } as const;
 
-/** Where a radio sits over its star: all of it, or its starting or ending half. */
+/**
+ * Where a radio sits over its star: all of it, or its starting or ending half. On a touch screen
+ * a half is too narrow to tap, so the whole star is one 44 px target: the star's radio covers it,
+ * the half radio stays for the keyboard and screen readers only, and where the finger lifts picks
+ * the whole star or its half.
+ */
 export const radioPlace = {
   whole: "inset-x-0",
-  start: "start-0 w-1/2",
-  end: "end-0 w-1/2",
+  start: "start-0 w-1/2 pointer-coarse:sr-only",
+  end: "end-0 w-1/2 pointer-coarse:w-full",
 } as const;
 
 export interface RatingProps
@@ -150,6 +155,9 @@ function isRtl(element: Element): boolean {
   return getComputedStyle(element).direction === "rtl";
 }
 
+/** How long after a touch lifts its click may still arrive, in ms. */
+const liftedClick = 800;
+
 interface Hover {
   value: number;
   star: number;
@@ -202,9 +210,10 @@ export function useRating({
   const [missing, setMissing] = useState(false);
   const rootRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  // A drag on a touch screen picks the score where the finger lifts; the click that may follow
-  // that lift must not clear it again.
-  const lifted = useRef(false);
+  // A drag or tap on a touch screen picks the score where the finger lifts; the click that may
+  // follow that lift, on whichever radio is under the finger, must not pick or clear again. Kept
+  // as the time of the lift.
+  const lifted = useRef(Number.NEGATIVE_INFINITY);
   const [spring, setSpring] = useState<CSSProperties>({});
   const id = useId();
 
@@ -317,10 +326,7 @@ export function useRating({
     const next = scoreAt(event) ?? hover;
     setHover(null);
     if (!next) return;
-    lifted.current = true;
-    window.setTimeout(() => {
-      lifted.current = false;
-    }, 0);
+    lifted.current = event.timeStamp;
     choose(next.value);
   };
 
@@ -356,7 +362,12 @@ export function useRating({
 
   /** Clicking the radio that is already picked clears the score, with clearable. */
   const onRadioClick = (score: number) => (event: MouseEvent<HTMLElement>) => {
-    if (!interactive || lifted.current) return;
+    if (!interactive) return;
+    // The click a touch sends after the lift: the lift has picked the score already.
+    if (event.detail > 0 && event.timeStamp - lifted.current < liftedClick) {
+      event.preventDefault();
+      return;
+    }
     if (clearable && score === current) {
       event.preventDefault();
       choose(0);
