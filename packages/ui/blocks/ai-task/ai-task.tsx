@@ -31,15 +31,17 @@ function FileChip({ file }: { file: string }) {
   }
   const [, name, added, removed] = found;
   return (
-    <Badge variant="outline" className="gap-1.5 font-mono font-normal">
-      <span className="text-foreground">{name}</span>
-      <span className="text-success-text">
-        <span aria-hidden="true">+{added}</span>
-        <span className="sr-only">, {added} lines added</span>
-      </span>
-      <span className="text-danger-text">
-        <span aria-hidden="true">−{removed}</span>
-        <span className="sr-only">, {removed} removed</span>
+    <Badge variant="outline" className="font-mono font-normal">
+      <span className="inline-flex items-center gap-1.5">
+        <span className="text-foreground">{name}</span>
+        <span className="text-success-text">
+          <span aria-hidden="true">+{added}</span>
+          <span className="sr-only">, {added} lines added</span>
+        </span>
+        <span className="text-danger-text">
+          <span aria-hidden="true">−{removed}</span>
+          <span className="sr-only">, {removed} removed</span>
+        </span>
       </span>
     </Badge>
   );

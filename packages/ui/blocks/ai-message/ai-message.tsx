@@ -44,8 +44,16 @@ const traceOf = (call: ToolCallPart): TraceStep => {
   const { status, description } = toolStep(call.status);
   return {
     id: call.id,
-    title: call.label,
-    description: description ?? call.detail,
+    // The compact trace hides descriptions, so what the step looked for rides on its title.
+    title: call.detail ? (
+      <>
+        {call.label}
+        <span className="font-normal text-muted-foreground"> · {call.detail}</span>
+      </>
+    ) : (
+      call.label
+    ),
+    description,
     status,
     icon: (
       <Icon

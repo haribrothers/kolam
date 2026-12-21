@@ -58,20 +58,23 @@ export function AiSubagent({
       variant={status === "done" ? "success" : status === "failed" ? "danger" : "accent"}
       className="shrink-0 tabular-nums"
     >
-      {status === "running" ? (
-        <Spinner
-          size="sm"
-          delay={0}
-          label=""
-          role={undefined}
-          aria-hidden="true"
-          className="size-3 text-inherit"
-        />
-      ) : (
-        <Icon name={status === "done" ? "check" : "alert-circle"} />
-      )}
-      {statusWords[status]}
-      {took ? ` · ${took}` : ""}
+      {/* The badge truncates its label as a block, so the icon and words share a row here. */}
+      <span className="inline-flex items-center gap-1">
+        {status === "running" ? (
+          <Spinner
+            size="sm"
+            delay={0}
+            label=""
+            role={undefined}
+            aria-hidden="true"
+            className="size-3 text-inherit"
+          />
+        ) : (
+          <Icon name={status === "done" ? "check" : "alert-circle"} />
+        )}
+        {statusWords[status]}
+        {took ? ` · ${took}` : ""}
+      </span>
     </Badge>
   );
   return (

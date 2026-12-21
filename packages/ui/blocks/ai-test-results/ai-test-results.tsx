@@ -80,13 +80,17 @@ export function AiTestResults({
         </h2>
         <div className="flex items-center gap-1.5">
           <Badge variant="success">
-            <Icon name="circle-check" />
-            {passed} passed
+            <span className="inline-flex items-center gap-1">
+              <Icon name="circle-check" />
+              {passed} passed
+            </span>
           </Badge>
           {failed > 0 ? (
             <Badge variant="danger">
-              <Icon name="circle-x" />
-              {failed} failed
+              <span className="inline-flex items-center gap-1">
+                <Icon name="circle-x" />
+                {failed} failed
+              </span>
             </Badge>
           ) : null}
           <span className="ms-1 text-muted-foreground text-xs tabular-nums">

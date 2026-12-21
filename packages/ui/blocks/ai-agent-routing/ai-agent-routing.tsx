@@ -212,9 +212,12 @@ function Handoff({ handoff, to }: { handoff: RouteHandoff; to: string }) {
       <span aria-hidden="true" className="w-px shrink-0 bg-border" />
       <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-1.5 ps-3 text-muted-foreground text-xs">
         {handoff.returned ? (
-          <Badge variant="outline" size="sm" className="gap-1 font-normal">
-            <Icon name="undo" />
-            Returned
+          <Badge variant="outline" size="sm" className="font-normal">
+            {/* The badge truncates its label as a block, so the icon and word share a row here. */}
+            <span className="inline-flex items-center gap-1">
+              <Icon name="undo" />
+              Returned
+            </span>
           </Badge>
         ) : null}
         <span>
