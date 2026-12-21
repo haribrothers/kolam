@@ -4,6 +4,8 @@ import {
   type PointerEvent,
   type ReactElement,
   type ReactNode,
+  useEffect,
+  useRef,
   useState,
 } from "react";
 import { tv } from "tailwind-variants";
@@ -82,6 +84,8 @@ export function triggerElement(child: ReactNode, wrapperClass: string): ReactEle
 
 /** When a tooltip last closed, across every tooltip on the page. */
 let lastClosedAt = Number.NEGATIVE_INFINITY;
+/** How many tooltips are open now, so moving straight from one to the next is warm too. */
+let openTooltips = 0;
 
 /**
  * A tooltip's open state with the warm window: when another tooltip closed less than
@@ -97,6 +101,8 @@ export function useWarmTooltip(
   const [instant, setInstant] = useState(false);
   const shown = open ?? inner;
   const change = (next: boolean) => {
+    if (next && !shown) openTooltips++;
+    if (!next && shown) openTooltips = Math.max(0, openTooltips - 1);
     if (!next) {
       lastClosedAt = performance.now();
       setInstant(false);
@@ -110,9 +116,20 @@ export function useWarmTooltip(
       .trim();
     const number = Number.parseFloat(value);
     const warmMs = value.endsWith("ms") ? number : number * 1000;
-    if (shown || !(warmMs > 0) || performance.now() - lastClosedAt > warmMs) return;
+    // Another tooltip may still be closing when the pointer reaches this one; that counts as warm.
+    const warm = openTooltips > 0 || performance.now() - lastClosedAt <= warmMs;
+    if (shown || !(warmMs > 0) || !warm) return;
     setInstant(true);
     change(true);
   };
+  // A tooltip that goes away while open no longer counts as open.
+  const counted = useRef(false);
+  counted.current = shown;
+  useEffect(
+    () => () => {
+      if (counted.current) openTooltips = Math.max(0, openTooltips - 1);
+    },
+    [],
+  );
   return { shown, instant, change, onPointerEnter };
 }
