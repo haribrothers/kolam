@@ -338,6 +338,16 @@ test.describe("US-MOT-67 Use one playground on every animation and component pag
             await page.getByTestId("customise-sheet").getByRole("tab", { name: "Style" }).click();
           }
           await expect(page.getByRole("radiogroup", { name: "Mode" })).toBeVisible();
+          // Axe reads colours as they end up: the sheet fades in, with reduced motion too.
+          await page.waitForFunction(() =>
+            document
+              .getAnimations()
+              .every(
+                (animation) =>
+                  animation.playState !== "running" ||
+                  animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY,
+              ),
+          );
           const style = await new AxeBuilder({ page }).analyze();
           expect(style.violations, path).toEqual([]);
           if (width === 390) {
