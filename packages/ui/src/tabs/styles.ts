@@ -11,6 +11,14 @@ import {
 } from "react";
 import { tv } from "tailwind-variants";
 import { controlHeight, focusRing, touchTarget } from "../../system/control";
+import {
+  addIndicatorCss,
+  checkIndicatorEase,
+  indicatorMs,
+  indicatorReduced,
+  indicatorTimingNames,
+  indicatorTimings,
+} from "../../system/indicator";
 
 export const tabsStyles = tv({
   slots: {
@@ -41,7 +49,8 @@ export const tabsStyles = tv({
           "rounded-[var(--tabs-tab-radius,var(--radius-badge))] px-3 aria-selected:bg-[var(--tabs-selected-bg,var(--surface))] aria-selected:text-[color:var(--tabs-selected-fg,var(--foreground))] aria-selected:shadow-[shadow:var(--tabs-selected-shadow,var(--shadow-segment))]",
           // While it moves, the pill is drawn behind the label so it can slide from the last tab.
           "data-[indicator]:isolate data-[indicator]:bg-transparent! data-[indicator]:shadow-none! data-[indicator]:before:absolute data-[indicator]:before:inset-0 data-[indicator]:before:-z-1 data-[indicator]:before:rounded-[inherit] data-[indicator]:before:bg-[var(--tabs-selected-bg,var(--surface))] data-[indicator]:before:shadow-[shadow:var(--tabs-selected-shadow,var(--shadow-segment))]",
-          "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
+          // The moving pill sits under the other tabs, so their labels stay on top as it passes.
+          "z-1 data-[indicator]:z-0",
         ],
       },
     },
@@ -67,7 +76,7 @@ export const tabsStyles = tv({
         list: "gap-6 border-border border-b",
         tab: [
           "rounded-badge px-0.5 after:absolute after:inset-x-0 after:-bottom-px after:h-[var(--tabs-indicator-size,2px)] after:rounded-full after:bg-transparent after:transition-colors after:duration-(--duration-fast) aria-selected:after:bg-[var(--tabs-indicator,var(--foreground))]",
-          "data-[indicator]:after:origin-top-left data-[indicator]:after:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:after:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:after:transition-[translate,scale] data-[indicator=moving]:after:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:after:ease-[var(--indicator-ease,var(--ease-standard))]",
+          "data-[indicator]:after:[--indicator-start:var(--tabs-edge-start,0px)] data-[indicator]:after:[--indicator-end:var(--tabs-edge-end,0px)] data-[indicator]:after:[inset-inline-start:calc(var(--tabs-edge-base,0px)+var(--indicator-start)+var(--indicator-squash-now)*var(--indicator-squash-start,0))] data-[indicator]:after:[inset-inline-end:calc(var(--tabs-edge-base,0px)+var(--indicator-end)+var(--indicator-squash-now)*var(--indicator-squash-end,0))] data-[indicator=moving]:after:[transition-property:--indicator-start,--indicator-end] data-[indicator=moving]:after:[transition-duration:var(--indicator-start-time,0s),var(--indicator-end-time,0s)] data-[indicator=moving]:after:[transition-delay:var(--indicator-start-delay,0s),var(--indicator-end-delay,0s)] data-[indicator=moving]:after:[transition-timing-function:var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))] data-[indicator=moving]:after:[animation:kolam-indicator-squash_var(--duration-fast)_var(--ease-standard)_var(--indicator-duration,var(--duration-base))]",
         ],
       },
     },
@@ -78,8 +87,23 @@ export const tabsStyles = tv({
         list: "min-w-40 gap-1",
         tab: [
           "rounded-badge px-3 before:absolute before:inset-y-1 before:start-0 before:w-[var(--tabs-indicator-size,2px)] before:rounded-full before:bg-transparent aria-selected:bg-muted aria-selected:before:bg-[var(--tabs-indicator,var(--foreground))] hover:bg-hover",
-          "data-[indicator]:before:origin-top-left data-[indicator]:before:[translate:var(--tabs-indicator-x)_var(--tabs-indicator-y)] data-[indicator]:before:[scale:var(--tabs-indicator-sx)_var(--tabs-indicator-sy)] data-[indicator=moving]:before:transition-[translate,scale] data-[indicator=moving]:before:duration-[var(--indicator-duration,var(--duration-base))] data-[indicator=moving]:before:ease-[var(--indicator-ease,var(--ease-standard))]",
+          // The side bar sits 4 px in from the tab's top and bottom.
+          "[--tabs-edge-base:--spacing(1)] data-[indicator]:before:[--indicator-start:var(--tabs-edge-start,0px)] data-[indicator]:before:[--indicator-end:var(--tabs-edge-end,0px)] data-[indicator]:before:[inset-block-start:calc(var(--tabs-edge-base,0px)+var(--indicator-start)+var(--indicator-squash-now)*var(--indicator-squash-start,0))] data-[indicator]:before:[inset-block-end:calc(var(--tabs-edge-base,0px)+var(--indicator-end)+var(--indicator-squash-now)*var(--indicator-squash-end,0))] data-[indicator=moving]:before:[transition-property:--indicator-start,--indicator-end] data-[indicator=moving]:before:[transition-duration:var(--indicator-start-time,0s),var(--indicator-end-time,0s)] data-[indicator=moving]:before:[transition-delay:var(--indicator-start-delay,0s),var(--indicator-end-delay,0s)] data-[indicator=moving]:before:[transition-timing-function:var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))] data-[indicator=moving]:before:[animation:kolam-indicator-squash_var(--duration-fast)_var(--ease-standard)_var(--indicator-duration,var(--duration-base))]",
         ],
+      },
+    },
+    {
+      variant: "pill",
+      orientation: "horizontal",
+      class: {
+        tab: "data-[indicator]:before:[--indicator-start:var(--tabs-edge-start,0px)] data-[indicator]:before:[--indicator-end:var(--tabs-edge-end,0px)] data-[indicator]:before:[inset-inline-start:calc(var(--tabs-edge-base,0px)+var(--indicator-start)+var(--indicator-squash-now)*var(--indicator-squash-start,0))] data-[indicator]:before:[inset-inline-end:calc(var(--tabs-edge-base,0px)+var(--indicator-end)+var(--indicator-squash-now)*var(--indicator-squash-end,0))] data-[indicator=moving]:before:[transition-property:--indicator-start,--indicator-end] data-[indicator=moving]:before:[transition-duration:var(--indicator-start-time,0s),var(--indicator-end-time,0s)] data-[indicator=moving]:before:[transition-delay:var(--indicator-start-delay,0s),var(--indicator-end-delay,0s)] data-[indicator=moving]:before:[transition-timing-function:var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))] data-[indicator=moving]:before:[animation:kolam-indicator-squash_var(--duration-fast)_var(--ease-standard)_var(--indicator-duration,var(--duration-base))]",
+      },
+    },
+    {
+      variant: "pill",
+      orientation: "vertical",
+      class: {
+        tab: "data-[indicator]:before:[--indicator-start:var(--tabs-edge-start,0px)] data-[indicator]:before:[--indicator-end:var(--tabs-edge-end,0px)] data-[indicator]:before:[inset-block-start:calc(var(--tabs-edge-base,0px)+var(--indicator-start)+var(--indicator-squash-now)*var(--indicator-squash-start,0))] data-[indicator]:before:[inset-block-end:calc(var(--tabs-edge-base,0px)+var(--indicator-end)+var(--indicator-squash-now)*var(--indicator-squash-end,0))] data-[indicator=moving]:before:[transition-property:--indicator-start,--indicator-end] data-[indicator=moving]:before:[transition-duration:var(--indicator-start-time,0s),var(--indicator-end-time,0s)] data-[indicator=moving]:before:[transition-delay:var(--indicator-start-delay,0s),var(--indicator-end-delay,0s)] data-[indicator=moving]:before:[transition-timing-function:var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))] data-[indicator=moving]:before:[animation:kolam-indicator-squash_var(--duration-fast)_var(--ease-standard)_var(--indicator-duration,var(--duration-base))]",
       },
     },
     { variant: "pill", size: "md", class: { tab: "h-[calc(var(--control-h)-var(--spacing)*2)]" } },
@@ -194,40 +218,55 @@ export function useScrollFade(): [
   return [ref, fade];
 }
 
-/** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
-function reducedMotion(element: Element): boolean {
-  if (element.closest('[data-reduced-motion="always"]')) return true;
-  if (element.closest('[data-reduced-motion="never"]')) return false;
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+/** The custom properties a move sets on the selected tab, cleared when it settles. */
+const indicatorProperties = ["--tabs-edge-start", "--tabs-edge-end", ...indicatorTimingNames];
+
+/**
+ * How far each edge of the tab `to` has to move in to sit where `from` was, along the list's
+ * axis: the start and end insets, in the reading direction for a horizontal list.
+ */
+function edgeOffsets(from: DOMRect, to: DOMRect, vertical: boolean, rtl: boolean) {
+  if (vertical) return { start: from.top - to.top, end: to.bottom - from.bottom };
+  const left = from.left - to.left;
+  const right = to.right - from.right;
+  return rtl ? { start: right, end: left } : { start: left, end: right };
 }
 
-/** A duration (`200ms`, `0.2s`) in milliseconds. */
-function milliseconds(value: string): number {
-  const number = Number.parseFloat(value);
-  if (!Number.isFinite(number)) return 0;
-  return value.trim().endsWith("ms") ? number : number * 1000;
+/**
+ * Where a tab's indicator is drawn right now: the tab's box, moved in by its edges while a move is
+ * still under way, so a move that interrupts another starts from where the indicator is.
+ */
+function drawnBox(tab: HTMLElement, vertical: boolean, rtl: boolean): DOMRect {
+  const box = tab.getBoundingClientRect();
+  if (!tab.hasAttribute("data-indicator")) return box;
+  // The pill and the side bar are drawn before the label, the underline after it.
+  const before = Boolean(tab.closest('[data-variant="pill"]')) || vertical;
+  const style = getComputedStyle(tab, before ? "::before" : "::after");
+  const start = Number.parseFloat(style.getPropertyValue("--indicator-start")) || 0;
+  const end = Number.parseFloat(style.getPropertyValue("--indicator-end")) || 0;
+  if (vertical) return new DOMRect(box.x, box.y + start, box.width, box.height - start - end);
+  const left = rtl ? end : start;
+  const right = rtl ? start : end;
+  return new DOMRect(box.x + left, box.y, box.width - left - right, box.height);
 }
-
-const indicatorProperties = [
-  "--tabs-indicator-x",
-  "--tabs-indicator-y",
-  "--tabs-indicator-sx",
-  "--tabs-indicator-sy",
-];
 
 /**
  * The selected tab's indicator (the underline, the side bar or the pill) moves from the tab that
- * was selected before, over --indicator-duration with --indicator-ease. The new tab draws its
- * indicator where the old one was (`data-indicator="from"`), then lets it slide home
- * (`data-indicator="moving"`). With reduced motion it moves at once. Works on any list whose tabs
- * set `aria-selected`, so both primitives share it.
+ * was selected before by its two edges: the new tab draws its indicator with its edges where the
+ * old one was (`data-indicator="from"`), then lets them slide home (`data-indicator="moving"`).
+ * The edge in the direction of travel leaves first and the other follows (--indicator-stretch,
+ * --indicator-lead), both over --indicator-duration with --indicator-ease, and the indicator
+ * squashes by --indicator-squash as it lands. The list's root says which way it went in
+ * `data-direction`. With reduced motion it moves at once. Works on any list whose tabs set
+ * `aria-selected`, so both primitives share it.
  */
 export function useIndicatorMove(scroller: RefObject<HTMLElement | null>) {
   useEffect(() => {
     const container = scroller.current;
     if (!container || typeof MutationObserver === "undefined") return;
-    const selected = () =>
-      container.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    addIndicatorCss();
+    const tabs = () => [...container.querySelectorAll<HTMLElement>('[role="tab"]')];
+    const selected = () => tabs().find((tab) => tab.getAttribute("aria-selected") === "true");
     let last = selected();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
@@ -240,31 +279,41 @@ export function useIndicatorMove(scroller: RefObject<HTMLElement | null>) {
       const previous = last;
       if (!next || next === previous) return;
       last = next;
-      if (!previous?.isConnected || reducedMotion(next)) return;
-      const from = previous.getBoundingClientRect();
+      if (!previous?.isConnected || indicatorReduced(next)) return;
+      const vertical =
+        next.closest("[role=tablist]")?.getAttribute("aria-orientation") === "vertical";
+      const rtl = getComputedStyle(next).direction === "rtl";
+      const from = drawnBox(previous, vertical, rtl);
       const to = next.getBoundingClientRect();
       if (to.width === 0 || to.height === 0) return;
+      const all = tabs();
+      const direction = all.indexOf(next) > all.indexOf(previous) ? "forward" : "backward";
+      container.closest('[data-slot="tabs"]')?.setAttribute("data-direction", direction);
       settle(previous);
-      next.style.setProperty("--tabs-indicator-x", `${from.left - to.left}px`);
-      next.style.setProperty("--tabs-indicator-y", `${from.top - to.top}px`);
-      next.style.setProperty("--tabs-indicator-sx", String(from.width / to.width));
-      next.style.setProperty("--tabs-indicator-sy", String(from.height / to.height));
+      const offsets = edgeOffsets(from, to, vertical, rtl);
+      next.removeAttribute("data-indicator");
+      next.style.setProperty("--tabs-edge-start", `${offsets.start}px`);
+      next.style.setProperty("--tabs-edge-end", `${offsets.end}px`);
+      for (const [name, value] of Object.entries(indicatorTimings(direction))) {
+        next.style.setProperty(name, value);
+      }
+      checkIndicatorEase(next);
       next.setAttribute("data-indicator", "from");
       cancelAnimationFrame(frame);
       clearTimeout(timer);
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => {
           next.setAttribute("data-indicator", "moving");
-          next.style.setProperty("--tabs-indicator-x", "0px");
-          next.style.setProperty("--tabs-indicator-y", "0px");
-          next.style.setProperty("--tabs-indicator-sx", "1");
-          next.style.setProperty("--tabs-indicator-sy", "1");
+          next.style.setProperty("--tabs-edge-start", "0px");
+          next.style.setProperty("--tabs-edge-end", "0px");
           const style = getComputedStyle(next);
-          const duration = milliseconds(
+          const duration = indicatorMs(
             style.getPropertyValue("--indicator-duration").trim() ||
               style.getPropertyValue("--duration-base"),
           );
-          timer = setTimeout(() => settle(next), duration + 50);
+          // The pill keeps being drawn by the move until the squash has played.
+          const squash = indicatorMs(style.getPropertyValue("--duration-fast"));
+          timer = setTimeout(() => settle(next), duration + squash + 50);
         });
       });
     });
