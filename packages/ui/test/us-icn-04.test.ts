@@ -66,6 +66,15 @@ const drawingsThatArentIcons: Record<string, number> = {
   // The popover's pointer, filled with the popup's surface.
   "popover/base-ui.tsx": 1,
   "popover/radix.tsx": 1,
+  // Feedback and controls drawn as kolam art or as the control itself: a kolam glyph, the undo
+  // ring and the dial's face, an icon toggle's halo, a slide's kolam dot and sling tether, and a
+  // field drawn along an arc.
+  "kolam-status/kolam-status.tsx": 1,
+  "undo-action/undo-action.tsx": 1,
+  "dial/dial.tsx": 1,
+  "icon-toggle/icon-toggle.tsx": 1,
+  "slide-to-confirm/slide-to-confirm.tsx": 2,
+  "arc-input/arc-input.tsx": 1,
   // The progress ring, drawn to the value.
   "progress/base-ui.tsx": 1,
   "progress/radix.tsx": 1,

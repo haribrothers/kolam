@@ -61,6 +61,17 @@ const ownBudgets = new Map([
   ["petal-burst", 3 * 1024],
   ["hold-to-confirm", 3 * 1024],
   ["swipe-actions", 3 * 1024],
+  // Small feedback pieces and controls stay small: each does one thing.
+  ["pulli-loader", 2.5 * 1024],
+  ["secret-reveal", 2.5 * 1024],
+  ["kolam-status", 3 * 1024],
+  ["undo-action", 3 * 1024],
+  ["icon-toggle", 3 * 1024],
+  ["send-flight", 3 * 1024],
+  ["dismiss-effect", 3 * 1024],
+  ["arc-input", 3.5 * 1024],
+  ["dial", 3.5 * 1024],
+  ["wheel-picker", 4 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [

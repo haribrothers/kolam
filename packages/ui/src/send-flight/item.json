@@ -1,0 +1,22 @@
+{
+  "name": "send-flight",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Send flight",
+  "summary": "A Send button that folds into a paper plane and flies off when the message goes, then comes back showing \"Sent\". If sending fails, the plane drops and the button offers \"Retry\".",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "feedback",
+    "tags": [],
+    "reducedMotion": "No fold and no flight: the button shows Sent, or Retry, with a fade.",
+    "keywords": ["send", "submit", "paper plane", "message", "email", "share", "button", "success"]
+  },
+  "accessibility": [
+    "It is a button named by its label; while sending it is busy and can't be pressed again, so the message goes once.",
+    "When it comes back its name is the done label (Sent) or Retry, and that change is announced politely; the plane is hidden from screen readers.",
+    "Focus stays on the button through the flight.",
+    "With reduced motion the label changes with a fade and nothing flies."
+  ]
+}

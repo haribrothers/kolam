@@ -267,7 +267,9 @@ test.describe("US-MOT-43 items the pointer drives work from the keyboard and wit
     test(item.name, async ({ page }) => {
       const inside = page
         .locator(`[data-slot="${item.name}"]`)
-        .locator("button, a[href], [tabindex='0']");
+        .locator("button, a[href], [tabindex='0']")
+        // An item that is itself the control, like a listbox, counts as well as its insides.
+        .or(page.locator(`[data-slot="${item.name}"][tabindex='0']`));
       const focused = () =>
         inside.evaluateAll((list) => list.includes(document.activeElement as HTMLElement));
       // Its own example first, then each preset, for an item with controls in one of them only.

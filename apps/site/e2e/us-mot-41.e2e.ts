@@ -102,7 +102,14 @@ const servedLabels: Record<string, string[]> = {
 };
 
 /** Effects whose label is a control: the status they say aloud. */
-const spokenLabels = new Set(["kolam-spinner", "kolam-check"]);
+// Kolam status and the pulli loader say what is happening; slide to confirm's label is the words on its track.
+const spokenLabels = new Set([
+  "kolam-spinner",
+  "kolam-check",
+  "kolam-status",
+  "pulli-loader",
+  "slide-to-confirm",
+]);
 
 const reducedLines: Record<string, string> = {
   "pulli-field":

@@ -493,4 +493,19 @@ export const componentSystem: Record<string, SystemRow> = {
   "petal-burst": { note: "Petals over its content, gone after a burst." },
   "hold-to-confirm": { corners: [[s("button"), "control"]] },
   "swipe-actions": { note: "A list row; the list it sits in sets its corners." },
+  "slide-to-confirm": {
+    note: "A track whose corners follow its radius prop; the handle sits inside them.",
+  },
+  "kolam-status": { note: "A line drawing that announces a status." },
+  "pulli-loader": { note: "Round dots that announce loading." },
+  "undo-action": { corners: [[s("undo-action"), "card"]] },
+  "icon-toggle": { note: "A toggle button with an icon; it keeps the toggle's corners." },
+  "send-flight": { note: "A button; it keeps the button's corners." },
+  "dismiss-effect": { note: "A wrapper; what it holds keeps its own corners." },
+  "wheel-picker": { note: "A list on a drum; its band takes the control corner." },
+  dial: { note: "A round knob." },
+  "secret-reveal": { note: "A key in a field, with the copy button's own corners." },
+  "arc-input": {
+    note: "A field drawn along an arc; under 640 px it is the input with its corners.",
+  },
 };

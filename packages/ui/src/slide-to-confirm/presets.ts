@@ -1,0 +1,81 @@
+import type { SlideToConfirmProps } from "./styles";
+
+/**
+ * Ready-made settings by name, for the `preset` prop and the playground's Preset select. The first
+ * is the defaults; each other one lists only what it changes.
+ */
+export const slideToConfirmPresets = {
+  pay: {},
+  delete: {
+    label: "Slide to delete",
+    doneLabel: "Deleted",
+    errorLabel: "Couldn't delete. Try again",
+    trackColor: "danger-subtle",
+    handleColor: "danger",
+    successColor: "danger",
+    threshold: 96,
+    resistance: 0.6,
+    returnBounce: 0.15,
+    snapSpeed: "slow",
+    landingDip: 0.02,
+  },
+  unlock: {
+    label: "Slide to unlock",
+    doneLabel: "Unlocked",
+    errorLabel: "Couldn't unlock. Try again",
+    icon: "chevrons",
+    size: "lg",
+    width: 400,
+    labelEffect: "shimmer",
+    snapSpeed: "quick",
+    threshold: 75,
+    resistance: 0,
+    returnBounce: 0.5,
+    hold: 0,
+  },
+  "check-in": {
+    label: "Slide to check in",
+    doneLabel: "Checked in",
+    errorLabel: "Check-in failed",
+    icon: "dot",
+    size: "sm",
+    width: 256,
+    radius: "control",
+    labelEffect: "wipe",
+    trackColor: "accent-subtle",
+    handleColor: "accent",
+    threshold: 80,
+    returnBounce: 0.2,
+    resistance: 0.1,
+    landingDip: 0.03,
+    hold: 1800,
+  },
+  send: {
+    style: "sling",
+    label: "Pull back to send",
+    doneLabel: "Sent",
+    errorLabel: "Didn't send. Try again",
+    handleColor: "accent",
+    tapSends: true,
+    recoil: 0.7,
+  },
+  fling: {
+    style: "sling",
+    label: "Pull left and let go",
+    doneLabel: "Flung",
+    errorLabel: "Didn't land. Try again",
+    icon: "chevrons",
+    size: "lg",
+    handleColor: "chart-3",
+    axis: "horizontal",
+    burst: "petals",
+    burstCount: 8,
+    recoil: 1.6,
+    armAt: 72,
+    maxPull: 150,
+    returnBounce: 0.55,
+  },
+} as const satisfies Record<
+  NonNullable<SlideToConfirmProps["preset"]>,
+  Partial<SlideToConfirmProps>
+>;
