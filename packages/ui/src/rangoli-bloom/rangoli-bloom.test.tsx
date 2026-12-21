@@ -173,4 +173,3 @@ describe("US-MOT-10 RangoliBloom", () => {
     expect(root.firstElementChild).toBe(screen.getByRole("button", { name: "Publish theme" }));
   });
 });
-
