@@ -111,6 +111,7 @@ import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
 import { RangoliBloomDemo } from "./rangoli-bloom/rangoli-bloom.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
+import { RatingDemo } from "./rating/rating.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
@@ -263,6 +264,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "rain-ripples": RainRipplesDemo,
   "rangoli-bloom": RangoliBloomDemo,
   "rangoli-mandala": RangoliMandalaDemo,
+  rating: RatingDemo,
   "recurrence-editor": RecurrenceEditorDemo,
   "relief-tiles": ReliefTilesDemo,
   resizable: ResizableDemo,

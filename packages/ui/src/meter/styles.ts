@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import { type ComponentProps, useEffect, useRef } from "react";
 import { tv } from "tailwind-variants";
 
 export const meterStyles = tv({
@@ -9,7 +9,10 @@ export const meterStyles = tv({
     value: "shrink-0 text-muted-foreground tabular-nums",
     track: "relative h-2 w-full overflow-hidden rounded-full bg-track",
     indicator:
-      "h-full rounded-full transition-[width,background-color] duration-(--duration-slow) ease-standard",
+      "relative h-full rounded-full transition-[width,background-color] duration-(--duration-slow) ease-standard",
+    // A bulge of the fill's own colour at its leading edge that sloshes past it and settles when
+    // the value changes: the --meter-wave moment (0, none, by default).
+    wave: "pointer-events-none absolute inset-y-0 -end-[var(--meter-wave,0px)] w-[calc(var(--meter-wave,0px)*2)] rounded-full bg-inherit opacity-0",
     message: "text-sm",
   },
   variants: {
@@ -84,4 +87,42 @@ export function meterLevel({
 export function levelMessage(level: MeterLevel, text: MeterProps["levelText"]): string | undefined {
   if (level === "ok") return undefined;
   return text?.[level] ?? defaultLevelText[level];
+}
+
+/**
+ * A ref for the meter's wave. When the value changes and --meter-wave is above 0, the fill's edge
+ * sloshes past its new place and back, smaller each time, as a liquid does, settling within
+ * --duration-slower. With reduced motion, or the default 0, nothing shows.
+ */
+export function useMeterWave(value: number) {
+  const wave = useRef<HTMLSpanElement>(null);
+  const last = useRef(value);
+  useEffect(() => {
+    const element = wave.current;
+    const before = last.current;
+    last.current = value;
+    if (!element || before === value || typeof element.animate !== "function") return;
+    const style = getComputedStyle(element);
+    const size = Number.parseFloat(style.getPropertyValue("--meter-wave")) || 0;
+    const reduced =
+      element.closest('[data-reduced-motion="always"]') !== null ||
+      (!element.closest('[data-reduced-motion="never"]') &&
+        (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false));
+    if (size <= 0 || reduced) return;
+    const time = style.getPropertyValue("--duration-slower").trim();
+    const number = Number.parseFloat(time);
+    const duration = Number.isFinite(number) ? (time.endsWith("ms") ? number : number * 1000) : 480;
+    // Rising, it runs ahead of the fill and falls back; falling, it lags behind and catches up.
+    const way = (value > before ? 1 : -1) * (style.direction === "rtl" ? -1 : 1);
+    const swing = [1, -0.55, 0.3, -0.12, 0];
+    element.animate(
+      swing.map((share, index) => ({
+        opacity: index === swing.length - 1 ? 0 : 1,
+        translate: `${share * way * size}px 0`,
+        scale: `1 ${1 - Math.abs(share) * 0.25}`,
+      })),
+      { duration, easing: "ease-out" },
+    );
+  }, [value]);
+  return wave;
 }

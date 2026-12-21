@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   useCallback,
@@ -146,6 +147,7 @@ export function TreeView({
     [loadChildren, isLazy],
   );
 
+  const traced = useRef(new Set<string>());
   const rows = useMemo(() => {
     const out: (Row | LoadingRow)[] = [];
     const walk = (list: TreeItem[], level: number, parentId: string | null) => {
@@ -189,6 +191,9 @@ export function TreeView({
 
   const setOpen = (item: TreeItem, open: boolean) => {
     if (open === expanded.has(item.id)) return;
+    // The children of a folder opened here trace their guide line down as they appear.
+    if (open) traced.current.add(item.id);
+    else traced.current.delete(item.id);
     setExpanded(open ? [...expandedList, item.id] : expandedList.filter((id) => id !== item.id));
     if (open) load(item);
   };
@@ -354,6 +359,16 @@ export function TreeView({
         const busy = loading.has(item.id);
         const checked = checkboxes ? checkedOf(item) : undefined;
         const isSelected = !checkboxes && selected.has(item.id);
+        const child = row.parentId !== null;
+        const trace = child && traced.current.has(row.parentId as string);
+        const guide = child
+          ? {
+              "--tree-guide-x": `calc(var(--spacing) * ${4 * (row.level - 1)})`,
+              ...(trace
+                ? { "--tree-trace-index": row.posinset - 1, "--tree-trace-count": row.setsize }
+                : {}),
+            }
+          : {};
         return (
           // biome-ignore lint/a11y/useKeyWithClickEvents: the tree handles every key for its rows
           <div
@@ -374,8 +389,9 @@ export function TreeView({
             }
             tabIndex={row === tabStop ? 0 : -1}
             data-slot="tree-view-item"
-            className={styles.row()}
-            style={indent}
+            data-trace={trace ? "" : undefined}
+            className={styles.row({ className: child ? styles.guide() : undefined })}
+            style={{ ...indent, ...guide } as CSSProperties}
             onFocus={() => setFocusedId(item.id)}
             onClick={(event: MouseEvent) => {
               focusRow(item.id);

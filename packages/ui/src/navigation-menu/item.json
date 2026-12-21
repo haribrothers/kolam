@@ -22,6 +22,16 @@
     "The link for the current page is marked with aria-current.",
     "On phones the links move into a sheet named Navigation, opened from a button named Menu."
   ],
+  "moments": {
+    "indicator": [
+      "--nav-indicator-size",
+      "--indicator-duration",
+      "--indicator-ease",
+      "--indicator-stretch",
+      "--indicator-lead",
+      "--indicator-squash"
+    ]
+  },
   "tokens": [
     "--overlay-border-width",
     "--border-width-surface",

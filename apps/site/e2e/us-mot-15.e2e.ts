@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 // The Motion docs list the five motion schemes from the token data. Play opens the real dialog
 // in the stage beside the table with that scheme's tokens set on the stage, so it opens with the
 // scheme's base duration and enter easing; the caption names the scheme and its timing. The
-// Motion moments table lists the thirteen moment tokens with their defaults.
+// Motion moments table lists every moment token with its default.
 
 /** A CSS time, such as "200ms" or ".2s", in ms. */
 const ms = (value: string) => Number.parseFloat(value) * (/\ds$/.test(value.trim()) ? 1000 : 1);
@@ -83,7 +83,7 @@ test.describe("US-MOT-15 motion schemes on the Motion page", () => {
 
   test("the moments table matches the token data", async ({ page }) => {
     const rows = page.getByRole("table", { name: "Motion moments" }).locator("tbody tr");
-    await expect(rows).toHaveCount(13);
+    await expect(rows).toHaveCount(tokens.motion.moments.tokens.length);
     for (const [index, token] of tokens.motion.moments.tokens.entries()) {
       const cells = rows.nth(index).getByRole("cell");
       await expect(rows.nth(index)).toHaveAttribute("data-token", token.name);

@@ -21,6 +21,9 @@
     "An avatar with no name shows an icon and is hidden from screen readers.",
     "It isn't focusable on its own; wrap it in a link to make it a Tab stop."
   ],
+  "moments": {
+    "hover": ["--avatar-spread", "--duration-base"]
+  },
   "tokens": ["--avatar-status-border-width"],
   "examples": ["member-list", "group-with-overflow", "teams-and-people"]
 }

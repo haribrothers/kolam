@@ -14,6 +14,14 @@ export const treeViewStyles = tv({
       "aria-disabled:cursor-default aria-disabled:hover:bg-transparent",
       focusRing,
     ],
+    // A child row's piece of the guide line down from its folder's chevron. When a folder is
+    // opened, its children's pieces draw down one after another over --branch-trace-duration
+    // (0 ms, at once, by default); with reduced motion they appear at once.
+    guide: [
+      "relative before:pointer-events-none before:absolute before:-top-px before:bottom-0 before:w-px before:origin-top before:bg-border before:[inset-inline-start:var(--tree-guide-x)]",
+      "motion-safe:data-[trace]:before:transition-[scale] motion-safe:data-[trace]:before:ease-linear motion-safe:data-[trace]:before:duration-[calc(var(--branch-trace-duration,var(--duration-instant))/var(--tree-trace-count,1))] motion-safe:data-[trace]:before:delay-[calc(var(--branch-trace-duration,var(--duration-instant))*var(--tree-trace-index,0)/var(--tree-trace-count,1))]",
+      "motion-safe:data-[trace]:starting:before:[scale:1_0]",
+    ],
     expander: [
       "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5",
       // The chevron icon turns round itself in right-to-left text; open turns it to point down.

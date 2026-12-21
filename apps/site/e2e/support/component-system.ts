@@ -298,6 +298,16 @@ export const componentSystem: Record<string, SystemRow> = {
   },
   questionnaire: { corners: [[s("questionnaire"), "card"]] },
   "radio-group": { corners: [["[role=radio]", "full"]] },
+  rating: {
+    corners: [[`${s("rating")}:not([data-readonly])`, "badge"]],
+    focusExceptions: [
+      [
+        s("rating-radio"),
+        "Each star is a clear radio over the drawing; the ring wraps the whole group instead.",
+      ],
+    ],
+    note: "Stars are 16, 20 and 24 px, not control heights.",
+  },
   "recurrence-editor": {
     corners: [[s("recurrence-editor"), "card"]],
     disabledItems: `${s("number-field")} button`,

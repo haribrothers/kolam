@@ -2,6 +2,7 @@
 
 import { ContextMenu as RadixContextMenu, Direction as RadixDirection } from "radix-ui";
 import { useEffect, useRef } from "react";
+import { highlightGlide } from "../../system/glide";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import {
   type ContextMenuProps,
@@ -111,6 +112,7 @@ export function ContextMenu({
       <RadixContextMenu.Portal container={container ?? undefined}>
         <RadixContextMenu.Content
           data-slot="context-menu-popup"
+          ref={highlightGlide}
           // Below the pointer and just past it in the reading direction (right, or left in right
           // to left), with the first item under it, as on Base UI.
           side={direction === "rtl" ? "left" : "right"}

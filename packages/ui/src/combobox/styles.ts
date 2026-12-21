@@ -45,10 +45,10 @@ export const comboboxStyles = tv({
       overlaySurface,
       overlayEnter,
     ],
-    list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden",
+    list: "max-h-[min(var(--available-height),--spacing(72))] overflow-y-auto overscroll-contain outline-none data-empty:hidden data-[glide]:relative data-[glide]:isolate",
     item: [
       "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 ps-8 pe-3 text-sm outline-none",
-      "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
+      "data-highlighted:bg-hover in-data-[glide]:data-highlighted:bg-transparent data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "[&_mark]:bg-transparent [&_mark]:font-semibold [&_mark]:text-foreground",
     ],
     indicator: "absolute start-2 flex size-icon-sm items-center justify-center [&_svg]:size-full",

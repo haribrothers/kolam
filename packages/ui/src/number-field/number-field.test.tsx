@@ -1,5 +1,5 @@
 import { eachPrimitive } from "@internal/testing/primitives";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -131,3 +131,19 @@ describe.each(eachPrimitive(fieldImplementations))(
     });
   },
 );
+
+describe("US-MOT-66 the scrub label moves one step per --scrub-step-distance", () => {
+  it("changes the value by one step for every 4 px of drag, whatever the number of moves", () => {
+    const { container } = render(<NumberField label="Width" defaultValue={10} scrub />);
+    const area = container.querySelector("[data-slot=number-field-scrub]") as HTMLElement;
+    const input = screen.getByRole("textbox", { name: "Width" });
+    fireEvent.pointerDown(area, { button: 0, pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(area, { pointerId: 1, clientX: 106 });
+    expect(input).toHaveValue("11");
+    fireEvent.pointerMove(area, { pointerId: 1, clientX: 148 });
+    expect(input).toHaveValue("22");
+    fireEvent.pointerUp(area, { pointerId: 1, clientX: 148 });
+    fireEvent.pointerMove(area, { pointerId: 1, clientX: 200 });
+    expect(input).toHaveValue("22");
+  });
+});

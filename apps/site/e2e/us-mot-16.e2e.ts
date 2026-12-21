@@ -288,7 +288,10 @@ test.describe("US-MOT-16 motion moment tokens", () => {
     expect(durations).toContain(400);
   });
 
-  /** The running moves of the elements matching a selector or their indicator pseudo-elements. */
+  /**
+   * The running moves of the elements matching a selector or their indicator pseudo-elements, as
+   * when each ends: an indicator's edges set off at different times and land together.
+   */
   const moves = (page: Page, selector: string) =>
     page.evaluate(
       (sel) =>
@@ -298,9 +301,12 @@ test.describe("US-MOT-16 motion moment tokens", () => {
             const effect = animation.effect as KeyframeEffect | null;
             const target = effect?.target as Element | null;
             const property = String((animation as CSSTransition).transitionProperty);
-            return target?.matches(sel) && /translate|scale|width/.test(property);
+            return (
+              target?.matches(sel) &&
+              /translate|scale|width|--indicator-start|--indicator-end/.test(property)
+            );
           })
-          .map((animation) => Number(animation.effect?.getComputedTiming().duration)),
+          .map((animation) => Math.round(Number(animation.effect?.getComputedTiming().endTime))),
       selector,
     );
 

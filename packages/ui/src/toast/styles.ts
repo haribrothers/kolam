@@ -40,6 +40,10 @@ export const toastStyles = tv({
       "motion-reduce:transition-opacity motion-reduce:duration-(--duration-fast) motion-reduce:data-closing:animate-none",
       focusRing,
     ],
+    // A bar along the bottom edge of a timed toast, --toast-timer-size thick (0, none, by default),
+    // that shrinks over the time left and pauses with the timer.
+    timer:
+      "pointer-events-none absolute inset-x-2 bottom-0 h-[var(--toast-timer-size,0px)] origin-left rounded-full bg-accent rtl:origin-right",
     content: [
       "flex items-start gap-3 py-3 ps-3.5 pe-2 transition-opacity duration-(--duration-base) ease-standard",
       "data-behind:opacity-0",
@@ -489,4 +493,47 @@ export function stackStyle(
     "--toast-enter": fromTop ? "calc(-1 * var(--toast-enter-y, 8px))" : "var(--toast-enter-y, 8px)",
     zIndex: VISIBLE_TOASTS + 10 - index,
   } as CSSProperties;
+}
+
+/**
+ * A ref for a timed toast's timer bar: it shrinks over `duration` from when the toast shows or is
+ * updated, pauses while `paused` and carries on after. It shows only while --toast-timer-size is
+ * above 0, and never with reduced motion.
+ */
+export function useToastTimerBar(duration: number, updateKey: number, paused: boolean) {
+  const bar = useRef<HTMLSpanElement>(null);
+  const run = useRef<Animation | null>(null);
+  const pausedNow = useRef(paused);
+  pausedNow.current = paused;
+  // An update (a new updateKey) restarts the bar.
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    const size = Number.parseFloat(
+      getComputedStyle(element).getPropertyValue("--toast-timer-size"),
+    );
+    const reduced =
+      element.closest('[data-reduced-motion="always"]') !== null ||
+      (!element.closest('[data-reduced-motion="never"]') &&
+        (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false));
+    const shown = Number.isFinite(duration) && size > 0 && !reduced;
+    element.hidden = !shown;
+    if (!shown || typeof element.animate !== "function") return;
+    const animation = element.animate([{ scale: "1 1" }, { scale: "0 1" }], {
+      duration,
+      easing: "linear",
+      fill: "forwards",
+    });
+    if (pausedNow.current) animation.pause();
+    run.current = animation;
+    return () => {
+      animation.cancel();
+      run.current = null;
+    };
+  }, [duration, updateKey]);
+  useEffect(() => {
+    if (paused) run.current?.pause();
+    else run.current?.play();
+  }, [paused]);
+  return bar;
 }

@@ -110,6 +110,7 @@ export const componentNames = [
   "rain-ripples",
   "rangoli-bloom",
   "rangoli-mandala",
+  "rating",
   "recurrence-editor",
   "relief-tiles",
   "resizable",
