@@ -1,0 +1,21 @@
+{
+  "name": "dismiss-effect",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Dismiss effect",
+  "summary": "Wrap a card and its Dismiss button: when the button is pressed the card shreds into strips that fall away, balls up like paper or tears in two, then the gap closes and onDismissed runs. It is always started by a button.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["3d"],
+    "reducedMotion": "The item fades out, and the gap closes at once.",
+    "keywords": ["dismiss", "delete", "remove", "close", "shred", "crumple", "tear", "card", "notification"]
+  },
+  "accessibility": [
+    "It is started only by a button inside it (any element marked data-dismiss), never by a gesture alone.",
+    "The item leaves the tab order and the accessibility tree as its exit starts, and the pieces that fall are copies hidden from screen readers.",
+    "Announce what was dismissed from onDismissed, such as with a toast; the flourish says nothing itself.",
+    "The item is dismissed once, however often its button is pressed while it leaves."
+  ]
+}
