@@ -2,7 +2,14 @@
 
 import { Slider as RadixSlider } from "radix-ui";
 import { type KeyboardEvent, useState } from "react";
-import { formatValue, largeStepOf, percentOf, type RadixSliderProps, sliderStyles } from "./styles";
+import {
+  formatValue,
+  largeStepOf,
+  percentOf,
+  type RadixSliderProps,
+  sliderMoments,
+  sliderStyles,
+} from "./styles";
 
 const rangeLabels = ["Minimum", "Maximum"];
 
@@ -87,7 +94,7 @@ export function Slider({
       data-slot="slider"
       className={styles.root({ className })}
     >
-      <span className={styles.control()}>
+      <span ref={sliderMoments} className={styles.control()}>
         <RadixSlider.Track className={styles.track()}>
           <RadixSlider.Range className={styles.range()} />
         </RadixSlider.Track>
@@ -95,6 +102,7 @@ export function Slider({
           <RadixSlider.Thumb
             // Thumbs are positional: index 0 is the start of the range.
             key={index}
+            data-slot="slider-thumb"
             aria-label={range ? (thumbLabels?.[index] ?? rangeLabels[index]) : ariaLabel}
             aria-labelledby={range ? undefined : labelledBy}
             aria-valuetext={formatValue(thumbValue, format)}

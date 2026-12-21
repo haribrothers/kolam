@@ -1,9 +1,14 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { ScrollArea } from "@internal/ui/components/scroll-area";
 import { Toggle } from "@internal/ui/components/toggle";
+import { clickBurst } from "@internal/ui/effects/click-burst";
+import { edgeBlur } from "@internal/ui/effects/edge-blur";
 import { glassRefraction } from "@internal/ui/effects/glass-refraction";
+import { magnetic } from "@internal/ui/effects/magnetic";
 import { ripple } from "@internal/ui/effects/ripple";
+import { shine } from "@internal/ui/effects/shine";
 import { specular } from "@internal/ui/effects/specular";
 import { useEffect, useRef, useState } from "react";
 import { glassBackdrops } from "@/components/docs/glass-backdrops";
@@ -118,6 +123,161 @@ function SpecularScene({ playing }: SceneProps) {
   );
 }
 
+/** Sends a mouse move to the page at a point, as a real pointer would. */
+const moveTo = (x: number, y: number) =>
+  document.dispatchEvent(
+    new PointerEvent("pointermove", { clientX: x, clientY: y, pointerType: "mouse" }),
+  );
+
+/**
+ * A "Get started" button. Playing, the real magnetic effect runs and a pointer comes near from
+ * the right, so the button leans to it, then leaves, so it springs back. The poster is at rest.
+ */
+function MagneticScene({ playing }: SceneProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffectWhile(magnetic.install, playing);
+  useEffect(() => {
+    const button = stage.current?.querySelector<HTMLElement>('[data-slot="button"]');
+    if (!playing || !button || typeof PointerEvent !== "function") return;
+    const box = button.getBoundingClientRect();
+    const timers = Array.from({ length: 24 }, (_, step) =>
+      setTimeout(
+        () => {
+          // In from 40 px to the right, over the button's edge, then away again.
+          const t = step / 23;
+          const gap = step < 16 ? 40 - (step / 15) * 46 : 300;
+          moveTo(box.right + gap, box.top + box.height * (0.3 + 0.4 * t));
+        },
+        100 + step * 40,
+      ),
+    );
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+  }, [playing]);
+  return (
+    <div ref={stage} className="absolute inset-0 flex items-center justify-center gap-3">
+      <Button>Get started</Button>
+      <Button variant="outline">Book a demo</Button>
+    </div>
+  );
+}
+
+/** A primary button. Playing, the real shine effect runs and the button is hovered once. */
+function ShineScene({ playing }: SceneProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffectWhile(shine.install, playing);
+  useEffect(() => {
+    const button = stage.current?.querySelector<HTMLElement>('[data-slot="button"]');
+    if (!playing || !button || typeof PointerEvent !== "function") return;
+    const timer = setTimeout(
+      () =>
+        button.dispatchEvent(
+          new PointerEvent("pointerover", { bubbles: true, pointerType: "mouse" }),
+        ),
+      150,
+    );
+    return () => clearTimeout(timer);
+  }, [playing]);
+  return (
+    <div ref={stage} className="absolute inset-0 flex items-center justify-center">
+      <Button size="lg">Start free trial</Button>
+    </div>
+  );
+}
+
+/**
+ * An email field with keyboard focus: its ring, and the soft accent glow round it, drawn as the
+ * effect draws it, so the card shows the look without taking the page's focus.
+ */
+function FocusGlowScene() {
+  return (
+    <div className="absolute inset-0 flex items-center justify-center">
+      <div className="flex w-52 flex-col gap-2">
+        <span className="font-medium text-foreground text-xs">Email</span>
+        <span className="relative flex h-9 items-center rounded-[var(--radius-control)] border border-input bg-surface px-3 text-muted-foreground text-sm shadow-focus-ring">
+          asha@saffron.cafe
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -inset-1 rounded-[calc(var(--radius-control)+4px)] shadow-[0_0_6px_3px_color-mix(in_srgb,var(--accent)_30%,transparent)]"
+          />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+/** An "Add to cart" button. Playing, the real click burst runs and the button is pressed once. */
+function ClickBurstScene({ playing }: SceneProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffectWhile(clickBurst.install, playing);
+  useEffect(() => {
+    const button = stage.current?.querySelector<HTMLElement>('[data-slot="button"]');
+    if (!playing || !button || typeof PointerEvent !== "function") return;
+    const timer = setTimeout(() => {
+      const box = button.getBoundingClientRect();
+      button.dispatchEvent(
+        new PointerEvent("pointerdown", {
+          bubbles: true,
+          isPrimary: true,
+          button: 0,
+          clientX: box.left + box.width * 0.65,
+          clientY: box.top + box.height * 0.5,
+        }),
+      );
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [playing]);
+  return (
+    <div ref={stage} className="absolute inset-0 flex items-center justify-center">
+      <Button>Add to cart</Button>
+    </div>
+  );
+}
+
+const notes = [
+  "Autumn menu proofs",
+  "Tasting on Thursday",
+  "Cards from the printer",
+  "New cups",
+  "Saffron buns",
+  "More flour",
+  "Photos from last week",
+  "Saturday rota",
+];
+
+/** A list of notes in a scroll area, its bottom edge faded and blurred. Playing, it scrolls down. */
+function EdgeBlurScene({ playing }: SceneProps) {
+  const stage = useRef<HTMLDivElement>(null);
+  useEffectWhile(edgeBlur.install, true);
+  useEffect(() => {
+    const viewport = stage.current?.querySelector<HTMLElement>(
+      '[data-slot="scroll-area-viewport"]',
+    );
+    if (!viewport) return;
+    if (!playing) {
+      viewport.scrollTop = 0;
+      return;
+    }
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
+  }, [playing]);
+  return (
+    <div ref={stage} className="absolute inset-0 flex items-center justify-center">
+      <div className="w-48 overflow-hidden rounded-card border border-border bg-surface">
+        <ScrollArea className="h-32" aria-label="Notes">
+          <ul className="m-0 flex list-none flex-col gap-2.5 p-3">
+            {notes.map((note) => (
+              <li key={note} className="text-foreground text-xs">
+                {note}
+              </li>
+            ))}
+          </ul>
+        </ScrollArea>
+      </div>
+    </div>
+  );
+}
+
 /** The gallery scene of each component effect, by name. */
 export const componentEffectScenes: Readonly<Record<string, GalleryScene>> = {
   ripple: { Scene: RippleScene, plays: onePress },
@@ -125,4 +285,14 @@ export const componentEffectScenes: Readonly<Record<string, GalleryScene>> = {
   "glass-refraction": { Scene: GlassRefractionScene, plays: 1600 },
   // The light follows a mouse or pen; a touch doesn't move it, so a touch screen shows the poster.
   specular: { Scene: SpecularScene, plays: 0 },
+  // A pointer comes near and leaves, and the button springs back.
+  magnetic: { Scene: MagneticScene, plays: 1400 },
+  // One sheen across, over --duration-slower.
+  shine: { Scene: ShineScene, plays: 800 },
+  // Keyboard focus can't be shown by a touch; the card shows the glow still.
+  "focus-glow": { Scene: FocusGlowScene, plays: 0 },
+  // One press and its burst, over --duration-base.
+  "click-burst": { Scene: ClickBurstScene, plays: 600 },
+  // Scrolled to the end, where the bottom blur clears and the top one shows.
+  "edge-blur": { Scene: EdgeBlurScene, plays: 1200 },
 };

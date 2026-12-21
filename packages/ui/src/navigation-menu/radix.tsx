@@ -10,6 +10,7 @@ import {
   NavigationMenuPlace,
   type NavigationMenuProps,
   navigationMenuStyles,
+  useNavIndicator,
 } from "./styles";
 
 const styles = navigationMenuStyles();
@@ -27,9 +28,11 @@ export function NavigationMenu({
   chevrons = false,
   className,
 }: NavigationMenuProps) {
+  const { rootRef, indicatorRef } = useNavIndicator();
   const [value, setValue] = useState(defaultValue ?? "");
   return (
     <RadixNavigationMenu.Root
+      ref={rootRef}
       value={value}
       onValueChange={setValue}
       aria-label={ariaLabel}
@@ -71,6 +74,7 @@ export function NavigationMenu({
               <RadixNavigationMenu.Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
+                data-slot="navigation-menu-row-link"
                 className={styles.trigger()}
               >
                 {item.label}
@@ -79,6 +83,12 @@ export function NavigationMenu({
           </RadixNavigationMenu.Item>
         ))}
       </RadixNavigationMenu.List>
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        data-slot="navigation-menu-indicator"
+        className={styles.indicator()}
+      />
       <PhoneSheet items={items} title={sheetTitle} container={container} />
     </RadixNavigationMenu.Root>
   );

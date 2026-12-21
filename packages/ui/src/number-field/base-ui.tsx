@@ -1,7 +1,14 @@
 "use client";
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import {
+  type KeyboardEvent,
+  type PointerEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Icon } from "../icon";
 import { type NumberFieldProps, numberFieldStyles } from "./styles";
 
@@ -55,10 +62,45 @@ export function NumberField({
   const [uncontrolled, setUncontrolled] = useState<number | null>(defaultValue ?? null);
   const current = value === undefined ? uncontrolled : value;
   const styles = numberFieldStyles({ size, unit: Boolean(unit) });
+  // The scrub label moves one step per --scrub-step-distance (4 px by default) of drag.
+  const scrubRef = useRef<HTMLSpanElement>(null);
+  const [stepDistance, setStepDistance] = useState(4);
+  useLayoutEffect(() => {
+    if (!scrub || !scrubRef.current) return;
+    const distance = Number.parseFloat(
+      getComputedStyle(scrubRef.current).getPropertyValue("--scrub-step-distance"),
+    );
+    if (Number.isFinite(distance) && distance > 0) setStepDistance(distance);
+  }, [scrub]);
 
   const change = (next: number | null) => {
     setUncontrolled(next);
     onValueChange?.(next);
+  };
+
+  // A drag on the scrub label changes the value one step per --scrub-step-distance px moved,
+  // counted from where the drag began, so a slow drag and a fast one land on the same value.
+  const scrubbing = useRef<{ x: number; from: number; pointer: number } | null>(null);
+  const onScrubDown = (event: PointerEvent<HTMLSpanElement>) => {
+    if (disabled || event.button !== 0) return;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture?.(event.pointerId);
+    scrubbing.current = { x: event.clientX, from: current ?? min ?? 0, pointer: event.pointerId };
+  };
+  const onScrubMove = (event: PointerEvent<HTMLSpanElement>) => {
+    const drag = scrubbing.current;
+    if (!drag || drag.pointer !== event.pointerId) return;
+    const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
+    const moved = (event.clientX - drag.x) * (rtl ? -1 : 1);
+    const steps = Math.trunc(moved / stepDistance);
+    const next = Math.min(
+      max ?? Number.POSITIVE_INFINITY,
+      Math.max(min ?? Number.NEGATIVE_INFINITY, drag.from + steps * step),
+    );
+    if (next !== current) change(next);
+  };
+  const onScrubEnd = () => {
+    scrubbing.current = null;
   };
 
   // Page Up / Page Down move a hundred steps; the primitive leaves these keys to the browser.
@@ -98,9 +140,18 @@ export function NumberField({
       className={styles.root({ className })}
     >
       {labelElement && scrub ? (
-        <BaseNumberField.ScrubArea data-slot="number-field-scrub" className={styles.scrub()}>
+        <span
+          ref={scrubRef}
+          role="presentation"
+          data-slot="number-field-scrub"
+          onPointerDown={onScrubDown}
+          onPointerMove={onScrubMove}
+          onPointerUp={onScrubEnd}
+          onPointerCancel={onScrubEnd}
+          className={`${styles.scrub()} touch-none`}
+        >
           {labelElement}
-        </BaseNumberField.ScrubArea>
+        </span>
       ) : (
         labelElement
       )}

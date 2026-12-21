@@ -1,0 +1,22 @@
+{
+  "name": "undo-action",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Undo action",
+  "summary": "Offers a way back after an action such as \"Theme deleted\": an Undo button whose ring empties over 5 seconds. Undo calls onUndo; when the ring is empty it calls onExpire and leaves. It waits while the pointer is over it or focus is inside it.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button"],
+  "meta": {
+    "family": "feedback",
+    "tags": [],
+    "reducedMotion": "The ring still empties, as it shows the time left, and the seconds left show as text.",
+    "keywords": ["undo", "toast", "snackbar", "countdown", "timer", "recover", "delete", "revert"]
+  },
+  "accessibility": [
+    "Its message is announced politely as it appears, and the Undo button is a real button described by the message.",
+    "The countdown waits while the pointer is over it or focus is inside it, so nobody runs out of time while reaching for it.",
+    "The ring is marked as essential motion: with reduced motion it still empties, and the seconds left show as text.",
+    "It is never the only way back from a destructive action that needs confirming or signing in again."
+  ]
+}

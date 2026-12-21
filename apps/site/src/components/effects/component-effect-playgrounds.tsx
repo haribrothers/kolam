@@ -12,6 +12,7 @@ import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
 import { shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
+import { optionPlaygrounds } from "./component-effect-options";
 import { GlassEffectScene } from "./glass-effect-scene";
 
 /** A component effect, as `ThemeProvider` takes one. */
@@ -201,6 +202,7 @@ export const componentEffectPlaygrounds: Readonly<
   ripple: RipplePlayground,
   "glass-refraction": GlassRefractionPlayground,
   specular: SpecularPlayground,
+  ...optionPlaygrounds,
 };
 
 /** The playground of the effect called `name`; nothing for an effect without one. */

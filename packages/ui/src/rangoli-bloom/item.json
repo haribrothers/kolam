@@ -1,0 +1,29 @@
+{
+  "name": "rangoli-bloom",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Rangoli bloom",
+  "summary": "Rings of petals in the accent and chart colours open outward round a point once, like a rangoli drawn in a breath, when something succeeds. It stays on its last frame until it is reset or blooms again.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "The finished rangoli shows at once, with no movement.",
+    "keywords": [
+      "celebrate",
+      "success",
+      "confetti",
+      "flower",
+      "rangoli",
+      "kolam",
+      "bloom",
+      "effect"
+    ]
+  },
+  "accessibility": [
+    "The rangoli is decoration and hidden from assistive tech (aria-hidden); announce the success yourself, such as with a toast or a live region.",
+    "A bloom from a button's Enter or Space opens round the button, as a click does.",
+    "It opens once and never flashes. With reduced motion the finished rangoli shows at once."
+  ]
+}

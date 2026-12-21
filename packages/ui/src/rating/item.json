@@ -1,0 +1,29 @@
+{
+  "name": "rating",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Rating",
+  "summary": "A score out of five stars, or any number, with halves if you like. Previews as the pointer moves and works with the arrow keys.",
+  "packages": ["tailwind-variants"],
+  "uses": ["icon"],
+  "primitivePackages": {
+    "base-ui": ["@base-ui/react"],
+    "radix": ["radix-ui"]
+  },
+  "meta": {
+    "category": "inputs-forms",
+    "keywords": ["stars", "star rating", "score", "review", "feedback"]
+  },
+  "accessibility": [
+    "It is a radio group named by its label, with one radio per star named \"1 star\" to \"5 stars\", and halves such as \"2.5 stars\" with allowHalf.",
+    "Right and Up raise the score, Left and Down lower it, Home picks the lowest and End the highest; in right-to-left text Right lowers it.",
+    "With no score the group reads \"No rating\", and with clearable clicking the picked star clears it.",
+    "Read-only, it is one picture that reads \"Rated 4.5 out of 5\" and is skipped by Tab.",
+    "With reduced motion on, the hover preview still shows and no star lifts."
+  ],
+  "moments": {
+    "hover": ["--spring-snappy", "--duration-fast"]
+  },
+  "examples": ["review-form", "read-only-scores"]
+}

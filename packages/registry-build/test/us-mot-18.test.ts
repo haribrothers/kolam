@@ -26,7 +26,9 @@ const docOf = async (name: string) => {
 describe("US-MOT-18 glass-refraction and specular as registry items", () => {
   it("reads every component effect, glass refraction and specular beside ripple", async () => {
     const docs = await readEffectDocs(effectsDir);
-    expect(docs.map((doc) => doc.name)).toEqual(["glass-refraction", "ripple", "specular"]);
+    expect(docs.map((doc) => doc.name)).toEqual(
+      expect.arrayContaining(["glass-refraction", "ripple", "specular"]),
+    );
   });
 
   it("reads glass-refraction: Chromium only, one file, the dialog and Select popup slots", async () => {
@@ -61,7 +63,7 @@ describe("US-MOT-18 glass-refraction and specular as registry items", () => {
   it("writes both as effect items that build with every check", async () => {
     const out = path.join(work, "source");
     const items = (await writeEffectItems(effectsDir, out)).filter(
-      (item) => item.name !== "ripple",
+      (item) => item.name === "glass-refraction" || item.name === "specular",
     );
     expect(items).toEqual([
       expect.objectContaining({

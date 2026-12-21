@@ -1,0 +1,33 @@
+{
+  "name": "edge-blur",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Edge blur",
+  "summary": "An edge of a scroll area with more content past it fades and blurs progressively, and clears as the reader reaches that end. Install it once and every ScrollArea in your app shows there is more to see. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["scroll-area"],
+  "reducedMotion": "Edges with more past them still fade, but don't blur, and the fade doesn't change as the area scrolls.",
+  "browsers": "Every modern browser. The blur needs `backdrop-filter`; where it is missing, edges fade with no blur. It needs no WebGL and no extra packages.",
+  "howItWorks": [
+    "The effect finds scroll areas by `[data-slot=\"scroll-area\"]`, Kolam's ScrollArea or anything you mark, so it adds nothing to `scroll-area.tsx` and `kolam add scroll-area` still merges with no conflict. It watches each one scroll and resize, and marks each edge with more content past it.",
+    "Over `--edge-blur-size` (32 px) at a marked edge the content fades out with a mask, and three layers blur it more and more toward the edge, 1, 2 and 4 px, so it softens before it goes. As the reader nears that end the fade and blur shrink away over `--duration-base`. Set `--edge-blur-edges: start` or `end` to keep it to one end; in a right-to-left page the start of a sideways area is its right edge.",
+    "Where `backdrop-filter` is missing it is a plain fade. Take it out of `effects`, or unmount `ThemeProvider`, and the layers, marks and listeners are removed."
+  ],
+  "meta": {
+    "keywords": [
+      "scroll",
+      "fade",
+      "blur",
+      "mask",
+      "overflow",
+      "progressive blur",
+      "component effect"
+    ]
+  },
+  "accessibility": [
+    "The fade and blur are decoration: they are hidden from screen readers, never take a click and change nothing the area announces.",
+    "Content at a faded edge is still there and reachable by scrolling, with the keyboard as well; the fade only shows there is more.",
+    "With reduced motion the fade stays still and nothing blurs."
+  ]
+}

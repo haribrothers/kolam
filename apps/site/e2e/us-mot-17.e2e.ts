@@ -348,19 +348,33 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
   }) => {
     await openGallery(page);
     await expect(section(page).getByRole("heading", { level: 2 })).toHaveText("Component effects");
-    await expect(page.getByTestId("component-effect-count")).toHaveText("3 effects");
-    await expect(cards(page)).toHaveCount(3);
+    await expect(page.getByTestId("component-effect-count")).toHaveText("8 effects");
+    await expect(cards(page)).toHaveCount(8);
     expect(
       await cards(page).evaluateAll((nodes) =>
         nodes.map((node) => node.getAttribute("data-effect")),
       ),
-    ).toEqual(["ripple", "glass-refraction", "specular"]);
-    await expect(cards(page).locator('[data-slot="effect-reduced-motion"]')).toHaveText([
+    ).toEqual([
+      "ripple",
+      "glass-refraction",
+      "specular",
+      "magnetic",
+      "shine",
+      "focus-glow",
+      "click-burst",
+      "edge-blur",
+    ]);
+    const first = cards(page).and(
+      page.locator(
+        '[data-effect="ripple"], [data-effect="glass-refraction"], [data-effect="specular"]',
+      ),
+    );
+    await expect(first.locator('[data-slot="effect-reduced-motion"]')).toHaveText([
       "Reduced motion: no ink; the pressed look stays.",
       "Reduced motion: unchanged; refraction doesn't move.",
       "Reduced motion: the light rests at the top-left edge.",
     ]);
-    await expect(cards(page).locator('[data-slot="effect-browsers"]')).toHaveText([
+    await expect(first.locator('[data-slot="effect-browsers"]')).toHaveText([
       "Every modern browser.",
       "Chromium; other browsers keep frosted glass.",
       "Every modern browser.",
@@ -377,7 +391,7 @@ test.describe("US-MOT-17 Component effects: the gallery's section", () => {
     page,
   }) => {
     await openGallery(page);
-    await expect(section(page).getByRole("link")).toHaveCount(3);
+    await expect(section(page).getByRole("link")).toHaveCount(8);
     await expect(section(page).locator('[data-slot="soon"], [data-soon]')).toHaveCount(0);
     const link = rippleCard(page).getByRole("link", { name: "Ripple" });
     await expect(link).toHaveAttribute("href", "/interactions/ripple");

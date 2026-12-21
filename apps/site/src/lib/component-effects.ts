@@ -68,13 +68,47 @@ const cardLines: Readonly<Record<string, Omit<ComponentEffectCard, "name" | "tit
     reducedMotion: "Reduced motion: the light rests at the top-left edge.",
     browsers: "Every modern browser.",
   },
+  magnetic: {
+    description: "Buttons drift toward the pointer and spring back.",
+    reducedMotion: "Reduced motion: nothing moves.",
+    browsers: "Every modern browser; off on touch screens.",
+  },
+  shine: {
+    description: "A sheen passes across a primary button on hover or focus.",
+    reducedMotion: "Reduced motion: no sheen.",
+    browsers: "Every modern browser.",
+  },
+  "focus-glow": {
+    description: "A soft accent glow spreads round the focus ring.",
+    reducedMotion: "Reduced motion: the glow shows still.",
+    browsers: "Every modern browser.",
+  },
+  "click-burst": {
+    description: "Short lines burst from where a button is pressed.",
+    reducedMotion: "Reduced motion: no lines.",
+    browsers: "Every modern browser.",
+  },
+  "edge-blur": {
+    description: "Scroll edges fade and blur while there is more to see.",
+    reducedMotion: "Reduced motion: a still fade, no blur.",
+    browsers: "Every modern browser; a plain fade without backdrop-filter.",
+  },
 };
 
 /**
  * The order the gallery and the menu list component effects in: ripple, then the glass ones. An
  * effect not named here follows them, by title.
  */
-const order = ["ripple", "glass-refraction", "specular"];
+const order = [
+  "ripple",
+  "glass-refraction",
+  "specular",
+  "magnetic",
+  "shine",
+  "focus-glow",
+  "click-burst",
+  "edge-blur",
+];
 
 /**
  * The component effects still to come, in the order the gallery and the menu list them, marked

@@ -37,6 +37,9 @@ const needs: Record<string, Props> = {
   "beam-lines": { pairs: [] },
   "image-morph": { images: [{ src: "/a.webp", alt: "A" }] },
   "poster-twist": { items: [{ src: "/a.webp", alt: "A" }] },
+  "secret-reveal": { value: "sk_test_1234" },
+  "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
+  "wheel-picker": { options: ["Mon", "Tue", "Wed"] },
 };
 const items = Object.entries(presetModules).map(([file, exported]) => {
   const name = file.split("/")[2] as string;

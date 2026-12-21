@@ -17,5 +17,8 @@
     "Right Arrow opens a folder or moves to its first child, Left Arrow closes it or moves to the parent, and * opens every sibling folder.",
     "Enter selects an item, and in the checkbox variant Space ticks it, with a partly ticked folder marked mixed.",
     "With reduced motion on, the folder arrow turns with no animation and the loading spinner stops."
-  ]
+  ],
+  "moments": {
+    "expand": ["--branch-trace-duration"]
+  }
 }

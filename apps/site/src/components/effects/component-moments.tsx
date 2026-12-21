@@ -6,6 +6,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@internal/ui/components/accordion";
+import { Avatar, AvatarGroup } from "@internal/ui/components/avatar";
 import { Button } from "@internal/ui/components/button";
 import { Checkbox } from "@internal/ui/components/checkbox";
 import {
@@ -20,8 +21,13 @@ import {
 } from "@internal/ui/components/dialog";
 import { DropdownMenu, DropdownMenuItem } from "@internal/ui/components/dropdown-menu";
 import { InputOtp } from "@internal/ui/components/input-otp";
+import { Meter } from "@internal/ui/components/meter";
+import { NavigationMenu } from "@internal/ui/components/navigation-menu";
+import { NumberField } from "@internal/ui/components/number-field";
 import { Popover, PopoverContent, PopoverTrigger } from "@internal/ui/components/popover";
+import { RadioGroup, RadioGroupItem } from "@internal/ui/components/radio-group";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { Select, SelectItem } from "@internal/ui/components/select";
 import {
   Sheet,
   SheetContent,
@@ -30,9 +36,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@internal/ui/components/sheet";
+import { Slider } from "@internal/ui/components/slider";
 import { Switch } from "@internal/ui/components/switch";
 import { Tabs, TabsList, TabsTab } from "@internal/ui/components/tabs";
 import { Toaster, toast } from "@internal/ui/components/toast";
+import { Tooltip } from "@internal/ui/components/tooltip";
+import { TreeView } from "@internal/ui/components/tree-view";
 import { focusRing, touchTarget } from "@internal/ui/system/control";
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
@@ -85,6 +94,52 @@ function RangeDemo() {
     </div>
   );
 }
+
+function StretchDemo({ className }: { className: string }) {
+  const [range, setRange] = useState("day");
+  return (
+    <div className={className}>
+      <SegmentedControl
+        size="sm"
+        aria-label="Range"
+        options={ranges}
+        value={range}
+        onValueChange={setRange}
+      />
+    </div>
+  );
+}
+
+function MeterDemo() {
+  const [used, setUsed] = useState(4);
+  return (
+    <div className="flex w-full max-w-56 flex-col gap-3 [--meter-wave:6px]">
+      <Meter value={used} max={10} label="Seats" />
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => setUsed((seats) => (seats >= 9 ? 3 : seats + 2))}
+      >
+        Add seats
+      </Button>
+    </div>
+  );
+}
+
+const team = ["Asha Kumar", "Ravi Shah", "Divya Menon", "Meera Iyer"];
+
+const files = [
+  {
+    id: "src",
+    label: "src",
+    children: [
+      { id: "button.tsx", label: "button.tsx" },
+      { id: "card.tsx", label: "card.tsx" },
+      { id: "dialog.tsx", label: "dialog.tsx" },
+    ],
+  },
+];
 
 /** The demo of each moment, by token name. Each uses the real component. */
 export const momentDemos: Readonly<Record<string, MomentDemo>> = {
@@ -207,6 +262,142 @@ export const momentDemos: Readonly<Record<string, MomentDemo>> = {
       </div>
     ),
   },
+  "indicator-stretch": {
+    value: "0.8",
+    demo: (
+      <StretchDemo className="[--indicator-duration:var(--duration-slower)] [--indicator-stretch:0.8]" />
+    ),
+  },
+  "indicator-lead": {
+    value: "0.7",
+    demo: (
+      <StretchDemo className="[--indicator-duration:var(--duration-slower)] [--indicator-lead:0.7]" />
+    ),
+  },
+  "indicator-squash": {
+    value: "4px",
+    demo: (
+      <Tabs
+        defaultValue="overview"
+        className="[--indicator-duration:var(--duration-slower)] [--indicator-squash:4px]"
+      >
+        <TabsList aria-label="Project">
+          <TabsTab value="overview">Overview</TabsTab>
+          <TabsTab value="activity">Activity</TabsTab>
+          <TabsTab value="settings">Settings</TabsTab>
+        </TabsList>
+      </Tabs>
+    ),
+  },
+  "nav-indicator-size": {
+    value: "3px",
+    demo: (
+      <div className="[--nav-indicator-size:3px]">
+        <NavigationMenu
+          aria-label="Sample site"
+          items={[
+            { label: "Docs", href: "#docs", active: true },
+            { label: "Blocks", href: "#blocks" },
+            { label: "Pricing", href: "#pricing" },
+          ]}
+        />
+      </div>
+    ),
+  },
+  "highlight-glide-duration": {
+    value: "var(--duration-slow)",
+    demo: (
+      <div className="[--highlight-glide-duration:var(--duration-slow)]">
+        <Select placeholder="Choose a plan" aria-label="Plan" size="sm">
+          <SelectItem value="free">Free</SelectItem>
+          <SelectItem value="pro">Pro</SelectItem>
+          <SelectItem value="team">Team</SelectItem>
+        </Select>
+      </div>
+    ),
+  },
+  "radio-pop-scale": {
+    value: "0.2",
+    demo: (
+      <div className="[--radio-pop-scale:0.2]">
+        <RadioGroup aria-label="Billing" defaultValue="monthly">
+          <RadioGroupItem value="monthly" label="Monthly" />
+          <RadioGroupItem value="yearly" label="Yearly" />
+        </RadioGroup>
+      </div>
+    ),
+  },
+  "slider-overdrag": {
+    value: "8px",
+    demo: (
+      <div className="flex w-full max-w-56 flex-col [--slider-overdrag:8px]">
+        <Slider aria-label="Volume" defaultValue={90} />
+      </div>
+    ),
+  },
+  "slider-wake-opacity": {
+    value: "0.6",
+    demo: (
+      <div className="flex w-full max-w-56 flex-col [--slider-wake-opacity:0.6]">
+        <Slider aria-label="Volume" defaultValue={40} />
+      </div>
+    ),
+  },
+  "toast-timer-size": {
+    value: "3px",
+    demo: (
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => toast({ title: "Link copied", duration: 6000 })}
+      >
+        Copy link
+      </Button>
+    ),
+  },
+  "scrub-step-distance": {
+    value: "12px",
+    demo: (
+      <div className="max-w-40 [--scrub-step-distance:12px]">
+        <NumberField label="Width" scrub defaultValue={240} unit="px" size="sm" />
+      </div>
+    ),
+  },
+  "tooltip-warm-window": {
+    value: "var(--duration-slower)",
+    demo: (
+      <div className="flex gap-2 [--tooltip-warm-window:var(--duration-slower)]">
+        {["Bold", "Italic", "Underline"].map((name) => (
+          <Tooltip key={name} content={name}>
+            <Button variant="outline" size="sm">
+              {name.slice(0, 1)}
+            </Button>
+          </Tooltip>
+        ))}
+      </div>
+    ),
+  },
+  "branch-trace-duration": {
+    value: "var(--duration-slower)",
+    demo: (
+      <div className="w-full max-w-48 [--branch-trace-duration:var(--duration-slower)]">
+        <TreeView aria-label="Files" items={files} />
+      </div>
+    ),
+  },
+  "meter-wave": { value: "6px", demo: <MeterDemo /> },
+  "avatar-spread": {
+    value: "12px",
+    demo: (
+      <div className="[--avatar-spread:12px]">
+        <AvatarGroup size="md">
+          {team.map((name) => (
+            <Avatar key={name} name={name} />
+          ))}
+        </AvatarGroup>
+      </div>
+    ),
+  },
 };
 
 export const componentMomentsId = "component-moments";
@@ -291,7 +482,7 @@ export function ComponentMoments({ rows }: { rows: readonly ComponentMomentRow[]
           );
         })}
       </ul>
-      <Toaster className="[--toast-enter-y:48px]" />
+      <Toaster className="[--toast-enter-y:48px] [--toast-timer-size:3px]" />
     </section>
   );
 }

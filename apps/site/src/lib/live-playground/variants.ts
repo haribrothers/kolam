@@ -47,8 +47,62 @@ export interface PlaygroundVariants {
   onlyWith?: Readonly<Record<string, { prop: string; values: readonly string[] }>>;
 }
 
+/** Slide to confirm's controls: those only the track uses, and those only the sling does. */
+const slideControls = [
+  "label",
+  "doneLabel",
+  "errorLabel",
+  "icon",
+  "style",
+  "size",
+  "width",
+  "radius",
+  "customRadius",
+  "labelEffect",
+  "trackColor",
+  "handleColor",
+  "successColor",
+  "dangerColor",
+  "threshold",
+  "returnBounce",
+  "snapSpeed",
+  "resistance",
+  "landingDip",
+  "hold",
+  "armAt",
+  "maxPull",
+  "recoil",
+  "axis",
+  "burst",
+  "burstCount",
+  "tapSends",
+];
+const slideOnly = ["width", "labelEffect", "trackColor", "threshold", "resistance", "snapSpeed"];
+const slingOnly = ["armAt", "maxPull", "recoil", "axis", "burst", "burstCount", "tapSends"];
+
 /** Each such item's variants, by its name. */
 export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = {
+  "slide-to-confirm": {
+    prop: "style",
+    presets: { slide: "pay", sling: "send" },
+    controls: {
+      slide: slideControls.filter((name) => !slingOnly.includes(name)),
+      sling: slideControls.filter((name) => !slideOnly.includes(name)),
+    },
+    onlyWith: {
+      customRadius: { prop: "radius", values: ["custom"] },
+      burstCount: { prop: "burst", values: ["pulli", "petals"] },
+    },
+  },
+  "dismiss-effect": {
+    prop: "style",
+    presets: { shred: "chindi-strips", crumple: "paper-ball", tear: "torn-note" },
+    controls: {
+      shred: ["style", "strips", "collapse"],
+      crumple: ["style", "collapse"],
+      tear: ["style", "collapse"],
+    },
+  },
   fluid: {
     prop: "look",
     // Named here rather than read from the item, whose presets belong to its own code.

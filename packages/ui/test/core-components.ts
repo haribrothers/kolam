@@ -2,8 +2,8 @@ import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 /**
- * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 76,
- * Icon and Illustration among them; "Chat & code" holds 8 (84 in all). The registry must hold exactly
+ * Kolam's core components, by spec sheet, as registry item names. The first eight sheets hold 77,
+ * Icon and Illustration among them; "Chat & code" holds 8 (85 in all). The registry must hold exactly
  * these core components: add a name here in the same change that adds a component folder.
  */
 export const coreComponentGroups = {
@@ -27,6 +27,7 @@ export const coreComponentGroups = {
     "radio-group",
     "switch",
     "slider",
+    "rating",
     "select",
     "native-select",
     "combobox",

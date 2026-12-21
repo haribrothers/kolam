@@ -1,0 +1,117 @@
+/*
+ * focus-glow: a soft accent glow round the focus ring. focus-glow.ts keeps one element over the
+ * page and places it over the control with keyboard focus, just outside its ring, by
+ * --focus-glow-x, -y, -w and -h; this file draws it. The ring itself is the control's own and
+ * doesn't change.
+ *
+ * The options are custom properties, set on the page or on one control:
+ *   --focus-glow-size: 6px          how far the glow spreads beyond the ring
+ *   --focus-glow-style: brackets    four corner brackets instead of a glow
+ *   --focus-glow-color              the glow's colour (the accent by default)
+ */
+[data-slot="focus-glow"] {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 2147483000;
+  width: var(--focus-glow-w, 0px);
+  height: var(--focus-glow-h, 0px);
+  translate: var(--focus-glow-x, 0px) var(--focus-glow-y, 0px);
+  border-radius: var(--focus-glow-radius, var(--radius-control));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-enter);
+}
+/*
+ * The glow: a band of the accent at 30% just outside the ring, half the spread wide, softened by
+ * a blur of half the spread, so it fades out 6 px (--focus-glow-size) beyond the ring.
+ */
+[data-slot="focus-glow"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--focus-glow-size, 6px) / -2);
+  border: calc(var(--focus-glow-size, 6px) / 2) solid
+    color-mix(in srgb, var(--focus-glow-color, var(--accent)) 30%, transparent);
+  border-radius: calc(
+    var(--focus-glow-radius, var(--radius-control)) +
+    var(--focus-glow-size, 6px) /
+    2
+  );
+  filter: blur(calc(var(--focus-glow-size, 6px) / 2));
+}
+[data-slot="focus-glow"][data-on] {
+  opacity: 1;
+}
+
+/* Brackets: no glow, four corners drawn 3 px outside the ring, that close in as they show. */
+[data-slot="focus-glow"][data-brackets]::before {
+  display: none;
+}
+[data-slot="focus-glow"] > [data-bracket] {
+  display: none;
+  position: absolute;
+  width: min(10px, 40%);
+  height: min(10px, 40%);
+  border: 0 solid var(--focus-glow-color, var(--accent));
+  transition: translate var(--duration-base) var(--ease-enter);
+}
+[data-slot="focus-glow"][data-brackets] > [data-bracket] {
+  display: block;
+}
+[data-bracket="start-top"] {
+  left: -3px;
+  top: -3px;
+  border-left-width: var(--ring-width);
+  border-top-width: var(--ring-width);
+  border-top-left-radius: var(--radius-xs);
+  translate: -4px -4px;
+}
+[data-bracket="end-top"] {
+  right: -3px;
+  top: -3px;
+  border-right-width: var(--ring-width);
+  border-top-width: var(--ring-width);
+  border-top-right-radius: var(--radius-xs);
+  translate: 4px -4px;
+}
+[data-bracket="start-bottom"] {
+  left: -3px;
+  bottom: -3px;
+  border-left-width: var(--ring-width);
+  border-bottom-width: var(--ring-width);
+  border-bottom-left-radius: var(--radius-xs);
+  translate: -4px 4px;
+}
+[data-bracket="end-bottom"] {
+  right: -3px;
+  bottom: -3px;
+  border-right-width: var(--ring-width);
+  border-bottom-width: var(--ring-width);
+  border-bottom-right-radius: var(--radius-xs);
+  translate: 4px 4px;
+}
+[data-slot="focus-glow"][data-on] > [data-bracket] {
+  translate: 0 0;
+}
+
+/* Reduced motion: the glow and the brackets show still, at once. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot="focus-glow"]:not([data-reduced-motion="never"]),
+  [data-slot="focus-glow"]:not([data-reduced-motion="never"]) > [data-bracket] {
+    transition: none;
+  }
+}
+[data-slot="focus-glow"][data-reduced-motion="always"],
+[data-slot="focus-glow"][data-reduced-motion="always"] > [data-bracket] {
+  transition: none;
+}
+
+/* High contrast: the 3 px ring is enough, so no glow. */
+@media (prefers-contrast: more), (forced-colors: active) {
+  [data-slot="focus-glow"] {
+    display: none;
+  }
+}
+[data-slot="focus-glow"][data-contrast] {
+  display: none;
+}

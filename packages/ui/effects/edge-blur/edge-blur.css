@@ -1,0 +1,187 @@
+/*
+ * edge-blur: an edge of a scroll area with more content past it fades and blurs. edge-blur.ts
+ * marks each such edge on the area (data-edge-blur-top, -bottom, -left, -right) and adds a blur
+ * layer over each edge of the scroller; this file draws them. The fade is a mask on the scroller
+ * whose depth at each edge is a registered length, so it grows and shrinks smoothly as the reader
+ * nears an end. Over the fade, three layers blur more and more toward the edge, so the content
+ * softens progressively before it fades out.
+ *
+ * The options are custom properties, set on the page or on one scroll area:
+ *   --edge-blur-size: 32px        how deep the fade and blur reach (8 to 96 px)
+ *   --edge-blur-edges: start|end  only the start or the end (both by default)
+ */
+@property --edge-blur-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --edge-blur-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --edge-blur-left {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --edge-blur-right {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+[data-edge-blur] {
+  position: relative;
+}
+
+/* The fade: the scroller's content goes clear over each marked edge. */
+[data-edge-blur] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur] {
+  mask-image:
+    linear-gradient(
+      to bottom,
+      transparent,
+      black var(--edge-blur-top),
+      black calc(100% - var(--edge-blur-bottom)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      transparent,
+      black var(--edge-blur-left),
+      black calc(100% - var(--edge-blur-right)),
+      transparent
+    );
+  mask-composite: intersect;
+  transition:
+    --edge-blur-top var(--duration-base) var(--ease-standard),
+    --edge-blur-bottom var(--duration-base) var(--ease-standard),
+    --edge-blur-left var(--duration-base) var(--ease-standard),
+    --edge-blur-right var(--duration-base) var(--ease-standard);
+}
+[data-edge-blur][data-edge-blur-top] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur-top] {
+  --edge-blur-top: var(--edge-blur-size, 32px);
+}
+[data-edge-blur][data-edge-blur-bottom] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur-bottom] {
+  --edge-blur-bottom: var(--edge-blur-size, 32px);
+}
+[data-edge-blur][data-edge-blur-left] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur-left] {
+  --edge-blur-left: var(--edge-blur-size, 32px);
+}
+[data-edge-blur][data-edge-blur-right] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur-right] {
+  --edge-blur-right: var(--edge-blur-size, 32px);
+}
+
+/* The blur: a layer over each edge of the scroller, shown while that edge has more past it. */
+[data-slot="edge-blur"] {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  /* Three blurs, 1, 2 and 4 px at the 32 px default, growing with the size. */
+  --edge-blur-soft: blur(calc(var(--edge-blur-size, 32px) / 32));
+  --edge-blur-mid: blur(calc(var(--edge-blur-size, 32px) / 16));
+  --edge-blur-hard: blur(calc(var(--edge-blur-size, 32px) / 8));
+  backdrop-filter: var(--edge-blur-soft);
+  transition: opacity var(--duration-base) var(--ease-standard);
+}
+/* Two more blurs inside it, stronger and closer to the edge. */
+[data-slot="edge-blur"]::before,
+[data-slot="edge-blur"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+[data-slot="edge-blur"]::before {
+  backdrop-filter: var(--edge-blur-mid);
+}
+[data-slot="edge-blur"]::after {
+  backdrop-filter: var(--edge-blur-hard);
+}
+[data-slot="edge-blur"][data-side="top"],
+[data-slot="edge-blur"][data-side="bottom"] {
+  left: var(--edge-blur-inset-left, 0px);
+  width: var(--edge-blur-inset-width, 100%);
+  height: var(--edge-blur-size, 32px);
+}
+[data-slot="edge-blur"][data-side="top"] {
+  top: var(--edge-blur-inset-top, 0px);
+  mask-image: linear-gradient(to bottom, black, transparent);
+}
+[data-slot="edge-blur"][data-side="top"]::before {
+  mask-image: linear-gradient(to bottom, black 0%, transparent 66%);
+}
+[data-slot="edge-blur"][data-side="top"]::after {
+  mask-image: linear-gradient(to bottom, black 0%, transparent 33%);
+}
+[data-slot="edge-blur"][data-side="bottom"] {
+  top: calc(
+    var(--edge-blur-inset-top, 0px) +
+    var(--edge-blur-inset-height, 100%) -
+    var(--edge-blur-size, 32px)
+  );
+  mask-image: linear-gradient(to top, black, transparent);
+}
+[data-slot="edge-blur"][data-side="bottom"]::before {
+  mask-image: linear-gradient(to top, black 0%, transparent 66%);
+}
+[data-slot="edge-blur"][data-side="bottom"]::after {
+  mask-image: linear-gradient(to top, black 0%, transparent 33%);
+}
+[data-slot="edge-blur"][data-side="left"],
+[data-slot="edge-blur"][data-side="right"] {
+  top: var(--edge-blur-inset-top, 0px);
+  height: var(--edge-blur-inset-height, 100%);
+  width: var(--edge-blur-size, 32px);
+}
+[data-slot="edge-blur"][data-side="left"] {
+  left: var(--edge-blur-inset-left, 0px);
+  mask-image: linear-gradient(to right, black, transparent);
+}
+[data-slot="edge-blur"][data-side="left"]::before {
+  mask-image: linear-gradient(to right, black 0%, transparent 66%);
+}
+[data-slot="edge-blur"][data-side="left"]::after {
+  mask-image: linear-gradient(to right, black 0%, transparent 33%);
+}
+[data-slot="edge-blur"][data-side="right"] {
+  left: calc(
+    var(--edge-blur-inset-left, 0px) +
+    var(--edge-blur-inset-width, 100%) -
+    var(--edge-blur-size, 32px)
+  );
+  mask-image: linear-gradient(to left, black, transparent);
+}
+[data-slot="edge-blur"][data-side="right"]::before {
+  mask-image: linear-gradient(to left, black 0%, transparent 66%);
+}
+[data-slot="edge-blur"][data-side="right"]::after {
+  mask-image: linear-gradient(to left, black 0%, transparent 33%);
+}
+[data-edge-blur-top] > [data-slot="edge-blur"][data-side="top"],
+[data-edge-blur-bottom] > [data-slot="edge-blur"][data-side="bottom"],
+[data-edge-blur-left] > [data-slot="edge-blur"][data-side="left"],
+[data-edge-blur-right] > [data-slot="edge-blur"][data-side="right"] {
+  opacity: 1;
+}
+
+/* Reduced motion: a still fade, with no blur and no change in depth as it scrolls. */
+[data-edge-blur-still] > [data-slot="edge-blur"] {
+  display: none;
+}
+[data-edge-blur-still] > [data-edge-blur-scroller],
+[data-edge-blur-scroller][data-edge-blur-still] {
+  transition: none;
+}
+
+/* Where backdrop-filter is missing it is a plain fade. */
+@supports not (backdrop-filter: none) {
+  [data-slot="edge-blur"] {
+    display: none;
+  }
+}

@@ -57,6 +57,7 @@ const drawingsThatArentIcons: Record<string, number> = {
   "kolam-spinner/kolam-spinner.tsx": 1,
   // Backgrounds: rangoli and kolam drawings, a map's contour lines, the lines between two elements, film grain and a repeated tile.
   "fluid/fluid.tsx": 1,
+  "rangoli-bloom/rangoli-bloom.tsx": 1,
   "rangoli-mandala/rangoli-mandala.tsx": 1,
   "kolam-border/kolam-border.tsx": 1,
   "contour-lines/contour-lines.tsx": 1,
@@ -66,6 +67,15 @@ const drawingsThatArentIcons: Record<string, number> = {
   // The popover's pointer, filled with the popup's surface.
   "popover/base-ui.tsx": 1,
   "popover/radix.tsx": 1,
+  // Feedback and controls drawn as kolam art or as the control itself: a kolam glyph, the undo
+  // ring and the dial's face, an icon toggle's halo, a slide's kolam dot and sling tether, and a
+  // field drawn along an arc.
+  "kolam-status/kolam-status.tsx": 1,
+  "undo-action/undo-action.tsx": 1,
+  "dial/dial.tsx": 1,
+  "icon-toggle/icon-toggle.tsx": 1,
+  "slide-to-confirm/slide-to-confirm.tsx": 2,
+  "arc-input/arc-input.tsx": 1,
   // The progress ring, drawn to the value.
   "progress/base-ui.tsx": 1,
   "progress/radix.tsx": 1,

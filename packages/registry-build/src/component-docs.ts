@@ -103,7 +103,7 @@ const motionTokenNames = new Set(
   ].map((token) => `--${token.name}`),
 );
 
-const momentNames = ["enter", "exit", "press", "indicator", "expand"];
+const momentNames = ["enter", "exit", "press", "indicator", "expand", "drag", "progress", "hover"];
 
 /** The moments an item.json lists, naming each token or moment that isn't one. */
 function readMoments(

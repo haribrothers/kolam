@@ -7,6 +7,7 @@ import {
   touchHitArea,
   touchTarget,
 } from "../../system/control";
+import { readMs, readSpring, springEasing, springReduced } from "../../system/spring";
 
 export const radioGroupStyles = tv({
   base: "flex gap-3",
@@ -88,4 +89,27 @@ export interface RadioGroupItemProps
   /** A line under the label. */
   description?: ReactNode;
   disabled?: boolean;
+}
+
+/**
+ * A ref for a radio's dot. When a radio is chosen its dot grows from --radio-pop-scale (1, none,
+ * by default) with --spring-bouncy, so it overshoots a little and settles; with reduced motion it
+ * fades in over --duration-fast instead. Only a radio the person chose pops, so a dot checked as
+ * the page loads just shows.
+ */
+export function popRadioDot(dot: HTMLElement | null): void {
+  const radio = dot?.parentElement;
+  if (!dot || !radio || typeof dot.animate !== "function") return;
+  if (!radio.contains(document.activeElement)) return;
+  const from = Number.parseFloat(getComputedStyle(dot).getPropertyValue("--radio-pop-scale"));
+  if (!Number.isFinite(from) || from >= 1) return;
+  if (springReduced(dot)) {
+    dot.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: readMs(dot, "--duration-fast", 120),
+      easing: "ease-out",
+    });
+    return;
+  }
+  const spring = springEasing(readSpring(dot, "--spring-bouncy", [400, 18]));
+  dot.animate([{ scale: from }, { scale: 1 }], spring);
 }

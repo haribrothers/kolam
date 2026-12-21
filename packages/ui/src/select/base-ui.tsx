@@ -2,6 +2,7 @@
 
 import { Select as BaseSelect } from "@base-ui/react/select";
 import { type ReactElement, useId, useMemo, useRef } from "react";
+import { highlightGlide } from "../../system/glide";
 import { Icon } from "../icon";
 import {
   collectLabels,
@@ -101,7 +102,10 @@ export function Select({
                 class: "min-w-(--anchor-width) max-w-(--available-width)",
               })}
             >
-              <BaseSelect.List className={styles.list({ class: "max-h-(--available-height)" })}>
+              <BaseSelect.List
+                ref={highlightGlide}
+                className={styles.list({ class: "max-h-(--available-height)" })}
+              >
                 {children}
               </BaseSelect.List>
             </BaseSelect.Popup>

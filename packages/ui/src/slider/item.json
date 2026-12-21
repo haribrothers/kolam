@@ -20,5 +20,8 @@
     "A range thumb stops at the other thumb's value.",
     "The value tooltip and the marks are hidden from screen readers, since the slider reports its value itself."
   ],
+  "moments": {
+    "drag": ["--slider-overdrag", "--slider-wake-opacity", "--spring-snappy"]
+  },
   "tokens": ["--slider-thumb-border-width"]
 }

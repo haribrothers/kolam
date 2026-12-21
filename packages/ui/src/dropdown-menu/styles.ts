@@ -11,7 +11,7 @@ export const dropdownMenuStyles = tv({
     // Enters with a fade, growing from --overlay-enter-scale (94 %) and sliding --overlay-enter-y
     // (4 px) away from the trigger; it leaves with a plain fade.
     popup: [
-      "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain p-1 text-foreground text-sm outline-none",
+      "z-(--z-modal) flex min-w-45 max-w-(--available-width) flex-col overflow-y-auto overscroll-contain p-1 text-foreground text-sm outline-none data-[glide]:relative data-[glide]:isolate",
       overlayRadius,
       overlaySurface,
       overlayEnter,
@@ -27,7 +27,7 @@ export const dropdownMenuStyles = tv({
     item: [
       "relative flex w-full min-w-0 cursor-default select-none items-center gap-2 rounded-badge px-2 py-1.5 text-start text-sm no-underline outline-none",
       "transition-colors duration-(--duration-fast) ease-standard",
-      "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
+      "data-highlighted:bg-hover in-data-[glide]:data-highlighted:bg-transparent data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "data-popup-open:bg-hover data-[state=open]:bg-hover",
       "max-sm:min-h-touch-min",
     ],

@@ -1,39 +1,8 @@
 "use client";
 
 import { RadioGroup } from "radix-ui";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { type SegmentedControlProps, segmentedControlStyles } from "./styles";
-
-/** Where the highlight sits: under the checked option, measured from the root. */
-function useIndicator(value: string) {
-  const rootRef = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<{ x: number; width: number } | null>(null);
-  const [animate, setAnimate] = useState(false);
-
-  // Measures again whenever the value changes.
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const measure = () => {
-      const checked = root.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]');
-      setBox(checked ? { x: checked.offsetLeft, width: checked.offsetWidth } : null);
-    };
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(root);
-    return () => observer.disconnect();
-  }, [value]);
-
-  // The first placement never slides; later moves do.
-  useEffect(() => {
-    if (!box || animate) return;
-    const frame = requestAnimationFrame(() => setAnimate(true));
-    return () => cancelAnimationFrame(frame);
-  }, [box, animate]);
-
-  return { rootRef, box, animate };
-}
+import { useRef, useState } from "react";
+import { type SegmentedControlProps, segmentedControlStyles, useSegmentIndicator } from "./styles";
 
 /** Switches between views of the same content, like Day, Week and Month. */
 export function SegmentedControl({
@@ -54,7 +23,7 @@ export function SegmentedControl({
   const latest = useRef(current);
   latest.current = current;
   const arrowMove = useRef(false);
-  const { rootRef, box, animate } = useIndicator(current);
+  const { rootRef, indicatorRef } = useSegmentIndicator(current, options);
   const styles = segmentedControlStyles({ size, fullWidth });
 
   if (process.env.NODE_ENV !== "production" && (options.length < 2 || options.length > 5)) {
@@ -89,11 +58,9 @@ export function SegmentedControl({
     >
       <span
         aria-hidden="true"
+        ref={indicatorRef}
         data-slot="segmented-control-indicator"
-        data-ready={box ? "" : undefined}
-        data-animate={animate ? "" : undefined}
         className={styles.indicator()}
-        style={box ? { width: box.width, translate: `${box.x}px 0` } : undefined}
       />
       {options.map((option) => (
         <RadioGroup.Item

@@ -1,0 +1,21 @@
+{
+  "name": "pulli-loader",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli loader",
+  "summary": "A row or a grid of kolam pulli dots that brighten from the faint text colour to the accent in a wave while work runs. It waits 300 ms before it appears and says \"Loading\" to screen readers.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "The wave keeps running at one third of its speed, so the wait still shows.",
+    "keywords": ["loader", "loading", "dots", "progress", "busy", "wave", "pulli", "kolam"]
+  },
+  "accessibility": [
+    "It is a status region that announces its label, Loading by default; the dots are hidden from screen readers.",
+    "It waits 300 ms before it appears, so work that ends sooner never shows or announces it.",
+    "With reduced motion the wave keeps running three times slower, marked as essential motion, so the wait is still visible.",
+    "It stops while off screen or in a hidden tab."
+  ]
+}

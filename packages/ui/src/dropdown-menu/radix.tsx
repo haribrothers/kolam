@@ -2,6 +2,7 @@
 
 import { ContextMenu, Menubar, DropdownMenu as RadixDropdownMenu } from "radix-ui";
 import { useContext, useEffect, useId, useRef, useState } from "react";
+import { highlightGlide } from "../../system/glide";
 import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
@@ -64,6 +65,7 @@ export function DropdownMenu({
       <RadixDropdownMenu.Portal container={container ?? undefined}>
         <RadixDropdownMenu.Content
           data-slot="dropdown-menu-popup"
+          ref={highlightGlide}
           side={side}
           align={align}
           sideOffset={4}
@@ -276,6 +278,7 @@ export function DropdownMenuSub({
       <Parts.Portal container={container ?? undefined}>
         <Parts.SubContent
           data-slot="dropdown-menu-sub-popup"
+          ref={highlightGlide}
           onFocusOutside={(event) => {
             if (!mounted.current) event.preventDefault();
           }}

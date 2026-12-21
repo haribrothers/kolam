@@ -22,7 +22,14 @@
     "The selected tab is marked with aria-selected."
   ],
   "moments": {
-    "indicator": ["--indicator-duration", "--indicator-ease"]
+    "indicator": [
+      "--indicator-duration",
+      "--indicator-ease",
+      "--indicator-stretch",
+      "--indicator-lead",
+      "--indicator-squash",
+      "--duration-fast"
+    ]
   },
   "tokens": [
     "--tabs-weight",
