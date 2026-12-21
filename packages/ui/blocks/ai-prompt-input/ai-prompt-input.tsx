@@ -338,9 +338,9 @@ export function AiPromptInput({
             placeholder={placeholder}
             disabled={disabled}
             submitOnModEnter={false}
-            role={mentions?.length ? "combobox" : undefined}
+            // A textarea can't take the combobox role, so it stays a text box that points at the
+            // list it fills and at the option the arrow keys are on.
             aria-autocomplete={mentions?.length ? "list" : undefined}
-            aria-expanded={mentions?.length ? listOpen : undefined}
             aria-controls={listOpen ? listId : undefined}
             aria-activedescendant={
               listOpen && highlighted ? `${listId}-${highlighted.id}` : undefined

@@ -146,9 +146,9 @@ export function AiFileTree({ files = fileTreeSample, onOpenFile, className }: Ai
       className={`flex min-w-0 flex-col overflow-hidden rounded-card border border-border bg-surface ${className ?? ""}`}
     >
       <header className="flex items-center justify-between gap-3 border-border border-b px-4 py-2.5">
-        <h3 className="font-medium text-foreground text-sm">
+        <h2 className="font-medium text-foreground text-sm">
           {files.length} {files.length === 1 ? "file" : "files"} changed
-        </h3>
+        </h2>
         <p className="font-mono text-xs tabular-nums">
           <span className="text-success-text">+{additions}</span>{" "}
           <span className="text-danger-text">−{deletions}</span>

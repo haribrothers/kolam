@@ -89,9 +89,9 @@ export function AiSubagent({
           <Icon name={icon} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <h3 id={headingId} className="font-medium text-foreground text-sm leading-5">
+          <h2 id={headingId} className="font-medium text-foreground text-sm leading-5">
             {name}
-          </h3>
+          </h2>
           <p className="text-muted-foreground text-xs leading-4">{task}</p>
         </div>
         {badge}

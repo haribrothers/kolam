@@ -64,9 +64,9 @@ export function AiConfirmation({
           <Icon name="alert-triangle" />
         </span>
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 id={titleId} className="font-semibold text-base text-foreground leading-snug">
+          <h2 id={titleId} className="font-semibold text-base text-foreground leading-snug">
             {title}
-          </h3>
+          </h2>
           <p className="text-muted-foreground text-xs">
             <span className="font-mono">{tool}</span> · needs your OK
           </p>

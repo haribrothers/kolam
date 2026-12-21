@@ -145,7 +145,8 @@ describe.each(primitiveNames)(
         name,
         <AiPromptInput onSubmit={onSubmit} attachments={[]} mentions={promptSample.mentions} />,
       );
-      const input = screen.getByRole("combobox") as HTMLTextAreaElement;
+      const input = screen.getByRole("textbox") as HTMLTextAreaElement;
+      expect(input).toHaveAttribute("aria-autocomplete", "list");
       await user.clear(input);
       await user.type(input, "Ask @as");
       const list = screen.getByRole("listbox", { name: "Mention" });

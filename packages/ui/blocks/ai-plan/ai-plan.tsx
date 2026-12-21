@@ -57,10 +57,10 @@ export function AiPlan({
     >
       <header className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-3">
-          <h3 className="min-w-0 font-semibold text-foreground text-sm">
+          <h2 className="min-w-0 font-semibold text-foreground text-sm">
             <span className="text-muted-foreground">Plan · </span>
             {title}
-          </h3>
+          </h2>
           <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
             {done} of {steps.length}
           </span>

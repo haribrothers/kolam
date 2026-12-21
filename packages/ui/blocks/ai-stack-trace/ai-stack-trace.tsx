@@ -44,9 +44,9 @@ export function AiStackTrace({
       <header className="flex items-start gap-2.5">
         <Icon name="alert-circle" className="mt-0.5 shrink-0 text-danger-text" />
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h3 className="break-words font-medium font-mono text-danger-text text-sm leading-snug">
+          <h2 className="break-words font-medium font-mono text-danger-text text-sm leading-snug">
             {error}
-          </h3>
+          </h2>
           <p className="text-muted-foreground text-xs">
             {where ? `In ${where} · ` : ""}
             {own.length} of {frames.length} frames from your code

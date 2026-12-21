@@ -74,10 +74,10 @@ export function AiTestResults({
       className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 ${className ?? ""}`}
     >
       <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <h3 className="me-auto flex items-center gap-2 font-semibold text-foreground text-sm">
+        <h2 className="me-auto flex items-center gap-2 font-semibold text-foreground text-sm">
           <Icon name="terminal" className="text-muted-foreground" />
           <span className="font-mono">{suite}</span>
-        </h3>
+        </h2>
         <div className="flex items-center gap-1.5">
           <Badge variant="success">
             <Icon name="circle-check" />

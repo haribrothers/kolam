@@ -95,7 +95,7 @@ export function AiAgentRouting({
       className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 ${className ?? ""}`}
     >
       <header className="flex flex-col gap-0.5">
-        <h3 className="font-semibold text-foreground text-sm">{title}</h3>
+        <h2 className="font-semibold text-foreground text-sm">{title}</h2>
         <p className="text-muted-foreground text-xs">
           Route · {names.size} {names.size === 1 ? "agent" : "agents"}
         </p>

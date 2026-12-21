@@ -27,6 +27,7 @@
     "./blocks/ai-agent-routing/sample-data": "./blocks/ai-agent-routing/sample-data.ts",
     "./blocks/ai-chat/sample-data": "./blocks/ai-chat/sample-data.ts",
     "./blocks/ai-message/sample-data": "./blocks/ai-message/sample-data.ts",
+    "./blocks/ai-prompt-input/sample-data": "./blocks/ai-prompt-input/sample-data.ts",
     "./blocks/ai-reasoning/sample-data": "./blocks/ai-reasoning/sample-data.ts",
     "./blocks/ai-terminal/sample-data": "./blocks/ai-terminal/sample-data.ts",
     "./blocks/*": "./blocks/*/*.tsx",

@@ -60,9 +60,9 @@ export function AiQueue({
       className={`flex min-w-0 flex-col gap-2 rounded-card border border-border bg-surface p-4 ${className ?? ""}`}
     >
       <header className="flex items-baseline justify-between gap-3">
-        <h3 id={headingId} className="font-semibold text-foreground text-sm">
+        <h2 id={headingId} className="font-semibold text-foreground text-sm">
           To do
-        </h3>
+        </h2>
         <span className="text-muted-foreground text-xs tabular-nums">{open.length} left</span>
       </header>
       {open.length > 0 ? (
