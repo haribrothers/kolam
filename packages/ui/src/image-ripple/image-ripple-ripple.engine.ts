@@ -3,7 +3,7 @@
 import { ripplePainter } from "./image-ripple.engine";
 
 /** The most drops at once. */
-const most = 24;
+const most = 12;
 
 // uDrops: each drop's middle, how far it is open and how far it turns, in px and radians, newest
 // first. uShape: how far round a drop the picture moves, as a share of its size, the shine and how
@@ -95,7 +95,7 @@ export const createRipple = ripplePainter<Pool>({
       push: number[] = [0, 0],
     ) => {
       if (pool.drops.length + rings > most) return;
-      const turn = (pool.drops.length % 2 ? 1 : -1) * look.swirl * 1.6;
+      const turn = (pool.drops.length % 2 ? 1 : -1) * look.swirl * 1.2;
       for (let ring = 0; ring < rings; ring++)
         pool.drops.unshift({
           x: sx,
@@ -109,7 +109,8 @@ export const createRipple = ripplePainter<Pool>({
         });
       pool.since = 0;
     };
-    const size = Math.min(look.brushSize * 0.5 * look.spread, width / 3) * look.strength;
+    const size =
+      Math.min(look.brushSize * 0.5 * look.spread, Math.min(width, height) / 6) * look.strength;
     if (!pool.opened) {
       pool.opened = true;
       swell(width / 2, height / 2, size * 1.2, look.rings + 1);
@@ -142,14 +143,15 @@ export const createRipple = ripplePainter<Pool>({
       );
     }
   },
-  press(pool, { look, x, y, width }, strong) {
-    const size = Math.min(look.brushSize * 0.5 * look.spread, width / 3) * look.strength;
+  press(pool, { look, x, y, width, height }, strong) {
+    const size =
+      Math.min(look.brushSize * 0.5 * look.spread, Math.min(width, height) / 6) * look.strength;
     const rings = Math.min(4, look.rings + (strong ? 1 : 0));
     const room = most - pool.drops.length;
     // A click always has room: the oldest drops make way, closing as they go.
     if (room < rings) pool.drops = pool.drops.slice(0, most - rings);
     const big = size * (strong ? look.clickStrength : 1);
-    const turn = look.swirl * 1.6;
+    const turn = look.swirl * 1.2;
     for (let ring = 0; ring < rings; ring++)
       pool.drops.unshift({
         x,
@@ -171,12 +173,14 @@ export const createRipple = ripplePainter<Pool>({
       return [drop.x, drop.y, drop.size * share, drop.spin * share];
     }).flat(),
     uCount: pool.drops.length,
-    uShape: [0.9, look.glint, look.tintAmount],
+    uShape: [0.5, look.glint, look.tintAmount],
+    // The folds are smooth marbled paper: a light fringe on them, not a split.
+    uFringe: look.fringe / 3,
   }),
   busy: (pool) => pool.drops.length > 0,
-  // Every pixel walks back through each drop, so the pool is drawn at fewer pixels; its folds
-  // are soft and keep their look.
-  detail: (look) => (look.quality === "low" ? 0.35 : look.quality === "high" ? 0.75 : 0.5),
+  // Every pixel walks back through each drop, so the pool is drawn at fewer pixels, but not so few
+  // that its thin bands break into dots.
+  detail: (look) => (look.quality === "low" ? 0.5 : look.quality === "high" ? 1 : 0.75),
   bounds(pool) {
     let [left, top, right, bottom] = [1e9, 1e9, -1e9, -1e9];
     for (const drop of pool.drops) {

@@ -13,15 +13,19 @@ void main() {
   vec2 a = p - uLens.xy;
   float r = length(a);
   float f = smoothstep(1.0, 0.0, r / uLens.w) * uLens.z * uStrength;
-  vec2 d = uWarp.z < 0.5 ? a * 0.5 * f : uWarp.z < 1.5 ? -a * 0.3 * f
-    : a - mat2(cos(1.3 * f), sin(1.3 * f), -sin(1.3 * f), cos(1.3 * f)) * a;
+  // A ball of glass: the letters under it swell to twice their size and round off, and those at
+  // its rim melt down a little. A pinch draws them in; a swirl turns them.
+  float k = f * f * (3.0 - 2.0 * f);
+  vec2 d = uWarp.z < 0.5 ? a * 0.62 * k + vec2(0.0, 10.0 * k * (1.0 - k) * uStrength)
+    : uWarp.z < 1.5 ? -a * 0.6 * k
+    : a - mat2(cos(2.2 * k), sin(2.2 * k), -sin(2.2 * k), cos(2.2 * k)) * a;
   float w = 6.2832 / uWarp.y;
   d += uWarp.x * vec2(sin(p.y * w + uTime * 0.9), sin(p.x * w * 0.7 + uTime * 0.7 + 1.3));
   for (int i = 0; i < 3; i++) if (uRings[i].z > 0.0) {
     vec2 b = p - uRings[i].xy;
     float g = length(b) - uRings[i].z * 380.0;
     // A wide swell, so the letters it passes bow rather than shiver.
-    d += b / max(length(b), 1.0) * 28.0 * uStrength * exp(-g * g / 1800.0) * (1.0 - uRings[i].z / 1.4);
+    d += b / max(length(b), 1.0) * 44.0 * uStrength * exp(-g * g / 3200.0) * (1.0 - uRings[i].z / 1.4);
   }
   vec4 c = bent(p, d);
   float edge = clamp(length(vec2(dFdx(c.a), dFdy(c.a))) * 1.5, 0.0, 1.0);

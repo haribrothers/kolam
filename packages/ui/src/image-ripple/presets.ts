@@ -51,6 +51,10 @@ export const imageRipplePresets = {
   signboard: {
     target: "text",
     text: "Vanakkam",
+    strength: 1.4,
+    bendSize: 180,
+    fringe: 0.4,
+    warp: 0.2,
   },
   "cinema-hoarding": {
     target: "text",
