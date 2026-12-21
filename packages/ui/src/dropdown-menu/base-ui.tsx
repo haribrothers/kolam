@@ -3,6 +3,7 @@
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { type MouseEvent, useContext } from "react";
+import { highlightGlide } from "../../system/glide";
 import { Icon } from "../icon";
 import { Kbd } from "../kbd";
 import {
@@ -61,6 +62,7 @@ export function DropdownMenu({
           <Menu.Popup
             dir={direction}
             data-slot="dropdown-menu-popup"
+            ref={highlightGlide}
             className={styles.popup({
               class: [styles.drawerPopup(), "max-h-(--available-height)", className],
             })}
@@ -284,6 +286,7 @@ export function DropdownMenuSub({
           <Menu.Popup
             dir={direction}
             data-slot="dropdown-menu-sub-popup"
+            ref={highlightGlide}
             className={styles.popup({
               class: [styles.subLayer(), "max-h-(--available-height)", className],
             })}

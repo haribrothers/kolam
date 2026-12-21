@@ -19,6 +19,7 @@ import {
   useToastHeights,
   useToastRecords,
   useToastRegion,
+  useToastTimerBar,
   useToastTimers,
   VISIBLE_TOASTS,
 } from "./styles";
@@ -126,6 +127,7 @@ function Item({
       <ToastBody
         record={record}
         behind={index > 0 && !expanded}
+        paused={expanded}
         measure={measure}
         title={
           <RadixToast.Title data-slot="toast-title" className={styles.title()}>
@@ -197,14 +199,17 @@ export function Toast({ title, description, variant = "default", action, classNa
 function ToastBody({
   record,
   behind = false,
+  paused = false,
   measure,
   title,
   description,
   action,
   close,
 }: {
-  record: { variant: ToastVariant };
+  record: { variant: ToastVariant; duration?: number; updateKey?: number };
   behind?: boolean;
+  /** The timers are paused, so the timer bar waits too. */
+  paused?: boolean;
   measure?: (element: HTMLElement | null) => void;
   title: ReactNode;
   description: ReactNode;
@@ -212,8 +217,14 @@ function ToastBody({
   close: ReactNode;
 }) {
   const styles = toastStyles({ variant: record.variant });
+  const timer = useToastTimerBar(
+    record.duration ?? Number.POSITIVE_INFINITY,
+    record.updateKey ?? 0,
+    paused,
+  );
   return (
     <div ref={measure} data-behind={behind ? "" : undefined} className={styles.content()}>
+      <span ref={timer} aria-hidden="true" data-slot="toast-timer" className={styles.timer()} />
       <span data-slot="toast-icon" className={styles.icon()}>
         <VariantIcon variant={record.variant} spin={styles.spin()} />
       </span>

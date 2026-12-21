@@ -1,7 +1,7 @@
 "use client";
 
 import { NumberField as BaseNumberField } from "@base-ui/react/number-field";
-import { type KeyboardEvent, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { Icon } from "../icon";
 import { type NumberFieldProps, numberFieldStyles } from "./styles";
 
@@ -55,6 +55,16 @@ export function NumberField({
   const [uncontrolled, setUncontrolled] = useState<number | null>(defaultValue ?? null);
   const current = value === undefined ? uncontrolled : value;
   const styles = numberFieldStyles({ size, unit: Boolean(unit) });
+  // The scrub label moves one step per --scrub-step-distance (4 px by default) of drag.
+  const scrubRef = useRef<HTMLSpanElement>(null);
+  const [stepDistance, setStepDistance] = useState(4);
+  useLayoutEffect(() => {
+    if (!scrub || !scrubRef.current) return;
+    const distance = Number.parseFloat(
+      getComputedStyle(scrubRef.current).getPropertyValue("--scrub-step-distance"),
+    );
+    if (Number.isFinite(distance) && distance > 0) setStepDistance(distance);
+  }, [scrub]);
 
   const change = (next: number | null) => {
     setUncontrolled(next);
@@ -98,7 +108,12 @@ export function NumberField({
       className={styles.root({ className })}
     >
       {labelElement && scrub ? (
-        <BaseNumberField.ScrubArea data-slot="number-field-scrub" className={styles.scrub()}>
+        <BaseNumberField.ScrubArea
+          ref={scrubRef}
+          data-slot="number-field-scrub"
+          pixelSensitivity={stepDistance}
+          className={styles.scrub()}
+        >
           {labelElement}
         </BaseNumberField.ScrubArea>
       ) : (

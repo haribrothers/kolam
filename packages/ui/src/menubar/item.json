@@ -23,6 +23,7 @@
   ],
   "moments": {
     "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
-    "exit": ["--duration-base"]
+    "exit": ["--duration-base"],
+    "indicator": ["--highlight-glide-duration", "--ease-standard"]
   }
 }

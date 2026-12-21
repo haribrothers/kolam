@@ -1,7 +1,7 @@
 "use client";
 
 import { Meter as BaseMeter } from "@base-ui/react/meter";
-import { levelMessage, type MeterProps, meterLevel, meterStyles } from "./styles";
+import { levelMessage, type MeterProps, meterLevel, meterStyles, useMeterWave } from "./styles";
 
 /**
  * A measurement within a known range, such as storage used or seats taken; not task progress.
@@ -27,6 +27,7 @@ export function Meter({
   const styles = meterStyles({ level });
   const shown = valueText ?? `${value} of ${max}`;
   const spoken = message ? `${shown}, ${message}` : shown;
+  const wave = useMeterWave(value);
   return (
     <BaseMeter.Root
       data-slot="meter"
@@ -48,7 +49,9 @@ export function Meter({
         </div>
       ) : null}
       <BaseMeter.Track className={styles.track()}>
-        <BaseMeter.Indicator data-slot="meter-indicator" className={styles.indicator()} />
+        <BaseMeter.Indicator data-slot="meter-indicator" className={styles.indicator()}>
+          <span ref={wave} aria-hidden="true" data-slot="meter-wave" className={styles.wave()} />
+        </BaseMeter.Indicator>
       </BaseMeter.Track>
       {message ? (
         <span data-slot="meter-message" className={styles.message()}>

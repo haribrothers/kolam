@@ -1,4 +1,11 @@
-import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  createElement,
+  isValidElement,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  useState,
+} from "react";
 import { tv } from "tailwind-variants";
 import { overlayEnter } from "../../system/motion";
 
@@ -19,6 +26,8 @@ export const tooltipStyles = tv({
     popup: [
       "z-(--z-tooltip) flex max-w-60 items-center gap-2 rounded-badge bg-primary px-2 py-1 font-medium text-primary-foreground text-xs",
       overlayEnter,
+      // Opened inside the warm window, it shows at once with no enter animation.
+      "data-[instant]:transition-none",
     ],
     // The keys read as quiet text on the tooltip's fill ("Search ⌘K"), not as boxed key caps.
     shortcut: [
@@ -69,4 +78,41 @@ export function triggerElement(child: ReactNode, wrapperClass: string): ReactEle
     },
     child,
   );
+}
+
+/** When a tooltip last closed, across every tooltip on the page. */
+let lastClosedAt = Number.NEGATIVE_INFINITY;
+
+/**
+ * A tooltip's open state with the warm window: when another tooltip closed less than
+ * --tooltip-warm-window ago (0 ms, off, by default), pointing at this trigger opens it at once,
+ * with no delay and no enter animation (`instant`). Controlled `open` still wins.
+ */
+export function useWarmTooltip(
+  open: boolean | undefined,
+  defaultOpen: boolean | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined,
+) {
+  const [inner, setInner] = useState(defaultOpen ?? false);
+  const [instant, setInstant] = useState(false);
+  const shown = open ?? inner;
+  const change = (next: boolean) => {
+    if (!next) {
+      lastClosedAt = performance.now();
+      setInstant(false);
+    }
+    setInner(next);
+    if (next !== shown) onOpenChange?.(next);
+  };
+  const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
+    const value = getComputedStyle(event.currentTarget)
+      .getPropertyValue("--tooltip-warm-window")
+      .trim();
+    const number = Number.parseFloat(value);
+    const warmMs = value.endsWith("ms") ? number : number * 1000;
+    if (shown || !(warmMs > 0) || performance.now() - lastClosedAt > warmMs) return;
+    setInstant(true);
+    change(true);
+  };
+  return { shown, instant, change, onPointerEnter };
 }

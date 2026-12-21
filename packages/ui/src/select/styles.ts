@@ -54,10 +54,10 @@ export const selectStyles = tv({
       "max-sm:shadow-[shadow:var(--overlay-scrim-shadow,0_0_0_100vmax_var(--scrim))]",
       "max-sm:before:mx-auto max-sm:before:mb-2 max-sm:before:block max-sm:before:h-1 max-sm:before:w-10 max-sm:before:shrink-0 max-sm:before:rounded-full max-sm:before:bg-border",
     ],
-    list: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none",
+    list: "min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain outline-none data-[glide]:relative data-[glide]:isolate",
     item: [
       "relative flex w-full cursor-default select-none items-center gap-2 rounded-badge py-1.5 ps-8 pe-3 text-sm outline-none",
-      "data-highlighted:bg-hover data-disabled:pointer-events-none data-disabled:text-faint-foreground",
+      "data-highlighted:bg-hover in-data-[glide]:data-highlighted:bg-transparent data-disabled:pointer-events-none data-disabled:text-faint-foreground",
       "max-sm:min-h-touch-min",
     ],
     itemBody: "flex min-w-0 flex-col",

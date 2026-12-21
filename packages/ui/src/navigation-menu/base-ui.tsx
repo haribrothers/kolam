@@ -10,6 +10,7 @@ import {
   NavigationMenuPlace,
   type NavigationMenuProps,
   navigationMenuStyles,
+  useNavIndicator,
 } from "./styles";
 
 const styles = navigationMenuStyles();
@@ -27,8 +28,10 @@ export function NavigationMenu({
   chevrons = false,
   className,
 }: NavigationMenuProps) {
+  const { rootRef, indicatorRef } = useNavIndicator();
   return (
     <BaseNavigationMenu.Root
+      ref={rootRef}
       defaultValue={defaultValue}
       aria-label={ariaLabel}
       data-slot="navigation-menu"
@@ -62,6 +65,7 @@ export function NavigationMenu({
               <BaseNavigationMenu.Link
                 href={item.href}
                 aria-current={item.active ? "page" : undefined}
+                data-slot="navigation-menu-row-link"
                 className={styles.trigger()}
               >
                 {item.label}
@@ -70,6 +74,12 @@ export function NavigationMenu({
           </BaseNavigationMenu.Item>
         ))}
       </BaseNavigationMenu.List>
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        data-slot="navigation-menu-indicator"
+        className={styles.indicator()}
+      />
       <BaseNavigationMenu.Portal container={container ?? undefined}>
         <BaseNavigationMenu.Positioner
           side="bottom"
