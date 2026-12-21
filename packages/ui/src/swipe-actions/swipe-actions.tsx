@@ -194,9 +194,9 @@ export function SwipeActions(props: SwipeActionsProps) {
               ) : null}
               <DropdownMenuItem
                 variant={action.destructive ? "destructive" : "default"}
-                // Base UI calls onClick and Radix onSelect, by pointer or keyboard alike.
-                onClick={action.onSelect}
-                onSelect={action.onSelect}
+                // Base UI calls onClick and Radix onSelect, by pointer or keyboard alike. Spread,
+                // so the installed item, which knows only its own primitive's prop, still accepts it.
+                {...{ onClick: action.onSelect, onSelect: action.onSelect }}
               >
                 {action.label}
               </DropdownMenuItem>

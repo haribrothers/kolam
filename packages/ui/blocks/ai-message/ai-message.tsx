@@ -138,7 +138,11 @@ export const AiMessage = memo(function AiMessage({
   const code = (source: string, language?: string) => (
     <CodeBlock code={source} language={language} size="sm" />
   );
-  const lastText = parts.findLastIndex((part) => part.type === "text");
+  // A plain loop, not findLastIndex, so apps that compile for ES2022 still type-check.
+  let lastText = -1;
+  parts.forEach((part, index) => {
+    if (part.type === "text") lastText = index;
+  });
   const reasoning = parts.find((part) => part.type === "reasoning");
   // Reasoning still streams while no text or step has come after it.
   const thinking = streaming && reasoning !== undefined && parts.at(-1)?.type === "reasoning";
