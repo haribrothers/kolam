@@ -10,12 +10,15 @@ const most = 24;
 // much colour the water has.
 const fragment = `
 uniform vec4 uDrops[${most}];
+uniform float uCount;
 uniform vec3 uShape;
 void main() {
   vec2 p = here();
   vec2 q = p;
   float water = 0.0, shine = 0.0, edge = 0.0;
   for (int i = 0; i < ${most}; i++) {
+    // Only the drops there are; the rest of the list is empty.
+    if (float(i) >= uCount) break;
     vec4 d = uDrops[i];
     if (d.z <= 0.5) continue;
     vec2 a = q - d.xy;
@@ -167,9 +170,13 @@ export const createRipple = ripplePainter<Pool>({
       const share = open(drop);
       return [drop.x, drop.y, drop.size * share, drop.spin * share];
     }).flat(),
+    uCount: pool.drops.length,
     uShape: [0.9, look.glint, look.tintAmount],
   }),
   busy: (pool) => pool.drops.length > 0,
+  // Every pixel walks back through each drop, so the pool is drawn at fewer pixels; its folds
+  // are soft and keep their look.
+  detail: (look) => (look.quality === "low" ? 0.35 : look.quality === "high" ? 0.75 : 0.5),
   bounds(pool) {
     let [left, top, right, bottom] = [1e9, 1e9, -1e9, -1e9];
     for (const drop of pool.drops) {
