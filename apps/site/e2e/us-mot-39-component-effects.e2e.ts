@@ -7,6 +7,20 @@ const playground = (page: Page) => page.getByTestId("effect-playground");
 const stage = (page: Page) => page.getByTestId("effect-stage");
 const button = (page: Page, name: string) => stage(page).getByRole("button", { name, exact: true });
 
+/** Picks `option` in the control named `label`: a select or a row of segments. */
+async function choose(page: Page, label: string, option: string) {
+  const rail = await showRail(page, "Props");
+  const select = rail.getByRole("combobox", { name: label });
+  if ((await select.count()) > 0) {
+    await select.click();
+    await page.getByRole("option", { name: option }).click();
+  } else
+    await rail
+      .getByRole("radiogroup", { name: label })
+      .getByRole("radio", { name: option })
+      .click();
+}
+
 async function openEffect(page: Page, name: string) {
   await page.goto(`/interactions/${name}`);
   await expect(playground(page)).toHaveAttribute("data-ready", "");
@@ -51,17 +65,20 @@ test.describe("US-MOT-39 Magnetic", () => {
     page,
   }) => {
     await openEffect(page, "magnetic");
-    const rail = await showRail(page, "Props");
-    await rail.getByRole("combobox", { name: "Direction" }).click();
-    await page.getByRole("option", { name: "Away from it" }).click();
+    await choose(page, "Direction", "Away from it");
     await expectCode(page, "--magnetic-direction: away;");
     const start = button(page, "Get started");
-    const box = await pointBeside(page, start, -6);
+    await pointBeside(page, start, 8);
     await expect.poll(async () => (await drift(start)).x).toBeLessThan(0);
-    expect(Math.abs((await drift(start)).x)).toBeLessThan(6);
-    // The pointer is still over the button, so a click lands on it.
-    const at = await start.boundingBox();
-    expect(box.x + box.width - 6).toBeLessThan((at?.x ?? 0) + (at?.width ?? 0));
+    expect(Math.abs((await drift(start)).x)).toBeLessThanOrEqual(6);
+    // Reaching for it, the lean eases off at its edge, so the pointer lands on the button.
+    const box = await pointBeside(page, start, -4);
+    await expect.poll(async () => Math.abs((await drift(start)).x)).toBeLessThan(1);
+    const under = await page.evaluate(
+      (point) => document.elementFromPoint(point.x, point.y)?.closest("button")?.textContent,
+      { x: box.x + box.width - 4, y: box.y + box.height / 2 },
+    );
+    expect(under).toBe("Get started");
     await start.focus();
     await page.keyboard.press("Tab");
     expect((await drift(button(page, "Book a demo"))).x).toBe(0);
@@ -157,9 +174,7 @@ test.describe("US-MOT-39 Focus glow", () => {
     page,
   }) => {
     await openEffect(page, "focus-glow");
-    const rail = await showRail(page, "Props");
-    await rail.getByRole("combobox", { name: "Style" }).click();
-    await page.getByRole("option", { name: "Brackets" }).click();
+    await choose(page, "Style", "Brackets");
     await expectCode(page, "--focus-glow-style: brackets;");
     await stage(page).getByRole("button", { name: "Subscribe" }).focus();
     await page.keyboard.press("Tab");

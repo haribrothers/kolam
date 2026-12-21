@@ -153,4 +153,20 @@ describe("US-MOT-39 edge-blur", () => {
     expect(root).not.toHaveAttribute("data-edge-blur");
     expect(root.querySelectorAll('[data-slot="edge-blur"]')).toHaveLength(0);
   });
+
+  it("turns still when reduced motion is asked for around a scroll area already on the page", async () => {
+    const { container } = render(
+      <div data-testid="around">
+        <ScrollArea className="h-50" aria-label="Notes">
+          <p>Long notes</p>
+        </ScrollArea>
+      </div>,
+    );
+    const root = container.querySelector('[data-slot="scroll-area"]') as HTMLElement;
+    scrolled(container.querySelector('[data-slot="scroll-area-viewport"]') as HTMLElement, 0);
+    stop = edgeBlur.install();
+    expect(root).not.toHaveAttribute("data-edge-blur-still");
+    (container.firstElementChild as HTMLElement).setAttribute("data-reduced-motion", "always");
+    await vi.waitFor(() => expect(root).toHaveAttribute("data-edge-blur-still"));
+  });
 });

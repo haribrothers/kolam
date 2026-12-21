@@ -44,14 +44,14 @@ test.describe("US-MOT-10 Rangoli bloom", () => {
     const playing = await petals(page);
     const rings = [0, 1, 2].map((ring) => playing.filter((petal) => petal.ring === ring));
     expect(rings.map((ring) => ring.length)).toEqual([8, 8, 8]);
-    const stagger = await page.evaluate(() =>
-      Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--stagger")),
-    );
-    const trace = await page.evaluate(() =>
-      Number.parseFloat(
-        getComputedStyle(document.documentElement).getPropertyValue("--duration-trace"),
-      ),
-    );
+    // A token in ms, written in ms or s.
+    const token = (name: string) =>
+      page.evaluate((property) => {
+        const value = getComputedStyle(document.documentElement).getPropertyValue(property).trim();
+        return Number.parseFloat(value) * (/\ds$/.test(value) && !value.endsWith("ms") ? 1000 : 1);
+      }, name);
+    const stagger = await token("--stagger");
+    const trace = await token("--duration-trace");
     // Each ring starts one stagger after the one inside it.
     const starts = rings.map((ring) =>
       Math.min(...ring.flatMap((p) => p.animations.map((a) => a.delay))),

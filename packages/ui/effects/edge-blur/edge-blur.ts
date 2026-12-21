@@ -168,6 +168,14 @@ export const edgeBlur = defineEffect({
       for (const record of records) {
         // A change inside a scroll area may change how much there is to scroll.
         if (record.target instanceof Element && record.target.closest(target)) return soon();
+        // Reduced motion or the direction changed around a scroll area.
+        if (
+          record.type === "attributes" &&
+          record.target instanceof Element &&
+          record.target.querySelector(target)
+        ) {
+          return soon();
+        }
         for (const node of [...record.addedNodes, ...record.removedNodes]) {
           if (node instanceof Element && (node.matches(target) || node.querySelector(target))) {
             return soon();
