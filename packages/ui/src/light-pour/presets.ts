@@ -49,7 +49,7 @@ export const lightPourPresets = {
     brightness: 1.1,
     streaks: 2,
     specks: 0.7,
-    dotTexture: 1,
+    dotTexture: 0.6,
     flow: 1.6,
   },
 } as const satisfies Record<NonNullable<LightPourProps["preset"]>, Partial<LightPourProps>>;

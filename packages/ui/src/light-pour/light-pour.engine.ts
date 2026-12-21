@@ -60,8 +60,9 @@ void main() {
   float core = bell(d / w) * inBeam * down * ray;
   // A coloured glow some 60 px across round the core, all the way up, and the top of the box
   // above the beam lit by it.
-  float glow = (0.55 * bell(d / (w * 3.0 + 0.004)) + 0.4 * exp(-ad / (0.022 * sqrt(wide)))) * smoothstep(-0.05, 0.004, above) * shown(p.y) * down * ray;
-  glow += 0.3 * exp(-p.y / 0.2) * exp(-ad / 0.3) * shown(0.0);
+  float glow = (0.55 * bell(d / (w * 3.0 + 0.004)) + 0.4 * exp(-ad / (0.02 * pow(wide, 0.8)))) * smoothstep(-0.05, 0.004, above) * shown(p.y) * down * ray;
+  // On a light page it fades sooner, so the page isn't washed over.
+  glow += 0.3 * exp(-p.y / (uDark > 0.5 ? 0.2 : 0.08)) * exp(-ad / (uDark > 0.5 ? 0.3 : 0.12)) * shown(0.0);
   // Where it lands it blooms: a fan of light above the card, as wide as it and a third of the
   // box high, brightest where the beam strikes.
   float spanAll = max(r - l, 0.05);
@@ -108,7 +109,7 @@ void main() {
     // Soft clouds of lit smoke in a band round the beam: a slowly rising, swirled noise.
     vec2 q = vec2(d * 4.5, p.y * 2.2 - uTime * 0.08);
     float n = soft(q + 1.4 * vec2(soft(q * 1.3, 6), soft(q * 1.1 + 3.0, 7)), 5);
-    smoke = smoothstep(0.25, 0.7, n) * exp(-ad / 0.15) * smoothstep(-0.15, -0.02, above) * down * shown(p.y) * uPour.y * (uDark > 0.5 ? 2.4 : 0.8);
+    smoke = smoothstep(0.25, 0.7, n) * exp(-ad / (uDark > 0.5 ? 0.15 : 0.06)) * smoothstep(-0.15, -0.02, above) * down * shown(p.y) * uPour.y * (uDark > 0.5 ? 2.4 : 0.8);
   }
   // The dots of a faint texture in the glow, a few px apart.
   vec2 g = p * uBox / 5.0;
@@ -119,14 +120,14 @@ void main() {
   ivec3 cell = ivec3(ivec2(floor(sg)), 11);
   float own = rnd(cell);
   vec2 spot = vec2(rnd(cell + ivec3(0, 0, 1)), rnd(cell + ivec3(0, 0, 2))) * 0.7 + 0.15;
-  float size = 0.07 + 0.08 * rnd(cell + ivec3(0, 0, 3));
+  float size = 0.08 + 0.09 * rnd(cell + ivec3(0, 0, 3));
   float speck = smoothstep(size, size * 0.25, length(fract(sg) - spot)) * step(1.0 - 0.3 * uPour.z * uAir.w, own);
-  speck *= (0.55 + 0.45 * sin(uTime * (0.8 + own) * 2.0 + own * 50.0)) * clamp((glow + haze + sheet + fringe) * 2.2, 0.0, 1.0);
+  speck *= (0.55 + 0.45 * sin(uTime * (0.8 + own) * 2.0 + own * 50.0)) * clamp((glow + haze + sheet + fringe + smoke) * 2.2, 0.0, 1.0);
   vec2 hand = p - uPointer.xy;
   float near = exp(-dot(hand, hand) / (uReach * uReach * 2.0)) * min(uPointer.z, 1.5);
   softLight *= 1.0 + 0.9 * near;
   float hot = clamp(core + trumpet + line + 0.6 * bend + 0.4 * rim + 0.5 * bloom * bloom, 0.0, 1.0);
-  float light = (core * 1.2 + trumpet * 1.3 + line * 2.0 + bend * 1.1 + rim + softLight + speck * (1.4 + 2.0 * near)) * uAir.z;
+  float light = (core * 1.2 + trumpet * 1.3 + line * 2.0 + bend * 1.1 + rim + softLight + speck * (2.2 + 2.0 * near)) * uAir.z;
   light *= 1.0 - 0.9 * hush(p * uBox);
   // Nothing falls on the card: it stays dark and sharp under its own content.
   light *= smoothstep(-0.0015, 0.0015, card);
