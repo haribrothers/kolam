@@ -13,10 +13,10 @@ export function SendFlightDemo() {
         Thanks, the new theme looks great on the phone too.
       </p>
       <div className="flex items-center justify-between gap-3">
-        <label className="flex items-center gap-2 text-muted-foreground text-sm">
-          <Switch checked={online} onCheckedChange={setOnline} />
-          Online
-        </label>
+        <span className="flex items-center gap-2 text-muted-foreground text-sm">
+          <Switch id="send-flight-online" checked={online} onCheckedChange={setOnline} />
+          <label htmlFor="send-flight-online">Online</label>
+        </span>
         <SendFlight
           data-testid="send-flight"
           onSend={() =>

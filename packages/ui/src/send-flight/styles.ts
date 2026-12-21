@@ -10,7 +10,8 @@ export const sheetShapes = {
   plane: "polygon(36% 10%,64% 46%,70% 50%,64% 54%,36% 90%,44% 50%)",
 } as const;
 
-export const sendFlightKeyframes = "@keyframes send-flight-in{from{opacity:0;transform:scale(.94)}}";
+export const sendFlightKeyframes =
+  "@keyframes send-flight-in{from{opacity:0;transform:scale(.94)}}";
 
 export const sendFlightStyles = tv({
   slots: {

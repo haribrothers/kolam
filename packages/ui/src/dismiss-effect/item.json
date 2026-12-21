@@ -10,7 +10,17 @@
     "family": "feedback",
     "tags": ["3d"],
     "reducedMotion": "The item fades out, and the gap closes at once.",
-    "keywords": ["dismiss", "delete", "remove", "close", "shred", "crumple", "tear", "card", "notification"]
+    "keywords": [
+      "dismiss",
+      "delete",
+      "remove",
+      "close",
+      "shred",
+      "crumple",
+      "tear",
+      "card",
+      "notification"
+    ]
   },
   "accessibility": [
     "It is started only by a button inside it (any element marked data-dismiss), never by a gesture alone.",

@@ -17,8 +17,8 @@ function recordAnimations() {
 }
 
 afterEach(() => {
-  // biome-ignore lint/performance/noDelete: jsdom has none of its own to restore.
-  delete (Element.prototype as Partial<Element>).animate;
+  // jsdom has none of its own to restore.
+  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 const flush = () => act(async () => {});
@@ -45,7 +45,9 @@ describe("US-MOT-63 DismissEffect", () => {
     expect((await axe(container)).violations).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
     // Eight strips, each a copy of the card clipped to its share.
-    const strips = calls.filter((call) => String(call.element.getAttribute("style")).includes("inset("));
+    const strips = calls.filter((call) =>
+      String(call.element.getAttribute("style")).includes("inset("),
+    );
     expect(strips).toHaveLength(8);
     expect(String(strips.at(-1)?.keyframes.at(-1)?.transform)).toContain("rotateX(");
     await flush();
@@ -64,7 +66,9 @@ describe("US-MOT-63 DismissEffect", () => {
     calls = recordAnimations();
     render(<Notice style="tear" />);
     fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
-    const halves = calls.filter((call) => String(call.element.getAttribute("style")).includes("polygon("));
+    const halves = calls.filter((call) =>
+      String(call.element.getAttribute("style")).includes("polygon("),
+    );
     expect(halves).toHaveLength(2);
     await flush();
   });

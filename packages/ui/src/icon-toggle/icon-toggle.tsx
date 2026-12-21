@@ -54,12 +54,16 @@ function playOn(stack: HTMLElement, burst: HTMLElement | null) {
 /** Turning off: the fill shrinks away quickly under the outline. */
 function playOff(stack: HTMLElement) {
   for (const running of stack.getAnimations({ subtree: true })) running.cancel();
-  stack
-    .querySelector<HTMLElement>("[data-part=filled]")
-    ?.animate([{ transform: "scale(1)", opacity: 1 }, { transform: "scale(.6)", opacity: 0 }], {
+  stack.querySelector<HTMLElement>("[data-part=filled]")?.animate(
+    [
+      { transform: "scale(1)", opacity: 1 },
+      { transform: "scale(.6)", opacity: 0 },
+    ],
+    {
       duration: tokenMs(stack, "--duration-fast", 120),
       easing: tokenEase(stack, "--ease-exit"),
-    });
+    },
+  );
 }
 
 /**
@@ -111,13 +115,17 @@ export function IconToggle(props: IconToggleProps) {
         </span>
         {burst ? (
           <span ref={dots} className={styles.burst()}>
-            <svg data-part="halo" viewBox="0 0 24 24" className="absolute inset-0 opacity-0">
+            <svg
+              data-part="halo"
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              className="absolute inset-0 opacity-0"
+            >
               <circle cx={12} cy={12} r={11} fill="none" stroke="var(--k-fill)" strokeWidth={1.5} />
             </svg>
             {Array.from({ length: dotCount }, (_, at) => (
               <span
                 // The dots never move or change order, so their place is their key.
-                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed ring of dots.
                 key={at}
                 data-part="dot"
                 className="absolute top-1/2 left-1/2 -mt-[2px] -ml-[2px] size-1 rounded-full bg-(--k-fill) opacity-0 even:bg-[color-mix(in_oklab,var(--k-fill)_60%,var(--chart-2,var(--accent)))]"

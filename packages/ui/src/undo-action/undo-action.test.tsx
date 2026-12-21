@@ -17,7 +17,9 @@ describe("US-MOT-62 UndoAction", () => {
     const undo = screen.getByRole("button", { name: "Undo" });
     expect(undo).toHaveAccessibleDescription("Theme deleted");
     expect(screen.getByRole("status")).toHaveTextContent("Theme deleted");
-    expect(container.querySelector("[data-motion-essential] svg circle[pathLength]")).not.toBeNull();
+    expect(
+      container.querySelector("[data-motion-essential] svg circle[pathLength]"),
+    ).not.toBeNull();
     expect((await axe(container)).violations).toEqual([]);
   });
 

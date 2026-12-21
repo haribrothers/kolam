@@ -99,7 +99,6 @@ export function UndoAction(props: UndoActionProps) {
       clearInterval(tick);
       run.cancel();
     };
-    // biome-ignore lint/correctness/useExhaustiveDependencies: leave reads the latest callbacks.
   }, [duration]);
 
   // Once it has left, it removes itself after its exit.
@@ -124,6 +123,7 @@ export function UndoAction(props: UndoActionProps) {
   if (gone) return null;
   const styles = undoActionStyles();
   return (
+    // biome-ignore lint/a11y/noStaticElementInteractions: the pointer or focus inside only pauses the countdown.
     <div
       {...rest}
       ref={shareRef(own, ref)}
@@ -152,7 +152,7 @@ export function UndoAction(props: UndoActionProps) {
         onClick={() => leave("undo")}
       >
         <span className={styles.ring()} aria-hidden="true" data-motion-essential="">
-          <svg viewBox="0 0 24 24" className="-rotate-90 size-full">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="-rotate-90 size-full">
             <circle cx={12} cy={12} r={radius} className={styles.track()} />
             <circle
               ref={ring}

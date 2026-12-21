@@ -6,7 +6,8 @@ export const dismissEffectStyles = tv({
     root: "relative",
     item: "data-leaving:invisible",
     // The pieces fall in perspective, above what follows the item.
-    pieces: "pointer-events-none absolute inset-0 z-10 overflow-visible [perspective:var(--perspective)]",
+    pieces:
+      "pointer-events-none absolute inset-0 z-10 overflow-visible [perspective:var(--perspective)]",
   },
 });
 

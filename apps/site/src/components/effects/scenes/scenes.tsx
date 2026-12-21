@@ -75,6 +75,7 @@ import {
 } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
+import { interactionScenes } from "./interaction-scenes";
 
 /**
  * Each effect in a small made-up product scene, about 4:3, using the effect's own component. A
@@ -1025,6 +1026,7 @@ export interface GalleryScene {
 
 /** Every effect's gallery scene, by registry item name. */
 export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
+  ...interactionScenes,
   // A wave crosses the field and every dot is at rest again.
   "pulli-field": { Scene: PulliScene, plays: 3000 },
   // One whole loop of the six wordmarks (--duration-loop each), back where it started.

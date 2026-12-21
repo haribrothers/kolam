@@ -42,7 +42,11 @@ function shred(item: HTMLElement, layer: HTMLElement, strips: number) {
       [
         { transform: "translate3d(0,0,0) rotateX(0) rotateZ(0)", opacity: 1 },
         // The cut: each strip steps down as if fed through, then drops.
-        { transform: `translate3d(0,${height * 0.06}px,0) rotateZ(${turn * 0.1}deg)`, opacity: 1, offset: 0.25 },
+        {
+          transform: `translate3d(0,${height * 0.06}px,0) rotateZ(${turn * 0.1}deg)`,
+          opacity: 1,
+          offset: 0.25,
+        },
         {
           transform: `translate3d(${wobble(at + 9) * 24}px,${height * 1.15}px,-40px) rotateX(${50 + wobble(at + 3) * 25}deg) rotateZ(${turn}deg)`,
           opacity: 0,
@@ -60,8 +64,18 @@ function shred(item: HTMLElement, layer: HTMLElement, strips: number) {
 
 /** Twelve corners round the item's edge, then the crinkled ball they gather into. */
 const edge = [
-  [0, 0], [33, 0], [66, 0], [100, 0], [100, 33], [100, 66],
-  [100, 100], [66, 100], [33, 100], [0, 100], [0, 66], [0, 33],
+  [0, 0],
+  [33, 0],
+  [66, 0],
+  [100, 0],
+  [100, 33],
+  [100, 66],
+  [100, 100],
+  [66, 100],
+  [33, 100],
+  [0, 100],
+  [0, 66],
+  [0, 33],
 ] as const;
 const ball = edge.map((_, at) => {
   const angle = (at / edge.length) * Math.PI * 2 - Math.PI * 0.75;
@@ -79,7 +93,16 @@ function crumple(item: HTMLElement, layer: HTMLElement) {
   const crush = piece.animate(
     [
       { clipPath: polygon(edge), transform: "scale(1) rotate(0)" },
-      { clipPath: polygon(edge.map(([x, y], at) => [x * 0.8 + 10 + wobble(at) * 3, y * 0.8 + 10 + wobble(at + 5) * 3])), transform: "scale(.82) rotate(-6deg)", offset: 0.35 },
+      {
+        clipPath: polygon(
+          edge.map(([x, y], at) => [
+            x * 0.8 + 10 + wobble(at) * 3,
+            y * 0.8 + 10 + wobble(at + 5) * 3,
+          ]),
+        ),
+        transform: "scale(.82) rotate(-6deg)",
+        offset: 0.35,
+      },
       { clipPath: polygon(ball), transform: "scale(.42) rotate(24deg)" },
     ],
     { duration: slow, easing: tokenEase(layer, "--ease-in-out"), fill: "forwards" },
@@ -112,13 +135,22 @@ function tear(item: HTMLElement, layer: HTMLElement) {
     return half.animate(
       [
         { transform: "translate3d(0,0,0) rotateZ(0) rotateY(0)", opacity: 1 },
-        { transform: `translate3d(${sign * 6}px,-2px,0) rotateZ(${sign * 3}deg)`, opacity: 1, offset: 0.2 },
+        {
+          transform: `translate3d(${sign * 6}px,-2px,0) rotateZ(${sign * 3}deg)`,
+          opacity: 1,
+          offset: 0.2,
+        },
         {
           transform: `translate3d(${sign * 56}px,${height * 1.05}px,0) rotateZ(${sign * 22}deg) rotateY(${sign * -35}deg)`,
           opacity: 0,
         },
       ],
-      { duration: slow * 1.5, delay: side * 40, easing: "cubic-bezier(.4,0,.7,.4)", fill: "forwards" },
+      {
+        duration: slow * 1.5,
+        delay: side * 40,
+        easing: "cubic-bezier(.4,0,.7,.4)",
+        fill: "forwards",
+      },
     );
   });
 }
@@ -161,22 +193,35 @@ export function DismissEffect(props: DismissEffectProps) {
     const animates = typeof own.animate === "function";
     const fast = tokenMs(box, "--duration-fast", 120);
     if (still || !animates) {
-      if (animates) await allEnded([own.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast, fill: "forwards" })]);
+      if (animates)
+        await allEnded([
+          own.animate([{ opacity: 1 }, { opacity: 0 }], { duration: fast, fill: "forwards" }),
+        ]);
     } else {
       setLeaving(true);
       await allEnded(
-        style === "crumple" ? crumple(own, pieces) : style === "tear" ? tear(own, pieces) : shred(own, pieces, strips),
+        style === "crumple"
+          ? crumple(own, pieces)
+          : style === "tear"
+            ? tear(own, pieces)
+            : shred(own, pieces, strips),
       );
     }
     pieces.replaceChildren();
     if (collapse && animates && !still) {
       const height = box.offsetHeight;
       await allEnded([
-        box.animate([{ height: `${height}px`, opacity: 1 }, { height: "0px", opacity: 0 }], {
-          duration: tokenMs(box, "--duration-base", 200),
-          easing: tokenEase(box, "--ease-standard"),
-          fill: "forwards",
-        }),
+        box.animate(
+          [
+            { height: `${height}px`, opacity: 1 },
+            { height: "0px", opacity: 0 },
+          ],
+          {
+            duration: tokenMs(box, "--duration-base", 200),
+            easing: tokenEase(box, "--ease-standard"),
+            fill: "forwards",
+          },
+        ),
       ]);
     }
     if (collapse) box.hidden = true;
@@ -188,7 +233,8 @@ export function DismissEffect(props: DismissEffectProps) {
   const clicked = (event: MouseEvent<HTMLDivElement>) => {
     onClick?.(event);
     const trigger = (event.target as Element).closest("[data-dismiss]");
-    if (trigger && event.currentTarget.contains(trigger) && !trigger.matches(":disabled")) dismiss();
+    if (trigger && event.currentTarget.contains(trigger) && !trigger.matches(":disabled"))
+      dismiss();
   };
 
   const styles = dismissEffectStyles();

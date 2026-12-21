@@ -10,7 +10,18 @@
     "family": "feedback",
     "tags": ["kolam"],
     "reducedMotion": "It changes state with a fade, and the working line turns at one third of its speed.",
-    "keywords": ["status", "progress", "loading", "success", "error", "done", "spinner", "check", "kolam", "line art"]
+    "keywords": [
+      "status",
+      "progress",
+      "loading",
+      "success",
+      "error",
+      "done",
+      "spinner",
+      "check",
+      "kolam",
+      "line art"
+    ]
   },
   "accessibility": [
     "Its label is announced once through a polite live region each time it changes; the drawing is hidden from screen readers.",

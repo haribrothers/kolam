@@ -11,7 +11,17 @@
     "family": "feedback",
     "tags": [],
     "reducedMotion": "It changes at once: the icon is filled or not, with no pop and no dots.",
-    "keywords": ["like", "heart", "favourite", "star", "bookmark", "save", "bell", "follow", "toggle"]
+    "keywords": [
+      "like",
+      "heart",
+      "favourite",
+      "star",
+      "bookmark",
+      "save",
+      "bell",
+      "follow",
+      "toggle"
+    ]
   },
   "accessibility": [
     "It is a toggle button named by its label, and aria-pressed says whether it is on; the pop and the dots are hidden from screen readers.",

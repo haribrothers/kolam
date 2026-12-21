@@ -18,7 +18,10 @@ export const controls = z.object({
     .multipleOf(1000)
     .default(5000)
     .meta({ label: "Undo for", group: "Countdown", unit: "ms" }),
-  showSeconds: z.boolean().default(false).meta({ label: "Seconds in the ring", group: "Countdown" }),
+  showSeconds: z
+    .boolean()
+    .default(false)
+    .meta({ label: "Seconds in the ring", group: "Countdown" }),
   color: z
     .enum(colorTokens)
     .default("accent")

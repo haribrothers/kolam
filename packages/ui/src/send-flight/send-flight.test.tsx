@@ -62,21 +62,21 @@ describe("US-MOT-63 SendFlight", () => {
 
   it("folds into a paper plane and flies off, hidden from screen readers", async () => {
     const calls: Keyframe[][] = [];
-    Element.prototype.animate = function (keyframes: Keyframe[]) {
+    Element.prototype.animate = ((keyframes: Keyframe[]) => {
       calls.push(keyframes);
       return { cancel() {}, finished: Promise.resolve() } as unknown as Animation;
-    } as never;
+    }) as never;
     Element.prototype.getAnimations = (() => []) as never;
     render(<SendFlight onSend={() => undefined} />);
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     await flush();
     await flush();
     expect(calls[0]?.[1]).toEqual({ clipPath: expect.stringContaining("70% 50%") });
-    expect(calls.some((frames) => String(frames.at(-1)?.transform).includes("rotate(-32deg)"))).toBe(
-      true,
-    );
-    // biome-ignore lint/performance/noDelete: jsdom has none of its own to restore.
-    delete (Element.prototype as Partial<Element>).animate;
+    expect(
+      calls.some((frames) => String(frames.at(-1)?.transform).includes("rotate(-32deg)")),
+    ).toBe(true);
+    // jsdom has none of its own to restore.
+    Reflect.deleteProperty(Element.prototype, "animate");
   });
 
   it("returns to its label after the done label has stayed", async () => {
@@ -106,7 +106,7 @@ describe("US-MOT-63 SendFlight", () => {
     await flush();
     expect(screen.getByRole("button", { name: /Sent/ })).toHaveFocus();
     expect(animate).not.toHaveBeenCalled();
-    // biome-ignore lint/performance/noDelete: jsdom has none of its own to restore.
-    delete (Element.prototype as Partial<Element>).animate;
+    // jsdom has none of its own to restore.
+    Reflect.deleteProperty(Element.prototype, "animate");
   });
 });

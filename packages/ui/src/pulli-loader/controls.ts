@@ -4,10 +4,7 @@ import { z } from "zod";
 import { colorTokens } from "../../system/color.ts";
 
 export const controls = z.object({
-  layout: z
-    .enum(["row", "grid"])
-    .default("row")
-    .meta({ label: "Layout", group: "Dots" }),
+  layout: z.enum(["row", "grid"]).default("row").meta({ label: "Layout", group: "Dots" }),
   dots: z.number().int().min(3).max(9).default(5).meta({ label: "Dots", group: "Dots" }),
   size: z
     .literal([40, 24, 64])

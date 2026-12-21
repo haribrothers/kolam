@@ -18,8 +18,8 @@ function recordAnimations() {
 }
 
 afterEach(() => {
-  // biome-ignore lint/performance/noDelete: jsdom has none of its own to restore.
-  delete (Element.prototype as Partial<Element>).animate;
+  // jsdom has none of its own to restore.
+  Reflect.deleteProperty(Element.prototype, "animate");
 });
 
 describe("US-MOT-63 IconToggle", () => {

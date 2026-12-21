@@ -58,15 +58,21 @@ export function SendFlight(props: SendFlightProps) {
     const ease = tokenEase(owner, "--ease-standard");
     const mirror = getComputedStyle(owner).direction === "rtl" ? -1 : 1;
     node.style.clipPath = sheetShapes.plane;
-    const fold = node.animate(
-      [{ clipPath: sheetShapes.flat }, { clipPath: sheetShapes.plane }],
-      { duration: base * 1.4, easing: ease, fill: "forwards" },
-    );
+    const fold = node.animate([{ clipPath: sheetShapes.flat }, { clipPath: sheetShapes.plane }], {
+      duration: base * 1.4,
+      easing: ease,
+      fill: "forwards",
+    });
     // Folded, the plane bobs a little while it waits for the send to finish.
     await ended(fold);
     const bob = node.animate(
       [{ transform: "translateY(0)" }, { transform: "translateY(-2px) rotate(-2deg)" }],
-      { duration: base * 2, direction: "alternate", iterations: Number.POSITIVE_INFINITY, easing: ease },
+      {
+        duration: base * 2,
+        direction: "alternate",
+        iterations: Number.POSITIVE_INFINITY,
+        easing: ease,
+      },
     );
     const ok = await sending;
     bob.cancel();
@@ -76,8 +82,15 @@ export function SendFlight(props: SendFlightProps) {
       flight === "rise"
         ? [
             { transform: "translate(0,0) rotate(0)", opacity: 1 },
-            { transform: `translate(${x(0.35)},-6px) rotate(${mirror * -8}deg)`, opacity: 1, offset: 0.3 },
-            { transform: `translate(${x(1.6)},-${width * 0.9}px) rotate(${mirror * -32}deg) scale(.5)`, opacity: 0 },
+            {
+              transform: `translate(${x(0.35)},-6px) rotate(${mirror * -8}deg)`,
+              opacity: 1,
+              offset: 0.3,
+            },
+            {
+              transform: `translate(${x(1.6)},-${width * 0.9}px) rotate(${mirror * -32}deg) scale(.5)`,
+              opacity: 0,
+            },
           ]
         : [
             { transform: "translate(0,0)", opacity: 1 },
@@ -86,8 +99,15 @@ export function SendFlight(props: SendFlightProps) {
           ];
     const drop = [
       { transform: "translate(0,0) rotate(0)", opacity: 1 },
-      { transform: `translate(${x(0.08)},-4px) rotate(${mirror * -6}deg)`, opacity: 1, offset: 0.25 },
-      { transform: `translate(${x(0.16)},${width * 0.45}px) rotate(${mirror * 50}deg)`, opacity: 0 },
+      {
+        transform: `translate(${x(0.08)},-4px) rotate(${mirror * -6}deg)`,
+        opacity: 1,
+        offset: 0.25,
+      },
+      {
+        transform: `translate(${x(0.16)},${width * 0.45}px) rotate(${mirror * 50}deg)`,
+        opacity: 0,
+      },
     ];
     await ended(
       node.animate(ok ? away : drop, {
@@ -124,8 +144,7 @@ export function SendFlight(props: SendFlightProps) {
     if (ok && hold > 0) timer.current = setTimeout(() => setPhase("ready"), hold);
   };
 
-  const shown =
-    phase === "sent" ? doneLabel : phase === "failed" ? retryLabel : label;
+  const shown = phase === "sent" ? doneLabel : phase === "failed" ? retryLabel : label;
   const styles = sendFlightStyles();
   return (
     <Button
@@ -135,6 +154,8 @@ export function SendFlight(props: SendFlightProps) {
         if (typeof ref === "function") ref(node);
         else if (ref) ref.current = node;
       }}
+      // Named by what it shows, so the announcement inside isn't read into its name.
+      aria-label={rest["aria-label"] ?? shown}
       data-send-flight={phase}
       data-flight={flying ? "" : undefined}
       aria-disabled={phase === "sending" || undefined}
