@@ -10,6 +10,8 @@ import type { PowderDriftLook } from "./styles";
 /** The most balls, whatever the count asks for, and how full of balls the box may be. */
 const mostBalls = 300;
 const fullest = 0.5;
+/** How long a new box takes to fill from above, in seconds of its own time. */
+const pourSeconds = 4;
 /** One step of the simulation, and the smaller steps it takes for contacts. */
 const step = 1 / 60;
 const inner = 2;
@@ -112,6 +114,8 @@ void main() {
     t = pow(max(dot(n, normalize(vToLamp - vec3(0, 0, 1))), 0.0), 50.0);
     c += uLampColor * vMore.y * (max(dot(n, vToLamp), 0.0) * base * 1.1 + t);
   }
+  // A ball still falling into a new box is faint, and grows solid as it comes to rest.
+  a *= 1.0 - kind;
   o = vec4(c * a, a);
 }`;
 
@@ -132,6 +136,8 @@ interface Box {
   pushed: string[];
   hand: number[];
   shake: number;
+  /** Seconds since the box was filled from above; it doesn't count once the balls have settled. */
+  pour: number;
 }
 
 const start = (): Box => ({
@@ -148,6 +154,7 @@ const start = (): Box => ({
   pushed: [],
   hand: [0, 0],
   shake: 0,
+  pour: Number.POSITIVE_INFINITY,
 });
 
 type Scene = { settings: PowderDriftLook; width: number; height: number; coarse: boolean };
@@ -170,7 +177,7 @@ const fill = (box: Box, look: PowderDriftLook, wide: number, coarse: boolean, po
   const n = countOf(look, wide, coarse);
   const { small, large } = sizes(look);
   const deep = look.boxDepth;
-  Object.assign(box, start(), { key: box.key });
+  Object.assign(box, start(), { key: box.key, pour: poured ? 0 : Number.POSITIVE_INFINITY });
   for (let i = 0; i < n; i++) {
     const r = small + (large - small) * scatter(i, 3);
     box.r.push(r);
@@ -407,6 +414,7 @@ const paintBox = (gl: WebGL2RenderingContext) => {
           }
         }
         if (asked) {
+          box.pour += Math.min(seconds, 0.1) * look.speed;
           clock += Math.min(seconds, 0.1) * look.speed;
           while (clock >= step) {
             move(box, look, wide, hand);
@@ -462,6 +470,11 @@ const paintBox = (gl: WebGL2RenderingContext) => {
         }
         at++;
       };
+      // While the box fills, a fast ball is drawn faint, so a light page doesn't flicker as dark
+      // balls fall through it. It is solid at rest, and after the pour this ends.
+      const pouring = Math.min(1, Math.max(0, (pourSeconds - box.pour) / 0.6));
+      const faintOf = (i: number) =>
+        pouring * Math.min(0.8, Math.hypot(box.vx[i] ?? 0, box.vy[i] ?? 0) / 3);
       const above = (i: number) => 1 - (y[i] ?? 0) - (r[i] ?? 0);
       const floorOf = (i: number) => Math.max(0, 1 - above(i) / ((r[i] ?? 1) * 0.8));
       // Only a ball near the floor casts a shadow that shows.
@@ -486,7 +499,7 @@ const paintBox = (gl: WebGL2RenderingContext) => {
           const fade = k === 0 && now.waves.length === 3 ? Math.max(0, 1 - newest / 0.48) : 1;
           lit += Math.exp(-((front / 0.07) ** 2)) * Math.max(0, 1 - wave.age / 2.4) * fade;
         }
-        put(i, 0, Math.min(1.5, lit) * look.lightStrength, floorOf(i));
+        put(i, faintOf(i), Math.min(1.5, lit) * look.lightStrength, floorOf(i));
       }
       if (!lampDone) putLamp();
       sheet.put(numbers, row * texels, numbers.length / (row * texels * 4));
