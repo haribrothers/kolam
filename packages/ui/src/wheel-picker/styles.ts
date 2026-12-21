@@ -15,8 +15,8 @@ export const wheelPickerStyles = tv({
     // The rows fade out where the wheel turns away; a mask reads only how opaque its colour is.
     drum: "absolute inset-0 [perspective:var(--perspective)] [transform-style:preserve-3d] [mask-image:linear-gradient(transparent,var(--foreground)_32%,var(--foreground)_68%,transparent)]",
     option: [
-      "absolute inset-x-0 top-1/2 -mt-[calc(var(--k-row)/2)] flex h-(--k-row) items-center justify-center px-3 text-base text-muted-foreground tabular-nums [backface-visibility:hidden]",
-      "aria-selected:font-medium aria-selected:text-foreground",
+      "absolute inset-x-0 top-1/2 -mt-[calc(var(--k-row)/2)] flex h-(--k-row) items-center justify-center px-3 text-base text-muted-foreground tabular-nums [backface-visibility:hidden] before:content-[attr(data-label)]",
+      "data-selected:font-medium data-selected:text-foreground",
     ],
   },
   variants: {
@@ -25,7 +25,7 @@ export const wheelPickerStyles = tv({
       lines: {
         band: "rounded-none border-border border-y bg-transparent",
       },
-      accent: { band: "bg-accent-subtle", option: "aria-selected:text-accent-text" },
+      accent: { band: "bg-accent-subtle", option: "data-selected:text-accent-text" },
     },
   },
   defaultVariants: { highlight: "band" },

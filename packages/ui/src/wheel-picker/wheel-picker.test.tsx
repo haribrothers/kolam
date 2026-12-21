@@ -31,6 +31,12 @@ function Months(props: Partial<Parameters<typeof WheelPicker>[0]>) {
 const wheel = () => screen.getByRole("listbox", { name: "Month" });
 const selected = () => screen.getByRole("option", { selected: true });
 
+/** The row of the drum that is seen for an option; the drum itself is hidden from assistive tech. */
+const row = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>("[data-slot=wheel-picker] [aria-hidden] > div")].find(
+    (node) => node.dataset.label === name,
+  ) as HTMLElement;
+
 describe("US-MOT-64 WheelPicker", () => {
   it("is a listbox with the selected option, and the selected option is its active descendant", async () => {
     const { container } = render(<Months />);
@@ -88,12 +94,12 @@ describe("US-MOT-64 WheelPicker", () => {
         <Months />
       </MotionConfig>,
     );
-    const march = screen.getByRole("option", { name: "March" });
-    const april = screen.getByRole("option", { name: "April" });
+    const march = row("March");
+    const april = row("April");
     expect(march.style.transform).toMatch(/^rotateX\(0deg\) translateZ\(/);
     expect(april.style.transform).toMatch(/^rotateX\(-30deg\)/);
     // Rows beyond the five shown are not drawn.
-    expect(screen.getByRole("option", { name: "December" }).style.opacity).toBe("0");
+    expect(row("December").style.opacity).toBe("0");
   });
 
   it("snaps a drag to the nearest option and tells the caller once it settles", () => {
@@ -124,9 +130,7 @@ describe("US-MOT-64 WheelPicker", () => {
     );
     await userEvent.tab();
     await userEvent.keyboard("{ArrowDown}");
-    expect(screen.getByRole("option", { name: "April" }).style.transform).toMatch(
-      /^rotateX\(0deg\)/,
-    );
+    expect(row("April").style.transform).toMatch(/^rotateX\(0deg\)/);
   });
 
   it("shows 3 to 9 rows", () => {

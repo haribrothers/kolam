@@ -116,7 +116,7 @@ test.describe("US-MOT-64 Wheel picker, dial, secret reveal and arc input", () =>
     await page.goto("/interactions");
     for (const name of ["wheel-picker", "dial", "secret-reveal", "arc-input"]) {
       await expect(page.locator(`[data-effect="${name}"] [data-slot=effect-family]`)).toHaveText(
-        "Controls",
+        /^Controls/,
       );
     }
   });

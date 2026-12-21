@@ -9,15 +9,16 @@ export const slideToConfirmKeyframes =
 
 export const slideToConfirmStyles = tv({
   slots: {
-    root: "relative flex w-full flex-col items-center gap-3 select-none [-webkit-touch-callout:none]",
+    root: "relative flex w-full flex-col items-center gap-3 select-none",
     track:
-      "relative w-full overflow-hidden transition-[background-color] duration-(--duration-slow) ease-standard",
+      // Only the change to done fades; the colour a theme sets on arrival shows at once.
+      "relative w-full overflow-hidden transition-none in-data-[phase=done]:transition-colors duration-(--duration-slow) ease-standard",
     ring: "pointer-events-none absolute inset-0 border border-(--k-danger) [border-radius:inherit]",
     trail: "absolute inset-y-0 start-0 [border-radius:inherit]",
     label: "absolute inset-0 flex items-center justify-center gap-2 pe-4 font-medium text-base",
     fade: "flex min-w-0 items-center gap-2 animate-[slide-confirm-in_var(--duration-fast)_var(--ease-standard)_both]",
     handle: [
-      "absolute flex touch-none items-center justify-center transition-[background-color,color] duration-(--duration-slow) ease-standard",
+      "absolute flex touch-none items-center justify-center transition-none aria-disabled:transition-colors duration-(--duration-slow) ease-standard",
       "cursor-grab active:cursor-grabbing aria-disabled:cursor-progress",
       focusRing,
     ],

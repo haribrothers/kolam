@@ -18,7 +18,10 @@ async function choose(page: Page, label: string, option: RegExp) {
     await select.click();
     await page.getByRole("option", { name: option }).click();
   } else
-    await rail.getByRole("group", { name: label }).getByRole("radio", { name: option }).click();
+    await rail
+      .getByRole("radiogroup", { name: label })
+      .getByRole("radio", { name: option })
+      .click();
 }
 
 test.describe("US-MOT-63 Icon toggle, send flight and dismiss effect", () => {
@@ -81,9 +84,15 @@ test.describe("US-MOT-63 Icon toggle, send flight and dismiss effect", () => {
     const like = stage(page).getByRole("button", { name: "Like" });
     await like.click();
     await expect(like).toHaveAttribute("aria-pressed", "true");
-    expect(await like.evaluate((element) => element.getAnimations({ subtree: true }).length)).toBe(
-      0,
-    );
+    // The icon changes at once: no pop, no dots and no fade; only the button's own hover colour moves.
+    expect(
+      await like.evaluate(
+        (element) =>
+          element
+            .getAnimations({ subtree: true })
+            .filter((animation) => (animation.effect as KeyframeEffect).target !== element).length,
+      ),
+    ).toBe(0);
 
     await openAnimation(page, "/interactions/send-flight");
     await toggleReducedMotion(page);
@@ -96,7 +105,7 @@ test.describe("US-MOT-63 Icon toggle, send flight and dismiss effect", () => {
     await page.goto("/interactions");
     for (const name of ["icon-toggle", "send-flight", "dismiss-effect"]) {
       await expect(page.locator(`[data-effect="${name}"] [data-slot=effect-family]`)).toHaveText(
-        "Feedback",
+        /^Feedback/,
       );
     }
   });

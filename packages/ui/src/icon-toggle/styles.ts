@@ -8,7 +8,8 @@ export const iconToggleStyles = tv({
     root: "group/icon-toggle aria-pressed:bg-transparent aria-pressed:hover:bg-hover",
     stack: "relative grid place-items-center [&>*]:[grid-area:1/1]",
     outline: [
-      "text-muted-foreground transition-[opacity,color] duration-(--duration-fast) ease-standard",
+      // With reduced motion the icon changes at once.
+      "text-muted-foreground transition-[opacity,color] duration-(--duration-fast) ease-standard in-data-still:transition-none",
       "group-hover/icon-toggle:text-foreground group-aria-pressed/icon-toggle:opacity-0",
     ],
     // The filled copy: the accent over its own outline.

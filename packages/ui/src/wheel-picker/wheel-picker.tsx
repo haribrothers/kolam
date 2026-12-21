@@ -321,23 +321,34 @@ export function WheelPicker(props: WheelPickerProps) {
       onWheel={onWheel}
     >
       <span aria-hidden="true" className={styles.band()} />
-      <div className={styles.drum()}>
+      {/* The drum is what is seen; its far rows fade on purpose, so it is hidden from assistive
+          tech, which reads the plain list of options beside it, and its words are drawn by CSS
+          rather than written into the page twice. */}
+      <div aria-hidden="true" className={styles.drum()}>
         {options.map((option, index) => (
           <div
             key={keyOf(option)}
             ref={(node) => {
               rows.current[index] = node;
             }}
-            id={optionId(index)}
-            role="option"
-            tabIndex={-1}
-            aria-selected={index === chosen}
+            data-selected={index === chosen ? "" : undefined}
+            data-label={labelOf(option)}
             className={styles.option()}
-          >
-            {labelOf(option)}
-          </div>
+          />
         ))}
       </div>
+      {options.map((option, index) => (
+        <div
+          key={keyOf(option)}
+          id={optionId(index)}
+          role="option"
+          tabIndex={-1}
+          aria-selected={index === chosen}
+          className="sr-only"
+        >
+          {labelOf(option)}
+        </div>
+      ))}
     </div>
   );
 }

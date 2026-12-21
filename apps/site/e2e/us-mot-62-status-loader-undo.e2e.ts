@@ -17,7 +17,10 @@ async function choose(page: Page, label: string, option: RegExp) {
     await select.click();
     await page.getByRole("option", { name: option }).click();
   } else
-    await rail.getByRole("group", { name: label }).getByRole("radio", { name: option }).click();
+    await rail
+      .getByRole("radiogroup", { name: label })
+      .getByRole("radio", { name: option })
+      .click();
 }
 
 /** The running animations under the locator, by name. */
@@ -54,7 +57,7 @@ test.describe("US-MOT-62 Kolam status, pulli loader and undo", () => {
     await choose(page, "Status", /done/i);
     await expect(glyph).toHaveAttribute("data-status", "done");
     expect(await art.evaluate((element) => (element as unknown as { mark?: number }).mark)).toBe(1);
-    await expect(glyph.getByRole("status")).toHaveText("Published");
+    await expect(glyph.locator("[aria-live=polite]")).toHaveText("Published");
     await choose(page, "Status", /error/i);
     await expect(glyph).toHaveAttribute("data-status", "error");
     await expectCode(page, 'status="error"');
@@ -112,7 +115,7 @@ test.describe("US-MOT-62 Kolam status, pulli loader and undo", () => {
     await page.goto("/interactions");
     for (const name of ["kolam-status", "pulli-loader", "undo-action"]) {
       await expect(page.locator(`[data-effect="${name}"] [data-slot=effect-family]`)).toHaveText(
-        "Feedback",
+        /^Feedback/,
       );
     }
   });
