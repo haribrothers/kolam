@@ -47,6 +47,7 @@ import { NumberRoll } from "@internal/ui/components/number-roll";
 import { Pattern } from "@internal/ui/components/pattern";
 import { PerspectiveGrid } from "@internal/ui/components/perspective-grid";
 import { PetalDrift } from "@internal/ui/components/petal-drift";
+import { PosterTwist } from "@internal/ui/components/poster-twist";
 import { PowderDrift } from "@internal/ui/components/powder-drift";
 import { PulliField } from "@internal/ui/components/pulli-field";
 import { PulliNetwork } from "@internal/ui/components/pulli-network";
@@ -65,7 +66,13 @@ import { Typewriter } from "@internal/ui/components/typewriter";
 import { ZariBands } from "@internal/ui/components/zari-bands";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
-import { heroSample, pourSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
+import {
+  heroSample,
+  morphSlides,
+  posterSamples,
+  pourSample,
+  sampleLogos,
+} from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
 
@@ -332,14 +339,34 @@ function ImageRippleScene() {
   );
 }
 
-/** A gallery's photos, melting from one to the next when the card plays. */
+/** A studio's slides, each on its own ground, pulled in under a bend of glass. */
 function ImageMorphScene() {
   return (
     <span className="absolute inset-0 flex items-center justify-center p-6">
       <ImageMorph
-        images={sampleImages.slice(5, 9)}
-        label="Photos"
+        images={morphSlides}
+        transition="bend"
+        label="Slides"
+        tabIndex={-1}
         className="h-full w-full rounded-card"
+      />
+    </span>
+  );
+}
+
+/** A film festival's posters, wringing in and out of a column as the card plays. */
+function PosterTwistScene() {
+  return (
+    <span className="absolute inset-0 flex items-center justify-center">
+      <PosterTwist
+        items={posterSamples}
+        label="Posters"
+        tabIndex={-1}
+        speed={1}
+        width={180}
+        height={220}
+        gap={16}
+        className="h-full w-full"
       />
     </span>
   );
@@ -1022,6 +1049,7 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "ember-field": { Scene: EmberFieldScene, plays: 7000 },
   "image-ripple": { Scene: ImageRippleScene, plays: 5000 },
   "image-morph": { Scene: ImageMorphScene, plays: 5000 },
+  "poster-twist": { Scene: PosterTwistScene, plays: 8000 },
   spectrum: { Scene: SpectrumScene, plays: 7000 },
   "light-corridor": { Scene: LightCorridorScene, plays: 7000 },
   "glow-orb": { Scene: GlowOrbScene, plays: 7000 },

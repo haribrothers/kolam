@@ -4,14 +4,28 @@
   "version": "0.1.0",
   "status": "internal",
   "title": "Image ripple",
-  "summary": "An image or a heading that ripples like water under the pointer and settles within about a second, drawn with WebGL2 over the real image or text.",
+  "summary": "An image that answers the pointer in three styles, a pool whose swells fold the picture like marbled paper, square blocks that step out of line, or a card whose edges tear and heal, or a heading that bends like glass. Drawn with WebGL2 over the real image or text, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
   "uses": ["background"],
   "meta": {
     "family": "showpieces",
     "tags": ["webgl"],
-    "reducedMotion": "Shows the plain image or text.",
-    "keywords": ["image", "ripple", "water", "distortion", "hover", "text", "webgl"]
+    "reducedMotion": "Shows the plain image or text. The pointer and clicks do nothing.",
+    "keywords": [
+      "image",
+      "ripple",
+      "water",
+      "marbling",
+      "distortion",
+      "hover",
+      "grid",
+      "tiles",
+      "torn paper",
+      "glass",
+      "text",
+      "lens",
+      "webgl"
+    ]
   },
   "accessibility": [
     "The real image, with its alt text, or the real text is always in the page; the ripple is drawn over it and hidden from screen readers.",

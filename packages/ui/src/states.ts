@@ -95,6 +95,7 @@ import { PetalDriftStates } from "./petal-drift/petal-drift.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
+import { PosterTwistStates } from "./poster-twist/poster-twist.states";
 import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
@@ -243,6 +244,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
+  "poster-twist": PosterTwistStates,
   "powder-drift": PowderDriftStates,
   progress: ProgressStates,
   "prompt-input": PromptInputStates,

@@ -48,6 +48,17 @@ export const sampleImages: readonly SampleImage[] = [
   ["aurora", "A cabin under the aurora"],
 ].map(([name, alt]) => ({ src: `/samples/images/${name}.webp`, alt: alt as string }));
 
+/** The slideshow's slides: four sample photos, each with a title and a ground of its own. */
+export const morphSlides = [
+  ["Cliff walk", "chart-2"],
+  ["Slow rooms", "chart-4"],
+  ["Black sand", "chart-3"],
+  ["Fern season", "chart-1"],
+].map(([title, ground], at) => ({ ...(sampleImages[5 + at] as SampleImage), title, ground }));
+
+/** The poster column's six sample photos. */
+export const posterSamples = [0, 4, 3, 9, 1, 8].map((at) => sampleImages[at] as SampleImage);
+
 /** The headline and lead over a background, marked `data-quiet` so they stay readable. */
 export const heroSample = { title: "Ship faster", body: "Parts that follow your tokens." };
 
@@ -189,9 +200,21 @@ const rippled = {
 const morphed = {
   declarations: list(
     "images",
-    sampleImages.slice(5, 9).map((image) => `{ src: "${image.src}", alt: "${image.alt}" }`),
+    morphSlides.map(
+      (one) =>
+        `{ src: "${one.src}", alt: "${one.alt}", title: "${one.title}", ground: "${one.ground}" }`,
+    ),
   ),
   fixed: ["images={images}", 'label="Photos"'],
+};
+
+/** A column of the stage's photos. */
+const posters = {
+  declarations: list(
+    "posters",
+    posterSamples.map((image) => `{ src: "${image.src}", alt: "${image.alt}" }`),
+  ),
+  fixed: ["items={posters}", 'label="Posters"'],
 };
 
 /** Beam lines join elements by their refs, so its code holds the elements and the pairs. */
@@ -248,6 +271,7 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "monsoon-bolt": struck,
   "image-morph": morphed,
   "image-ripple": rippled,
+  "poster-twist": posters,
   "ember-field": behindHero,
   "kolam-flow": behindHero,
   "fabric-flow": behindHero,

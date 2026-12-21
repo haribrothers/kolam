@@ -97,6 +97,7 @@ import { PetalDriftDemo } from "./petal-drift/petal-drift.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
+import { PosterTwistDemo } from "./poster-twist/poster-twist.demo";
 import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
@@ -245,6 +246,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
+  "poster-twist": PosterTwistDemo,
   "powder-drift": PowderDriftDemo,
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,

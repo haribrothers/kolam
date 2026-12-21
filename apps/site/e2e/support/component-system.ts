@@ -440,6 +440,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "ember-field": { note: "A background; the section it fills sets its corners." },
   "image-ripple": { note: "Takes the corners its class gives it." },
   "image-morph": { note: "Takes the corners its class gives it." },
+  "poster-twist": { note: "Its posters take the corners its radius gives them." },
   spectrum: { note: "A background; the section it fills sets its corners." },
   "light-corridor": { note: "A background; the section it fills sets its corners." },
   "glow-orb": { note: "A background; the section it fills sets its corners." },
