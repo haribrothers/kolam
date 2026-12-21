@@ -78,6 +78,13 @@ export const galleryEffects: GalleryEffect[] = [
     group: "light-colour",
   },
   {
+    name: "relief-tiles",
+    title: "Relief tiles",
+    description: "A rolling floor of glossy, cushion-like tiles grazed by two lights.",
+    family: "backgrounds",
+    group: "dots-grids",
+  },
+  {
     name: "pulli-relief",
     title: "Pulli relief",
     description: "Thousands of pulli dots that show light moving over cloth, sea or cloud.",
@@ -172,6 +179,13 @@ export const galleryEffects: GalleryEffect[] = [
     name: "lamp-rings",
     title: "Lamp rings",
     description: "Thin rings of light that are lit one after another.",
+    family: "backgrounds",
+    group: "light-colour",
+  },
+  {
+    name: "light-pour",
+    title: "Light pour",
+    description: "A white-hot beam that lands on a card and pours over its corners.",
     family: "backgrounds",
     group: "light-colour",
   },

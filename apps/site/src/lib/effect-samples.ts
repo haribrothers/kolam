@@ -51,6 +51,17 @@ export const sampleImages: readonly SampleImage[] = [
 /** The headline and lead over a background, marked `data-quiet` so they stay readable. */
 export const heroSample = { title: "Ship faster", body: "Parts that follow your tokens." };
 
+/** The product card the light pour falls on. */
+export const pourSample = {
+  kicker: "Pricing",
+  heading: "One plan for the whole team",
+  badge: "New",
+  title: "Studio for teams",
+  body: "Themes, Figma sync and the builder, shared by everyone.",
+  price: "₹1,499 a month",
+  action: "Start a trial",
+};
+
 /** The glow card's sample content. */
 export const glowSample = { title: "Launch week", body: "Follows your theme." };
 
@@ -148,6 +159,27 @@ const struck = {
   ),
 };
 
+/** The light pour's code has the card it falls on, marked as its target. */
+const lit = {
+  children: [
+    "<div data-quiet>",
+    `  <p>${pourSample.kicker}</p>`,
+    `  <h2>${pourSample.heading}</h2>`,
+    "</div>",
+    "<Card data-light-target>",
+    "  <CardHeader>",
+    `    <Badge variant="accent">${pourSample.badge}</Badge>`,
+    `    <CardTitle>${pourSample.title}</CardTitle>`,
+    `    <CardDescription>${pourSample.body}</CardDescription>`,
+    "  </CardHeader>",
+    "  <CardFooter>",
+    `    <span>${pourSample.price}</span>`,
+    `    <Button size="sm">${pourSample.action}</Button>`,
+    "  </CardFooter>",
+    "</Card>",
+  ].join("\n"),
+};
+
 /** An image that ripples, with the photo the stage shows. */
 const rippled = {
   fixed: ['src="/samples/images/shore.webp"', 'alt="Waves on a black sand beach"'],
@@ -212,6 +244,7 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "glow-orb": behindHero,
   "light-corridor": behindHero,
   "lamp-rings": behindHero,
+  "light-pour": lit,
   "monsoon-bolt": struck,
   "image-morph": morphed,
   "image-ripple": rippled,
@@ -220,6 +253,7 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   "fabric-flow": behindHero,
   "zari-bands": behindHero,
   "pulli-relief": behindHero,
+  "relief-tiles": behindHero,
   fluid: stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,

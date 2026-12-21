@@ -77,6 +77,7 @@ import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
 import { LabelDemo } from "./label/label.demo";
 import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
+import { LightPourDemo } from "./light-pour/light-pour.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
@@ -107,6 +108,7 @@ import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
 import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
+import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
 import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
@@ -229,7 +231,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
+  "light-pour": LightPourDemo,
   "monsoon-bolt": MonsoonBoltDemo,
+  "relief-tiles": ReliefTilesDemo,
   "native-select": NativeSelectDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,

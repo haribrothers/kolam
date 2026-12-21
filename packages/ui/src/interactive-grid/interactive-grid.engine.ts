@@ -199,6 +199,22 @@ vec2 middleOf(ivec2 id) {
 }
 `;
 
+// A cube fills well under its room, however it is turned, so its piece is cut down to the box
+// round its eight corners in perspective, with a little to spare for its edge. A cube at rest
+// then costs a quarter of the pixels, and looks the same.
+const cubeBox = `uniform vec4 uInk, uCube;
+vec2 cubeBox(vec2 t, vec2 k) {
+  vec2 c = cos(t), s = sin(t), lo = vec2(9), hi = -lo;
+  for (int i = 0; i < 8; i++) {
+    vec3 a = 0.31 * (1.0 - uInk.z) * (vec3(c.x, s.x * s.y, -s.x * c.y) * float(i % 2 * 2 - 1) + vec3(0, c.y, s.y) * float(i / 2 % 2 * 2 - 1) + vec3(s.x, -c.x * s.y, c.x * c.y) * float(i / 4 * 2 - 1));
+    vec2 p = a.xy / (1.0 - a.z * uCube.z);
+    lo = min(lo, p);
+    hi = max(hi, p);
+  }
+  return clamp(mix(lo, hi, k * 0.5 + 0.5) + k * 0.06, -0.5 * uRoom, 0.5 * uRoom);
+}
+`;
+
 /**
  * The start of the two shaders that place cells one by one. Each cell is two pixels of \`uCells\`:
  * its place, its turn and its light, then how stretched it is each way, or how far a cube has
@@ -214,13 +230,14 @@ out vec2 vQ, vMore;
 flat out vec4 vState;
 flat out vec3 vHue;
 out float vRim;
-void main() {
+${cubeBox}void main() {
   int wide = textureSize(uCells, 0).x;
   ivec2 c = ivec2(gl_VertexID / 6 * 2 % wide, gl_VertexID / 6 * 2 / wide);
   vec4 a = texelFetch(uCells, c, 0), b = texelFetch(uCells, c + ivec2(1, 0), 0);
   int k = abs(gl_VertexID % 6 - 2);
   vec2 corner = vec2(k % 2, k / 2) * 2.0 - 1.0;
   vec2 q = corner * 0.5 * uRoom;
+  if (uKind.x == 4.0) q = cubeBox(b.xy, corner);
   vec2 d = uKind.x == 4.0 ? q : q * b.xy;
   d = mat2(cos(a.z), sin(a.z), -sin(a.z), cos(a.z)) * d;
   vec3 p = mat3(uBack[0], uBack[1], uBack[2]) * vec3(a.xy + d, 1);

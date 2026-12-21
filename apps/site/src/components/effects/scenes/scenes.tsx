@@ -1,9 +1,17 @@
 "use client";
 
 import { AthangudiTiles } from "@internal/ui/components/athangudi-tiles";
+import { Badge } from "@internal/ui/components/badge";
 import { BeamLines } from "@internal/ui/components/beam-lines";
 import { BlockPrint } from "@internal/ui/components/block-print";
 import { Button } from "@internal/ui/components/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@internal/ui/components/card";
 import { ColourWash } from "@internal/ui/components/colour-wash";
 import { ContourLines } from "@internal/ui/components/contour-lines";
 import { DawnGlow } from "@internal/ui/components/dawn-glow";
@@ -31,6 +39,7 @@ import { KolamSpinner } from "@internal/ui/components/kolam-spinner";
 import { KolamTiles } from "@internal/ui/components/kolam-tiles";
 import { LampRings } from "@internal/ui/components/lamp-rings";
 import { LightCorridor } from "@internal/ui/components/light-corridor";
+import { LightPour } from "@internal/ui/components/light-pour";
 import { LoomWeave } from "@internal/ui/components/loom-weave";
 import { Marquee } from "@internal/ui/components/marquee";
 import { MonsoonBolt } from "@internal/ui/components/monsoon-bolt";
@@ -44,6 +53,7 @@ import { PulliNetwork } from "@internal/ui/components/pulli-network";
 import { PulliRelief } from "@internal/ui/components/pulli-relief";
 import { RainRipples } from "@internal/ui/components/rain-ripples";
 import { RangoliMandala } from "@internal/ui/components/rangoli-mandala";
+import { ReliefTiles } from "@internal/ui/components/relief-tiles";
 import { RippleLines } from "@internal/ui/components/ripple-lines";
 import { ScanSweep } from "@internal/ui/components/scan-sweep";
 import { SikkuWeave } from "@internal/ui/components/sikku-weave";
@@ -55,7 +65,7 @@ import { Typewriter } from "@internal/ui/components/typewriter";
 import { ZariBands } from "@internal/ui/components/zari-bands";
 import { MotionConfig } from "@kolamui/motion";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
-import { heroSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
+import { heroSample, pourSample, sampleImages, sampleLogos } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
 
@@ -393,6 +403,36 @@ function LampRingsScene() {
         body="An evening of music by the temple tank."
       />
     </LampRings>
+  );
+}
+
+/** A shop's launch: a beam of light lands on the new plan's card and pours over it. */
+function LightPourScene() {
+  return (
+    <LightPour className="absolute inset-0 flex items-end justify-center px-6 pb-6">
+      <Card data-light-target="" padding="md" className="w-full max-w-72">
+        <CardHeader>
+          <Badge variant="accent" className="w-fit">
+            {pourSample.badge}
+          </Badge>
+          <CardTitle>{pourSample.title}</CardTitle>
+          <CardDescription>{pourSample.body}</CardDescription>
+        </CardHeader>
+        <CardFooter className="justify-between">
+          <span className="font-semibold text-foreground">{pourSample.price}</span>
+          <Button size="sm">{pourSample.action}</Button>
+        </CardFooter>
+      </Card>
+    </LightPour>
+  );
+}
+
+/** A tile maker's hero: a floor of glossy tiles rolls beyond the headline. */
+function ReliefTilesScene() {
+  return (
+    <ReliefTiles className={heroBox}>
+      <HeroOverBackground title="Laid by hand" body="Floors that catch the evening light." />
+    </ReliefTiles>
   );
 }
 
@@ -983,7 +1023,9 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   "glow-orb": { Scene: GlowOrbScene, plays: 7000 },
   "scan-sweep": { Scene: ScanSweepScene, plays: 8000 },
   "lamp-rings": { Scene: LampRingsScene, plays: 8000 },
+  "light-pour": { Scene: LightPourScene, plays: 8000 },
   "monsoon-bolt": { Scene: MonsoonBoltScene, plays: 8000 },
+  "relief-tiles": { Scene: ReliefTilesScene, plays: 8000 },
   "rangoli-mandala": { Scene: RangoliMandalaScene, plays: 8000 },
   "kolam-border": { Scene: KolamBorderScene, plays: 5000 },
   "star-kolam": { Scene: StarKolamScene, plays: 9000 },

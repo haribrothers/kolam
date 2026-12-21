@@ -1,0 +1,34 @@
+{
+  "name": "relief-tiles",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Relief tiles",
+  "summary": "A rolling floor of heavy, glossy, cushion-like tiles in perspective, grazed by two coloured lights, each tile with its own sheen, bright edge and dark side. Tiles rise near the pointer, and a click sends a ring of raised tiles outward. Drawn with WebGL2.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "light-pass"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "dots-grids",
+    "tags": ["webgl"],
+    "reducedMotion": "Holds one still frame of the floor. The pointer and clicks do nothing.",
+    "keywords": [
+      "tiles",
+      "floor",
+      "relief",
+      "3d",
+      "glossy",
+      "perspective",
+      "waves",
+      "pointer",
+      "webgl"
+    ]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the floor is softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It never flashes: its light only ever rises and falls softly, also when a ring passes.",
+    "It stops while it is off screen or the tab is hidden, and draws a quarter as many tiles on a touch screen.",
+    "With reduced motion on, it holds one still frame and ignores the pointer."
+  ]
+}
