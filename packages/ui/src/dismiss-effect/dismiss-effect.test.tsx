@@ -50,6 +50,10 @@ describe("US-MOT-63 DismissEffect", () => {
     );
     expect(strips).toHaveLength(8);
     expect(String(strips.at(-1)?.keyframes.at(-1)?.transform)).toContain("rotateX(");
+    // The cuts open early: by a fifth of the way the outer strips have moved apart.
+    const cut = strips.at(-1)?.keyframes[1];
+    expect(Number(cut?.offset)).toBeLessThanOrEqual(0.25);
+    expect(String(cut?.transform)).toMatch(/^translate3d\((?!0px)[\d.]+px,/);
     await flush();
     expect(onDismissed).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("effect")).not.toBeVisible();

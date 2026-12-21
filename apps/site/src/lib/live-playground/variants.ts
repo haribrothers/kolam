@@ -96,7 +96,7 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
   },
   "dismiss-effect": {
     prop: "style",
-    presets: { shred: "shredder", crumple: "paper-ball", tear: "torn-note" },
+    presets: { shred: "chindi-strips", crumple: "paper-ball", tear: "torn-note" },
     controls: {
       shred: ["style", "strips", "collapse"],
       crumple: ["style", "collapse"],

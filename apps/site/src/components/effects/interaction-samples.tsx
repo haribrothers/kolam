@@ -24,7 +24,23 @@ type Sample = (values: ControlValues) => ReactNode;
 const props = <T,>(values: ControlValues) => values as unknown as T;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
 
-const days = ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20", "Sat 21", "Sun 22", "Mon 23"];
+// Two weeks, so a turn of five from the default still has days on both sides of the choice.
+const days = [
+  "Mon 16",
+  "Tue 17",
+  "Wed 18",
+  "Thu 19",
+  "Fri 20",
+  "Sat 21",
+  "Sun 22",
+  "Mon 23",
+  "Tue 24",
+  "Wed 25",
+  "Thu 26",
+  "Fri 27",
+  "Sat 28",
+  "Sun 29",
+];
 /** A sample key: made up, and it looks like one. */
 const sampleKey = "sk_live_51Kx7Qm2NcR8vT4pLw9";
 

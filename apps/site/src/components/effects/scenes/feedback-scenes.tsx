@@ -33,25 +33,23 @@ function AppCard({ children }: { children: ReactNode }) {
 function BloomScene({ playing }: SceneProps) {
   const bloom = useRef<RangoliBloomHandle>(null);
   useEffect(() => {
-    const button = bloom.current?.querySelector("button") ?? undefined;
-    const timer = setTimeout(() => bloom.current?.bloom(button), playing ? 200 : 0);
+    const timer = setTimeout(() => bloom.current?.bloom(), playing ? 200 : 0);
     return () => clearTimeout(timer);
   }, [playing]);
   return (
     <AppCard>
       <MotionConfig reducedMotion={playing ? "user" : "always"}>
-        <RangoliBloom ref={bloom} size="sm" className="mt-6">
-          <div className="flex w-52 flex-col items-center gap-2 rounded-card border border-border bg-surface px-4 py-5">
-            <span className="relative z-20 font-semibold text-foreground text-xs">Theme ready</span>
-            <Button
-              size="sm"
-              className="relative z-20"
-              onClick={(event) => bloom.current?.bloom(event)}
-            >
-              Publish
-            </Button>
+        <div className="mt-4 flex w-56 flex-col items-center rounded-card border border-border bg-surface px-4 py-3">
+          <span className="font-semibold text-foreground text-xs">Theme ready</span>
+          {/* Room round the button, so the petals frame it and stay clear of the words. */}
+          <div className="flex h-32 w-full items-center justify-center">
+            <RangoliBloom ref={bloom} size="sm">
+              <Button size="sm" onClick={(event) => bloom.current?.bloom(event)}>
+                Publish
+              </Button>
+            </RangoliBloom>
           </div>
-        </RangoliBloom>
+        </div>
       </MotionConfig>
     </AppCard>
   );

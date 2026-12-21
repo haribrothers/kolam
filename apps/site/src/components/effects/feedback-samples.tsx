@@ -24,6 +24,9 @@ function Card({ children }: { children: ReactNode }) {
   );
 }
 
+/** Room round the button for the rangoli at each size, so no petal reaches the card's words. */
+const bloomRoom: Record<string, string> = { sm: "h-32", md: "h-48", lg: "h-68" };
+
 /** A first publish: the rangoli opens round the button, once as the settings change and on each press. */
 function Bloom({ values }: { values: ControlValues }) {
   const bloom = useRef<RangoliBloomHandle>(null);
@@ -31,34 +34,32 @@ function Bloom({ values }: { values: ControlValues }) {
   const settings = JSON.stringify(values);
   // biome-ignore lint/correctness/useExhaustiveDependencies: opens again whenever a setting changes.
   useEffect(() => {
-    const button = bloom.current?.querySelector("button");
-    const timer = setTimeout(() => bloom.current?.bloom(button ?? undefined), 250);
+    const timer = setTimeout(() => bloom.current?.bloom(), 250);
     return () => clearTimeout(timer);
   }, [settings]);
   return (
-    <RangoliBloom {...props<ComponentProps<typeof RangoliBloom>>(values)} ref={bloom}>
-      {/* The words and the button sit over the drawing, so the rangoli opens around them. */}
-      <Card>
-        <span className="relative z-20 font-semibold text-foreground">
-          Your first theme is ready
-        </span>
-        <span className="relative z-20 text-muted-foreground text-sm">
-          Monsoon Teal · 14 tokens changed
-        </span>
-        <Button
-          className="relative z-20 mt-2"
-          onClick={(event) => {
-            bloom.current?.bloom(event);
-            setSaid("Theme published");
-          }}
-        >
-          Publish theme
-        </Button>
-        <span className="relative z-20 min-h-5 text-muted-foreground text-sm" aria-live="polite">
-          {said}
-        </span>
-      </Card>
-    </RangoliBloom>
+    <Card>
+      <span className="font-semibold text-foreground">Your first theme is ready</span>
+      <span className="text-muted-foreground text-sm">Monsoon Teal · 14 tokens changed</span>
+      {/* The rangoli wraps the button alone and draws behind it, in room kept clear of the words. */}
+      <div
+        className={`flex w-full items-center justify-center ${bloomRoom[String(values.size ?? "md")] ?? "h-48"}`}
+      >
+        <RangoliBloom {...props<ComponentProps<typeof RangoliBloom>>(values)} ref={bloom}>
+          <Button
+            onClick={(event) => {
+              bloom.current?.bloom(event);
+              setSaid("Theme published");
+            }}
+          >
+            Publish theme
+          </Button>
+        </RangoliBloom>
+      </div>
+      <span className="min-h-5 text-muted-foreground text-sm" aria-live="polite">
+        {said}
+      </span>
+    </Card>
   );
 }
 

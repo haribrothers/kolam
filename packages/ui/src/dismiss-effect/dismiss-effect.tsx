@@ -28,34 +28,44 @@ function copyOf(item: HTMLElement, layer: HTMLElement, clip: string): HTMLElemen
 /** A gently random number between -1 and 1, the same each time for the same seed. */
 const wobble = (seed: number) => Math.sin(seed * 12.9898 + 4.1) * 0.5 + Math.sin(seed * 3.7) * 0.5;
 
-/** Cuts the item into upright strips that drop one after another and tumble away. */
+/**
+ * Cuts the item into upright strips. At once the cuts open: the strips spread apart and step up
+ * and down by turns, so the shred reads from the first frames. Then, from the middle out, each
+ * strip drops and tumbles away.
+ */
 function shred(item: HTMLElement, layer: HTMLElement, strips: number) {
   const fall = tokenMs(layer, "--duration-slower", 480) * 1.4;
   const stagger = tokenMs(layer, "--stagger", 40);
+  const enter = tokenEase(layer, "--ease-enter");
+  const exit = tokenEase(layer, "--ease-exit");
   const height = item.offsetHeight || 200;
+  const middle = (strips - 1) / 2;
   return Array.from({ length: strips }, (_, at) => {
     const from = (at / strips) * 100;
     const to = ((at + 1) / strips) * 100;
     const piece = copyOf(item, layer, `inset(0 ${100 - to}% 0 ${from}%)`);
     const turn = wobble(at) * 14;
+    const spread = (at - middle) * 3;
+    const step = (at % 2 === 0 ? 1 : -1) * height * 0.05;
     return piece.animate(
       [
-        { transform: "translate3d(0,0,0) rotateX(0) rotateZ(0)", opacity: 1 },
-        // The cut: each strip steps down as if fed through, then drops.
+        { transform: "translate3d(0,0,0) rotateX(0) rotateZ(0)", opacity: 1, easing: enter },
+        // The cut: the strips part and step, each a little turned.
         {
-          transform: `translate3d(0,${height * 0.06}px,0) rotateZ(${turn * 0.1}deg)`,
+          transform: `translate3d(${spread}px,${step}px,0) rotateX(0) rotateZ(${turn * 0.25}deg)`,
           opacity: 1,
-          offset: 0.25,
+          offset: 0.22,
+          easing: exit,
         },
         {
-          transform: `translate3d(${wobble(at + 9) * 24}px,${height * 1.15}px,-40px) rotateX(${50 + wobble(at + 3) * 25}deg) rotateZ(${turn}deg)`,
+          transform: `translate3d(${spread * 2 + wobble(at + 9) * 24}px,${height * 1.15}px,-40px) rotateX(${50 + wobble(at + 3) * 25}deg) rotateZ(${turn}deg)`,
           opacity: 0,
         },
       ],
       {
         duration: fall,
-        delay: Math.abs(at - (strips - 1) / 2) * stagger,
-        easing: "cubic-bezier(.45,0,.75,.4)",
+        delay: Math.abs(at - middle) * stagger,
+        easing: "linear",
         fill: "forwards",
       },
     );
@@ -88,24 +98,27 @@ const polygon = (points: readonly (readonly number[])[]) =>
 /** Balls the item up into a crinkled wad, then tosses it down and away. */
 function crumple(item: HTMLElement, layer: HTMLElement) {
   const slow = tokenMs(layer, "--duration-slower", 480);
+  const enter = tokenEase(layer, "--ease-enter");
   const height = item.offsetHeight || 200;
   const piece = copyOf(item, layer, polygon(edge));
   const crush = piece.animate(
     [
-      { clipPath: polygon(edge), transform: "scale(1) rotate(0)" },
+      { clipPath: polygon(edge), transform: "scale(1) rotate(0)", easing: enter },
+      // The first squeeze comes at once: the edges buckle in and the sheet turns.
       {
         clipPath: polygon(
           edge.map(([x, y], at) => [
-            x * 0.8 + 10 + wobble(at) * 3,
-            y * 0.8 + 10 + wobble(at + 5) * 3,
+            x * 0.78 + 11 + wobble(at) * 5,
+            y * 0.78 + 11 + wobble(at + 5) * 5,
           ]),
         ),
-        transform: "scale(.82) rotate(-6deg)",
-        offset: 0.35,
+        transform: "scale(.8) rotate(-7deg)",
+        offset: 0.3,
+        easing: tokenEase(layer, "--ease-in-out"),
       },
       { clipPath: polygon(ball), transform: "scale(.42) rotate(24deg)" },
     ],
-    { duration: slow, easing: tokenEase(layer, "--ease-in-out"), fill: "forwards" },
+    { duration: slow, easing: "linear", fill: "forwards" },
   );
   const toss = piece.animate(
     [
@@ -124,6 +137,8 @@ const rip = Array.from({ length: 9 }, (_, at) => [48 + wobble(at + 2) * 5, (at /
 /** Tears the item in two along a ragged line; each half swings out and falls its own way. */
 function tear(item: HTMLElement, layer: HTMLElement) {
   const slow = tokenMs(layer, "--duration-slower", 480);
+  const enter = tokenEase(layer, "--ease-enter");
+  const exit = tokenEase(layer, "--ease-exit");
   const height = item.offsetHeight || 200;
   const halves = [
     copyOf(item, layer, polygon([[0, 0], ...rip, [0, 100]])),
@@ -134,11 +149,13 @@ function tear(item: HTMLElement, layer: HTMLElement) {
     half.style.transformOrigin = side === 0 ? "0 100%" : "100% 100%";
     return half.animate(
       [
-        { transform: "translate3d(0,0,0) rotateZ(0) rotateY(0)", opacity: 1 },
+        { transform: "translate3d(0,0,0) rotateZ(0) rotateY(0)", opacity: 1, easing: enter },
+        // The rip opens at once: the halves pull apart and turn out from the bottom corners.
         {
-          transform: `translate3d(${sign * 6}px,-2px,0) rotateZ(${sign * 3}deg)`,
+          transform: `translate3d(${sign * 16}px,-3px,0) rotateZ(${sign * 6}deg) rotateY(0)`,
           opacity: 1,
           offset: 0.2,
+          easing: exit,
         },
         {
           transform: `translate3d(${sign * 56}px,${height * 1.05}px,0) rotateZ(${sign * 22}deg) rotateY(${sign * -35}deg)`,
@@ -148,7 +165,7 @@ function tear(item: HTMLElement, layer: HTMLElement) {
       {
         duration: slow * 1.5,
         delay: side * 40,
-        easing: "cubic-bezier(.4,0,.7,.4)",
+        easing: "linear",
         fill: "forwards",
       },
     );

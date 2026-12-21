@@ -156,4 +156,21 @@ describe("US-MOT-10 RangoliBloom", () => {
     const drawn = rangoliPetals(1, 6, 84, ["red"]);
     expect(drawn).toHaveLength(6);
   });
+
+  it("draws behind what it wraps, so the petals frame a button and never cross its text", () => {
+    render(
+      <RangoliBloom>
+        <Button>Publish theme</Button>
+      </RangoliBloom>,
+    );
+    const root = document.querySelector('[data-slot="rangoli-bloom"]') as HTMLElement;
+    const layer = root.querySelector("svg")?.parentElement as HTMLElement;
+    // The root is its own stacking layer, and the drawing sits at its back.
+    expect(root.className).toMatch(/\bisolate\b/);
+    expect(layer.className).toMatch(/(^|\s)-z-10(\s|$)/);
+    expect(layer).toHaveAttribute("aria-hidden", "true");
+    // The drawing comes after the button in the page, yet the button stays in front of it.
+    expect(root.firstElementChild).toBe(screen.getByRole("button", { name: "Publish theme" }));
+  });
 });
+

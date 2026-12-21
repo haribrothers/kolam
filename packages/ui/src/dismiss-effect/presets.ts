@@ -5,7 +5,7 @@ import type { DismissEffectProps } from "./styles";
  * is the defaults; each other one lists only what it changes.
  */
 export const dismissEffectPresets = {
-  shredder: {},
+  "chindi-strips": {},
   "paper-ball": { style: "crumple" },
   "torn-note": { style: "tear" },
 } as const satisfies Record<NonNullable<DismissEffectProps["preset"]>, Partial<DismissEffectProps>>;

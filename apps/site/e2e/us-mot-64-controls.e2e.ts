@@ -26,7 +26,7 @@ test.describe("US-MOT-64 Wheel picker, dial, secret reveal and arc input", () =>
     await page.keyboard.press("ArrowUp");
     await expect(chosen()).toHaveText("Wed 18");
     await page.keyboard.press("End");
-    await expect(chosen()).toHaveText("Mon 23");
+    await expect(chosen()).toHaveText("Sun 29");
     await page.keyboard.press("Home");
     await expect(chosen()).toHaveText("Mon 16");
     await page.keyboard.press("PageDown");

@@ -15,7 +15,7 @@
     "Disabled and busy controls hold still, keyboard use is unchanged, and on `pointer: coarse` it does nothing. Take it out of `effects`, or unmount `ThemeProvider`, and every control returns to its place."
   ],
   "meta": {
-    "keywords": ["magnet", "attract", "pointer", "hover", "button", "spring", "component effect"]
+    "keywords": ["magnetic", "attract", "pointer", "hover", "button", "spring", "component effect"]
   },
   "accessibility": [
     "Only the pointer moves controls. Focus, the keyboard and screen readers see no change.",

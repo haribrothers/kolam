@@ -19,9 +19,9 @@ export interface DismissEffectHandle {
 export interface DismissEffectProps extends Omit<ComponentProps<"div">, "ref" | "style"> {
   /**
    * Ready-made settings by name. Any prop set beside it wins over the preset's own.
-   * @default "shredder"
+   * @default "chindi-strips"
    */
-  preset?: "shredder" | "paper-ball" | "torn-note";
+  preset?: "chindi-strips" | "paper-ball" | "torn-note";
   /**
    * How the item goes: cut into strips that fall away, balled up and tossed, or torn in two.
    * @default "shred"

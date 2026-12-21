@@ -30,8 +30,10 @@ export const rangoliReach = { sm: 52, md: 84, lg: 124 } as const;
 
 export const rangoliBloomStyles = tv({
   slots: {
-    root: "relative",
-    layer: "pointer-events-none absolute inset-0 z-10 overflow-visible",
+    // The root is its own stacking layer and the drawing sits at its back, behind every child, so
+    // petals frame a wrapped button or card and never cross its text.
+    root: "relative isolate",
+    layer: "pointer-events-none absolute inset-0 -z-10 overflow-visible",
     art: "absolute overflow-visible",
   },
 });

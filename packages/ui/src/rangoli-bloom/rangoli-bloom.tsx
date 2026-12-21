@@ -78,7 +78,8 @@ export function rangoliPetals(
  * before, all within --duration-trace, then stay on their final frame until `reset()` or the next
  * bloom. Each petal opens on the --spring-gentle spring with a small twist. With reduced motion
  * the finished rangoli shows at once. It is hidden from assistive tech; the caller announces the
- * success.
+ * success. The drawing sits behind the children: wrap the button that succeeded, with room round
+ * it, and the petals frame it.
  */
 export function RangoliBloom(props: RangoliBloomProps) {
   const {
