@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, toggleReducedMotion } from "./support/animation-playground";
+import { speedWhilePlaying } from "./support/speed";
 
 /** Rangoli bloom on its page: rings of petals that open round a point once, then hold. */
 
@@ -109,5 +110,21 @@ test.describe("US-MOT-10 Rangoli bloom", () => {
     const shown = await petals(page);
     expect(shown.flatMap((petal) => petal.animations)).toEqual([]);
     expect(shown.every((petal) => petal.opacity > 0.99)).toBe(true);
+  });
+});
+
+test.describe("US-MOT-10 Rangoli bloom speed", () => {
+  test.describe.configure({ retries: 0 });
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // Pressed again each time a bloom has opened and holds, so it blooms for the whole window.
+  test("blooming, it keeps 50 fps for 5 s with no long task @perf", async ({ page }) => {
+    await openAnimation(page, "/interactions/rangoli-bloom");
+    await expect(bloom(page).locator("[data-petal]")).toHaveCount(24);
+    const speed = await speedWhilePlaying(bloom(page), { while: "animations", again: "button" });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
   });
 });

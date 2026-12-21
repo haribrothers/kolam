@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { speedWhilePlaying } from "./support/speed";
 
 /**
  * Records what the page's polite live regions say, in order: a region's text counts each time it
@@ -72,5 +73,29 @@ test.describe("US-AIC-30 Lay out a whole chat and one assistant turn", () => {
   test("shows an error under the reply with a way to try again", async ({ page }) => {
     const chat = await openBlock(page, "ai-chat", { query: "?state=error" });
     await expect(chat.getByRole("button", { name: "Try again" }).last()).toBeVisible();
+  });
+});
+
+test.describe("US-AIC-30 Chat speed", () => {
+  test.describe.configure({ retries: 0 });
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // The reply streams under 200 messages. The thread's first draw isn't counted: the window starts
+  // once the words are coming, and a suggestion asks again each time a reply has finished.
+  test("streaming a reply under 200 messages, it keeps 50 fps for 5 s with no long task @perf", async ({
+    page,
+  }) => {
+    const chat = await openBlock(page, "ai-chat", { query: "?state=long" });
+    expect(await chat.locator("[data-slot=message]").count()).toBeGreaterThanOrEqual(200);
+    await expect(chat).toHaveAttribute("data-status", "streaming");
+    await expect(chat.getByText("Pay for the people who use it.")).toBeVisible();
+    const speed = await speedWhilePlaying(chat, {
+      while: "[data-status=streaming]",
+      again: '[data-slot="ai-suggestion"] button',
+    });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
   });
 });

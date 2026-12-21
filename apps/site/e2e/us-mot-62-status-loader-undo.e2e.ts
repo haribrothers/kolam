@@ -5,6 +5,7 @@ import {
   showRail,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { speedWhilePlaying } from "./support/speed";
 
 /** Kolam status, the pulli loader and undo with a countdown, on their pages. */
 
@@ -118,5 +119,34 @@ test.describe("US-MOT-62 Kolam status, pulli loader and undo", () => {
         /^Feedback/,
       );
     }
+  });
+});
+
+test.describe("US-MOT-62 Kolam status and pulli loader speed", () => {
+  test.describe.configure({ retries: 0 });
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  test("the pulli loader's wave keeps 50 fps for 5 s with no long task @perf", async ({ page }) => {
+    await openAnimation(page, "/interactions/pulli-loader");
+    const loader = stage(page).locator("[data-slot=pulli-loader]");
+    await expect.poll(async () => (await running(loader)).length).toBeGreaterThan(2);
+    const speed = await speedWhilePlaying(loader, { while: "animations" });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
+  });
+
+  test("kolam status, working, keeps 50 fps for 5 s with no long task @perf", async ({ page }) => {
+    await openAnimation(page, "/interactions/kolam-status");
+    const glyph = stage(page).locator("[data-slot=kolam-status]");
+    await choose(page, "Status", /working/i);
+    await expect(glyph).toHaveAttribute("data-status", "working");
+    await expect.poll(async () => (await running(glyph)).length).toBeGreaterThan(0);
+    const speed = await speedWhilePlaying(glyph, { while: "animations" });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
   });
 });

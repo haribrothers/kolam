@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { speedWhilePlaying } from "./support/speed";
 
 test.describe("US-AIC-37 Show commands, errors, test runs and changed files", () => {
   test("streams a long run, drawing only its last lines and following the end", async ({
@@ -32,5 +33,27 @@ test.describe("US-AIC-37 Show commands, errors, test runs and changed files", ()
     await page.keyboard.press("End");
     await page.keyboard.press("Enter");
     await expect(page.getByText(/^Opened src\//)).toBeVisible();
+  });
+});
+
+test.describe("US-AIC-37 Terminal speed", () => {
+  test.describe.configure({ retries: 0 });
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // The run streams 2,000 lines. The first draw isn't counted: the window starts once lines are
+  // coming, and ends when the last batch is in, or after 5 s.
+  test("streaming 2,000 lines, it keeps 50 fps with no long task @perf", async ({ page }) => {
+    const terminal = await openBlock(page, "ai-terminal", { query: "?state=long" });
+    await expect
+      .poll(() => terminal.locator("[data-slot=code-block-line]").count())
+      .toBeGreaterThan(20);
+    const speed = await speedWhilePlaying(terminal, {
+      while: "[data-slot=code-block-line]",
+      until: "billing/batch-39.test.ts",
+    });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
   });
 });

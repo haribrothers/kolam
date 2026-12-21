@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, toggleReducedMotion } from "./support/animation-playground";
+import { speedWhilePlaying } from "./support/speed";
 
 /** Petal burst, hold to confirm and swipe actions on their pages. */
 
@@ -197,5 +198,22 @@ test.describe("US-MOT-40 Swipe actions", () => {
       "tabindex",
       "-1",
     );
+  });
+});
+
+test.describe("US-MOT-40 Petal burst speed", () => {
+  test.describe.configure({ retries: 0 });
+  test.use({ viewport: { width: 1280, height: 800 } });
+
+  // Sent again each time the petals have fallen away, so a burst flies for the whole window.
+  test("bursting, it keeps 50 fps for 5 s with no long task @perf", async ({ page }) => {
+    await openAnimation(page, "/interactions/petal-burst");
+    const burst = stage(page).locator("[data-slot=petal-burst]");
+    await expect(burst.getByRole("button", { name: "Send invites" })).toBeVisible();
+    const speed = await speedWhilePlaying(burst, { while: "[data-petal]", again: "button" });
+    const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
+    test.info().annotations.push({ type: "measured", description });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
   });
 });
