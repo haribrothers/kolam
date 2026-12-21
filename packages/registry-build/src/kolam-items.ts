@@ -293,6 +293,7 @@ async function writeBlockItems(
         `${folder}/item.json has kind ${item.kind}; items in blocks/ are kind block.`,
       );
     }
+    if (item.meta?.category === "ai") checkAiUses(item, names, others);
     const files = (await readdir(folder))
       .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
       .sort();
@@ -342,6 +343,27 @@ async function writeBlockItems(
     });
   }
   return items;
+}
+
+/**
+ * An AI block is built from core components and other AI blocks only, so installing one never
+ * brings in anything else, such as a model client.
+ */
+export function checkAiUses(
+  item: { name: string; uses?: string[] },
+  blockNames: readonly string[],
+  others: ReadonlyMap<string, unknown>,
+): void {
+  for (const used of item.uses ?? []) {
+    const other = others.get(used) as { kind?: string } | undefined;
+    const core = other?.kind === "component";
+    const aiBlock = used.startsWith("ai-") && blockNames.includes(used);
+    if (!core && !aiBlock) {
+      throw new Error(
+        `${item.name} uses ${used}, which is neither a core component nor an AI block.`,
+      );
+    }
+  }
 }
 
 async function exists(file: string): Promise<boolean> {

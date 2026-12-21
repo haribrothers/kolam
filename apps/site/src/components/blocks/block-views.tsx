@@ -70,4 +70,93 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
   },
   "data-table-01": { View: () => <DataBlockView name="data-table-01" />, part: true },
   "charts-01": { View: () => <DataBlockView name="charts-01" />, part: true },
+  // The AI blocks, each with a sample that streams, waits or asks as its story shows.
+  "ai-chat": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ChatDemo)),
+    section: true,
+  },
+  "ai-message": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.MessageDemo)),
+    part: true,
+  },
+  "ai-prompt-input": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.PromptInputDemo)),
+    part: true,
+  },
+  "ai-model-selector": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ModelSelectorDemo)),
+    part: true,
+  },
+  "ai-context": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ContextDemo)),
+    part: true,
+  },
+  "ai-suggestion": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.SuggestionDemo)),
+    part: true,
+  },
+  "ai-checkpoint": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.CheckpointDemo)),
+    part: true,
+  },
+  "ai-reasoning": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ReasoningDemo)),
+    part: true,
+  },
+  "ai-chain-of-thought": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ChainOfThoughtDemo)),
+    part: true,
+  },
+  "ai-plan": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.PlanDemo)),
+    part: true,
+  },
+  "ai-queue": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.QueueDemo)),
+    part: true,
+  },
+  "ai-task": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.TaskDemo)),
+    part: true,
+  },
+  "ai-subagent": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.SubagentDemo)),
+    part: true,
+  },
+  "ai-sources": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.SourcesDemo)),
+    part: true,
+  },
+  "ai-inline-citation": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.InlineCitationDemo)),
+    part: true,
+  },
+  "ai-tool": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ToolDemo)),
+    part: true,
+  },
+  "ai-confirmation": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.ConfirmationDemo)),
+    part: true,
+  },
+  "ai-terminal": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.TerminalDemo)),
+    part: true,
+  },
+  "ai-stack-trace": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.StackTraceDemo)),
+    part: true,
+  },
+  "ai-test-results": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.TestResultsDemo)),
+    part: true,
+  },
+  "ai-file-tree": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.FileTreeDemo)),
+    part: true,
+  },
+  "ai-agent-routing": {
+    View: dynamic(() => import("./demos/ai").then((m) => m.AgentRoutingDemo)),
+    part: true,
+  },
 };

@@ -1,0 +1,21 @@
+{
+  "name": "ai-context",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Context meter",
+  "summary": "How full the conversation is: a ring with \"62%\" that opens the context window's tokens, a bar, what fills it and what happens near the limit.",
+  "uses": ["icon", "meter", "popover", "progress"],
+  "meta": {
+    "category": "ai",
+    "group": "conversation",
+    "preview": "/preview/ai-context",
+    "thumbnail": "/thumbnails/blocks/ai-context.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-prompt-input", "ai-model-selector"],
+    "keywords": ["ai", "context window", "tokens", "usage", "meter", "limit"]
+  }
+}

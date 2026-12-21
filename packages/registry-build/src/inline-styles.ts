@@ -166,6 +166,35 @@ export function linkBlockImports(
   item: { name: string; uses?: string[] },
   libTargets: Readonly<Record<string, LibTarget>> = {},
 ): string {
+  // Another block's files, such as `../ai-reasoning/ai-reasoning`: blocks install side by side
+  // in components/blocks, so the relative path holds as it is. They are set aside while the other
+  // imports are linked, so none is taken for a lib module.
+  const siblings: string[] = [];
+  const masked = source.replace(
+    blockSiblingImport,
+    (match, _keyword: string, _quote: string, used: string) => {
+      if (!item.uses?.includes(used)) {
+        throw new Error(`${item.name} imports ../${used}; add "${used}" to uses in its item.json.`);
+      }
+      siblings.push(match);
+      return `${siblingMark}${siblings.length - 1}${siblingMark}`;
+    },
+  );
+  return linkOwnImports(masked, item, libTargets).replace(
+    new RegExp(`${siblingMark}(\\d+)${siblingMark}`, "g"),
+    (_match, index: string) => siblings[Number(index)] ?? "",
+  );
+}
+
+/** An import of another block's file from a block folder, such as `from "../ai-tool/ai-tool"`. */
+const blockSiblingImport = /(\bfrom\s+)(["'])\.\.\/(?!src\/|lib\/)([a-z0-9-]+)\/[a-z0-9.-]+\2/g;
+const siblingMark = "\u0000sibling\u0000";
+
+function linkOwnImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  libTargets: Readonly<Record<string, LibTarget>>,
+): string {
   const linked = source.replace(
     blockItemImport,
     (_match, keyword: string, quote: string, used: string) => {

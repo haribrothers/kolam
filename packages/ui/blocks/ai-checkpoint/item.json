@@ -1,0 +1,21 @@
+{
+  "name": "ai-checkpoint",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Checkpoint",
+  "summary": "A point in the thread to go back to, with \"Restore\" that asks first and says which files go back and which messages stay.",
+  "uses": ["alert-dialog", "icon", "marker"],
+  "meta": {
+    "category": "ai",
+    "group": "conversation",
+    "preview": "/preview/ai-checkpoint",
+    "thumbnail": "/thumbnails/blocks/ai-checkpoint.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-chat", "ai-file-tree"],
+    "keywords": ["ai", "checkpoint", "restore", "undo", "version"]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "ai-chat",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Chat",
+  "summary": "A whole conversation: the title and \"New chat\", the thread with replies, citations and actions, follow-up chips and the prompt, in a 760 px column.",
+  "uses": [
+    "ai-message",
+    "ai-suggestion",
+    "button",
+    "icon",
+    "marker",
+    "message-scroller",
+    "prompt-input"
+  ],
+  "meta": {
+    "category": "ai",
+    "group": "conversation",
+    "preview": "/preview/ai-chat",
+    "thumbnail": "/thumbnails/blocks/ai-chat.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-message", "ai-prompt-input", "ai-suggestion"],
+    "keywords": ["ai", "chat", "assistant", "conversation", "thread", "streaming"]
+  }
+}
