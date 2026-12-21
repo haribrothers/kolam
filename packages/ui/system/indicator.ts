@@ -6,7 +6,7 @@
 // a plain slide. The registry build inlines what a component uses.
 
 /** The registered lengths and the squash keyframes the edges use, added to the page once. */
-const indicatorCss = [
+export const indicatorCss = [
   "@property --indicator-start{syntax:'<length>';inherits:false;initial-value:0px}",
   "@property --indicator-end{syntax:'<length>';inherits:false;initial-value:0px}",
   "@property --indicator-squash-now{syntax:'<length>';inherits:false;initial-value:0px}",
@@ -14,41 +14,41 @@ const indicatorCss = [
 ].join("");
 
 /** Adds the indicator's registered lengths and keyframes to the document, once. */
-export function addIndicatorCss(): void {
+export const addIndicatorCss = (): void => {
   if (typeof document === "undefined" || document.getElementById("kolam-indicator")) return;
   const style = document.createElement("style");
   style.id = "kolam-indicator";
   style.textContent = indicatorCss;
   document.head.append(style);
-}
+};
 
 /** The whole move, read from the element: --indicator-duration (200 ms by default). */
-const move = "var(--indicator-duration,var(--duration-base))";
+export const indicatorMove = "var(--indicator-duration,var(--duration-base))";
 /** How far the leading edge runs ahead, and how much of that the trailing edge waits. */
-const stretch = "var(--indicator-stretch,0.4)";
-const lead = "var(--indicator-lead,0.35)";
+export const indicatorStretch = "var(--indicator-stretch,0.4)";
+export const indicatorLead = "var(--indicator-lead,0.35)";
 /** The leading edge takes d × (1 − s × (1 − l)). */
-const leadTime = `calc(${move} * (1 - ${stretch} * (1 - ${lead})))`;
+export const indicatorLeadTime = `calc(${indicatorMove} * (1 - ${indicatorStretch} * (1 - ${indicatorLead})))`;
 /** The trailing edge waits d × s × l, then takes the rest of the move. */
-const trailDelay = `calc(${move} * ${stretch} * ${lead})`;
-const trailTime = `calc(${move} * (1 - ${stretch} * ${lead}))`;
+export const indicatorTrailDelay = `calc(${indicatorMove} * ${indicatorStretch} * ${indicatorLead})`;
+export const indicatorTrailTime = `calc(${indicatorMove} * (1 - ${indicatorStretch} * ${indicatorLead}))`;
 
 /**
  * The timings of a move, as custom properties to set on the indicator (or on the element whose
  * pseudo-element draws it): the end edge leads a forward move and the start edge a backward one,
  * and the trailing edge is the one that squashes as it lands.
  */
-export function indicatorTimings(direction: "forward" | "backward"): Record<string, string> {
+export const indicatorTimings = (direction: "forward" | "backward"): Record<string, string> => {
   const forward = direction === "forward";
   return {
-    "--indicator-start-time": forward ? trailTime : leadTime,
-    "--indicator-start-delay": forward ? trailDelay : "0s",
-    "--indicator-end-time": forward ? leadTime : trailTime,
-    "--indicator-end-delay": forward ? "0s" : trailDelay,
+    "--indicator-start-time": forward ? indicatorTrailTime : indicatorLeadTime,
+    "--indicator-start-delay": forward ? indicatorTrailDelay : "0s",
+    "--indicator-end-time": forward ? indicatorLeadTime : indicatorTrailTime,
+    "--indicator-end-delay": forward ? "0s" : indicatorTrailDelay,
     "--indicator-squash-start": forward ? "1" : "0",
     "--indicator-squash-end": forward ? "0" : "1",
   };
-}
+};
 
 /** The custom properties `indicatorTimings` sets, to clear when the indicator rests. */
 export const indicatorTimingNames = [
@@ -65,17 +65,17 @@ export const indicatorTimingNames = [
  * Whether an easing is a spring, which an indicator can't take: a stiffness and damping pair such
  * as `500 32`, or a `linear()` curve with more than two stops.
  */
-export function isSpringEase(value: string): boolean {
+export const isSpringEase = (value: string): boolean => {
   const ease = value.trim();
   if (/^\d+(\.\d+)?\s+\d+(\.\d+)?$/.test(ease)) return true;
   return /^linear\(/.test(ease) && ease.split(",").length > 2;
-}
+};
 
 /**
  * The easing an indicator moves with: --indicator-ease, unless it is a spring, when the indicator
  * takes --ease-standard instead and development builds warn.
  */
-export function checkIndicatorEase(element: HTMLElement): void {
+export const checkIndicatorEase = (element: HTMLElement): void => {
   const ease = getComputedStyle(element).getPropertyValue("--indicator-ease");
   if (isSpringEase(ease)) {
     element.style.setProperty("--indicator-ease-now", "var(--ease-standard)");
@@ -85,21 +85,21 @@ export function checkIndicatorEase(element: HTMLElement): void {
   } else {
     element.style.removeProperty("--indicator-ease-now");
   }
-}
+};
 
 /** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
-export function indicatorReduced(element: Element): boolean {
+export const indicatorReduced = (element: Element): boolean => {
   if (element.closest('[data-reduced-motion="always"]')) return true;
   if (element.closest('[data-reduced-motion="never"]')) return false;
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
+};
 
 /** A duration (`200ms`, `0.2s`) in milliseconds. */
-export function indicatorMs(value: string): number {
+export const indicatorMs = (value: string): number => {
   const number = Number.parseFloat(value);
   if (!Number.isFinite(number)) return 0;
   return value.trim().endsWith("ms") ? number : number * 1000;
-}
+};
 
 /**
  * Places an edge-placed indicator element (one whose insets read --indicator-start and
@@ -107,12 +107,12 @@ export function indicatorMs(value: string): number {
  * there: the edge that leads, the squash restarted, and `data-direction` on `root`. With reduced
  * motion it jumps, and its first placement never slides.
  */
-export function placeIndicator(
+export const placeIndicator = (
   indicator: HTMLElement,
   root: HTMLElement,
   edges: { start: number; end: number },
   direction: "forward" | "backward" | null,
-): void {
+): void => {
   const reduced = indicatorReduced(root);
   if (direction) root.setAttribute("data-direction", direction);
   if (direction && !reduced && indicator.hasAttribute("data-ready")) {
@@ -133,11 +133,11 @@ export function placeIndicator(
   indicator.style.setProperty("--indicator-start", `${edges.start}px`);
   indicator.style.setProperty("--indicator-end", `${edges.end}px`);
   indicator.setAttribute("data-ready", "");
-}
+};
 
 /** The start and end insets of `box` inside `frame`, in the reading direction. */
-export function edgesWithin(frame: DOMRect, box: DOMRect, rtl: boolean) {
+export const edgesWithin = (frame: DOMRect, box: DOMRect, rtl: boolean) => {
   const left = box.left - frame.left;
   const right = frame.right - box.right;
   return rtl ? { start: right, end: left } : { start: left, end: right };
-}
+};

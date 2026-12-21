@@ -162,7 +162,7 @@ export function sliderMoments(control: HTMLElement | null): (() => void) | undef
           top: "50%",
           height: "6px",
           translate: "0 -50%",
-          borderRadius: "9999px",
+          borderRadius: "var(--radius-full)",
           pointerEvents: "none",
           opacity: String(opacity),
         });

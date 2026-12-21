@@ -4,27 +4,27 @@
 // The registry build inlines what a component uses.
 
 /** A spring token's stiffness and damping, read from an element; the fallback when unset. */
-export function readSpring(
+export const readSpring = (
   element: Element,
   token: "--spring-snappy" | "--spring-gentle" | "--spring-bouncy",
   fallback: [number, number],
-): [number, number] {
+): [number, number] => {
   const [stiffness, damping] = getComputedStyle(element)
     .getPropertyValue(token)
     .trim()
     .split(/\s+/)
     .map(Number);
   return stiffness && damping ? [stiffness, damping] : fallback;
-}
+};
 
 /**
  * The easing and duration of a spring of unit mass from 0 to 1: a `linear()` curve sampled until
  * it settles within 0.1% of its target, and that time in ms.
  */
-export function springEasing([stiffness, damping]: [number, number]): {
+export const springEasing = ([stiffness, damping]: [number, number]): {
   easing: string;
   duration: number;
-} {
+} => {
   const step = 1 / 240;
   let x = 0;
   let v = 0;
@@ -46,19 +46,19 @@ export function springEasing([stiffness, damping]: [number, number]): {
     easing: `linear(${points.map((point) => Math.round(point * 1000) / 1000).join(",")})`,
     duration: Math.round(t * 1000),
   };
-}
+};
 
 /** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
-export function springReduced(element: Element): boolean {
+export const springReduced = (element: Element): boolean => {
   if (element.closest('[data-reduced-motion="always"]')) return true;
   if (element.closest('[data-reduced-motion="never"]')) return false;
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
+};
 
 /** A duration token on an element, in ms, or the fallback when it isn't set. */
-export function readMs(element: Element, token: string, fallback: number): number {
+export const readMs = (element: Element, token: string, fallback: number): number => {
   const value = getComputedStyle(element).getPropertyValue(token).trim();
   const number = Number.parseFloat(value);
   if (!Number.isFinite(number)) return fallback;
   return value.endsWith("ms") ? number : number * 1000;
-}
+};

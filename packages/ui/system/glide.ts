@@ -4,19 +4,19 @@
 // items light up as they always have. The registry build inlines what a component uses.
 
 /** Whether motion is reduced for an element: `data-reduced-motion` on it or an ancestor, else the system. */
-function glideReduced(element: Element): boolean {
+export const glideReduced = (element: Element): boolean => {
   if (element.closest('[data-reduced-motion="always"]')) return true;
   if (element.closest('[data-reduced-motion="never"]')) return false;
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-}
+};
 
 /** --highlight-glide-duration on an element, in ms; 0 when it isn't set. */
-function glideTime(element: Element): number {
+export const glideTime = (element: Element): number => {
   const value = getComputedStyle(element).getPropertyValue("--highlight-glide-duration").trim();
   const number = Number.parseFloat(value);
   if (!Number.isFinite(number)) return 0;
   return value.endsWith("ms") ? number : number * 1000;
-}
+};
 
 /**
  * A ref for the element that holds a list's items. While --highlight-glide-duration is above 0 ms
@@ -24,7 +24,7 @@ function glideTime(element: Element): number {
  * an item is first highlighted and out when none is. The element gets `data-glide` while it does,
  * so its items drop their own highlight. Returns the clean-up React runs when the element goes.
  */
-export function highlightGlide(container: HTMLElement | null): (() => void) | undefined {
+export const highlightGlide = (container: HTMLElement | null): (() => void) | undefined => {
   if (!container || typeof MutationObserver === "undefined") return undefined;
   const glide = document.createElement("span");
   glide.setAttribute("aria-hidden", "true");
@@ -85,4 +85,4 @@ export function highlightGlide(container: HTMLElement | null): (() => void) | un
     glide.remove();
     container.removeAttribute("data-glide");
   };
-}
+};
