@@ -244,5 +244,12 @@ describe("US-SITE-35 Find pages, examples, icons and styling in search", () => {
     const body = await (await index.staticGET()).text();
     // The whole index may be 80 KB gzipped; the new kinds take well under half of it.
     expect(gzipSync(body, { level: 9 }).length).toBeLessThan(searchIndexBudget / 2);
+    // Only the searched fields are indexed; the address rides along with each result.
+    const saved = JSON.parse(body) as {
+      index: { indexes: Record<string, unknown> };
+      docs: { docs: Record<string, { url?: string }> };
+    };
+    expect(Object.keys(saved.index.indexes).sort()).toEqual(["content", "keywords", "title"]);
+    expect(Object.values(saved.docs.docs).every((doc) => doc.url?.startsWith("/"))).toBe(true);
   });
 });

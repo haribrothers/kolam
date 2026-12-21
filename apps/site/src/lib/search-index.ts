@@ -166,9 +166,14 @@ export const searchIndexBudget = 80 * 1024;
 
 /**
  * How the index is built: results are ranked by relevance, never sorted by a field, so it keeps
- * no sort tables (a third of its size otherwise).
+ * no sort tables (a third of its size otherwise). Only the fields search reads are indexed: the
+ * address is stored with each result but never searched, so it has no index of its own (a fifth
+ * of the size otherwise), and the fields this site never fills have none either.
  */
-export const searchIndexOptions = { sort: { enabled: false } } as const;
+export const searchIndexOptions = {
+  sort: { enabled: false },
+  schema: { title: "string", content: "string", keywords: "string" },
+} as const;
 
 /** What the dialog shows for each result: everything but what only the index needs. */
 export function searchEntries(documents: readonly SearchDocument[]): SearchEntry[] {
