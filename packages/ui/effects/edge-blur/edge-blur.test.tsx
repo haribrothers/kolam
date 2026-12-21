@@ -12,6 +12,8 @@ let stop: () => void = () => {};
 
 beforeEach(() => {
   systemReduces = false;
+  // jsdom has no animations; the scroll area asks for them.
+  Element.prototype.getAnimations ??= () => [];
   vi.stubGlobal("matchMedia", (query: string) => ({
     matches: systemReduces && query === "(prefers-reduced-motion: reduce)",
     media: query,
