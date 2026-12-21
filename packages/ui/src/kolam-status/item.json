@@ -1,0 +1,21 @@
+{
+  "name": "kolam-status",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kolam status",
+  "summary": "One kolam glyph for the state of a task: a still loop when idle, a turning line while it works, a check drawn in the success colour when it is done and a cross in the danger colour when it fails. Each new label is announced once.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["kolam"],
+    "reducedMotion": "It changes state with a fade, and the working line turns at one third of its speed.",
+    "keywords": ["status", "progress", "loading", "success", "error", "done", "spinner", "check", "kolam", "line art"]
+  },
+  "accessibility": [
+    "Its label is announced once through a polite live region each time it changes; the drawing is hidden from screen readers.",
+    "Done and error never rest on colour alone: the check and the cross draw different shapes, and the label says what happened.",
+    "With reduced motion the states fade into each other, and the working line keeps turning at one third of its speed, marked as essential motion.",
+    "It stops turning while off screen or in a hidden tab."
+  ]
+}
