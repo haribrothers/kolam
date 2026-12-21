@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AiBlockRules } from "@/components/blocks/ai-rules";
 import { BlockFrame } from "@/components/blocks/block-frame";
 import { BlocksLayout } from "@/components/blocks/blocks-nav";
 import { CategoryGrid } from "@/components/blocks/category-grid";
@@ -16,7 +17,7 @@ import {
   frameColumns,
   galleryBlocks,
 } from "@/lib/blocks";
-import { readRegistryItems } from "@/lib/generated-data";
+import { blockFacts, readRegistryItems } from "@/lib/generated-data";
 
 // Frames that share a row stack under 1024 px.
 const gridColumns = {
@@ -79,11 +80,14 @@ export default async function BlockCategoryPage({ params }: CategoryPageProps) {
         {section.kind === "category" ? (
           <div className={`grid gap-6 ${gridColumns[frameColumns(slug)]}`}>
             {section.category.blocks.map((block) => (
-              <BlockFrame key={block.name} block={block} />
+              <BlockFrame key={block.name} block={block} uses={blockFacts(block.name)?.uses} />
             ))}
           </div>
         ) : (
-          <CategoryGrid categories={section.categories} />
+          <>
+            {slug === "ai" ? <AiBlockRules /> : null}
+            <CategoryGrid categories={section.categories} />
+          </>
         )}
       </BlocksLayout>
     </SitePage>

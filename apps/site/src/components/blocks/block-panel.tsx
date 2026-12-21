@@ -66,7 +66,8 @@ export function BlockPanel({
       <Section title="About">
         <p className="text-muted-foreground text-sm leading-relaxed">{block.summary}</p>
       </Section>
-      <Section title="Uses">
+      {/* An AI block is picked as a piece, so it says what it is made of the way its frame does. */}
+      <Section title={block.topic === "ai" ? "Built from" : "Uses"}>
         <ul className="flex flex-wrap gap-1.5 pointer-coarse:gap-x-2 pointer-coarse:gap-y-0">
           {uses.map(({ name, href }) => (
             <li key={name} className="flex">
