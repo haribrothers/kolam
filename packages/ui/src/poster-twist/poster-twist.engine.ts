@@ -32,11 +32,12 @@ void main() {
   vec2 q = (g - 0.5) * uSize.xy;
   vec2 a = vec2(sin(uWind.y), cos(uWind.y));
   vec2 n = vec2(a.y, -a.x);
-  // How far this row is from the box's middle, -1 at its top to 1 at its foot. Flat through the
-  // middle third, it turns more the nearer it is to the edge, so the far end of a poster coming
+  // Each row turns more the nearer it is to the edge, so the far end of a poster coming
   // in turns ahead of its near end and the poster wrings like a cloth.
-  float y = (p.y + q.y) / (uBox.y * 0.5);
-  float t = smoothstep(1.0 / 3.0, 1.0, abs(y)) * sign(y) * uWind.x;
+  // The poster at rest in the middle stays nearly flat; the turn is full just past the box's edge.
+  float y = p.y + q.y;
+  float still = max(uBox.y / 6.0, uSize.y * 0.4);
+  float t = smoothstep(still, uBox.y * 0.5 + uSize.y * 0.1, abs(y)) * sign(y) * uWind.x;
   float u = dot(q, n);
   vec3 w = vec3(a * dot(q, a) + n * u * cos(t), u * sin(t));
   // Leaning back about its level line as the column runs fast.
