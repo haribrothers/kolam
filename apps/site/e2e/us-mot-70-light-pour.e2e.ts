@@ -142,9 +142,10 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
     const field = await open(page, `${still}&position=0.5&quietZone=off`);
     const before = await cardIn(field);
     await lightOf(field);
-    // Moved by hand, as a layout or an animation would move it: left and up.
+    // Moved by hand, as a layout or an animation would move it: left and up, so far that the old
+    // top's middle is clear of the card in its new place.
     await field.locator("[data-light-target]").evaluate((card: HTMLElement) => {
-      card.style.transform = "translate(-30%, -60%)";
+      card.style.transform = "translate(-60%, -60%)";
     });
     const after = await cardIn(field);
     expect(before.middle - after.middle).toBeGreaterThan(6);
@@ -165,26 +166,30 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
       )
       .toBeGreaterThan(18);
     const { spot } = await lightOf(field);
-    expect(spot(before.right - 2, before.top)).toBeLessThan(spot(after.left + 3, after.top) / 3);
+    expect(spot(before.middle, before.top)).toBeLessThan(spot(after.left + 3, after.top) / 3);
   });
 
   test("follows the card when it changes size", async ({ page }) => {
     const field = await open(page, `${still}&position=0.5&quietZone=off`);
     const wide = await cardIn(field);
     const before = await lightOf(field);
-    const end = () => before.spot(wide.left + 1, wide.top);
-    expect(end()).toBeGreaterThan(10);
+    // The sheet that pours over the wide card's left corner.
+    const corner = () => before.spot(wide.left - 1, wide.top + 2);
+    expect(corner()).toBeGreaterThan(40);
     await field.locator("[data-light-target]").evaluate((card: HTMLElement) => {
       card.style.maxWidth = "12rem";
     });
     const narrow = await cardIn(field);
     expect(narrow.left - wide.left).toBeGreaterThan(4);
-    // The line along the top now ends at the narrow card's corners, and where the wide card's
-    // corner was there is little light.
+    // The light now pours over the narrow card's corner, and has left the wide card's corner.
     await expect
       .poll(async () => {
         const { spot } = await lightOf(field);
-        return spot(wide.left + 1, wide.top) < end() / 3 && spot(narrow.left + 2, narrow.top) > 10;
+        return (
+          spot(wide.left - 1, wide.top + 2) < corner() / 3 &&
+          spot(narrow.left - 1, narrow.top + 2) > 40 &&
+          spot(narrow.left + 2, narrow.top) > 10
+        );
       })
       .toBe(true);
   });
@@ -212,14 +217,22 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
     const card = await cardIn(at(page));
     const y = Math.round(card.top * 0.6);
     expect(right.brightest(y) - left.brightest(y)).toBeGreaterThan((card.right - card.left) / 2);
-    // All the light across a row above the card: a wider beam carries more.
+    // How many columns of a fine picture, in a row above the card, are at least half as bright as
+    // the beam's middle: a wider beam has a wider bright middle.
     const width = async (beamWidth: number) => {
-      const { spot } = await lightOf(
-        await open(page, `${still}&quietZone=off&position=0.5&beamWidth=${beamWidth}`),
+      const field = await open(page, `${still}&quietZone=off&position=0.5&beamWidth=${beamWidth}`);
+      await settled(field);
+      const [wide, high] = [384, 216];
+      const light = lightness(await patches(field, wide, high));
+      const row = light.slice(
+        Math.round((y / down) * high) * wide,
+        (Math.round((y / down) * high) + 1) * wide,
       );
-      return Array.from({ length: across }, (_, x) => spot(x, y)).reduce((a, b) => a + b, 0);
+      const ground = Math.min(...row);
+      const peak = Math.max(...row) - ground;
+      return row.filter((value) => value - ground > peak / 2).length;
     };
-    expect(await width(2.5)).toBeGreaterThan((await width(0.4)) * 1.25);
+    expect(await width(2.5)).toBeGreaterThan((await width(0.4)) + 1);
   });
 
   test("is rich ink on a light page, in its own colour", async ({ page }) => {
