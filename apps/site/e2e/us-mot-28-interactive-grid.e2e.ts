@@ -29,7 +29,7 @@ testShaderStyles({
   story: "US-MOT-28",
   item: "interactive-grid",
   component: "InteractiveGrid",
-  mark: "data-effect",
+  mark: "data-grid",
   prop: "effect",
   homes: interactiveGridHomes,
   presets: interactiveGridPresets,

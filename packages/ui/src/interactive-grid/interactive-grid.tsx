@@ -129,7 +129,7 @@ export function InteractiveGrid(props: InteractiveGridProps) {
       {...others}
       ref={shareRef(own, ref)}
       data-slot="interactive-grid"
-      data-effect={look.effect}
+      data-grid={look.effect}
       data-still={still ? "" : undefined}
       data-paused={onScreen && !paused ? undefined : ""}
       className={interactiveGridStyles().root({ className })}

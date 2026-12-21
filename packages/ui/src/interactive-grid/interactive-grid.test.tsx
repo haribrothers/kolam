@@ -99,7 +99,7 @@ describe("US-MOT-28 InteractiveGrid", () => {
 
   it("shows its first effect, or the one its prop or its preset names", () => {
     const { rerender } = render(<InteractiveGrid data-testid="box" />);
-    const shown = () => screen.getByTestId("box").getAttribute("data-effect");
+    const shown = () => screen.getByTestId("box").getAttribute("data-grid");
     expect(shown()).toBe("light");
     for (const style of styles) {
       rerender(<InteractiveGrid effect={style} data-testid="box" />);
