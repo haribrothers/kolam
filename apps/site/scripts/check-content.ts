@@ -144,22 +144,22 @@ export async function checkContent(
  */
 export async function checkGallery(root: string, uiRoot: string): Promise<string[]> {
   const read = (file: string) => readFile(path.join(root, "src", file), "utf8");
-  const scenes = new Set(
-    [
-      ...((await read("components/effects/scenes/scenes.tsx"))
-        .split("export const galleryScenes")[1]
-        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
-      ...((await read("components/effects/scenes/component-effect-scenes.tsx"))
-        .split("export const componentEffectScenes")[1]
-        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
-      ...((await read("components/effects/scenes/feedback-scenes.tsx"))
-        .split("export const feedbackScenes")[1]
-        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
-      ...((await read("components/effects/scenes/interaction-scenes.tsx"))
-        .split("export const interactionScenes")[1]
-        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
-    ].map((match) => match[1]),
+  const lists = [
+    ["scenes", "galleryScenes"],
+    ["component-effect-scenes", "componentEffectScenes"],
+    ["feedback-scenes", "feedbackScenes"],
+    ["interaction-scenes", "interactionScenes"],
+    ["text-scenes", "textScenes"],
+    ["card-scenes", "cardScenes"],
+  ] as const;
+  const named = await Promise.all(
+    lists.map(async ([file, list]) => {
+      const source = await read(`components/effects/scenes/${file}.tsx`);
+      const entries = source.split(`export const ${list}`)[1] ?? "";
+      return [...entries.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm)].map((match) => match[1]);
+    }),
   );
+  const scenes = new Set(named.flat());
   const cards = new Set(
     [...(await read("lib/effects-gallery.ts")).matchAll(/^ {4}name: "([a-z0-9-]+)"/gm)].map(
       (match) => match[1],

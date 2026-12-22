@@ -342,7 +342,7 @@ describe("US-MOT-41 Tune any effect in its playground and copy the code", () => 
       expect(related.map((effect) => effect.name)).toEqual([
         "text-shimmer",
         "number-roll",
-        "marquee",
+        "split-reveal",
       ]);
     });
 

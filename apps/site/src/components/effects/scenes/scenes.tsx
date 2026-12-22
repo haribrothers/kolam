@@ -78,6 +78,7 @@ import { Wordmark, WordmarkGlyph } from "../wordmarks";
 import { cardScenes } from "./card-scenes";
 import { feedbackScenes } from "./feedback-scenes";
 import { interactionScenes } from "./interaction-scenes";
+import { textScenes } from "./text-scenes";
 
 /**
  * Each effect in a small made-up product scene, about 4:3, using the effect's own component. A
@@ -1024,6 +1025,11 @@ export interface GalleryScene {
    * long enough to end where the poster is, so nothing jumps.
    */
   plays: number;
+  /**
+   * The poster is a moment part way through the effect, which the scene holds itself. Others are
+   * the effect finished, held by the gallery.
+   */
+  held?: boolean;
 }
 
 /** Every effect's gallery scene, by registry item name. */
@@ -1031,6 +1037,7 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   ...cardScenes,
   ...feedbackScenes,
   ...interactionScenes,
+  ...textScenes,
   // A wave crosses the field and every dot is at rest again.
   "pulli-field": { Scene: PulliScene, plays: 3000 },
   // One whole loop of the six wordmarks (--duration-loop each), back where it started.

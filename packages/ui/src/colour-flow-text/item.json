@@ -1,0 +1,21 @@
+{
+  "name": "colour-flow-text",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Colour flow text",
+  "summary": "A headline filled with three theme colours that drift slowly through its letters, as a gradient or as soft pools, or with an image showing through them.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "tags": [],
+    "reducedMotion": "The colours hold still in the letters.",
+    "keywords": ["gradient", "mesh", "headline", "colour", "image", "fill", "effect"]
+  },
+  "accessibility": [
+    "The words are real text: they can be selected, copied and read out as they are. An image behind them is decorative.",
+    "Pick colours with 4.5:1 contrast on the background, or 3:1 for large headlines; the playground says when one falls short.",
+    "Where a browser can't fill text with colour, or with forced colours on, the text shows in one plain colour.",
+    "The colours stop off screen and in a hidden tab, and hold still with reduced motion on."
+  ]
+}

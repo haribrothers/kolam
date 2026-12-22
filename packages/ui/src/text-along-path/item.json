@@ -1,0 +1,22 @@
+{
+  "name": "text-along-path",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text along path",
+  "summary": "Text that follows a kolam curve or any path you draw, still or moving along it, on a coloured band if you like, and thrown along by hand.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "text",
+    "tags": ["drag"],
+    "reducedMotion": "The text rests still on its path.",
+    "keywords": ["curve", "path", "kolam", "ribbon", "wave", "lotus", "svg", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the text once, as plain text; the letters on the path are hidden from them.",
+    "While it moves by itself a button pauses it. It stops off screen, in a hidden tab and with reduced motion on.",
+    "Text that can be dragged also moves with the arrow keys and with two buttons, so nobody needs to drag.",
+    "On a band, the text takes whichever theme colour keeps 4.5:1 contrast on it."
+  ]
+}

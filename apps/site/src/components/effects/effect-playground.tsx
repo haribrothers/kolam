@@ -19,6 +19,7 @@ import { type CodeSource, playgroundCode, shareAddress } from "@/lib/live-playgr
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
 import { playgroundVariants, variantControls } from "@/lib/live-playground/variants";
 import { effectSamples } from "./effect-samples";
+import { useContrastHint } from "./use-contrast-hint";
 
 export interface EffectPlaygroundProps {
   name: string;
@@ -71,6 +72,7 @@ export function EffectPlayground({
   );
   const reduced = useReducedMotion();
   const Sample = effectSamples[name];
+  const faint = useContrastHint(name, state);
   const content = sample ? state.applied[sample.prop] : undefined;
 
   return (
@@ -82,7 +84,7 @@ export function EffectPlayground({
       controls={shown}
       themes={themes}
       sample={sample}
-      hints={effectHints(name, state.applied)}
+      hints={[...effectHints(name, state.applied), ...faint]}
       note={reducedMotionLine(reducedMotion)}
       layout={background ? "fill" : "centre"}
       actions={

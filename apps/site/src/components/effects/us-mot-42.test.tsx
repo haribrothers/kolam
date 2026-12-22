@@ -96,7 +96,7 @@ describe("US-MOT-42 the filters", () => {
   });
 
   it("start from the address", () => {
-    window.history.replaceState(null, "", "/effects?family=text&q=roll");
+    window.history.replaceState(null, "", "/effects?family=text&q=number");
     gallery();
     expect(shown()).toEqual(["number-roll"]);
   });

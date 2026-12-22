@@ -1,0 +1,22 @@
+{
+  "name": "text-drop",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text drop",
+  "summary": "Letters that fall into place, bounce and settle, and with grab can be picked up, thrown round their box and sent home again.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "text",
+    "tags": ["drag"],
+    "reducedMotion": "The letters are in place from the start.",
+    "keywords": ["fall", "gravity", "bounce", "letters", "throw", "headline", "playful", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the text once, as plain text; the falling letters are hidden from them.",
+    "A Drop again button does what a click does, and with grab a Put back button sends every letter home, so nobody needs to drag.",
+    "The letters keep their places in the line, so nothing around them moves.",
+    "With reduced motion on, the letters are in place from the start and there is nothing to press."
+  ]
+}
