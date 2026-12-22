@@ -113,9 +113,23 @@ describe("US-MOT-11 the effects gallery", () => {
       galleryEffects.map((effect) => effect.name).sort(),
     );
     expect(groups[0]?.items.map((i) => i.title)).toEqual([
+      "Colour flow text",
+      "Flap board",
+      "Focus text",
+      "Kolam underline",
+      "Layered text",
       "Number roll",
+      "Scroll text reveal",
+      "Split reveal",
+      "Text along path",
+      "Text decode",
+      "Text drop",
+      "Text ring",
       "Text shimmer",
+      "Text trace",
       "Typewriter",
+      "Variable text",
+      "Word cycle",
     ]);
   });
 

@@ -79,6 +79,7 @@ import {
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { feedbackSamples } from "./feedback-samples";
 import { interactionSamples } from "./interaction-samples";
+import { textSamples } from "./text-samples";
 import { Wordmark, WordmarkGlyph } from "./wordmarks";
 
 /**
@@ -269,6 +270,7 @@ function Joined({ values }: { values: ControlValues }) {
 export const effectSamples: Readonly<Record<string, Sample>> = {
   ...feedbackSamples,
   ...interactionSamples,
+  ...textSamples,
   "beam-lines": (values) => <Joined values={values} />,
   "colour-wash": behindHero(ColourWash),
   "dawn-glow": behindHero(DawnGlow),

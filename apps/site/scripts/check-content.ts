@@ -158,6 +158,9 @@ export async function checkGallery(root: string, uiRoot: string): Promise<string
       ...((await read("components/effects/scenes/interaction-scenes.tsx"))
         .split("export const interactionScenes")[1]
         ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
+      ...((await read("components/effects/scenes/text-scenes.tsx"))
+        .split("export const textScenes")[1]
+        ?.matchAll(/^ {2}"?([a-z0-9-]+)"?: \{/gm) ?? []),
     ].map((match) => match[1]),
   );
   const cards = new Set(

@@ -232,6 +232,16 @@ const joined = {
   ].join("\n"),
 };
 
+/** What the scroll reveal's paragraph says. */
+export const readingSample =
+  "A kolam begins with a grid of dots. One line then finds its way around every one of them, crossing itself, turning back, and closing where it began. Nothing is lifted, nothing is left out.";
+/** The words the word cycle and the flap board show in turn. */
+export const cycleWords = ["faster", "calmer", "yours"];
+export const boardWords = ["MADURAI", "KOCHI 09", "CHENNAI"];
+/** The photo that shows through the colour flow text's letters. */
+export const colourFlowImage = "/samples/images/aurora.webp";
+const words = (list: readonly string[]) => `[${list.map((word) => `"${word}"`).join(", ")}]`;
+
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   marquee: marqueeSamples.logos,
   "beam-lines": joined,
@@ -281,6 +291,11 @@ const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" 
   fluid: stirred,
   "kolam-tiles": behindHero,
   "sikku-weave": behindHero,
+  "scroll-text-reveal": { children: readingSample },
+  "word-cycle": { fixed: [`words={${words(cycleWords)}}`] },
+  "flap-board": { fixed: [`words={${words(boardWords)}}`] },
+  "colour-flow-text": { fixed: [`src="${colourFlowImage}"`] },
+  "text-ring": { children: "<Logo />" },
   "glow-card": {
     children: `<h3>${glowSample.title}</h3>\n<p>${glowSample.body}</p>`,
   },
