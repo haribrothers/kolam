@@ -23,6 +23,10 @@ test.describe("US-MOT-24 colour-flow-text", () => {
     const hint = playgroundFrame(page).getByText("Some of this text is below 4.5:1 contrast.");
     await open(page, "colour-flow-text", "stage-mode=light&color1=%23ffee99");
     await expect(hint).toBeVisible();
+    await open(page, "colour-flow-text", "stage-mode=light");
+    await expect(hint).toHaveCount(0);
+    await open(page, "colour-flow-text", "stage-mode=dark");
+    await expect(hint).toHaveCount(0);
     const dark = "color1=%23222222&color2=%23333333&color3=%23111111";
     await open(page, "colour-flow-text", `stage-mode=light&${dark}`);
     await expect(hint).toHaveCount(0);

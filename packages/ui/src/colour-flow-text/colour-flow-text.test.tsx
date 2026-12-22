@@ -15,12 +15,26 @@ describe("US-MOT-24 ColourFlowText", () => {
     const { style, className } = text();
     expect(style.getPropertyValue("--k-c1")).toContain("--chart-1");
     expect(style.getPropertyValue("--k-c2")).toContain("--chart-2");
-    expect(style.getPropertyValue("--k-c3")).toBe("var(--accent)");
+    expect(style.getPropertyValue("--k-c3")).toContain("var(--accent)");
+    // All three are in the one gradient, blended in oklch.
+    const flow = style.getPropertyValue("--k-flow");
+    for (const colour of ["--k-c1", "--k-c2", "--k-c3"]) expect(flow).toContain(`var(${colour})`);
+    expect(flow).toContain("in oklch");
     expect(className).toContain(
       "animation-duration:calc(var(--duration-ambient)*var(--k-speed,1))",
     );
     expect(style.getPropertyValue("--k-speed")).toBe("1");
     expect(className).toContain("bg-clip-text");
+  });
+
+  it("brings a theme colour nearer the text's so it reads, and leaves any other as it is", () => {
+    render(
+      <ColourFlowText data-testid="text" color2="#0055aa">
+        Ship
+      </ColourFlowText>,
+    );
+    expect(text().style.getPropertyValue("--k-c1")).toContain("var(--foreground)");
+    expect(text().style.getPropertyValue("--k-c2")).toBe("#0055aa");
   });
 
   it("falls back to accent-text where text can't be filled", () => {
@@ -37,13 +51,14 @@ describe("US-MOT-24 ColourFlowText", () => {
         Ship
       </ColourFlowText>,
     );
-    expect(text().className).toContain("radial-gradient");
+    expect(text().className).toContain("--k-pools");
+    expect(text().style.getPropertyValue("--k-pools")).toContain("radial-gradient");
     rerender(
       <ColourFlowText data-testid="text" fill="image" src="/lake.webp">
         Ship
       </ColourFlowText>,
     );
-    expect(text().style.getPropertyValue("--k-image")).toBe('url("/lake.webp")');
+    expect(text().style.getPropertyValue("--k-picture")).toContain('url("/lake.webp")');
     rerender(
       <ColourFlowText data-testid="text" fill="image">
         Ship

@@ -3,20 +3,54 @@ import { tv } from "tailwind-variants";
 import type { ColorToken, CssColor } from "../../system/color";
 
 /**
- * The gradient repeats every three widths, so moving it by one repeat loops without a seam. The
- * pools each wander on a way of their own and meet where they began.
+ * The gradient is a little narrower than the text and moves by its own width each round, so all
+ * three colours show at every moment and it loops without a seam. The pools each wander on a way of their own and
+ * end where they began.
  */
 export const colourFlowTextKeyframes = [
-  "@keyframes kolam-colour-flow{from{background-position:0 0}to{background-position:150% 0}}",
-  "@keyframes kolam-colour-pools{0%,100%{background-position:0% 20%,100% 80%,50% 0%,0 0}25%{background-position:60% 90%,40% 10%,100% 60%,0 0}50%{background-position:100% 30%,0% 60%,30% 100%,0 0}75%{background-position:30% 0%,80% 100%,0% 40%,0 0}}",
-  "@keyframes kolam-colour-pan{from{background-position:50% 0%}to{background-position:50% 100%}}",
+  "@keyframes kolam-colour-flow{from{background-position:0 0}to{background-position:900% 0}}",
+  "@keyframes kolam-colour-pools{0%,100%{background-position:-12% -100%,44% 220%,96% -60%,30% 200%}20%{background-position:2% 150%,50% 60%,112% 180%,72% 240%}40%{background-position:-6% 240%,46% -120%,98% 60%,78% -160%}60%{background-position:4% 20%,56% 140%,108% -140%,26% -200%}80%{background-position:-14% -160%,42% 40%,94% 200%,22% 120%}}",
+  "@keyframes kolam-colour-pan{from{background-position:0% 30%}to{background-position:100% 70%}}",
 ].join("");
+
+/** Which way round the colour wheel to go from one colour to the next. */
+export type HueWay = "shorter" | "longer" | "increasing" | "decreasing";
+export type HueWays = readonly [HueWay, HueWay, HueWay];
+
+/**
+ * What fills the letters, built from the three colours. They blend in oklch, so what lies between
+ * two of them is as vivid as they are, each pair the way round the wheel it is given.
+ */
+export const colourFlowFills = (ways: HueWays) => {
+  const colours = ["--k-c1", "--k-c2", "--k-c3"];
+  const between = (at: number, share: number) =>
+    `color-mix(in oklch ${ways[at]} hue,var(${colours[(at + 1) % 3]}) ${share}%,var(${colours[at]}))`;
+  // The way back to the first colour is the shortest leg: in many themes the third is much like it.
+  const legs = [38, 38, 24];
+  const stops = colours.flatMap((_, at) => {
+    const start = at * 38;
+    return [0, 25, 50, 75].map(
+      (share) => `${between(at, share)} ${start + ((legs[at] ?? 0) * share) / 100}%`,
+    );
+  });
+  // Solid at its heart, and soft all the way to its edge.
+  const pool = (colour: string) =>
+    `radial-gradient(closest-side,${colour} 35%,color-mix(in oklab,${colour} 55%,transparent) 70%,transparent)`;
+  return {
+    "--k-flow": `linear-gradient(90deg,${stops.join(",")},var(--k-c1))`,
+    "--k-ground": between(0, 50),
+    "--k-pools": ["var(--k-c1)", "var(--k-c2)", "var(--k-c3)", between(1, 50)].map(pool).join(","),
+  };
+};
 
 export const colourFlowTextStyles = tv({
   base: [
     // One plain colour wherever text can't be filled, and in forced colours and print.
-    "text-accent-text [box-decoration-break:clone]",
-    "supports-[background-clip:text]:bg-clip-text supports-[background-clip:text]:text-transparent",
+    "text-accent-text",
+    // The first and last letters can lean out of their line's box, so the fill reaches past it.
+    "-mx-[.08em] px-[.08em] [-webkit-box-decoration-break:clone] [box-decoration-break:clone]",
+    "supports-[(background-clip:text)_and_(color:color-mix(in_oklch,red,blue))]:bg-clip-text",
+    "supports-[(background-clip:text)_and_(color:color-mix(in_oklch,red,blue))]:text-transparent",
     "forced-colors:bg-none! forced-colors:text-[CanvasText]! print:bg-none! print:text-foreground!",
     // Selected words get a colour of their own, or they would vanish into the selection.
     "selection:text-foreground",
@@ -26,14 +60,10 @@ export const colourFlowTextStyles = tv({
   ],
   variants: {
     fill: {
-      gradient:
-        "bg-[linear-gradient(100deg_in_oklab,var(--k-c1),var(--k-c2),var(--k-c3),var(--k-c1))] bg-size-[300%_100%] [animation-name:kolam-colour-flow]",
-      mesh: [
-        "bg-[radial-gradient(closest-side,var(--k-c1),transparent),radial-gradient(closest-side,var(--k-c2),transparent),radial-gradient(closest-side,var(--k-c3),transparent),linear-gradient(100deg_in_oklab,var(--k-c1),var(--k-c2),var(--k-c3))]",
-        "bg-size-[70%_260%,80%_300%,60%_240%,100%_100%] bg-no-repeat [animation-name:kolam-colour-pools] [animation-timing-function:ease-in-out]",
-      ],
+      gradient: "bg-(image:--k-flow) bg-size-[90%_100%] [animation-name:kolam-colour-flow]",
+      mesh: "bg-(--k-ground) bg-(image:--k-pools) bg-size-[38%_125%,32%_125%,38%_125%,18%_120%] bg-no-repeat [animation-name:kolam-colour-pools] [animation-timing-function:ease-in-out]",
       image:
-        "bg-[image:var(--k-image)] bg-cover [animation-direction:alternate] [animation-name:kolam-colour-pan] [animation-timing-function:ease-in-out]",
+        "bg-(image:--k-picture) bg-cover [animation-direction:alternate] [animation-name:kolam-colour-pan] [animation-timing-function:ease-in-out]",
     },
   },
 });
@@ -61,20 +91,26 @@ export interface ColourFlowTextProps extends ComponentProps<"span"> {
    * @default "gradient"
    */
   fill?: "gradient" | "mesh" | "image";
-  /** The image's address, with `fill="image"`. Without one the gradient shows. */
+  /**
+   * The image's address, with `fill="image"`. A little of the text colour is laid over it, so the
+   * letters stay readable. Without an image the gradient shows.
+   */
   src?: string;
   /**
-   * The first colour: a theme colour token, or any CSS colour.
+   * The first colour: a theme colour token, drawn a little nearer the text colour so it reads, or
+   * any CSS colour, used as it is.
    * @default "chart-1"
    */
   color1?: ColorToken | CssColor;
   /**
-   * The second colour: a theme colour token, or any CSS colour.
+   * The second colour: a theme colour token, drawn a little nearer the text colour so it reads, or
+   * any CSS colour, used as it is.
    * @default "chart-2"
    */
   color2?: ColorToken | CssColor;
   /**
-   * The third colour: a theme colour token, or any CSS colour.
+   * The third colour: a theme colour token, drawn a little nearer the text colour so it reads, or
+   * any CSS colour, used as it is.
    * @default "accent"
    */
   color3?: ColorToken | CssColor;

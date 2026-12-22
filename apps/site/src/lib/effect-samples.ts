@@ -238,8 +238,8 @@ export const readingSample =
 /** The words the word cycle and the flap board show in turn. */
 export const cycleWords = ["faster", "calmer", "yours"];
 export const boardWords = ["MADURAI", "KOCHI 09", "CHENNAI"];
-/** The photo that shows through the colour flow text's letters. */
-export const colourFlowImage = "/samples/images/aurora.webp";
+/** The picture that shows through the colour flow text's letters. */
+export const colourFlowImage = "/samples/rangoli.webp";
 const words = (list: readonly string[]) => `[${list.map((word) => `"${word}"`).join(", ")}]`;
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
