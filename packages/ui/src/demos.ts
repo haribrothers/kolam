@@ -22,6 +22,10 @@ import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
+import { CardDeckDemo } from "./card-deck/card-deck.demo";
+import { CardPeelDemo } from "./card-peel/card-peel.demo";
+import { CardShuffleDemo } from "./card-shuffle/card-shuffle.demo";
+import { CardToDialogDemo } from "./card-to-dialog/card-to-dialog.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
 import { ChartDemo } from "./chart/chart.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
@@ -47,12 +51,18 @@ import { DismissEffectDemo } from "./dismiss-effect/dismiss-effect.demo";
 import { DiyaLightsDemo } from "./diya-lights/diya-lights.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
 import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
+import { EdgeGlowDemo } from "./edge-glow/edge-glow.demo";
+import { EdgeTraceDemo } from "./edge-trace/edge-trace.demo";
 import { EmberFieldDemo } from "./ember-field/ember-field.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { FlipCardDemo } from "./flip-card/flip-card.demo";
 import { FluidDemo } from "./fluid/fluid.demo";
+import { FocusGridDemo } from "./focus-grid/focus-grid.demo";
+import { FoilCardDemo } from "./foil-card/foil-card.demo";
+import { FolderOpenDemo } from "./folder-open/folder-open.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
@@ -130,6 +140,7 @@ import { SelectDemo } from "./select/select.demo";
 import { SendFlightDemo } from "./send-flight/send-flight.demo";
 import { SeparatorDemo } from "./separator/separator.demo";
 import { SheetDemo } from "./sheet/sheet.demo";
+import { SideHoverDemo } from "./side-hover/side-hover.demo";
 import { SidebarDemo } from "./sidebar/sidebar.demo";
 import { SikkuWeaveDemo } from "./sikku-weave/sikku-weave.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
@@ -150,6 +161,7 @@ import { TagsInputDemo } from "./tags-input/tags-input.demo";
 import { TextShimmerDemo } from "./text-shimmer/text-shimmer.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
+import { TiltCardDemo } from "./tilt-card/tilt-card.demo";
 import { TimePickerDemo } from "./time-picker/time-picker.demo";
 import { TimeZoneSelectDemo } from "./time-zone-select/time-zone-select.demo";
 import { ToastDemo } from "./toast/toast.demo";
@@ -186,6 +198,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "button-group": ButtonGroupDemo,
   calendar: CalendarDemo,
   card: CardDemo,
+  "card-deck": CardDeckDemo,
+  "card-peel": CardPeelDemo,
+  "card-shuffle": CardShuffleDemo,
+  "card-to-dialog": CardToDialogDemo,
   carousel: CarouselDemo,
   chart: ChartDemo,
   checkbox: CheckboxDemo,
@@ -211,12 +227,18 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "diya-lights": DiyaLightsDemo,
   drawer: DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
+  "edge-glow": EdgeGlowDemo,
+  "edge-trace": EdgeTraceDemo,
   "ember-field": EmberFieldDemo,
   "empty-state": EmptyStateDemo,
   "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  "flip-card": FlipCardDemo,
   fluid: FluidDemo,
+  "focus-grid": FocusGridDemo,
+  "foil-card": FoilCardDemo,
+  "folder-open": FolderOpenDemo,
   "glow-card": GlowCardDemo,
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
@@ -294,6 +316,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "send-flight": SendFlightDemo,
   separator: SeparatorDemo,
   sheet: SheetDemo,
+  "side-hover": SideHoverDemo,
   sidebar: SidebarDemo,
   "sikku-weave": SikkuWeaveDemo,
   skeleton: SkeletonDemo,
@@ -314,6 +337,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "text-shimmer": TextShimmerDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
+  "tilt-card": TiltCardDemo,
   "time-picker": TimePickerDemo,
   "time-zone-select": TimeZoneSelectDemo,
   toast: ToastDemo,

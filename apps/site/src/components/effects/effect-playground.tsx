@@ -9,7 +9,12 @@ import { CodePanel } from "@/components/live-playground/code-panel";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
 import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
-import { effectHints, stageSamples, withStageSample } from "@/lib/effect-samples";
+import {
+  effectHints,
+  stageSamples,
+  withStageSample,
+  withVariantContent,
+} from "@/lib/effect-samples";
 import { type CodeSource, playgroundCode, shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
 import { playgroundVariants, variantControls } from "@/lib/live-playground/variants";
@@ -95,7 +100,7 @@ export function EffectPlayground({
       code={
         <CodePanel
           code={playgroundCode(
-            withStageSample(name, code, content),
+            withVariantContent(name, withStageSample(name, code, content), state.applied),
             shown,
             state.applied,
             state.base,

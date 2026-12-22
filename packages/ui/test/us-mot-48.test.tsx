@@ -29,6 +29,12 @@ const presetModules = import.meta.glob<Record<string, Record<string, Props>>>(
 );
 /** The props an item can't render without. */
 const needs: Record<string, Props> = {
+  "card-peel": { children: "Card" },
+  "card-to-dialog": { title: "Title" },
+  "flip-card": { front: "Front", back: "Back" },
+  "foil-card": { name: "Name" },
+  "folder-open": { label: "Folder", items: [{ id: "a", title: "Paper" }] },
+  "side-hover": { children: "Image", content: "Caption" },
   "glow-card": { children: "Card" },
   marquee: { children: "Item" },
   "number-roll": { value: 12840 },

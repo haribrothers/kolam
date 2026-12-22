@@ -1,6 +1,8 @@
 // First, before the looks below build their control schemas in the browser: Zod set to never try
 // eval, which the site's Content Security Policy blocks and reports.
 import "../zod.ts";
+import { controlsByLayout as deckControls } from "@internal/ui/card-deck-looks";
+import { controlsByShape as peelControls } from "@internal/ui/card-peel-looks";
 import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
 import { controlsByShape } from "@internal/ui/dawn-glow-looks";
@@ -8,9 +10,14 @@ import {
   controlsByStyle as raysControls,
   controlsWith as raysWith,
 } from "@internal/ui/dawn-rays-looks";
+import { controlsByShape as edgeGlowControls } from "@internal/ui/edge-glow-looks";
+import { controlsByStyle as edgeTraceControls } from "@internal/ui/edge-trace-looks";
 import { controlsByStyle as emberControls, screenControls } from "@internal/ui/ember-field-looks";
 import { controlsByStyle as fabricControls } from "@internal/ui/fabric-flow-looks";
 import { controlsByLook } from "@internal/ui/fluid-looks";
+import { controlsByDimStyle as focusGridControls } from "@internal/ui/focus-grid-looks";
+import { controlsByLayout as foilControls } from "@internal/ui/foil-card-looks";
+import { controlsByStyle as folderControls } from "@internal/ui/folder-open-looks";
 import { controlsByLight } from "@internal/ui/glow-card-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
@@ -31,6 +38,7 @@ import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/po
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
+import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
@@ -324,6 +332,51 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "light",
     presets: { soft: "lamp", pulli: "rangoli-powder" },
     controls: controlsByLight,
+  },
+  "foil-card": {
+    prop: "layout",
+    presets: { profile: "zari", art: "festival", pass: "silver-pass" },
+    controls: foilControls,
+    onlyWith: {
+      foilColor1: { prop: "palette", values: ["custom"] },
+      foilColor2: { prop: "palette", values: ["custom"] },
+    },
+  },
+  "card-deck": {
+    prop: "layout",
+    presets: { pile: "letter-pile", fan: "dealt-hand" },
+    controls: deckControls,
+  },
+  "edge-trace": {
+    prop: "style",
+    presets: { beam: "thread-of-light", electric: "monsoon-wire", star: "festival-star" },
+    controls: edgeTraceControls,
+  },
+  "edge-glow": {
+    prop: "shape",
+    presets: { card: "passing-lamp", svg: "temple-arch" },
+    controls: edgeGlowControls,
+  },
+  "focus-grid": {
+    prop: "dimStyle",
+    presets: { fade: "quiet-company", greyscale: "old-prints" },
+    controls: focusGridControls,
+    onlyWith: { revealSize: { prop: "reveal", values: ["pointer"] } },
+  },
+  "side-hover": {
+    prop: "caption",
+    presets: { slide: "sliding-door", fade: "soft-curtain" },
+    controls: sideHoverControls,
+  },
+  "card-peel": {
+    prop: "shape",
+    presets: { corner: "page-corner", sticker: "fruit-label" },
+    controls: peelControls,
+  },
+  "folder-open": {
+    prop: "style",
+    presets: { fan: "office-shelf", float: "washing-line" },
+    controls: folderControls,
   },
   "perspective-grid": {
     prop: "shape",

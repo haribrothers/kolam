@@ -72,6 +72,11 @@ const ownBudgets = new Map([
   ["arc-input", 3.5 * 1024],
   ["dial", 3.5 * 1024],
   ["wheel-picker", 4 * 1024],
+  // Foil card has three finishes over seven patterns. An app loads only the finish it shows, so each
+  // is measured with the component by itself.
+  ["foil-card", 9 * 1024],
+  // Card peel is a corner and a sticker in one, each drawn its own way.
+  ["card-peel", 7 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -115,6 +120,14 @@ const packageChecks = [
     ignore: motionIgnore,
     gzip: true,
     budget: 2 * 1024,
+    more: "@kolamui/motion",
+  },
+  {
+    name: "@kolamui/motion/layout",
+    files: [path.join(motionDist, "index.js"), path.join(motionDist, "layout.js")],
+    ignore: motionIgnore,
+    gzip: true,
+    budget: 3.5 * 1024,
     more: "@kolamui/motion",
   },
   {

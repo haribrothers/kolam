@@ -75,6 +75,7 @@ import {
 } from "../../../lib/effect-samples";
 import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts";
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
+import { cardScenes } from "./card-scenes";
 import { feedbackScenes } from "./feedback-scenes";
 import { interactionScenes } from "./interaction-scenes";
 
@@ -1027,6 +1028,7 @@ export interface GalleryScene {
 
 /** Every effect's gallery scene, by registry item name. */
 export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
+  ...cardScenes,
   ...feedbackScenes,
   ...interactionScenes,
   // A wave crosses the field and every dot is at rest again.
