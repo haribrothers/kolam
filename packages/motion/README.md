@@ -120,6 +120,30 @@ A `MotionList` with `exit` inside a `MotionPresence` does the same for each chil
 
 Outside a `MotionPresence` nothing waits for an exit, so the element leaves at once; in development a warning says so. `MotionPresence` comes from its own entry, `@kolamui/motion/presence`, so apps that never animate an exit don't carry it.
 
+## Move things to their new places
+
+```tsx
+import { MotionLayout } from "@kolamui/motion/layout";
+
+<MotionLayout as="ul">
+  {tasks.map((task) => (
+    <li key={task.id}>{task.name}</li>
+  ))}
+</MotionLayout>;
+```
+
+When the children of a `MotionLayout` change order, they slide to their new places on `--spring-gentle` instead of jumping.
+
+With an `id` it joins two elements, such as the image on a card and the image in its dialog. When the second one comes onto the page, the first moves and resizes into it; when it goes, or its dialog starts to close, it moves back. If the first is no longer on the page, the dialog leaves as it does by itself.
+
+```tsx
+<MotionLayout id="post-42">
+  <img src={post.image} alt={post.alt} />
+</MotionLayout>;
+```
+
+Give each pair an id of its own: one used by more elements logs a warning in development. Moves use transforms alone, Motion loads only for them, and with reduced motion everything is in place at once. The `card-to-dialog` effect (`npx kolamui add card-to-dialog`) is a whole card and dialog joined this way.
+
 ## Play on scroll
 
 ```tsx

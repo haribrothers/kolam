@@ -1,9 +1,10 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  // MotionPresence (@kolamui/motion/presence) and KolamWipe (@kolamui/motion/transition) are
-  // entries of their own, so apps that never animate an exit or a page change don't carry them.
-  entry: ["src/index.ts", "src/presence.tsx", "src/transition.tsx"],
+  // MotionPresence (@kolamui/motion/presence), KolamWipe (@kolamui/motion/transition) and
+  // MotionLayout (@kolamui/motion/layout) are entries of their own, so apps that never animate an
+  // exit, a page change or a move don't carry them.
+  entry: ["src/index.ts", "src/layout.tsx", "src/presence.tsx", "src/transition.tsx"],
   format: "esm",
   platform: "browser",
   target: "es2022",
