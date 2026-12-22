@@ -1,0 +1,35 @@
+{
+  "name": "agent-chat-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Agent chat",
+  "summary": "A full chat for an assistant that does work: past chats you can search, replies with their reasoning and steps, result cards, checkpoints, questions before risky steps, and a prompt with context, tools and a model menu. On a phone the chats slide in from the side.",
+  "uses": [
+    "ai-chat",
+    "ai-message",
+    "ai-model-selector",
+    "ai-prompt-input",
+    "ai-suggestion",
+    "button",
+    "icon",
+    "input-group",
+    "kbd",
+    "sheet",
+    "sidebar",
+    "skeleton",
+    "tooltip"
+  ],
+  "meta": {
+    "category": "ai",
+    "group": "conversation",
+    "preview": "/preview/agent-chat-01",
+    "thumbnail": "/thumbnails/blocks/agent-chat-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["ai-chat", "ai-message", "ai-prompt-input"],
+    "keywords": ["ai", "agent", "chat", "assistant", "template", "history", "tools", "phone"]
+  }
+}
