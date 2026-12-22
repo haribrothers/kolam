@@ -52,9 +52,13 @@ describe("US-MOT-42 the filters", () => {
     gallery();
     expect(screen.getByTestId("effect-count").textContent).toBe(`${effects.length} effects`);
     fireEvent.click(screen.getByRole("button", { name: "Cards" }));
-    expect(shown()).toEqual(["glow-card"]);
+    const cards = effects.filter((effect) => effect.family === "cards").map(({ name }) => name);
+    expect(cards).toContain("glow-card");
+    expect(shown()).toEqual(cards);
     expect(window.location.search).toBe("?family=cards");
-    expect(screen.getByTestId("effect-count").textContent).toBe(`1 of ${effects.length} effects`);
+    expect(screen.getByTestId("effect-count").textContent).toBe(
+      `${cards.length} of ${effects.length} effects`,
+    );
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(shown()).toHaveLength(effects.length);
     expect(window.location.search).toBe("");

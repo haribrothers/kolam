@@ -33,7 +33,8 @@ test.describe("US-AIC-01 Lay out an agent chat with history", () => {
   test("goes to the search with the platform's K shortcut from the prompt", async ({ page }) => {
     const chat = await openBlock(page, "agent-chat-01");
     await chat.getByRole("textbox", { name: "Message" }).click();
-    await page.keyboard.press("ControlOrMeta+k");
+    // The test browser says it runs on Windows, wherever it runs.
+    await page.keyboard.press("Control+k");
     await expect(chat.getByRole("searchbox", { name: "Search chats" })).toBeFocused();
     await page.keyboard.type("theme");
     await expect(chat.getByRole("navigation", { name: "Chats" }).getByRole("link")).toHaveText([

@@ -89,7 +89,9 @@ describe.each(primitiveNames)(
       const onSend = vi.fn();
       renderWith(name, <AgentChat01 messages={[]} chatId="new" onSend={onSend} />);
       expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("New chat");
-      expect(screen.getByText(agentChatSample.empty.heading)).toBeVisible();
+      expect(
+        screen.getByRole("heading", { level: 2, name: agentChatSample.empty.heading }),
+      ).toBeVisible();
       await user.click(screen.getByRole("button", { name: /^Fix dark mode contrast/ }));
       expect(onSend).toHaveBeenCalledWith({ text: "Fix dark mode contrast" });
     });

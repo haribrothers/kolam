@@ -88,11 +88,13 @@ test.describe("US-MOT-50 text-drop", () => {
   test("drops again from the keyboard and leaves its letters in place", async ({ page }) => {
     const item = await open(page, "text-drop", "trigger=click");
     const letter = item.locator("[data-letter]").first();
-    const home = await letter.boundingBox();
     const plays = () =>
       item.evaluate((root) =>
         root.getAnimations({ subtree: true }).some((one) => one.playState === "running"),
       );
+    // Not while a first drop is still on its way.
+    await expect.poll(plays).toBe(false);
+    const home = await letter.boundingBox();
     await item.getByRole("button", { name: "Drop again" }).focus();
     await page.keyboard.press("Enter");
     await expect.poll(plays, { intervals: [20] }).toBe(true);

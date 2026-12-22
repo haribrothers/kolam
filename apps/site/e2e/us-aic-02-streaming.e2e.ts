@@ -13,7 +13,7 @@ test.describe("US-AIC-02 Show streamed reasoning and tool steps in a reply", () 
     const chat = await openBlock(page, "agent-chat-01");
     await chat.getByRole("button", { name: "Show the diff" }).click();
     await expect(chat.getByRole("button", { name: "Thinking" })).toBeVisible();
-    await expect(chat.getByText("Read page.tsx")).toBeVisible();
+    await expect(chat.getByRole("button", { name: "Read page.tsx" })).toBeVisible();
     await expect(chat.getByText("The other two files are new.")).toBeVisible();
     await expect(chat).toHaveAttribute("data-status", "ready");
     await expect.poll(() => gapBelow(chat)).toBeLessThanOrEqual(32);

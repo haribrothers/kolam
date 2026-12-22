@@ -6,13 +6,7 @@ import { useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
 import { tokenMs } from "../../system/spring-curve";
 import { petalBurstPresets } from "./presets";
-import {
-  type BurstPoint,
-  type PetalBurstHandle,
-  type PetalBurstProps,
-  petalBurstStyles,
-  petalPalettes,
-} from "./styles";
+import { type BurstPoint, type PetalBurstProps, petalBurstStyles, petalPalettes } from "./styles";
 
 const clamp = (value: number, least: number, most: number) =>
   Math.min(most, Math.max(least, Math.round(value)));

@@ -196,6 +196,8 @@ export function AiChat({
   note,
   className,
 }: AiChatProps) {
+  // One level under the title, whichever that is.
+  const EmptyHeading = Title === "h1" ? "h2" : "h3";
   const streaming = status === "streaming";
   const last = messages.at(-1);
   const waiting = streaming && last?.role === "user";
@@ -307,7 +309,9 @@ export function AiChat({
                 <Icon name="sparkles" />
               </span>
             )}
-            <h3 className="font-semibold text-foreground text-xl">{empty.heading}</h3>
+            <EmptyHeading className="font-semibold text-foreground text-xl">
+              {empty.heading}
+            </EmptyHeading>
             {empty.suggestions?.length ? (
               <AiSuggestion
                 variant="cards"

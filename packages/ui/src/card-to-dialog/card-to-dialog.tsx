@@ -79,6 +79,7 @@ export function CardToDialog(props: CardToDialogProps) {
         {...rest}
         ref={shareRef(card, ref)}
         data-card="card-to-dialog"
+        data-still={still ? "" : undefined}
         variant="interactive"
         className={styles.root({ className })}
       >

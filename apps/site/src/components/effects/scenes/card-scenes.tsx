@@ -6,6 +6,7 @@ import { Card } from "@internal/ui/components/card";
 import { CardDeck } from "@internal/ui/components/card-deck";
 import { CardPeel } from "@internal/ui/components/card-peel";
 import { CardShuffle } from "@internal/ui/components/card-shuffle";
+import { CardToDialog } from "@internal/ui/components/card-to-dialog";
 import { EdgeGlow } from "@internal/ui/components/edge-glow";
 import { EdgeTrace } from "@internal/ui/components/edge-trace";
 import { FlipCard } from "@internal/ui/components/flip-card";
@@ -373,14 +374,12 @@ function DialogScene({ playing }: SceneProps) {
           <span key={title} className="h-28">
             {index === 0 && open ? null : (
               <MotionLayout id={index === 0 ? "scene-stay" : `scene-${title}`}>
-                <Card className="gap-2 p-2">
-                  <img
-                    src={photo(image)}
-                    alt=""
-                    className="h-16 w-full rounded-control object-cover"
-                  />
-                  <Bar w="w-12" tone="strong" />
-                </Card>
+                <CardToDialog
+                  title={title}
+                  hint={false}
+                  media={<img src={photo(image)} alt="" className="h-16 w-full object-cover" />}
+                  className="gap-2 p-2 [&_[data-slot=card-title]]:truncate [&_[data-slot=card-title]]:text-xs"
+                />
               </MotionLayout>
             )}
           </span>

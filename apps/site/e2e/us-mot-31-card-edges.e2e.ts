@@ -119,12 +119,12 @@ test.describe("US-MOT-31 Card edges and grids", () => {
     if (!box) throw new Error("The card isn't on the page.");
     await page.mouse.move(box.x + box.width + 12, box.y + box.height / 2);
     await page.mouse.move(box.x + box.width - 6, box.y + box.height / 2);
-    // The first step of its way in lies off the end edge.
+    // The first step of its way in lies off the end edge, past its soft side.
     const from = await caption.evaluate((element) => {
       const [move] = element.getAnimations();
       return String((move?.effect as KeyframeEffect | undefined)?.getKeyframes()[0]?.transform);
     });
-    expect(from).toContain("101%");
+    expect(from).toMatch(/^translate\(calc\(100% \+ [\d.]+rem\), calc\(0% \+ 0rem\)\)$/);
     await expect(caption).toHaveAttribute("data-shown", "");
     await page.mouse.move(2, 2);
     await expect(caption).not.toHaveAttribute("data-shown");

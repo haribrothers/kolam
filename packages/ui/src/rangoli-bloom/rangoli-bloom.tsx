@@ -8,7 +8,6 @@ import { readSpringToken, springCurve, tokenMs } from "../../system/spring-curve
 import { rangoliBloomPresets } from "./presets";
 import {
   type BloomPoint,
-  type RangoliBloomHandle,
   type RangoliBloomProps,
   rangoliBloomStyles,
   rangoliPalettes,

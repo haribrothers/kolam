@@ -68,7 +68,10 @@ describe("US-MOT-43 every effect has a gallery scene", () => {
           <Scene playing={false} />
         </MotionConfig>,
       );
-      const effect = container.querySelector(`[data-slot="${name}"]`);
+      const effect = container.querySelector(
+        // An effect built on the card keeps the card's slot and names itself beside it.
+        `[data-slot="${name}"], [data-slot="card"][data-card="${name}"]`,
+      );
       expect(effect, `${name}'s scene doesn't use its component`).not.toBeNull();
       if (effect?.hasAttribute("data-motion-essential")) {
         // Essential motion keeps going (slower) when motion is reduced, so the poster pauses it.
