@@ -72,6 +72,22 @@ const ownBudgets = new Map([
   ["arc-input", 3.5 * 1024],
   ["dial", 3.5 * 1024],
   ["wheel-picker", 4 * 1024],
+  // So do the text effects, which are mostly one thing each: a split headline, a word that
+  // changes, a drawn line.
+  ["split-reveal", 3.5 * 1024],
+  ["scroll-text-reveal", 3 * 1024],
+  ["focus-text", 3.5 * 1024],
+  ["word-cycle", 3 * 1024],
+  ["flap-board", 3.5 * 1024],
+  ["colour-flow-text", 2.5 * 1024],
+  ["text-trace", 4.5 * 1024],
+  ["kolam-underline", 3.5 * 1024],
+  ["text-ring", 3 * 1024],
+  ["layered-text", 3 * 1024],
+  ["variable-text", 4 * 1024],
+  // Text decode has six effects and eight looks. An app loads only the part its effect needs, so
+  // each part is measured with the component by itself.
+  ["text-decode", 8 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source) => [
@@ -213,7 +229,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${blockCount} AI blocks are within 6 kB each`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);

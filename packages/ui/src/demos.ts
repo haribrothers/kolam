@@ -28,6 +28,7 @@ import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
+import { ColourFlowTextDemo } from "./colour-flow-text/colour-flow-text.demo";
 import { ColourWashDemo } from "./colour-wash/colour-wash.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
@@ -52,7 +53,9 @@ import { EmptyStateDemo } from "./empty-state/empty-state.demo";
 import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { FlapBoardDemo } from "./flap-board/flap-board.demo";
 import { FluidDemo } from "./fluid/fluid.demo";
+import { FocusTextDemo } from "./focus-text/focus-text.demo";
 import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
@@ -80,8 +83,10 @@ import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
 import { KolamStatusDemo } from "./kolam-status/kolam-status.demo";
 import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
+import { KolamUnderlineDemo } from "./kolam-underline/kolam-underline.demo";
 import { LabelDemo } from "./label/label.demo";
 import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
+import { LayeredTextDemo } from "./layered-text/layered-text.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
 import { LightPourDemo } from "./light-pour/light-pour.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
@@ -124,6 +129,7 @@ import { ResizableDemo } from "./resizable/resizable.demo";
 import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
+import { ScrollTextRevealDemo } from "./scroll-text-reveal/scroll-text-reveal.demo";
 import { SecretRevealDemo } from "./secret-reveal/secret-reveal.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
@@ -138,6 +144,7 @@ import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpectrumDemo } from "./spectrum/spectrum.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
+import { SplitRevealDemo } from "./split-reveal/split-reveal.demo";
 import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
 import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
@@ -147,7 +154,12 @@ import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
+import { TextAlongPathDemo } from "./text-along-path/text-along-path.demo";
+import { TextDecodeDemo } from "./text-decode/text-decode.demo";
+import { TextDropDemo } from "./text-drop/text-drop.demo";
+import { TextRingDemo } from "./text-ring/text-ring.demo";
 import { TextShimmerDemo } from "./text-shimmer/text-shimmer.demo";
+import { TextTraceDemo } from "./text-trace/text-trace.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
 import { TimePickerDemo } from "./time-picker/time-picker.demo";
@@ -162,7 +174,9 @@ import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
 import { UndoActionDemo } from "./undo-action/undo-action.demo";
+import { VariableTextDemo } from "./variable-text/variable-text.demo";
 import { WheelPickerDemo } from "./wheel-picker/wheel-picker.demo";
+import { WordCycleDemo } from "./word-cycle/word-cycle.demo";
 import { ZariBandsDemo } from "./zari-bands/zari-bands.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
@@ -192,6 +206,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
   "color-picker": ColorPickerDemo,
+  "colour-flow-text": ColourFlowTextDemo,
   "colour-wash": ColourWashDemo,
   combobox: ComboboxDemo,
   "command-palette": CommandPaletteDemo,
@@ -216,7 +231,9 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  "flap-board": FlapBoardDemo,
   fluid: FluidDemo,
+  "focus-text": FocusTextDemo,
   "glow-card": GlowCardDemo,
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
@@ -244,8 +261,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "kolam-spinner": KolamSpinnerDemo,
   "kolam-status": KolamStatusDemo,
   "kolam-tiles": KolamTilesDemo,
+  "kolam-underline": KolamUnderlineDemo,
   label: LabelDemo,
   "lamp-rings": LampRingsDemo,
+  "layered-text": LayeredTextDemo,
   "light-corridor": LightCorridorDemo,
   "light-pour": LightPourDemo,
   "loom-weave": LoomWeaveDemo,
@@ -288,6 +307,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "ripple-lines": RippleLinesDemo,
   "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,
+  "scroll-text-reveal": ScrollTextRevealDemo,
   "secret-reveal": SecretRevealDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
@@ -302,6 +322,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   sortable: SortableDemo,
   spectrum: SpectrumDemo,
   spinner: SpinnerDemo,
+  "split-reveal": SplitRevealDemo,
   "star-kolam": StarKolamDemo,
   "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
@@ -311,7 +332,12 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   table: TableDemo,
   tabs: TabsDemo,
   "tags-input": TagsInputDemo,
+  "text-along-path": TextAlongPathDemo,
+  "text-decode": TextDecodeDemo,
+  "text-drop": TextDropDemo,
+  "text-ring": TextRingDemo,
   "text-shimmer": TextShimmerDemo,
+  "text-trace": TextTraceDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
   "time-picker": TimePickerDemo,
@@ -326,6 +352,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   typewriter: TypewriterDemo,
   typography: TypographyDemo,
   "undo-action": UndoActionDemo,
+  "variable-text": VariableTextDemo,
   "wheel-picker": WheelPickerDemo,
+  "word-cycle": WordCycleDemo,
   "zari-bands": ZariBandsDemo,
 };

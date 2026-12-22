@@ -76,6 +76,11 @@ const drawingsThatArentIcons: Record<string, number> = {
   "icon-toggle/icon-toggle.tsx": 1,
   "slide-to-confirm/slide-to-confirm.tsx": 2,
   "arc-input/arc-input.tsx": 1,
+  // Text along a circle or a curve, letters drawn as outlines, and a kolam line under a word.
+  "kolam-underline/kolam-underline.tsx": 1,
+  "text-along-path/text-along-path.tsx": 1,
+  "text-ring/text-ring.tsx": 1,
+  "text-trace/text-trace.tsx": 1,
   // The progress ring, drawn to the value.
   "progress/base-ui.tsx": 1,
   "progress/radix.tsx": 1,
