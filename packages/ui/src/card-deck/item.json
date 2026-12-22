@@ -1,0 +1,22 @@
+{
+  "name": "card-deck",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Card deck",
+  "summary": "Cards in a pile, or fanned like a hand. Drag or swipe the front one and it flies off and goes to the back; the Next and Previous buttons and the arrow keys do the same. The cards spring in one after another when the deck comes into view.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "cards",
+    "tags": ["drag"],
+    "reducedMotion": "The cards change with a short fade and never fly.",
+    "keywords": ["deck", "pile", "fan", "hand of cards", "swipe", "drag", "testimonials", "card"]
+  },
+  "accessibility": [
+    "The deck is a named carousel. The Previous and Next buttons and the Left and Right keys change the front card, and \"Card 2 of 5\" is announced politely.",
+    "In a pile only the front card is read out and in the Tab order. In a fan every card takes focus, rises and shows in full.",
+    "Dragging is an extra way to press Next. A finger that moves up or down still scrolls the page.",
+    "With reduced motion the cards change with a short fade."
+  ]
+}
