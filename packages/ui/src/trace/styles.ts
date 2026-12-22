@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { AriaRole, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { shimmerText } from "../../system/shimmer";
 
@@ -52,6 +52,11 @@ export interface TraceStep {
   description?: ReactNode;
   icon?: ReactNode;
   status: "pending" | "running" | "done" | "failed" | "skipped";
+  /**
+   * The word shown and read for this step's status in place of "Waiting", "Running", "Done",
+   * "Failed" or "Skipped", such as "Needs your OK", "Denied" or "Passed". The icon stays.
+   */
+  statusLabel?: string;
   /** How long it took, such as "1.2 s". */
   duration?: string;
   /** What the tool was given: shown as JSON in a code block. */
@@ -71,6 +76,11 @@ export interface TraceProps {
   /** The ids of the open steps, when you control them. */
   open?: string[];
   onOpenChange?: (ids: string[]) => void;
+  /**
+   * A role for the whole trace, such as "status", "log" or "group". The steps stay an ordered
+   * list inside it, and `aria-label` names both.
+   */
+  role?: AriaRole;
   /** Names the list. Default "Steps". */
   "aria-label"?: string;
 }

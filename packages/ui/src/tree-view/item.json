@@ -16,6 +16,7 @@
     "It is one Tab stop: Up and Down Arrow move between items, Home and End go to the first and last, and typing letters jumps to a matching name.",
     "Right Arrow opens a folder or moves to its first child, Left Arrow closes it or moves to the parent, and * opens every sibling folder.",
     "Enter selects an item, and in the checkbox variant Space ticks it, with a partly ticked folder marked mixed.",
+    "Content at a row's end, such as a count, is read with the item's name.",
     "With reduced motion on, the folder arrow turns with no animation and the loading spinner stops."
   ],
   "moments": {

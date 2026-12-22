@@ -245,4 +245,23 @@ describe("US-CMP-51 code block", () => {
     expect(codeBlockStyles({ size: "sm" }).pre()).toMatch(/text-xs/);
     expect(codeBlockStyles({ size: "md" }).pre()).toMatch(/text-\[0\.8125rem\]/);
   });
+
+  it("keeps code and its Copy button left to right inside a right-to-left page", () => {
+    const { container } = render(
+      <div dir="rtl">
+        <CodeBlock code={save} />
+        <CodeBlock title="save.tsx" code={save} />
+      </div>,
+    );
+    const [plain, titled] = container.querySelectorAll<HTMLElement>("[data-slot=code-block]");
+    for (const block of [plain, titled]) {
+      expect(block?.querySelector("pre")?.closest("[dir]")).toHaveAttribute("dir", "ltr");
+    }
+    // Without a header Copy sits past the end of the first line, so it follows the code.
+    expect(plain?.querySelector("button")?.closest("[dir]")).toHaveAttribute("dir", "ltr");
+    // The header belongs to the page and mirrors with it.
+    expect(
+      titled?.querySelector("[data-slot=code-block-header]")?.closest("[dir]"),
+    ).toHaveAttribute("dir", "rtl");
+  });
 });

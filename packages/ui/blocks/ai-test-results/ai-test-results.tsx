@@ -29,6 +29,8 @@ const took = (durationMs: number | undefined) =>
       : `${(durationMs / 1000).toFixed(1)} s`;
 
 const statusOf = { passed: "done", failed: "failed", skipped: "skipped" } as const;
+/** A test passes; it isn't "done". */
+const wordOf = { passed: "Passed", failed: "Failed", skipped: "Skipped" } as const;
 
 /**
  * A test run: how many passed and failed, with icons and a split bar, the failures open with what
@@ -60,6 +62,7 @@ export function AiTestResults({
           ? `${result.tests} ${result.tests === 1 ? "test" : "tests"}`
           : undefined,
     status: statusOf[result.status],
+    statusLabel: wordOf[result.status],
     icon: <Icon name={result.status === "failed" ? "x" : "file"} />,
     duration: took(result.durationMs),
     detail:

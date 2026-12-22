@@ -9,6 +9,7 @@ export interface ConfirmationDetail {
 export const confirmationSample = {
   title: "Send an email to 12 customers?",
   tool: "send_email",
+  hint: "needs your OK",
   details: [
     { label: "To", value: "Customers on the Team plan" },
     { label: "Subject", value: "Your plan is changing on 1 January" },

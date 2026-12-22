@@ -37,6 +37,12 @@ export function toolStep(status: ToolCallStatus): Pick<TraceStep, "status" | "de
   }
 }
 
+/** The words a call shows where they differ from a step's: these two are the call's own. */
+const callWord: Partial<Record<ToolCallStatus, string>> = {
+  "awaiting-approval": "Needs your OK",
+  denied: "Denied",
+};
+
 /** The words read when a call's status changes. */
 const spoken: Record<ToolCallStatus, string> = {
   pending: "waiting",
@@ -86,8 +92,9 @@ export function AiTool({
   const step: TraceStep = {
     id: "call",
     title: <span className="font-mono">{name}</span>,
-    ...toolStep(status),
-    description: toolStep(status).description ?? "Tool call",
+    status: toolStep(status).status,
+    statusLabel: callWord[status],
+    description: "Tool call",
     icon: <Icon name="wrench" />,
     duration: finished ? seconds(durationMs) : undefined,
     input,

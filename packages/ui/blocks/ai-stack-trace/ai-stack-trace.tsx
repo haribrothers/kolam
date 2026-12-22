@@ -54,15 +54,12 @@ export function AiStackTrace({
         </div>
       </header>
       {own.length > 0 ? (
-        // Paths read left to right in every language.
-        <div dir="ltr">
-          <CodeBlock
-            code={own.map(frameLine).join("\n")}
-            size="sm"
-            highlight={[1]}
-            collapseAfter={false}
-          />
-        </div>
+        <CodeBlock
+          code={own.map(frameLine).join("\n")}
+          size="sm"
+          highlight={[1]}
+          collapseAfter={false}
+        />
       ) : null}
       {other.length > 0 ? (
         <Collapsible>
@@ -70,9 +67,7 @@ export function AiStackTrace({
             {other.length} more {other.length === 1 ? "frame" : "frames"} in node_modules
           </CollapsibleTrigger>
           <CollapsibleContent>
-            <div dir="ltr">
-              <CodeBlock code={other.map(frameLine).join("\n")} size="sm" collapseAfter={false} />
-            </div>
+            <CodeBlock code={other.map(frameLine).join("\n")} size="sm" collapseAfter={false} />
           </CollapsibleContent>
         </Collapsible>
       ) : null}

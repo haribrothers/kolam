@@ -288,5 +288,36 @@ describe.each(eachPrimitive({ "base-ui": Trace, radix: Trace }))(
         unmount();
       }
     });
+
+    it("says a status in your own words, with its icon kept", () => {
+      const { container } = renderIn(
+        <Trace
+          steps={[
+            { id: "a", title: "Edit 3 files", status: "pending", statusLabel: "Needs your OK" },
+            { id: "b", title: "Send an email", status: "skipped", statusLabel: "Denied" },
+            { id: "c", title: "seats.test.ts", status: "done", statusLabel: "Passed" },
+            { id: "d", title: "Run the type check", status: "pending" },
+          ]}
+        />,
+      );
+      const words = rows(container).map((row) => part(row, "trace-status"));
+      expect(words.map((word) => word.textContent?.replace(/^,\s*/, ""))).toEqual([
+        "Needs your OK",
+        "Denied",
+        "Passed",
+        "Waiting",
+      ]);
+      for (const word of words) expect(word.querySelector("svg")).not.toBeNull();
+    });
+
+    it("takes a role around the list, which stays an ordered list of steps", async () => {
+      const { container } = renderIn(<Trace steps={running} role="status" aria-label="Progress" />);
+      const region = screen.getByRole("status", { name: "Progress" });
+      expect(region).toHaveAttribute("data-slot", "trace");
+      const list = within(region).getByRole("list", { name: "Progress" });
+      expect(list.tagName).toBe("OL");
+      expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+      expect((await axe(container)).violations).toEqual([]);
+    });
   },
 );

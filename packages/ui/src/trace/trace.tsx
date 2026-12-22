@@ -84,7 +84,7 @@ function StepRow({ step, variant, open, toggle }: Omit<StepsProps, "steps"> & { 
         <StatusIcon status={step.status} />
         <span className={styles.word()}>
           <span className="sr-only">, </span>
-          {statusWord[step.status]}
+          {step.statusLabel ?? statusWord[step.status]}
         </span>
       </span>
     </>
@@ -161,6 +161,7 @@ export function Trace({
   variant = "default",
   open,
   onOpenChange,
+  role,
   "aria-label": ariaLabel = "Steps",
   className,
 }: TraceProps & { children?: ReactNode; className?: string }) {
@@ -174,21 +175,38 @@ export function Trace({
     onOpenChange?.(ids);
   };
   const styles = traceStyles({ variant });
+  const rows = steps.map((step) => (
+    <StepRow key={step.id} step={step} variant={variant} open={shown} toggle={toggle} />
+  ));
   return (
     <>
       <style href="kolam-shimmer" precedence="kolam">
         {shimmerKeyframes}
       </style>
-      <ol
-        data-slot="trace"
-        data-variant={variant}
-        aria-label={ariaLabel}
-        className={styles.root({ className })}
-      >
-        {steps.map((step) => (
-          <StepRow key={step.id} step={step} variant={variant} open={shown} toggle={toggle} />
-        ))}
-      </ol>
+      {role ? (
+        // The role goes around the list, since a list with another role stops being one.
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the roles a trace takes can be named
+        <div
+          role={role}
+          data-slot="trace"
+          data-variant={variant}
+          aria-label={ariaLabel}
+          className={styles.root({ className })}
+        >
+          <ol aria-label={ariaLabel} className={styles.nested()}>
+            {rows}
+          </ol>
+        </div>
+      ) : (
+        <ol
+          data-slot="trace"
+          data-variant={variant}
+          aria-label={ariaLabel}
+          className={styles.root({ className })}
+        >
+          {rows}
+        </ol>
+      )}
     </>
   );
 }
