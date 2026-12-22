@@ -247,7 +247,9 @@ describe.each(primitiveNames)(
       expect(gate).toHaveTextContent("page.tsx");
       expect(steps()[0]).toHaveTextContent("Waiting");
       expect(liveTexts()).toContain("Write 2 files, needs your OK");
-      expect(screen.getByRole("textbox", { name: "Message" })).toBeDisabled();
+      const prompt = screen.getByRole("textbox", { name: "Message" });
+      expect(prompt).toBeDisabled();
+      expect(prompt).toHaveAttribute("placeholder", "Answer the approval request first.");
       expect(screen.queryByRole("button", { name: "Copy reply" })).toBeNull();
       await expectNoAxeIssues(container);
       await user.click(within(gate).getByRole("button", { name: "Deny" }));

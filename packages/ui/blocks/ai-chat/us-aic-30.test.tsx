@@ -105,6 +105,16 @@ describe.each(primitiveNames)(
       expect(screen.getByRole("button", { name: "Copy reply" })).toBeVisible();
     });
 
+    it("asks for an answer first, and sends nothing, while a step waits for approval", () => {
+      const onSend = vi.fn();
+      renderWith(name, <AiChat status="awaiting-approval" onSend={onSend} />);
+      const field = screen.getByPlaceholderText("Ask a follow-up");
+      expect(field).toBeDisabled();
+      expect(screen.getByText("Answer the approval request first.")).toBeVisible();
+      fireEvent.keyDown(field, { key: "Enter" });
+      expect(onSend).not.toHaveBeenCalled();
+    });
+
     it("shows the user's message as theirs", () => {
       renderWith(name, <AiChat />);
       const thread = document.querySelector("[data-slot=message-scroller]") as HTMLElement;

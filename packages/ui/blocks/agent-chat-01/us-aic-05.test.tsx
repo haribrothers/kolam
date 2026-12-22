@@ -107,6 +107,11 @@ describe.each(primitiveNames)("US-AIC-05 Use the agent chat on a phone (%s)", (n
     expect(screen.getByRole("button", { name: `1 step · ${word}` })).toBeVisible();
   });
 
+  it("asks in the prompt for an answer first while a step waits for approval", () => {
+    renderWith(name, <AgentChat01 status="awaiting-approval" />);
+    expect(screen.getByPlaceholderText("Answer the approval request first.")).toBeDisabled();
+  });
+
   it("shows the four actions and reports a rating, pressed", async () => {
     const user = userEvent.setup();
     const onFeedback = vi.fn();

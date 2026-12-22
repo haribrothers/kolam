@@ -388,9 +388,7 @@ export function AiChat({
               status={streaming ? "streaming" : "ready"}
               onStop={onStop}
               disabled={status === "awaiting-approval"}
-              note={
-                status === "awaiting-approval" ? "Allow or deny the step above to go on." : note
-              }
+              note={status === "awaiting-approval" ? "Answer the approval request first." : note}
               onSubmit={({ text, files }) => send(text, files)}
             />
           )}

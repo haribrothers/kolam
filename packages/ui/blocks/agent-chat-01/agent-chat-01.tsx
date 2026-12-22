@@ -412,9 +412,7 @@ export function AgentChat01({
             inputRef={promptField}
             placeholder={
               waiting
-                ? isPhone
-                  ? "Allow or deny to go on"
-                  : "Allow or deny the step above to go on"
+                ? "Answer the approval request first."
                 : isPhone
                   ? "Message"
                   : "Ask for a change, or type / for commands"
