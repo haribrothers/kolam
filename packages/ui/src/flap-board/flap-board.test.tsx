@@ -61,6 +61,22 @@ describe("US-MOT-23 FlapBoard", () => {
     expect(item().querySelectorAll("[data-cell]")).toHaveLength(5);
   });
 
+  it("sizes every cell to the widest letters, whatever its words use", () => {
+    render(<FlapBoard words={["ill", "lil"]} data-testid="item" />);
+    for (const cell of item().querySelectorAll("[data-cell]"))
+      expect(cell.textContent).toMatch(/MW/);
+  });
+
+  it("is set smaller when its place is narrower than its cells", () => {
+    const wide = vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(400);
+    const all = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(440);
+    const room = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(240);
+    render(<FlapBoard words={words} data-testid="item" />);
+    const board = item().querySelector("[data-cell]")?.parentElement;
+    expect(board?.style.fontSize).toBe("0.49em");
+    for (const spy of [wide, all, room]) spy.mockRestore();
+  });
+
   it("holds under the pointer and while focus is inside, but not for a finger", () => {
     render(<FlapBoard words={words} data-testid="item" />);
     act(() => observeScreen.show(item()));

@@ -160,3 +160,24 @@ test("US-MOT-23 word-cycle keeps the widest word's width with stableWidth", asyn
   expect(await widths("stableWidth=true")).toBe(1);
   expect(await widths("")).toBeGreaterThan(3);
 });
+
+test.describe("US-MOT-23 flap-board on a phone", () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test("fits its place, with every letter inside its cell", async ({ page }) => {
+    const item = await open(page, "flap-board");
+    const spill = () =>
+      item.evaluate((root) => {
+        const over = root.scrollWidth - root.clientWidth;
+        const cells = [...root.querySelectorAll("[data-cell]")].map((cell) =>
+          Math.max(
+            ...[...cell.querySelectorAll(":scope > :not([data-half])")].map(
+              (letter) => letter.getBoundingClientRect().width - cell.getBoundingClientRect().width,
+            ),
+          ),
+        );
+        return Math.max(over, ...cells);
+      });
+    await expect.poll(spill).toBeLessThanOrEqual(1);
+  });
+});

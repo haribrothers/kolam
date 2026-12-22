@@ -7,7 +7,7 @@ import { useHeld } from "../../system/entrance";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve, tokenMs } from "../../system/spring-curve";
-import { graphemesOf } from "../../system/text";
+import { graphemesOf, withFonts } from "../../system/text";
 import { Button } from "../button";
 import { Icon } from "../icon";
 import { flapBoardPresets } from "./presets";
@@ -121,6 +121,26 @@ export function FlapBoard(props: FlapBoardProps) {
   const styles = flapBoardStyles();
   useHeld(own, !onScreen);
 
+  // A board wider than its place is set smaller, all its cells together, so nothing is cut off.
+  useLayoutEffect(() => {
+    const [node, cellsOf] = [own.current, board.current];
+    const place = node?.parentElement;
+    if (!node || !cellsOf || !place || typeof ResizeObserver !== "function") return;
+    const fit = () => {
+      cellsOf.style.fontSize = "";
+      const wide = cellsOf.offsetWidth;
+      const room = node.clientWidth - (node.scrollWidth - wide);
+      if (room < wide - 1) cellsOf.style.fontSize = `${((room / wide) * 0.99).toFixed(2)}em`;
+    };
+    const stop = withFonts(fit);
+    const sizes = new ResizeObserver(fit);
+    sizes.observe(place);
+    return () => {
+      stop();
+      sizes.disconnect();
+    };
+  }, [cells, cycles, words.join("|")]);
+
   const showing = useRef<string[]>([]);
   const latest = useRef({ letters, turns });
   latest.current = { letters, turns };
@@ -173,8 +193,9 @@ export function FlapBoard(props: FlapBoardProps) {
       <span className={styles.current()}>{words[at]}</span>
       <span ref={board} dir="auto" aria-hidden="true" className={styles.board()}>
         {Array.from({ length: cells }, (_, cell) => (
+          // The widest letters of a font are in every cell unseen, so any letter has room beside it.
           <span key={cell} data-cell="" className={styles.cell()}>
-            {[...new Set(["0", ...letters.map((word) => word[cell] ?? " ")])].map((letter) => (
+            {[...new Set(["M", "W", ...letters.map((word) => word[cell] ?? " ")])].map((letter) => (
               <span key={letter} className={styles.room()}>
                 {letter}
               </span>
