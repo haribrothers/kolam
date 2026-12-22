@@ -89,9 +89,9 @@ export function AiTask({
           label={title}
           className="min-w-0 flex-1 justify-start font-medium text-foreground text-sm"
         />
-        <time className="shrink-0 text-muted-foreground text-xs tabular-nums">
+        <time dir="auto" className="shrink-0 text-muted-foreground text-xs tabular-nums">
           <span className="sr-only">Running for </span>
-          <bdi>{elapsed}</bdi>
+          {elapsed}
         </time>
       </div>
       <Trace steps={traced} aria-label={`Steps of ${title}`} />

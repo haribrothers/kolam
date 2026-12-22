@@ -172,7 +172,7 @@ try {
     }
   }
   const componentCount = checks.length;
-  // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
+  // Each AI block adds at most 6 kB of its own (the run view 7 kB), sample data included, since it is installed as
   // pieces. The other AI blocks it imports install as items of their own, so they are left out.
   for (const entry of index.items.filter(
     (item) =>
@@ -219,7 +219,7 @@ try {
     console.log(
       `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 12 kB for fluid with any one look)`,
     );
-    console.log(`✔ ${blockCount} AI blocks are within 6 kB each`);
+    console.log(`✔ ${blockCount} AI blocks are within 6 kB each (7 kB for tool-run-view)`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
 } finally {
