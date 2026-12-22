@@ -1,0 +1,31 @@
+{
+  "name": "text-decode",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text decode",
+  "summary": "Text whose letters pass through other glyphs and land one after another: cycling, rolling, turning, fading, shifting in bands or tuning in from strips of static, with eight ready-made looks.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "text",
+    "tags": ["pointer"],
+    "reducedMotion": "The final text shows from the start.",
+    "keywords": [
+      "decode",
+      "letters",
+      "glyphs",
+      "headline",
+      "tamil",
+      "departures",
+      "static",
+      "effect"
+    ]
+  },
+  "accessibility": [
+    "Screen readers read the final text from the start; the moving letters are hidden from them and copying copies the text.",
+    "With the hover and click triggers the text takes keyboard focus, and Enter or Space decodes it again.",
+    "Letters stay whole in every script: a Tamil vowel sign never comes apart from its consonant.",
+    "While it loops, a button beside the text pauses it. It stops off screen, in a hidden tab and with reduced motion on."
+  ]
+}
