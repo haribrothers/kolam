@@ -265,6 +265,114 @@ describe.each(eachPrimitive({ "base-ui": PromptInput, radix: PromptInput }))(
       expect(screen.getByText("5 / 280")).toBeInTheDocument();
     });
 
+    it("puts the toolbar after Attach files and toolbarEnd just before Send", () => {
+      const { container } = renderIn(
+        <PromptInput
+          onSubmit={() => {}}
+          onAttach={() => {}}
+          toolbar={<button type="button">Docs search</button>}
+          toolbarEnd={<button type="button">38%</button>}
+        />,
+      );
+      expect(
+        within(box(container))
+          .getAllByRole("button")
+          .map((button) => button.getAttribute("aria-label") ?? button.textContent),
+      ).toEqual(["Attach files", "Docs search", "38%", "Send message"]);
+    });
+
+    it("offers the people and files in mentions after @, and one Backspace takes one out", async () => {
+      const onSubmit = vi.fn();
+      const { container } = renderIn(
+        <PromptInput
+          onSubmit={onSubmit}
+          mentions={[
+            { id: "asha", label: "Asha Rao" },
+            { id: "pricing", label: "pricing.tsx" },
+          ]}
+        />,
+      );
+      await userEvent.type(field(), "Ask @as");
+      expect(screen.getByRole("listbox", { name: "Mention" })).toBeInTheDocument();
+      expect(screen.getAllByRole("option")).toHaveLength(1);
+      expect(field()).toHaveAttribute(
+        "aria-activedescendant",
+        screen.getByRole("option", { name: "Asha Rao" }).id,
+      );
+      expect(screen.getByRole("status")).toHaveTextContent("1 match");
+      await userEvent.keyboard("{Enter}");
+      expect(field()).toHaveValue("Ask @Asha Rao ");
+      expect(onSubmit).not.toHaveBeenCalled();
+      const chip = () => container.querySelector("[data-slot=prompt-input-mention]");
+      expect(chip()).toHaveTextContent("@Asha Rao");
+      await userEvent.keyboard("{Backspace}");
+      expect(field()).toHaveValue("Ask ");
+      expect(chip()).toBeNull();
+      await userEvent.type(field(), "@pri{Tab}{Enter}");
+      expect(onSubmit).toHaveBeenCalledWith({
+        text: "Ask @pricing.tsx ",
+        files: [],
+        mentions: [{ id: "pricing", label: "pricing.tsx" }],
+      });
+    });
+
+    it("offers the commands only for a / typed first, and Escape closes the list", async () => {
+      renderIn(
+        <PromptInput
+          onSubmit={() => {}}
+          commands={[
+            { name: "review", description: "Check the last change" },
+            { name: "tests", description: "Write tests" },
+          ]}
+        />,
+      );
+      await userEvent.type(field(), "/");
+      expect(screen.getByRole("listbox", { name: "Commands" })).toBeInTheDocument();
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+      expect(field()).toHaveValue("/tests ");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      await userEvent.clear(field());
+      await userEvent.type(field(), "/r{Escape}");
+      expect(screen.queryByRole("listbox")).toBeNull();
+      expect(field()).toHaveValue("/r");
+      await userEvent.clear(field());
+      await userEvent.type(field(), "a/r");
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+
+    it("needs text to send with requireText, whatever is attached", async () => {
+      renderIn(
+        <PromptInput
+          onSubmit={() => {}}
+          requireText
+          attachments={<Attachment name="customers.ts" />}
+        />,
+      );
+      expect(send()).toBeDisabled();
+      await userEvent.type(field(), "Go");
+      expect(send()).toBeEnabled();
+    });
+
+    it("shows the counter only past countFrom, and puts Attach files first with attachPlacement", () => {
+      const { rerender } = render(
+        <PromptInput
+          onSubmit={() => {}}
+          onAttach={() => {}}
+          attachPlacement="start"
+          maxLength={20}
+          countFrom={5}
+          value="Hello"
+        />,
+      );
+      expect(screen.queryByText("5 / 20")).toBeNull();
+      expect(
+        screen.getByRole("button", { name: "Attach files" }).compareDocumentPosition(field()) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      rerender(<PromptInput onSubmit={() => {}} maxLength={20} countFrom={5} value="Hello!" />);
+      expect(screen.getByText("6 / 20")).toBeInTheDocument();
+    });
+
     it("has no axe violations on the demos and the states sheet", async () => {
       for (const ui of [
         <PromptInputDemo key="d" />,

@@ -2,7 +2,7 @@ import { eachPrimitive } from "@internal/testing/primitives";
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { implementations as fieldImplementations } from "../field";
@@ -17,6 +17,17 @@ describe("US-CMP-05 Textarea", () => {
     const box = screen.getByRole("textbox", { name: "About your project" });
     expect(box.tagName).toBe("TEXTAREA");
     expect(box).toHaveAttribute("rows", "3");
+  });
+
+  it("forwards its ref to the textarea and keeps growing with its text", () => {
+    const object = createRef<HTMLTextAreaElement>();
+    const { rerender, unmount } = render(<Textarea ref={object} autoGrow aria-label="About" />);
+    expect(object.current).toBe(screen.getByRole("textbox"));
+    const callback = vi.fn();
+    rerender(<Textarea ref={callback} autoGrow aria-label="About" />);
+    expect(callback).toHaveBeenCalledWith(screen.getByRole("textbox"));
+    unmount();
+    expect(callback).toHaveBeenLastCalledWith(null);
   });
 
   it('counts characters against maxLength, such as "58 / 280"', async () => {

@@ -194,6 +194,11 @@ function ThumbsUpIcon() {
   return <Icon name="thumbs-up" />;
 }
 
+/** The same thumb, turned over. */
+function ThumbsDownIcon() {
+  return <Icon name="thumbs-up" className="-scale-y-100" />;
+}
+
 function PencilIcon() {
   return <Icon name="pencil" />;
 }
@@ -256,14 +261,16 @@ export function Message({
   trace,
   onRetry,
   onFeedback,
+  feedback = "good",
   onEdit,
   actions,
+  showActions,
   allowImage,
   className,
   children,
 }: MessageProps & { children?: ReactNode; className?: string }) {
-  const [good, setGood] = useState(false);
-  const slots = messageStyles({ role });
+  const [rating, setRating] = useState<"good" | "bad" | null>(null);
+  const slots = messageStyles({ role, showActions });
   const body =
     children ??
     (content !== undefined || streaming ? (
@@ -281,27 +288,33 @@ export function Message({
   const failed = error !== undefined && error !== null && error !== false;
   // Copy puts the Markdown source on the clipboard, as the person or model wrote it.
   const source = content ?? "";
+  const rate = (value: "good" | "bad") => {
+    const next = rating === value ? null : value;
+    setRating(next);
+    onFeedback?.(next);
+  };
+  const retry = onRetry ? (
+    <Action label="Try again" onClick={onRetry}>
+      <RetryIcon />
+    </Action>
+  ) : null;
+  const both = feedback === "both";
   const defaultActions =
     role === "assistant" ? (
       <>
         <CopyAction label="Copy reply" value={source} />
-        {onRetry ? (
-          <Action label="Try again" onClick={onRetry}>
-            <RetryIcon />
-          </Action>
-        ) : null}
+        {both ? null : retry}
         {onFeedback ? (
-          <Action
-            label="Good reply"
-            pressed={good}
-            onClick={() => {
-              setGood(!good);
-              onFeedback(good ? null : "good");
-            }}
-          >
+          <Action label="Good reply" pressed={rating === "good"} onClick={() => rate("good")}>
             <ThumbsUpIcon />
           </Action>
         ) : null}
+        {onFeedback && both ? (
+          <Action label="Bad reply" pressed={rating === "bad"} onClick={() => rate("bad")}>
+            <ThumbsDownIcon />
+          </Action>
+        ) : null}
+        {both ? retry : null}
       </>
     ) : (
       <>
