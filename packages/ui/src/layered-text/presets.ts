@@ -6,6 +6,6 @@ import type { LayeredTextProps } from "./styles";
  */
 export const layeredTextPresets = {
   "carved-block": {},
-  "paper-stack": { layers: 3, gap: 14 },
-  "deep-relief": { layers: 10, gap: 6, color: "accent" },
+  "paper-stack": { layers: 3, gap: 34 },
+  "deep-relief": { layers: 10, gap: 18, color: "accent" },
 } as const satisfies Record<NonNullable<LayeredTextProps["preset"]>, Partial<LayeredTextProps>>;

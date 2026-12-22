@@ -11,20 +11,25 @@ import { type LayeredTextProps, layeredTextStyles } from "./styles";
 
 /** How far it leans each way, from -1 to 1. */
 type Lean = readonly [number, number];
-const upright: Lean = [0, 0];
-/** Where keyboard focus shows it from: a little to the right and above. */
-const aside: Lean = [0.8, -0.7];
+/** At rest it is seen a little from the right and above, so it stands out at first sight. */
+const resting: Lean = [0.55, -0.6];
+/** Where keyboard focus shows it from: as far as it leans. */
+const aside: Lean = [-0.9, -0.8];
+
+/** How far back a layer shows beside the word for each em behind it, at each lean. */
+const shift = (lean: number, most: number) => Math.tan((lean * most * Math.PI) / 180).toFixed(4);
 
 /**
- * A word with layers stacked behind it in depth. As the pointer moves over it the stack leans
- * toward the pointer on a spring, up to --tilt-max, and shows its sides. On touch screens and with
- * reduced motion it rests. Screen readers read the word once.
+ * A word cut from a block: layers behind it make its sides, seen a little from above at rest. As
+ * the pointer moves over it the block leans toward the pointer on a spring, up to --tilt-max, and
+ * shows its other sides. Touch screens and reduced motion keep the resting view. Screen readers
+ * read the word once.
  */
 export function LayeredText(props: LayeredTextProps) {
   const {
     children,
     layers: asked = 6,
-    gap: apart = 6,
+    gap: apart = 20,
     color = "muted-foreground",
     className,
     ref,
@@ -34,27 +39,26 @@ export function LayeredText(props: LayeredTextProps) {
   const stack = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
-  const [lean, setLean] = useState<Lean>(upright);
+  const [lean, setLean] = useState<Lean>(resting);
   const layers = Math.min(10, Math.max(2, Math.round(asked)));
-  const gap = Math.min(30, Math.max(0, apart)) / 100;
+  const gap = Math.min(40, Math.max(0, apart)) / 100;
   const styles = layeredTextStyles();
 
   // One spring carries the stack from wherever it is, at the speed it has, to where the pointer is.
-  const spring = useRef({ x: 0, y: 0, vx: 0, vy: 0 });
-  const [toX, toY] = still || !onScreen ? upright : lean;
+  const spring = useRef({ x: resting[0], y: resting[1], vx: 0, vy: 0 });
+  const [toX, toY] = still || !onScreen ? resting : lean;
   useEffect(() => {
     const node = stack.current;
     if (!node) return;
     const state = spring.current;
+    const most = Number.parseFloat(getComputedStyle(node).getPropertyValue("--tilt-max")) || 8;
     const paint = () => {
-      const moved = Math.hypot(state.x, state.y) > 0.0005;
-      node.style.transform = moved
-        ? `rotateX(calc(var(--tilt-max,8deg)*${(-state.y).toFixed(4)})) rotateY(calc(var(--tilt-max,8deg)*${state.x.toFixed(4)}))`
-        : "";
+      node.style.setProperty("--k-x", shift(-state.x, most));
+      node.style.setProperty("--k-y", shift(-state.y, most));
     };
     if (still) {
-      spring.current = { x: 0, y: 0, vx: 0, vy: 0 };
-      node.style.transform = "";
+      Object.assign(state, { x: toX, y: toY, vx: 0, vy: 0 });
+      paint();
       return;
     }
     const [stiffness, damping] = readSpringToken(node, "--spring-gentle", [260, 30]);
@@ -72,8 +76,7 @@ export function LayeredText(props: LayeredTextProps) {
       }
       const left = Math.abs(toX - state.x) + Math.abs(toY - state.y);
       if (left < 0.001 && Math.abs(state.vx) + Math.abs(state.vy) < 0.01) {
-        spring.current = { x: toX, y: toY, vx: 0, vy: 0 };
-        Object.assign(state, spring.current);
+        Object.assign(state, { x: toX, y: toY, vx: 0, vy: 0 });
         return paint();
       }
       paint();
@@ -105,7 +108,7 @@ export function LayeredText(props: LayeredTextProps) {
       }}
       onPointerLeave={(event) => {
         rest.onPointerLeave?.(event);
-        setLean(upright);
+        setLean(resting);
       }}
       onFocus={(event) => {
         rest.onFocus?.(event);
@@ -113,10 +116,20 @@ export function LayeredText(props: LayeredTextProps) {
       }}
       onBlur={(event) => {
         rest.onBlur?.(event);
-        setLean(upright);
+        setLean(resting);
       }}
     >
-      <span ref={stack} className={styles.stack()}>
+      <span
+        ref={stack}
+        className={styles.stack()}
+        style={
+          {
+            "--k-x": shift(-resting[0], 8),
+            "--k-y": shift(-resting[1], 8),
+            "--k-step": gap,
+          } as CSSProperties
+        }
+      >
         {Array.from({ length: layers }, (_, at) => {
           const depth = layers - at;
           return (
@@ -128,16 +141,15 @@ export function LayeredText(props: LayeredTextProps) {
               className={styles.layer()}
               style={
                 {
-                  // The far layers fade toward the page, as the side of a block does away from the
-                  // light. The colours are mixed, not see-through, so the layers never muddy.
-                  color: `color-mix(in oklab, ${tokenColor(color)} ${Math.round(100 - ((depth - 1) / layers) * 65)}%, var(--background))`,
-                  transform: `translateZ(${(-depth * gap).toFixed(3)}em)`,
+                  // Each layer is a solid colour, lit next to the word and in more shade the
+                  // further back it is, as the side of a block is.
+                  color: `color-mix(in oklab,color-mix(in oklab,${tokenColor(color)} 78%,var(--background)) ${Math.round(100 - ((depth - 1) / (layers - 1)) * 34)}%,black)`,
+                  transform: `translate(calc(var(--k-x)*${(depth * gap).toFixed(3)}em),calc(var(--k-y)*${(depth * gap).toFixed(3)}em))`,
                 } as CSSProperties
               }
             />
           );
         })}
-        <span aria-hidden="true" data-text={children} className={styles.space()} />
         <span className={styles.word()}>{children}</span>
       </span>
     </span>

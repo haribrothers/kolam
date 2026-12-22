@@ -49,7 +49,7 @@ test.describe("US-MOT-25 text-along-path", () => {
     const at = async () => Number(await track.getAttribute("aria-valuenow"));
     // Two points a little apart on the path, as the page shows them.
     const [from, to] = await item
-      .locator("path")
+      .locator("path[data-band], g > path[id]")
       .first()
       .evaluate((way: SVGPathElement) => {
         const place = way.getScreenCTM();
@@ -72,6 +72,30 @@ test.describe("US-MOT-25 text-along-path", () => {
     const after = await offset(item);
     await expect.poll(() => offset(item)).not.toBe(after);
   });
+
+  for (const path of ["sikku", "lotus", "wave"]) {
+    test(`weaves ${path}, one strand over the other at each crossing`, async ({ page }) => {
+      const item = await open(page, "text-along-path", `path=${path}&band=true&repeat=true`);
+      await expect(item.locator("[data-over]").first()).toBeAttached();
+      // The letters on top are drawn just where the same letters lie on the whole path.
+      const apart = await item.evaluate((root) => {
+        const whole = root.querySelector("path[data-band]") as SVGPathElement;
+        const length = whole.getTotalLength();
+        const near = (point: DOMPoint) => {
+          let least = Number.POSITIVE_INFINITY;
+          for (let at = 0; at < 2000; at += 1) {
+            const spot = whole.getPointAtLength((length * at) / 2000);
+            least = Math.min(least, Math.hypot(spot.x - point.x, spot.y - point.y));
+          }
+          return least;
+        };
+        return [...root.querySelectorAll<SVGPathElement>("[data-over] > path[id]")].map((way) =>
+          near(way.getPointAtLength(way.getTotalLength() / 2)),
+        );
+      });
+      for (const distance of apart) expect(distance).toBeLessThan(1);
+    });
+  }
 
   test("stops for good with its pause button", async ({ page }) => {
     const item = await open(page, "text-along-path", "loop=true");
@@ -123,11 +147,14 @@ test.describe("US-MOT-25 text-along-path", () => {
 });
 
 test.describe("US-MOT-25 layered-text", () => {
-  const leans = (item: Locator) =>
-    item.locator("> span").evaluate((stack) => (stack as HTMLElement).style.transform !== "");
+  const lean = (item: Locator) =>
+    item
+      .locator("> span")
+      .evaluate((stack) => (stack as HTMLElement).style.getPropertyValue("--k-x"));
 
   test("shifts its layers toward the pointer and keeps its room", async ({ page }) => {
     const item = await open(page, "layered-text");
+    const rest = await lean(item);
     const room = await item.evaluate((root) => [
       (root as HTMLElement).offsetWidth,
       (root as HTMLElement).offsetHeight,
@@ -152,7 +179,7 @@ test.describe("US-MOT-25 layered-text", () => {
       ]),
     ).toEqual(room);
     await page.mouse.move(0, 0);
-    await expect.poll(() => leans(item)).toBe(false);
+    await expect.poll(() => lean(item)).toBe(rest);
   });
 
   test.describe("on touch", () => {
@@ -160,8 +187,9 @@ test.describe("US-MOT-25 layered-text", () => {
 
     test("stays at rest when tapped", async ({ page }) => {
       const item = await open(page, "layered-text");
+      const rest = await lean(item);
       await item.tap();
-      expect(await leans(item)).toBe(false);
+      expect(await lean(item)).toBe(rest);
     });
   });
 });

@@ -5,16 +5,14 @@ import { focusRing } from "../../system/control";
 
 export const layeredTextStyles = tv({
   slots: {
-    root: `relative inline-block whitespace-nowrap rounded-badge [perspective:var(--perspective-near)] ${focusRing}`,
-    stack: "relative inline-block [transform-style:preserve-3d]",
-    // Holds the word's place in the line.
-    space: "invisible before:content-[attr(data-text)]",
-    // A leaning word is a flat picture to the browser, and at its own size its edges go soft. It
-    // is drawn at twice the size and shown at half, so it stays sharp.
-    word: "absolute top-0 left-0 w-max origin-top-left supports-[zoom:2]:[transform:scale(.5)] supports-[zoom:2]:[zoom:2]",
-    // A copy of the word, drawn from an attribute so it is never read, selected or copied.
+    root: `relative inline-block whitespace-nowrap rounded-badge ${focusRing}`,
+    // Everything in it only slides, and never turns, so every edge stays as sharp as plain text.
+    stack: "relative inline-block",
+    word: "relative",
+    // A copy of the word, drawn from an attribute so it is never read, selected or copied. It is drawn
+    // again half a step nearer, so the sides have no stairs at large sizes.
     layer:
-      "pointer-events-none absolute inset-0 select-none before:content-[attr(data-text)] forced-colors:hidden",
+      "pointer-events-none absolute inset-0 select-none before:content-[attr(data-text)] forced-colors:hidden after:absolute after:inset-0 after:[transform:translate(calc(var(--k-x)*var(--k-step)*-.5em),calc(var(--k-y)*var(--k-step)*-.5em))] after:content-[attr(data-text)]",
   },
 });
 
@@ -33,7 +31,7 @@ export interface LayeredTextProps extends Omit<ComponentProps<"span">, "children
   layers?: number;
   /**
    * How far apart the layers stand, in hundredths of the font size.
-   * @default 6
+   * @default 20
    */
   gap?: number;
   /**

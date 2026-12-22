@@ -14,6 +14,9 @@ afterEach(() => {
 const word = () => screen.getByTestId("word");
 const layers = () => [...word().querySelectorAll<HTMLElement>("[data-layer]")];
 const stack = () => word().firstElementChild as HTMLElement;
+/** How far each em of depth shows to the side and below: -tan of the lean. */
+const lean = () => ["--k-x", "--k-y"].map((name) => Number(stack().style.getPropertyValue(name)));
+const tan = (degrees: number) => Math.tan((degrees * Math.PI) / 180);
 const settle = () => act(() => vi.advanceTimersByTime(3000));
 const over = (type: string, pointerType: string) => {
   word().getBoundingClientRect = () => new DOMRect(0, 0, 200, 100);
@@ -26,8 +29,11 @@ describe("US-MOT-25 LayeredText", () => {
     const { rerender } = render(<LayeredText data-testid="word">Kolam</LayeredText>);
     expect(layers()).toHaveLength(6);
     const depth = (layer?: HTMLElement) =>
-      Number.parseFloat(layer?.style.transform.slice("translateZ(".length) ?? "");
-    expect(depth(layers()[0])).toBeLessThan(depth(layers()[5]));
+      Number(/\*([\d.]+)em/.exec(layer?.style.transform ?? "")?.[1]);
+    const depths = layers().map(depth);
+    expect(depths).toEqual([...depths].sort((a, b) => b - a));
+    const steps = depths.slice(1).map((at, place) => (depths[place] ?? 0) - at);
+    for (const step of steps) expect(step).toBeCloseTo(0.2);
     for (const [asked, shown] of [
       [1, 2],
       [8, 8],
@@ -45,22 +51,32 @@ describe("US-MOT-25 LayeredText", () => {
   it("leans toward the pointer up to --tilt-max on a spring, and back when it leaves", () => {
     render(<LayeredText data-testid="word">Kolam</LayeredText>);
     act(() => observeScreen.show(word()));
+    const rest = lean();
     over("pointermove", "mouse");
     settle();
-    expect(stack().style.transform).toBe(
-      "rotateX(calc(var(--tilt-max,8deg)*1.0000)) rotateY(calc(var(--tilt-max,8deg)*1.0000))",
-    );
+    const [x, y] = lean();
+    expect(x).toBeCloseTo(-tan(8), 3);
+    expect(y).toBeCloseTo(tan(8), 3);
     fireEvent.pointerLeave(word());
     settle();
-    expect(stack().style.transform).toBe("");
+    expect(lean()).toEqual(rest);
+  });
+
+  it("shows its sides at rest, in solid colours", () => {
+    render(<LayeredText data-testid="word">Kolam</LayeredText>);
+    const [x, y] = lean();
+    expect(Math.abs(x ?? 0)).toBeGreaterThan(tan(4));
+    expect(Math.abs(y ?? 0)).toBeGreaterThan(tan(4));
+    for (const layer of layers()) expect(layer.style.opacity).toBe("");
   });
 
   it("stays at rest on touch", () => {
     render(<LayeredText data-testid="word">Kolam</LayeredText>);
     act(() => observeScreen.show(word()));
+    const rest = lean();
     over("pointermove", "touch");
     settle();
-    expect(stack().style.transform).toBe("");
+    expect(lean()).toEqual(rest);
   });
 
   it("is read once: every copy is hidden", async () => {
@@ -78,9 +94,10 @@ describe("US-MOT-25 LayeredText", () => {
     systemReduces(true);
     const { unmount } = render(<LayeredText data-testid="word">Kolam</LayeredText>);
     act(() => observeScreen.show(word()));
+    const rest = lean();
     over("pointermove", "mouse");
     settle();
-    expect(stack().style.transform).toBe("");
+    expect(lean()).toEqual(rest);
     expect(word()).not.toHaveAttribute("tabindex");
     unmount();
     systemReduces(false);

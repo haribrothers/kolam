@@ -14,10 +14,10 @@ export const controls = z.object({
     .meta({ label: "Layers", group: "Depth" }),
   gap: z
     .number()
-    .min(2)
-    .max(16)
+    .min(4)
+    .max(40)
     .multipleOf(1)
-    .default(6)
+    .default(20)
     .meta({ label: "Space between", group: "Depth" }),
   color: z
     .enum(["muted-foreground", ...colorTokens])
