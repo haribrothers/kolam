@@ -28,6 +28,8 @@ export interface AiConfirmationProps {
   onDecision?: (decision: ToolDecision) => void;
   /** What went wrong with sending the decision, announced and shown over the buttons. */
   error?: ReactNode;
+  /** Keeps the buttons in view while a long list of changes over them scrolls. */
+  stickyActions?: boolean;
   /** While the decision is on its way, the three buttons stay disabled. */
   pending?: boolean;
   className?: string;
@@ -46,6 +48,7 @@ export function AiConfirmation({
   children,
   onDecision,
   error,
+  stickyActions = false,
   pending = false,
   className,
 }: AiConfirmationProps) {
@@ -98,15 +101,15 @@ export function AiConfirmation({
           {note}
         </p>
       ) : null}
-      {error ? (
-        <p role="alert" className="text-danger-text text-sm">
-          {error}
-        </p>
-      ) : null}
       <div
         data-slot="ai-confirmation-actions"
-        className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1"
+        className={`flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-2 ${stickyActions ? "sticky bottom-0 z-1 -mx-4 -mb-4 rounded-b-card border-border border-t bg-surface px-4 py-3" : ""}`}
       >
+        {error ? (
+          <p role="alert" className="basis-full text-danger-text text-sm">
+            {error}
+          </p>
+        ) : null}
         <Button size="sm" disabled={pending} onClick={decide("allow-once")}>
           Allow once
         </Button>

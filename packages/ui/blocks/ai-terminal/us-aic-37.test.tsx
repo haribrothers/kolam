@@ -123,6 +123,25 @@ describe.each(primitiveNames)(
       await expectNoAxeIssues(container);
     });
 
+    it("jumps to a file as its name is typed, and Enter on a folder folds it", async () => {
+      const user = userEvent.setup();
+      renderWith(name, <AiFileTree />);
+      await user.tab();
+      await user.keyboard("che");
+      expect(document.activeElement).toHaveTextContent(/^checkout\.ts/);
+      await user.keyboard("{Home}{Enter}");
+      expect(document.activeElement).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByText("checkout.ts")).toBeNull();
+    });
+
+    it("says each test file passed or failed", () => {
+      renderWith(name, <AiTestResults />);
+      const words = [...document.querySelectorAll("[data-slot=trace-status]")].map((status) =>
+        status.textContent?.replace(/^, /, ""),
+      );
+      expect(words).toEqual(["Failed", "Passed", "Passed", "Passed", "Passed"]);
+    });
+
     it("moves with the arrow keys like a tree and opens a file with Enter", async () => {
       const user = userEvent.setup();
       const onOpenFile = vi.fn();

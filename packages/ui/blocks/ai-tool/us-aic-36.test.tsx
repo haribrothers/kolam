@@ -42,6 +42,15 @@ describe.each(primitiveNames)("US-AIC-36 Show tool calls and ask before they run
     expect(rows()[0]).toHaveTextContent("Done");
   });
 
+  it("says Needs your OK and Denied as the call's status, not Waiting and Skipped", () => {
+    const { container, rerender } = renderWith(name, <AiTool status="awaiting-approval" />);
+    const word = () =>
+      container.querySelector("[data-slot=trace-status]")?.textContent?.replace(/^, /, "");
+    expect(word()).toBe("Needs your OK");
+    rerender(<AiTool status="denied" />);
+    expect(word()).toBe("Denied");
+  });
+
   it("asks before sending, with the tool, details, note and three choices", async () => {
     const { container } = renderWith(name, <AiConfirmation onDecision={() => {}} />);
     const dialog = screen.getByRole("alertdialog", { name: "Send an email to 12 customers?" });

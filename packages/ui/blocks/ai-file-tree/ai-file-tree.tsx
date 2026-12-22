@@ -86,7 +86,7 @@ function FileCounts({ file, words }: { file: ChangedFile; words: boolean }) {
         </span>
       </span>
       {words ? (
-        <span className={`min-w-14 text-end font-medium text-xs ${tone}`}>
+        <span className={`text-end sm:min-w-14 font-medium text-xs ${tone}`}>
           <span className="sr-only">, </span>
           {word}
         </span>
@@ -173,7 +173,7 @@ export function AiFileTree({
     >
       <header className="flex items-center justify-between gap-3 border-border border-b px-4 py-2.5">
         <h2 className="font-medium text-foreground text-sm">
-          {title ?? `${files.length} ${files.length === 1 ? "file" : "files"} changed`}
+          <bdi>{title ?? `${files.length} ${files.length === 1 ? "file" : "files"} changed`}</bdi>
         </h2>
         <p className="font-mono text-xs tabular-nums">
           <span dir="ltr">
@@ -198,7 +198,7 @@ export function AiFileTree({
         }}
         onKeyDown={onKeyDown}
         // With no folders there is nothing to expand, so the arrows' place closes up.
-        className={`p-1.5 ${paths ? "[&_[data-slot=tree-view-expander]]:hidden" : ""}`}
+        className={`p-1.5 ${paths ? "text-[0.8125rem] [&_[data-slot=tree-view-expander]]:hidden" : ""}`}
       />
       {hidden > 0 ? (
         <button
