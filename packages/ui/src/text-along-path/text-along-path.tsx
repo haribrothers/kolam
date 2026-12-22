@@ -11,7 +11,7 @@ import {
 } from "react";
 import { tokenColor } from "../../system/color";
 import { useOnScreen, useStill } from "../../system/effect";
-import { type KolamPatternName, kolamPatterns } from "../../system/kolam";
+import { type Over, weave, withinRound } from "../../system/path-weave";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { tokenMs } from "../../system/spring-curve";
@@ -19,60 +19,62 @@ import { graphemesOf, withFonts } from "../../system/text";
 import { Button } from "../button";
 import { Icon } from "../icon";
 import { textAlongPathPresets } from "./presets";
-import { type TextAlongPathProps, textAlongPathSpeeds, textAlongPathStyles } from "./styles";
+import {
+  type TextAlongPathProps,
+  textAlongPathLines,
+  textAlongPathSpeeds,
+  textAlongPathStyles,
+} from "./styles";
 
-/** The path laid out at the size it is drawn, in its own units. */
+/** The path laid out at the size it is drawn, in px. */
 interface Layout {
-  /** Where the drawing starts and how big it is, with room for the letters around the path. */
-  view: [number, number, number, number];
+  path: string;
+  /** How big the drawing is, with room for the letters around the path. */
+  width: number;
+  height: number;
   /** The font size, the path's length, and how far apart the copies of the text start. */
   size: number;
   length: number;
   every: number;
   copies: number;
-  /** What fits on the path. */
+  /** What fits on the path, and how long it is there. */
   shown: string;
+  run: number;
+  /** The stretches that pass over another where the path crosses itself. */
+  overs: Over[];
 }
 
-/** A colour as red, green and blue, whatever way it is written. */
-function readColor(color: string, on: Element): [number, number, number] | undefined {
-  const pen = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  if (!pen) return undefined;
+/** How wide a strand is and the space beside it where it passes over, in em. */
+const bandWidth = 1.55;
+const bareWidth = 1.2;
+const besideIt = 0.16;
+
+/** How light a colour is, 0 to 1, whatever way it is written. */
+function lightOf(color: string, on: Element): number {
+  const pen = document.createElement("canvas").getContext("2d");
+  if (!pen) return 0;
   const probe = document.createElement("span");
   probe.style.color = color;
   on.append(probe);
   pen.fillStyle = getComputedStyle(probe).color;
   probe.remove();
   pen.fillRect(0, 0, 1, 1);
-  const [red = 0, green = 0, blue = 0] = pen.getImageData(0, 0, 1, 1).data;
-  return [red, green, blue];
+  const [red = 0, green = 0, blue = 0] = Array.from(pen.getImageData(0, 0, 1, 1).data, (part) => {
+    const share = part / 255;
+    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-const light = (color: readonly number[]) =>
-  color
-    .map((part) => part / 255)
-    .map((part) => (part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, part, at) => sum + part * ([0.2126, 0.7152, 0.0722][at] ?? 0), 0);
-
-/** The theme colour that reads best on the band: the text's own while it keeps 4.5:1. */
+/** The first colour that reads at 4.5:1 on the band: the text's own while it does. */
 function inkOn(band: string, on: Element): string | undefined {
-  const ground = readColor(band, on);
-  if (!ground) return undefined;
-  const against = (ink: string) => {
-    const color = readColor(ink, on);
-    if (!color) return 0;
-    const [high = 0, low = 0] = [light(color), light(ground)].sort((a, b) => b - a);
-    return (high + 0.05) / (low + 0.05);
-  };
-  const inks = [
-    "currentColor",
-    "var(--foreground)",
-    "var(--background)",
-    "var(--accent-foreground)",
-    "white",
-    "black",
-  ];
-  return inks.find((ink) => against(ink) >= 4.5) ?? inks[1];
+  const ground = lightOf(band, on) + 0.05;
+  return ["currentColor", "var(--foreground)", "var(--background)", "white", "black"].find(
+    (ink) => {
+      const share = (lightOf(ink, on) + 0.05) / ground;
+      return Math.max(share, 1 / share) >= 4.5;
+    },
+  );
 }
 
 /**
@@ -98,14 +100,15 @@ export function TextAlongPath(props: TextAlongPathProps) {
   const own = useRef<HTMLElement | null>(null);
   const art = useRef<SVGSVGElement | null>(null);
   const curve = useRef<SVGPathElement | null>(null);
+  const drawn = useRef<SVGPathElement | null>(null);
   const measured = useRef<SVGTextElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
   const [held, setHeld] = useState(false);
   const [layout, setLayout] = useState<Layout>();
   const [ink, setInk] = useState<string>();
-  const named = path in kolamPatterns ? kolamPatterns[path as KolamPatternName].line : undefined;
-  const line = named ?? path;
+  const line = textAlongPathLines[path as keyof typeof textAlongPathLines] ?? path;
+  const strand = band ? bandWidth : bareWidth;
   const styles = textAlongPathStyles({ drag: drags });
 
   // The letters keep the font size of the page, so they are sized against the path as it is drawn.
@@ -117,24 +120,24 @@ export function TextAlongPath(props: TextAlongPathProps) {
       const width = node.clientWidth;
       const font = Number.parseFloat(getComputedStyle(node).fontSize) || 16;
       const box = way.getBBox();
-      const length = way.getTotalLength();
-      if (!width || !length || !box.width) return;
-      // Room of one em all round, worked out at the size it leaves for the path itself.
-      const size = (font * box.width) / Math.max(font * 2, width - font * 2);
-      const view: Layout["view"] = [
-        box.x - size,
-        box.y - size,
-        box.width + size * 2,
-        box.height + size * 2,
-      ];
-      words.style.fontSize = `${size}px`;
+      if (!width || !box.width) return;
+      // Room of one em all round.
+      const scale = Math.max(font, width - font * 2) / box.width;
+      const corner = [box.x - font / scale, box.y - font / scale] as const;
+      const { path, length, overs, second } = weave(way, {
+        scale,
+        corner,
+        size: font,
+        band: strand * font,
+        gap: besideIt * font,
+      });
+      words.style.fontSize = `${font}px`;
       const lengthOf = (value: string) => {
         words.textContent = value;
         return words.getComputedTextLength();
       };
-      const whole = lengthOf(text);
       let shown = text;
-      if (whole > length) {
+      if (lengthOf(text) > length) {
         if (!warned && process.env.NODE_ENV !== "production")
           console.warn(`TextAlongPath: "${text}" is longer than its path, so it is cut short.`);
         warned = true;
@@ -143,9 +146,23 @@ export function TextAlongPath(props: TextAlongPathProps) {
           letters.pop();
         shown = `${letters.join("").trimEnd()}…`;
       }
-      const copies = repeat ? Math.max(1, Math.floor(length / Math.max(1e-6, lengthOf(shown)))) : 1;
+      const run = lengthOf(shown);
       words.textContent = "";
-      setLayout({ view, size, length, every: length / copies, copies, shown });
+      let copies = repeat ? Math.max(1, Math.floor(length / (run || 1))) : 1;
+      // Two loops the same length take the same number each, so the text meets itself on both.
+      if (second && copies > 1) copies -= copies % 2;
+      setLayout({
+        path,
+        width: box.width * scale + font * 2,
+        height: box.height * scale + font * 2,
+        size: font,
+        length,
+        every: length / copies,
+        copies,
+        shown,
+        run,
+        overs,
+      });
     };
     const sizes = new ResizeObserver(measure);
     sizes.observe(node);
@@ -154,7 +171,7 @@ export function TextAlongPath(props: TextAlongPathProps) {
       stop();
       sizes.disconnect();
     };
-  }, [text, line, repeat]);
+  }, [text, line, repeat, strand]);
 
   // The band's text colour is chosen against the theme as it is, and again when the theme changes.
   useLayoutEffect(() => {
@@ -176,20 +193,27 @@ export function TextAlongPath(props: TextAlongPathProps) {
     const now = latest.current;
     if (!now || !art.current) return;
     const { every, length } = now;
-    const shift = ((motion.current.at % every) + every) % every;
-    art.current.querySelectorAll("textPath").forEach((copy, at) => {
-      const start = shift + at * every - (now.copies > 1 ? every : length);
-      copy.setAttribute("startOffset", String(Math.round(start * 1000) / 1000));
+    const { at: gone } = motion.current;
+    const shift = withinRound(gone, every);
+    // Along the whole path, and the same letters on each stretch that passes over: there, the first
+    // copy is the one that just reaches into it.
+    art.current.querySelectorAll("[data-words]").forEach((words, place) => {
+      const from = place ? (now.overs[place - 1]?.from ?? 0) : 0;
+      const first = place ? Math.ceil((from - now.run - shift) / every) : -1;
+      words.querySelectorAll("textPath").forEach((copy, at) => {
+        copy.setAttribute("startOffset", (shift + (first + at) * every - from).toFixed(3));
+      });
     });
     // What the slider tells: how far along the path the text starts.
-    const share = Math.round(((((motion.current.at % length) + length) % length) / length) * 100);
+    const share = Math.round((withinRound(gone, length) / length) * 100);
     const slider = art.current.closest("[role=slider]");
-    slider?.setAttribute("aria-valuenow", String(share === 100 ? 0 : share));
+    slider?.setAttribute("aria-valuenow", String(share % 100));
   };
   useLayoutEffect(place, [layout]);
 
   const moves = loop && !held && !still;
   const [thrown, setThrown] = useState(0);
+  const toss = () => setThrown((count) => count + 1);
   const runs = onScreen && !still && Boolean(layout) && (moves || thrown > 0);
   useEffect(() => {
     if (!runs) return;
@@ -216,15 +240,15 @@ export function TextAlongPath(props: TextAlongPathProps) {
 
   /** How far along the path a point on the screen is; close to `near` where the path crosses. */
   const along = (event: PointerEvent, near?: number) => {
-    const [way, now, box] = [curve.current, layout, art.current?.getBoundingClientRect()];
+    const [way, now, box] = [drawn.current, layout, art.current?.getBoundingClientRect()];
     if (!way || !now || !box) return 0;
-    const x = now.view[0] + ((event.clientX - box.left) / box.width) * now.view[2];
-    const y = now.view[1] + ((event.clientY - box.top) / box.height) * now.view[3];
+    const x = ((event.clientX - box.left) / box.width) * now.width;
+    const y = ((event.clientY - box.top) / box.height) * now.height;
     let [best, least] = [near ?? 0, Number.POSITIVE_INFINITY];
     const reach = near === undefined ? now.length / 2 : now.length * 0.08;
     for (let step = -60; step <= 60; step += 1) {
       const spot = (near ?? now.length / 2) + (step / 60) * reach;
-      const point = way.getPointAtLength(((spot % now.length) + now.length) % now.length);
+      const point = way.getPointAtLength(withinRound(spot, now.length));
       const far = (point.x - x) ** 2 + (point.y - y) ** 2;
       if (far < least) [best, least] = [spot, far];
     }
@@ -237,7 +261,7 @@ export function TextAlongPath(props: TextAlongPathProps) {
     // A hand that stopped before letting go throws nothing.
     if (event.timeStamp - state.last > 80) state.pace = 0;
     event.currentTarget.removeAttribute("data-dragging");
-    setThrown((count) => count + 1);
+    toss();
   };
   /** Moves it along by hand: a small push that eases out, or a step with reduced motion. */
   const push = (way: 1 | -1) => {
@@ -248,7 +272,7 @@ export function TextAlongPath(props: TextAlongPathProps) {
       return;
     }
     motion.current.pace = way * size * 5;
-    setThrown((count) => count + 1);
+    toss();
   };
 
   const hand = drags
@@ -292,7 +316,24 @@ export function TextAlongPath(props: TextAlongPathProps) {
         onPointerCancel: release,
       }
     : undefined;
-  const [vx, vy, vw, vh] = layout?.view ?? [0, 0, 32, 32];
+  const { width, height } = layout ?? { width: 32, height: 32 };
+  const size = layout?.size ?? 0;
+  const woven = Boolean(layout?.overs.length);
+  /** Copies of the text along one of the paths. */
+  const letters = (way: string, copies: number) => (
+    <text
+      xmlSpace="preserve"
+      data-words=""
+      style={{ fontSize: size, fill: band ? ink : undefined }}
+    >
+      {Array.from({ length: copies }, (_, copy) => (
+        <textPath key={copy} href={`#${way}`}>
+          {/* Set down by a part of a letter, so the path runs through the middle of each. */}
+          <tspan dy=".34em">{layout?.shown}</tspan>
+        </textPath>
+      ))}
+    </text>
+  );
   const button = (
     label: string,
     icon: "play" | "pause" | "chevron-left" | "chevron-right",
@@ -323,35 +364,78 @@ export function TextAlongPath(props: TextAlongPathProps) {
           // Text starts where its path does; the letters still run the way their script does.
           direction="ltr"
           aria-hidden="true"
-          viewBox={`${vx} ${vy} ${vw} ${vh}`}
+          viewBox={`0 0 ${width} ${height}`}
           fill="currentColor"
           className={styles.art()}
         >
-          <path
-            ref={curve}
-            id={id}
-            d={line}
-            fill="none"
-            stroke={band ? tokenColor(bandColor) : "none"}
-            strokeWidth={(layout?.size ?? 0) * 1.55}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            data-band={band ? "" : undefined}
-            className={styles.band()}
-          />
+          {/* The path as it was given, only measured. */}
+          <path ref={curve} d={line} fill="none" data-line="" />
+          <g mask={woven ? `url(#${id}-under)` : undefined}>
+            <path
+              ref={drawn}
+              id={id}
+              d={layout?.path}
+              fill="none"
+              stroke={band ? tokenColor(bandColor) : "none"}
+              strokeWidth={size * strand}
+              strokeLinecap="round"
+              data-band={band ? "" : undefined}
+              className={styles.band()}
+            />
+            {layout ? letters(id, layout.copies + 1) : null}
+          </g>
           <text ref={measured} visibility="hidden" xmlSpace="preserve" />
-          {layout ? (
-            <text
-              xmlSpace="preserve"
-              dy=".34em"
-              style={{ fontSize: layout.size, fill: band ? ink : undefined }}
-            >
-              {Array.from({ length: layout.copies + 1 }, (_, copy) => (
-                <textPath key={copy} href={`#${id}`}>
-                  {layout.shown}
-                </textPath>
+          {layout && woven ? (
+            <>
+              {/* Cut out of everything below, so the gap shows whatever the page has behind it. */}
+              <mask id={`${id}-under`} maskUnits="userSpaceOnUse">
+                <rect width={width} height={height} fill="white" />
+                {layout.overs.map((over) => (
+                  <g key={over.line} fill="none" stroke="black">
+                    {/* With no band to go under, the letters below fade out before they get there. */}
+                    {(band ? [0] : [0, 0.4, 0.8, 1.2]).map((more) => (
+                      <path
+                        key={more}
+                        d={over.cut}
+                        strokeOpacity={more ? 0.45 : 1}
+                        strokeWidth={size * (strand + besideIt * 2 + more)}
+                      />
+                    ))}
+                  </g>
+                ))}
+              </mask>
+              {band
+                ? layout.overs.map((over) => (
+                    <path
+                      key={over.line}
+                      d={over.band}
+                      fill="none"
+                      stroke={tokenColor(bandColor)}
+                      strokeWidth={size * strand}
+                      className={styles.band()}
+                    />
+                  ))
+                : null}
+              {layout.overs.map((over, at) => (
+                <g key={over.line} data-over="">
+                  <mask id={`${id}-over${at}`} maskUnits="userSpaceOnUse">
+                    <path
+                      d={over.band}
+                      fill="none"
+                      stroke="white"
+                      strokeWidth={size * (strand + besideIt * 2)}
+                    />
+                  </mask>
+                  <path id={`${id}-${at}`} d={over.line} fill="none" />
+                  <g mask={`url(#${id}-over${at})`}>
+                    {letters(
+                      `${id}-${at}`,
+                      Math.ceil((over.length + layout.run) / layout.every) + 1,
+                    )}
+                  </g>
+                </g>
               ))}
-            </text>
+            </>
           ) : null}
         </svg>
       </div>

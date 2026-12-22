@@ -3,9 +3,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { kolamPatterns } from "../../system/kolam";
+import { weave } from "../../system/path-weave";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { TextAlongPath } from ".";
-import type { TextAlongPathProps } from "./styles";
+import { type TextAlongPathProps, textAlongPathLines } from "./styles";
 
 /** jsdom measures no paths: a round one 100 units long, and letters 2 units wide. */
 beforeEach(() => {
@@ -42,14 +43,14 @@ const open = (props: Partial<TextAlongPathProps> = {}) => {
 describe("US-MOT-25 TextAlongPath", () => {
   it("sits still on the sikku path, and takes the others or a path of your own", () => {
     const { rerender } = open();
-    const line = () => item().querySelector("path")?.getAttribute("d");
+    const line = () => item().querySelector("[data-line]")?.getAttribute("d");
     expect(line()).toBe(kolamPatterns.sikku.line);
     const start = offset();
     wait(2000);
     expect(offset()).toBe(start);
     expect(screen.queryByRole("button")).toBeNull();
     rerender(<TextAlongPath text="One line" path="wave" data-testid="item" />);
-    expect(line()).toBe(kolamPatterns.wave.line);
+    expect(line()).toBe(textAlongPathLines.wave);
     rerender(<TextAlongPath text="One line" path="M0 0H100" data-testid="item" />);
     expect(line()).toBe("M0 0H100");
   });
@@ -105,10 +106,67 @@ describe("US-MOT-25 TextAlongPath", () => {
 
   it("cuts text longer than its path with an ellipsis and warns in development", () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    open({ text: "a".repeat(80) });
+    open({ text: "a".repeat(800) });
     expect(runs()[0]?.textContent).toMatch(/^a+…$/);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("longer than its path"));
-    expect(item().querySelector(".sr-only")).toHaveTextContent("a".repeat(80));
+    expect(item().querySelector(".sr-only")).toHaveTextContent("a".repeat(800));
+  });
+
+  describe("where the path crosses itself", () => {
+    /** A flat figure of eight, 100 wide, that crosses once in its middle. */
+    const eight = {
+      getTotalLength: () => 100,
+      getPointAtLength: (at: number) => {
+        const turn = (at / 100) * 2 * Math.PI + 0.3;
+        return { x: 50 * Math.sin(turn), y: 25 * Math.sin(turn * 2) };
+      },
+    };
+    const woven = (way = eight) =>
+      weave(way, { scale: 4, corner: [-60, -35], size: 12, band: 18, gap: 2 });
+    const ends = (path: string) => {
+      const points = path.match(/-?[\d.]+/g)?.map(Number) ?? [];
+      return [points.slice(0, 2), points.slice(-2)] as [number[], number[]];
+    };
+
+    it("passes one strand over the other, far enough to cover the whole of it", () => {
+      const { overs } = woven();
+      expect(overs).toHaveLength(1);
+      const [from, to] = ends(overs[0]?.cut ?? "");
+      const middle = [240, 140];
+      for (const end of [from, to])
+        expect(Math.hypot((end[0] ?? 0) - 240, (end[1] ?? 0) - 140)).toBeGreaterThan(20);
+      // It goes through the crossing: its two ends lie on either side of it.
+      expect(((from[0] ?? 0) - (middle[0] ?? 0)) * ((to[0] ?? 0) - (middle[0] ?? 0))).toBeLessThan(
+        0,
+      );
+    });
+
+    it("leaves a path that never crosses as it is", () => {
+      const ring = {
+        getTotalLength: () => 100,
+        getPointAtLength: (at: number) => ({
+          x: 50 * Math.cos((at / 100) * 2 * Math.PI),
+          y: 50 * Math.sin((at / 100) * 2 * Math.PI),
+        }),
+      };
+      expect(woven(ring).overs).toEqual([]);
+    });
+
+    it("cuts the strand below away there, and draws the one on top with its band", () => {
+      Object.assign(SVGElement.prototype, eight, {
+        getBBox: () => ({ x: -50, y: -25, width: 100, height: 50 }),
+      });
+      open({ band: true, loop: true });
+      const [under] = item().querySelectorAll("mask");
+      const below = item().querySelector("[data-band]")?.parentElement;
+      expect(below).toHaveAttribute("mask", `url(#${under?.id})`);
+      expect(item().querySelectorAll("[data-over]")).toHaveLength(1);
+      const on = item().querySelector("[data-over] textPath");
+      expect(on).toHaveTextContent("One line");
+      const start = on?.getAttribute("startOffset");
+      wait(1000);
+      expect(on?.getAttribute("startOffset")).not.toBe(start);
+    });
   });
 
   it("is read once as plain text", async () => {

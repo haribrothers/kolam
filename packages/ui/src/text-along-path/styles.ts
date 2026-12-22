@@ -19,6 +19,18 @@ export const textAlongPathStyles = tv({
   },
 });
 
+/**
+ * The kolam curves as text can follow them: the KolamPattern component's own sikku, and its lotus and wave
+ * redrawn with round petals and ends, where theirs come to a point no letter could turn on.
+ */
+export const textAlongPathLines = {
+  sikku:
+    "M22.44 9.56C25.66 10.73 28 12.88 28 16C28 26 4 26 4 16C4 9.12 15.35 6.97 22.44 9.56C25.03 16.65 22.88 28 16 28C6 28 6 4 16 4C19.12 4 21.27 6.34 22.44 9.56",
+  lotus:
+    "M12 12H20C25.4 12 29.4 10 29.4 6.6S27 2.6 24.6 2.6S20 6.6 20 12V20C20 25.4 22 29.4 25.4 29.4S29.4 27 29.4 24.6S25.4 20 20 20H12C6.6 20 2.6 22 2.6 25.4S5 29.4 7.4 29.4S12 25.4 12 20V12C12 6.6 10 2.6 6.6 2.6S2.6 5 2.6 7.4S6.6 12 12 12",
+  wave: "M16 16C18.6 20.2 21 23.4 24.6 23.4S30.4 20 30.4 16S28.2 8.6 24.6 8.6S18.6 11.8 16 16S11 23.4 7.4 23.4S1.6 20 1.6 16S3.8 8.6 7.4 8.6S13.4 11.8 16 16",
+} as const;
+
 /** How far the text moves at each speed, in em a second. */
 export const textAlongPathSpeeds: Record<NonNullable<TextAlongPathProps["speed"]>, number> = {
   slow: 0.7,
