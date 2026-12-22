@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing } from "../../system/control";
 
@@ -30,6 +30,8 @@ export const treeViewStyles = tv({
     open: "rotate-90 rtl:-rotate-90",
     icon: "flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
     label: "min-w-0 flex-1 truncate",
+    // Counts, a badge or a status at the row's end; it keeps its width and the name truncates.
+    end: "flex shrink-0 items-center gap-2",
     checkbox: "flex shrink-0 items-center",
     loading: "text-muted-foreground",
     spinner: "size-3.5 motion-safe:animate-spin",
@@ -39,7 +41,12 @@ export const treeViewStyles = tv({
 /** One node: a folder when it has `children` (an empty array is a folder whose children load lazily). */
 export interface TreeItem {
   id: string;
+  /** The item's name. Typing its first letters jumps to it. */
   label: string;
+  /** Drawn in place of `label`, such as a name struck through. Typing still matches `label`. */
+  content?: ReactNode;
+  /** Shown at the end of the row, such as a count or a status. It is read with the name. */
+  end?: ReactNode;
   children?: TreeItem[];
 }
 

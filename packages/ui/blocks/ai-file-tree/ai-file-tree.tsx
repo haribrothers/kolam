@@ -1,17 +1,27 @@
 "use client";
 
-import { type KeyboardEvent, useMemo, useRef, useState } from "react";
-import { Icon } from "../../src/icon";
+import { type KeyboardEvent, useMemo, useState } from "react";
+import { type TreeItem, TreeView } from "../../src/tree-view";
 import { type ChangedFile, fileTreeSample } from "./sample-data";
 
 export type { ChangedFile } from "./sample-data";
 
 export interface AiFileTreeProps {
   files?: ChangedFile[];
+  /** The heading. Default "4 files changed". */
+  title?: string;
+  /** Lists each file by its full path, with "Added", "Changed" or "Deleted" in words, not folders. */
+  paths?: boolean;
+  /** Shows this many files, then "and 4 more", which shows the rest. */
+  limit?: number;
+  /** Called when "and 4 more" is chosen. */
+  onShowAll?: () => void;
   /** Called with a file's path when it is chosen with Enter or a click. */
   onOpenFile?: (path: string) => void;
   className?: string;
 }
+
+const none: string[] = [];
 
 interface Node {
   id: string;
@@ -62,81 +72,97 @@ const letters = {
   deleted: { letter: "D", word: "Deleted", tone: "text-danger-text" },
 } as const;
 
-interface Row {
-  node: Node;
-  level: number;
-  parent: string | undefined;
-  setsize: number;
-  posinset: number;
+/** A file's added and removed lines and what happened to it, read as words. */
+function FileCounts({ file, words }: { file: ChangedFile; words: boolean }) {
+  const { letter, word, tone } = letters[file.status];
+  return (
+    <>
+      <span dir="ltr" className="font-mono text-xs tabular-nums">
+        {file.additions > 0 ? <span className="text-success-text">+{file.additions}</span> : null}
+        {file.additions > 0 && file.deletions > 0 ? " " : null}
+        {file.deletions > 0 ? <span className="text-danger-text">−{file.deletions}</span> : null}
+        <span className="sr-only">
+          , {file.additions} added, {file.deletions} removed
+        </span>
+      </span>
+      {words ? (
+        <span className={`text-end sm:min-w-14 font-medium text-xs ${tone}`}>
+          <span className="sr-only">, </span>
+          {word}
+        </span>
+      ) : (
+        <span className={`w-3 text-center font-medium font-mono text-xs ${tone}`}>
+          <span aria-hidden="true">{letter}</span>
+          <span className="sr-only">, {word}</span>
+        </span>
+      )}
+    </>
+  );
 }
+
+/** A name in the row's tone: folders are quiet, and a deleted file is struck through. */
+const nameOf = (name: string, file?: ChangedFile) => (
+  <bdi
+    className={
+      file
+        ? file.status === "deleted"
+          ? "text-muted-foreground line-through"
+          : undefined
+        : "text-muted-foreground"
+    }
+  >
+    {name}
+  </bdi>
+);
 
 /**
  * The files a change touched, as a tree: each file with its added and removed lines and A, M or D,
  * read as "Added", "Changed" or "Deleted"; deleted files are struck through. It is keyed as a tree:
  * Up and Down move, Right opens a folder or goes in, Left closes it or goes up, Home and End jump,
- * and Enter on a file opens it.
+ * typing a name jumps to it, and Enter on a file opens it.
  */
-export function AiFileTree({ files = fileTreeSample, onOpenFile, className }: AiFileTreeProps) {
-  const tree = useMemo(() => treeOf(files), [files]);
+export function AiFileTree({
+  files = fileTreeSample,
+  title,
+  paths = false,
+  limit,
+  onShowAll,
+  onOpenFile,
+  className,
+}: AiFileTreeProps) {
   const [closed, setClosed] = useState<string[]>([]);
-  const [focused, setFocused] = useState<string>();
-  const rowRefs = useRef(new Map<string, HTMLDivElement>());
+  const [all, setAll] = useState(false);
+  const shown = limit === undefined || all ? files : files.slice(0, limit);
+  const hidden = files.length - shown.length;
 
-  const rows: Row[] = [];
-  const walk = (nodes: Node[], level: number, parent: string | undefined) => {
-    nodes.forEach((node, index) => {
-      rows.push({ node, level, parent, setsize: nodes.length, posinset: index + 1 });
-      if (!node.file && !closed.includes(node.id)) walk(node.children, level + 1, node.id);
-    });
-  };
-  walk(tree, 1, undefined);
+  const { items, folders } = useMemo(() => {
+    const folders: string[] = [];
+    const itemOf = (node: Node): TreeItem => {
+      if (!node.file) folders.push(node.id);
+      return {
+        id: node.id,
+        label: node.name,
+        content: nameOf(node.name, node.file),
+        end: node.file ? <FileCounts file={node.file} words={paths} /> : undefined,
+        children: node.file ? undefined : node.children.map(itemOf),
+      };
+    };
+    const nodes = paths
+      ? shown.map((file): Node => ({ id: file.path, name: file.path, file, children: [] }))
+      : treeOf(shown);
+    return { items: nodes.map(itemOf), folders };
+  }, [shown, paths]);
 
   const additions = files.reduce((sum, file) => sum + file.additions, 0);
   const deletions = files.reduce((sum, file) => sum + file.deletions, 0);
-  const tabStop = rows.find((row) => row.node.id === focused) ?? rows[0];
 
-  const focusRow = (id: string | undefined) => {
-    if (id === undefined) return;
-    setFocused(id);
-    rowRefs.current.get(id)?.focus();
-  };
-  const setOpen = (id: string, open: boolean) =>
-    setClosed((ids) => (open ? ids.filter((other) => other !== id) : [...ids, id]));
-
-  const onKeyDown = (event: KeyboardEvent, row: Row, index: number) => {
-    const folder = !row.node.file;
-    const open = folder && !closed.includes(row.node.id);
-    let handled = true;
-    switch (event.key) {
-      case "ArrowDown":
-        focusRow(rows[index + 1]?.node.id);
-        break;
-      case "ArrowUp":
-        focusRow(rows[index - 1]?.node.id);
-        break;
-      case "ArrowRight":
-        if (folder && !open) setOpen(row.node.id, true);
-        else if (open) focusRow(row.node.children[0]?.id);
-        break;
-      case "ArrowLeft":
-        if (open) setOpen(row.node.id, false);
-        else focusRow(row.parent);
-        break;
-      case "Home":
-        focusRow(rows[0]?.node.id);
-        break;
-      case "End":
-        focusRow(rows[rows.length - 1]?.node.id);
-        break;
-      case "Enter":
-      case " ":
-        if (row.node.file) onOpenFile?.(row.node.file.path);
-        else setOpen(row.node.id, !open);
-        break;
-      default:
-        handled = false;
-    }
-    if (handled) event.preventDefault();
+  // Enter opens and closes a folder, as a click on it does; on a file the tree reports the choice.
+  const onKeyDown = (event: KeyboardEvent) => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+    const row = (event.target as HTMLElement).closest<HTMLElement>("[role=treeitem]");
+    if (!row?.hasAttribute("aria-expanded")) return;
+    event.preventDefault();
+    row.click();
   };
 
   return (
@@ -147,91 +173,45 @@ export function AiFileTree({ files = fileTreeSample, onOpenFile, className }: Ai
     >
       <header className="flex items-center justify-between gap-3 border-border border-b px-4 py-2.5">
         <h2 className="font-medium text-foreground text-sm">
-          {files.length} {files.length === 1 ? "file" : "files"} changed
+          <bdi>{title ?? `${files.length} ${files.length === 1 ? "file" : "files"} changed`}</bdi>
         </h2>
         <p className="font-mono text-xs tabular-nums">
-          <span className="text-success-text">+{additions}</span>{" "}
-          <span className="text-danger-text">−{deletions}</span>
+          <span dir="ltr">
+            <span className="text-success-text">+{additions}</span>{" "}
+            <span className="text-danger-text">−{deletions}</span>
+          </span>
           <span className="sr-only">
             : {additions} lines added, {deletions} removed
           </span>
         </p>
       </header>
-      <div role="tree" aria-label="Changed files" className="flex flex-col p-1.5">
-        {rows.map((row, index) => {
-          const { node } = row;
-          const folder = !node.file;
-          const open = folder && !closed.includes(node.id);
-          const mark = node.file ? letters[node.file.status] : undefined;
-          return (
-            <div
-              key={node.id}
-              ref={(element) => {
-                if (element) rowRefs.current.set(node.id, element);
-                else rowRefs.current.delete(node.id);
-              }}
-              role="treeitem"
-              aria-level={row.level}
-              aria-setsize={row.setsize}
-              aria-posinset={row.posinset}
-              aria-expanded={folder ? open : undefined}
-              aria-selected={false}
-              tabIndex={row === tabStop ? 0 : -1}
-              data-status={node.file?.status}
-              onFocus={() => setFocused(node.id)}
-              onKeyDown={(event) => onKeyDown(event, row, index)}
-              onClick={() => {
-                focusRow(node.id);
-                if (node.file) onOpenFile?.(node.file.path);
-                else setOpen(node.id, !open);
-              }}
-              style={{ paddingInlineStart: `calc(${row.level - 1} * 1rem + 0.5rem)` }}
-              className="flex min-h-8 cursor-pointer select-none items-center gap-2 rounded-control pe-2 text-sm outline-none transition-colors duration-(--duration-fast) ease-standard hover:bg-hover focus-visible:shadow-focus-ring pointer-coarse:min-h-touch-min"
-            >
-              <span
-                aria-hidden="true"
-                className={`flex size-4 shrink-0 items-center justify-center text-muted-foreground transition-transform duration-(--duration-fast) motion-reduce:transition-none [&_svg]:size-3.5 ${open ? "rotate-90 rtl:-rotate-90" : ""} rtl:[&_svg]:-scale-x-100`}
-              >
-                {folder ? <Icon name="chevron-right" /> : null}
-              </span>
-              <Icon
-                name={folder ? "folder" : "file"}
-                size="sm"
-                className="shrink-0 text-muted-foreground"
-              />
-              <span
-                className={`min-w-0 flex-1 truncate ${folder ? "text-muted-foreground" : node.file?.status === "deleted" ? "text-muted-foreground line-through" : "text-foreground"}`}
-              >
-                {node.name}
-              </span>
-              {node.file ? (
-                <>
-                  <span className="shrink-0 font-mono text-xs tabular-nums">
-                    {node.file.additions > 0 ? (
-                      <span className="text-success-text">+{node.file.additions}</span>
-                    ) : null}
-                    {node.file.additions > 0 && node.file.deletions > 0 ? " " : null}
-                    {node.file.deletions > 0 ? (
-                      <span className="text-danger-text">−{node.file.deletions}</span>
-                    ) : null}
-                    <span className="sr-only">
-                      , {node.file.additions} added, {node.file.deletions} removed
-                    </span>
-                  </span>
-                  {mark ? (
-                    <span
-                      className={`w-3 shrink-0 text-center font-medium font-mono text-xs ${mark.tone}`}
-                    >
-                      <span aria-hidden="true">{mark.letter}</span>
-                      <span className="sr-only">, {mark.word}</span>
-                    </span>
-                  ) : null}
-                </>
-              ) : null}
-            </div>
-          );
-        })}
-      </div>
+      <TreeView
+        aria-label="Changed files"
+        items={items}
+        expanded={folders.filter((id) => !closed.includes(id))}
+        onExpandedChange={(open) => setClosed(folders.filter((id) => !open.includes(id)))}
+        // Choosing a file opens it; nothing stays selected.
+        selected={none}
+        onSelectedChange={([id]) => {
+          const file = files.find((other) => other.path === id);
+          if (file) onOpenFile?.(file.path);
+        }}
+        onKeyDown={onKeyDown}
+        // With no folders there is nothing to expand, so the arrows' place closes up.
+        className={`p-1.5 ${paths ? "text-[0.8125rem] [&_[data-slot=tree-view-expander]]:hidden" : ""}`}
+      />
+      {hidden > 0 ? (
+        <button
+          type="button"
+          onClick={() => {
+            setAll(true);
+            onShowAll?.();
+          }}
+          className="mx-1.5 mb-1.5 flex min-h-7 items-center rounded-control px-2 text-start text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground focus-visible:shadow-focus-ring motion-reduce:transition-none pointer-coarse:min-h-touch-min"
+        >
+          and {hidden} more
+        </button>
+      ) : null}
     </section>
   );
 }

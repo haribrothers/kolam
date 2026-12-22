@@ -210,7 +210,8 @@ function CodeLines({
 
   const shown = collapsed ? lines.slice(0, limit) : lines;
   return (
-    <div data-slot="code-block-body" className={styles.body()}>
+    // Code reads left to right in every language, so it does inside a right-to-left page too.
+    <div data-slot="code-block-body" dir="ltr" className={styles.body()}>
       {/* biome-ignore lint/a11y/noNoninteractiveTabindex: a block that scrolls sideways must be reachable by keyboard. */}
       <pre ref={preRef} id={preId} tabIndex={0} data-slot="code-block-pre" className={styles.pre()}>
         <code className={styles.code()}>
@@ -421,12 +422,12 @@ export function CodeBlock({
     variant === "terminal" ? (
       <>
         <TerminalIcon />
-        <span className={styles.name()}>{title ?? "Terminal"}</span>
+        <bdi className={styles.name()}>{title ?? "Terminal"}</bdi>
       </>
     ) : title ? (
       <>
         <FileIcon />
-        <span className={styles.name()}>{title}</span>
+        <bdi className={styles.name()}>{title}</bdi>
       </>
     ) : null;
 
@@ -438,8 +439,11 @@ export function CodeBlock({
           {copyButton}
         </div>
       ) : (
-        // Without a title the block has no header; Copy sits in its top corner.
-        <div className={styles.floatingCopy()}>{copyButton}</div>
+        // Without a title the block has no header; Copy sits in its top corner, past the end of the
+        // code's first line, so it keeps the code's direction.
+        <div dir="ltr" className={styles.floatingCopy()}>
+          {copyButton}
+        </div>
       )}
       <CodeLines
         {...lineProps}

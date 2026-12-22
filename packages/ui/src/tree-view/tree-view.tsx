@@ -426,7 +426,12 @@ export function TreeView({
               </span>
             ) : null}
             <span className={styles.icon()}>{folder ? <FolderIcon /> : <FileIcon />}</span>
-            <span className={styles.label()}>{item.label}</span>
+            <span className={styles.label()}>{item.content ?? item.label}</span>
+            {item.end != null ? (
+              <span data-slot="tree-view-end" className={styles.end()}>
+                {item.end}
+              </span>
+            ) : null}
           </div>
         );
       })}

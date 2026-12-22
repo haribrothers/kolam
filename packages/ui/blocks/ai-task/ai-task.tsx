@@ -35,11 +35,15 @@ function FileChip({ file }: { file: string }) {
       <span className="inline-flex items-center gap-1.5">
         <span className="text-foreground">{name}</span>
         <span className="text-success-text">
-          <span aria-hidden="true">+{added}</span>
+          <bdi aria-hidden="true" dir="ltr">
+            +{added}
+          </bdi>
           <span className="sr-only">, {added} lines added</span>
         </span>
         <span className="text-danger-text">
-          <span aria-hidden="true">−{removed}</span>
+          <bdi aria-hidden="true" dir="ltr">
+            −{removed}
+          </bdi>
           <span className="sr-only">, {removed} removed</span>
         </span>
       </span>
@@ -85,7 +89,7 @@ export function AiTask({
           label={title}
           className="min-w-0 flex-1 justify-start font-medium text-foreground text-sm"
         />
-        <time className="shrink-0 text-muted-foreground text-xs tabular-nums">
+        <time dir="auto" className="shrink-0 text-muted-foreground text-xs tabular-nums">
           <span className="sr-only">Running for </span>
           {elapsed}
         </time>

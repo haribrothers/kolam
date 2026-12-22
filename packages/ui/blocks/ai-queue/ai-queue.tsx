@@ -63,7 +63,9 @@ export function AiQueue({
         <h2 id={headingId} className="font-semibold text-foreground text-sm">
           To do
         </h2>
-        <span className="text-muted-foreground text-xs tabular-nums">{open.length} left</span>
+        <span className="text-muted-foreground text-xs tabular-nums">
+          <bdi>{open.length} left</bdi>
+        </span>
       </header>
       {open.length > 0 ? (
         <ul aria-label="Left to do" className="flex flex-col">

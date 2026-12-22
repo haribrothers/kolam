@@ -7,6 +7,7 @@ import {
   type HoverCardProps,
   type HoverCardTriggerProps,
   hoverCardStyles,
+  textTriggerProps,
   useHoverCard,
   useOpenState,
 } from "./styles";
@@ -31,7 +32,9 @@ export function HoverCard({
 }: HoverCardProps) {
   const [isOpen, setOpen] = useOpenState(open, defaultOpen, onOpenChange);
   return (
-    <HoverCardContext value={{ openDelay, closeDelay, side, align, container }}>
+    <HoverCardContext
+      value={{ openDelay, closeDelay, side, align, container, open: isOpen, setOpen }}
+    >
       <RadixHoverCard.Root
         open={isOpen}
         onOpenChange={setOpen}
@@ -44,7 +47,10 @@ export function HoverCard({
   );
 }
 
-/** The link that opens the card. `asChild` uses the child element instead. */
+/**
+ * The link that opens the card, or, without an `href`, words in a sentence that do. `asChild` uses
+ * the child element instead.
+ */
 export function HoverCardTrigger({
   className,
   children,
@@ -54,13 +60,16 @@ export function HoverCardTrigger({
   /** Uses the child element as the trigger. */
   asChild?: boolean;
 }) {
-  useHoverCard("HoverCardTrigger");
+  const state = useHoverCard("HoverCardTrigger");
+  const text = props.href === undefined && !asChild ? textTriggerProps(props, state) : null;
   return (
     <RadixHoverCard.Trigger
       data-slot="hover-card-trigger"
       asChild={asChild}
       className={styles.trigger({ className })}
+      {...text}
       {...props}
+      {...(text ? { onClick: text.onClick, onKeyDown: text.onKeyDown } : {})}
     >
       {children}
     </RadixHoverCard.Trigger>

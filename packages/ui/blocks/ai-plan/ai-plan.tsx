@@ -62,7 +62,9 @@ export function AiPlan({
             {title}
           </h2>
           <span className="shrink-0 text-muted-foreground text-xs tabular-nums">
-            {done} of {steps.length}
+            <bdi>
+              {done} of {steps.length}
+            </bdi>
           </span>
         </div>
         <Progress value={share} size="sm" aria-label={`${done} of ${steps.length} steps done`} />
@@ -128,7 +130,7 @@ export function AiPlan({
                 <span className="text-muted-foreground text-xs">
                   <span aria-hidden="true">· </span>
                   <span className="sr-only">, </span>
-                  {step.note}
+                  <bdi>{step.note}</bdi>
                 </span>
               ) : null}
             </p>

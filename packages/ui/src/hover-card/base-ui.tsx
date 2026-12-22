@@ -8,6 +8,7 @@ import {
   type HoverCardProps,
   type HoverCardTriggerProps,
   hoverCardStyles,
+  textTriggerProps,
   useHoverCard,
   useOpenState,
 } from "./styles";
@@ -34,7 +35,9 @@ export function HoverCard({
   const closing = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(closing.current), []);
   return (
-    <HoverCardContext value={{ openDelay, closeDelay, side, align, container }}>
+    <HoverCardContext
+      value={{ openDelay, closeDelay, side, align, container, open: isOpen, setOpen }}
+    >
       <PreviewCard.Root
         open={isOpen}
         onOpenChange={(next, details) => {
@@ -53,7 +56,10 @@ export function HoverCard({
   );
 }
 
-/** The link that opens the card. `render` swaps in another element. */
+/**
+ * The link that opens the card, or, without an `href`, words in a sentence that do. `render` swaps
+ * in another element.
+ */
 export function HoverCardTrigger({
   className,
   children,
@@ -63,15 +69,18 @@ export function HoverCardTrigger({
   /** Renders the trigger as another element. */
   render?: ReactElement;
 }) {
-  const { openDelay, closeDelay } = useHoverCard("HoverCardTrigger");
+  const state = useHoverCard("HoverCardTrigger");
+  const text = props.href === undefined && !render ? textTriggerProps(props, state) : null;
   return (
     <PreviewCard.Trigger
       data-slot="hover-card-trigger"
-      delay={openDelay}
-      closeDelay={closeDelay}
+      delay={state.openDelay}
+      closeDelay={state.closeDelay}
       render={render}
       className={styles.trigger({ className })}
+      {...text}
       {...props}
+      {...(text ? { onClick: text.onClick, onKeyDown: text.onKeyDown } : {})}
     >
       {children}
     </PreviewCard.Trigger>

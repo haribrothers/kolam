@@ -17,10 +17,10 @@ export function seconds(durationMs: number | undefined): string | undefined {
 }
 
 /**
- * How a tool call shows as a step: waiting calls (and ones waiting for an OK) are Waiting, a
- * denied one is Skipped, with "Denied" under its name.
+ * How a tool call shows as a step. A call that waits for an OK looks like a waiting step and a
+ * denied one like a skipped step, but each says so in its own words.
  */
-export function toolStep(status: ToolCallStatus): Pick<TraceStep, "status" | "description"> {
+export function toolStep(status: ToolCallStatus): Pick<TraceStep, "status" | "statusLabel"> {
   switch (status) {
     case "running":
       return { status: "running" };
@@ -29,9 +29,9 @@ export function toolStep(status: ToolCallStatus): Pick<TraceStep, "status" | "de
     case "failed":
       return { status: "failed" };
     case "denied":
-      return { status: "skipped", description: "Denied" };
+      return { status: "skipped", statusLabel: "Denied" };
     case "awaiting-approval":
-      return { status: "pending", description: "Needs your OK" };
+      return { status: "pending", statusLabel: "Needs your OK" };
     default:
       return { status: "pending" };
   }
@@ -87,7 +87,7 @@ export function AiTool({
     id: "call",
     title: <span className="font-mono">{name}</span>,
     ...toolStep(status),
-    description: toolStep(status).description ?? "Tool call",
+    description: "Tool call",
     icon: <Icon name="wrench" />,
     duration: finished ? seconds(durationMs) : undefined,
     input,

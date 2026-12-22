@@ -162,4 +162,7 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
     View: dynamic(() => import("./demos/ai").then((m) => m.AgentRoutingDemo)),
     part: true,
   },
+  "tool-run-view": {
+    View: dynamic(() => import("./demos/tool-run").then((m) => m.ToolRunDemo)),
+  },
 };

@@ -25,6 +25,8 @@ const dataComponents = new Set(["chart", "data-table"]);
 const ownBudgets = new Map([
   ...[...dataComponents].map((name) => [name, dataComponentLimit]),
   ["powder-drift", 9 * 1024],
+  // The run view is a whole screen, not a piece of one, so it gets 7 kB.
+  ["tool-run-view", 7 * 1024],
   // Fluid has six looks, each with a shader or a simulation of its own. An app loads only the look
   // it shows, so each is measured with the component by itself.
   ["fluid", 12 * 1024],
@@ -172,10 +174,11 @@ try {
   const componentCount = checks.length;
   // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
   // pieces. The other AI blocks it imports install as items of their own, so they are left out.
-  // The agent chat is made of them too, and keeps the same limit.
+  // The agent chat and the run view are made of them too; the run view, a whole screen, has 7 kB.
   for (const entry of index.items.filter(
     (item) =>
-      item.kind === "block" && (item.name.startsWith("ai-") || item.name === "agent-chat-01"),
+      item.kind === "block" &&
+      (item.name.startsWith("ai-") || ["agent-chat-01", "tool-run-view"].includes(item.name)),
   )) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const code = item.files.filter((f) => /\.[jt]sx?$/.test(f.path));
@@ -194,6 +197,7 @@ try {
       files: [path.join(folder, main.path)],
       ignore: [...external, ...(item.packages ?? [])],
       gzip: true,
+      ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
     });
   }
   const blockCount = checks.length - componentCount;
@@ -217,7 +221,7 @@ try {
     console.log(
       `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 12 kB for fluid with any one look)`,
     );
-    console.log(`✔ ${blockCount} AI blocks are within 6 kB each`);
+    console.log(`✔ ${blockCount} AI blocks are within 6 kB each (7 kB for tool-run-view)`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
 } finally {

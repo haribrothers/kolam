@@ -116,4 +116,52 @@ describe.each(eachPrimitive(implementations))("US-CMP-14 HoverCard (%s)", (primi
     const open = await axe(document.body, { rules: { region: { enabled: false } } });
     expect(open.violations).toEqual([]);
   });
+
+  it("opens from words in a sentence, with no link: by hover, a tap, Enter and Space", async () => {
+    const user = setup();
+    const { container } = renderIn(
+      <p>
+        Billed per{" "}
+        <HoverCard openDelay={100} closeDelay={0}>
+          <HoverCardTrigger>seat</HoverCardTrigger>
+          <HoverCardContent>
+            <p>Asha Kumar</p>
+          </HoverCardContent>
+        </HoverCard>{" "}
+        a month
+      </p>,
+    );
+    expect(container.querySelector("p")).toHaveTextContent("Billed per seat a month");
+    const word = screen.getByRole("button", { name: "seat" });
+    expect(word).toHaveAttribute("aria-expanded", "false");
+    await user.hover(word);
+    await advance(150);
+    expect(card()).toBeVisible();
+    await user.unhover(word);
+    await advance(50);
+    expect(card()).toBeNull();
+    // At once, without waiting for the delay.
+    await user.click(word);
+    expect(card()).toBeVisible();
+    // Focus opens it too, after the delay; that has passed before the keys are tried.
+    await advance(150);
+    await user.keyboard("{Escape}");
+    await advance(50);
+    expect(card()).toBeNull();
+    expect(word).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(card()).toBeVisible();
+    expect(word).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard(" ");
+    await advance(50);
+    expect(card()).toBeNull();
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("leaves a trigger with an href a plain link", () => {
+    renderIn(<Asha />);
+    const link = screen.getByRole("link", { name: "@asha" });
+    expect(link).not.toHaveAttribute("role");
+    expect(link).not.toHaveAttribute("tabindex", "0");
+  });
 });

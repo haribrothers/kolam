@@ -35,6 +35,16 @@ describe.each(primitiveNames)(
       await expectNoAxeIssues(container);
     });
 
+    it("keeps an agent's time in order on a right-to-left page", () => {
+      renderWith(
+        name,
+        <div dir="rtl">
+          <AiAgentRouting />
+        </div>,
+      );
+      expect(screen.getByText("1.2 s").tagName).toBe("BDI");
+    });
+
     it("puts the reason and the confidence on the line between two agents", () => {
       renderWith(name, <AiAgentRouting />);
       const billing = stops()[1] as HTMLElement;

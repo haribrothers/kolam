@@ -16,6 +16,8 @@ export interface AiConfirmationProps {
   title?: string;
   /** The tool that is waiting, such as "send_email". */
   tool?: string;
+  /** What the tool's line says after its name, such as "nothing is written until you allow it". */
+  hint?: ReactNode;
   /** What the tool will do, a row each. */
   details?: ConfirmationDetail[];
   /** What happens if it runs, under the details. */
@@ -24,6 +26,10 @@ export interface AiConfirmationProps {
   children?: ReactNode;
   /** Called with the decision. The kit only reports it: the app's back end enforces it. */
   onDecision?: (decision: ToolDecision) => void;
+  /** What went wrong with sending the decision, announced and shown over the buttons. */
+  error?: ReactNode;
+  /** Keeps the buttons in view while a long list of changes over them scrolls. */
+  stickyActions?: boolean;
   /** While the decision is on its way, the three buttons stay disabled. */
   pending?: boolean;
   className?: string;
@@ -36,21 +42,25 @@ export interface AiConfirmationProps {
 export function AiConfirmation({
   title = confirmationSample.title,
   tool = confirmationSample.tool,
+  hint = confirmationSample.hint,
   details = confirmationSample.details,
   note = confirmationSample.note,
   children,
   onDecision,
+  error,
+  stickyActions = false,
   pending = false,
   className,
 }: AiConfirmationProps) {
   const titleId = useId();
   const noteId = useId();
+  const hintId = useId();
   const decide = (decision: ToolDecision) => () => onDecision?.(decision);
   return (
     <Card
       role="alertdialog"
       aria-labelledby={titleId}
-      aria-describedby={note ? noteId : undefined}
+      aria-describedby={note ? noteId : hintId}
       aria-busy={pending || undefined}
       data-slot="ai-confirmation"
       padding="md"
@@ -67,8 +77,8 @@ export function AiConfirmation({
           <h2 id={titleId} className="font-semibold text-base text-foreground leading-snug">
             {title}
           </h2>
-          <p className="text-muted-foreground text-xs">
-            <span className="font-mono">{tool}</span> · needs your OK
+          <p id={hintId} className="text-muted-foreground text-xs">
+            <bdi className="font-mono">{tool}</bdi> · {hint}
           </p>
         </div>
       </div>
@@ -91,7 +101,15 @@ export function AiConfirmation({
           {note}
         </p>
       ) : null}
-      <div className="flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-1">
+      <div
+        data-slot="ai-confirmation-actions"
+        className={`flex flex-wrap items-center gap-2 max-sm:[&>button]:flex-auto max-sm:[&>button]:px-2 ${stickyActions ? "sticky bottom-0 z-1 -mx-4 -mb-4 rounded-b-card border-border border-t bg-surface px-4 py-3" : ""}`}
+      >
+        {error ? (
+          <p role="alert" className="basis-full text-danger-text text-sm">
+            {error}
+          </p>
+        ) : null}
         <Button size="sm" disabled={pending} onClick={decide("allow-once")}>
           Allow once
         </Button>

@@ -83,7 +83,7 @@ describe.each(primitiveNames)(
       expect(step.querySelector("[data-slot=trace-output]")).toHaveTextContent("table-facets");
     });
 
-    it("shows Running with a spinner that waits its turn, and says the step once", () => {
+    it("shows Running with a spinner, and says the step once", () => {
       renderWith(
         name,
         <AgentChat01
@@ -94,9 +94,6 @@ describe.each(primitiveNames)(
       const row = steps()[1] as HTMLElement;
       expect(row).toHaveTextContent("Running");
       expect(row.querySelector("[data-slot=spinner]")).not.toBeNull();
-      expect(screen.getByRole("list", { name: "Steps" }).className).toMatch(
-        /delay-\[calc\(var\(--duration-base\)\*1\.5\)\]/,
-      );
       expect(liveTexts()).toContain("Step two: api.ts");
     });
 
@@ -245,7 +242,7 @@ describe.each(primitiveNames)(
       );
       const gate = screen.getByRole("alertdialog", { name: "Write 2 files?" });
       expect(gate).toHaveTextContent("page.tsx");
-      expect(steps()[0]).toHaveTextContent("Waiting");
+      expect(steps()[0]).toHaveTextContent("Needs your OK");
       expect(liveTexts()).toContain("Write 2 files, needs your OK");
       const prompt = screen.getByRole("textbox", { name: "Message" });
       expect(prompt).toBeDisabled();

@@ -75,10 +75,8 @@ const labelOf = (call: ToolCallPart) => call.label ?? call.tool;
 function traceSteps(calls: ToolCallPart[], lines: boolean): TraceStep[] {
   let failed = false;
   return calls.map((call) => {
-    const { status, description } =
-      failed && call.status === "pending"
-        ? { status: "skipped" as const, description: undefined }
-        : toolStep(call.status);
+    const step =
+      failed && call.status === "pending" ? { status: "skipped" as const } : toolStep(call.status);
     if (call.status === "failed") failed = true;
     const icon = toolIcons.find(([verb]) => verb.test(call.tool))?.[1] ?? "wrench";
     return {
@@ -93,10 +91,11 @@ function traceSteps(calls: ToolCallPart[], lines: boolean): TraceStep[] {
         ) : (
           labelOf(call)
         ),
-      description: lines && call.detail && !description ? call.detail : description,
-      status,
+      ...(lines && call.detail ? { description: call.detail } : {}),
+      ...step,
       icon: <Icon name={icon} />,
-      duration: status === "done" || status === "failed" ? seconds(call.durationMs) : undefined,
+      duration:
+        step.status === "done" || step.status === "failed" ? seconds(call.durationMs) : undefined,
       input: call.input,
       output: call.output,
     };
@@ -119,10 +118,6 @@ function progressOf(calls: ToolCallPart[]): { word: string; icon: ReactNode; ton
   return { word: "Done", icon: <Icon name="check" />, tone: "text-success-text" };
 }
 
-// A step that ends within 300 ms never flashes a spinner: it shows only after that long.
-const lateSpinner =
-  "[&_[data-slot=trace-status][data-status=running]_svg]:starting:opacity-0 [&_[data-slot=trace-status][data-status=running]_svg]:transition-opacity [&_[data-slot=trace-status][data-status=running]_svg]:duration-(--duration-fast) [&_[data-slot=trace-status][data-status=running]_svg]:delay-[calc(var(--duration-base)*1.5)] motion-reduce:[&_[data-slot=trace-status][data-status=running]_svg]:transition-none";
-
 function Steps({
   calls,
   variant,
@@ -138,7 +133,7 @@ function Steps({
       variant={variant === "full" || collapse ? "default" : "compact"}
       aria-label="Steps"
       // On a narrow screen a long title takes a second line rather than losing its end.
-      className={`${lateSpinner} ${collapse ? "[&_[data-slot=trace-title]]:whitespace-normal" : ""}`}
+      className={collapse ? "[&_[data-slot=trace-title]]:whitespace-normal" : undefined}
     />
   );
   if (!collapse) return trace;

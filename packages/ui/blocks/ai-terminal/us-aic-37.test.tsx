@@ -32,6 +32,19 @@ describe.each(primitiveNames)(
       await expectNoAxeIssues(container);
     });
 
+    it("keeps counts and times in order on a right-to-left page", () => {
+      renderWith(
+        name,
+        <div dir="rtl">
+          <AiTestResults />
+          <AiStackTrace />
+        </div>,
+      );
+      for (const words of ["24 passed", "1.8 s", "6 tests", /^7 more frames/]) {
+        expect(screen.getByText(words).tagName).toBe("BDI");
+      }
+    });
+
     it("stops on Stop and hides the footer once it isn't running", () => {
       const onStop = vi.fn();
       const { rerender } = renderWith(name, <AiTerminal onStop={onStop} />);
@@ -121,6 +134,25 @@ describe.each(primitiveNames)(
       ) as HTMLElement;
       expect(checkout).toHaveTextContent("Changed");
       await expectNoAxeIssues(container);
+    });
+
+    it("jumps to a file as its name is typed, and Enter on a folder folds it", async () => {
+      const user = userEvent.setup();
+      renderWith(name, <AiFileTree />);
+      await user.tab();
+      await user.keyboard("che");
+      expect(document.activeElement).toHaveTextContent(/^checkout\.ts/);
+      await user.keyboard("{Home}{Enter}");
+      expect(document.activeElement).toHaveAttribute("aria-expanded", "false");
+      expect(screen.queryByText("checkout.ts")).toBeNull();
+    });
+
+    it("says each test file passed or failed", () => {
+      renderWith(name, <AiTestResults />);
+      const words = [...document.querySelectorAll("[data-slot=trace-status]")].map((status) =>
+        status.textContent?.replace(/^, /, ""),
+      );
+      expect(words).toEqual(["Failed", "Passed", "Passed", "Passed", "Passed"]);
     });
 
     it("moves with the arrow keys like a tree and opens a file with Enter", async () => {

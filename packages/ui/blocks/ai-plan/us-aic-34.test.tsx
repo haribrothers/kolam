@@ -35,6 +35,20 @@ describe.each(primitiveNames)(
       await expectNoAxeIssues(container);
     });
 
+    it("keeps counts in order on a right-to-left page", () => {
+      renderWith(
+        name,
+        <div dir="rtl">
+          <AiPlan />
+          <AiQueue />
+          <AiTask />
+        </div>,
+      );
+      for (const words of ["2 of 5", "4 files", /^\d+ left$/, /^\+\d+$/]) {
+        expect(screen.getAllByText(words)[0]?.tagName).toBe("BDI");
+      }
+    });
+
     it("shows Edit plan and Stop when given and calls them", () => {
       const onEdit = vi.fn();
       const onStop = vi.fn();
