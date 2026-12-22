@@ -106,9 +106,15 @@ export function usePlaygroundState({
 }: PlaygroundStateOptions): PlaygroundState {
   const dark = useDarkMode();
   const controls = useMemo(() => [...props, ...stage], [props, stage]);
-  const [values, setValues] = useState<ControlValues>(() => defaultValues(controls));
+  const start = variants?.start;
+  const [values, setValues] = useState<ControlValues>(() => ({
+    ...defaultValues(controls),
+    ...(start ? presetNamed(presets, start)?.values : undefined),
+  }));
   // The last preset the setup matched: what it differs from once it is the reader's own.
-  const [started, setStarted] = useState<EffectPreset | undefined>(presets[0]);
+  const [started, setStarted] = useState<EffectPreset | undefined>(() =>
+    presetNamed(presets, start),
+  );
   const [picked, setPicked] = useState<PickedView>({});
   // The page's other query values, carried along; undefined until the address has been read.
   const [others, setOthers] = useState<URLSearchParams>();
@@ -119,7 +125,7 @@ export function usePlaygroundState({
     restoreFromBack();
     const query = new URLSearchParams(window.location.search);
     const variant = variants?.presets[query.get(variants.prop) ?? ""];
-    const named = presetNamed(presets, query.get(presetParam) ?? variant);
+    const named = presetNamed(presets, query.get(presetParam) ?? variant ?? start);
     setStarted(named);
     setValues(valuesFromQuery(controls, query, presetValues(props, named)).values);
     setPicked(
@@ -130,7 +136,7 @@ export function usePlaygroundState({
     );
     const known = (key: string) => viewKeys.has(key) || (key === presetParam && presets.length > 0);
     setOthers(new URLSearchParams([...query].filter(([key]) => !known(key))));
-  }, [controls, props, presets, themes, variants]);
+  }, [controls, props, presets, themes, variants, start]);
 
   const applied = useMemo(
     () =>
@@ -158,13 +164,16 @@ export function usePlaygroundState({
 
   const defaults = useMemo(() => defaultView(dark, look), [dark, look]);
   const view = useMemo(() => ({ ...defaults, ...picked }), [defaults, picked]);
+  const first = presets[0]?.name ?? "";
   const query = useMemo(() => {
-    const setup = new URLSearchParams(base.name ? [[presetParam, base.name]] : []);
+    // The preset the page opens with needs no name in the address; any other does.
+    const from = base.name ?? first;
+    const setup = new URLSearchParams(from === (start ?? first) ? [] : [[presetParam, from]]);
     const changed = new URLSearchParams(queryFor(controls, applied, others, base.values));
     for (const [key, value] of changed) setup.append(key, value);
     for (const [key, value] of viewQuery(picked, defaults)) setup.set(key, value);
     return setup.toString();
-  }, [controls, applied, others, base, picked, defaults]);
+  }, [controls, applied, others, base, picked, defaults, first, start]);
 
   useEffect(() => {
     if (ready) writeQuery(query);
@@ -196,8 +205,7 @@ export function usePlaygroundState({
     },
     [variants, choosePreset],
   );
-  const first = presets[0]?.name ?? "";
-  const resetValues = useCallback(() => choosePreset(first), [choosePreset, first]);
+  const resetValues = useCallback(() => choosePreset(start ?? first), [choosePreset, start, first]);
   const resetView = useCallback(() => setPicked({}), []);
   const replayNow = useCallback(() => setReplay((count) => count + 1), []);
 

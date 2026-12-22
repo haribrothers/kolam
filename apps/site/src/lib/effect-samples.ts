@@ -1,3 +1,4 @@
+import { cardCode, stickerCode } from "./card-code.ts";
 import { type CodeSource, componentName } from "./live-playground/code.ts";
 import type { ControlValues, PlaygroundControl } from "./live-playground/controls.ts";
 
@@ -233,6 +234,7 @@ const joined = {
 };
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
+  ...cardCode,
   marquee: marqueeSamples.logos,
   "beam-lines": joined,
   "colour-wash": behindHero,
@@ -307,6 +309,16 @@ export function effectCodeSource(
 export function withStageSample(name: string, source: CodeSource, sample: unknown): CodeSource {
   if (name !== "marquee") return source;
   return { ...source, ...(sample === "images" ? marqueeSamples.images : marqueeSamples.logos) };
+}
+
+/** The code source for the settings chosen: a peeling sticker holds an image, not a card's content. */
+export function withVariantContent(
+  name: string,
+  source: CodeSource,
+  values: ControlValues,
+): CodeSource {
+  if (name !== "card-peel" || values.shape !== "sticker") return source;
+  return { ...source, children: undefined, ...stickerCode };
 }
 
 /** A line under an effect's controls, such as why its effect can't be seen. */

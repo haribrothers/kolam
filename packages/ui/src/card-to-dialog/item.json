@@ -1,0 +1,22 @@
+{
+  "name": "card-to-dialog",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Card to dialog",
+  "summary": "A card that grows into a dialog with its details on a gentle spring, and back into its place when the dialog closes, so people never lose where they were.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card", "dialog", "icon"],
+  "meta": {
+    "family": "cards",
+    "tags": [],
+    "reducedMotion": "The dialog fades in and out where it is, and nothing moves.",
+    "keywords": ["dialog", "modal", "expand", "details", "grow", "shared layout", "morph", "card"]
+  },
+  "accessibility": [
+    "The whole card is one button, named after its title. Enter, Space or a click opens the dialog.",
+    "Focus moves into the dialog and stays there; Escape or Close closes it, and focus comes back to the card.",
+    "The picture that travels between them is hidden from screen readers.",
+    "With reduced motion the dialog fades in and out and nothing moves."
+  ]
+}

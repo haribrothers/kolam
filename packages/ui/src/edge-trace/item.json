@@ -1,0 +1,33 @@
+{
+  "name": "edge-trace",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Edge trace",
+  "summary": "A card with a light that travels round its edge every six seconds, like a kolam's line round its dots: a beam with a long tail, a crackling line that surges near the pointer and throws sparks, or a small star with a trail of dust.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card", "background"],
+  "meta": {
+    "family": "cards",
+    "tags": ["canvas", "pointer"],
+    "reducedMotion": "The light holds still at the end of the top side.",
+    "keywords": [
+      "border",
+      "edge",
+      "light",
+      "beam",
+      "electric",
+      "sparks",
+      "star",
+      "glow",
+      "outline",
+      "card"
+    ]
+  },
+  "accessibility": [
+    "The light is decorative and hidden from screen readers; the card and its content read as usual.",
+    "It never flashes: no part of the edge changes brightness more than three times a second.",
+    "In high contrast the light is off and the card keeps its own border.",
+    "It stops off screen, and with reduced motion it holds still."
+  ]
+}
