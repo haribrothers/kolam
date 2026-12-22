@@ -14,7 +14,7 @@ import { TextRing } from "@internal/ui/components/text-ring";
 import { TextTrace } from "@internal/ui/components/text-trace";
 import { VariableText } from "@internal/ui/components/variable-text";
 import { WordCycle } from "@internal/ui/components/word-cycle";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
 import { boardWords } from "../../../lib/effect-samples";
 import { Bar, Browser, Pointer } from "../../scenes/parts";
 import type { GalleryScene, SceneProps } from "./scenes";
@@ -90,10 +90,46 @@ function Passing({ playing, children }: SceneProps & { children: ReactNode }) {
   );
 }
 
-function SplitScene() {
+/**
+ * Holds text that plays once at a moment part way through, `at` ms in, while its card is at rest:
+ * finished, it would look like any headline. With reduced motion from the system it is finished.
+ */
+function HeldAt({ playing, at, children }: SceneProps & { at: number; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = box.current;
+    if (playing || !node?.getAnimations) return;
+    // The effect starts once it is on the page, so this looks for it over the first few frames.
+    let frames = 0;
+    let frame = 0;
+    const hold = () => {
+      const running = node.getAnimations({ subtree: true });
+      for (const animation of running) {
+        // At a rate of nothing it stays there, whatever else pauses it or lets it go on.
+        animation.playbackRate = 0;
+        animation.currentTime = at;
+      }
+      frames += 1;
+      if (frames < 30) frame = requestAnimationFrame(hold);
+      else for (const animation of running) animation.pause();
+    };
+    frame = requestAnimationFrame(hold);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, at]);
+  return <div ref={box}>{children}</div>;
+}
+
+function SplitScene({ playing }: SceneProps) {
   return (
     <Hero>
-      <SplitReveal text="Ship your design system" by="letter" trigger="load" className={headline} />
+      <HeldAt playing={playing} at={560}>
+        <SplitReveal
+          text="Ship your design system"
+          by="letter"
+          trigger="load"
+          className={headline}
+        />
+      </HeldAt>
     </Hero>
   );
 }
@@ -135,10 +171,47 @@ function FocusScene() {
   );
 }
 
-function DecodeScene() {
+/**
+ * Sets the letters of a still effect as they are part way through it, for one whose own middle
+ * can't be held: its letters come from chance or from a pointer. `letters` finds them in it.
+ */
+function Dressed({
+  letters,
+  dress,
+  children,
+}: {
+  letters: string;
+  dress: (letter: HTMLElement, at: number) => void;
+  children: ReactNode;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    box.current?.querySelectorAll<HTMLElement>(letters).forEach(dress);
+  }, [letters, dress]);
+  return <div ref={box}>{children}</div>;
+}
+
+/** The second word still to land: its first two letters have, and the rest pass through signs. */
+const undecoded = [..."pu#l%&h{?"];
+const undecode = (letter: HTMLElement, at: number) => {
+  const sign = undecoded[at - 5];
+  if (!sign) return;
+  letter.textContent = sign;
+  if (at < 7) return;
+  letter.style.color = "var(--accent-text)";
+  letter.style.opacity = String(1 - (at - 7) * 0.07);
+};
+
+function DecodeScene({ playing }: SceneProps) {
   return (
     <Hero>
-      <TextDecode text="Theme published" trigger="load" className={headline} />
+      {playing ? (
+        <TextDecode text="Theme published" trigger="load" className={headline} />
+      ) : (
+        <Dressed letters="[data-layer=base] [data-letter] > :first-child" dress={undecode}>
+          <TextDecode text="Theme published" trigger="load" className={headline} />
+        </Dressed>
+      )}
     </Hero>
   );
 }
@@ -185,16 +258,18 @@ function ColourScene() {
   );
 }
 
-function TraceScene() {
+function TraceScene({ playing }: SceneProps) {
   return (
     <Hero>
-      <TextTrace
-        text="Drawn by hand"
-        trigger="load"
-        line="dashed"
-        thickness={1}
-        className={`${headline} font-bold`}
-      />
+      <HeldAt playing={playing} at={960}>
+        <TextTrace
+          text="Drawn by hand"
+          trigger="load"
+          line="dashed"
+          thickness={1}
+          className={`${headline} font-bold`}
+        />
+      </HeldAt>
     </Hero>
   );
 }
@@ -251,22 +326,42 @@ function LayersScene({ playing }: SceneProps) {
   );
 }
 
+/** The wave of weight with the pointer over the middle of the words. */
+const swell = (letter: HTMLElement, at: number) => {
+  const weight = Math.round(400 + 500 * Math.exp(-(((at - 5.1) / 2.4) ** 2)));
+  letter.style.fontVariationSettings = `"wght" ${weight}`;
+};
+
 function VariableScene({ playing }: SceneProps) {
+  const words = "text-4xl text-foreground tracking-tight @xs:text-5xl";
   return (
     <Hero>
-      <Passing playing={playing}>
-        <VariableText radius={70} className="text-4xl text-foreground tracking-tight @xs:text-5xl">
-          Soft landing
-        </VariableText>
-      </Passing>
+      {playing ? (
+        <Passing playing={playing}>
+          <VariableText radius={70} className={words}>
+            Soft landing
+          </VariableText>
+        </Passing>
+      ) : (
+        <span className="relative whitespace-nowrap">
+          <Dressed letters="[data-glyph]" dress={swell}>
+            <VariableText className={words}>Soft landing</VariableText>
+          </Dressed>
+          <span className="absolute top-3/4 left-1/2">
+            <Pointer />
+          </span>
+        </span>
+      )}
     </Hero>
   );
 }
 
-function DropScene() {
+function DropScene({ playing }: SceneProps) {
   return (
     <Hero>
-      <TextDrop text="Launch day" trigger="load" className={`${headline} mt-6 font-bold`} />
+      <HeldAt playing={playing} at={560}>
+        <TextDrop text="Launch day" trigger="load" className={`${headline} mt-6 font-bold`} />
+      </HeldAt>
     </Hero>
   );
 }
@@ -274,7 +369,7 @@ function DropScene() {
 /** The text effects' gallery scenes. */
 export const textScenes: Readonly<Record<string, GalleryScene>> = {
   // Nineteen letters 40 ms apart, and the last one's rise.
-  "split-reveal": { Scene: SplitScene, plays: 2000 },
+  "split-reveal": { Scene: SplitScene, plays: 2000, held: true },
   // The paragraph scrolled through once.
   "scroll-text-reveal": { Scene: ScrollScene, plays: 3400 },
   // Four words at --duration-tick each, and all of them sharp.
@@ -286,7 +381,7 @@ export const textScenes: Readonly<Record<string, GalleryScene>> = {
   "flap-board": { Scene: BoardScene, plays: 5600 },
   "colour-flow-text": { Scene: ColourScene, plays: 4800 },
   // The drawing over --duration-trace, and the fill.
-  "text-trace": { Scene: TraceScene, plays: 2400 },
+  "text-trace": { Scene: TraceScene, plays: 2400, held: true },
   "kolam-underline": { Scene: UnderlineScene, plays: 2000 },
   // A half turn.
   "text-ring": { Scene: RingScene, plays: 4000 },
@@ -295,5 +390,5 @@ export const textScenes: Readonly<Record<string, GalleryScene>> = {
   "layered-text": { Scene: LayersScene, plays: 3800 },
   "variable-text": { Scene: VariableScene, plays: 3800 },
   // The fall and its bounces, within 1.2 s.
-  "text-drop": { Scene: DropScene, plays: 2000 },
+  "text-drop": { Scene: DropScene, plays: 2000, held: true },
 };

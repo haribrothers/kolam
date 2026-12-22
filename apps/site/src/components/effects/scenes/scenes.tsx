@@ -1024,6 +1024,11 @@ export interface GalleryScene {
    * long enough to end where the poster is, so nothing jumps.
    */
   plays: number;
+  /**
+   * The poster is a moment part way through the effect, which the scene holds itself. Others are
+   * the effect finished, held by the gallery.
+   */
+  held?: boolean;
 }
 
 /** Every effect's gallery scene, by registry item name. */

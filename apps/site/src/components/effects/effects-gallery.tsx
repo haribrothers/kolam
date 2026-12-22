@@ -161,9 +161,10 @@ function EffectCard({
         >
           {/*
            * At rest a scene holds its poster frame: the effect's still form, its final state.
-           * Hovered or focused it plays from the start, and leaving brings the poster back.
+           * Hovered or focused it plays from the start, and leaving brings the poster back. A
+           * scene that holds its own poster, part way through, is left to do so.
            */}
-          <MotionConfig reducedMotion={playing ? "user" : "always"}>
+          <MotionConfig reducedMotion={playing || scene?.held ? "user" : "always"}>
             {Scene ? <Scene key={playing ? "playing" : "poster"} playing={playing} /> : null}
           </MotionConfig>
         </div>
