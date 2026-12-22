@@ -404,7 +404,7 @@ export function AgentChat01({
         // Always asked: a step that needs an OK never waits with nothing to press.
         onDecision={(callId, decision) => onDecision?.(callId, decision)}
         onRestoreCheckpoint={onRestoreCheckpoint}
-        className="min-w-0 flex-1 [--ai-chat-chips-inset:0px] [--ai-chat-column:45rem] [--ai-chat-foot:0.75rem] [--ai-chat-header:3.5rem] max-md:[&_[data-slot=message-avatar]]:hidden"
+        className="min-w-0 flex-1 [--ai-chat-chips-inset:0px] [--ai-chat-column:45rem] [--ai-chat-foot:0.75rem] [--ai-chat-header:3.5rem] max-md:[&_[data-slot=message-avatar]]:hidden max-md:[&_[data-role=user]_[data-slot=message-actions]]:hidden md:[&_[data-role=user]]:-mb-4"
         prompt={
           <AiPromptInput
             variant={isPhone ? "compact" : "default"}

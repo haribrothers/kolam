@@ -158,8 +158,8 @@ export const agentChatSample = {
   ] satisfies AgentTool[],
   enabledTools: ["docs"],
   commands: [
-    { name: "review", description: "Check the last change for mistakes" },
-    { name: "tests", description: "Write tests for the files in context" },
+    { name: "review", description: "Check the last change" },
+    { name: "tests", description: "Write tests for these files" },
     { name: "explain", description: "Say what a file does" },
     { name: "undo", description: "Take back the last change" },
   ],
