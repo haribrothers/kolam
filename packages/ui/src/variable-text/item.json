@@ -1,0 +1,21 @@
+{
+  "name": "variable-text",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Variable text",
+  "summary": "A headline in a variable font whose letters grow heavier as the pointer comes near or presses, or as the page scrolls, and can fill the width of its container.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "tags": ["pointer", "scroll"],
+    "reducedMotion": "The letters keep their resting weight.",
+    "keywords": ["font", "weight", "width", "axis", "headline", "proximity", "pressure", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the text once, as plain text; the split letters are hidden from them.",
+    "It takes keyboard focus, and its middle letters swell while it has it.",
+    "On touch screens the letters follow the scroll instead. With reduced motion on, they keep their resting weight.",
+    "Letters keep their own room, so nothing around the headline moves."
+  ]
+}
