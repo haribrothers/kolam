@@ -40,6 +40,7 @@
     "./blocks/ai-prompt-input/sample-data": "./blocks/ai-prompt-input/sample-data.ts",
     "./blocks/ai-reasoning/sample-data": "./blocks/ai-reasoning/sample-data.ts",
     "./blocks/ai-terminal/sample-data": "./blocks/ai-terminal/sample-data.ts",
+    "./blocks/tool-run-view/sample-data": "./blocks/tool-run-view/sample-data.ts",
     "./blocks/*": "./blocks/*/*.tsx",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./demo/icons": "./demo/icons.tsx",

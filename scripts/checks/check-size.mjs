@@ -173,7 +173,8 @@ try {
   // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
   // pieces. The other AI blocks it imports install as items of their own, so they are left out.
   for (const entry of index.items.filter(
-    (item) => item.kind === "block" && item.name.startsWith("ai-"),
+    (item) =>
+      item.kind === "block" && (item.name.startsWith("ai-") || item.name === "tool-run-view"),
   )) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const code = item.files.filter((f) => /\.[jt]sx?$/.test(f.path));

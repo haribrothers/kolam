@@ -29,6 +29,7 @@ const groups = {
     "ai-terminal",
     "ai-test-results",
     "ai-tool",
+    "tool-run-view",
   ],
 };
 const aiBlocks = Object.values(groups).flat();
@@ -59,9 +60,9 @@ test.describe("US-AIC-29 Find the AI blocks in their own gallery category", () =
       "Sources",
       "Tools & code",
     ]);
-    await expect(cards).toContainText(["7 blocks", "7 blocks", "2 blocks", "6 blocks"]);
+    await expect(cards).toContainText(["7 blocks", "7 blocks", "2 blocks", "7 blocks"]);
     const nav = page.getByRole("navigation").filter({ hasText: "Browse" });
-    await expect(nav.getByRole("link", { name: /^AI/ })).toContainText("22");
+    await expect(nav.getByRole("link", { name: /^AI/ })).toContainText("23");
   });
 
   test("heads the AI part with the four rules", async ({ page }) => {
