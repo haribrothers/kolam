@@ -18,7 +18,7 @@ test.describe("US-AIC-31 Write prompts with files, a model choice and context us
       expect(shown?.y ?? 0).toBeGreaterThan(box?.y ?? 0);
       await field.press("Enter");
       await expect(field).toHaveValue("Ask @Asha Rao ");
-      await expect(prompt.locator("[data-slot=ai-prompt-input-mention]").first()).toBeVisible();
+      await expect(prompt.locator("[data-slot=prompt-input-mention]").first()).toBeVisible();
       await field.press("Backspace");
       await expect(field).toHaveValue("Ask ");
     });
@@ -29,7 +29,7 @@ test.describe("US-AIC-31 Write prompts with files, a model choice and context us
     await prompt.getByRole("button", { name: /^Model:/ }).click();
     await expect(page.getByRole("menu")).toContainText("How hard it thinks");
     await page.keyboard.press("Escape");
-    await prompt.getByRole("button", { name: "62% of context used" }).click();
+    await prompt.getByRole("button", { name: "Context 62% used" }).click();
     await expect(page.getByText("124k of 200k tokens")).toBeVisible();
   });
 

@@ -35,7 +35,7 @@ export const promptInputStyles = tv({
       "pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-2 py-1.5 text-sm text-transparent leading-5",
     mention: "rounded-xs bg-accent-subtle ring-2 ring-accent-subtle",
     list: [
-      "absolute z-(--z-dropdown) max-h-72 w-64 max-w-full overflow-y-auto rounded-overlay p-1 text-sm",
+      "absolute z-(--z-dropdown) max-h-72 w-72 max-w-full overflow-y-auto rounded-overlay p-1 text-sm",
       overlaySurface,
     ],
     option:
@@ -62,6 +62,11 @@ export const promptInputStyles = tv({
         fieldRoot: "basis-40",
         toolbar: "shrink-0",
       },
+    },
+    // The plus, one line of text and Send are equally tall, so the text sits level with them. On
+    // touch screens the buttons are the full touch size.
+    start: {
+      true: { fieldRoot: "my-0.5 pointer-coarse:my-1.5", send: "size-9!" },
     },
     // Something the app put beside Send has taken the free space before it.
     ended: { true: { send: "ms-0" } },

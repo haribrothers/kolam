@@ -18,6 +18,8 @@ export interface AiContextProps {
   breakdown?: ContextPart[];
   /** A line under the split, such as what happens when it fills up. */
   note?: ReactNode;
+  /** Names the ring from the share used, 0 to 100. Default "62% of context used". */
+  label?: (share: number) => string;
   className?: string;
 }
 
@@ -40,6 +42,7 @@ export function AiContext({
   total = contextSample.total,
   breakdown = contextSample.breakdown,
   note = contextSample.note,
+  label = (share) => `${share}% of context used`,
   className,
 }: AiContextProps) {
   const share = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;
@@ -54,7 +57,7 @@ export function AiContext({
       <PopoverTrigger
         variant="ghost"
         size="sm"
-        aria-label={`${share}% of context used`}
+        aria-label={label(share)}
         data-slot="ai-context"
         className={`h-7 gap-1.5 px-1.5 font-normal text-muted-foreground text-xs tabular-nums hover:text-foreground ${className ?? ""}`}
       >

@@ -27,7 +27,7 @@ describe.each(primitiveNames)(
       expect(within(attachments).getByText("launch-notes.md")).toBeVisible();
       expect(within(attachments).getByText("Markdown · 6 KB")).toBeVisible();
       expect(field().value).toMatch(/^Turn these into a short launch post/);
-      const ring = screen.getByRole("button", { name: "62% of context used" });
+      const ring = screen.getByRole("button", { name: "Context 62% used" });
       expect(ring).toHaveTextContent("62%");
       const send = screen.getByRole("button", { name: "Send message" });
       expect(ring.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

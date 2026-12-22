@@ -37,36 +37,36 @@ export function AiCheckpoint({
   onRestore,
   className,
 }: AiCheckpointProps) {
+  const restore = onRestore ? (
+    <AlertDialog onConfirm={() => onRestore(id)}>
+      <AlertDialogTrigger
+        variant="ghost"
+        size="sm"
+        className="h-7 shrink-0 gap-1.5 px-2 text-muted-foreground text-xs hover:text-foreground"
+      >
+        <Icon name="rotate-ccw" size="sm" />
+        Restore
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Restore this checkpoint?</AlertDialogTitle>
+          <AlertDialogDescription>{description}</AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel />
+          <AlertDialogAction>Restore files</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  ) : undefined;
   return (
-    <div data-slot="ai-checkpoint" className={`flex min-w-0 items-center gap-2 ${className ?? ""}`}>
+    <div data-slot="ai-checkpoint" className={`min-w-0 ${className ?? ""}`}>
       <Marker
         variant="separator"
         icon={<Icon name="flag" />}
         label={`Checkpoint · ${label}`}
-        className="min-w-0 flex-1"
+        action={restore}
       />
-      {onRestore ? (
-        <AlertDialog onConfirm={() => onRestore(id)}>
-          <AlertDialogTrigger
-            variant="ghost"
-            size="sm"
-            className="h-7 shrink-0 gap-1.5 px-2 text-muted-foreground text-xs hover:text-foreground"
-          >
-            <Icon name="rotate-ccw" size="sm" />
-            Restore
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Restore this checkpoint?</AlertDialogTitle>
-              <AlertDialogDescription>{description}</AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel />
-              <AlertDialogAction>Restore files</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      ) : null}
     </div>
   );
 }

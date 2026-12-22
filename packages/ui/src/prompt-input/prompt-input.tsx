@@ -117,7 +117,13 @@ export function PromptInput({
   const canSend =
     !disabled && !streaming && (text.trim() !== "" || (hasAttachments && !requireText));
   const offers = Boolean(mentions?.length || commands?.length);
-  const styles = promptInputStyles({ variant, disabled, offers, ended: Boolean(toolbarEnd) });
+  const styles = promptInputStyles({
+    variant,
+    disabled,
+    offers,
+    ended: Boolean(toolbarEnd),
+    start: attachPlacement === "start",
+  });
 
   const listId = useId();
   const field = useRef<HTMLTextAreaElement>(null);

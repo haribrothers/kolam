@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Suggestions",
   "summary": "Ways to start: pill chips that wrap, cards with a line each, or the rest of a sentence after the caret that Tab accepts.",
-  "uses": ["button", "textarea"],
+  "uses": ["button", "scroll-area", "textarea"],
   "meta": {
     "category": "ai",
     "group": "conversation",

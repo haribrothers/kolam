@@ -6,13 +6,15 @@
   "title": "Chat",
   "summary": "A whole conversation: the title and \"New chat\", the thread with replies, citations and actions, follow-up chips and the prompt, in a 760 px column.",
   "uses": [
+    "ai-checkpoint",
     "ai-message",
     "ai-suggestion",
     "button",
     "icon",
     "marker",
     "message-scroller",
-    "prompt-input"
+    "prompt-input",
+    "skeleton"
   ],
   "meta": {
     "category": "ai",

@@ -61,9 +61,10 @@ export function AiChainOfThought({
                   {step.sources?.length ? (
                     <ul aria-label="Looked at" className="flex flex-wrap gap-1.5">
                       {step.sources.map((source) => (
-                        <li key={source} className="flex max-w-full">
+                        <li key={source} className="flex min-w-0 max-w-full">
                           <Badge
                             variant="outline"
+                            truncate
                             className="font-mono font-normal text-muted-foreground"
                           >
                             {source}
