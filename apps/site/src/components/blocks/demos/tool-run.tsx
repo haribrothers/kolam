@@ -144,8 +144,11 @@ export function ToolRunDemo() {
   const [offline, setOffline] = useState(false);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => {
-    const state = new URLSearchParams(window.location.search).get("state") ?? "";
-    if (starts[state]) setRun(starts[state]);
+    const query = new URLSearchParams(window.location.search);
+    const state = query.get("state") ?? "";
+    // The sample chat's own run has finished; any other shows the one that waits.
+    const start = starts[query.get("run") === "run-customers" ? "done" : state];
+    if (start) setRun(start);
     setOffline(state === "offline");
     // The reasoning as a stream brings it, a few letters at a time.
     let length = 0;
@@ -208,7 +211,12 @@ export function ToolRunDemo() {
     <>
       <ToolRunView
         run={run}
-        onBack={() => setNote("Back to the chat.")}
+        onBack={() => {
+          // Opened from the chat's preview, it goes back there.
+          if (new URLSearchParams(window.location.search).has("run")) {
+            window.location.assign("/preview/agent-chat-01");
+          } else setNote("Back to the chat.");
+        }}
         onDecision={async (made) => {
           await wait(HEARD);
           if (offline) throw new Error("Offline");

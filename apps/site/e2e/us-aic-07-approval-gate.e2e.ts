@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { openBlock } from "./support/block-preview";
+import { openBlock, place } from "./support/block-preview";
 
 const step = (view: Locator, name: string) =>
   view.getByRole("region", { name: "Steps" }).getByRole("button", { name: new RegExp(`^${name}`) });
@@ -50,6 +50,19 @@ test.describe("US-AIC-07 Approve or deny a tool call at the gate", () => {
     await view.getByRole("button", { name: "Deny" }).click();
     await expect(step(view, "Edit 3 files")).toContainText("Denied");
   });
+
+  for (const width of [390, 280]) {
+    test(`the card's choices stay inside it at ${width} px`, async ({ page }) => {
+      await openBlock(page, "ai-confirmation", { width });
+      const view = page.getByRole("alertdialog");
+      const card = await place(view);
+      for (const name of ["Allow once", "Allow for this chat", "Deny"]) {
+        const button = view.getByRole("button", { name });
+        expect((await place(button)).right, name).toBeLessThanOrEqual(card.right);
+        expect(await button.evaluate((el) => el.scrollWidth - el.clientWidth), name).toBe(0);
+      }
+    });
+  }
 
   test("on a phone each choice is a 44 px target on one row", async ({ browser }) => {
     const context = await browser.newContext({

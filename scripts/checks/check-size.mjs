@@ -25,6 +25,8 @@ const dataComponents = new Set(["chart", "data-table"]);
 const ownBudgets = new Map([
   ...[...dataComponents].map((name) => [name, dataComponentLimit]),
   ["powder-drift", 9 * 1024],
+  // The run view is a whole screen, not a piece of one, so it gets 7 kB.
+  ["tool-run-view", 7 * 1024],
   // Fluid has six looks, each with a shader or a simulation of its own. An app loads only the look
   // it shows, so each is measured with the component by itself.
   ["fluid", 12 * 1024],
@@ -193,6 +195,7 @@ try {
       files: [path.join(folder, main.path)],
       ignore: [...external, ...(item.packages ?? [])],
       gzip: true,
+      ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
     });
   }
   const blockCount = checks.length - componentCount;

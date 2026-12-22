@@ -81,7 +81,7 @@ const looks: Record<
     /** The status circle. */
     tile: string;
     text: string;
-    badge: "secondary" | "accent" | "warning" | "success" | "danger";
+    badge: "secondary" | "warning" | "success" | "danger";
     icon: ReactNode;
   }
 > = {
@@ -94,12 +94,12 @@ const looks: Record<
   },
   running: {
     word: "Running",
-    tile: "bg-accent-subtle text-accent-text",
-    text: "text-accent-text",
-    badge: "accent",
-    icon: (
-      <Spinner size="sm" delay={0} label="" role={undefined} aria-hidden className="text-inherit" />
-    ),
+    // Neutral: some themes' accent is close to the red that means failed.
+    tile: "bg-muted text-foreground",
+    text: "text-foreground",
+    badge: "secondary",
+    // It waits 300 ms, so a quick step never flashes it.
+    icon: <Spinner size="sm" label="" role={undefined} aria-hidden className="text-inherit" />,
   },
   "awaiting-approval": {
     word: "Needs your OK",
@@ -320,13 +320,13 @@ function StepDetails({
       data-slot="tool-run-view-meta"
       className="flex flex-wrap gap-x-5 gap-y-1 text-muted-foreground text-sm"
     >
-      <span>
+      <bdi>
         Tool:{" "}
-        <bdi className="font-mono text-[0.8125rem] text-foreground">
+        <span className="font-mono text-[0.8125rem] text-foreground">
           {step.type === "tool-call" ? step.tool : "—"}
-        </bdi>
-      </span>
-      <span className="tabular-nums">Took {took(step.durationMs)}</span>
+        </span>
+      </bdi>
+      <bdi className="tabular-nums">Took {took(step.durationMs)}</bdi>
     </p>
   );
   if (step.type === "reasoning") {
@@ -562,7 +562,7 @@ function RunView({ run, onBack, onDecision, className }: ToolRunViewProps & { ru
                       <ItemTitle className="@max-3xl:whitespace-normal">{step.label}</ItemTitle>
                       <ItemDescription>
                         <span className="sr-only">, </span>
-                        {step.detail}
+                        <bdi>{step.detail}</bdi>
                       </ItemDescription>
                     </ItemContent>
                     <span className={`shrink-0 font-medium text-xs ${looks[step.status].text}`}>

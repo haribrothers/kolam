@@ -104,7 +104,7 @@ test.describe("US-AIC-06 Run details speed", () => {
     await expect(view.getByText(/^The dashboard needs/)).toBeVisible();
     const speed = await speedWhilePlaying(view, {
       while: "animations",
-      until: "all three changes together.",
+      until: "ask once for all three.",
     });
     const description = `${speed.fps.toFixed(1)} fps, ${Math.round(speed.longest)} ms, over ${Math.round(speed.measured)} ms`;
     test.info().annotations.push({ type: "measured", description });

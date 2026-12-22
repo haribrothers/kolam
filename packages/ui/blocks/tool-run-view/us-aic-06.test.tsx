@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -61,7 +61,22 @@ describe.each(primitiveNames)("US-AIC-06 Follow a run step by step (%s)", (name)
     }
   });
 
-  it("draws every status with its own icon, tone and word", () => {
+  it("keeps times, tokens and details in order on a right-to-left page", () => {
+    renderWith(
+      name,
+      <div dir="rtl">
+        <ToolRunView />
+      </div>,
+    );
+    expect(screen.getByText(/5 steps · 14\.2 s · 12\.4k tokens/).closest("bdi")).not.toBeNull();
+    expect(screen.getByText("shell · 4.2 s").closest("bdi")).not.toBeNull();
+    expect(screen.getByText("Took —").closest("bdi")).not.toBeNull();
+    for (const counts of screen.getAllByText("+184")) {
+      expect(counts.closest("[dir=ltr]")).not.toBeNull();
+    }
+  });
+
+  it("draws every status with its own icon, tone and word", async () => {
     renderWith(
       name,
       <ToolRunView
@@ -86,14 +101,20 @@ describe.each(primitiveNames)("US-AIC-06 Follow a run step by step (%s)", (name)
       ["bg-success-subtle", "Done"],
       ["bg-warning-subtle", "Needs your OK"],
       ["bg-muted", "Waiting"],
-      ["bg-accent-subtle", "Running"],
+      ["bg-muted", "Running"],
       ["bg-danger-subtle", "Failed"],
       ["bg-muted", "Denied"],
     ]);
     const tile = (status: string) =>
       list().querySelector(`[data-slot=tool-run-view-icon][data-status=${status}]`) as HTMLElement;
     expect(tile("awaiting-approval")).toHaveTextContent("!");
-    expect(tile("running").querySelector("[data-slot=spinner]")).not.toBeNull();
+    // Only a failure is red, whatever the theme's accent.
+    expect(tile("running").className).not.toMatch(/accent|danger/);
+    // The spinner waits a moment, so a quick step never flashes it.
+    expect(tile("running").querySelector("[data-slot=spinner]")).toBeNull();
+    await waitFor(() =>
+      expect(tile("running").querySelector("[data-slot=spinner]")).not.toBeNull(),
+    );
     // Failed and denied share the cross; pending has a drawing of its own.
     expect(tile("failed").innerHTML).toBe(tile("denied").innerHTML);
     expect(tile("pending").innerHTML).not.toBe(tile("denied").innerHTML);
