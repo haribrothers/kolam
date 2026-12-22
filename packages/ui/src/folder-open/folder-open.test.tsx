@@ -53,6 +53,18 @@ describe("US-MOT-51 FolderOpen", () => {
     expect(turns).toEqual([-24, -12, 0, 12, 24]);
   });
 
+  it("stands every other paper higher and behind where there is too little room side by side", () => {
+    const width = vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(328);
+    show({ defaultOpen: true });
+    width.mockRestore();
+    const tops = sheets().map((sheet) => Number(/, (-?[\d.]+)px/.exec(sheet.style.transform)?.[1]));
+    const layers = sheets().map((sheet) => Number(sheet.style.zIndex));
+    expect(Math.max(tops[1] ?? 0, tops[3] ?? 0)).toBeLessThan(
+      Math.min(...[0, 2, 4].map((at) => tops[at] ?? 0)) - 40,
+    );
+    expect(Math.max(layers[1] ?? 9, layers[3] ?? 9)).toBeLessThan(layers[0] ?? 0);
+  });
+
   it('hangs them in a row with style="float", swaying while it is on screen', () => {
     show({ defaultOpen: true, style: "float" });
     const heights = sheets().map((sheet) =>

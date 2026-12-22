@@ -19,6 +19,7 @@ import { MotionLayout } from "@kolamui/motion/layout";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/card-content";
 import { Bar, Browser } from "../../scenes/parts";
+import { drawnPapers } from "../card-samples";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /** The card effects in small product scenes. Each uses the effect's own component. */
@@ -437,7 +438,7 @@ function FolderScene({ playing }: SceneProps) {
       <FolderOpen
         open={open}
         label="House on Lake Road"
-        items={content.papers}
+        items={drawnPapers}
         className="max-w-88 scale-75"
       />
     </Stage>

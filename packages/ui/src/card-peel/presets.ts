@@ -6,7 +6,7 @@ import type { CardPeelProps } from "./styles";
  */
 export const cardPeelPresets = {
   "page-corner": {},
-  "wide-turn": { size: 128, curl: 200 },
+  "wide-turn": { size: 140, curl: 170 },
   "fruit-label": { shape: "sticker" },
   "fridge-door": { shape: "sticker", grab: true },
   "temple-foil": { shape: "sticker", grab: true, finish: "foil" },

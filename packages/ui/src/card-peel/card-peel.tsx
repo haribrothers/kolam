@@ -18,45 +18,57 @@ import { Card } from "../card";
 import { cardPeelPresets } from "./presets";
 import { type CardPeelProps, cardPeelStyles } from "./styles";
 
-/** The strips the curl is bent from: enough that it reads as round. */
-const strips = 9;
+/** The corner's length in strips, and how many of them roll. The rest lies straight, in one piece. */
+const [strips, rolled] = [13, 7];
 
 const mixed = (token: string, share: number) =>
   `color-mix(in oklab, var(--${token}) ${Math.round(share)}%, transparent)`;
 
 /**
- * The light on the curl as one gradient from the fold to the corner's tip, which every strip shows
- * its own part of, so the strips join without a step. The face is lit from above and darkens as it
- * turns away; the back catches the light as it comes over.
+ * The light on the roll as one gradient from the fold to the corner's tip, which every strip shows
+ * its own part of, so the strips join without a step. The face darkens as it turns away. The back
+ * comes up out of the dark, takes a pale band along the bend, and falls into shade toward its tip.
  */
-const curlLight = (curl: number, side: "face" | "back") => {
-  const stops = Array.from({ length: strips + 1 }, (_, step) => {
-    const turned = (curl * step) / strips;
-    const at = `${(50 + (50 * step) / strips).toFixed(1)}%`;
-    if (side === "face")
-      return `${mixed("media-ground", 26 * Math.sin((Math.min(90, turned) * Math.PI) / 180) ** 2)} ${at}`;
-    const lit = Math.max(0, Math.sin(((turned - 50) * Math.PI) / 180));
-    return `${lit > 0.5 ? mixed("media-foreground", (lit - 0.5) * 90) : mixed("media-ground", (0.5 - lit) * 60)} ${at}`;
+const rollLight = (curl: number, side: "face" | "back") => {
+  const stops = Array.from({ length: strips * 2 + 1 }, (_, half) => {
+    const step = half / 2;
+    const turned = curl * Math.min(1, step / rolled);
+    const past = Math.max(0, step - rolled) / (strips - rolled);
+    const pale = Math.exp(-(((turned - 128) / 17) ** 2)) * (1 - past);
+    const dark =
+      side === "face"
+        ? 34 * Math.sin((Math.min(90, turned) * Math.PI) / 180) ** 2
+        : 7 + 40 * Math.exp(-(((turned - 86) / 20) ** 2)) + 17 * past;
+    const light =
+      side === "back" && pale > 0.3
+        ? mixed("media-foreground", pale * 46)
+        : mixed("media-ground", dark * (1 - pale));
+    return `${light} ${(50 + (50 * step) / strips).toFixed(1)}%`;
   });
   return `linear-gradient(135deg, ${stops.join(", ")})`;
 };
 
-/** One strip of the corner, hinged on the one before it, so together they curl. */
+/** One strip of the corner, hinged on the one before it, so together they roll. */
 function Strip({ at, curl, lights }: { at: number; curl: number; lights: [string, string] }) {
-  if (at === strips) return null;
+  if (at > rolled) return null;
+  const units = at < rolled ? 1 : strips - rolled;
   const styles = cardPeelStyles();
   const tip: CSSProperties = {
-    bottom: `calc(var(--k-strip) * ${-(strips - at - 1)} - 0.6px)`,
+    bottom: `calc(var(--k-strip) * ${-(strips - at - units)} - 1px)`,
     transform: "translateX(-100%) rotate(45deg)",
   };
   return (
     <div
       className={styles.strip()}
-      style={{ top: at ? "100%" : 0, transform: `rotateX(${curl / strips}deg)` }}
+      style={{
+        top: at ? "100%" : 0,
+        height: `calc(var(--k-strip) * ${units})`,
+        transform: `rotateX(calc(var(--k-bend) * ${at < rolled ? curl / rolled : 0}deg))`,
+      }}
     >
       <div className={styles.face()} style={{ backfaceVisibility: "hidden" }}>
         <div
-          className={styles.tip()}
+          className={`${styles.tip()} ${styles.rim()}`}
           style={{ ...tip, backgroundColor: "var(--card-bg, var(--surface))" }}
         >
           <div className={styles.shade()} style={{ backgroundImage: lights[0] }} />
@@ -93,16 +105,33 @@ function usePeel() {
   };
 }
 
-/** The spring as a CSS easing, so a peel that is turned round half way carries on from there. */
+/** The share of the way a corner lifts before it rolls, and how long it takes to, in ms. */
+const [lift, liftTime] = [0.2, 190];
+
+/**
+ * The spring as a CSS easing, so a peel that is turned round half way carries on from there. On its
+ * way up a corner first lifts a little, as if a finger got under it, and then rolls (`--k-in`).
+ */
 function usePeelSpring(element: { current: HTMLElement | null }) {
-  const [timing, setTiming] = useState({ "--k-time": "0s", "--k-ease": "ease-out" });
+  const [timing, setTiming] = useState<CSSProperties>({});
   useEffect(() => {
-    const { easing, duration } = springCurve(
-      readSpringToken(element.current, "--spring-gentle", [260, 30]),
-    );
-    setTiming({ "--k-time": `${duration}ms`, "--k-ease": easing });
+    const token = readSpringToken(element.current, "--spring-gentle", [260, 30]);
+    const { easing, duration } = springCurve(token);
+    const roll = springCurve(token, 0, 0.35);
+    const all = roll.duration + liftTime;
+    const points = roll.easing.slice(7, -1).split(",").map(Number);
+    const rolls = points.map((point, at) => {
+      const time = liftTime + (roll.duration * at) / (points.length - 1);
+      return `${(lift + point * (1 - lift)).toFixed(3)} ${((time / all) * 100).toFixed(1)}%`;
+    });
+    setTiming({
+      "--k-time": `${duration}ms`,
+      "--k-ease": easing,
+      "--k-in-time": `${all}ms`,
+      "--k-in": `linear(0, ${lift * 0.8} ${((liftTime / all) * 45).toFixed(1)}%, ${rolls.join(", ")})`,
+    } as CSSProperties);
   }, [element]);
-  return timing as CSSProperties;
+  return timing;
 }
 
 type PartProps = Omit<CardPeelProps, "preset" | "shape">;
@@ -182,7 +211,7 @@ function PeelCorner({
       <div aria-hidden="true" className={styles.flap()}>
         <div>
           <div className={styles.fold()} style={{ left: "calc(var(--k-size) / -2)" }}>
-            <Strip at={0} curl={curl} lights={[curlLight(curl, "face"), curlLight(curl, "back")]} />
+            <Strip at={0} curl={curl} lights={[rollLight(curl, "face"), rollLight(curl, "back")]} />
           </div>
         </div>
       </div>
@@ -233,7 +262,7 @@ const foldAt = (side: Side, fold: number, width: number, height: number) => {
         : `translate(0px, ${move}px) scale(1, -0.82)`,
     },
     // From the edge that was lifted to the fold: dark, pale, then the round of the curl.
-    shade: `linear-gradient(to ${opposite[side]}, ${mixed("media-ground", 22)} -4px, ${mixed("media-foreground", 26)} ${fold * 0.45}px, ${mixed("media-foreground", 60)} ${fold * 0.8}px, ${mixed("media-ground", 34)} ${fold}px)`,
+    shade: `linear-gradient(to ${opposite[side]}, ${mixed("media-ground", 22)} -4px, ${mixed("media-foreground", 26)} ${fold * 0.45}px, ${mixed("media-foreground", 42)} ${fold * 0.8}px, ${mixed("media-ground", 34)} ${fold}px)`,
   };
 };
 /** The light on a sticker's face, which its place, its swing and the pointer move. */
@@ -419,13 +448,15 @@ function PeelSticker({
           />
         </StickerSide>
         {cut ? (
-          <StickerSide className={styles.part()} style={back}>
-            <span
-              className="absolute inset-0"
-              style={{ ...masked, backgroundColor: "var(--muted)" }}
-            />
-            <span className={styles.light()} style={{ ...masked, backgroundImage: shade }} />
-          </StickerSide>
+          <span className={styles.over()}>
+            <StickerSide className={styles.part()} style={back}>
+              <span
+                className="absolute inset-0"
+                style={{ ...masked, backgroundColor: "var(--muted)" }}
+              />
+              <span className={styles.light()} style={{ ...masked, backgroundImage: shade }} />
+            </StickerSide>
+          </span>
         ) : null}
       </button>
     </div>

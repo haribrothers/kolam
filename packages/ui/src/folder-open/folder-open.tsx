@@ -22,6 +22,8 @@ import { type FolderOpenProps, folderOpenKeyframes, folderOpenStyles } from "./s
 const folderSprings = { gentle: [260, 30], snappy: [500, 32], bouncy: [400, 18] } as const;
 /** The most papers that come out. */
 const most = 5;
+/** How far the line sags that hung papers hang on, in px. */
+const sag = 10;
 
 /**
  * A folder that opens to show its papers: its front leans out and up to five papers fan out above
@@ -67,6 +69,8 @@ export function FolderOpen(props: FolderOpenProps) {
     if (open === undefined) onOpenChange?.(isOpen);
   });
 
+  /** Whether there is too little room to fan the papers out side by side. */
+  const tiered = (width: number) => width > 0 && count > 2 && width < count * 80;
   /** Where a paper lies. */
   const placeOf = (index: number): string => {
     // From -1 for the first paper to 1 for the last.
@@ -80,18 +84,24 @@ export function FolderOpen(props: FolderOpenProps) {
     if (style === "float") {
       const step = Math.min(108, (width - 96) / Math.max(1, count - 1));
       const x = along * (step * (count - 1)) * 0.5;
-      const y = -142 + (index % 2) * 10 - (up ? 8 : 0);
-      return `translate(${(side * x).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(side * along * (up ? 0 : 3)).toFixed(1)}deg) scale(${up ? 1.06 : 1})`;
+      // The line they hang on sags in the middle.
+      const y = -134 + (1 - along * along) * sag;
+      return `translate(${(side * x).toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(side * along * (up ? 0 : -2)).toFixed(1)}deg) scale(${up ? 1 : 0.86})`;
     }
     const turn = (along * spread) / 2;
     const angle = (turn * Math.PI) / 180;
-    const reach = Math.min(
-      230,
-      (width / 2 - 56) / Math.max(0.2, Math.sin((spread * Math.PI) / 360)),
-    );
+    // As wide as there is room for, so that no paper lies over the words of the one before it.
+    const half = (spread * Math.PI) / 360;
+    const reach =
+      Math.min(
+        (count - 1) * 52,
+        width / 2 - 42 * Math.cos(half) - 63 * Math.sin(half) + (tiered(width) ? 24 : 14),
+      ) / Math.max(0.1, Math.sin(half));
     const x = Math.sin(angle) * reach + aside;
-    const y = -88 - (Math.cos(angle) - Math.cos((spread * Math.PI) / 360)) * reach * 0.8;
-    return `translate(${(side * x).toFixed(1)}px, ${(y - (up ? 26 : 0)).toFixed(1)}px) rotate(${(side * turn * (up ? 0.4 : 1)).toFixed(1)}deg) scale(${up ? 1.06 : 1})`;
+    // Where the papers would cover each other's words, every other one stands behind and higher.
+    const tier = tiered(width) ? (index % 2 ? -54 : 30) : 0;
+    const y = tier - 80 - (Math.cos(angle) - Math.cos(half)) * reach * 0.8;
+    return `translate(${(side * x).toFixed(1)}px, ${(y - (up ? 26 : 0)).toFixed(1)}px) rotate(${(side * turn * (up ? 0.4 : 1)).toFixed(1)}deg) scale(${up ? 1 : tiered(width) ? 0.82 : 0.88})`;
   };
 
   const was = useRef<boolean | undefined>(undefined);
@@ -102,10 +112,13 @@ export function FolderOpen(props: FolderOpenProps) {
     const curve = springCurve(
       readSpringToken(own.current, `--spring-${spring}`, folderSprings[spring]),
     );
-    const gap = opened ? tokenMs(own.current, "--stagger", 40) * 0.8 : 0;
+    const gap = opened ? tokenMs(own.current, "--stagger", 40) * (isOpen ? 2 : 0.8) : 0;
     boxes.current.slice(0, count).forEach((box, index) => {
       if (!box) return;
       const to = placeOf(index);
+      const behind =
+        isOpen && style === "fan" && index % 2 && tiered(own.current?.clientWidth ?? 0);
+      box.style.zIndex = String(raised === index ? most * 2 + 1 : index + (behind ? 1 : most + 1));
       if (first || still) {
         for (const animation of box.getAnimations?.() ?? []) animation.cancel();
         box.style.transform = to;
@@ -165,6 +178,8 @@ export function FolderOpen(props: FolderOpenProps) {
           "--k-tint": tokenColor(color),
           "--k-back": "color-mix(in oklab, var(--k-tint) 34%, var(--card-bg, var(--surface)))",
           "--k-front": "color-mix(in oklab, var(--k-tint) 18%, var(--card-bg, var(--surface)))",
+          "--k-board": "inset 0 2px 0 var(--k-lip), 0 1.5px 0 var(--k-edge), 0 3px 0 var(--k-back)",
+          "--k-lip": "color-mix(in oklab, var(--k-front) 65%, var(--media-foreground))",
           "--k-edge":
             "color-mix(in oklab, var(--k-tint) 40%, var(--card-border-color, var(--border-color-surface, var(--border))))",
         } as CSSProperties
@@ -180,6 +195,7 @@ export function FolderOpen(props: FolderOpenProps) {
         }}
       >
         <div aria-hidden="true" className={styles.back()} />
+        {style === "float" ? <div aria-hidden="true" className={styles.line()} /> : null}
         <ul id={list} aria-label={`Papers in ${label}`} inert={!isOpen} className={styles.papers()}>
           {papers.map((paper, index) => (
             <li
@@ -188,7 +204,6 @@ export function FolderOpen(props: FolderOpenProps) {
                 boxes.current[index] = node;
               }}
               className={styles.paper()}
-              style={{ zIndex: raised === index ? most + 1 : index + 1 }}
               onPointerEnter={(event) => {
                 if (event.pointerType !== "touch") setRaised(index);
               }}
@@ -199,6 +214,7 @@ export function FolderOpen(props: FolderOpenProps) {
                 className={styles.sway()}
                 style={{ animationDelay: `calc(var(--duration-loop) * ${-index * 0.7})` }}
               >
+                {style === "float" ? <span aria-hidden="true" className={styles.peg()} /> : null}
                 <Card
                   render={
                     <button
@@ -235,9 +251,11 @@ export function FolderOpen(props: FolderOpenProps) {
           }}
         >
           <span aria-hidden="true" className={styles.sheen()} />
-          <span className={styles.name()}>{label}</span>
-          <span className={styles.count()}>
-            {items.length} {items.length === 1 ? "paper" : "papers"}
+          <span className={styles.tag()}>
+            <span className={styles.name()}>{label}</span>
+            <span className={styles.count()}>
+              {items.length} {items.length === 1 ? "paper" : "papers"}
+            </span>
           </span>
         </button>
       </div>

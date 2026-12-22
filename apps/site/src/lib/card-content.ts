@@ -206,15 +206,16 @@ export const tea = {
   text: "Picked in March above Munnar.",
   offer: "−20%",
   code: "with TEA20",
+  until: "to 31 March",
 };
 
 export const sticker = { image: "/samples/stickers/mango.svg", alt: "Ratnagiri Alphonso mango" };
 
 /** What is in the folder. */
 export const papers = [
-  { id: "plan", title: "Floor plan, second draft", text: "Kitchen moved to the east wall." },
-  { id: "quote", title: "Quote from Teak & Loom", text: "₹3,84,000 with fitting." },
-  { id: "tiles", title: "Tile samples", text: "Athangudi, indigo and brick red." },
-  { id: "permit", title: "Balcony permit", text: "Valid to 31 March." },
-  { id: "photos", title: "Photos before work", text: "Eleven, taken on Sunday." },
+  { id: "plan", title: "Floor plan", text: "Second draft" },
+  { id: "quote", title: "Quote", text: "₹3,84,000" },
+  { id: "tiles", title: "Tile samples", text: "Athangudi" },
+  { id: "permit", title: "Permit", text: "To 31 March" },
+  { id: "photos", title: "Before work", text: "Eleven photos" },
 ] as const;

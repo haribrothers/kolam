@@ -16,7 +16,9 @@ const cutStart = [
 ];
 const plain = "contrast-more:hidden forced-colors:hidden [[data-theme=high-contrast]_&]:hidden";
 const timed =
-  "[transition-duration:var(--k-time)] [transition-timing-function:var(--k-ease)] group-data-still/peel:transition-none motion-reduce:transition-none";
+  "[transition-duration:var(--k-time,0s)] [transition-timing-function:var(--k-ease,ease-out)] group-data-still/peel:transition-none motion-reduce:transition-none";
+/** A corner's way up has its own timing: a small lift, then the roll. */
+const rolls = `${timed} group-data-peeled/peel:[transition-duration:var(--k-in-time,0s)] group-data-peeled/peel:[transition-timing-function:var(--k-in,ease-out)]`;
 
 export const cardPeelStyles = tv({
   slots: {
@@ -27,16 +29,22 @@ export const cardPeelStyles = tv({
       "border-[length:var(--card-border-width,var(--border-width-surface,1px))] border-[color:var(--card-border-color,var(--border-color-surface,var(--border)))]",
     ],
     offer: "absolute bottom-0 flex size-(--k-size) items-end p-2 text-xs leading-tight",
-    // The shade the lifted corner throws on it.
-    cast: `pointer-events-none absolute bottom-0 size-[calc(var(--k-size)*1.1)] ${plain}`,
-    front: `[--k-cut:0px] transition-[clip-path] group-data-peeled/peel:[--k-cut:var(--k-size)] ${timed}`,
-    flap: `pointer-events-none absolute bottom-0 size-0 scale-0 transition-transform [transform-style:preserve-3d] group-data-peeled/peel:scale-100 ${timed}`,
+    // The shade the roll throws on it, which deepens as the corner lifts.
+    cast: `pointer-events-none absolute bottom-0 size-(--k-size) opacity-0 transition-opacity group-data-peeled/peel:opacity-100 ${plain} ${rolls}`,
+    front: `[--k-cut:0px] transition-[clip-path] group-data-peeled/peel:[--k-cut:calc(var(--k-size)-1px)] ${rolls}`,
+    // Nearly flat while it is down, rolled up when peeled, with a shadow that grows as it lifts.
+    flap: [
+      `pointer-events-none absolute bottom-0 size-0 scale-0 transition-transform [--k-bend:0.3] group-data-peeled/peel:scale-100 group-data-peeled/peel:[--k-bend:1] ${rolls}`,
+      "[filter:drop-shadow(0_3px_5px_color-mix(in_oklab,var(--media-ground)_34%,transparent))] contrast-more:[filter:none] [[data-theme=high-contrast]_&]:[filter:none]",
+    ],
     // Turned so that the fold runs across and the corner points down.
     fold: "absolute top-[calc(var(--k-size)/-2)] h-0 w-0 -rotate-45 [perspective:var(--perspective-near,600px)] [transform-style:preserve-3d]",
-    strip: "absolute left-1/2 h-(--k-strip) w-0 origin-top [transform-style:preserve-3d]",
-    face: "absolute top-0 left-[calc(var(--k-size)*-0.72)] h-[calc(var(--k-strip)+0.6px)] w-[calc(var(--k-size)*1.44)] overflow-hidden",
+    strip: `absolute left-1/2 w-0 origin-top transition-transform [transform-style:preserve-3d] ${rolls}`,
+    face: "absolute top-0 left-[calc(var(--k-size)*-0.72)] h-[calc(100%+1px)] w-[calc(var(--k-size)*1.44)] overflow-hidden",
     // The card's own corner, border and radius included, seen through each strip.
-    tip: "absolute left-1/2 size-(--k-size) origin-bottom-right rounded-ee-[var(--card-radius,var(--radius-card))] border-[color:var(--card-border-color,var(--border-color-surface,var(--border)))] border-r-[length:var(--card-border-width,var(--border-width-surface,1px))] border-b-[length:var(--card-border-width,var(--border-width-surface,1px))]",
+    tip: "absolute left-1/2 size-(--k-size) origin-bottom-right rounded-ee-[var(--card-radius,var(--radius-card))]",
+    // Its border is on the face alone: the underside ends in its own shadow.
+    rim: "border-[color:var(--card-border-color,var(--border-color-surface,var(--border)))] border-r-[length:var(--card-border-width,var(--border-width-surface,1px))] border-b-[length:var(--card-border-width,var(--border-width-surface,1px))]",
     shade: `absolute inset-0 ${plain}`,
     button:
       "absolute bottom-0 z-3 size-(--k-size) cursor-pointer rounded-control outline-none pointer-coarse:min-h-touch-min pointer-coarse:min-w-touch-min",
@@ -45,6 +53,8 @@ export const cardPeelStyles = tv({
     sticker:
       "relative cursor-pointer touch-pan-y select-none rounded-card outline-none will-change-transform focus-visible:shadow-focus-ring data-grab:cursor-grab data-grab:touch-none data-held:cursor-grabbing",
     part: `absolute inset-0 transition-[clip-path,transform] ${timed}`,
+    // The part folded over throws a soft shadow on the face.
+    over: "absolute inset-0 [filter:drop-shadow(0_1px_3px_color-mix(in_oklab,var(--media-ground)_30%,transparent))] contrast-more:[filter:none] [[data-theme=high-contrast]_&]:[filter:none]",
     picture: "absolute inset-0 size-full object-contain",
     light: `pointer-events-none absolute inset-0 ${plain}`,
   },
@@ -52,14 +62,14 @@ export const cardPeelStyles = tv({
     corner: {
       end: {
         offer: "end-0 justify-end text-end",
-        cast: "end-0 bg-[linear-gradient(315deg,transparent_8%,color-mix(in_oklab,var(--media-ground)_30%,transparent)_40%)] rtl:-scale-x-100",
+        cast: "end-0 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--media-ground)_52%,transparent)_52%,color-mix(in_oklab,var(--media-ground)_14%,transparent)_64%,transparent_80%)] rtl:-scale-x-100",
         front: cutEnd,
         flap: "end-0 rtl:[&>*]:-scale-x-100",
         button: "end-0 group-data-peeled/peel:[clip-path:polygon(0_0,100%_0,0_100%)]",
       },
       start: {
         offer: "start-0 justify-start",
-        cast: "start-0 -scale-x-100 bg-[linear-gradient(315deg,transparent_8%,color-mix(in_oklab,var(--media-ground)_30%,transparent)_40%)] rtl:scale-x-100",
+        cast: "start-0 -scale-x-100 bg-[linear-gradient(135deg,color-mix(in_oklab,var(--media-ground)_52%,transparent)_52%,color-mix(in_oklab,var(--media-ground)_14%,transparent)_64%,transparent_80%)] rtl:scale-x-100",
         front: cutStart,
         flap: "start-0 ltr:[&>*]:-scale-x-100",
         button: "start-0 group-data-peeled/peel:[clip-path:polygon(0_0,100%_0,100%_100%)]",

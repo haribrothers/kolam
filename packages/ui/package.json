@@ -43,6 +43,7 @@
     "./blocks/*": "./blocks/*/*.tsx",
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./demo/edge-glow": "./src/edge-glow/edge-glow.demo.tsx",
+    "./demo/folder-open": "./src/folder-open/folder-open.demo.tsx",
     "./demo/icons": "./demo/icons.tsx",
     "./system/*": "./system/*.ts",
     "./lib/background": "./lib/background/background.ts",

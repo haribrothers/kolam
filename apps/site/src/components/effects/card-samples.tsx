@@ -25,6 +25,7 @@ import { FolderOpen } from "@internal/ui/components/folder-open";
 import { SideHover } from "@internal/ui/components/side-hover";
 import { TiltCard, TiltLayer } from "@internal/ui/components/tilt-card";
 import { KolamLineArt, LoomArt, OilLampArt } from "@internal/ui/demo/edge-glow";
+import { PermitArt, PlanArt, QuoteArt, TilesArt } from "@internal/ui/demo/folder-open";
 import { TicketPercentIcon } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import * as content from "@/lib/card-content";
@@ -34,6 +35,19 @@ import type { ControlValues } from "@/lib/live-playground/controls";
 
 const { photo } = content;
 
+const paperArt = {
+  plan: <PlanArt />,
+  quote: <QuoteArt />,
+  tiles: <TilesArt />,
+  permit: <PermitArt />,
+  photos: <img src={photo("room")} alt="" className="h-14 w-full shrink-0 object-cover" />,
+};
+/** The papers, each with its own small drawing. */
+export const drawnPapers = content.papers.map((paper) => ({
+  ...paper,
+  content: paperArt[paper.id],
+}));
+
 function Folder(values: ControlValues) {
   const [chosen, setChosen] = useState<string>();
   return (
@@ -41,7 +55,7 @@ function Folder(values: ControlValues) {
       <FolderOpen
         {...values}
         label="House on Lake Road"
-        items={content.papers}
+        items={drawnPapers}
         onSelect={({ title }) => setChosen(title)}
       />
       <p aria-live="polite" className="m-0 min-h-5 text-muted-foreground text-sm">
@@ -288,16 +302,15 @@ export const cardSamples: Readonly<Record<string, (values: ControlValues) => Rea
         under={
           // A small corner has room for a mark alone.
           Number(values.size) < 110 ? (
-            <>
-              <TicketPercentIcon aria-hidden="true" className="size-5 text-accent-text" />
+            <span className="absolute inset-0 flex items-end bg-accent p-1.5 text-accent-foreground [justify-content:inherit]">
+              <TicketPercentIcon aria-hidden="true" className="size-5" />
               <span className="sr-only">{`${content.tea.offer} ${content.tea.code}`}</span>
-            </>
+            </span>
           ) : (
-            <span className="flex flex-col">
-              <strong className="font-semibold text-accent-text text-base">
-                {content.tea.offer}
-              </strong>
-              {content.tea.code}
+            <span className="absolute inset-0 flex flex-col justify-end bg-accent p-2.5 text-accent-foreground">
+              <strong className="font-semibold text-lg">{content.tea.offer}</strong>
+              <span className="font-medium">{content.tea.code}</span>
+              {content.tea.until}
             </span>
           )
         }
@@ -305,7 +318,12 @@ export const cardSamples: Readonly<Record<string, (values: ControlValues) => Rea
         <CardMedia>
           <img src={photo(content.tea.image)} alt={content.tea.alt} className="h-44" />
         </CardMedia>
-        <CardHeader className={values.corner === "start" ? "pb-14 text-end" : "pb-14"}>
+        <CardHeader
+          className={`pb-14 ${values.corner === "start" ? "text-end" : ""} ${
+            // Words keep clear of the corner as it rolls over the card.
+            Number(values.size) < 110 ? "" : values.corner === "start" ? "ps-24" : "pe-24"
+          }`}
+        >
           <CardTitle>{content.tea.title}</CardTitle>
           <CardDescription>{content.tea.text}</CardDescription>
         </CardHeader>
