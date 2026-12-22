@@ -85,19 +85,19 @@ export function AiTestResults({
           <Badge variant="success">
             <span className="inline-flex items-center gap-1">
               <Icon name="circle-check" />
-              {passed} passed
+              <bdi>{passed} passed</bdi>
             </span>
           </Badge>
           {failed > 0 ? (
             <Badge variant="danger">
               <span className="inline-flex items-center gap-1">
                 <Icon name="circle-x" />
-                {failed} failed
+                <bdi>{failed} failed</bdi>
               </span>
             </Badge>
           ) : null}
           <span className="ms-1 text-muted-foreground text-xs tabular-nums">
-            {took(durationMs)}
+            <bdi>{took(durationMs)}</bdi>
           </span>
         </div>
       </header>

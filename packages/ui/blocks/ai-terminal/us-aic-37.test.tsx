@@ -32,6 +32,19 @@ describe.each(primitiveNames)(
       await expectNoAxeIssues(container);
     });
 
+    it("keeps counts and times in order on a right-to-left page", () => {
+      renderWith(
+        name,
+        <div dir="rtl">
+          <AiTestResults />
+          <AiStackTrace />
+        </div>,
+      );
+      for (const words of ["24 passed", "1.8 s", "6 tests", /^7 more frames/]) {
+        expect(screen.getByText(words).tagName).toBe("BDI");
+      }
+    });
+
     it("stops on Stop and hides the footer once it isn't running", () => {
       const onStop = vi.fn();
       const { rerender } = renderWith(name, <AiTerminal onStop={onStop} />);

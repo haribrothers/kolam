@@ -42,6 +42,14 @@ describe.each(primitiveNames)("US-AIC-36 Show tool calls and ask before they run
     expect(rows()[0]).toHaveTextContent("Done");
   });
 
+  it("lets the three choices wrap in a narrow space instead of running over the edge", () => {
+    renderWith(name, <AiConfirmation />);
+    const row = screen.getByRole("button", { name: "Allow once" }).parentElement as HTMLElement;
+    expect(row).toHaveClass("flex-wrap", "max-sm:[&>button]:flex-auto");
+    // Buttons with no width of their own would squeeze onto one row and spill their words.
+    expect(row.className).not.toMatch(/flex-1/);
+  });
+
   it("says Needs your OK and Denied as the call's status, not Waiting and Skipped", () => {
     const { container, rerender } = renderWith(name, <AiTool status="awaiting-approval" />);
     const word = () =>

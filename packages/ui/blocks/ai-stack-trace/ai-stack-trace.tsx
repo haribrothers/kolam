@@ -48,8 +48,10 @@ export function AiStackTrace({
             {error}
           </h2>
           <p className="text-muted-foreground text-xs">
-            {where ? `In ${where} · ` : ""}
-            {own.length} of {frames.length} frames from your code
+            <bdi>
+              {where ? `In ${where} · ` : ""}
+              {own.length} of {frames.length} frames from your code
+            </bdi>
           </p>
         </div>
       </header>
@@ -64,7 +66,9 @@ export function AiStackTrace({
       {other.length > 0 ? (
         <Collapsible>
           <CollapsibleTrigger className="-ms-1.5 min-h-7 w-fit justify-start gap-1.5 px-1.5 font-normal text-muted-foreground text-xs hover:text-foreground">
-            {other.length} more {other.length === 1 ? "frame" : "frames"} in node_modules
+            <bdi>
+              {other.length} more {other.length === 1 ? "frame" : "frames"} in node_modules
+            </bdi>
           </CollapsibleTrigger>
           <CollapsibleContent>
             <CodeBlock code={other.map(frameLine).join("\n")} size="sm" collapseAfter={false} />

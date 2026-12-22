@@ -153,7 +153,7 @@ export function AiAgentRouting({
               {agent.durationMs !== undefined && status === "done" ? (
                 <span className="w-10 shrink-0 text-end text-muted-foreground text-xs tabular-nums">
                   <span className="sr-only">, </span>
-                  {seconds(agent.durationMs)}
+                  <bdi>{seconds(agent.durationMs)}</bdi>
                 </span>
               ) : (
                 <span className="w-10 shrink-0" />
