@@ -72,9 +72,10 @@ const ownBudgets = new Map([
   ["arc-input", 3.5 * 1024],
   ["dial", 3.5 * 1024],
   ["wheel-picker", 4 * 1024],
-  // Foil card has three finishes over seven patterns. An app loads only the finish it shows, so each
-  // is measured with the component by itself.
-  ["foil-card", 9 * 1024],
+  // Foil card draws seven patterns in three finishes and three layouts, with a back and a badge, all
+  // as CSS in the component itself. An app loads only the finish it shows, so each is measured with
+  // the component by itself.
+  ["foil-card", 10 * 1024],
   // Card peel is a corner and a sticker in one, each drawn its own way.
   ["card-peel", 7 * 1024],
 ]);
