@@ -143,7 +143,7 @@ export function TextDecode(props: TextDecodeProps) {
       {...rest}
       ref={shareRef(own, ref)}
       data-slot="text-decode"
-      data-effect={look.effect}
+      data-change={look.effect}
       data-still={still ? "" : undefined}
       className={styles.root({ className })}
     >

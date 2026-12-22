@@ -138,15 +138,15 @@ test.describe("US-MOT-42 the three pages", () => {
     page,
   }) => {
     await open(page, "effects");
-    await search(page).fill("tilt");
+    await search(page).fill("pop");
     const presets = page.getByTestId("found-presets");
     await expect(presets).toContainText("Presets");
-    await expect(presets.getByRole("link", { name: "tilt-in" })).toHaveAttribute(
+    await expect(presets.getByRole("link", { name: "pop", exact: true })).toHaveAttribute(
       "href",
-      "/motion/tilt-in",
+      "/motion/pop",
     );
     await expect(page.getByTestId("no-matches")).toContainText(
-      'No effects match "tilt". Try another word or clear the filters.',
+      'No effects match "pop". Try another word or clear the filters.',
     );
 
     await search(page).fill("ripple");
@@ -159,9 +159,13 @@ test.describe("US-MOT-42 the three pages", () => {
 
     await open(page, "effects");
     await search(page).fill("glow");
-    await expect(cards(page)).toHaveCount(1);
     await expect(card(page, "glow-card")).toBeVisible();
-    await expect(page.getByTestId("effect-count")).toHaveText(`1 of ${released.effects} effects`);
+    await expect(card(page, "flip-card")).toHaveCount(0);
+    const left = await cards(page).count();
+    expect(left).toBeLessThan(released.effects);
+    await expect(page.getByTestId("effect-count")).toHaveText(
+      `${left} of ${released.effects} effects`,
+    );
     expect(address(page)).toBe("?q=glow");
     await page.getByRole("link", { name: /Glow card/ }).click();
     await expect(page).toHaveURL(/\/effects\/glow-card$/);

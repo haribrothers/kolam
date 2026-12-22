@@ -2,7 +2,6 @@
 
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { tokenColor } from "../../system/color";
-
 import { useOnScreen, useStill } from "../../system/effect";
 import { useEntrance } from "../../system/entrance";
 import { withPreset } from "../../system/preset";
@@ -90,6 +89,12 @@ export function FocusText(props: FocusTextProps) {
     );
     return () => clearTimeout(timer);
   }, [playing, onScreen, run, at, loop, count, speed]);
+
+  // Out of sight, a word or a bracket still on its way is put in its place.
+  useEffect(() => {
+    if (onScreen) return;
+    for (const move of line.current?.getAnimations?.({ subtree: true }) ?? []) move.finish();
+  }, [onScreen]);
 
   const framed = frame && playing;
   const placed = useRef(false);

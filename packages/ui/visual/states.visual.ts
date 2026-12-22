@@ -27,10 +27,11 @@ async function capture(page: Page, url: string, file: string) {
   });
   // What has just come on screen may still be loading the code that draws it.
   if (tall) await page.waitForLoadState("networkidle");
-  // A canvas keeps the browser's own 300 by 150 until its first drawing fits it to its box.
+  // A canvas keeps the browser's own 300 by 150 until its first drawing fits it to its box,
+  // and one a look turns off is never drawn.
   await page.waitForFunction(() =>
     [...document.querySelectorAll("canvas")].every(
-      (canvas) => canvas.width !== 300 || canvas.height !== 150,
+      (canvas) => !canvas.checkVisibility() || canvas.width !== 300 || canvas.height !== 150,
     ),
   );
   // A canvas that writes asks for its font only when it first draws, then draws again with it.

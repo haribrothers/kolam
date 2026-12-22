@@ -340,7 +340,7 @@ export async function flashes(page: Page, opened: Opened, ms: number): Promise<s
  */
 export const drawn = (frame: Frame, name: string) =>
   frame.evaluate(async (slot) => {
-    const root = document.querySelector(`[data-slot="${slot}"]`);
+    const root = document.querySelector(`[data-slot="${slot}"], [data-card="${slot}"]`);
     if (!root) return -1;
     let marks = 0;
     const count = <T extends object>(proto: T, method: keyof T & string, size: number | null) => {

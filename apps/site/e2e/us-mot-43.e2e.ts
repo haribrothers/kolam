@@ -265,11 +265,13 @@ test.describe("US-MOT-43 particle and field items draw less for a coarse pointer
 test.describe("US-MOT-43 items the pointer drives work from the keyboard and with buttons", () => {
   for (const item of tagged("pointer", "drag", "throw")) {
     test(item.name, async ({ page }) => {
+      // An effect built on the card keeps the card's slot and names itself beside it.
+      const itself = `:is([data-slot="${item.name}"], [data-card="${item.name}"])`;
       const inside = page
-        .locator(`[data-slot="${item.name}"]`)
+        .locator(itself)
         .locator("button, a[href], [tabindex='0']")
         // An item that is itself the control, like a listbox, counts as well as its insides.
-        .or(page.locator(`[data-slot="${item.name}"][tabindex='0']`));
+        .or(page.locator(`${itself}[tabindex='0']`));
       const focused = () =>
         inside.evaluateAll((list) => list.includes(document.activeElement as HTMLElement));
       // Its own example first, then each preset, for an item with controls in one of them only.

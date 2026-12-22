@@ -232,8 +232,8 @@ function ArtifactCard({ part }: { part: ArtifactPart }) {
             data-artifact-open=""
             aria-label={`Open ${part.title}`}
             onClick={part.onOpen}
-            // A theme's press shift would make the button the cover's box, and the click would miss.
-            className="static active:[transform:none] text-accent-text after:absolute after:inset-0 hover:bg-transparent hover:text-accent-text"
+            // A press that scaled or moved the button would shrink its cover to it, and the click would miss.
+            className="static active:[transform:none] motion-safe:active:[scale:none] text-accent-text after:absolute after:inset-0 hover:bg-transparent hover:text-accent-text"
           >
             Open
           </Button>

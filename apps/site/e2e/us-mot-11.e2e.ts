@@ -40,7 +40,7 @@ const stillScenes = (page: Page) =>
       return scenes
         .filter((scene) => {
           const effects = names.flatMap((name) => [
-            ...scene.querySelectorAll(`[data-slot="${name}"]`),
+            ...scene.querySelectorAll(`[data-slot="${name}"], [data-card="${name}"]`),
           ]);
           // Essential motion (the spinner) keeps going with reduced motion, so the poster pauses it.
           const held = (effect: Element) =>
