@@ -1,0 +1,20 @@
+{
+  "name": "text-trace",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Text trace",
+  "summary": "A headline whose letters are drawn as outlines and then fill, with a solid line or a dashed one that marks its corners, or letters that open into outlines near the pointer.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "tags": ["pointer"],
+    "reducedMotion": "The letters show filled from the start.",
+    "keywords": ["outline", "stroke", "draw", "headline", "dashed", "drafting", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the text once, as plain text; the drawn letters are hidden from them.",
+    "With the hover trigger the text takes keyboard focus, and every letter shows its outline while it has it.",
+    "With reduced motion on, the letters are filled from the start and never change."
+  ]
+}
