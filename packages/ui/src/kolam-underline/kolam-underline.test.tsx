@@ -5,7 +5,7 @@ import { axe } from "vitest-axe";
 import { recordAnimations } from "../../test/animations";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { KolamUnderline } from ".";
-import { circleOf, underlineOf } from "./styles";
+import { circleOf, roomAround, underlineOf } from "./styles";
 
 beforeEach(() => {
   // jsdom has no layout: a word 120 px wide and 40 px high.
@@ -41,16 +41,32 @@ describe("US-MOT-24 KolamUnderline", () => {
     expect(across.at(-1)).toBeLessThan(120);
   });
 
-  it("goes round the word with variant=circle, with a loop at each corner", () => {
+  it("goes round the word with variant=circle, crossing itself round a dot at each end", () => {
     render(
       <KolamUnderline variant="circle" data-testid="word">
         yours
       </KolamUnderline>,
     );
-    expect(path().match(/A/g)).toHaveLength(4);
-    const { dots } = circleOf(120, 40, 40);
-    expect(dots.filter(([x]) => x < 0)).toHaveLength(2);
-    expect(dots.filter(([x]) => x > 120)).toHaveLength(2);
+    expect(path().match(/M/g)).toHaveLength(1);
+    expect(word().className).toContain("mx-");
+    const { dots } = circleOf(120, [-10, 40], 40);
+    const [right, left] = dots;
+    expect(right?.[0]).toBeGreaterThan(120);
+    expect(left?.[0]).toBeLessThan(0);
+  });
+
+  it("keeps the circle off the word's letters and out of the lines above and below", () => {
+    const size = 40;
+    const base = 60;
+    for (const height of [40, 48, 64]) {
+      const [top, bottom] = roomAround(height, size, [0.72, 0.2], base);
+      // The word's capitals and descenders are inside.
+      expect(top).toBeLessThan(base - 0.72 * size);
+      expect(bottom).toBeGreaterThan(base + 0.2 * size);
+      // The next line's capitals and the last line's descenders are outside.
+      expect(top).toBeGreaterThan(base - height + 0.2 * size);
+      expect(bottom).toBeLessThan(base + height - 0.72 * size);
+    }
   });
 
   it("is only decoration: the word is read alone", async () => {

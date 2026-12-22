@@ -7,8 +7,31 @@ import { useEntrance, useHeld } from "../../system/entrance";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve, tokenEase, tokenMs } from "../../system/spring-curve";
+import { withFonts } from "../../system/text";
 import { kolamUnderlinePresets } from "./presets";
-import { circleOf, type KolamUnderlineProps, kolamUnderlineStyles, underlineOf } from "./styles";
+import {
+  circleOf,
+  type KolamUnderlineProps,
+  kolamUnderlineStyles,
+  roomAround,
+  underlineOf,
+} from "./styles";
+
+/** How high and low the word's own letters go, and where they stand in its box, in px. */
+function inkOf(node: HTMLElement, size: number) {
+  if (typeof CanvasRenderingContext2D === "undefined") return undefined;
+  const pen = document.createElement("canvas").getContext("2d");
+  if (!pen) return undefined;
+  const { fontStyle, fontWeight, fontFamily } = getComputedStyle(node);
+  pen.font = `${fontStyle} ${fontWeight} ${size}px ${fontFamily}`;
+  const ink = pen.measureText(node.textContent ?? "");
+  const rise = (ink.fontBoundingBoxAscent - ink.fontBoundingBoxDescent) / 2;
+  return {
+    up: ink.actualBoundingBoxAscent / size,
+    down: ink.actualBoundingBoxDescent / size,
+    base: node.offsetHeight / 2 + rise,
+  };
+}
 
 /** Draws the line, and sets each dot down as the line comes by it. */
 function draw(art: SVGSVGElement) {
@@ -39,7 +62,7 @@ function draw(art: SVGSVGElement) {
 
 /**
  * A word with one looping kolam line under it, or round it, that draws itself once when it comes
- * into view. The line follows the word's size, takes no room and is hidden from screen readers;
+ * into view. The line follows the word's size, never makes its line of text taller and is hidden from screen readers;
  * with reduced motion it is there from the start.
  */
 export function KolamUnderline(props: KolamUnderlineProps) {
@@ -67,7 +90,13 @@ export function KolamUnderline(props: KolamUnderlineProps) {
   });
   const thickness = Math.min(8, Math.max(0.5, asked));
   // The word's own size, which the line is drawn to again whenever it changes.
-  const [box, setBox] = useState<{ width: number; height: number; size: number }>();
+  const [box, setBox] = useState<{
+    width: number;
+    height: number;
+    size: number;
+    top: number;
+    bottom: number;
+  }>();
   const styles = kolamUnderlineStyles();
   useHeld(own, !onScreen);
 
@@ -76,20 +105,25 @@ export function KolamUnderline(props: KolamUnderlineProps) {
     if (!node) return;
     const measure = () =>
       setBox((before) => {
-        const now = {
-          width: node.offsetWidth,
-          height: node.offsetHeight,
-          size: Number.parseFloat(getComputedStyle(node).fontSize) || 16,
-        };
+        const size = Number.parseFloat(getComputedStyle(node).fontSize) || 16;
+        const height = node.offsetHeight;
+        const ink = inkOf(node, size);
+        const [top, bottom] = ink
+          ? roomAround(height, size, [ink.up, ink.down], ink.base)
+          : roomAround(height, size);
+        const now = { width: node.offsetWidth, height, size, top, bottom };
         const same =
           before && Object.entries(now).every(([key, value]) => before[key as "size"] === value);
         return same ? before : now;
       });
-    measure();
-    if (typeof ResizeObserver !== "function") return;
+    const stop = withFonts(measure);
+    if (typeof ResizeObserver !== "function") return stop;
     const sizes = new ResizeObserver(measure);
     sizes.observe(node);
-    return () => sizes.disconnect();
+    return () => {
+      stop();
+      sizes.disconnect();
+    };
   }, []);
   const ready = Boolean(box?.width);
   useLayoutEffect(() => {
@@ -99,7 +133,7 @@ export function KolamUnderline(props: KolamUnderlineProps) {
   const line =
     box && box.width > 0
       ? variant === "circle"
-        ? circleOf(box.width, box.height, box.size)
+        ? circleOf(box.width, [box.top, box.bottom], box.size)
         : underlineOf(box.width, box.size, box.height / 2 + box.size * 0.56)
       : undefined;
   return (
@@ -108,7 +142,7 @@ export function KolamUnderline(props: KolamUnderlineProps) {
       ref={shareRef(own, ref)}
       data-slot="kolam-underline"
       data-still={still ? "" : undefined}
-      className={styles.root({ className })}
+      className={styles.root({ variant, className })}
     >
       {children}
       {line ? (

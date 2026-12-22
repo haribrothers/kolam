@@ -5,8 +5,12 @@ import type { ColorToken, CssColor } from "../../system/color";
 export const kolamUnderlineStyles = tv({
   slots: {
     root: "relative isolate inline-block whitespace-nowrap",
-    // Behind the word and larger than it, so it never takes up room or covers a letter.
+    // Behind the word and larger than it, so it never adds to the line's height or covers a letter.
     art: "pointer-events-none absolute top-0 left-0 -z-10 overflow-visible",
+  },
+  variants: {
+    // The loop goes past the word at both ends, so the line of text makes room for it there.
+    variant: { circle: { root: "mx-[.5em]" }, underline: {} },
   },
 });
 
@@ -90,36 +94,65 @@ export const underlineOf = (width: number, size: number, y: number): KolamLine =
   return { path, dots };
 };
 
-/** One line round the word that crosses itself at each corner, looping a dot on the outside. */
-export const circleOf = (width: number, height: number, size: number): KolamLine => {
-  // Small loops, close in: they fit between two lines of a heading, and in the space before a word.
-  const r = size * 0.1;
-  const [left, right] = [-size * 0.09, width + size * 0.09];
-  const [top, bottom] = [height / 2 - size * 0.46, height / 2 + size * 0.52];
-  // The sides bow outward a little, as a line drawn by hand would.
-  const bow = size * 0.045;
-  const middle = (left + right) / 2;
-  const half = (top + bottom) / 2;
-  const loop = (x: number, y: number) => `A${at(r, r)} 0 1 0 ${at(x, y)}`;
+/**
+ * How high and low a line round the word goes, in px from its box's top: clear of the word's own
+ * letters by the same on both sides, and never into the lines above and below it.
+ */
+export const roomAround = (
+  height: number,
+  size: number,
+  // In em from the line the letters stand on: the word's own top and bottom, and the font's.
+  [up, down]: readonly [number, number] = [0.72, 0.2],
+  base = height / 2 + size * 0.35,
+): [number, number] => [
+  base - Math.min((up + 0.17) * size, Math.max(height - size * 0.27, size * 0.6)),
+  base + Math.min((down + 0.17) * size, Math.max(height - size * 0.79, size * 0.2)),
+];
+
+/**
+ * One line drawn round the word by hand: it sets off over the word, crosses itself at each end to
+ * loop a dot there, and closes a little past where it began. It stays between the letters of the
+ * lines above and below, and its ends in the room the word keeps for them.
+ */
+export const circleOf = (
+  width: number,
+  [top, bottom]: readonly [number, number],
+  size: number,
+): KolamLine => {
+  const em = (share: number) => share * size;
+  const y = (top + bottom) / 2;
+  const tall = (bottom - top) / 2;
+  // How high up the line's side it starts to turn in to the dot.
+  const turn = tall * 0.45;
+  const [left, right] = [-em(0.26), width + em(0.26)];
+  // How far each long side's curve is from the ends, never more than the word has.
+  const ease = Math.min(em(0.42), width * 0.45);
+  const loop = em(0.115);
+  const start = width * 0.3;
+  /** From a long side round one end, looping its dot, and onto the other long side. */
+  const end = (x: number, way: 1 | -1, up: 1 | -1) => {
+    const side = (share: number) => x + way * em(share);
+    return (
+      `C${at(side(-0.05), y - up * tall, side(-0.12), y - up * turn * 0.5, x, y)}` +
+      `C${at(side(0.09), y + up * loop * 1.25, side(0.27), y + up * loop * 1.25, side(0.27), y)}` +
+      `C${at(side(0.27), y - up * loop * 1.35, side(0.09), y - up * loop * 1.35, x, y)}` +
+      `C${at(side(-0.12), y + up * turn * 0.5, side(-0.05), y + up * tall, x - way * ease, y + up * tall)}`
+    );
+  };
+  const bow = em(0.02);
   const path = [
-    `M${at(middle, top - bow)}`,
-    `Q${at(right - size * 0.2, top - bow, right + r, top)}`,
-    loop(right, top - r),
-    `Q${at(right + bow, half, right, bottom + r)}`,
-    loop(right + r, bottom),
-    `Q${at(middle, bottom + bow * 2, left - r, bottom)}`,
-    loop(left, bottom + r),
-    `Q${at(left - bow, half, left, top - r)}`,
-    loop(left - r, top),
-    `Q${at(left + size * 0.2, top - bow, middle, top - bow)}`,
+    `M${at(start, y - tall + em(0.04))}`,
+    `C${at(start + width * 0.15, y - tall - bow, right - ease * 1.6, y - tall, right - ease, y - tall)}`,
+    end(right, 1, 1),
+    `C${at(right - ease * 1.6, y + tall + bow, left + ease * 1.6, y + tall + bow, left + ease, y + tall)}`,
+    end(left, -1, -1),
+    `C${at(left + ease * 1.5, y - tall, start, y - tall + em(0.01), start + Math.min(em(0.45), width * 0.3), y - tall - em(0.015))}`,
   ].join("");
   return {
     path,
     dots: [
-      [right + r, top - r],
-      [right + r, bottom + r],
-      [left - r, bottom + r],
-      [left - r, top - r],
+      [right + em(0.165), y],
+      [left - em(0.165), y],
     ],
   };
 };
