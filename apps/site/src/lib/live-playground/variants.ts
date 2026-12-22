@@ -52,6 +52,8 @@ export interface PlaygroundVariants {
   prop: string;
   /** The preset each choice starts from. */
   presets: Readonly<Record<string, string>>;
+  /** The preset the playground opens with, where the item's own defaults don't show it best. */
+  start?: string;
   /** The props each choice uses; a choice left out uses them all. */
   controls: Readonly<Record<string, readonly string[]>>;
   /** Props that mean something only while another one has one of these values. */
@@ -354,7 +356,9 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
   },
   "edge-glow": {
     prop: "shape",
-    presets: { card: "passing-lamp", svg: "temple-arch" },
+    presets: { card: "lamp-row", svg: "temple-arch" },
+    // One light shared by the cards is what it is for, and it is off unless asked for.
+    start: "lamp-row",
     controls: edgeGlowControls,
   },
   "focus-grid": {

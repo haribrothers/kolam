@@ -13,7 +13,10 @@ const artKeyframes = [
 
 const art = "block h-36 w-full bg-muted [&_*]:[transform-box:fill-box] [&_*]:origin-center";
 
-/** One unbroken line round nine dots, which draws itself. */
+const kolamLine =
+  "M-33 -24C-33 -30 -30 -33 -24 -33C-15 -33 -15 -21 -12 -12C-9 -3 -9 9 0 9C9 9 9 -3 12 -12C15 -21 15 -33 24 -33C30 -33 33 -30 33 -24C33 -15 21 -15 12 -12C3 -9 -9 -9 -9 0C-9 9 3 9 12 12C21 15 33 15 33 24C33 30 30 33 24 33C15 33 15 21 12 12C9 3 9 -9 0 -9C-9 -9 -9 3 -12 12C-15 21 -15 33 -24 33C-30 33 -33 30 -33 24C-33 15 -21 15 -12 12C-3 9 9 9 9 0C9 -9 -3 -9 -12 -12C-21 -15 -33 -15 -33 -24";
+
+/** One unbroken line round nine dots, which draws itself over a faint one that stays. */
 export function KolamLineArt() {
   const dots = [-24, 0, 24].flatMap((x) => [-24, 0, 24].map((y) => [x, y] as const));
   return (
@@ -21,6 +24,15 @@ export function KolamLineArt() {
       <style href="edge-glow-art" precedence="default">
         {artKeyframes}
       </style>
+      <g className="fill-accent opacity-25">
+        {dots.map(([x, y]) => (
+          <circle key={`${x},${y}`} cx={x} cy={y} r="2" />
+        ))}
+      </g>
+      <path
+        d={kolamLine}
+        className="fill-none stroke-accent opacity-25 [stroke-linecap:round] [stroke-width:1.6]"
+      />
       <g className="fill-accent">
         {dots.map(([x, y], index) => (
           <circle
@@ -35,7 +47,7 @@ export function KolamLineArt() {
       </g>
       <path
         pathLength="1"
-        d="M-33 -24C-33 -30 -30 -33 -24 -33C-15 -33 -15 -21 -12 -12C-9 -3 -9 9 0 9C9 9 9 -3 12 -12C15 -21 15 -33 24 -33C30 -33 33 -30 33 -24C33 -15 21 -15 12 -12C3 -9 -9 -9 -9 0C-9 9 3 9 12 12C21 15 33 15 33 24C33 30 30 33 24 33C15 33 15 21 12 12C9 3 9 -9 0 -9C-9 -9 -9 3 -12 12C-15 21 -15 33 -24 33C-30 33 -33 30 -33 24C-33 15 -21 15 -12 12C-3 9 9 9 9 0C9 -9 -3 -9 -12 -12C-21 -15 -33 -15 -33 -24"
+        d={kolamLine}
         className="fill-none stroke-accent [stroke-dasharray:1] [stroke-linecap:round] [stroke-width:1.6] group-data-playing/edge:animate-[edge-art-draw_calc(var(--duration-loop)*1.6)_var(--ease-in-out)_backwards]"
       />
     </svg>

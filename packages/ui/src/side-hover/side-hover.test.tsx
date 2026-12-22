@@ -35,10 +35,10 @@ const cameFrom = () =>
 
 describe("US-MOT-31 SideHover", () => {
   it.each([
-    ["left", 2, 100, "translate(-101%, 0%)"],
-    ["right", 198, 100, "translate(101%, 0%)"],
-    ["top", 100, 2, "translate(0%, -101%)"],
-    ["bottom", 100, 198, "translate(0%, 101%)"],
+    ["left", 2, 100, "translate(calc(-100% + -6rem), calc(0% + 0rem))"],
+    ["right", 198, 100, "translate(calc(100% + 6rem), calc(0% + 0rem))"],
+    ["top", 100, 2, "translate(calc(0% + 0rem), calc(-100% + -6rem))"],
+    ["bottom", 100, 198, "translate(calc(0% + 0rem), calc(100% + 6rem))"],
   ])("slides the caption in from the %s when the pointer enters there", (_side, x, y, from) => {
     show();
     enter(x, y);

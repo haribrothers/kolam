@@ -33,7 +33,11 @@ export const edgeGlowStyles = tv({
       "transition-opacity duration-(--duration-base) ease-standard group-data-still/edge:transition-none",
       "[mask:radial-gradient(circle_var(--k-size)_at_var(--k-x,50%)_var(--k-y,0px),black,color-mix(in_srgb,black_45%,transparent)_38%,transparent)]",
     ],
-    art: "-mx-(--card-pad) overflow-hidden first:-mt-(--card-pad) first:rounded-t-[inherit]",
+    // Flush with the card's top, whether or not the card's own link comes before it.
+    art: [
+      "-mx-(--card-pad) overflow-hidden first:-mt-(--card-pad) first:rounded-t-[inherit]",
+      "[[data-slot=card-link]+&]:-mt-(--card-pad) [[data-slot=card-link]+&]:rounded-t-[inherit]",
+    ],
   },
 });
 
@@ -49,7 +53,7 @@ export interface EdgeGlowProps extends Omit<CardProps, "color"> {
    * Ready-made settings by name. Any prop set beside it wins over the preset's own.
    * @default "passing-lamp"
    */
-  preset?: "passing-lamp" | "ember-hem" | "wide-dawn" | "temple-arch";
+  preset?: "passing-lamp" | "lamp-row" | "ember-hem" | "wide-dawn" | "temple-arch";
   /**
    * Shares one light with every other card that has it on, so it crosses from border to border.
    * @default false

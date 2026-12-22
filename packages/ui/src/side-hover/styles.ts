@@ -12,13 +12,20 @@ export const sideHoverStyles = tv({
     panel: [
       "absolute inset-0 flex flex-col justify-end text-(--media-foreground) opacity-0 data-shown:opacity-100",
       "transition-opacity duration-(--duration-base) ease-standard data-sliding:transition-none",
-      // Dark enough under the words for 4.5:1 on any picture.
-      "bg-[linear-gradient(to_top,color-mix(in_oklab,var(--media-ground)_88%,transparent),color-mix(in_oklab,var(--media-ground)_calc(var(--k-shade)*100%),transparent)_45%,color-mix(in_oklab,var(--media-ground)_calc(var(--k-shade)*55%),transparent))]",
       "group-data-still/side:transition-none motion-reduce:transition-none",
       // A finger has no side to come from, so the caption is always there.
       "pointer-coarse:opacity-100",
     ],
-    words: "flex flex-col items-start gap-1.5 p-5 text-sm",
+    // The dark under the words reaches 6rem past the card on every side and fades out over that, so
+    // whichever side it comes from its leading edge is soft, and at rest it covers the whole card.
+    ground: [
+      "absolute -inset-24",
+      // Dark enough under the words for 4.5:1 on any picture.
+      "bg-[linear-gradient(to_top,color-mix(in_oklab,var(--media-ground)_88%,transparent)_6rem,color-mix(in_oklab,var(--media-ground)_calc(var(--k-shade)*100%),transparent)_50%,color-mix(in_oklab,var(--media-ground)_calc(var(--k-shade)*55%),transparent)_calc(100%-6rem))]",
+      "[--k-soft:transparent,color-mix(in_srgb,black_16%,transparent)_1.5rem,color-mix(in_srgb,black_84%,transparent)_4.5rem,black_6rem_calc(100%-6rem),color-mix(in_srgb,black_84%,transparent)_calc(100%-4.5rem),color-mix(in_srgb,black_16%,transparent)_calc(100%-1.5rem),transparent]",
+      "[mask-image:linear-gradient(to_right,var(--k-soft)),linear-gradient(to_bottom,var(--k-soft))] [mask-composite:intersect]",
+    ],
+    words: "relative flex flex-col items-start gap-1.5 p-5 text-sm",
   },
 });
 

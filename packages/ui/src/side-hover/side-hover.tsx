@@ -12,6 +12,8 @@ import { type SideHoverProps, sideHoverStyles } from "./styles";
 
 const sideSprings = { gentle: [260, 30], snappy: [500, 32], bouncy: [400, 18] } as const;
 const home = "translate(0px, 0px)";
+/** How wide the caption's soft edge is, in rem, as in styles.ts. */
+const softEdge = 6;
 
 /** The side of a box a pointer crosses, as a step across and a step down. */
 const sideOf = (box: DOMRect, x: number, y: number): readonly [number, number] => {
@@ -74,7 +76,9 @@ export function SideHover(props: SideHoverProps) {
     if (move) move.onfinish = settled;
     else settled();
   };
-  const away = ([x, y]: readonly [number, number]) => `translate(${x * 101}%, ${y * 101}%)`;
+  // Past the side by its soft edge too, so nothing of it shows while it waits.
+  const away = ([x, y]: readonly [number, number]) =>
+    `translate(calc(${x * 100}% + ${x * softEdge}rem), calc(${y * 100}% + ${y * softEdge}rem))`;
 
   return (
     <Card
@@ -127,6 +131,7 @@ export function SideHover(props: SideHoverProps) {
           data-shown={near.pointer || near.focus ? "" : undefined}
           className={styles.panel()}
         >
+          <div aria-hidden="true" className={styles.ground()} />
           <div ref={words} className={styles.words()}>
             {content}
           </div>
