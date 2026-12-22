@@ -136,6 +136,13 @@ export function CardDeck(props: CardDeckProps) {
     return springCurve(readSpringToken(own.current, `--spring-${spring}`, tokens[spring]), speed);
   };
 
+  /** While a card is off the deck, the sides of the box fade it out, so it never meets a hard edge. */
+  const loosen = (box: HTMLElement, on: boolean) => {
+    const free = ((own.current?.clientWidth ?? 0) - box.offsetWidth) / 2;
+    stage.current?.style.setProperty("--k-free", `${(fan ? 12 : Math.max(12, free)).toFixed(1)}px`);
+    stage.current?.toggleAttribute("data-loose", on);
+  };
+
   /** Off to one side over the deck, then in again under it; or the same way round backwards. */
   const pass = (box: HTMLElement, to: Place, way: number, toBack: boolean) => {
     const from = placeNow(box);
@@ -144,17 +151,33 @@ export function CardDeck(props: CardDeckProps) {
     if (typeof box.animate !== "function") return;
     const width = box.offsetWidth;
     const out = placed({ x: way * width * 1.12, y: -8, turn: way * 13, size: toBack ? 1 : 0.94 });
+    loosen(box, true);
     const [first, last] = toBack ? [count + 1, 0] : [0, count + 1];
     const [leave, settle] = [tokenEase(box, "--ease-standard"), tokenEase(box, "--ease-in-out")];
-    box.animate(
+    const duration = tokenMs(box, "--duration-page", 640);
+    const flight = box.animate(
       [
         { transform: from, zIndex: first, easing: toBack ? leave : settle },
         { transform: out, zIndex: first, offset: 0.42 },
         { transform: out, zIndex: last, offset: 0.421, easing: toBack ? settle : leave },
         { transform: placed(to), zIndex: last },
       ],
-      { duration: tokenMs(box, "--duration-page", 640) },
+      { duration },
     );
+    // Where little room is left beside the deck, its last part fades by itself too.
+    if (fan || ((own.current?.clientWidth ?? 0) - width) / 2 < 48)
+      box.animate(
+        [
+          { opacity: 1, offset: 0.2 },
+          { opacity: 0, offset: 0.36 },
+          { opacity: 0, offset: 0.46 },
+          { opacity: 1, offset: 0.6 },
+        ],
+        { duration },
+      );
+    flight.onfinish = () => {
+      if (!hand.current) loosen(box, false);
+    };
   };
 
   /** Lays every card in its place: on its spring, or at once. */
@@ -308,6 +331,8 @@ export function CardDeck(props: CardDeckProps) {
     }
     held.speed.add(event.clientX, event.clientY, event.timeStamp);
     if (still) return;
+    const inHand = boxes.current[front];
+    if (inHand) loosen(inHand, true);
     const lifted = fan && raised === front ? 0 : null;
     const share = Math.min(1, Math.abs(dx) / Math.max(1, threshold)) * 0.7;
     boxes.current.slice(0, count).forEach((box, card) => {
@@ -332,7 +357,13 @@ export function CardDeck(props: CardDeckProps) {
     const speed = event.type === "pointerup" ? held.speed.read(event.timeStamp).x : 0;
     const swiped = Math.abs(speed) > swipe && Math.sign(speed) === Math.sign(dx);
     if (event.type === "pointerup" && (Math.abs(dx) > threshold || swiped)) go(1, Math.sign(dx));
-    else lay("spring");
+    else {
+      lay("spring");
+      const box = boxes.current[front];
+      const home = box?.getAnimations?.()[0];
+      if (home) home.onfinish = () => loosen(box, false);
+      else if (box) loosen(box, false);
+    }
   };
 
   return (

@@ -62,6 +62,19 @@ describe("US-MOT-30 CardDeck", () => {
     expect(Math.min(...depth)).toBe(depth[0]);
   });
 
+  it("fades a card out at the sides of the box while it is off the deck, not at rest", () => {
+    show();
+    expect(stage()).not.toHaveAttribute("data-loose");
+    fireEvent.pointerDown(deck().querySelector("[data-front]") as HTMLElement, {
+      pointerId: 1,
+      clientX: 200,
+    });
+    fireEvent.pointerMove(stage(), { pointerId: 1, clientX: 260 });
+    expect(stage()).toHaveAttribute("data-loose");
+    fireEvent.pointerUp(stage(), { pointerId: 1, clientX: 260 });
+    expect(stage()).not.toHaveAttribute("data-loose");
+  });
+
   it("sends it off on a swipe too, and leaves up and down to the page", () => {
     show();
     drag(-60, { swipe: true, type: "touch" });

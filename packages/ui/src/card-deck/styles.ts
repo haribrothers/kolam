@@ -5,7 +5,11 @@ export const cardDeckStyles = tv({
   slots: {
     // A card that flies off never makes the page scroll sideways.
     root: "relative isolate flex w-full flex-col items-center gap-5 overflow-x-clip",
-    stage: "grid w-full grid-cols-[minmax(0,1fr)] touch-pan-y select-none place-items-center",
+    stage: [
+      "grid w-full grid-cols-[minmax(0,1fr)] touch-pan-y select-none place-items-center",
+      // Only from side to side: a card may stand out above and below.
+      "data-loose:[mask-image:linear-gradient(to_right,transparent,black_var(--k-free)_calc(100%-var(--k-free)),transparent)] [mask-clip:no-clip]",
+    ],
     card: [
       "relative col-start-1 row-start-1 max-w-full rounded-card outline-none will-change-transform",
       "data-waiting:opacity-0 focus-visible:shadow-focus-ring",
