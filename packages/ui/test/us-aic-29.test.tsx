@@ -3,6 +3,7 @@ import path from "node:path";
 import { screen } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { describe, expect, it } from "vitest";
+import { AgentChat01 } from "../blocks/agent-chat-01/agent-chat-01";
 import { AiAgentRouting } from "../blocks/ai-agent-routing/ai-agent-routing";
 import { AiChainOfThought } from "../blocks/ai-chain-of-thought/ai-chain-of-thought";
 import { AiChat } from "../blocks/ai-chat/ai-chat";
@@ -97,6 +98,22 @@ describe("US-AIC-29 Find the AI blocks in their own gallery category", () => {
     expect(groups.thinking).toHaveLength(7);
   });
 
+  it("files the agent chat with the conversation blocks, installed from core items and AI blocks", async () => {
+    const item = JSON.parse(
+      await readFile(
+        path.join(import.meta.dirname, "..", "blocks", "agent-chat-01", "item.json"),
+        "utf8",
+      ),
+    ) as { uses: string[]; packages?: string[]; meta: Record<string, unknown> };
+    expect(item.meta).toMatchObject({
+      category: "ai",
+      group: "conversation",
+      preview: "/preview/agent-chat-01",
+    });
+    expect(item.packages ?? []).toEqual([]);
+    expect(item.uses).toEqual(expect.arrayContaining(["ai-chat", "ai-message", "ai-prompt-input"]));
+  });
+
   describe.each(primitiveNames)("the rules every AI block keeps (%s)", (name) => {
     it.each(Object.keys(blocks))("%s passes axe in light and dark", async (block) => {
       const ui = blocks[block] as () => ReactElement;
@@ -134,6 +151,7 @@ describe("US-AIC-29 Find the AI blocks in their own gallery category", () => {
       for (const ui of [
         <AiMessage key="message" message={message} />,
         <AiReasoning key="reasoning" defaultOpen text={hostile} />,
+        <AgentChat01 key="template" messages={[message]} mark={null} />,
       ]) {
         const { container, unmount } = renderWith(name, ui);
         expect(container.querySelector("img, script")).toBeNull();

@@ -6,7 +6,7 @@ import { Fragment, memo, type ReactNode, useMemo } from "react";
  * Model output as text. It reads a small part of Markdown (paragraphs, lists, code fences, bold,
  * inline code, links and images) and nothing else: raw HTML stays as the characters it is made
  * of, a link works only for http, https and mailto, and a remote image is a link to it, so nothing
- * loads from a URL the model wrote.
+ * loads from a URL the model wrote unless the app allows that URL.
  */
 
 /** The URL as written when it is an http, https or mailto link, otherwise null. */
@@ -72,6 +72,7 @@ function inline(
   text: string,
   renderCitation: RenderCitation | undefined,
   styles: ModelTextStyles,
+  allowImage: ModelTextProps["allowImage"],
 ): ReactNode[] {
   const out: ReactNode[] = [];
   let at = 0;
@@ -96,7 +97,21 @@ function inline(
       );
     } else {
       const url = safeUrl(href);
-      // An image is never drawn from a URL the model wrote: it is a link named by its alt text.
+      if (bang && url && /^https?:/i.test(url) && allowImage?.(url)) {
+        out.push(
+          <img
+            key={key}
+            src={url}
+            alt={label ?? ""}
+            loading="lazy"
+            className="my-2 h-auto max-w-full rounded-control"
+          />,
+        );
+        at = start + whole.length;
+        continue;
+      }
+      // Any other image is never drawn from a URL the model wrote: it is a link named by its alt
+      // text.
       const name = label || (bang ? url : "") || "";
       out.push(
         url && !(bang && url.toLowerCase().startsWith("mailto:")) ? (
@@ -132,6 +147,8 @@ export interface ModelTextProps {
   renderCitation?: RenderCitation;
   /** Draws a fenced block of code; plain preformatted text without it. */
   renderCode?: (code: string, language?: string) => ReactNode;
+  /** Remote images are links named by their alt text unless this returns true for the URL. */
+  allowImage?: (url: string) => boolean;
   className?: string;
 }
 
@@ -162,6 +179,7 @@ export const ModelText = memo(function ModelText({
   streaming = false,
   renderCitation,
   renderCode,
+  allowImage,
   className,
 }: ModelTextProps) {
   const blocks = useMemo(() => parseBlocks(text), [text]);
@@ -192,7 +210,7 @@ export const ModelText = memo(function ModelText({
             <List key={index} className={block.ordered ? "list-decimal ps-5" : "list-disc ps-5"}>
               {block.items.map((item, itemIndex) => (
                 <li key={itemIndex} className="my-0.5">
-                  {inline(item, renderCitation, styles)}
+                  {inline(item, renderCitation, styles, allowImage)}
                   {itemIndex === block.items.length - 1 ? end : null}
                 </li>
               ))}
@@ -201,7 +219,7 @@ export const ModelText = memo(function ModelText({
         }
         return (
           <p key={index} className="whitespace-pre-line">
-            {inline(block.text, renderCitation, styles)}
+            {inline(block.text, renderCitation, styles, allowImage)}
             {end}
           </p>
         );

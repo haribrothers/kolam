@@ -11,7 +11,8 @@
     "attachment",
     "button",
     "icon",
-    "textarea",
+    "prompt-input",
+    "toggle",
     "tooltip"
   ],
   "meta": {

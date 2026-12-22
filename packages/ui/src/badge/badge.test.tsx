@@ -68,6 +68,17 @@ describe("US-CMP-21 Badge", () => {
     expect(badge().className).toMatch(/\bh-5\b/);
   });
 
+  it("cuts a long label short with truncate, and keeps the whole of it in reach", () => {
+    const { rerender } = render(<Badge truncate>components/customers/columns.tsx</Badge>);
+    const badge = () =>
+      screen.getByText("components/customers/columns.tsx").closest("[data-slot=badge]");
+    expect(badge()).toHaveAttribute("title", "components/customers/columns.tsx");
+    expect(badge()?.className).toMatch(/\bmin-w-0\b/);
+    rerender(<Badge>components/customers/columns.tsx</Badge>);
+    expect(badge()).not.toHaveAttribute("title");
+    expect(badge()?.className).not.toMatch(/\bmin-w-0\b/);
+  });
+
   it("has no axe violations", async () => {
     const { container } = render(
       <>

@@ -70,6 +70,9 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
   },
   "data-table-01": { View: () => <DataBlockView name="data-table-01" />, part: true },
   "charts-01": { View: () => <DataBlockView name="charts-01" />, part: true },
+  "agent-chat-01": {
+    View: dynamic(() => import("./demos/agent-chat").then((m) => m.AgentChatDemo)),
+  },
   // The AI blocks, each with a sample that streams, waits or asks as its story shows.
   "ai-chat": {
     View: dynamic(() => import("./demos/ai").then((m) => m.ChatDemo)),

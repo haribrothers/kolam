@@ -34,6 +34,7 @@
     "./blocks/onboarding-02/sample-data": "./blocks/onboarding-02/sample-data.ts",
     "./blocks/sidebar-02/sample-data": "./blocks/sidebar-02/sample-data.ts",
     "./blocks/maintenance-01/sample-data": "./blocks/maintenance-01/sample-data.ts",
+    "./blocks/agent-chat-01/sample-data": "./blocks/agent-chat-01/sample-data.ts",
     "./blocks/ai-agent-routing/sample-data": "./blocks/ai-agent-routing/sample-data.ts",
     "./blocks/ai-chat/sample-data": "./blocks/ai-chat/sample-data.ts",
     "./blocks/ai-message/sample-data": "./blocks/ai-message/sample-data.ts",

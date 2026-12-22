@@ -38,7 +38,7 @@ test.describe("US-AIC-30 Lay out a whole chat and one assistant turn", () => {
     await expect(chat.getByRole("separator", { name: "Today" })).toBeVisible();
     await expect(chat.getByRole("button", { name: "Source 1" })).toBeVisible();
     await expect(chat.getByPlaceholder("Ask a follow-up")).toBeVisible();
-    const column = await chat.locator(".max-w-190").first().boundingBox();
+    const column = await chat.locator("[data-slot=ai-chat-column]").first().boundingBox();
     expect(column?.width ?? 0).toBeLessThanOrEqual(760);
     const chip = await chat.getByRole("button", { name: "Draft the hero copy" }).boundingBox();
     const text = await chat

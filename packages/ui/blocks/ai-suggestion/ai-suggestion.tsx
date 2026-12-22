@@ -1,7 +1,16 @@
 "use client";
 
-import { type KeyboardEvent, useEffect, useId, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Button } from "../../src/button";
+import { fadeAttributes, scrollAreaStyles, useScrollEdges } from "../../src/scroll-area";
 import { Textarea } from "../../src/textarea";
 import { type Suggestion, suggestionSamples } from "./sample-data";
 
@@ -12,6 +21,8 @@ export interface AiSuggestionProps {
   suggestions?: Suggestion[];
   /** chips: 32 px pills that wrap. cards: a title and a line each, two to a row. inline: the rest of what is being typed. */
   variant?: "chips" | "cards" | "inline";
+  /** `chips`: the most rows they take before they scroll sideways. Without it they wrap as far as they need. */
+  rows?: 1 | 2;
   /** Called with the suggestion picked; for `inline`, only when it is accepted with Tab. */
   onSelect?: (suggestion: Suggestion) => void;
   /** `inline`: what has been typed, when you control it. */
@@ -31,6 +42,7 @@ export interface AiSuggestionProps {
 export function AiSuggestion({
   suggestions,
   variant = "chips",
+  rows,
   onSelect,
   value,
   onValueChange,
@@ -80,6 +92,25 @@ export function AiSuggestion({
       </ul>
     );
   }
+  const chips = shown.map((suggestion) => (
+    <li key={suggestion.text} className={rows ? "flex shrink-0" : "flex max-w-full"}>
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => onSelect?.(suggestion)}
+        className="max-w-full rounded-full font-normal"
+      >
+        <span className="truncate">{suggestion.text}</span>
+      </Button>
+    </li>
+  ));
+  if (rows) {
+    return (
+      <ChipRows rows={rows} label={ariaLabel} className={className}>
+        {chips}
+      </ChipRows>
+    );
+  }
   return (
     <ul
       aria-label={ariaLabel}
@@ -87,19 +118,85 @@ export function AiSuggestion({
       data-variant="chips"
       className={`flex flex-wrap gap-2 ${className ?? ""}`}
     >
-      {shown.map((suggestion) => (
-        <li key={suggestion.text} className="flex max-w-full">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => onSelect?.(suggestion)}
-            className="max-w-full rounded-full font-normal"
-          >
-            <span className="truncate">{suggestion.text}</span>
-          </Button>
-        </li>
-      ))}
+      {chips}
     </ul>
+  );
+}
+
+/** The space between chips, as the `gap-2` below, in px. */
+const CHIP_GAP = 8;
+
+/** How many lines chips of these widths take in a row this wide. */
+export function chipLines(widths: number[], room: number, gap = CHIP_GAP): number {
+  let lines = 1;
+  let used = 0;
+  for (const width of widths) {
+    if (used > 0 && used + gap + width > room) {
+      lines++;
+      used = width;
+    } else used += (used > 0 ? gap : 0) + width;
+  }
+  return lines;
+}
+
+/** Chips that wrap up to `rows` lines, and past that scroll sideways, fading at the cut edge. */
+function ChipRows({
+  rows,
+  label,
+  className,
+  children,
+}: {
+  rows: 1 | 2;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const list = useRef<HTMLUListElement>(null);
+  const edges = useScrollEdges(list);
+  const [scrolls, setScrolls] = useState(rows === 1);
+  useLayoutEffect(() => {
+    const element = list.current;
+    if (!element || rows === 1) {
+      setScrolls(rows === 1);
+      return;
+    }
+    const measure = () => {
+      const box = getComputedStyle(element);
+      const room =
+        element.clientWidth -
+        Number.parseFloat(box.paddingLeft) -
+        Number.parseFloat(box.paddingRight);
+      const widths = [...element.querySelectorAll("button")].map((chip) => chip.offsetWidth);
+      setScrolls(chipLines(widths, room) > rows);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [rows, children]);
+  const layout = !scrolls
+    ? "flex flex-wrap"
+    : rows === 1
+      ? "flex overflow-x-auto"
+      : "grid auto-cols-max grid-flow-col grid-rows-2 overflow-x-auto";
+  return (
+    // 4 px of padding, taken back by the margin, keeps the chips' focus rings inside the scroll.
+    <div className={`-m-1 min-w-0 ${className ?? ""}`}>
+      <ul
+        ref={list}
+        aria-label={label}
+        data-slot="ai-suggestion"
+        data-variant="chips"
+        data-scrolls={scrolls ? "" : undefined}
+        {...fadeAttributes(edges, scrolls)}
+        className={scrollAreaStyles().viewport({
+          class: `${layout} gap-2 overscroll-x-contain p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`,
+        })}
+      >
+        {children}
+      </ul>
+    </div>
   );
 }
 

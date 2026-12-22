@@ -6,14 +6,18 @@
   "title": "Message",
   "summary": "One assistant turn from its parts: \"Thought for 12 s\", the tool steps, the text with numbered citations, the sources and the actions.",
   "uses": [
+    "ai-confirmation",
     "ai-inline-citation",
     "ai-reasoning",
     "ai-sources",
     "ai-tool",
+    "button",
     "code-block",
+    "collapsible",
     "icon",
     "item",
     "message",
+    "spinner",
     "trace"
   ],
   "meta": {

@@ -32,20 +32,33 @@ export function Marker({
   );
 
   if (variant === "separator") {
-    return (
+    const row = {
+      "data-slot": "marker",
+      "data-variant": "separator",
+      "data-tone": tone,
+      className: styles.root({ className }),
+    };
+    const line = (
       // biome-ignore lint/a11y/useSemanticElements: an hr can't hold the label it is named by.
       <div
         role="separator"
         aria-labelledby={labelId}
-        data-slot="marker"
-        data-variant="separator"
-        data-tone={tone}
-        className={styles.root({ className })}
+        {...(action ? { className: styles.rule() } : row)}
       >
         <span aria-hidden="true" data-slot="marker-line" className={styles.line()} />
         {icon ? <span className={styles.icon()}>{icon}</span> : null}
         {text}
         <span aria-hidden="true" data-slot="marker-line" className={styles.line()} />
+      </div>
+    );
+    if (!action) return line;
+    // Assistive tech reads nothing inside a separator but its name, so the action sits beside it.
+    return (
+      <div {...row}>
+        {line}
+        <span data-slot="marker-action" className={styles.action()}>
+          {action}
+        </span>
       </div>
     );
   }

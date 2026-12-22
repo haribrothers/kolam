@@ -42,7 +42,7 @@ export const messageStyles = tv({
     // hover, so the actions stay visible there.
     actions: [
       "flex items-center gap-0.5 opacity-0 transition-opacity duration-(--duration-fast) ease-standard",
-      "focus-within:opacity-100 group-hover/message:opacity-100 group-focus-within/message:opacity-100 pointer-coarse:opacity-100",
+      "focus-within:opacity-100 group-hover/message:opacity-100 group-focus-within/message:opacity-100 pointer-coarse:opacity-100 [@media(hover:none)]:opacity-100",
     ],
     action:
       "size-7! text-muted-foreground hover:text-foreground aria-pressed:bg-muted aria-pressed:text-foreground",
@@ -50,6 +50,8 @@ export const messageStyles = tv({
     copy: "text-muted-foreground pointer-coarse:mx-2",
   },
   variants: {
+    // Actions that stay, for the last reply in a thread or a layout with no hover.
+    showActions: { hover: {}, always: { actions: "opacity-100" } },
     role: {
       assistant: {},
       // The user's turn sits in a bubble at the end, with no avatar.
@@ -83,10 +85,14 @@ export interface MessageProps {
   onRetry?: () => void;
   /** Shows "Good reply", a toggle: called with "good" when pressed and null when released. */
   onFeedback?: (value: "good" | "bad" | null) => void;
+  /** both: "Bad reply" joins "Good reply", and pressing one releases the other. Default good. */
+  feedback?: "good" | "both";
   /** User messages: shows "Edit message". */
   onEdit?: () => void;
   /** Replaces the default actions. */
   actions?: ReactNode;
+  /** hover: the actions show on hover and focus, and always on touch screens. always: they stay. Default hover. */
+  showActions?: "hover" | "always";
   /** Remote images render as links named by their alt text unless this returns true for the URL. */
   allowImage?: (url: string) => boolean;
 }

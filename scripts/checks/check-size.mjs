@@ -172,8 +172,10 @@ try {
   const componentCount = checks.length;
   // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
   // pieces. The other AI blocks it imports install as items of their own, so they are left out.
+  // The agent chat is made of them too, and keeps the same limit.
   for (const entry of index.items.filter(
-    (item) => item.kind === "block" && item.name.startsWith("ai-"),
+    (item) =>
+      item.kind === "block" && (item.name.startsWith("ai-") || item.name === "agent-chat-01"),
   )) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const code = item.files.filter((f) => /\.[jt]sx?$/.test(f.path));

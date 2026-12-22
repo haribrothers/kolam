@@ -4,6 +4,7 @@ import { stagingToken } from "../playwright.config";
 
 const groups = {
   conversation: [
+    "agent-chat-01",
     "ai-chat",
     "ai-checkpoint",
     "ai-context",
@@ -29,6 +30,7 @@ const groups = {
     "ai-terminal",
     "ai-test-results",
     "ai-tool",
+    "tool-run-view",
   ],
 };
 const aiBlocks = Object.values(groups).flat();
@@ -59,9 +61,9 @@ test.describe("US-AIC-29 Find the AI blocks in their own gallery category", () =
       "Sources",
       "Tools & code",
     ]);
-    await expect(cards).toContainText(["7 blocks", "7 blocks", "2 blocks", "6 blocks"]);
+    await expect(cards).toContainText(["8 blocks", "7 blocks", "2 blocks", "7 blocks"]);
     const nav = page.getByRole("navigation").filter({ hasText: "Browse" });
-    await expect(nav.getByRole("link", { name: /^AI/ })).toContainText("22");
+    await expect(nav.getByRole("link", { name: /^AI/ })).toContainText("24");
   });
 
   test("heads the AI part with the four rules", async ({ page }) => {
