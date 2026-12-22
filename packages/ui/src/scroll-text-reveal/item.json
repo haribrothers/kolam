@@ -1,0 +1,21 @@
+{
+  "name": "scroll-text-reveal",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scroll text reveal",
+  "summary": "A paragraph whose words brighten in reading order as the reader scrolls it through the page, and dim again on the way back. Words can also lift and sharpen as they brighten.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "text",
+    "tags": [],
+    "reducedMotion": "Every word shows in its final colour, still and sharp.",
+    "keywords": ["scroll", "paragraph", "reading", "words", "highlight", "statement", "effect"]
+  },
+  "accessibility": [
+    "Screen readers read the whole text once, as plain text; the split words are hidden from them.",
+    "The words follow the reader's own scrolling and nothing moves by itself.",
+    "A paragraph the page can't scroll any further is fully bright, so its last words are never left dim.",
+    "With reduced motion on, every word shows in its final colour."
+  ]
+}
