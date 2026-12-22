@@ -391,11 +391,32 @@ export function tidyImports(source: string): string {
   );
 }
 
+/** One import statement, or something that may come between imports: a blank line, a comment or a directive. */
+const importStatementHere = /import\s[^;]*;[ \t]*\n?/y;
+const betweenImports = /\s+|\/\/[^\n]*|\/\*[\s\S]*?\*\/|(["'])use [a-z]+\1;?/y;
+
+/**
+ * Takes the imports at the top of a file apart from the rest. It stops at the first line of code,
+ * because a later line that starts with `import` is text, such as a code sample in a template
+ * string, and moving it would break the sample and the file.
+ */
 function splitImports(source: string): { imports: string[]; body: string } {
   const imports: string[] = [];
-  const body = source.replace(/^import\s[^;]*;[ \t]*\n?/gm, (statement) => {
-    imports.push(statement.trim());
-    return "";
-  });
-  return { imports, body };
+  let body = "";
+  let at = 0;
+  while (at < source.length) {
+    importStatementHere.lastIndex = at;
+    const statement = importStatementHere.exec(source)?.[0];
+    if (statement) {
+      imports.push(statement.trim());
+      at += statement.length;
+      continue;
+    }
+    betweenImports.lastIndex = at;
+    const between = betweenImports.exec(source)?.[0];
+    if (!between) break;
+    body += between;
+    at += between.length;
+  }
+  return { imports, body: body + source.slice(at) };
 }

@@ -505,6 +505,14 @@ describe("tidyImports", () => {
     expect(tidyImports(source)).toBe(source);
   });
 
+  it("leaves import lines inside a code sample where they are", () => {
+    const sample = 'export const sample = `\nimport { a } from "a";\nimport "./b";\n`;\n';
+    expect(tidyImports(`import { z } from "zod";\n\n${sample}`)).toBe(
+      `import { z } from "zod";\n\n${sample}`,
+    );
+    expect(tidyImports(sample)).toBe(sample);
+  });
+
   it("puts upper case first where names first differ only in case", () => {
     expect(["cloneElement", "ComponentProps", "createContext"].sort(naturalCompare)).toEqual([
       "ComponentProps",
