@@ -227,6 +227,7 @@ export function ModelStage(props: ModelStageProps) {
       ref={shareRef(root, ref)}
       data-slot="model-stage"
       data-still={still ? "" : undefined}
+      data-fallback={failed ? "" : undefined}
       className={styles.root({ className })}
     >
       <div

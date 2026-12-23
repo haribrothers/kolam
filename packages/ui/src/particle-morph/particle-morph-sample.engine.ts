@@ -67,11 +67,26 @@ const inside = ({ alpha, width, height }: Mask) => {
   return { all, edge };
 };
 
+/** The same picture with `by` pixels made into one each way. */
+const coarser = ({ alpha, width, height }: Mask, by: number) => {
+  const [wide, tall] = [Math.ceil(width / by), Math.ceil(height / by)];
+  const mean = new Float32Array(wide * tall);
+  for (let y = 0; y < height; y += 1)
+    for (let x = 0; x < width; x += 1) {
+      const at = Math.floor(y / by) * wide + Math.floor(x / by);
+      mean[at] = (mean[at] ?? 0) + (alpha[y * width + x] ?? 0) / (by * by);
+    }
+  return { alpha: mean, width: wide, height: tall };
+};
+
 /**
  * Each place with the way the edges round it run, for marks that lie along them. Both sides of a
  * thin line pull the same way here, where a plain slope would cancel out between them.
  */
-const withAngles = ({ alpha, width, height }: Mask, found: readonly number[]): Places => {
+const withAngles = (mask: Mask, found: readonly number[]): Places => {
+  // The way of an edge is a broad thing, so a picture a third as fine tells it as well.
+  const by = Math.max(1, Math.round(Math.max(mask.width, mask.height) / 140));
+  const { alpha, width, height } = coarser(mask, by);
   const reach = Math.max(2, Math.round(Math.max(width, height) * 0.035));
   const soft = soften(alpha, width, height, 1);
   const [along, across] = [new Float32Array(soft.length), new Float32Array(soft.length)];
@@ -91,8 +106,10 @@ const withAngles = ({ alpha, width, height }: Mask, found: readonly number[]): P
   });
   const places = new Float32Array(found.length * 3);
   found.forEach((pixel, i) => {
-    const angle = Math.atan2(b?.[pixel] ?? 0, a?.[pixel] ?? 0) / 2 + Math.PI / 2;
-    places.set([(pixel % width) + 0.5, Math.floor(pixel / width) + 0.5, angle], i * 3);
+    const [x, y] = [pixel % mask.width, Math.floor(pixel / mask.width)];
+    const at = Math.floor(y / by) * width + Math.floor(x / by);
+    const angle = Math.atan2(b?.[at] ?? 0, a?.[at] ?? 0) / 2 + Math.PI / 2;
+    places.set([x + 0.5, y + 0.5, angle], i * 3);
   });
   return places;
 };
@@ -113,20 +130,27 @@ export function samplePlaces(mask: Mask, count: number, seed = 7): Places {
   for (let round = 0; round < 24 && found.length < count; round += 1, near *= 0.86) {
     // A grid of cells as wide as the gap: only a place's own cell and those beside it can be near.
     const size = Math.max(1, near);
-    const cells = new Map<number, number[]>();
-    const cell = (x: number, y: number) => Math.floor(y / size) * 4096 + Math.floor(x / size);
-    const put = (pixel: number) => {
+    // One cell more on every side, so those beside a place are always there to look in. Each cell
+    // holds the last place put in it, and each place the one before it: 0 is none.
+    const across = Math.ceil(width / size) + 2;
+    const last = new Uint16Array(across * (Math.ceil(mask.height / size) + 2));
+    const before = new Uint16Array(count + 1);
+    const cell = (x: number, y: number) =>
+      (Math.floor(y / size) + 1) * across + Math.floor(x / size) + 1;
+    const put = (n: number) => {
+      const pixel = found[n] ?? 0;
       const key = cell(pixel % width, Math.floor(pixel / width));
-      const held = cells.get(key);
-      if (held) held.push(pixel);
-      else cells.set(key, [pixel]);
+      before[n + 1] = last[key] ?? 0;
+      last[key] = n + 1;
     };
-    for (const pixel of found) put(pixel);
+    for (let n = 0; n < found.length; n += 1) put(n);
     const free = (pixel: number) => {
       const [x, y] = [pixel % width, Math.floor(pixel / width)];
-      for (let dy = -1; dy <= 1; dy += 1)
-        for (let dx = -1; dx <= 1; dx += 1)
-          for (const other of cells.get(cell(x, y) + dy * 4096 + dx) ?? []) {
+      const middle = cell(x, y);
+      for (let row = middle - across; row <= middle + across; row += across)
+        for (let key = row - 1; key <= row + 1; key += 1)
+          for (let n = last[key] ?? 0; n > 0; n = before[n] ?? 0) {
+            const other = found[n - 1] ?? 0;
             const [ox, oy] = [(other % width) - x, Math.floor(other / width) - y];
             if (ox * ox + oy * oy < near * near) return false;
           }
@@ -138,7 +162,7 @@ export function samplePlaces(mask: Mask, count: number, seed = 7): Places {
         if (found.length >= (list === outline ? most : count)) break;
         if (!free(pixel)) continue;
         found.push(pixel);
-        put(pixel);
+        put(found.length - 1);
       }
     if (near <= 1) break;
   }

@@ -30,7 +30,7 @@ export default function drawStill(canvas: HTMLCanvasElement, look: GlobeLook, vi
   const host = canvas.parentElement ?? canvas;
   const [dotInk, arcInk, ground] = (
     readQuietColors(host, [look.dotColor, look.arcColor, "var(--background)"]) ?? []
-  ).map((parts) => parts.map(hex).join(""));
+  ).map((parts) => parts.slice(0, 3).map(hex).join(""));
   const ink = (color: string | undefined, alpha: number) =>
     `#${color ?? "000000"}${hex(alpha * 255)}`;
   const radius = view.radius(width, height);

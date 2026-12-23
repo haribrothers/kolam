@@ -28,11 +28,13 @@ export interface KolamShared {
 
 const degrees = Math.PI / 180;
 const lens = 30;
+/** Pieces along the line: more than this can't be told apart. */
+const rings = 1000;
 /** How bright the room is for each material: flour gives back far more light than metal. */
 const brightness = { rice: 0.5, brass: 0.8, glaze: 0.75 } as const;
 
 export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (stage, first) => {
-  const { scene, camera, renderer, shared, host } = stage;
+  const { scene, camera, renderer, shared, host, plain } = stage;
   const three = await import("three");
   const {
     BufferAttribute,
@@ -90,7 +92,7 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
   let ribbon: Mesh<BufferGeometry, typeof material> | undefined;
   let tips: Mesh<BufferGeometry, typeof material>[] = [];
   let beads: InstanceType<typeof InstancedMesh> | undefined;
-  let line: KolamLine = kolamLine(first.pattern);
+  let line: KolamLine = kolamLine(first.pattern, rings);
   let shape: RibbonShape = ribbonShape(line, first);
   let height = heights(line, shape);
   /** The kolam's outermost points, as a distance and an angle, one for each way it faces. */
@@ -100,10 +102,11 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
 
   const sun = new DirectionalLight();
   sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  // Half the size with half the blur is as soft, and a small part of the work for each frame.
+  sun.shadow.mapSize.setScalar(plain ? 256 : 512);
   // Wide and soft, as from a window: the further a strand is from the ground, the softer it is.
-  sun.shadow.radius = 9;
-  sun.shadow.blurSamples = 20;
+  sun.shadow.radius = plain ? 2.25 : 4.5;
+  sun.shadow.blurSamples = plain ? 6 : 12;
   sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.006;
   Object.assign(sun.shadow.camera, { left: -1.6, right: 1.6, top: 1.6, bottom: -1.6, far: 6 });
@@ -145,7 +148,7 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
   };
 
   const build = (look: Kolam3DLook) => {
-    line = kolamLine(look.pattern);
+    line = kolamLine(look.pattern, rings);
     shape = ribbonShape(line, look);
     height = heights(line, shape);
     const made = buildRibbon(line, shape);
@@ -173,7 +176,8 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
     geometry.setAttribute("uv", new BufferAttribute(made.uv, 2));
     geometry.setIndex(new BufferAttribute(made.index, 1));
     ribbon = new Mesh(geometry, material);
-    ribbon.castShadow = ribbon.receiveShadow = true;
+    ribbon.castShadow = true;
+    ribbon.receiveShadow = !plain;
     const { tip } = makeTip(made.position, made.normal);
     tips = [new Mesh(tip, material), new Mesh(tip, material)];
     for (const end of tips) {
@@ -189,7 +193,7 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
     }
     const count = line.dots.length / 2;
     beads = new InstancedMesh(
-      new SphereGeometry(1, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+      new SphereGeometry(1, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2),
       bead,
       count,
     );
@@ -291,10 +295,10 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
       material.anisotropy = 0;
       if (next.material === "rice") {
         material.roughness = 0.94;
-        material.sheen = 0.7;
+        material.sheen = plain ? 0 : 0.7;
         material.sheenRoughness = 0.7;
         material.sheenColor.copy(color).lerp(lights.tint, 0.35).multiplyScalar(0.5);
-        material.bumpMap = grain;
+        material.bumpMap = plain ? null : grain;
         material.bumpScale = 1.6;
       } else if (next.material === "brass") {
         // Metal's own colour is what it reflects.

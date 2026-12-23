@@ -826,6 +826,7 @@ export function SphereGallery(props: SphereGalleryProps) {
       data-mode={mode}
       data-state={stands ? "still" : state}
       data-still={stands ? "" : undefined}
+      data-fallback={state === "failed" ? "" : undefined}
       data-settled={settled ? "" : undefined}
       data-playing={running ? "" : undefined}
       className={styles.root({ className })}

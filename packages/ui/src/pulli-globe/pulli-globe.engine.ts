@@ -335,7 +335,7 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
   add(0, square, material(rimVertex, rimFragment, { uInk: ink.arcs, uBody: ink.dots }));
   const dots = add(
     1,
-    many(square),
+    new BufferGeometry(),
     material(dotVertex, dotFragment, { uInk: ink.dots, uSize: dotSize }),
   );
   const arcs = add(2, many(ribbon), material(arcVertex, arcFragment, { uInk: ink.arcs }));
@@ -365,7 +365,28 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
     const key = `${apart}|${look.landOnly}`;
     if (key === spread) return;
     spread = key;
-    fill(dots, { aDot: [4, spreadDots(apart, look.landOnly)] });
+    // Thousands of small squares go faster as one shape than as a copy each.
+    const each = spreadDots(apart, look.landOnly);
+    const corners = each.length;
+    const position = new Float32Array(corners * 3);
+    const place = new Float32Array(corners * 4);
+    const index = new Uint32Array(corners * 1.5);
+    for (let corner = 0; corner < corners; corner++) {
+      const dot = corner >> 2;
+      position.set([(corner & 1) - 0.5, ((corner >> 1) & 1) - 0.5], corner * 3);
+      place.set(each.subarray(dot * 4, dot * 4 + 4), corner * 4);
+      if (corner % 4 === 0)
+        index.set(
+          [0, 1, 2, 2, 1, 3].map((by) => corner + by),
+          dot * 6,
+        );
+    }
+    dots.geometry.dispose();
+    dots.geometry = new BufferGeometry()
+      .setAttribute("position", new BufferAttribute(position, 3))
+      .setAttribute("aDot", new BufferAttribute(place, 4))
+      .setIndex(new BufferAttribute(index, 1));
+    dots.visible = corners > 0;
   };
   const place = () => {
     const key = JSON.stringify([look.points, look.arcs, look.arcHeight]);

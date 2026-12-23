@@ -60,6 +60,8 @@ const [light, heavy] = [1, 0.06];
 const mostThrow = 2.6;
 /** The badge's middle turns back before it rises past this, so a throw never leaves the stage. */
 const ceiling = -0.42;
+/** How much its first bounce is held back, and for how many seconds. */
+const [landingDrag, landingTime] = [22, 0.9];
 
 export function createStrap(read: () => StrapSettings): Strap {
   const count = strapPieces + 1;
@@ -76,6 +78,8 @@ export function createStrap(read: () => StrapSettings): Strap {
   let [left, clock, quiet] = [0, 0, 0];
   /** It has dropped in: until then it may be above the stage. */
   let entered = true;
+  /** Seconds left of its landing, when it first drops in. */
+  let landing = 0;
 
   const rest = () => {
     const { length, hang } = read();
@@ -109,6 +113,12 @@ export function createStrap(read: () => StrapSettings): Strap {
     const slow = Math.exp(-(0.12 + damping * 2.6) * dt);
     const cloth = Math.exp(-(2.5 + damping * 5) * dt);
     const drop = fall * gravity * dt * dt;
+    // It lands softly: a hard bounce would sweep the light card up and down like a flash.
+    if (entered && landing > 0) {
+      landing -= dt;
+      const speed = get(now, badge + 1) - get(was, badge + 1);
+      if (speed > 0) was[badge + 1] = get(now, badge + 1) - speed * Math.exp(-landingDrag * dt);
+    }
     // Two slow waves that never line up, so the breeze has no beat.
     const wind =
       breeze * (Math.sin(clock * 0.83) + 0.6 * Math.sin(clock * 1.31 + 1.7)) * 0.11 * dt * dt;
@@ -253,6 +263,7 @@ export function createStrap(read: () => StrapSettings): Strap {
       }
       was.set(now);
       entered = false;
+      landing = landingTime;
       turn = side * Math.PI + 0.9 * Math.sign(sideways || 1);
       quiet = 0;
     },

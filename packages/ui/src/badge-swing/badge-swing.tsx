@@ -160,6 +160,7 @@ export function BadgeSwing(props: BadgeSwingProps) {
       ref={shareRef(root, ref)}
       data-slot="badge-swing"
       data-still={moves ? undefined : ""}
+      data-fallback={state === "failed" ? "" : undefined}
       data-turned={turned ? "" : undefined}
       className={styles.root({ className })}
     >

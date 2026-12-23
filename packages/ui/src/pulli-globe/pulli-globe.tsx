@@ -142,7 +142,7 @@ export function PulliGlobe(props: PulliGlobeProps) {
       limits: [-steepest, steepest],
       step: Math.PI / 6,
       // It slows under the pointer, and stays where it was asked to look.
-      drift: speeds[speed] * (aim >= 0 || focused >= 0 ? 0 : hovered >= 0 ? 0.12 : 1),
+      drift: stands || aim >= 0 || focused >= 0 ? 0 : speeds[speed] * (hovered >= 0 ? 0.12 : 1),
       draggable: !stands,
     },
     { start: { yaw: view.yaw, tilt: view.tilt }, wake },
@@ -260,6 +260,7 @@ export function PulliGlobe(props: PulliGlobeProps) {
       data-slot="pulli-globe"
       data-state={stands ? "still" : state}
       data-still={stands ? "" : undefined}
+      data-fallback={state === "failed" ? "" : undefined}
       className={styles.root({ className })}
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
         onKeyDown?.(event);

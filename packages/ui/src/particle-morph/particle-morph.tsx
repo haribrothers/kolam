@@ -196,6 +196,7 @@ export function ParticleMorph(props: ParticleMorphProps) {
       ref={shareRef(root, ref)}
       data-slot="particle-morph"
       data-still={stands ? "" : undefined}
+      data-fallback={state === "failed" ? "" : undefined}
       data-active={many ? index : undefined}
       className={styles.root({ className })}
     >

@@ -234,7 +234,10 @@ const pull = (
     spring.speed += ((stiff * (goal - spring.value) - damp * spring.speed) * seconds) / steps;
     spring.value += (spring.speed * seconds) / steps;
   }
-  return Math.abs(goal - spring.value) + Math.abs(spring.speed) > 0.0005;
+  if (Math.abs(goal - spring.value) + Math.abs(spring.speed) > 0.0005) return true;
+  // It ends exactly where it was going, so the same settings always show the same picture.
+  Object.assign(spring, { value: goal, speed: 0 });
+  return false;
 };
 
 export const createModel: CreateDrawing<ModelSettings, ModelShared> = async (stage, first) => {

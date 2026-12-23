@@ -39,6 +39,9 @@ const maskOf = (pen: CanvasRenderingContext2D): Mask => {
   return { alpha, width, height };
 };
 
+/** Lets the page draw and answer between two pieces of work. */
+const breath = () => new Promise((done) => setTimeout(done));
+
 /** From the mask's pixels to px from the middle of the stage. */
 const centred = (places: Places, mask: Mask, scale: number): Places => {
   const out = Float32Array.from(places);
@@ -55,14 +58,16 @@ const shapePlaces = (shape: string, count: number) => {
   const key = `${count} ${shape}`;
   const known = shapes.get(key);
   if (known) return known;
-  const work = load(shape).then((picture) => {
+  const work = load(shape).then(async (picture) => {
     const [wide, tall] = [picture.naturalWidth || 300, picture.naturalHeight || 300];
     const scale = detail / Math.max(wide, tall);
     const pen = penOn(wide * scale, tall * scale);
     if (!pen) return new Float32Array(0);
     pen.drawImage(picture, 0, 0, pen.canvas.width, pen.canvas.height);
     const mask = maskOf(pen);
+    await breath();
     const places = samplePlaces(mask, count);
+    await breath();
     // The empty margin round a drawing doesn't count: what is drawn is centred and fills the stage.
     let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];
     for (let i = 0; i < places.length; i += 3) {

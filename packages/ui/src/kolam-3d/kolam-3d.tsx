@@ -152,6 +152,7 @@ export function Kolam3D(props: Kolam3DProps) {
       ref={shareRef(root, ref)}
       data-slot="kolam-3d"
       data-still={still ? "" : undefined}
+      data-fallback={state === "failed" ? "" : undefined}
       className={styles.root({ className })}
     >
       <div

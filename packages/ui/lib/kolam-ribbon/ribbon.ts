@@ -82,9 +82,9 @@ function drawnOut(list: Float64Array, reach: number): Float64Array {
 /** Points round the band's edge, flat above and below and rounded at the sides, with normals. */
 function outline(width: number, thickness: number) {
   const corner = Math.min(thickness / 2, width / 2);
-  const steps = 6;
   const round: { x: number; y: number; nx: number; ny: number }[] = [];
-  const add = (cx: number, cy: number, from: number) => {
+  // Its upper corners are what the light plays on; the lower ones hardly show.
+  const add = (cx: number, cy: number, from: number, steps: number) => {
     for (let i = 0; i <= steps; i += 1) {
       const angle = from + (i / steps) * (Math.PI / 2);
       const [nx, ny] = [Math.cos(angle), Math.sin(angle)];
@@ -92,10 +92,10 @@ function outline(width: number, thickness: number) {
     }
   };
   const [side, top] = [width / 2 - corner, thickness / 2 - corner];
-  add(side, top, 0);
+  add(side, top, 0, 4);
   // The top is a shallow dome rather than a flat plane, so light travels over it as it turns.
   const crown = Math.min(thickness * 0.3, width * 0.09);
-  for (const share of [0.85, 0.6, 0.3, 0, -0.3, -0.6, -0.85]) {
+  for (const share of [0.75, 0.38, 0, -0.38, -0.75]) {
     const lean = (share * crown * 2) / (side || 1);
     const length = Math.hypot(lean, 1);
     round.push({
@@ -105,9 +105,9 @@ function outline(width: number, thickness: number) {
       ny: 1 / length,
     });
   }
-  add(-side, top, Math.PI / 2);
-  add(-side, -top, Math.PI);
-  add(side, -top, Math.PI * 1.5);
+  add(-side, top, Math.PI / 2, 4);
+  add(-side, -top, Math.PI, 2);
+  add(side, -top, Math.PI * 1.5, 2);
   return round;
 }
 

@@ -26,6 +26,8 @@ export interface Stage<Shared = undefined> {
   readonly width: number;
   readonly height: number;
   readonly ratio: number;
+  /** This browser draws without a graphics card: leave out what costs much and shows little. */
+  readonly plain: boolean;
   /** What the component and its scene both hold, such as the turn of the view. */
   shared: Shared;
   /** Any CSS colour, `var(--accent)` too, as the theme shows it now. */
@@ -62,6 +64,18 @@ export type StageState = "waiting" | "ready" | "failed";
 const mostPixels = 2;
 
 const pixels = () => Math.min(mostPixels, Math.max(1, window.devicePixelRatio || 1));
+
+let plainly: boolean | undefined;
+/** Whether this browser works out its pictures on the processor. It is asked once a page. */
+const drawsPlainly = (): boolean => {
+  if (plainly !== undefined) return plainly;
+  const context = document.createElement("canvas").getContext("webgl");
+  const told = context?.getExtension("WEBGL_debug_renderer_info");
+  const name = told ? context?.getParameter(told.UNMASKED_RENDERER_WEBGL) : "";
+  context?.getExtension("WEBGL_lose_context")?.loseContext();
+  plainly = /swiftshader|llvmpipe|software|basic render/i.test(String(name));
+  return plainly;
+};
 
 /** Calls `onChange` when the theme, the mode or the contrast around `host` changes. */
 export const watchTheme = (host: HTMLElement, onChange: () => void): (() => void) => {
@@ -140,7 +154,10 @@ const startStage = async <S, Shared>(
   const canvas = document.createElement("canvas");
   canvas.setAttribute("aria-hidden", "true");
   Object.assign(canvas.style, { display: "block", width: "100%", height: "100%" });
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  // Smooth edges cost a browser that draws without a graphics card most of its time, so there the
+  // scene goes without them.
+  const plain = drawsPlainly();
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: !plain });
   if (!context) return undefined;
   const giveBack = () => context.getExtension("WEBGL_lose_context")?.loseContext();
   const [create, three] = await Promise.all([load(), import("three")]).catch((problem) => {
@@ -208,6 +225,7 @@ const startStage = async <S, Shared>(
     get ratio() {
       return size.ratio;
     },
+    plain,
     shared,
     colorOf(css) {
       const [r, g, b] = readQuietColors(layer, [css])?.[0] ?? [127, 127, 127];
