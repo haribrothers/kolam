@@ -61,6 +61,10 @@ export const navCode: Readonly<Record<string, Extra>> = {
       .join("\n")}\n]`,
     fixed: ["items={items}"],
   },
+  "pulli-trail": {
+    declarations: `const images = [\n${content.opening.photos.map((one) => `  ${quoted(one)},`).join("\n")}\n]`,
+    fixed: ["images={images}"],
+  },
   "pulli-reveal": {
     declarations: "",
     fixed: [

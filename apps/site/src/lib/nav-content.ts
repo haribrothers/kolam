@@ -81,6 +81,14 @@ export const story = {
   pictureAlt: "Fern leaves in the potter's yard",
 };
 
+/** The opening of the house's page, for the pointer to play over. */
+export const opening = {
+  heading: "Rooms by the shore",
+  text: "Six rooms under the banyan, two minutes from the water.",
+  action: "Book a room",
+  photos: ["shore", "room", "cliffs", "fern", "tram", "aurora"].map(photo),
+};
+
 /** What comes out of the dots: a photo from the journal, and the one it can give way to. */
 export const print = {
   image: "snow-leopard",

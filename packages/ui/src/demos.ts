@@ -133,6 +133,7 @@ import { PulliLoaderDemo } from "./pulli-loader/pulli-loader.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
 import { PulliRevealDemo } from "./pulli-reveal/pulli-reveal.demo";
+import { PulliTrailDemo } from "./pulli-trail/pulli-trail.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
@@ -330,6 +331,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "pulli-network": PulliNetworkDemo,
   "pulli-relief": PulliReliefDemo,
   "pulli-reveal": PulliRevealDemo,
+  "pulli-trail": PulliTrailDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "rain-ripples": RainRipplesDemo,

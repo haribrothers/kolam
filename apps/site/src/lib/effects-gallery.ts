@@ -699,6 +699,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "pointer",
   },
   {
+    name: "pulli-trail",
+    title: "Pulli trail",
+    description: "Dots that trail the pointer and join into a kolam line, and ten more followers.",
+    family: "pointer",
+  },
+  {
     name: "pulli-reveal",
     title: "Pulli reveal",
     description: "A photo printed in dots that swell under the pointer until they join into it.",

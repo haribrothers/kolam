@@ -8,6 +8,7 @@ import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
 import { PulliReveal } from "@internal/ui/components/pulli-reveal";
+import { PulliTrail } from "@internal/ui/components/pulli-trail";
 import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { type ReactNode, useState } from "react";
 import type { ControlValues } from "@/lib/live-playground/controls";
@@ -176,6 +177,21 @@ function JournalPage({ values }: { values: ControlValues }) {
   );
 }
 
+/** The opening of a page, with the trail over it. */
+function OpeningPage({ values }: { values: ControlValues }) {
+  const { opening } = content;
+  return (
+    <section className="relative flex h-96 w-full max-w-3xl flex-col items-center justify-center gap-4 overflow-hidden rounded-card border border-border bg-background p-6 text-center">
+      <p className="m-0 text-balance font-semibold text-3xl text-foreground tracking-tight">
+        {opening.heading}
+      </p>
+      <p className="m-0 max-w-xs text-balance text-muted-foreground">{opening.text}</p>
+      <Button>{opening.action}</Button>
+      <PulliTrail {...values} images={opening.photos} />
+    </section>
+  );
+}
+
 /** A phone-sized page to scroll, whose header or tabs get out of the way. */
 export function GuidePage({
   options = {},
@@ -264,6 +280,7 @@ export const navSamples: Readonly<Record<string, (values: ControlValues) => Reac
       />
     </HouseHero>
   ),
+  "pulli-trail": (values) => <OpeningPage values={values} />,
   "pulli-reveal": (values) => (
     // With the scroll trigger there is room above and below, so it can be scrolled into the middle.
     <div className={`w-full max-w-2xl ${values.trigger === "scroll" ? "py-72" : ""}`}>

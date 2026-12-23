@@ -39,6 +39,10 @@ import {
 import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
 import { controlsByEffect as pulliRevealControls } from "@internal/ui/pulli-reveal-looks";
+import {
+  controlsByStyle as pulliTrailControls,
+  homes as pulliTrailHomes,
+} from "@internal/ui/pulli-trail-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
@@ -135,6 +139,11 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       stages: "slow-kiln",
     },
     controls: pulliRevealControls,
+  },
+  "pulli-trail": {
+    prop: "style",
+    presets: pulliTrailHomes,
+    controls: pulliTrailControls,
   },
   "zoom-lens": {
     prop: "style",

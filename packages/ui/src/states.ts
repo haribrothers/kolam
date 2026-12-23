@@ -131,6 +131,7 @@ import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
 import { PulliRevealStates } from "./pulli-reveal/pulli-reveal.states";
+import { PulliTrailStates } from "./pulli-trail/pulli-trail.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
@@ -328,6 +329,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "pulli-network": PulliNetworkStates,
   "pulli-relief": PulliReliefStates,
   "pulli-reveal": PulliRevealStates,
+  "pulli-trail": PulliTrailStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "rain-ripples": RainRipplesStates,

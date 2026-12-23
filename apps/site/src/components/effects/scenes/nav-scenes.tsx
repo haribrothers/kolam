@@ -6,6 +6,7 @@ import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
 import { PulliReveal } from "@internal/ui/components/pulli-reveal";
+import { PulliTrail } from "@internal/ui/components/pulli-trail";
 import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
@@ -113,6 +114,28 @@ function NavPillScene({ playing }: SceneProps) {
 }
 
 const apps = content.apps.map(({ icon, ...app }) => ({ ...app, icon: <Icon name={icon} /> }));
+
+/** The opening of a page, with the pointer drawing a kolam over it. */
+function PulliTrailScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "section",
+    playing,
+    (time) => [0.5 + 0.36 * Math.cos(time * 9.4), 0.5 + 0.26 * Math.sin(time * 18.8)],
+    3600,
+  );
+  return (
+    <div ref={box} className="absolute inset-0">
+      <section className="relative flex size-full items-center justify-center">
+        <p className="m-0 font-semibold text-foreground text-xl tracking-tight">
+          {content.opening.heading}
+        </p>
+        <PulliTrail length={1} />
+      </section>
+    </div>
+  );
+}
 
 /** A photo in dots, with the pointer drawing it out of them. */
 function PulliRevealScene({ playing }: SceneProps) {
@@ -262,5 +285,6 @@ export const navScenes: Readonly<Record<string, GalleryScene>> = {
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },
   "pulli-reveal": { Scene: PulliRevealScene, plays: 3800 },
+  "pulli-trail": { Scene: PulliTrailScene, plays: 3600 },
   "zoom-lens": { Scene: ZoomLensScene, plays: 4200 },
 };
