@@ -5,6 +5,7 @@ import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
+import { PulliReveal } from "@internal/ui/components/pulli-reveal";
 import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
@@ -112,6 +113,30 @@ function NavPillScene({ playing }: SceneProps) {
 }
 
 const apps = content.apps.map(({ icon, ...app }) => ({ ...app, icon: <Icon name={icon} /> }));
+
+/** A photo in dots, with the pointer drawing it out of them. */
+function PulliRevealScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=pulli-reveal]",
+    playing,
+    (time) => [0.52 - 0.3 * Math.sin(time * 6.3), 0.48 + 0.22 * Math.sin(time * 12.6)],
+    3800,
+  );
+  return (
+    <div ref={box} className="absolute inset-0">
+      <PulliReveal
+        src={photo(content.print.image)}
+        alt=""
+        cell={5}
+        radius={80}
+        tabIndex={-1}
+        className="size-full rounded-none"
+      />
+    </div>
+  );
+}
 
 /** The front desk's bar, with the pointer going along it. */
 function MagnifyBarScene({ playing }: SceneProps) {
@@ -236,5 +261,6 @@ export const navScenes: Readonly<Record<string, GalleryScene>> = {
   "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },
+  "pulli-reveal": { Scene: PulliRevealScene, plays: 3800 },
   "zoom-lens": { Scene: ZoomLensScene, plays: 4200 },
 };

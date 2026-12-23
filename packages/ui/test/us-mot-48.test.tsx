@@ -38,6 +38,7 @@ const needs: Record<string, Props> = {
   "glow-card": { children: "Card" },
   marquee: { children: "Item" },
   "zoom-lens": { children: "Text" },
+  "pulli-reveal": { src: "/hills.webp", alt: "Hills" },
   "magnify-bar": { items: [{ label: "Mail", icon: "M" }] },
   "marquee-menu": { items: [{ label: "Stays", href: "#stays" }] },
   "menu-overlay": { links: [{ label: "Stays", href: "#stays" }] },

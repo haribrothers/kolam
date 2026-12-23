@@ -492,6 +492,7 @@ export const componentSystem: Record<string, SystemRow> = {
   },
   "hide-on-scroll": { note: "A hook: it moves the header it is given." },
   "zoom-lens": { note: "Its corners are the ones its content is given; the lens is round." },
+  "pulli-reveal": { corners: [[s("pulli-reveal"), "card"]] },
   "marquee-menu": { corners: [[`${s("marquee-menu")} a`, "control"]] },
   "menu-overlay": { note: "Its bar is fully rounded, and the open menu fills the page." },
   "nav-pill": { note: "The bar, its links and its pill are fully rounded." },

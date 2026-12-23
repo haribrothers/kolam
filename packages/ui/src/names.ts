@@ -131,6 +131,7 @@ export const componentNames = [
   "pulli-loader",
   "pulli-network",
   "pulli-relief",
+  "pulli-reveal",
   "questionnaire",
   "radio-group",
   "rain-ripples",

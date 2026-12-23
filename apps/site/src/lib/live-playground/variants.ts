@@ -38,6 +38,7 @@ import {
 } from "@internal/ui/perspective-grid-looks";
 import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
+import { controlsByEffect as pulliRevealControls } from "@internal/ui/pulli-reveal-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
@@ -123,6 +124,17 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "style",
     presets: { list: "silk-screens", bubbles: "river-pebbles", cards: "spice-box" },
     controls: menuOverlayControls,
+  },
+  "pulli-reveal": {
+    prop: "effect",
+    presets: {
+      pulli: "threshold-dots",
+      stipple: "rice-flour",
+      pixel: "mosaic-floor",
+      blur: "monsoon-glass",
+      stages: "slow-kiln",
+    },
+    controls: pulliRevealControls,
   },
   "zoom-lens": {
     prop: "style",

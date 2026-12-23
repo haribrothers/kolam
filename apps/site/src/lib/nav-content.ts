@@ -81,6 +81,14 @@ export const story = {
   pictureAlt: "Fern leaves in the potter's yard",
 };
 
+/** What comes out of the dots: a photo from the journal, and the one it can give way to. */
+export const print = {
+  image: "snow-leopard",
+  alt: "A snow leopard looking straight ahead",
+  next: "fern",
+  nextAlt: "Fern leaves in deep shade",
+};
+
 /** A long page to scroll, for the header that gets out of its way. */
 export const guide = {
   heading: "A slow week on the shore",

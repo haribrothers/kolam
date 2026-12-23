@@ -7,6 +7,7 @@ import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
+import { PulliReveal } from "@internal/ui/components/pulli-reveal";
 import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { type ReactNode, useState } from "react";
 import type { ControlValues } from "@/lib/live-playground/controls";
@@ -262,6 +263,19 @@ export const navSamples: Readonly<Record<string, (values: ControlValues) => Reac
         onPick={(_, event) => event.preventDefault()}
       />
     </HouseHero>
+  ),
+  "pulli-reveal": (values) => (
+    // With the scroll trigger there is room above and below, so it can be scrolled into the middle.
+    <div className={`w-full max-w-2xl ${values.trigger === "scroll" ? "py-72" : ""}`}>
+      <PulliReveal
+        {...values}
+        src={photo(content.print.image)}
+        alt={content.print.alt}
+        swapSrc={photo(content.print.next)}
+        swapAlt={content.print.nextAlt}
+        className="aspect-4/3"
+      />
+    </div>
   ),
   "zoom-lens": (values) => <JournalPage values={values} />,
 };

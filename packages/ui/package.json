@@ -83,6 +83,7 @@
     "./nav-pill-looks": "./src/nav-pill/looks.ts",
     "./menu-overlay-looks": "./src/menu-overlay/looks.ts",
     "./zoom-lens-looks": "./src/zoom-lens/looks.ts",
+    "./pulli-reveal-looks": "./src/pulli-reveal/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

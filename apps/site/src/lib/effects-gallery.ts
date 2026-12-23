@@ -698,6 +698,12 @@ export const galleryEffects: GalleryEffect[] = [
     description: "A lens that enlarges the picture under the pointer, or a bead of clear glass.",
     family: "pointer",
   },
+  {
+    name: "pulli-reveal",
+    title: "Pulli reveal",
+    description: "A photo printed in dots that swell under the pointer until they join into it.",
+    family: "pointer",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */

@@ -61,6 +61,15 @@ export const navCode: Readonly<Record<string, Extra>> = {
       .join("\n")}\n]`,
     fixed: ["items={items}"],
   },
+  "pulli-reveal": {
+    declarations: "",
+    fixed: [
+      `src=${quoted(content.photo(content.print.image))}`,
+      `alt=${quoted(content.print.alt)}`,
+      `swapSrc=${quoted(content.photo(content.print.next))}`,
+      `swapAlt=${quoted(content.print.nextAlt)}`,
+    ],
+  },
   "zoom-lens": {
     declarations: "",
     fixed: [
