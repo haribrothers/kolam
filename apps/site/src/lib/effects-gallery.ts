@@ -392,6 +392,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["pointer"],
   },
   {
+    name: "helix-gallery",
+    title: "Helix gallery",
+    description: "Pictures climb a spiral past you, by themselves, by hand or as the page scrolls.",
+    family: "carousels",
+    tags: ["3d", "drag", "scroll"],
+  },
+  {
     name: "scroll-progress",
     title: "Scroll progress",
     description: "A thin line that grows as people read, on its own or through pulli dots.",

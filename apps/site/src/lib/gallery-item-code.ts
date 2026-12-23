@@ -54,6 +54,10 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("prints", content.prints),
     fixed: ["items={prints}", 'label="Prints for sale"'],
   },
+  "helix-gallery": {
+    declarations: list("walks", content.album),
+    fixed: ["items={walks}", 'label="A year of walks"'],
+  },
   "scroll-progress": { fixed: [] },
   "sticky-reveal": {
     declarations: list("steps", content.staySteps),

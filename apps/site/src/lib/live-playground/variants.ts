@@ -22,6 +22,7 @@ import { controlsByStyle as folderControls } from "@internal/ui/folder-open-look
 import { controlsByLight } from "@internal/ui/glow-card-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
+import { controlsByMove as helixControls } from "@internal/ui/helix-gallery-looks";
 import { controlsByTransition as morphControls } from "@internal/ui/image-morph-looks";
 import {
   controlsByStyle as imageRippleControls,
@@ -434,6 +435,11 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     presets: {},
     controls: {},
     onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
+  "helix-gallery": {
+    prop: "move",
+    presets: {},
+    controls: helixControls,
   },
   orbit: {
     prop: "path",

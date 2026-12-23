@@ -3,6 +3,7 @@
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
+import { HelixGallery } from "@internal/ui/components/helix-gallery";
 import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
@@ -113,6 +114,24 @@ function Scrolled({ over, title, children }: Omit<TitledProps, "top">) {
   );
 }
 
+/** The spiral in the middle of the preview, or with a page to scroll where the scroll moves it. */
+function Album(values: ControlValues) {
+  const scrolls =
+    values.move === "scroll" ||
+    values.move === "all" ||
+    (values.move === undefined && values.preset === "wide-well");
+  const spiral = (className: string) => (
+    <HelixGallery {...values} items={content.album} label="A year of walks" className={className} />
+  );
+  return scrolls ? (
+    <Scrolled over="Photo journal" title="A year of walks">
+      {spiral("h-140")}
+    </Scrolled>
+  ) : (
+    <div className="flex h-full min-h-120 w-full flex-col py-6">{spiral("min-h-0 flex-1")}</div>
+  );
+}
+
 export const gallerySamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "ring-carousel": (values) => (
     <Titled over="Photo journal" title="A year of walks">
@@ -150,6 +169,7 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
     <ExpandingRow {...values} items={content.houses} label="Houses to stay in" />
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
+  "helix-gallery": (values) => <Album {...values} />,
   "scroll-progress": (values) => <Article {...values} />,
   "sticky-reveal": (values) => (
     <Scrolled over="Laterite Stays" title="How a stay works">

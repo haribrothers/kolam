@@ -1,0 +1,24 @@
+{
+  "name": "helix-gallery",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Helix gallery",
+  "summary": "Pictures that climb a spiral seen from the front: the nearest is the largest and sharpest, the others pass behind it, and the top and the bottom fade and blur away. It moves by itself, with a drag, with the page's scroll or all three ways, in CSS 3D.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon", "rail"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["3d", "drag", "scroll"],
+    "reducedMotion": "The spiral stands still, and Previous and Next change its cards with a short fade.",
+    "keywords": ["spiral", "helix", "3d gallery", "staircase", "scroll gallery", "photos"]
+  },
+  "accessibility": [
+    "It is a named carousel. Tab reaches the spiral, where the arrow keys move it a card at a time and Home and End go to the first and last card. The Previous and Next buttons do the same.",
+    "The cards on the spiral are hidden from screen readers. A plain list of the pictures, in order, stands in for them.",
+    "When someone moves it, the card that comes to the front is announced politely, such as \"3 of 8: A tram on a hill street\". While it moves by itself or with the page's scroll it stays quiet.",
+    "While it moves by itself a Pause button shows. It also waits under the pointer, with keyboard focus inside, off screen and in a hidden tab.",
+    "Dragging is an extra way to move it. A finger that moves up or down still scrolls the page.",
+    "With reduced motion on, the spiral stands still, and the buttons and keys change its cards with a short fade."
+  ]
+}

@@ -18,6 +18,15 @@ export const walks = [
   { src: photo("aurora"), alt: "A cabin under the aurora", caption: "The last night" },
 ] as const;
 
+/** The same year with the days at home, for the galleries that show more pictures at once. */
+export const album = [
+  ...walks.slice(0, 3),
+  { src: photo("room"), alt: "A living room with a sofa", caption: "Home between trains" },
+  ...walks.slice(3, 7),
+  { src: photo("portrait"), alt: "A smiling designer", caption: "Anjali, who drew the maps" },
+  ...walks.slice(7),
+] as const;
+
 /** This month's records at a small shop, for the cover rail. */
 export const records = [
   { src: photo("fern"), alt: "A fern unfurling in a forest", caption: "Green Room, Tara Bose" },

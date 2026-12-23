@@ -72,6 +72,7 @@ export const componentNames = [
   "glow-orb",
   "glyph-field",
   "grain",
+  "helix-gallery",
   "hide-on-scroll",
   "hold-to-confirm",
   "horizontal-scroll",

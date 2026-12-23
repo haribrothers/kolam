@@ -71,6 +71,7 @@ import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
+import { HelixGalleryStates } from "./helix-gallery/helix-gallery.states";
 import { HideOnScrollStates } from "./hide-on-scroll/hide-on-scroll.states";
 import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
 import { HorizontalScrollStates } from "./horizontal-scroll/horizontal-scroll.states";
@@ -283,6 +284,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbStates,
   "glyph-field": GlyphFieldStates,
   grain: GrainStates,
+  "helix-gallery": HelixGalleryStates,
   "hide-on-scroll": HideOnScrollStates,
   "hold-to-confirm": HoldToConfirmStates,
   "horizontal-scroll": HorizontalScrollStates,
