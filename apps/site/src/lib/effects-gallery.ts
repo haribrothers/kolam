@@ -680,6 +680,12 @@ export const galleryEffects: GalleryEffect[] = [
     description: "Big rows of links with a running strip that flows to the one you point at.",
     family: "navigation",
   },
+  {
+    name: "magnify-bar",
+    title: "Magnify bar",
+    description: "A bar of icons that grow toward the pointer while their neighbours make room.",
+    family: "pointer",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */

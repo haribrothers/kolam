@@ -1,5 +1,7 @@
 "use client";
 
+import { Icon } from "@internal/ui/components/icon";
+import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
@@ -107,6 +109,26 @@ function NavPillScene({ playing }: SceneProps) {
   );
 }
 
+const apps = content.apps.map(({ icon, ...app }) => ({ ...app, icon: <Icon name={icon} /> }));
+
+/** The front desk's bar, with the pointer going along it. */
+function MagnifyBarScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=magnify-bar]",
+    playing,
+    (time) => [0.62 - 0.45 * Math.sin(time * Math.PI * 2), 0.5],
+    3600,
+  );
+  return (
+    <Stage box={box}>
+      <img src={photo("mountains")} alt="" className="absolute inset-0 size-full object-cover" />
+      <MagnifyBar items={apps} itemSize={36} gap={6} reach={130} labels={false} />
+    </Stage>
+  );
+}
+
 /** The house's pages as rows, with the pointer going down them. */
 function MarqueeMenuScene({ playing }: SceneProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -157,6 +179,7 @@ function MenuOverlayScene({ playing }: SceneProps) {
 }
 
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "magnify-bar": { Scene: MagnifyBarScene, plays: 3600 },
   "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },

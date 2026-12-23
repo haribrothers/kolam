@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { Icon } from "@internal/ui/components/icon";
+import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
@@ -90,7 +92,55 @@ function HouseMenu({ values }: { values: ControlValues }) {
   );
 }
 
+/** A front desk's screen: the guest book's parts as text, and the apps on a bar. */
+function FrontDesk({ values }: { values: ControlValues }) {
+  const [open, setOpen] = useState<readonly string[]>(["Arrivals"]);
+  const [part, setPart] = useState("#breakfast");
+  const upright = values.orientation === "vertical";
+  return (
+    <div
+      className={`relative flex h-96 w-full max-w-3xl gap-6 rounded-card p-5 sm:h-112 ${upright ? "flex-row-reverse items-center justify-between" : "flex-col justify-between"}`}
+    >
+      <img
+        src={photo("mountains")}
+        alt="A rocky peak above a mountain path"
+        className="absolute inset-y-0 start-0 size-full rounded-card object-cover max-sm:-start-2 max-sm:max-w-none max-sm:w-[calc(100%+var(--space-4))]"
+      />
+      <div className="relative w-fit self-start rounded-card bg-surface p-4 shadow-sm">
+        <p className="caption m-0 mb-1 text-muted-foreground">Guest book</p>
+        <MagnifyBar
+          {...values}
+          label="Guest book"
+          items={content.chapters.map((chapter) => ({ ...chapter, active: chapter.href === part }))}
+          onPick={(item, event) => {
+            event.preventDefault();
+            setPart(item.href ?? part);
+          }}
+        />
+      </div>
+      <div className="relative self-center">
+        <MagnifyBar
+          {...values}
+          label="Front desk"
+          items={content.apps.map(({ icon, ...app }) => ({
+            ...app,
+            icon: <Icon name={icon} />,
+            active: open.includes(app.label),
+            onSelect: () =>
+              setOpen((now) =>
+                now.includes(app.label)
+                  ? now.filter((name) => name !== app.label)
+                  : [...now, app.label],
+              ),
+          }))}
+        />
+      </div>
+    </div>
+  );
+}
+
 export const navSamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
+  "magnify-bar": (values) => <FrontDesk values={values} />,
   "marquee-menu": (values) => (
     <div className="w-full max-w-3xl">
       <MarqueeMenu

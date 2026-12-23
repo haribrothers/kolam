@@ -37,6 +37,7 @@ const needs: Record<string, Props> = {
   "side-hover": { children: "Image", content: "Caption" },
   "glow-card": { children: "Card" },
   marquee: { children: "Item" },
+  "magnify-bar": { items: [{ label: "Mail", icon: "M" }] },
   "marquee-menu": { items: [{ label: "Stays", href: "#stays" }] },
   "menu-overlay": { links: [{ label: "Stays", href: "#stays" }] },
   "nav-pill": { links: [{ label: "Stays", href: "#stays" }] },

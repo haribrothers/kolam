@@ -98,6 +98,7 @@ import { LayeredTextStates } from "./layered-text/layered-text.states";
 import { LightCorridorStates } from "./light-corridor/light-corridor.states";
 import { LightPourStates } from "./light-pour/light-pour.states";
 import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
+import { MagnifyBarStates } from "./magnify-bar/magnify-bar.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
 import { MarqueeMenuStates } from "./marquee-menu/marquee-menu.states";
@@ -291,6 +292,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "light-corridor": LightCorridorStates,
   "light-pour": LightPourStates,
   "loom-weave": LoomWeaveStates,
+  "magnify-bar": MagnifyBarStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
   "marquee-menu": MarqueeMenuStates,

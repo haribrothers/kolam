@@ -35,6 +35,17 @@ export const navCode: Readonly<Record<string, Extra>> = {
     declarations: list("links", pick(content.pages, "label", "href")),
     fixed: ["links={links}"],
   },
+  "magnify-bar": {
+    declarations: `const items = [\n${content.apps
+      .map(
+        ({ label, icon, ...app }) =>
+          `  { label: ${quoted(label)}, icon: <Icon name=${quoted(icon)} />, ${Object.entries(app)
+            .map(([key, value]) => `${key}: ${quoted(value)}`)
+            .join(", ")} },`,
+      )
+      .join("\n")}\n]`,
+    fixed: ["items={items}"],
+  },
   "marquee-menu": {
     declarations: list("rows", content.rows),
     fixed: ["items={rows}"],

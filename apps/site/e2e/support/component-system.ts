@@ -487,6 +487,9 @@ export const componentSystem: Record<string, SystemRow> = {
   "tilt-card": { corners: [[`${s("tilt-card")} ${s("card")}`, "card"]] },
   "foil-card": { note: "Takes the corners its radius gives it." },
   "flip-card": { corners: [[`${s("flip-card")} ${s("card")}`, "card"]] },
+  "magnify-bar": {
+    note: "Its icons round their corners by their own size, and show the ring on the tile.",
+  },
   "marquee-menu": { corners: [[`${s("marquee-menu")} a`, "control"]] },
   "menu-overlay": { note: "Its bar is fully rounded, and the open menu fills the page." },
   "nav-pill": { note: "The bar, its links and its pill are fully rounded." },

@@ -59,3 +59,21 @@ export const sections = [
   },
   { ...pages[3], links: [] },
 ] as { label: string; href: string; links: { label: string; href: string }[] }[];
+
+/** What the front desk keeps on its bar. */
+export const apps = [
+  { label: "Arrivals", icon: "calendar", color: "accent", active: true },
+  { label: "Messages", icon: "message", color: "chart-2", badge: 3 },
+  { label: "Orders", icon: "cart", color: "chart-4" },
+  { label: "Photos", icon: "image", color: "chart-3" },
+  { label: "Settings", icon: "settings", color: "foreground" },
+] as const;
+
+/** The parts of the house's guest book, as text links. */
+export const chapters = [
+  { label: "Finding us", href: "#finding-us" },
+  { label: "Breakfast", href: "#breakfast" },
+  { label: "The tides", href: "#tides" },
+  { label: "Walks from here", href: "#walks-from-here" },
+  { label: "Leaving", href: "#leaving" },
+];
