@@ -699,6 +699,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "pointer",
   },
   {
+    name: "logo-light",
+    title: "Logo light",
+    description: "A logo that draws itself on, or is neon, a live current, poured metal or jelly.",
+    family: "pointer",
+  },
+  {
     name: "pulli-trail",
     title: "Pulli trail",
     description: "Dots that trail the pointer and join into a kolam line, and ten more followers.",

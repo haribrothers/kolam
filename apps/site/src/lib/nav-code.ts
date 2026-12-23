@@ -61,6 +61,19 @@ export const navCode: Readonly<Record<string, Extra>> = {
       .join("\n")}\n]`,
     fixed: ["items={items}"],
   },
+  "logo-light": {
+    declarations: `function Seal() {
+  return (
+    <svg viewBox="${content.seal.viewBox}" fill="currentColor">
+      <g fill="none" stroke="currentColor" strokeWidth="9" strokeLinejoin="round">
+${content.seal.lines.map((line) => `        <path d="${line}" />`).join("\n")}
+      </g>
+${content.seal.dots.map(([x, y]) => `      <circle cx="${x}" cy="${y}" r="5.5" />`).join("\n")}
+    </svg>
+  )
+}`,
+    fixed: ["svg={<Seal />}", `label=${quoted(content.house.name)}`, 'className="w-60 text-6xl"'],
+  },
   "pulli-trail": {
     declarations: `const images = [\n${content.opening.photos.map((one) => `  ${quoted(one)},`).join("\n")}\n]`,
     fixed: ["images={images}"],

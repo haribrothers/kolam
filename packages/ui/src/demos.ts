@@ -100,6 +100,7 @@ import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
 import { LayeredTextDemo } from "./layered-text/layered-text.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
 import { LightPourDemo } from "./light-pour/light-pour.demo";
+import { LogoLightDemo } from "./logo-light/logo-light.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MagnifyBarDemo } from "./magnify-bar/magnify-bar.demo";
 import { MarkerDemo } from "./marker/marker.demo";
@@ -298,6 +299,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "layered-text": LayeredTextDemo,
   "light-corridor": LightCorridorDemo,
   "light-pour": LightPourDemo,
+  "logo-light": LogoLightDemo,
   "loom-weave": LoomWeaveDemo,
   "magnify-bar": MagnifyBarDemo,
   marker: MarkerDemo,

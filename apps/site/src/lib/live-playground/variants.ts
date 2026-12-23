@@ -30,6 +30,7 @@ import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
 import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
+import { controlsByStyle as logoLightControls } from "@internal/ui/logo-light-looks";
 import { controlsByStyle as menuOverlayControls } from "@internal/ui/menu-overlay-looks";
 import { controlsByStyle as navPillControls } from "@internal/ui/nav-pill-looks";
 import {
@@ -139,6 +140,18 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       stages: "slow-kiln",
     },
     controls: pulliRevealControls,
+  },
+  "logo-light": {
+    prop: "style",
+    presets: {
+      trace: "pen-stroke",
+      glow: "night-sign",
+      spark: "loose-wire",
+      liquid: "temple-bell",
+      jelly: "milk-sweet",
+      blur: "steamed-window",
+    },
+    controls: logoLightControls,
   },
   "pulli-trail": {
     prop: "style",

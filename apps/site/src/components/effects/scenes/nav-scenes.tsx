@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@internal/ui/components/icon";
+import { LogoLight } from "@internal/ui/components/logo-light";
 import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
@@ -11,7 +12,7 @@ import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/nav-content";
-import { GuidePage } from "../nav-samples";
+import { GuidePage, Seal } from "../nav-samples";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /** The navigation and pointer effects in small product scenes. Each uses the effect's own component. */
@@ -114,6 +115,30 @@ function NavPillScene({ playing }: SceneProps) {
 }
 
 const apps = content.apps.map(({ icon, ...app }) => ({ ...app, icon: <Icon name={icon} /> }));
+
+/** The house's seal as a neon sign, with the pointer going over it. */
+function LogoLightScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=logo-light]",
+    playing,
+    (time) => [0.5 + 0.42 * Math.cos(time * 7.4), 0.5 + 0.42 * Math.sin(time * 7.4)],
+    3400,
+  );
+  return (
+    <div ref={box} className="absolute inset-0 flex items-center justify-center">
+      <LogoLight
+        style="glow"
+        svg={<Seal />}
+        label={content.house.name}
+        intro={false}
+        radius={70}
+        className="w-28"
+      />
+    </div>
+  );
+}
 
 /** The opening of a page, with the pointer drawing a kolam over it. */
 function PulliTrailScene({ playing }: SceneProps) {
@@ -279,6 +304,7 @@ function HideOnScrollScene({ playing }: SceneProps) {
 }
 
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "logo-light": { Scene: LogoLightScene, plays: 3400 },
   "hide-on-scroll": { Scene: HideOnScrollScene, plays: 4200 },
   "magnify-bar": { Scene: MagnifyBarScene, plays: 3600 },
   "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },

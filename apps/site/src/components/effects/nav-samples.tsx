@@ -3,6 +3,7 @@
 import { Button } from "@internal/ui/components/button";
 import { useHideOnScroll } from "@internal/ui/components/hide-on-scroll";
 import { Icon } from "@internal/ui/components/icon";
+import { LogoLight } from "@internal/ui/components/logo-light";
 import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
@@ -30,6 +31,23 @@ export function HouseMark({ className = "size-5" }: { className?: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
+    </svg>
+  );
+}
+
+/** The house's seal, bold enough for metal and jelly to be seen in it. */
+export function Seal() {
+  const { viewBox, lines, dots } = content.seal;
+  return (
+    <svg viewBox={viewBox} aria-hidden="true" fill="currentColor">
+      <g fill="none" stroke="currentColor" strokeWidth="9" strokeLinejoin="round">
+        {lines.map((line) => (
+          <path key={line} d={line} />
+        ))}
+      </g>
+      {dots.map(([x, y]) => (
+        <circle key={`${x} ${y}`} cx={x} cy={y} r="5.5" />
+      ))}
     </svg>
   );
 }
@@ -279,6 +297,16 @@ export const navSamples: Readonly<Record<string, (values: ControlValues) => Reac
         onPick={(_, event) => event.preventDefault()}
       />
     </HouseHero>
+  ),
+  "logo-light": (values) => (
+    <section className="flex h-96 w-full max-w-3xl items-center justify-center overflow-hidden rounded-card border border-border bg-background p-6">
+      <LogoLight
+        {...values}
+        svg={<Seal />}
+        label={values.text ? undefined : content.house.name}
+        className={values.text ? "text-6xl" : "w-60"}
+      />
+    </section>
   ),
   "pulli-trail": (values) => <OpeningPage values={values} />,
   "pulli-reveal": (values) => (

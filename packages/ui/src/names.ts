@@ -99,6 +99,7 @@ export const componentNames = [
   "layered-text",
   "light-corridor",
   "light-pour",
+  "logo-light",
   "loom-weave",
   "magnify-bar",
   "marker",

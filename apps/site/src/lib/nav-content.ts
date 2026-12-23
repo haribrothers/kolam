@@ -89,6 +89,21 @@ export const opening = {
   photos: ["shore", "room", "cliffs", "fern", "tram", "aurora"].map(photo),
 };
 
+/** The house's seal: two lines that loop round four dots, as a doorstep kolam does. */
+export const seal = {
+  viewBox: "-50 -50 100 100",
+  lines: [
+    "M0 -20C12 -32 15 -44 28 -44C38 -44 44 -38 44 -28C44 -15 32 -12 20 0L0 20C-12 32 -15 44 -28 44C-38 44 -44 38 -44 28C-44 15 -32 12 -20 0Z",
+    "M0 -20C-12 -32 -15 -44 -28 -44C-38 -44 -44 -38 -44 -28C-44 -15 -32 -12 -20 0L0 20C12 32 15 44 28 44C38 44 44 38 44 28C44 15 32 12 20 0Z",
+  ],
+  dots: [
+    [22, -22],
+    [22, 22],
+    [-22, 22],
+    [-22, -22],
+  ],
+} as const;
+
 /** What comes out of the dots: a photo from the journal, and the one it can give way to. */
 export const print = {
   image: "snow-leopard",

@@ -85,6 +85,7 @@
     "./zoom-lens-looks": "./src/zoom-lens/looks.ts",
     "./pulli-reveal-looks": "./src/pulli-reveal/looks.ts",
     "./pulli-trail-looks": "./src/pulli-trail/looks.ts",
+    "./logo-light-looks": "./src/logo-light/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },
