@@ -77,6 +77,7 @@ import { Bar, Browser, join, Pointer, Terminal, Tick } from "../../scenes/parts"
 import { Wordmark, WordmarkGlyph } from "../wordmarks";
 import { cardScenes } from "./card-scenes";
 import { feedbackScenes } from "./feedback-scenes";
+import { galleryItemScenes } from "./gallery-scenes";
 import { interactionScenes } from "./interaction-scenes";
 import { textScenes } from "./text-scenes";
 
@@ -1036,6 +1037,7 @@ export interface GalleryScene {
 export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   ...cardScenes,
   ...feedbackScenes,
+  ...galleryItemScenes,
   ...interactionScenes,
   ...textScenes,
   // A wave crosses the field and every dot is at rest again.

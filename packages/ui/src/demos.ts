@@ -136,6 +136,7 @@ import { RatingDemo } from "./rating/rating.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
 import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
+import { RingCarouselDemo } from "./ring-carousel/ring-carousel.demo";
 import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
@@ -326,6 +327,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "recurrence-editor": RecurrenceEditorDemo,
   "relief-tiles": ReliefTilesDemo,
   resizable: ResizableDemo,
+  "ring-carousel": RingCarouselDemo,
   "ripple-lines": RippleLinesDemo,
   "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,

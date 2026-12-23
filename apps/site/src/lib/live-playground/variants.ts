@@ -36,6 +36,7 @@ import {
 } from "@internal/ui/perspective-grid-looks";
 import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
+import { controlsByShape as ringShapeControls } from "@internal/ui/ring-carousel-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
@@ -348,6 +349,24 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "layout",
     presets: { pile: "letter-pile", fan: "dealt-hand" },
     controls: deckControls,
+  },
+  "ring-carousel": {
+    prop: "shape",
+    presets: {
+      drum: "gallery-drum",
+      garland: "garland",
+      wheel: "temple-car",
+      courtyard: "courtyard",
+    },
+    controls: ringShapeControls,
+    onlyWith: {
+      speed: { prop: "autoplay", values: ["drift"] },
+      interval: { prop: "autoplay", values: ["step"] },
+      direction: { prop: "autoplay", values: ["drift", "step"] },
+      pauseOnHover: { prop: "autoplay", values: ["drift", "step"] },
+      momentum: { prop: "draggable", values: ["true"] },
+      snap: { prop: "draggable", values: ["true"] },
+    },
   },
   "edge-trace": {
     prop: "style",

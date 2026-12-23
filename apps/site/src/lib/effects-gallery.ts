@@ -342,6 +342,13 @@ export const galleryEffects: GalleryEffect[] = [
     family: "carousels",
   },
   {
+    name: "ring-carousel",
+    title: "Ring carousel",
+    description: "Pictures on a turning drum, garland, wheel or courtyard you can spin by hand.",
+    family: "carousels",
+    tags: ["3d"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

@@ -135,6 +135,7 @@ export const componentNames = [
   "recurrence-editor",
   "relief-tiles",
   "resizable",
+  "ring-carousel",
   "ripple-lines",
   "scan-sweep",
   "scroll-area",

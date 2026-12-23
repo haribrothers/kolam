@@ -10,6 +10,7 @@ import { usePlaygroundState } from "@/components/live-playground/use-playground-
 import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
 import {
+  edgeToEdge,
   effectHints,
   stageSamples,
   withStageSample,
@@ -86,7 +87,7 @@ export function EffectPlayground({
       sample={sample}
       hints={[...effectHints(name, state.applied), ...faint]}
       note={reducedMotionLine(reducedMotion)}
-      layout={background ? "fill" : "centre"}
+      layout={background || edgeToEdge.has(name) ? "fill" : "centre"}
       actions={
         background
           ? (off) => (

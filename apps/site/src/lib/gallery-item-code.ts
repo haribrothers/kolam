@@ -1,0 +1,26 @@
+import * as content from "./gallery-content.ts";
+import type { CodeSource } from "./live-playground/code.ts";
+
+/**
+ * What each carousel's, gallery's and scroll effect's code writes around its controls: the content
+ * its playground shows, read from the content the preview itself uses.
+ */
+
+type Extra = Pick<CodeSource, "declarations" | "fixed" | "children">;
+
+const list = (name: string, rows: readonly object[]) =>
+  `const ${name} = [\n${rows
+    .map(
+      (row) =>
+        `  { ${Object.entries(row)
+          .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
+          .join(", ")} },`,
+    )
+    .join("\n")}\n]`;
+
+export const galleryCode: Readonly<Record<string, Extra>> = {
+  "ring-carousel": {
+    declarations: list("walks", content.walks),
+    fixed: ["items={walks}", 'label="A year of walks"'],
+  },
+};

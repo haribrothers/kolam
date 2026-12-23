@@ -1,4 +1,5 @@
 import { cardCode, stickerCode } from "./card-code.ts";
+import { galleryCode } from "./gallery-item-code.ts";
 import { type CodeSource, componentName } from "./live-playground/code.ts";
 import type { ControlValues, PlaygroundControl } from "./live-playground/controls.ts";
 
@@ -245,6 +246,7 @@ const words = (list: readonly string[]) => `[${list.map((word) => `"${word}"`).j
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   ...cardCode,
+  ...galleryCode,
   marquee: marqueeSamples.logos,
   "beam-lines": joined,
   "colour-wash": behindHero,
@@ -335,6 +337,9 @@ export function withVariantContent(
   if (name !== "card-peel" || values.shape !== "sticker") return source;
   return { ...source, children: undefined, ...stickerCode };
 }
+
+/** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
+export const edgeToEdge: ReadonlySet<string> = new Set(["ring-carousel"]);
 
 /** A line under an effect's controls, such as why its effect can't be seen. */
 export interface ControlHint {

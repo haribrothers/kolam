@@ -134,6 +134,7 @@ import { RatingStates } from "./rating/rating.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
 import { ReliefTilesStates } from "./relief-tiles/relief-tiles.states";
 import { ResizableStates } from "./resizable/resizable.states";
+import { RingCarouselStates } from "./ring-carousel/ring-carousel.states";
 import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
@@ -324,6 +325,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "recurrence-editor": RecurrenceEditorStates,
   "relief-tiles": ReliefTilesStates,
   resizable: ResizableStates,
+  "ring-carousel": RingCarouselStates,
   "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,

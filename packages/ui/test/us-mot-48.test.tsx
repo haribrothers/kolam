@@ -57,6 +57,7 @@ const needs: Record<string, Props> = {
   "beam-lines": { pairs: [] },
   "image-morph": { images: [{ src: "/a.webp", alt: "A" }] },
   "poster-twist": { items: [{ src: "/a.webp", alt: "A" }] },
+  "ring-carousel": { items: [{ src: "/a.webp", alt: "A" }] },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },
