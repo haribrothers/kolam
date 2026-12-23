@@ -89,6 +89,10 @@ const drawingsThatArentIcons: Record<string, number> = {
   // The progress ring, drawn to the value.
   "progress/base-ui.tsx": 1,
   "progress/radix.tsx": 1,
+  // The filter that bends what is under the lens.
+  "zoom-lens/zoom-lens.tsx": 1,
+  // The outlines of a logo's words, for the pen to draw.
+  "logo-light/logo-light.tsx": 1,
 };
 
 const isComponentSource = (file: string) => !/\.(test|demo|states)\.tsx?$/.test(file);

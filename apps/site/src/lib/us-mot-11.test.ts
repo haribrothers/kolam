@@ -105,6 +105,8 @@ describe("US-MOT-11 the effects gallery", () => {
       "Cards",
       "Carousels",
       "Scroll",
+      "Pointer",
+      "Navigation",
       "Showpieces",
     ]);
     const everywhere = (["effects", "backgrounds", "interactions"] as const).flatMap((page) =>

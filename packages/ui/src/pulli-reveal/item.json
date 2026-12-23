@@ -1,0 +1,35 @@
+{
+  "name": "pulli-reveal",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli reveal",
+  "summary": "An image printed in pulli dots that swell under the pointer until they join into the photo. It also comes from a fine dither, springing squares, a blur, or the stages of a picture being made, and can give way to a second image.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "pointer",
+    "tags": ["canvas", "scroll"],
+    "reducedMotion": "Shows the full image, with nothing drawn over it. With a second image, that one shows at once on hover and focus.",
+    "keywords": [
+      "image",
+      "reveal",
+      "halftone",
+      "dots",
+      "dither",
+      "pixels",
+      "blur",
+      "hover",
+      "photo",
+      "print",
+      "generated image"
+    ]
+  },
+  "accessibility": [
+    "The real image, with its alt text, is always in the page; the drawing over it is hidden from screen readers.",
+    "It takes focus, and focus shows the whole image, as hover does.",
+    "On a touch screen and with reduced motion on, the full image shows.",
+    "In stages, only the last word of its status is announced, once.",
+    "It stops while nothing moves, while it is off screen and in a hidden tab."
+  ]
+}

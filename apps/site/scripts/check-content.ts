@@ -152,6 +152,7 @@ export async function checkGallery(root: string, uiRoot: string): Promise<string
     ["text-scenes", "textScenes"],
     ["card-scenes", "cardScenes"],
     ["gallery-scenes", "galleryItemScenes"],
+    ["nav-scenes", "navScenes"],
   ] as const;
   const named = await Promise.all(
     lists.map(async ([file, list]) => {

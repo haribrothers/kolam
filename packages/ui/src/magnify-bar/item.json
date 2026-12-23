@@ -1,0 +1,34 @@
+{
+  "name": "magnify-bar",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Magnify bar",
+  "summary": "A bar of icons that grow toward the pointer while their neighbours make room, with labels, badges and a hop when one starts something. Items without icons become a list of links whose rows slide out as you near them.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["toolbar", "tooltip"],
+  "meta": {
+    "family": "pointer",
+    "tags": [],
+    "reducedMotion": "Icons keep their size and rows stay in place; labels still show.",
+    "keywords": [
+      "toolbar",
+      "launcher",
+      "apps",
+      "icons",
+      "magnify",
+      "zoom",
+      "hover",
+      "tooltip",
+      "badge",
+      "contents"
+    ]
+  },
+  "accessibility": [
+    "The icons are a toolbar: one Tab stop, with the arrow keys, Home and End to move along it.",
+    "The icon with focus grows and shows its label, as the one under the pointer does.",
+    "A badge is part of the item's name, such as \"Mail, 3 unread\", and an open item is marked with aria-current.",
+    "Without icons it is a nav with a list of links, and the current page has aria-current=\"page\".",
+    "On touch screens icons are at least 44 px and don't grow. With reduced motion nothing grows or hops."
+  ]
+}

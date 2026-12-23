@@ -79,6 +79,7 @@ import { cardScenes } from "./card-scenes";
 import { feedbackScenes } from "./feedback-scenes";
 import { galleryItemScenes } from "./gallery-scenes";
 import { interactionScenes } from "./interaction-scenes";
+import { navScenes } from "./nav-scenes";
 import { textScenes } from "./text-scenes";
 
 /**
@@ -1039,6 +1040,7 @@ export const galleryScenes: Readonly<Record<string, GalleryScene>> = {
   ...feedbackScenes,
   ...galleryItemScenes,
   ...interactionScenes,
+  ...navScenes,
   ...textScenes,
   // A wave crosses the field and every dot is at rest again.
   "pulli-field": { Scene: PulliScene, plays: 3000 },

@@ -44,10 +44,10 @@ describe("US-MOT-09 the free effects", () => {
   });
 
   it.each(effects)(
-    "%s is a component that installs @kolamui/motion, off the component index",
+    "%s is a component, or a hook, that installs @kolamui/motion, off the component index",
     (name) => {
       const item = items.find((entry) => entry.name === name);
-      expect(item?.kind).toBe("component");
+      expect(["component", "hook"]).toContain(item?.kind);
       expect(item?.packages).toContain("@kolamui/motion");
       expect(item?.meta?.category).toBeUndefined();
     },

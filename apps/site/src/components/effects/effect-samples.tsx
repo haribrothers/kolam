@@ -81,6 +81,7 @@ import { cardSamples } from "./card-samples";
 import { feedbackSamples } from "./feedback-samples";
 import { gallerySamples } from "./gallery-samples";
 import { interactionSamples } from "./interaction-samples";
+import { navSamples } from "./nav-samples";
 import { textSamples } from "./text-samples";
 import { Wordmark, WordmarkGlyph } from "./wordmarks";
 
@@ -274,6 +275,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   ...feedbackSamples,
   ...gallerySamples,
   ...interactionSamples,
+  ...navSamples,
   ...textSamples,
   "beam-lines": (values) => <Joined values={values} />,
   "colour-wash": behindHero(ColourWash),

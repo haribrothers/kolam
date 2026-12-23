@@ -244,7 +244,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     const dir = path.join(uiSrc, name);
     if (!(await stat(dir)).isDirectory()) continue;
     const item = JSON.parse(await readFile(path.join(dir, "item.json"), "utf8")) as ItemJson;
-    if (item.kind !== "component") continue;
+    if (item.kind !== "component" && item.kind !== "hook") continue;
     folders.push({ name, dir, item, files: (await readdir(dir)).sort() });
   }
 
@@ -261,8 +261,9 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
   const docs: ComponentDoc[] = [];
   for (const { name, dir, item, files } of folders) {
     const examples = await readExamples(name, dir, files, item, problems);
+    const hook = item.kind === "hook";
     const hasRadix = files.includes("radix.tsx");
-    const singleFile = files.includes(`${name}.tsx`);
+    const singleFile = hook || files.includes(`${name}.tsx`);
     const primitives: Primitive[] = hasRadix || singleFile ? ["base-ui", "radix"] : ["base-ui"];
     const summary = item.summary?.trim() ?? "";
     const accessibility = (item.accessibility ?? []).map((note) => note.trim()).filter(Boolean);
@@ -283,7 +284,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       primitives,
       uses: [...(item.uses ?? [])].sort(),
       files: [
-        `components/ui/${name}.tsx`,
+        hook ? `hooks/${name}.ts` : `components/ui/${name}.tsx`,
         ...engineFiles(files, name).map((file) => `components/ui/${file}`),
       ],
       libraries: librariesFor(
@@ -294,7 +295,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       props: readProps(program, uiRoot, name, item.title, dir, files),
       examples: examples.map((example) => ({
         ...example,
-        source: exampleSource(example.raw, name, primitives.includes("radix")),
+        source: exampleSource(example.raw, name, primitives.includes("radix"), hook),
       })),
       accessibility,
       primitiveDocs: await readPrimitiveDocs(name, dir, files),
@@ -443,9 +444,10 @@ export function exampleSource(
   raw: string,
   name: string,
   radix: boolean,
+  hook = false,
 ): ComponentExample["source"] {
   const base = raw
-    .replace(/from "\.\/?"/g, `from "@/components/ui/${name}"`)
+    .replace(/from "\.\/?"/g, `from "@/${hook ? "hooks" : "components/ui"}/${name}"`)
     .replace(/from "\.\.\/\.\.\/lib\/([a-z0-9-]+)\/[a-z0-9-]+"/g, 'from "@/lib/$1"')
     .replace(/from "\.\.\/\.\.\/demo\/icons"/g, 'from "@/components/icons"')
     .replace(/from "\.\.\/([a-z0-9-]+)"/g, 'from "@/components/ui/$1"');
@@ -538,7 +540,8 @@ function readProps(
   files: string[],
 ): ComponentProp[] {
   const checker = program.getTypeChecker();
-  const typeName = `${pascal(name)}Props`;
+  // A component's props, or a hook's options.
+  const typeNames = [`${pascal(name)}Props`, `${pascal(name)}Options`];
   const candidates = ["styles.ts", `${name}.tsx`, "base-ui.tsx"]
     .filter((file) => files.includes(file))
     .map((file) => program.getSourceFile(path.join(dir, file)))
@@ -549,7 +552,7 @@ function readProps(
     for (const statement of file.statements) {
       if (
         (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) &&
-        statement.name.text === typeName
+        typeNames.includes(statement.name.text)
       ) {
         declaration = statement;
         break;

@@ -1,0 +1,33 @@
+{
+  "name": "nav-pill",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Nav pill",
+  "summary": "Links for a site header with a pill that slides to the one you point at and back to the page you are on, turning the label it passes light as it goes. It can fill each link from below or flow between links like a liquid, and it folds into a Menu button when the links don't fit.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["icon"],
+  "meta": {
+    "family": "navigation",
+    "tags": ["pointer"],
+    "reducedMotion": "The pill jumps to its link, with no stretch, bounce or drops.",
+    "keywords": [
+      "navigation",
+      "nav",
+      "menu",
+      "header",
+      "pill",
+      "links",
+      "sliding",
+      "liquid",
+      "tabs"
+    ]
+  },
+  "accessibility": [
+    "It is a nav with a label, and the link to the page you are on has aria-current=\"page\".",
+    "The pill follows keyboard focus as it follows the pointer, and goes back when focus leaves.",
+    "The labels drawn on the pill are copies hidden from screen readers.",
+    "When the links don't fit, a Menu button opens the same list; Escape closes it and gives focus back.",
+    "Links are at least 44 px high on touch screens. With reduced motion the pill jumps."
+  ]
+}

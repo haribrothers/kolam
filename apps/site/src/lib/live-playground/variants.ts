@@ -31,7 +31,10 @@ import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
 import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
+import { controlsByStyle as logoLightControls } from "@internal/ui/logo-light-looks";
 import { controlsByWallMode } from "@internal/ui/marquee-wall-looks";
+import { controlsByStyle as menuOverlayControls } from "@internal/ui/menu-overlay-looks";
+import { controlsByStyle as navPillControls } from "@internal/ui/nav-pill-looks";
 import { controlsByPath } from "@internal/ui/orbit-looks";
 import {
   controlsByShape as gridControls,
@@ -39,11 +42,17 @@ import {
 } from "@internal/ui/perspective-grid-looks";
 import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
+import { controlsByEffect as pulliRevealControls } from "@internal/ui/pulli-reveal-looks";
+import {
+  controlsByStyle as pulliTrailControls,
+  homes as pulliTrailHomes,
+} from "@internal/ui/pulli-trail-looks";
 import { controlsByShape as ringShapeControls } from "@internal/ui/ring-carousel-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
+import { controlsByStyle as zoomLensControls } from "@internal/ui/zoom-lens-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
 /**
@@ -119,6 +128,49 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       crumple: ["style", "collapse"],
       tear: ["style", "collapse"],
     },
+  },
+  "menu-overlay": {
+    prop: "style",
+    presets: { list: "silk-screens", bubbles: "river-pebbles", cards: "spice-box" },
+    controls: menuOverlayControls,
+  },
+  "pulli-reveal": {
+    prop: "effect",
+    presets: {
+      pulli: "threshold-dots",
+      stipple: "rice-flour",
+      pixel: "mosaic-floor",
+      blur: "monsoon-glass",
+      stages: "slow-kiln",
+    },
+    controls: pulliRevealControls,
+  },
+  "logo-light": {
+    prop: "style",
+    presets: {
+      trace: "pen-stroke",
+      glow: "night-sign",
+      spark: "loose-wire",
+      liquid: "temple-bell",
+      jelly: "milk-sweet",
+      blur: "steamed-window",
+    },
+    controls: logoLightControls,
+  },
+  "pulli-trail": {
+    prop: "style",
+    presets: pulliTrailHomes,
+    controls: pulliTrailControls,
+  },
+  "zoom-lens": {
+    prop: "style",
+    presets: { zoom: "clear-loupe", glass: "river-bead" },
+    controls: zoomLensControls,
+  },
+  "nav-pill": {
+    prop: "style",
+    presets: { pill: "river-stone", fill: "shop-shutter", gooey: "ghee-drop" },
+    controls: navPillControls,
   },
   fluid: {
     prop: "look",

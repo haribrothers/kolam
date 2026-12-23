@@ -47,7 +47,9 @@ export function componentPagesFor(
   today: Date,
 ): ComponentPageData[] {
   const served = new Map(
-    index.filter((item) => item.kind === "component").map((item) => [item.name, item]),
+    index
+      .filter((item) => item.kind === "component" || item.kind === "hook")
+      .map((item) => [item.name, item]),
   );
   return docs.flatMap((doc) => {
     const item = served.get(doc.name);

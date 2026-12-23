@@ -71,6 +71,7 @@ import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
+import { HideOnScrollStates } from "./hide-on-scroll/hide-on-scroll.states";
 import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
 import { HorizontalScrollStates } from "./horizontal-scroll/horizontal-scroll.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
@@ -101,17 +102,22 @@ import { LampRingsStates } from "./lamp-rings/lamp-rings.states";
 import { LayeredTextStates } from "./layered-text/layered-text.states";
 import { LightCorridorStates } from "./light-corridor/light-corridor.states";
 import { LightPourStates } from "./light-pour/light-pour.states";
+import { LogoLightStates } from "./logo-light/logo-light.states";
 import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
+import { MagnifyBarStates } from "./magnify-bar/magnify-bar.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
+import { MarqueeMenuStates } from "./marquee-menu/marquee-menu.states";
 import { MarqueeWallStates } from "./marquee-wall/marquee-wall.states";
 import { MasonryGridStates } from "./masonry-grid/masonry-grid.states";
+import { MenuOverlayStates } from "./menu-overlay/menu-overlay.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
 import { MonsoonBoltStates } from "./monsoon-bolt/monsoon-bolt.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
+import { NavPillStates } from "./nav-pill/nav-pill.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
@@ -132,6 +138,8 @@ import { PulliFieldStates } from "./pulli-field/pulli-field.states";
 import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
+import { PulliRevealStates } from "./pulli-reveal/pulli-reveal.states";
+import { PulliTrailStates } from "./pulli-trail/pulli-trail.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
 import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
@@ -201,6 +209,7 @@ import { VariableTextStates } from "./variable-text/variable-text.states";
 import { WheelPickerStates } from "./wheel-picker/wheel-picker.states";
 import { WordCycleStates } from "./word-cycle/word-cycle.states";
 import { ZariBandsStates } from "./zari-bands/zari-bands.states";
+import { ZoomLensStates } from "./zoom-lens/zoom-lens.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
@@ -274,6 +283,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbStates,
   "glyph-field": GlyphFieldStates,
   grain: GrainStates,
+  "hide-on-scroll": HideOnScrollStates,
   "hold-to-confirm": HoldToConfirmStates,
   "horizontal-scroll": HorizontalScrollStates,
   "hover-card": HoverCardStates,
@@ -304,17 +314,22 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "layered-text": LayeredTextStates,
   "light-corridor": LightCorridorStates,
   "light-pour": LightPourStates,
+  "logo-light": LogoLightStates,
   "loom-weave": LoomWeaveStates,
+  "magnify-bar": MagnifyBarStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
+  "marquee-menu": MarqueeMenuStates,
   "marquee-wall": MarqueeWallStates,
   "masonry-grid": MasonryGridStates,
+  "menu-overlay": MenuOverlayStates,
   menubar: MenubarStates,
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
   "monsoon-bolt": MonsoonBoltStates,
   "native-select": NativeSelectStates,
+  "nav-pill": NavPillStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
   "number-roll": NumberRollStates,
@@ -335,6 +350,8 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "pulli-loader": PulliLoaderStates,
   "pulli-network": PulliNetworkStates,
   "pulli-relief": PulliReliefStates,
+  "pulli-reveal": PulliRevealStates,
+  "pulli-trail": PulliTrailStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
   "rain-ripples": RainRipplesStates,
@@ -404,4 +421,5 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "wheel-picker": WheelPickerStates,
   "word-cycle": WordCycleStates,
   "zari-bands": ZariBandsStates,
+  "zoom-lens": ZoomLensStates,
 };

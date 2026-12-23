@@ -319,7 +319,7 @@ export async function readEffectMeta(
     const dir = path.join(uiSrc, name);
     if (!(await stat(dir)).isDirectory()) continue;
     const item = JSON.parse(await readFile(path.join(dir, "item.json"), "utf8")) as EffectItemJson;
-    if (item.kind !== "component" || item.effect === false) continue;
+    if (!["component", "hook"].includes(item.kind ?? "") || item.effect === false) continue;
     if (item.meta?.family === undefined && !item.packages?.includes(motionPackage)) continue;
     const missing: string[] = [];
     if (typeof item.meta?.family !== "string") missing.push("meta.family");

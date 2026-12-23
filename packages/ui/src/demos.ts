@@ -73,6 +73,7 @@ import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
 import { GrainDemo } from "./grain/grain.demo";
+import { HideOnScrollDemo } from "./hide-on-scroll/hide-on-scroll.demo";
 import { HoldToConfirmDemo } from "./hold-to-confirm/hold-to-confirm.demo";
 import { HorizontalScrollDemo } from "./horizontal-scroll/horizontal-scroll.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
@@ -103,17 +104,22 @@ import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
 import { LayeredTextDemo } from "./layered-text/layered-text.demo";
 import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
 import { LightPourDemo } from "./light-pour/light-pour.demo";
+import { LogoLightDemo } from "./logo-light/logo-light.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
+import { MagnifyBarDemo } from "./magnify-bar/magnify-bar.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
+import { MarqueeMenuDemo } from "./marquee-menu/marquee-menu.demo";
 import { MarqueeWallDemo } from "./marquee-wall/marquee-wall.demo";
 import { MasonryGridDemo } from "./masonry-grid/masonry-grid.demo";
+import { MenuOverlayDemo } from "./menu-overlay/menu-overlay.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { MonsoonBoltDemo } from "./monsoon-bolt/monsoon-bolt.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
+import { NavPillDemo } from "./nav-pill/nav-pill.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
@@ -134,6 +140,8 @@ import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
 import { PulliLoaderDemo } from "./pulli-loader/pulli-loader.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
+import { PulliRevealDemo } from "./pulli-reveal/pulli-reveal.demo";
+import { PulliTrailDemo } from "./pulli-trail/pulli-trail.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
 import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
@@ -203,6 +211,7 @@ import { VariableTextDemo } from "./variable-text/variable-text.demo";
 import { WheelPickerDemo } from "./wheel-picker/wheel-picker.demo";
 import { WordCycleDemo } from "./word-cycle/word-cycle.demo";
 import { ZariBandsDemo } from "./zari-bands/zari-bands.demo";
+import { ZoomLensDemo } from "./zoom-lens/zoom-lens.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
@@ -276,6 +285,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
   grain: GrainDemo,
+  "hide-on-scroll": HideOnScrollDemo,
   "hold-to-confirm": HoldToConfirmDemo,
   "horizontal-scroll": HorizontalScrollDemo,
   "hover-card": HoverCardDemo,
@@ -306,17 +316,22 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "layered-text": LayeredTextDemo,
   "light-corridor": LightCorridorDemo,
   "light-pour": LightPourDemo,
+  "logo-light": LogoLightDemo,
   "loom-weave": LoomWeaveDemo,
+  "magnify-bar": MagnifyBarDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
+  "marquee-menu": MarqueeMenuDemo,
   "marquee-wall": MarqueeWallDemo,
   "masonry-grid": MasonryGridDemo,
+  "menu-overlay": MenuOverlayDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
   "monsoon-bolt": MonsoonBoltDemo,
   "native-select": NativeSelectDemo,
+  "nav-pill": NavPillDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
   "number-roll": NumberRollDemo,
@@ -337,6 +352,8 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "pulli-loader": PulliLoaderDemo,
   "pulli-network": PulliNetworkDemo,
   "pulli-relief": PulliReliefDemo,
+  "pulli-reveal": PulliRevealDemo,
+  "pulli-trail": PulliTrailDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
   "rain-ripples": RainRipplesDemo,
@@ -406,4 +423,5 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "wheel-picker": WheelPickerDemo,
   "word-cycle": WordCycleDemo,
   "zari-bands": ZariBandsDemo,
+  "zoom-lens": ZoomLensDemo,
 };

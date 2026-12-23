@@ -1,0 +1,36 @@
+{
+  "name": "logo-light",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Logo light",
+  "summary": "A logo or a few words that draw themselves on, then answer the pointer. The line can also be a neon tube or a live current, and the shape can be poured metal, soft jelly, or a crisp mark that melts in one place.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "pointer",
+    "tags": ["svg", "canvas", "webgl"],
+    "reducedMotion": "Shows the finished logo, which stays still under the pointer.",
+    "keywords": [
+      "logo",
+      "brand",
+      "draw",
+      "stroke",
+      "neon",
+      "electric",
+      "chrome",
+      "metal",
+      "soft",
+      "blur",
+      "wordmark",
+      "hover"
+    ]
+  },
+  "accessibility": [
+    "The logo is one image with a name: its words, or the label you give it.",
+    "On a touch screen and with reduced motion on, the finished logo shows and nothing moves.",
+    "Its light changes slowly: nothing in it flashes, in any style.",
+    "What the pointer does is decoration, so it takes no focus and asks nothing of a keyboard.",
+    "It stops while nothing moves, while it is off screen and in a hidden tab."
+  ]
+}

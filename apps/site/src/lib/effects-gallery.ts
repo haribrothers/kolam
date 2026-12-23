@@ -749,6 +749,60 @@ export const galleryEffects: GalleryEffect[] = [
     description: "Light that runs along the lines between your product and its integrations.",
     family: "showpieces",
   },
+  {
+    name: "nav-pill",
+    title: "Nav pill",
+    description: "Header links with a pill that slides, fills or flows to the one you point at.",
+    family: "navigation",
+  },
+  {
+    name: "menu-overlay",
+    title: "Menu overlay",
+    description: "A Menu button that opens a full-screen list, round tiles or a header of cards.",
+    family: "navigation",
+  },
+  {
+    name: "marquee-menu",
+    title: "Marquee menu",
+    description: "Big rows of links with a running strip that flows to the one you point at.",
+    family: "navigation",
+  },
+  {
+    name: "hide-on-scroll",
+    title: "Hide on scroll",
+    description: "A header that slides away as you scroll down and comes back when you scroll up.",
+    family: "navigation",
+  },
+  {
+    name: "magnify-bar",
+    title: "Magnify bar",
+    description: "A bar of icons that grow toward the pointer while their neighbours make room.",
+    family: "pointer",
+  },
+  {
+    name: "zoom-lens",
+    title: "Zoom lens",
+    description: "A lens that enlarges the picture under the pointer, or a bead of clear glass.",
+    family: "pointer",
+  },
+  {
+    name: "logo-light",
+    title: "Logo light",
+    description: "A logo that draws itself on, or is neon, a live current, poured metal or jelly.",
+    family: "pointer",
+  },
+  {
+    name: "pulli-trail",
+    title: "Pulli trail",
+    description: "Dots that trail the pointer and join into a kolam line, and ten more followers.",
+    family: "pointer",
+  },
+  {
+    name: "pulli-reveal",
+    title: "Pulli reveal",
+    description: "A photo printed in dots that swell under the pointer until they join into it.",
+    family: "pointer",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */
