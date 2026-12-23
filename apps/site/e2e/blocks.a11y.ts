@@ -17,6 +17,8 @@ const pages = [
   "/blocks/onboarding",
   "/blocks/dashboard-shells",
   "/blocks/empty-error-states",
+  "/blocks/ecommerce",
+  "/blocks/storefronts",
   "/blocks?q=hero",
   "/blocks?q=refnds",
 ];
@@ -42,6 +44,7 @@ const blocks = [
   "error-404",
   "error-500",
   "maintenance-01",
+  "storefront-01",
 ];
 
 async function settled(page: Page) {

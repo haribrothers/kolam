@@ -104,7 +104,7 @@ export function MittiHeader({
                   href={link.href}
                   aria-current={link.href === currentHref ? "page" : undefined}
                   onClick={(event) => onLinkClick?.(link, event)}
-                  className="flex h-control items-center rounded-control px-2.5 text-muted-foreground text-sm outline-none transition-colors duration-(--duration-fast) ease-standard hover:text-foreground focus-visible:shadow-focus-ring aria-[current=page]:font-medium aria-[current=page]:text-foreground pointer-coarse:h-touch-min"
+                  className="flex h-control items-center rounded-control px-2.5 text-muted-foreground text-sm outline-none transition-colors motion-reduce:transition-none duration-(--duration-fast) ease-standard hover:text-foreground focus-visible:shadow-focus-ring aria-[current=page]:font-medium aria-[current=page]:text-foreground pointer-coarse:h-touch-min"
                 >
                   {link.label}
                 </a>

@@ -99,6 +99,24 @@ test.describe("US-BLK-01 Browse blocks by category", () => {
     await expect(card(page, "data-tables")).toHaveCount(0);
   });
 
+  test("lists the shop's blocks under eCommerce", async ({ page }) => {
+    const shop = blocks.filter((item) => item.meta?.category === "ecommerce");
+    await page.goto("/blocks");
+    const links = sidebar(page);
+    await links
+      .getByRole("group", { name: "Browse" })
+      .getByRole("link", { name: `eCommerce ${shop.length}` })
+      .click();
+    await expect(page).toHaveURL("/blocks/ecommerce");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("eCommerce");
+    await expect(page.locator("[data-category]")).toHaveCount(
+      new Set(shop.map((item) => item.meta?.group)).size,
+    );
+    await links.getByRole("link", { name: `Storefronts ${inGroup("storefronts")}` }).click();
+    await expect(page).toHaveURL("/blocks/storefronts");
+    await expect(links.locator("[aria-current=page]")).toHaveText(/^Storefronts/);
+  });
+
   test("turns the sidebar into a Categories select under 1024 px, with 2 columns, then 1", async ({
     page,
   }) => {

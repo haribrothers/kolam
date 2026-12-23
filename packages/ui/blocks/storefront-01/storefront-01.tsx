@@ -190,7 +190,7 @@ function Shop({
     <div
       ref={root}
       data-slot="storefront-01"
-      className={`bg-background text-foreground ${cart.count > 0 ? "max-sm:pb-40" : "max-sm:pb-24"} ${className ?? ""}`}
+      className={`bg-background text-foreground ${cart.count > 0 ? "max-sm:pb-32" : "max-sm:pb-16"} ${className ?? ""}`}
     >
       <MittiHeader
         homeHref={shopHref}
@@ -378,7 +378,7 @@ function Toolbar({
       <ScrollArea
         orientation="horizontal"
         aria-label="Categories"
-        className="-m-1 max-sm:w-[calc(100%+(--spacing(2)))] max-sm:border-border max-sm:border-b sm:flex-1 [&_[data-slot=scroll-area-scrollbar]]:hidden"
+        className="-my-1 max-sm:w-full sm:-mx-1 max-sm:border-border max-sm:border-b sm:flex-1 [&_[data-slot=scroll-area-scrollbar]]:hidden"
       >
         <ToggleGroup
           type="single"
@@ -387,7 +387,7 @@ function Toolbar({
           aria-label="Category"
           value={category}
           onValueChange={(value) => onChange({ category: value as CategoryFilter })}
-          className="gap-2 rounded-none border-0 bg-transparent p-1 max-sm:px-5 max-sm:pb-3"
+          className="gap-2 rounded-none border-0 bg-transparent p-1 max-sm:px-4 max-sm:pb-3"
         >
           {[{ id: "all" as const, label: "All" }, ...productCategories].map(({ id, label }) => (
             <ToggleGroupItem key={id} value={id} data-category={id} className={chip}>
