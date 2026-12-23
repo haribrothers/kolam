@@ -32,19 +32,21 @@ export interface Product {
 
 const size = { width: 800, height: 597 };
 
+const mug: Product = {
+  id: "kolam-mug-indigo",
+  name: "Kolam Mug, Indigo",
+  category: "kitchen",
+  price: 1200,
+  rating: 4.8,
+  reviews: 214,
+  photo: "/images/mitti/01_kolam_mug_indigo.jpg",
+  ...size,
+  addedAt: "2026-06-12",
+};
+
 /** The sample products, most popular first. */
 export const products: Product[] = [
-  {
-    id: "kolam-mug-indigo",
-    name: "Kolam Mug, Indigo",
-    category: "kitchen",
-    price: 1200,
-    rating: 4.8,
-    reviews: 214,
-    photo: "/images/mitti/01_kolam_mug_indigo.jpg",
-    ...size,
-    addedAt: "2026-06-12",
-  },
+  mug,
   {
     id: "terracotta-planter-medium",
     name: "Terracotta Planter, Medium",
@@ -126,6 +128,17 @@ export const products: Product[] = [
   },
 ];
 
+/**
+ * The mug in its other glazes. The shop shows one card for the mug, and its page offers these; each
+ * is a product of its own, so the cart and the order name the glaze someone picked. There are no
+ * photos of them, so they borrow the indigo one's.
+ */
+export const mugGlazes: Product[] = ["Mustard", "Terracotta"].map((glaze) => ({
+  ...mug,
+  id: `kolam-mug-${glaze.toLowerCase()}`,
+  name: `Kolam Mug, ${glaze}`,
+}));
+
 /** The sample product with this id; undefined when there is none. */
 export const productById = (id: string): Product | undefined =>
-  products.find((product) => product.id === id);
+  [...products, ...mugGlazes].find((product) => product.id === id);

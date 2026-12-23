@@ -76,6 +76,13 @@ export const blockViews: Readonly<Record<string, BlockView>> = {
   "agent-chat-01": {
     View: dynamic(() => import("./demos/agent-chat").then((m) => m.AgentChatDemo)),
   },
+  "checkout-01": { View: dynamic(() => import("./demos/shop").then((m) => m.CheckoutDemo)) },
+  "order-confirmation-01": {
+    View: dynamic(() => import("./demos/shop").then((m) => m.OrderConfirmationDemo)),
+  },
+  "product-detail-01": {
+    View: dynamic(() => import("./demos/shop").then((m) => m.ProductDetailDemo)),
+  },
   // The AI blocks, each with a sample that streams, waits or asks as its story shows.
   "ai-chat": {
     View: dynamic(() => import("./demos/ai").then((m) => m.ChatDemo)),

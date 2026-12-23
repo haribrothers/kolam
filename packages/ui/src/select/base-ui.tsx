@@ -29,6 +29,7 @@ export function Select({
   required,
   name,
   form,
+  autoComplete,
   id,
   open,
   defaultOpen,
@@ -69,6 +70,7 @@ export function Select({
         required={required}
         name={name}
         form={form}
+        autoComplete={autoComplete}
       >
         <BaseSelect.Trigger
           id={id}

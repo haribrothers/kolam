@@ -99,7 +99,7 @@ const ownBudgets = new Map([
 ]);
 /** The sample shop's items and what each may weigh. */
 const shopItems = new Map([
-  ["mitti-store", 4 * 1024],
+  ["mitti-store", 4.25 * 1024],
   ["storefront-01", 6 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
@@ -124,6 +124,15 @@ const external = [
   "tailwind-variants",
   "@/*",
 ];
+
+/** The blocks measured beside the AI blocks. */
+const wholeBlocks = new Set([
+  "agent-chat-01",
+  "tool-run-view",
+  "checkout-01",
+  "order-confirmation-01",
+  "product-detail-01",
+]);
 
 // Published runtime packages, measured from their build. @kolamui/motion's entry stays within 4 kB,
 // and each subpath adds at most 2 kB to it (measured with the entry, less the entry on its own);
@@ -210,10 +219,9 @@ try {
   // Each AI block adds at most 6 kB of its own, sample data included, since it is installed as
   // pieces. The other AI blocks it imports install as items of their own, so they are left out.
   // The agent chat and the run view are made of them too; the run view, a whole screen, has 7 kB.
+  // Each page of the shop stays within 6 kB too.
   for (const entry of index.items.filter(
-    (item) =>
-      item.kind === "block" &&
-      (item.name.startsWith("ai-") || ["agent-chat-01", "tool-run-view"].includes(item.name)),
+    (item) => item.kind === "block" && (item.name.startsWith("ai-") || wholeBlocks.has(item.name)),
   )) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const code = item.files.filter((f) => /\.[jt]sx?$/.test(f.path));
@@ -237,7 +245,7 @@ try {
   }
   const blockCount = checks.length - componentCount;
   // The shop's pages are within 6 kB each, and share a library: its cart, its
-  // header and its sample products, measured together and without the photos, within 4 kB.
+  // header and its sample products, measured together and without the photos, within 4.25 kB.
   for (const entry of index.items.filter((item) => shopItems.has(item.name))) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const folder = path.join(work, "shop", entry.name);
@@ -279,7 +287,7 @@ try {
     console.log(
       `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 10 kB for foil-card with any one finish, 7 kB for card-peel, 12 kB for fluid with any one look)`,
     );
-    console.log(`✔ ${blockCount} AI blocks are within 6 kB each (7 kB for tool-run-view)`);
+    console.log(`✔ ${blockCount} AI and shop blocks are within 6 kB each (7 kB for tool-run-view)`);
     console.log(`✔ ${[...shopItems.keys()].join(", ")} within budget`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
   }
