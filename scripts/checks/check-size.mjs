@@ -128,10 +128,14 @@ const alwaysLoaded = new Map([
   ["pulli-trail", ["pulli-trail.engine"]],
   ["logo-light", ["logo-light.engine", "logo-light-shape.engine"]],
 ]);
-/** The sample shop's items and what each may weigh. */
+/** The sample shop's items and the templates, and what each may weigh. */
 const shopItems = new Map([
   ["mitti-store", 4.25 * 1024],
   ["storefront-01", 6 * 1024],
+  // The templates' own code, shared by both frameworks: the blocks they are made of count above.
+  ["app-links", 1 * 1024],
+  ["store", 4 * 1024],
+  ["agent-chat", 2 * 1024],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source, shared) =>

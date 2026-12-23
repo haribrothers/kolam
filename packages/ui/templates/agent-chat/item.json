@@ -1,0 +1,16 @@
+{
+  "name": "agent-chat",
+  "kind": "template",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Agent chat",
+  "summary": "Past chats, streamed replies and one function to connect your model.",
+  "uses": ["agent-chat-01"],
+  "meta": {
+    "category": "communication",
+    "stack": ["Next.js", "Vite", "Tailwind 4"],
+    "thumbnail": "/thumbnails/blocks/agent-chat-01.svg",
+    "updatedAt": "2026-12-23",
+    "keywords": ["ai", "agent", "chat", "assistant", "streaming"]
+  }
+}

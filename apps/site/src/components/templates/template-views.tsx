@@ -13,5 +13,6 @@ const view = (load: () => Promise<{ routes: RouteObject[] }>) =>
 
 /** Each template's Vite routes by id, which its preview runs. */
 export const templateViews: Readonly<Record<string, ComponentType>> = {
+  "agent-chat": view(() => import("@internal/ui/templates/agent-chat/routes")),
   store: view(() => import("@internal/ui/templates/store/routes")),
 };
