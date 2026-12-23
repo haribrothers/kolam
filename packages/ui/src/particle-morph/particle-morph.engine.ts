@@ -125,7 +125,7 @@ export const createParticles: CreateDrawing<ParticleSettings, ParticleShared> = 
   const {
     BufferAttribute,
     BufferGeometry,
-    Color,
+    Color: Ink,
     CustomBlending,
     DynamicDrawUsage,
     Mesh,
@@ -149,8 +149,8 @@ export const createParticles: CreateDrawing<ParticleSettings, ParticleShared> = 
     size: { value: 2 },
     ratio: { value: 1 },
     mark: { value: 0 },
-    color: { value: new Color() },
-    highlight: { value: new Color() },
+    color: { value: new Ink() },
+    highlight: { value: new Ink() },
     veil: { value: 1 },
     dark: { value: 0 },
   };

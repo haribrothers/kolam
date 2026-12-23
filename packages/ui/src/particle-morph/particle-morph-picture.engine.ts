@@ -1,7 +1,7 @@
 // Reads a drawing, a picture or a word into places for particles, on a canvas of its own.
 import { gridPlaces, type Mask, type Places, samplePlaces } from "./particle-morph-sample.engine";
 
-/** What the particles make: one drawing as markup or an address, or one short word. */
+/** What the particles make: one drawing by its address, or one short word. */
 export interface Subject {
   text: string;
   /** The word's font, as the page shows it. */
@@ -24,15 +24,6 @@ const load = (address: string) =>
     picture.onerror = () => fail(new Error("The particles' shape can't be read."));
     picture.src = address;
   });
-
-/** An address for a drawing: its markup as a data address, and any other text as it is. */
-export const addressOf = (shape: string): string => {
-  if (!shape.trimStart().startsWith("<")) return shape;
-  const known = /xmlns=/.test(shape)
-    ? shape
-    : shape.replace(/<(svg)\b/, '<$1 xmlns="http://www.w3.org/2000/svg"');
-  return `data:image/svg+xml,${encodeURIComponent(known)}`;
-};
 
 const penOn = (width: number, height: number) => {
   const canvas = document.createElement("canvas");
@@ -64,7 +55,7 @@ const shapePlaces = (shape: string, count: number) => {
   const key = `${count} ${shape}`;
   const known = shapes.get(key);
   if (known) return known;
-  const work = load(addressOf(shape)).then((picture) => {
+  const work = load(shape).then((picture) => {
     const [wide, tall] = [picture.naturalWidth || 300, picture.naturalHeight || 300];
     const scale = detail / Math.max(wide, tall);
     const pen = penOn(wide * scale, tall * scale);
@@ -126,27 +117,3 @@ export async function placesFor(
   const size = Math.min(box[0], box[1]) * fills.shape;
   return places.map((value, i) => (i % 3 === 2 ? value : value * size));
 }
-
-/**
- * The markup of a drawing on the page, with the colours and lines its classes give it written out,
- * so it looks the same where the page's styles don't reach.
- */
-export const markupOf = (drawing: SVGSVGElement): string => {
-  const copy = drawing.cloneNode(true) as SVGSVGElement;
-  const { width, height } = drawing.viewBox?.baseVal ?? { width: 0, height: 0 };
-  copy.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  copy.setAttribute("width", String(width || 120));
-  copy.setAttribute("height", String(height || 120));
-  const [from, to] = [drawing, copy].map((one) => [one, ...one.querySelectorAll("*")]);
-  from?.forEach((node, i) => {
-    const seen = getComputedStyle(node);
-    const written = to?.[i];
-    for (const name of ["fill", "stroke", "stroke-width", "stroke-linecap", "stroke-linejoin"]) {
-      const value = seen.getPropertyValue(name);
-      if (value) written?.setAttribute(name, value);
-    }
-    written?.removeAttribute("class");
-    written?.removeAttribute("style");
-  });
-  return new XMLSerializer().serializeToString(copy);
-};

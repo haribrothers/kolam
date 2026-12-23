@@ -97,7 +97,7 @@ const drawingsThatArentIcons: Record<string, number> = {
   // particles make by themselves.
   "kolam-3d/kolam-3d.tsx": 1,
   "badge-swing/badge-swing.tsx": 2,
-  "particle-morph/particle-morph-shapes.engine.ts": 1,
+  "particle-morph/styles.ts": 1,
 };
 
 const isComponentSource = (file: string) => !/\.(test|demo|states)\.tsx?$/.test(file);

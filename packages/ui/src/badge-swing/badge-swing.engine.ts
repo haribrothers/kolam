@@ -6,12 +6,13 @@ import type { BufferGeometry, Mesh, Object3D } from "three";
 import type { CreateDrawing } from "../../lib/scene-3d/stage";
 import { createLights } from "../../lib/stage-light/stage-light";
 import { tokenColor } from "../../system/color";
-import { artShare, type BadgePlace, mostLight, over, placeBadge } from "./badge-swing-place.engine";
 import { createStrap, type Strap, strapPieces } from "./badge-swing-strap.engine";
-import type { BadgeLook } from "./styles";
+import type { BadgeLook, BadgePlace } from "./styles";
 
 export type BadgeSettings = BadgeLook & {
-  /** The anchor's place, −1 to 1 of half the stage, with the page's direction in it. */
+  /** Where it hangs, in stage heights. */
+  place: BadgePlace;
+  /** Which way the anchor is from the middle, −1 to 1, with the page's direction in it. */
   shift: number;
   paused: boolean;
 };
@@ -143,6 +144,7 @@ const thick = 0.022;
 export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (stage, first) => {
   const { scene, camera, renderer, shared, host } = stage;
   const three = await import("three");
+  const { Color: Ink } = three;
   const part = <T extends HTMLElement>(name: string) =>
     host.querySelector<T>(`[data-part="${name}"]`);
   const lights = await createLights(stage);
@@ -151,11 +153,11 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
   scene.add(sun);
 
   let settings = first;
-  let place: BadgePlace = placeBadge(first);
+  let place = first.place;
   /** Px in a stage height, and how much smaller the badge is where the stage is narrow. */
   let [high, narrow] = [1, 1];
   const strap: Strap = createStrap(() => ({
-    length: over + place.strap,
+    length: place.over + place.strap,
     hang: place.clip + (place.height * narrow) / 2,
     gravity: settings.gravity,
     damping: settings.damping,
@@ -200,9 +202,9 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
     uniforms: {
       size: { value: { x: 1, y: 1 } },
       finish: { value: 0 },
-      most: { value: mostLight },
-      tint: { value: new three.Color(1, 1, 1) },
-      inks: { value: Array.from({ length: 5 }, () => new three.Color()) },
+      most: { value: place.most },
+      tint: { value: new Ink(1, 1, 1) },
+      inks: { value: Array.from({ length: 5 }, () => new Ink()) },
       key: { value: new three.Vector3() },
       eye: { value: 1 },
       // The part of the front that holds the picture, and which way the front faces.
@@ -287,9 +289,9 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
     map.colorSpace = three.SRGBColorSpace;
     map.wrapT = three.RepeatWrapping;
     map.anisotropy = 8;
-    map.repeat.set(1, ((over + place.strap) * high * across) / (strapWide() * canvas.height));
+    map.repeat.set(1, ((place.over + place.strap) * high * across) / (strapWide() * canvas.height));
     cloth.map = map;
-    cloth.sheenColor.copy(color).lerp(new three.Color(1, 1, 1), 0.4);
+    cloth.sheenColor.copy(color).lerp(new Ink(1, 1, 1), 0.4);
     cloth.needsUpdate = true;
   };
 
@@ -418,7 +420,7 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
   /** Lays the band along the strap's line, turning with it and with its twist. */
   const lay = (from: Three, wide: number) => {
     // Inside the metal that closes its end the cloth is flat and has all of its twist.
-    const held = (wide * 0.7) / ((over + place.strap) * high);
+    const held = (wide * 0.7) / ((place.over + place.strap) * high);
     const position = band.getAttribute("position");
     const normal = band.getAttribute("normal");
     const uv = band.getAttribute("uv");
@@ -470,10 +472,15 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
     group.matrix.makeBasis(vector(x), vector(y), vector(z)).setPosition(vector(at));
   };
 
+  /** How far it hangs from the middle, in px: a quarter of the stage, or as far as it has room. */
+  const aside = () =>
+    settings.shift *
+    Math.max(0, Math.min(stage.width / 4, stage.width * 0.48 - (place.width * high * narrow) / 2));
+
   /** From px on the stage to the strap's own measure, on the plane the badge hangs in. */
   const toStrap = (x: number, y: number) => ({
-    x: (x - stage.width / 2 - settings.shift * (stage.width / 2)) / high,
-    y: -y / high - over,
+    x: (x - stage.width / 2 - aside()) / high,
+    y: -y / high - place.over,
   });
   let grip = { x: 0, y: 0 };
   let way = 1;
@@ -501,8 +508,7 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
     grab(x, y) {
       const at = toStrap(x, y);
       grip = { x: strap.badge.x - at.x, y: strap.badge.y - at.y };
-      strap.hold({ x: strap.badge.x, y: strap.badge.y, z: 0.03 });
-      stage.wake();
+      this.drag(x, y);
     },
     drag(x, y) {
       const at = toStrap(x, y);
@@ -528,10 +534,8 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
 
   return {
     update(next) {
-      const words =
-        [next.strap, next.strapText].join() !== [settings.strap, settings.strapText].join();
       settings = next;
-      place = placeBadge(next);
+      place = next.place;
       lights.set(next.light, 1);
       const { color, rough } = metals[next.metal];
       metal.color.setRGB(color[0], color[1], color[2]);
@@ -542,8 +546,8 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
       sheen.uniforms.art = {
         value:
           next.orientation === "landscape"
-            ? { x: 0, y: 0, z: artShare.landscape, w: 1 }
-            : { x: 0, y: 1 - artShare.portrait, z: 1, w: 1 },
+            ? { x: 0, y: 0, z: place.art, w: 1 }
+            : { x: 0, y: 1 - place.art, z: 1, w: 1 },
       };
       sheen.uniforms.finish = { value: finishes.indexOf(next.finish) };
       sheen.uniforms.inks = {
@@ -553,9 +557,9 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
           return ink.convertLinearToSRGB();
         }),
       };
-      if (words) made = "";
-      // The theme may have changed under the same settings, and the cloth is dyed in its colour.
-      if (made) weave();
+      // The theme may have changed under the same settings, and the cloth is dyed in its colour, so
+      // it is all made again: a few small shapes and one strip of cloth.
+      made = "";
       measure();
     },
     resize: measure,
@@ -567,7 +571,7 @@ export const createBadge: CreateDrawing<BadgeSettings, BadgeShared> = async (sta
       }
       if (strap.step(seconds)) moving = true;
 
-      const from: Three = [(settings.shift * stage.width) / 2, high / 2 + over * high, 0];
+      const from: Three = [aside(), high / 2 + place.over * high, 0];
       const wide = strapWide();
       const { end, down, across, out } = lay(from, wide);
       const { x, y, z } = strap.badge;

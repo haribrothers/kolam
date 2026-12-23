@@ -147,7 +147,7 @@ const load = async (src: string, shared: ModelShared): Promise<Object3D> => {
 /** The shadow a model leaves on the floor, blurred twice: close beneath it and far around it. */
 const contact = async ({ renderer }: Stage<ModelShared>, model: Object3D, reach: number) => {
   const {
-    Color,
+    Color: Ink,
     HalfFloatType,
     Mesh,
     OrthographicCamera,
@@ -176,7 +176,7 @@ const contact = async ({ renderer }: Stage<ModelShared>, model: Object3D, reach:
   });
   const sheet = new Mesh(new PlaneGeometry(2, 2), blur);
   sheet.frustumCulled = false;
-  const [clear, alpha] = [renderer.getClearColor(new Color()), renderer.getClearAlpha()];
+  const [clear, alpha] = [renderer.getClearColor(new Ink()), renderer.getClearAlpha()];
   renderer.setClearColor(0, 0);
   // The model alone is drawn, with its own materials set aside for the length of one picture.
   const own = new Map<Mesh, Mesh["material"]>();

@@ -18,10 +18,17 @@ import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
-import type { BadgeShared } from "./badge-swing.engine";
-import { anchorShift, artShare, placeBadge } from "./badge-swing-place.engine";
 import { badgeSwingPresets } from "./presets";
-import { type BadgeSwingProps, badgeDefaults, badgeLimits, badgeSwingStyles } from "./styles";
+import {
+  anchorShift,
+  type BadgeSwingProps,
+  badgeDefaults,
+  badgeLimits,
+  badgeSwingStyles,
+  placeBadge,
+} from "./styles";
+
+type BadgeShared = import("./badge-swing.engine").BadgeShared;
 
 /** A pointer moves this far before a press is a drag, in px. */
 const slop = 5;
@@ -69,15 +76,17 @@ export function BadgeSwing(props: BadgeSwingProps) {
   const hint = useId();
   useLayoutEffect(() => {
     setLive(true);
+    // Read again each time, as the page may turn round while the badge hangs.
     if (root.current) setRtl(getComputedStyle(root.current).direction === "rtl");
-  }, []);
+  });
 
   const shared = useRef<BadgeShared>({ onSide: setTurned }).current;
+  const place = placeBadge(look);
   const shift = anchorShift[look.anchor] * (rtl ? -1 : 1);
   const { layer, state } = useStage(
     root,
     () => import("./badge-swing.engine").then((engine) => engine.createBadge),
-    { settings: { ...look, shift, paused }, shared, on: !still },
+    { settings: { ...look, place, shift, paused }, shared, on: !still },
   );
   const moves = !still && state === "ready";
   useEffect(() => {
@@ -119,7 +128,6 @@ export function BadgeSwing(props: BadgeSwingProps) {
     shared.swing?.push(push[0] ?? 0, push[1]);
   };
 
-  const place = placeBadge(look);
   const flat = look.orientation === "landscape";
   const waits = live && !still && state === "waiting";
   const styles = badgeSwingStyles({
@@ -142,7 +150,7 @@ export function BadgeSwing(props: BadgeSwingProps) {
   };
   /** Shares of the badge's short side, for what is on it. */
   const on = (share: number) => `${(share * 100).toFixed(2)}cqmin`;
-  const left = `calc(50% + ${(shift * 50).toFixed(2)}%)`;
+  const left = `calc(50% + ${shift} * max(0px, min(25cqw, 48cqw - ${size(place.width / 2)})))`;
   // The slot is a real hole, so the hook shows through it.
   const cut = `radial-gradient(ellipse ${on(0.1)} ${on(0.025)} at 50% ${on(0.085)}, transparent 97%, black)`;
 
@@ -270,8 +278,8 @@ export function BadgeSwing(props: BadgeSwingProps) {
                   style={{
                     background: strap,
                     ...(flat
-                      ? { width: `${artShare.landscape * 100}%` }
-                      : { height: `${artShare.portrait * 100}%` }),
+                      ? { width: `${place.art * 100}%` }
+                      : { height: `${place.art * 100}%` }),
                   }}
                 >
                   {photo ? (

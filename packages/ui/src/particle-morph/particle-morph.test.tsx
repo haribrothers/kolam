@@ -24,6 +24,9 @@ vi.mock("./particle-morph-picture.engine", async (original) => ({
   },
 }));
 const lastSubject = () => asked.subjects.at(-1) as Subject;
+/** The drawing they were last asked to make, as markup. */
+const lastShape = () =>
+  decodeURIComponent(lastSubject().shape).replace(' xmlns="http://www.w3.org/2000/svg"', "");
 /** The clouds the scene made. */
 const clouds = vi.hoisted(() => [] as unknown[]);
 vi.mock("./particle-morph-cloud.engine", async (original) => {
@@ -73,7 +76,7 @@ describe("US-MOT-45 ParticleMorph", () => {
     expect(asked.subjects).toEqual([]);
     await showScene(root);
     await run(0.1);
-    expect(lastSubject().shape).toBe(mark);
+    expect(lastShape()).toContain(mark);
     expect(cloud().aims).toEqual(["gather"]);
   });
 
@@ -87,7 +90,7 @@ describe("US-MOT-45 ParticleMorph", () => {
       ),
     });
     await showScene(root);
-    expect(lastSubject().shape).toContain("<circle");
+    expect(lastShape()).toContain("<circle");
     // It is only read from: the picture is announced once, by its label.
     expect(screen.getAllByRole("img")).toHaveLength(1);
   });
@@ -107,7 +110,7 @@ describe("US-MOT-45 ParticleMorph", () => {
     await run(0.1);
     rerender(<ParticleMorph label="Our mark" shapes={shapes} active={2} />);
     await run(0.2);
-    expect(lastSubject().shape).toBe(shapes[2]);
+    expect(lastShape()).toContain(shapes[2]);
     expect(cloud().aims).toEqual(["gather", "morph"]);
 
     rerender(<ParticleMorph label="Our mark" shapes={shapes} onActiveChange={onActiveChange} />);

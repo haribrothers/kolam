@@ -1,19 +1,19 @@
 // The kolam in 3D: a solid ribbon that plaits over and under itself above its dots, drawn on by a
 // moving tip and lit by a room of light, with the shadows both leave on the ground.
 import type { BufferGeometry, Mesh } from "three";
-import type { CreateDrawing } from "../../lib/scene-3d/stage";
-import type { Turn } from "../../lib/scene-3d/turn";
-import { createLights } from "../../lib/stage-light/stage-light";
-import { tokenColor } from "../../system/color";
-import { tokenMs } from "../../system/spring-curve";
-import { type KolamLine, kolamLine, uneven } from "./kolam-3d-line.engine";
+import { type KolamLine, kolamLine, uneven } from "../../lib/kolam-ribbon/line";
 import {
   buildRibbon,
   frameAt,
   heights,
   type RibbonShape,
   ribbonShape,
-} from "./kolam-3d-ribbon.engine";
+} from "../../lib/kolam-ribbon/ribbon";
+import type { CreateDrawing } from "../../lib/scene-3d/stage";
+import type { Turn } from "../../lib/scene-3d/turn";
+import { createLights } from "../../lib/stage-light/stage-light";
+import { tokenColor } from "../../system/color";
+import { tokenMs } from "../../system/spring-curve";
 import type { Kolam3DLook } from "./styles";
 
 export type KolamSettings = Kolam3DLook & {

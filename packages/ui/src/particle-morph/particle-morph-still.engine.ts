@@ -51,7 +51,11 @@ export async function drawStill(
 /** The two colours as the canvas can paint them, read where it stands on the page. */
 export function readColors(node: HTMLElement, colors: readonly [string, string]): [string, string] {
   const read = readQuietColors(node, colors.map(tokenColor))?.map(
-    (rgb) => `rgb(${rgb.slice(0, 3).join(" ")})`,
+    (ink) =>
+      `#${ink
+        .slice(0, 3)
+        .map((part) => Math.round(part).toString(16).padStart(2, "0"))
+        .join("")}`,
   );
   return [read?.[0] ?? "currentColor", read?.[1] ?? "currentColor"];
 }

@@ -17,11 +17,12 @@ import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
-import type { ParticleShared } from "./particle-morph.engine";
-import { addressOf, markupOf, type Subject } from "./particle-morph-picture.engine";
-import { lampShape, lotusShape } from "./particle-morph-shapes.engine";
 import { particleMorphPresets } from "./presets";
 import {
+  addressOf,
+  lampShape,
+  lotusShape,
+  markupOf,
   type ParticleLook,
   type ParticleMorphProps,
   type ParticleShape,
@@ -29,6 +30,9 @@ import {
   particleLimits,
   particleMorphStyles,
 } from "./styles";
+
+type ParticleShared = import("./particle-morph.engine").ParticleShared;
+type Subject = import("./particle-morph-picture.engine").Subject;
 
 /** A pointer moves this far before a press is no click, in px. */
 const slop = 8;
@@ -65,12 +69,13 @@ function Still({
       ).catch(() => {});
     };
     void draw();
-    const sizes = new ResizeObserver(() => void draw());
-    sizes.observe(node);
+    const sizes =
+      typeof ResizeObserver === "function" ? new ResizeObserver(() => void draw()) : undefined;
+    sizes?.observe(node);
     const unwatch = watchTheme(node, () => void draw());
     return () => {
       turn += 1;
-      sizes.disconnect();
+      sizes?.disconnect();
       unwatch();
     };
   }, [text, font, shape, density, count, size, mark, blend, color, highlightColor]);
@@ -134,7 +139,7 @@ export function ParticleMorph(props: ParticleMorphProps) {
   const subject: Subject = {
     text: spells ? text : "",
     font: page.font,
-    shape: spells ? "" : typeof one === "string" ? one : (marks[index] ?? ""),
+    shape: spells ? "" : addressOf(typeof one === "string" ? one : (marks[index] ?? "")),
     density: look.density,
   };
   const drawn: ParticleLook = {

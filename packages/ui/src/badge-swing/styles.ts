@@ -89,6 +89,63 @@ export const badgeDefaults: BadgeLook = {
   light: "studio",
 };
 
+// Where the badge hangs on its stage, in stage heights: the same numbers for the still picture,
+// which is plain CSS, and for the moving one, which gets them with its settings.
+
+/** The short side of a badge over its long side. */
+const badgeShape = 0.66;
+/** How far above the stage the strap is fixed, so it swings from out of sight. */
+const over = 0.24;
+
+export interface BadgePlace {
+  /** The badge's own size. */
+  width: number;
+  height: number;
+  /** How much of the strap shows, and the room its clip takes under it. */
+  strap: number;
+  clip: number;
+  /** How far above the stage the strap is fixed. */
+  over: number;
+  /** How much of the front its picture takes: its height, or its width on a landscape badge. */
+  art: number;
+  /** The most a finish may add over the words. */
+  most: number;
+}
+
+/**
+ * A badge `size` of the stage high, or wide for a landscape one, under `strapLength` of the room
+ * that leaves. It always fits, so no badge hangs out of the bottom of the stage.
+ */
+export function placeBadge({
+  size,
+  strapLength,
+  orientation,
+}: {
+  size: number;
+  strapLength: number;
+  orientation: "portrait" | "landscape";
+}): BadgePlace {
+  const flat = orientation === "landscape";
+  const long = flat ? size * 1.06 : size;
+  let height = flat ? long * badgeShape : long;
+  const strap = (1 - Math.min(0.9, height)) * (0.3 + 0.52 * strapLength);
+  const clip = 0.075;
+  // A little air is left under it, for the swing.
+  height = Math.min(height, 0.95 - strap - clip);
+  const width = flat ? height / badgeShape : height * badgeShape;
+  const art = flat ? 0.44 : 0.52;
+  return { width, height, strap, clip, over, art, most: mostLight };
+}
+
+/** Which way the badge hangs from the stage's middle. */
+export const anchorShift = { start: -1, center: 0, end: 1 } as const;
+
+/**
+ * The most a finish may add to a colour over the words, as a share of white. Both the words and
+ * what they stand on grow lighter by it, so it is what keeps them at 4.5:1.
+ */
+export const mostLight = 0.24;
+
 /** The least and the most of each number that isn't from 0 to 1. */
 export const badgeLimits = {
   strapWidth: [0.4, 2],

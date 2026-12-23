@@ -146,7 +146,15 @@ export const createLights = async ({
   renderer,
 }: Pick<Stage, "scene" | "renderer">): Promise<StageLights> => {
   const three = await import("three");
-  const { BackSide, Color, Mesh, PMREMGenerator, ShaderMaterial, SphereGeometry, Vector3 } = three;
+  const {
+    BackSide,
+    Color: Ink,
+    Mesh,
+    PMREMGenerator,
+    ShaderMaterial,
+    SphereGeometry,
+    Vector3,
+  } = three;
   const generator = new PMREMGenerator(renderer);
   const room: Scene = new three.Scene();
   const share = { value: [0, 0, 0, 0] };
@@ -167,7 +175,7 @@ export const createLights = async ({
   let goal: readonly number[] = share.value;
   let [passed, step, bright] = [fade, steps, 1];
   const place = new Vector3();
-  const tint = new Color();
+  const tint = new Ink();
   let power = 0;
 
   const paint = () => {

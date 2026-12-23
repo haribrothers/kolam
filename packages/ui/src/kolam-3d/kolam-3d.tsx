@@ -9,6 +9,8 @@ import {
   useRef,
   useState,
 } from "react";
+import { flatPath, kolamLine } from "../../lib/kolam-ribbon/line";
+import { ribbonShape } from "../../lib/kolam-ribbon/ribbon";
 import { useStage } from "../../lib/scene-3d/stage";
 import { useTurn } from "../../lib/scene-3d/turn";
 import { TurnButtons } from "../../lib/scene-3d/turn-buttons";
@@ -18,8 +20,6 @@ import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
-import { flatPath, kolamLine } from "./kolam-3d-line.engine";
-import { ribbonShape } from "./kolam-3d-ribbon.engine";
 import { kolam3DPresets } from "./presets";
 import {
   type Kolam3DLook,

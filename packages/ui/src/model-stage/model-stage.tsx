@@ -17,7 +17,6 @@ import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
 import { Progress } from "../progress";
-import type { ModelShared } from "./model-stage.engine";
 import { modelStagePresets } from "./presets";
 import {
   type ModelLook,
@@ -26,6 +25,8 @@ import {
   modelLimits,
   modelStageStyles,
 } from "./styles";
+
+type ModelShared = import("./model-stage.engine").ModelShared;
 
 const degrees = Math.PI / 180;
 /** The least and the most the model can be zoomed. */

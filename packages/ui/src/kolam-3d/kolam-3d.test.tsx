@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import type { Object3D } from "three";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { flatPath, kolamLine } from "../../lib/kolam-ribbon/line";
+import { buildRibbon, heights, ribbonShape } from "../../lib/kolam-ribbon/ribbon";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { endScene, loseContext, run, showScene, startScene, waitsToDraw } from "../../test/scene";
 import { Kolam3D, type Kolam3DProps } from ".";
-import { flatPath, kolamLine } from "./kolam-3d-line.engine";
-import { buildRibbon, heights, ribbonShape } from "./kolam-3d-ribbon.engine";
 import { kolam3DPresets } from "./presets";
 
 /** The scene as it was drawn last. */

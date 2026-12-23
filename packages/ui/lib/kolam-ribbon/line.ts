@@ -10,7 +10,7 @@ import {
   makeKolam,
   pointOn,
   squareLattice,
-} from "../../lib/kolam-lines/kolam-lines";
+} from "../kolam-lines/kolam-lines";
 
 export type KolamPattern3D = "sikku" | "lotus" | "wave";
 

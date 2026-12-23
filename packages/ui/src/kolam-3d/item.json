@@ -6,7 +6,7 @@
   "title": "Kolam in 3D",
   "summary": "A kolam line as one unbroken ribbon with real thickness, in rice flour, brass or glaze. It draws itself over its pulli dots, passes over and under itself at every crossing, then turns slowly.",
   "packages": ["tailwind-variants", "three"],
-  "uses": ["button", "icon", "kolam-lines", "scene-3d", "stage-light"],
+  "uses": ["button", "icon", "kolam-ribbon", "scene-3d", "stage-light"],
   "meta": {
     "family": "showpieces",
     "tags": ["3d", "webgl", "drag"],
