@@ -76,6 +76,10 @@ export function MarqueeWall(props: MarqueeWallProps) {
   const moving = useRef<Animation[]>([]);
   const still = useStill(root);
   const onScreen = useOnScreen(root);
+  // Nothing is set up before it is first seen. By then it knows whether to stand still, which it
+  // can't tell on the first render of a page made on the server.
+  const [seen, setSeen] = useState(false);
+  if (onScreen && !seen) setSeen(true);
   const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState({ pointer: false, focus: false });
   const styles = marqueeWallStyles({ greyscale, still });
@@ -93,7 +97,7 @@ export function MarqueeWall(props: MarqueeWallProps) {
 
   useLayoutEffect(() => {
     const box = camera.current;
-    if (!box || still || typeof box.animate !== "function") return;
+    if (!box || !seen || still || typeof box.animate !== "function") return;
     const ambient = tokenMs(box, "--duration-ambient", 12000);
     const each = ambient / marqueeWallSpeeds[speed];
     const started: Animation[] = [];
@@ -136,7 +140,7 @@ export function MarqueeWall(props: MarqueeWallProps) {
       moving.current = [];
       for (const animation of started) animation.cancel();
     };
-  }, [still, flies, speed, variance, wide, high, items.length]);
+  }, [seen, still, flies, speed, variance, wide, high, items.length]);
 
   useEffect(() => {
     const box = root.current;

@@ -37,6 +37,8 @@ const show = (props: Partial<PulliRevealProps> = {}) => {
 const drawn = async (props: Partial<PulliRevealProps> = {}) => {
   const page = show(props);
   await waitFor(() => expect(root()).toHaveAttribute("data-drawn"));
+  // A turn of the event loop, so the effects of that render have run and it listens for scrolling.
+  await act(() => new Promise<void>((done) => setTimeout(done)));
   act(() => void frames.run(1));
   return page;
 };

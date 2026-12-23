@@ -53,6 +53,9 @@ describe("US-MOT-34 MarqueeWall", () => {
   it("drifts on the diagonal: every column goes up at its own pace while the wall slides", () => {
     const started = watchAnimations();
     show();
+    // Nothing is set up before it is seen, so with reduced motion nothing ever starts.
+    expect(started).toHaveLength(0);
+    act(() => observeScreen.show(wall()));
     const columns = started.filter(({ target }) => target.matches("[data-line]")).slice(0, 5);
     expect(new Set(columns.map(({ duration }) => Math.round(duration))).size).toBe(5);
     expect(started.some(({ target }) => !target.matches("[data-line]"))).toBe(true);
@@ -61,6 +64,7 @@ describe("US-MOT-34 MarqueeWall", () => {
   it("moves every column at one pace with no variance", () => {
     const started = watchAnimations();
     show({ variance: 0 });
+    act(() => observeScreen.show(wall()));
     const columns = started.filter(({ target }) => target.matches("[data-line]"));
     expect(new Set(columns.map(({ duration }) => duration)).size).toBe(1);
   });
