@@ -1,0 +1,30 @@
+---
+title: Naming tokens so people can find them
+date: "2026-09-14"
+tags: [Tokens]
+summary: Primitive, semantic, component, and the one rule that keeps them apart.
+readingTime: 8
+cover: growth
+---
+
+A token nobody can find is a hex code with extra steps. I have watched good engineers search a token file for a minute, give up and paste `#e5e5e5`. They weren’t careless. The name just wasn’t where they were looking.
+
+## Three layers
+
+**Primitives** say what a value is: `stone-200`, `vermilion-500`. They are the paint on the shelf.
+
+**Semantic** tokens say what a value is for: `border`, `accent`, `muted-foreground`. This is the layer people should meet first, and for most of them the last.
+
+**Component** tokens say where a value goes: `card-border`, `button-radius`. They exist so a theme can change one part without moving the rest.
+
+## The one rule
+
+Each layer may only point to the one before it. A component token names a semantic one, and a semantic token names a primitive. Nothing jumps the queue.
+
+It sounds fussy. In practice it is the rule that makes dark mode a table with two columns, and a rebrand an afternoon. The day a button points straight at `vermilion-500`, both of those stop being true, and nobody notices until the rebrand.
+
+## Name it aloud
+
+Before I add a token I read it to somebody who doesn’t work on the system and ask what they think it does. `surface-2` got a shrug, and I still think about it. `danger-text` got a correct answer in one second.
+
+When the guess is wrong, I don’t explain the name. I change it.

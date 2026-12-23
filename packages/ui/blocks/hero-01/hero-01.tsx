@@ -30,6 +30,10 @@ export interface Hero01Props {
   logos?: string[];
   /** A pill over the headline that links to news; hidden when absent. */
   announcement?: { badge?: string; label: string; href: string };
+  /** A quiet line under the actions, such as "No card needed"; hidden when absent. */
+  note?: string;
+  /** Whether it brings its navigation bar. Turn it off on a page with a header of its own. */
+  header?: boolean;
   className?: string;
 }
 
@@ -38,7 +42,7 @@ export interface Hero01Props {
  * and a row of customer names, over a kolam dot grid whose line traces once. On its own it shows
  * sample content; give it a `title` and it shows only what you pass.
  */
-export function Hero01({ className, ...props }: Hero01Props) {
+export function Hero01({ className, header = true, note, ...props }: Hero01Props) {
   const { title, subtitle, primaryAction, secondaryAction, logos, announcement } =
     props.title === undefined ? { ...lumen, ...props, title: lumen.title } : props;
   return (
@@ -46,7 +50,7 @@ export function Hero01({ className, ...props }: Hero01Props) {
       data-slot="hero-01"
       className={`relative isolate overflow-hidden bg-background text-foreground ${className ?? ""}`}
     >
-      <SiteHeader />
+      {header ? <SiteHeader /> : null}
       <section className="relative flex flex-col items-center px-4 pt-12 pb-16 text-center sm:px-6 md:pt-16 md:pb-24">
         <DotGrid />
         {announcement ? (
@@ -77,6 +81,7 @@ export function Hero01({ className, ...props }: Hero01Props) {
             ) : null}
           </div>
         ) : null}
+        {note ? <p className="mt-5 text-muted-foreground text-sm">{note}</p> : null}
       </section>
       {logos?.length ? (
         <div className="border-border border-t px-4 py-8 sm:px-6">

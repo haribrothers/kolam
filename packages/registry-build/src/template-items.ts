@@ -30,6 +30,7 @@ interface TemplateItemJson {
 /** The folders of a template's source, and the target each installs into. */
 const folders = [
   { from: "shared", variant: undefined, target: "components" },
+  { from: "content", variant: undefined, target: "content" },
   { from: "next/app", variant: "next", target: "app" },
   { from: "next/components", variant: "next", target: "components" },
   { from: "vite/pages", variant: "vite", target: "pages" },
@@ -45,6 +46,8 @@ const viteRoutes = "vite/routes.tsx";
  * - `item.json`: the item, with its gallery `meta.category` and `meta.stack`;
  * - `shared/`: the parts and data every framework's pages use, installed into
  *   `components/templates/<name>/`;
+ * - `content/`: MDX files the pages read, such as posts, installed into `content/` at the top of
+ *   the project;
  * - `next/app/`: App Router files, installed into the project's app folder at the same paths;
  * - `vite/routes.tsx`: a module that exports `routes`, an array of route objects each with a
  *   `path`, added to the project's `src/routes.tsx`;
@@ -77,14 +80,14 @@ export async function writeTemplateItems(
     checkTemplate(item, name);
 
     const root = `registry/templates/${name}`;
-    const files: { path: string; target: "components" }[] = [];
+    const files: { path: string; target: "components" | "content" }[] = [];
     const variants = {
       next: { files: [] as { path: string; target: "app" | "components" }[] },
       vite: { files: [] as { path: string; target: "pages" | "routes" | "components" }[] },
     };
     const written = new Map<string, string>();
     for (const { from, variant, target } of folders) {
-      const sources = await modulesIn(path.join(folder, from));
+      const sources = await (target === "content" ? postsIn : modulesIn)(path.join(folder, from));
       if (sources.length === 0) continue;
       for (const file of sources) {
         // Two folders can install into one, so a file of one can't take the other's place.
@@ -107,6 +110,13 @@ export async function writeTemplateItems(
           `${name}: vite/pages/${file} belongs in vite/pages/${name}/, so it never meets a page of the app's own.`,
         );
       }
+    }
+    const plugins = Array.isArray(item.meta?.vitePlugins) ? item.meta.vitePlugins : [];
+    for (const plugin of plugins) {
+      if (written.has(`vite:components/${String(plugin)}.ts`)) continue;
+      throw new Error(
+        `${name}: meta.vitePlugins names ${String(plugin)}, but there is no vite/components/${String(plugin)}.ts.`,
+      );
     }
     const routes = await readFile(path.join(folder, viteRoutes), "utf8").catch(() => undefined);
     if (routes === undefined) {
@@ -173,11 +183,16 @@ export function checkTemplate(item: TemplateItemJson, folder: string): void {
 
 /** The TypeScript modules of a folder and the folders in it, as relative paths, without tests. */
 async function modulesIn(dir: string): Promise<string[]> {
+  const files = await filesIn(dir);
+  return files.filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file));
+}
+
+/** The MDX files of a folder and the folders in it. */
+const postsIn = async (dir: string) => (await filesIn(dir)).filter((file) => /\.mdx$/.test(file));
+
+async function filesIn(dir: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true }).catch(() => []);
-  return entries
-    .map((file) => file.split(path.sep).join("/"))
-    .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-    .sort();
+  return entries.map((file) => file.split(path.sep).join("/")).sort();
 }
 
 async function writeModule(
@@ -190,8 +205,18 @@ async function writeModule(
   const source = await readFile(path.join(folder, file), "utf8");
   const target = path.join(outDir, "registry/templates", item.name, file);
   await mkdir(path.dirname(target), { recursive: true });
-  await writeFile(target, tidyImports(linkTemplateImports(source, item, file, libTargets)));
+  await writeFile(
+    target,
+    // What people write is copied as it is.
+    file.startsWith("content/")
+      ? source
+      : tidyImports(linkContent(linkTemplateImports(source, item, file, libTargets))),
+  );
 }
+
+/** Points a glob over the template's `content/` at the project's own, which is at its top. */
+const linkContent = (source: string) =>
+  source.replace(/(\bimport\.meta\.glob(?:<[^(]*>)?\(\s*["'])(?:\.\.\/)+content\//g, "$1/content/");
 
 /** The paths of an app folder's pages, written as React Router does: `products/[slug]` is `/products/:slug`. */
 export function nextRoutes(files: readonly string[]): string[] {

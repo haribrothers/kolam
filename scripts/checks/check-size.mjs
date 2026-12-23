@@ -137,6 +137,13 @@ const shopItems = new Map([
   ["store", 4 * 1024],
   ["agent-chat", 2 * 1024],
 ]);
+/** The templates and what the pages of each may weigh together, without the blocks they are made of. */
+const templatePages = new Map([
+  ["landing", 6 * 1024],
+  ["dashboard", 3 * 1024],
+  // The blog is written for it, form and drawn covers included, so it gets 7 kB.
+  ["blog", 7 * 1024],
+]);
 /** The engines `import()` names, each loaded only when its part is shown. */
 const enginesOf = (source, shared) =>
   [...new Set([...source.matchAll(engineImport)].map((found) => found[1]))].filter(
@@ -318,6 +325,28 @@ try {
       ignore: [...external, ...(item.packages ?? [])],
       gzip: true,
       budget: shopItems.get(entry.name),
+    });
+  }
+  // A template's own code is all its pages for Vite, which the ones for Next.js match. Its blocks
+  // and components install as items of their own, and posts are what people write.
+  for (const entry of index.items.filter((item) => templatePages.has(item.name))) {
+    const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
+    const folder = path.join(work, "templates", entry.name);
+    const own = `@/components/templates/${entry.name}/`;
+    for (const file of [...item.files, ...(item.variants?.vite?.files ?? [])]) {
+      if (file.target === "content") continue;
+      const target = path.join(folder, file.target === "pages" ? "pages" : "", file.path);
+      await mkdir(path.dirname(target), { recursive: true });
+      // Vite fills in the glob of the posts, which this bundler doesn't know.
+      const source = file.content.replaceAll("import.meta.glob", "globalThis.glob");
+      await writeFile(target, source.replaceAll(`"${own}`, `"${folder}/`));
+    }
+    checks.push({
+      name: `${entry.name} (template)`,
+      files: [path.join(folder, "routes.tsx")],
+      ignore: [...external, "react-router", ...(item.packages ?? [])],
+      gzip: true,
+      budget: templatePages.get(entry.name),
     });
   }
   for (const pkg of packageChecks) checks.push(pkg);
