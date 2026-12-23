@@ -27,6 +27,118 @@ export const album = [
   ...walks.slice(7),
 ] as const;
 
+const pot = (name: string) => `/images/mitti/${name}.jpg`;
+
+/** A potter's rooms and what is made in them, for the dome: enough that no two meet twice. */
+export const courtyard = [
+  { src: photo("building"), alt: "A curved building by a pool", title: "The workshop" },
+  { src: pot("01_kolam_mug_indigo"), alt: "An indigo mug with a kolam", title: "Kolam mug" },
+  { src: photo("fern"), alt: "A fern unfurling in a forest", title: "Behind the kiln" },
+  { src: pot("07_brass_vase"), alt: "A tall brass vase", title: "Brass vase" },
+  { src: photo("mountains"), alt: "Mountains at dawn", title: "Where the clay is from" },
+  { src: pot("05_clay_diyas"), alt: "Small clay oil lamps", title: "Clay diyas" },
+  { src: photo("room"), alt: "A living room with a sofa", title: "The front room" },
+  { src: pot("02_terracotta_planter_medium"), alt: "A terracotta planter", title: "Planter" },
+  { src: photo("shore"), alt: "Waves on a black sand beach", title: "Ten minutes away" },
+  { src: pot("06_striped_teal_textile"), alt: "A striped teal cloth", title: "Teal stripe" },
+  { src: photo("tram"), alt: "A tram on a hill street", title: "To the shop" },
+  { src: pot("04_stoneware_bowl_set_of_4"), alt: "Four stoneware bowls", title: "Bowls, set of 4" },
+  { src: photo("aurora"), alt: "A cabin under the aurora", title: "The winter residency" },
+  { src: pot("08_wooden_serving_board"), alt: "A wooden serving board", title: "Serving board" },
+  { src: photo("cliffs"), alt: "A walker on sea cliffs", title: "Sunday" },
+  { src: pot("03_block_print_table_runner"), alt: "A block-printed runner", title: "Table runner" },
+  { src: photo("portrait"), alt: "A smiling designer", title: "Anjali, who draws the kolams" },
+  { src: photo("snow-leopard"), alt: "A snow leopard on rocks", title: "On the studio wall" },
+] as const;
+
+/** The same shop's shelves, for the menu. */
+export const shelves = [
+  {
+    src: pot("01_kolam_mug_indigo"),
+    alt: "An indigo mug with a kolam",
+    title: "Mugs",
+    text: "Thrown by hand and dipped twice in indigo slip.",
+    href: "#mugs",
+  },
+  {
+    src: pot("04_stoneware_bowl_set_of_4"),
+    alt: "Four stoneware bowls",
+    title: "Bowls",
+    text: "Sets of four that stack, for rice, dal and everything after.",
+    href: "#bowls",
+  },
+  {
+    src: pot("05_clay_diyas"),
+    alt: "Small clay oil lamps",
+    title: "Lamps",
+    text: "Clay diyas that burn for an evening on a spoon of oil.",
+    href: "#lamps",
+  },
+  {
+    src: pot("02_terracotta_planter_medium"),
+    alt: "A terracotta planter",
+    title: "Planters",
+    text: "Terracotta that breathes, with a saucer that doesn't leak.",
+    href: "#planters",
+  },
+  {
+    src: pot("06_striped_teal_textile"),
+    alt: "A striped teal cloth",
+    title: "Cloth",
+    text: "Handloom cotton in stripes, sold by the metre.",
+    href: "#cloth",
+  },
+  {
+    src: pot("07_brass_vase"),
+    alt: "A tall brass vase",
+    title: "Brass",
+    text: "Spun, beaten and left to darken as it likes.",
+    href: "#brass",
+  },
+  {
+    src: pot("08_wooden_serving_board"),
+    alt: "A wooden serving board",
+    title: "Boards",
+    text: "One plank of mango wood, oiled and ready for bread.",
+    href: "#boards",
+  },
+  {
+    src: pot("03_block_print_table_runner"),
+    alt: "A block-printed table runner",
+    title: "Runners",
+    text: "Printed with teak blocks, one repeat at a time.",
+    href: "#runners",
+  },
+  {
+    src: photo("room"),
+    alt: "A living room with a sofa",
+    title: "Rooms",
+    text: "See everything where it belongs, in homes we like.",
+    href: "#rooms",
+  },
+  {
+    src: pot("mug/03_kolam_mug_indigo_overhead"),
+    alt: "A mug seen from above",
+    title: "Coffee",
+    text: "Tumblers, davaras and the slow way to fill them.",
+    href: "#coffee",
+  },
+  {
+    src: photo("fern"),
+    alt: "A fern unfurling in a forest",
+    title: "Garden",
+    text: "Pots, seeds and shade for a balcony that faces west.",
+    href: "#garden",
+  },
+  {
+    src: photo("building"),
+    alt: "A curved building by a pool",
+    title: "Visit",
+    text: "The workshop is open on Saturdays. Come and get muddy.",
+    href: "#visit",
+  },
+] as const;
+
 /** This month's records at a small shop, for the cover rail. */
 export const records = [
   { src: photo("fern"), alt: "A fern unfurling in a forest", caption: "Green Room, Tara Bose" },

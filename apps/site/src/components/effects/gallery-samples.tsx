@@ -14,6 +14,7 @@ import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { SphereGallery } from "@internal/ui/components/sphere-gallery";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
@@ -132,6 +133,22 @@ function Album(values: ControlValues) {
   );
 }
 
+/** A dome of pictures, or a shop's shelves as a ball of links, filling the preview. */
+function Dome(values: ControlValues) {
+  const menu =
+    values.mode === "menu" || (values.mode === undefined && values.preset === "lamp-menu");
+  return (
+    <div className="flex h-full min-h-120 w-full flex-col pb-6">
+      <SphereGallery
+        {...values}
+        images={menu ? content.shelves : content.courtyard}
+        label={menu ? "Shelves" : "Around the workshop"}
+        className="min-h-0 flex-1 *:data-stage:rounded-none"
+      />
+    </div>
+  );
+}
+
 export const gallerySamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "ring-carousel": (values) => (
     <Titled over="Photo journal" title="A year of walks">
@@ -170,6 +187,7 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
   "helix-gallery": (values) => <Album {...values} />,
+  "sphere-gallery": (values) => <Dome {...values} />,
   "scroll-progress": (values) => <Article {...values} />,
   "sticky-reveal": (values) => (
     <Scrolled over="Laterite Stays" title="How a stay works">

@@ -399,6 +399,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["3d", "drag", "scroll"],
   },
   {
+    name: "sphere-gallery",
+    title: "Sphere gallery",
+    description: "Look around a dome of pictures and open one, or settle on a link of a tile ball.",
+    family: "carousels",
+    tags: ["3d", "webgl", "drag"],
+  },
+  {
     name: "scroll-progress",
     title: "Scroll progress",
     description: "A thin line that grows as people read, on its own or through pulli dots.",

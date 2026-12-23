@@ -174,6 +174,7 @@ export const componentNames = [
   "slider",
   "sortable",
   "spectrum",
+  "sphere-gallery",
   "spinner",
   "split-reveal",
   "star-kolam",

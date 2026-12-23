@@ -77,6 +77,7 @@
     "./ring-carousel-looks": "./src/ring-carousel/looks.ts",
     "./cover-rail-looks": "./src/cover-rail/looks.ts",
     "./helix-gallery-looks": "./src/helix-gallery/looks.ts",
+    "./sphere-gallery-looks": "./src/sphere-gallery/looks.ts",
     "./orbit-looks": "./src/orbit/looks.ts",
     "./marquee-wall-looks": "./src/marquee-wall/looks.ts",
     "./card-deck-looks": "./src/card-deck/looks.ts",

@@ -173,6 +173,7 @@ import { SlideToConfirmStates } from "./slide-to-confirm/slide-to-confirm.states
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpectrumStates } from "./spectrum/spectrum.states";
+import { SphereGalleryStates } from "./sphere-gallery/sphere-gallery.states";
 import { SpinnerStates } from "./spinner/spinner.states";
 import { SplitRevealStates } from "./split-reveal/split-reveal.states";
 import { StarKolamStates } from "./star-kolam/star-kolam.states";
@@ -386,6 +387,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spectrum: SpectrumStates,
+  "sphere-gallery": SphereGalleryStates,
   spinner: SpinnerStates,
   "split-reveal": SplitRevealStates,
   "star-kolam": StarKolamStates,

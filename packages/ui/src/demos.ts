@@ -175,6 +175,7 @@ import { SlideToConfirmDemo } from "./slide-to-confirm/slide-to-confirm.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpectrumDemo } from "./spectrum/spectrum.demo";
+import { SphereGalleryDemo } from "./sphere-gallery/sphere-gallery.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
 import { SplitRevealDemo } from "./split-reveal/split-reveal.demo";
 import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
@@ -388,6 +389,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spectrum: SpectrumDemo,
+  "sphere-gallery": SphereGalleryDemo,
   spinner: SpinnerDemo,
   "split-reveal": SplitRevealDemo,
   "star-kolam": StarKolamDemo,

@@ -58,6 +58,10 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("walks", content.album),
     fixed: ["items={walks}", 'label="A year of walks"'],
   },
+  "sphere-gallery": {
+    declarations: list("courtyard", content.courtyard),
+    fixed: ["images={courtyard}", 'label="Around the workshop"'],
+  },
   "scroll-progress": { fixed: [] },
   "sticky-reveal": {
     declarations: list("steps", content.staySteps),

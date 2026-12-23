@@ -351,6 +351,7 @@ export const edgeToEdge: ReadonlySet<string> = new Set([
   "marquee-wall",
   "masonry-grid",
   "helix-gallery",
+  "sphere-gallery",
   "ring-carousel",
   "depth-rail",
   "cover-rail",

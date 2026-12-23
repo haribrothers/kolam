@@ -13,6 +13,7 @@ import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
+import { SphereGallery } from "@internal/ui/components/sphere-gallery";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
@@ -135,6 +136,20 @@ function HelixScene(_: SceneProps) {
         label="A year of walks"
         turns={1.5}
         speed={0.8}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/** The dome around the workshop, gathering. */
+function DomeScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <SphereGallery
+        images={content.courtyard}
+        label="Around the workshop"
+        fit={1.3}
         className="h-full"
       />
     </div>
@@ -297,6 +312,7 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "expanding-row": { Scene: RowScene, plays: 5000 },
   "masonry-grid": { Scene: PrintsScene, plays: 6000 },
   "helix-gallery": { Scene: HelixScene, plays: 6000 },
+  "sphere-gallery": { Scene: DomeScene, plays: 3000 },
   "scroll-progress": { Scene: ProgressScene, plays: 6000 },
   "sticky-reveal": { Scene: StepsScene, plays: 6000 },
   "scroll-cards": { Scene: PileScene, plays: 6000 },

@@ -72,6 +72,7 @@ const needs: Record<string, Props> = {
   "expanding-row": { items: [{ src: "/a.webp", alt: "A", title: "A" }] },
   "masonry-grid": { items: [{ src: "/a.webp", alt: "A" }] },
   "helix-gallery": { items: [{ src: "/a.webp", alt: "A" }] },
+  "sphere-gallery": { images: [{ src: "/a.webp", alt: "A" }] },
   "scroll-progress": {},
   "sticky-reveal": { steps: [{ title: "One", src: "/a.webp", alt: "A" }] },
   "scroll-cards": { children: "Card" },

@@ -105,6 +105,7 @@ const ownBudgets = new Map([
   ["cover-rail", 4.5 * 1024],
   ["depth-rail", 4.5 * 1024],
   ["helix-gallery", 5 * 1024],
+  ["sphere-gallery", 10 * 1024],
   // Text decode has six effects and eight looks. An app loads only the part its effect needs, so
   // each part is measured with the component by itself.
   ["text-decode", 8 * 1024],
