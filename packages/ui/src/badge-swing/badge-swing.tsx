@@ -19,7 +19,7 @@ import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
 import type { BadgeShared } from "./badge-swing.engine";
-import { anchorShift, artShare, placeBadge } from "./place";
+import { anchorShift, artShare, placeBadge } from "./badge-swing-place.engine";
 import { badgeSwingPresets } from "./presets";
 import { type BadgeSwingProps, badgeDefaults, badgeLimits, badgeSwingStyles } from "./styles";
 
@@ -133,6 +133,8 @@ export function BadgeSwing(props: BadgeSwingProps) {
   const measure = `min(100cqh, ${((0.84 / place.width) * 100).toFixed(2)}cqw)`;
   const size = (share: number) => `calc(${measure} * ${share.toFixed(4)})`;
   const short = Math.min(place.width, place.height);
+  /** How long the still strap is. */
+  const down = `${(place.strap * 100).toFixed(2)}cqh`;
   const box: CSSProperties = {
     width: size(place.width),
     height: size(place.height),
@@ -172,15 +174,38 @@ export function BadgeSwing(props: BadgeSwingProps) {
             />
           </div>
           {moves || waits ? null : (
-            <StillStrap
-              className={styles.drawing()}
-              color={strap}
-              metal={look.metal}
-              width={size(short * 0.17 * look.strapWidth)}
-              height={`${(place.strap * 100).toFixed(2)}cqh`}
-              clip={size(place.clip + short * 0.1)}
-              left={left}
-            />
+            <>
+              <span
+                aria-hidden="true"
+                className={styles.drawing()}
+                style={{
+                  left,
+                  width: size(short * 0.17 * look.strapWidth),
+                  height: down,
+                  background: strap,
+                }}
+              />
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 40"
+                preserveAspectRatio="xMidYMin meet"
+                className={styles.drawing({ className: "z-10" })}
+                style={{
+                  left,
+                  top: down,
+                  height: size(place.clip + short * 0.1),
+                  color: steel[look.metal],
+                }}
+              >
+                <rect width="22" height="7" x="1" rx="1.5" fill="currentColor" />
+                <path
+                  d="M12 8a3 3 0 0 1 0 6a3 3 0 0 1 0-6M12 14v4M8.5 21a3.5 3.5 0 0 1 7 0v12a3.5 3.5 0 0 1-7 0z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                />
+              </svg>
+            </>
           )}
           {/* biome-ignore lint/a11y/useSemanticElements: a badge isn't a form fieldset */}
           <div
@@ -196,7 +221,7 @@ export function BadgeSwing(props: BadgeSwingProps) {
                 ? { left: "50%", top: "50%" }
                 : {
                     left,
-                    top: `calc(${(place.strap * 100).toFixed(2)}cqh + ${size(place.clip)})`,
+                    top: `calc(${down} + ${size(place.clip)})`,
                     translate: "-50%",
                   }),
             }}
@@ -354,53 +379,9 @@ export function BadgeSwing(props: BadgeSwingProps) {
   );
 }
 
-/** The strap and the clip as a flat drawing, for a badge that hangs still. */
-function StillStrap({
-  color,
-  metal,
-  width,
-  height,
-  clip,
-  left,
-  className,
-}: {
-  color: string;
-  metal: NonNullable<BadgeSwingProps["metal"]>;
-  width: string;
-  height: string;
-  clip: string;
-  left: string;
-  className: string;
-}) {
-  const dark = "color-mix(in oklab, var(--foreground) 55%, var(--surface))";
-  const steel = {
-    silver: "color-mix(in oklab, var(--foreground) 32%, var(--surface))",
-    graphite: dark,
-    brass: "color-mix(in oklab, var(--chart-4, var(--accent)) 72%, var(--foreground))",
-  }[metal];
-  return (
-    <>
-      <span
-        aria-hidden="true"
-        className={className}
-        style={{ left, width, height, background: color, translate: "-50%" }}
-      />
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 40"
-        preserveAspectRatio="xMidYMin meet"
-        className={`${className} z-10`}
-        style={{ left, top: height, height: clip, color: steel, translate: "-50%" }}
-      >
-        <rect x="1" y="0" width="22" height="7" rx="1.5" fill="currentColor" />
-        <circle cx="12" cy="11" r="3.4" fill="none" stroke="currentColor" strokeWidth="2" />
-        <path
-          d="M12 14v4M8.5 21a3.5 3.5 0 0 1 7 0v12a3.5 3.5 0 0 1-7 0z"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.2"
-        />
-      </svg>
-    </>
-  );
-}
+/** The still clip's metals, from the theme's own colours. */
+const steel = {
+  silver: "color-mix(in oklab, var(--foreground) 32%, var(--surface))",
+  graphite: "color-mix(in oklab, var(--foreground) 55%, var(--surface))",
+  brass: "color-mix(in oklab, var(--foreground) 28%, var(--chart-4, var(--accent)))",
+};

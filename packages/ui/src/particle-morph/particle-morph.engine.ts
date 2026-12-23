@@ -3,9 +3,14 @@
 import type { CreateDrawing } from "../../lib/scene-3d/stage";
 import { tokenColor } from "../../system/color";
 import { readSpringToken, tokenMs } from "../../system/spring-curve";
-import { type Arrival, type Cloud, type CloudSettings, createCloud } from "./cloud";
-import { placesFor, type Subject } from "./picture";
-import type { Places } from "./sample";
+import {
+  type Arrival,
+  type Cloud,
+  type CloudSettings,
+  createCloud,
+} from "./particle-morph-cloud.engine";
+import { placesFor, type Subject } from "./particle-morph-picture.engine";
+import type { Places } from "./particle-morph-sample.engine";
 import type { ParticleLook } from "./styles";
 
 export type ParticleSettings = ParticleLook & {

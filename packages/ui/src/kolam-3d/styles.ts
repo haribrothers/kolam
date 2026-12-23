@@ -121,10 +121,13 @@ export interface Kolam3DProps
    * The room it is lit by, which brass and glaze reflect.
    * @default "studio"
    */
-  light?: StageLightName;
+  light?: "studio" | "dawn" | "dusk" | "lamp";
   /**
    * Draws the line on when it first comes into view.
    * @default true
    */
   intro?: boolean;
 }
+
+/** The same type, spelled as the item's name is: its props table is read from it. */
+export type Kolam3dProps = Kolam3DProps;

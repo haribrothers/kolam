@@ -1,7 +1,9 @@
 // The finished shape in still dots, for whoever has asked for less motion or has no WebGL2. It is
 // drawn once on a plain canvas, from the same places the moving ones end at.
-import { everySixth } from "./cloud";
-import { placesFor, type Subject } from "./picture";
+import { tokenColor } from "../../system/color";
+import { readQuietColors } from "../../system/quiet-zone";
+import { everySixth } from "./particle-morph-cloud.engine";
+import { placesFor, type Subject } from "./particle-morph-picture.engine";
 import type { ParticleLook } from "./styles";
 
 export async function drawStill(
@@ -44,4 +46,12 @@ export async function drawStill(
       pen.restore();
     }
   }
+}
+
+/** The two colours as the canvas can paint them, read where it stands on the page. */
+export function readColors(node: HTMLElement, colors: readonly [string, string]): [string, string] {
+  const read = readQuietColors(node, colors.map(tokenColor))?.map(
+    (rgb) => `rgb(${rgb.slice(0, 3).join(" ")})`,
+  );
+  return [read?.[0] ?? "currentColor", read?.[1] ?? "currentColor"];
 }

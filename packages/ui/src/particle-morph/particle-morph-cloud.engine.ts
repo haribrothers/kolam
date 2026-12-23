@@ -1,7 +1,7 @@
 // The particles' movement: every one has a way of its own from where it is to its next place, and a
 // spring that lets it be pushed off that way and brings it back. No drawing here, so it can be
 // checked on its own. Lengths are px from the middle of the stage, y going down.
-import { type Places, seeded } from "./sample";
+import { type Places, seeded } from "./particle-morph-sample.engine";
 
 export type Arrival = "gather" | "powder" | "swirl" | "sweep" | "none" | "morph";
 

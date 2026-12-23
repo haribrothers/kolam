@@ -30,9 +30,8 @@ export interface Strap {
   /** The badge's turn about its upright, in radians, and how much the strap twists with it. */
   readonly turn: number;
   readonly twist: number;
-  /** How far the badge leans sideways, and how far its foot swings toward the viewer. */
+  /** How far the badge leans sideways. */
   readonly lean: number;
-  readonly pitch: number;
   /** Which side it faces the viewer with, in half turns. */
   readonly side: number;
   /** Moves it on. Returns true while it has further to go. */
@@ -69,6 +68,9 @@ export function createStrap(read: () => StrapSettings): Strap {
   const was = new Float64Array((count + 1) * 3);
   const badge = count * 3;
   const get = (list: Float64Array, i: number) => list[i] ?? 0;
+  const move = (i: number, by: number) => {
+    now[i] = get(now, i) + by;
+  };
   let [turn, spin, twist, side] = [0, 0, 0, 0];
   let hand: Hold | undefined;
   let [left, clock, quiet] = [0, 0, 0];
@@ -86,20 +88,13 @@ export function createStrap(read: () => StrapSettings): Strap {
 
   /** Draws two points toward a distance apart. `share` is how much of the way, 1 all of it. */
   const pull = (a: number, b: number, far: number, share: number, wa: number, wb: number) => {
-    let [dx, dy, dz] = [0, 1, 2].map((k) => get(now, b + k) - get(now, a + k)) as [
-      number,
-      number,
-      number,
-    ];
-    const apart = Math.hypot(dx, dy, dz);
-    if (apart < 1e-9) [dx, dy, dz] = [0, -1e-6, 0];
-    const by = ((apart - far) / (apart || 1e-6) / (wa + wb)) * share;
-    now[a] = get(now, a) + dx * by * wa;
-    now[a + 1] = get(now, a + 1) + dy * by * wa;
-    now[a + 2] = get(now, a + 2) + dz * by * wa;
-    now[b] = get(now, b) - dx * by * wb;
-    now[b + 1] = get(now, b + 1) - dy * by * wb;
-    now[b + 2] = get(now, b + 2) - dz * by * wb;
+    const way = [0, 1, 2].map((k) => get(now, b + k) - get(now, a + k));
+    const apart = Math.hypot(...way) || 1e-6;
+    const by = ((apart - far) / apart / (wa + wb)) * share;
+    way.forEach((d, k) => {
+      move(a + k, d * by * wa);
+      move(b + k, -(d * by * wb));
+    });
   };
 
   const tick = () => {
@@ -121,24 +116,23 @@ export function createStrap(read: () => StrapSettings): Strap {
       const axis = i % 3;
       const speed = (get(now, i) - get(was, i)) * (i < badge ? cloth : slow);
       was[i] = get(now, i);
-      now[i] = get(now, i) + speed - (axis === 1 ? drop : 0) + (axis === 0 ? wind : 0);
-      if (axis === 2) now[i] = get(now, i) + wind * 0.45 * Math.cos(clock * 0.47);
+      move(i, speed - (axis === 1 ? drop : 0) + (axis === 0 ? wind : 0));
+      if (axis === 2) move(i, wind * 0.45 * Math.cos(clock * 0.47));
     }
     if (hand) {
       // The hand is firm but not a vice, so a strap at its full stretch can hold it back.
       const place = [hand.x, hand.y, hand.z];
       for (let k = 0; k < 3; k += 1)
-        now[badge + k] = get(now, badge + k) + ((place[k] ?? 0) - get(now, badge + k)) * 0.05;
+        move(badge + k, ((place[k] ?? 0) - get(now, badge + k)) * 0.05);
       // A hand holds the badge upright, also where the strap is slack and would let it tip over.
-      now[badge - 3] = get(now, badge - 3) + (get(now, badge) - get(now, badge - 3)) * 0.05;
-      now[badge - 2] =
-        get(now, badge - 2) + (get(now, badge + 1) + hang - get(now, badge - 2)) * 0.05;
+      move(badge - 3, (get(now, badge) - get(now, badge - 3)) * 0.05);
+      move(badge - 2, (get(now, badge + 1) + hang - get(now, badge - 2)) * 0.05);
     }
     // Near the top of the stage the air grows thick, and it slows as if at the top of an arc.
     const high = get(now, badge + 1) - Math.max(ceiling, -length * 0.9);
     if (high > 0 && entered) {
       const speed = get(now, badge + 1) - get(was, badge + 1);
-      if (speed > 0) now[badge + 1] = get(now, badge + 1) - speed * Math.min(1, high * 3);
+      if (speed > 0) move(badge + 1, -(speed * Math.min(1, high * 3)));
     } else if (high < 0) entered = true;
     const each = length / strapPieces;
     // Only a hand draws the strap out; under the badge's own weight it gives a hair.
@@ -154,7 +148,7 @@ export function createStrap(read: () => StrapSettings): Strap {
         );
         const slack = apart < each;
         // Pushed together it bows toward the viewer, so it never folds back flat along itself.
-        if (slack && i < strapPieces - 1) now[b + 2] = get(now, b + 2) + (each - apart) * 0.02;
+        if (slack && i < strapPieces - 1) move(b + 2, (each - apart) * 0.02);
         const far = Math.max(0, apart / each - 1);
         // Past its give it stiffens quickly, as webbing does.
         const share = slack
@@ -170,7 +164,7 @@ export function createStrap(read: () => StrapSettings): Strap {
     for (let i = 1; i < strapPieces; i += 1)
       for (let k = 0; k < 3; k += 1) {
         const at = i * 3 + k;
-        now[at] = get(now, at) + ((get(now, at - 3) + get(now, at + 3)) / 2 - get(now, at)) * 0.06;
+        move(at, ((get(now, at - 3) + get(now, at + 3)) / 2 - get(now, at)) * 0.06);
       }
 
     // The turn has a spring of its own. Moving sideways through the air sets it going.
@@ -180,16 +174,6 @@ export function createStrap(read: () => StrapSettings): Strap {
     spin += ((facing + wander - turn) * 26 - spin * (3 + damping * 6) + across * 5.5) * dt;
     turn += spin * dt;
     twist += (Math.sin(turn) * 0.55 + spin * 0.05 - twist) * (1 - Math.exp(-dt * 14));
-  };
-
-  const angles = () => {
-    const clip = badge - 3;
-    const [x, y, z] = [0, 1, 2].map((k) => get(now, clip + k) - get(now, badge + k)) as [
-      number,
-      number,
-      number,
-    ];
-    return { lean: Math.atan2(-x, y), pitch: Math.atan2(z, Math.hypot(x, y)) };
   };
 
   rest();
@@ -213,10 +197,8 @@ export function createStrap(read: () => StrapSettings): Strap {
       return twist;
     },
     get lean() {
-      return angles().lean;
-    },
-    get pitch() {
-      return angles().pitch;
+      const clip = badge - 3;
+      return Math.atan2(get(now, badge) - get(now, clip), get(now, clip + 1) - get(now, badge + 1));
     },
     get side() {
       return side;
@@ -266,7 +248,7 @@ export function createStrap(read: () => StrapSettings): Strap {
       for (let i = 1; i <= count; i += 1) {
         const share = Math.min(1, i / strapPieces);
         now[i * 3] = sideways * share + Math.sin(share * 9) * 0.03 * (1 - share);
-        now[i * 3 + 1] = get(now, i * 3 + 1) + high * share;
+        move(i * 3 + 1, high * share);
         now[i * 3 + 2] = -0.05 * share;
       }
       was.set(now);

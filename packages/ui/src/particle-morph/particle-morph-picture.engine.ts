@@ -1,5 +1,5 @@
 // Reads a drawing, a picture or a word into places for particles, on a canvas of its own.
-import { gridPlaces, type Mask, type Places, samplePlaces } from "./sample";
+import { gridPlaces, type Mask, type Places, samplePlaces } from "./particle-morph-sample.engine";
 
 /** What the particles make: one drawing as markup or an address, or one short word. */
 export interface Subject {

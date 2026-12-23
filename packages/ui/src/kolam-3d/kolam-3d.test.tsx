@@ -6,9 +6,9 @@ import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { endScene, loseContext, run, showScene, startScene, waitsToDraw } from "../../test/scene";
 import { Kolam3D, type Kolam3DProps } from ".";
-import { flatPath, kolamLine } from "./line";
+import { flatPath, kolamLine } from "./kolam-3d-line.engine";
+import { buildRibbon, heights, ribbonShape } from "./kolam-3d-ribbon.engine";
 import { kolam3DPresets } from "./presets";
-import { buildRibbon, heights, ribbonShape } from "./ribbon";
 
 /** The scene as it was drawn last. */
 const last = vi.hoisted(() => ({ scene: undefined as unknown }));

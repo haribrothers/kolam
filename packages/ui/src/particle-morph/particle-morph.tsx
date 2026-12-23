@@ -10,7 +10,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { useStage } from "../../lib/scene-3d/stage";
+import { useStage, watchTheme } from "../../lib/scene-3d/stage";
 import { tokenColor } from "../../system/color";
 import { useOnScreen, useStill } from "../../system/effect";
 import { splitLook, withPreset } from "../../system/preset";
@@ -18,9 +18,9 @@ import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
 import type { ParticleShared } from "./particle-morph.engine";
-import { addressOf, markupOf, type Subject } from "./picture";
+import { addressOf, markupOf, type Subject } from "./particle-morph-picture.engine";
+import { lampShape, lotusShape } from "./particle-morph-shapes.engine";
 import { particleMorphPresets } from "./presets";
-import { lampShape, lotusShape } from "./shapes";
 import {
   type ParticleLook,
   type ParticleMorphProps,
@@ -54,32 +54,22 @@ function Still({
     const draw = async () => {
       turn += 1;
       const mine = turn;
-      const [{ drawStill }, { readQuietColors }] = await Promise.all([
-        import("./still"),
-        import("../../system/quiet-zone"),
-      ]);
-      const css = [color, highlightColor].map(tokenColor);
-      const read = readQuietColors(node, css)?.map((rgb) => `rgb(${rgb.slice(0, 3).join(" ")})`);
+      const { drawStill, readColors } = await import("./particle-morph-still.engine");
       if (mine !== turn) return;
       await drawStill(
         node,
         { text, font, shape, density },
         { count, size, mark, blend },
-        [read?.[0] ?? "currentColor", read?.[1] ?? "currentColor"],
+        readColors(node, [color, highlightColor]),
         () => mine === turn,
       ).catch(() => {});
     };
     void draw();
     const sizes = new ResizeObserver(() => void draw());
     sizes.observe(node);
-    let unwatch = () => {};
-    let left = false;
-    void import("../../lib/scene-3d/stage").then(({ watchTheme }) => {
-      if (!left) unwatch = watchTheme(node, () => void draw());
-    });
+    const unwatch = watchTheme(node, () => void draw());
     return () => {
       turn += 1;
-      left = true;
       sizes.disconnect();
       unwatch();
     };

@@ -306,7 +306,7 @@ function shadeOf(parts: readonly Part[]) {
   const [size, cell] = [36, 0.9];
   const boxes = new Map<number, number[]>();
   const corners: number[] = [];
-  const low: Point = [-size / 2 * cell, -1, -size / 2 * cell];
+  const low: Point = [(-size / 2) * cell, -1, (-size / 2) * cell];
   const key = (x: number, y: number, z: number) => (x * 64 + y) * 64 + z;
   for (const { position, index } of parts)
     for (let t = 0; t < index.length; t += 3) {
@@ -435,7 +435,10 @@ const primitives = parts.map(({ part, tint, material }) => {
       facing[i * 4 + axis] = Math.round(at(part.normal, i * 3 + axis) * 127);
       const shade = at(tint, axis);
       // The end of a wick is burnt.
-      const burnt = material === 2 && Math.hypot(at(part.position, i * 3), at(part.position, i * 3 + 2)) > 8.75 ? 0.06 : 1;
+      const burnt =
+        material === 2 && Math.hypot(at(part.position, i * 3), at(part.position, i * 3 + 2)) > 8.75
+          ? 0.06
+          : 1;
       color[i * 4 + axis] = Math.round((shade + (1 - shade) * light) * burnt * 255);
     }
     color[i * 4 + 3] = 255;
@@ -541,3 +544,46 @@ await writeFile(path.join(folder, "brass-lamp.glb"), file);
 console.log(
   `brass-lamp.glb: ${(file.length / 1000).toFixed(0)} kB, ${brass.position.length / 3} points`,
 );
+
+const site = process.argv[process.argv.indexOf("--poster") + 1];
+if (process.argv.includes("--poster") && site) {
+  const { chromium } = await import("@playwright/test");
+  const browser = await chromium.launch({ args: ["--enable-gpu", "--ignore-gpu-blocklist"] });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 1000 },
+      deviceScaleFactor: 2,
+    });
+    // The lamp in its first place, before anything moves it.
+    const settings = "autoRotate=false&float=0&lean=0&intro=none";
+    await page.goto(`${site.replace(/\/$/, "")}/effects/model-stage?${settings}`);
+    const stage = page.locator('[data-slot="model-stage"] [role="img"]').first();
+    await stage.locator('[data-state="ready"]').waitFor();
+    await stage.scrollIntoViewIfNeeded();
+    // Only the lamp and its shadow, with nothing behind them, so it stands on any page.
+    await page.addStyleTag({
+      content:
+        "* { background: transparent !important; box-shadow: none !important; border-color: transparent !important; } [role=img] img { display: none !important; }",
+    });
+    await page.evaluate(() => new Promise((done) => requestAnimationFrame(done)));
+    const picture = await stage.screenshot({ omitBackground: true });
+    const webp = await page.evaluate(
+      async (source) => {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = image.width;
+        canvas.height = image.height;
+        canvas.getContext("2d")?.drawImage(image, 0, 0);
+        return canvas.toDataURL("image/webp", 0.86).split(",")[1] ?? "";
+      },
+      `data:image/png;base64,${picture.toString("base64")}`,
+    );
+    const poster = Buffer.from(webp, "base64");
+    await writeFile(path.join(folder, "brass-lamp.webp"), poster);
+    console.log(`brass-lamp.webp: ${(poster.length / 1000).toFixed(0)} kB`);
+  } finally {
+    await browser.close();
+  }
+}

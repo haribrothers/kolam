@@ -5,9 +5,9 @@ import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { endScene, loseContext, run, showScene, startScene, waitsToDraw } from "../../test/scene";
 import { BadgeSwing, type BadgeSwingProps } from ".";
-import { mostLight, placeBadge } from "./place";
+import { mostLight, placeBadge } from "./badge-swing-place.engine";
+import { createStrap, type StrapSettings } from "./badge-swing-strap.engine";
 import { badgeSwingPresets } from "./presets";
-import { createStrap, type StrapSettings } from "./strap";
 
 vi.mock("three", async (original) => (await import("../../test/scene")).flatThree(original));
 vi.mock("../../lib/stage-light/stage-light", async () =>

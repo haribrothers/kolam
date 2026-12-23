@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Model stage",
   "summary": "A 3D model on a stage: framed whatever its size, floating over a soft shadow of its own and lit by one of four rooms drawn in code. It turns slowly, and by hand with a drag that runs on, the arrow keys or buttons.",
-  "packages": ["@kolamui/motion", "@types/three", "tailwind-variants", "three"],
+  "packages": ["@kolamui/motion", "tailwind-variants", "three"],
   "uses": ["button", "icon", "progress", "scene-3d", "stage-light"],
   "meta": {
     "family": "showpieces",

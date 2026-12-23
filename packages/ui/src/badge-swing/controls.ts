@@ -6,9 +6,8 @@ import { colorTokens } from "../../system/color.ts";
 const share = (start: number) => z.number().min(0).max(1).multipleOf(0.05).default(start);
 
 export const controls = z.object({
-  event: z.string().max(40).default("").meta({ label: "Event", group: "Badge" }),
+  event: z.string().max(40).default("Pulli Conf 2027").meta({ label: "Event", group: "Badge" }),
   photo: z.string().max(200).default("").meta({ label: "Photo address", group: "Badge" }),
-  back: z.string().max(60).default("").meta({ label: "Words on the back", group: "Badge" }),
   finish: z
     .enum(["gloss", "matt", "foil", "brushed"])
     .default("gloss")
@@ -29,7 +28,7 @@ export const controls = z.object({
     .enum(colorTokens)
     .default("accent")
     .meta({ label: "Colour", group: "Strap", control: "color-token" }),
-  strapText: z.string().max(24).default("").meta({ label: "Words", group: "Strap" }),
+  strapText: z.string().max(24).default("PULLI CONF").meta({ label: "Words", group: "Strap" }),
   strapWidth: z
     .number()
     .min(0.4)

@@ -1,6 +1,6 @@
 // A kolam's line as a solid ribbon: a flat band with rounded edges and real thickness that rises
 // over itself and dips under. Plain numbers, so it can be checked without drawing anything.
-import type { KolamLine } from "./line";
+import type { KolamLine } from "./kolam-3d-line.engine";
 
 export interface RibbonShape {
   /** How wide the band is, how thick, and how high it lifts over a crossing, in the line's units. */

@@ -6,8 +6,14 @@ import type { Turn } from "../../lib/scene-3d/turn";
 import { createLights } from "../../lib/stage-light/stage-light";
 import { tokenColor } from "../../system/color";
 import { tokenMs } from "../../system/spring-curve";
-import { type KolamLine, kolamLine, uneven } from "./line";
-import { buildRibbon, frameAt, heights, type RibbonShape, ribbonShape } from "./ribbon";
+import { type KolamLine, kolamLine, uneven } from "./kolam-3d-line.engine";
+import {
+  buildRibbon,
+  frameAt,
+  heights,
+  type RibbonShape,
+  ribbonShape,
+} from "./kolam-3d-ribbon.engine";
 import type { Kolam3DLook } from "./styles";
 
 export type KolamSettings = Kolam3DLook & {

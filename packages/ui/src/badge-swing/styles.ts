@@ -3,6 +3,10 @@ import { tv } from "tailwind-variants";
 import type { StageLightName } from "../../lib/stage-light/stage-light";
 import type { ColorToken, CssColor } from "../../system/color";
 
+// Brushed metal, from the theme's own greys: the words keep the contrast of a surface.
+const brushed =
+  "bg-[linear-gradient(100deg,color-mix(in_oklab,var(--surface)_90%,var(--foreground)),color-mix(in_oklab,var(--surface)_97%,var(--foreground))_35%,color-mix(in_oklab,var(--surface)_88%,var(--foreground))_70%,color-mix(in_oklab,var(--surface)_94%,var(--foreground)))]";
+
 export const badgeSwingStyles = tv({
   slots: {
     root: "flex w-full flex-col items-center gap-4",
@@ -18,7 +22,7 @@ export const badgeSwingStyles = tv({
     side: "@container-size absolute inset-0 overflow-hidden text-foreground [backface-visibility:hidden] [border-radius:inherit]",
     canvas: "pointer-events-none absolute inset-0",
     // The still strap and clip.
-    drawing: "pointer-events-none absolute top-0",
+    drawing: "-translate-x-1/2 pointer-events-none absolute top-0",
     // The front.
     front: "flex size-full bg-surface",
     art: "relative min-h-0 min-w-0 shrink-0 overflow-hidden",
@@ -37,10 +41,8 @@ export const badgeSwingStyles = tv({
     flat: { true: { front: "flex-row" }, false: { front: "flex-col" } },
     metal: {
       true: {
-        // Brushed metal, from the theme's own greys: the words keep the contrast of a surface.
-        front:
-          "bg-[linear-gradient(100deg,color-mix(in_oklab,var(--surface)_90%,var(--foreground)),color-mix(in_oklab,var(--surface)_97%,var(--foreground))_35%,color-mix(in_oklab,var(--surface)_88%,var(--foreground))_70%,color-mix(in_oklab,var(--surface)_94%,var(--foreground)))]",
-        back: "bg-[linear-gradient(100deg,color-mix(in_oklab,var(--surface)_90%,var(--foreground)),color-mix(in_oklab,var(--surface)_97%,var(--foreground))_35%,color-mix(in_oklab,var(--surface)_88%,var(--foreground))_70%,color-mix(in_oklab,var(--surface)_94%,var(--foreground)))]",
+        front: brushed,
+        back: brushed,
       },
     },
     // Out of sight until it drops in, but only on a page that can bring it in.
@@ -187,5 +189,5 @@ export interface BadgeSwingProps
    * The room the metal and the finish reflect.
    * @default "studio"
    */
-  light?: StageLightName;
+  light?: "studio" | "dawn" | "dusk" | "lamp";
 }

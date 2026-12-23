@@ -5,17 +5,17 @@ import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { endScene, loseContext, run, showScene, startScene, waitsToDraw } from "../../test/scene";
 import { ParticleMorph, type ParticleMorphProps } from ".";
-import { type Arrival, type CloudSettings, createCloud } from "./cloud";
-import type { Subject } from "./picture";
+import { type Arrival, type CloudSettings, createCloud } from "./particle-morph-cloud.engine";
+import type { Subject } from "./particle-morph-picture.engine";
+import { gridPlaces, type Mask, type Places, samplePlaces } from "./particle-morph-sample.engine";
 import { particleMorphPresets } from "./presets";
-import { gridPlaces, type Mask, type Places, samplePlaces } from "./sample";
 
 vi.mock("three", async (original) => (await import("../../test/scene")).flatThree(original));
 
 /** What was asked for, in place of reading pictures, which needs a real canvas. */
 const asked = vi.hoisted(() => ({ subjects: [] as unknown[], counts: [] as number[] }));
-vi.mock("./picture", async (original) => ({
-  ...(await original<typeof import("./picture")>()),
+vi.mock("./particle-morph-picture.engine", async (original) => ({
+  ...(await original<typeof import("./particle-morph-picture.engine")>()),
   placesFor: async (subject: unknown, count: number) => {
     asked.subjects.push(subject);
     asked.counts.push(count);
@@ -26,8 +26,8 @@ vi.mock("./picture", async (original) => ({
 const lastSubject = () => asked.subjects.at(-1) as Subject;
 /** The clouds the scene made. */
 const clouds = vi.hoisted(() => [] as unknown[]);
-vi.mock("./cloud", async (original) => {
-  const real = await original<typeof import("./cloud")>();
+vi.mock("./particle-morph-cloud.engine", async (original) => {
+  const real = await original<typeof import("./particle-morph-cloud.engine")>();
   return {
     ...real,
     createCloud: (...given: Parameters<typeof real.createCloud>) => {

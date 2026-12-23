@@ -5,11 +5,11 @@
   "status": "internal",
   "title": "Particle morph",
   "summary": "Thousands of dots that gather into your logo or a short word, stream from one shape to the next, part around the pointer and burst where you click.",
-  "packages": ["@kolamui/motion", "@types/three", "tailwind-variants", "three"],
+  "packages": ["@kolamui/motion", "tailwind-variants", "three"],
   "uses": ["button", "icon", "scene-3d"],
   "meta": {
     "family": "showpieces",
-    "tags": ["webgl", "pointer"],
+    "tags": ["3d", "webgl", "pointer"],
     "reducedMotion": "Shows the finished shape or word in still dots.",
     "keywords": ["dots", "logo", "morph", "swarm", "typography", "hero", "powder", "brand"]
   },

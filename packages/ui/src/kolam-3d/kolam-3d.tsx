@@ -18,9 +18,9 @@ import { splitLook, withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { Button } from "../button";
 import { Icon } from "../icon";
-import { flatPath, kolamLine } from "./line";
+import { flatPath, kolamLine } from "./kolam-3d-line.engine";
+import { ribbonShape } from "./kolam-3d-ribbon.engine";
 import { kolam3DPresets } from "./presets";
-import { ribbonShape } from "./ribbon";
 import {
   type Kolam3DLook,
   type Kolam3DProps,

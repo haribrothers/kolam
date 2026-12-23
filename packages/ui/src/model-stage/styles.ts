@@ -98,7 +98,7 @@ export interface ModelStageProps
    * The room the model stands in, which it reflects.
    * @default "studio"
    */
-  light?: StageLightName;
+  light?: "studio" | "dawn" | "dusk" | "lamp";
   /**
    * How bright that room is.
    * @default 1

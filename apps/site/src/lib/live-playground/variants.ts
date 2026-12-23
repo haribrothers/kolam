@@ -36,6 +36,7 @@ import { controlsByWallMode } from "@internal/ui/marquee-wall-looks";
 import { controlsByStyle as menuOverlayControls } from "@internal/ui/menu-overlay-looks";
 import { controlsByStyle as navPillControls } from "@internal/ui/nav-pill-looks";
 import { controlsByPath } from "@internal/ui/orbit-looks";
+import { controlsBySource } from "@internal/ui/particle-morph-looks";
 import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
@@ -259,6 +260,26 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       drape: "kasavu-drape",
     },
     controls: fabricControls,
+  },
+  "model-stage": {
+    prop: "autoRotate",
+    presets: {},
+    controls: {},
+    onlyWith: {
+      rotateSpeed: { prop: "autoRotate", values: ["true"] },
+      rotateDelay: { prop: "autoRotate", values: ["true"] },
+    },
+  },
+  "kolam-3d": {
+    prop: "dots",
+    presets: {},
+    controls: {},
+    onlyWith: { dotColor: { prop: "dots", values: ["true"] } },
+  },
+  "particle-morph": {
+    prop: "source",
+    presets: { shape: "lotus-to-lamp", text: "powder-word" },
+    controls: controlsBySource,
   },
   "image-ripple": {
     prop: "style",
