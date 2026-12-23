@@ -15,7 +15,7 @@ import {
   tidyImports,
 } from "./inline-styles.ts";
 import { type ItemPackages, librariesFor, packagesThroughUses } from "./libraries.ts";
-import { readPackageMajors } from "./library-versions.ts";
+import { readPackageMajors, versionedPackages } from "./library-versions.ts";
 import { writeTemplateItems } from "./template-items.ts";
 
 interface ComponentItemJson {
@@ -179,6 +179,12 @@ export async function writeSourceProject(
     ...(await writeTemplateItems(path.join(uiSrc, "..", "templates"), outDir, libTargets)),
   );
   items.sort((a, b) => a.name.localeCompare(b.name));
+  const versioned = await versionedPackages(path.join(uiSrc, ".."));
+  for (const item of items) {
+    if (item.packages) item.packages = item.packages.map(versioned);
+    for (const list of Object.values(item.primitivePackages ?? {}))
+      list?.splice(0, list.length, ...list.map(versioned));
+  }
   const manifest: RegistryManifest = { name: "kolam", items };
   await writeFile(
     path.join(outDir, "kolam-registry.json"),

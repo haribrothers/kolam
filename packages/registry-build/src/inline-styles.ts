@@ -100,14 +100,13 @@ export function inlineSystem(source: string, system: Readonly<Record<string, str
     kept.push(...parsed.imports);
     inlined.push(pick(declarations(parsed.body.trim()), names, name));
   }
+  const code = `${inlined.join("\n\n")}\n\n${body.trim()}\n`;
+  const read = readImports(mergeImports(kept), code);
   return [
     directive ? '"use client";\n' : "",
-    mergeImports(kept).join("\n"),
-    kept.length > 0 ? "\n\n" : "",
-    inlined.join("\n\n"),
-    "\n\n",
-    body.trim(),
-    "\n",
+    read.join("\n"),
+    read.length > 0 ? "\n\n" : "",
+    code,
   ].join("");
 }
 
@@ -122,6 +121,10 @@ const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
 
 /** An import of one file of a lib item that is a folder, such as `from "../../lib/shop/cart"`. */
 const libFolderImport = /(\bfrom\s+)(["'])(?:\.\.\/)+lib\/([a-z0-9-]+)\/(?!\3\2)([a-z0-9-]+)\2/g;
+
+/** The same from another lib folder, which has no `lib/` in its path: `from "../shop/cart"`. */
+const libSiblingImport =
+  /(\bfrom\s+["'])\.\.\/(?!src\/|lib\/)(?=([a-z0-9-]+)\/(?!\2["'])[a-z0-9-]+["'])/g;
 
 /** The folder a lib item installs into when its item.json sets `target`. */
 export type LibTarget = "components" | "hooks" | "ui";
@@ -285,7 +288,7 @@ export function linkOwnImports(
       return `${keyword}${quote}@/components/ui/${used}${quote}`;
     },
   );
-  return linkItemImports(linked, item, libTargets);
+  return linkItemImports(linked.replace(libSiblingImport, "$1../../lib/"), item, libTargets);
 }
 
 /**
@@ -422,6 +425,9 @@ const sortName = (specifier: string) =>
     .split(/\s+as\s+/)
     .pop() as string;
 
+/** A name as a pattern that matches only itself: `$` is a letter in names and a mark in patterns. */
+const escaped = (name: string) => name.replaceAll("$", "\\$");
+
 /** Named imports in that order, `type` left out of the comparison, by the name they bind. */
 const bySpecifier = (a: string, b: string) => naturalCompare(sortName(a), sortName(b));
 
@@ -479,6 +485,26 @@ function declareNodeEnv(body: string): string {
   if (!/\bprocess\.env\.NODE_ENV\b/.test(body) || /\bdeclare const process\b/.test(body))
     return body;
   return `declare const process: { env: { NODE_ENV?: string } };\n\n${body}`;
+}
+
+/**
+ * Leaves out the named imports some code doesn't read. A shared module brings its imports along with
+ * the parts a file takes from it, and a project may treat one that nothing reads as an error.
+ */
+function readImports(statements: string[], code: string): string[] {
+  const reads = (specifier: string) =>
+    new RegExp(`(?<![\\w$])${escaped(sortName(specifier))}(?![\\w$])`).test(code);
+  return statements.flatMap((statement) => {
+    const named = /^import\s+(type\s+)?\{([^}]*)\}\s+from\s+(["'][^"']+["']);?$/s.exec(statement);
+    if (!named) return statement;
+    const names = (named[2] as string)
+      .split(",")
+      .map((name) => name.trim())
+      .filter(Boolean);
+    const read = names.filter(reads);
+    if (read.length === 0) return [];
+    return importStatement(named[1] ? "import type" : "import", read, named[3] as string);
+  });
 }
 
 /** One import statement, or something that may come between imports: a blank line, a comment or a directive. */

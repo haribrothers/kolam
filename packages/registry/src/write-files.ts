@@ -64,6 +64,9 @@ export function fallsBackToBaseUi(
   return config.primitives === "radix" && installedPrimitives(item, config) === "base-ui";
 }
 
+/** A package's name without its version: `three@^0.188.0` is `three`, `@acme/ui@2` is `@acme/ui`. */
+export const packageName = (spec: string): string => spec.replace(/(?<=.)@.*$/, "");
+
 /** The npm packages an item needs here: its own, plus those of the primitives it is installed with. */
 export function selectPackages(
   item: RegistryItem,

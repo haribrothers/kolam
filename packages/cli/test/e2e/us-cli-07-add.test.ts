@@ -85,6 +85,25 @@ describe("kolam add installs items and their dependencies", () => {
     expect(run.installs).toEqual(["npm install @floating-ui/react clsx"]);
   });
 
+  it("installs the version an item names, and leaves one the project already has", async () => {
+    const server = await registry([
+      {
+        name: "grid",
+        packages: ["date-fns@^4", "clsx@^2"],
+        files: { "registry/ui/grid.tsx": "export const grid = 1;\n" },
+      },
+    ]);
+    const dir = await setUp();
+    const file = path.join(dir, "package.json");
+    const pkg = await readJson(file);
+    await writeFile(
+      file,
+      JSON.stringify({ ...pkg, dependencies: { ...pkg.dependencies, clsx: "^1.2.1" } }),
+    );
+    const run = await kolam(["add", "grid"], { cwd: dir, env: { KOLAM_REGISTRY_URL: server.url } });
+    expect(run.installs).toEqual(["npm install date-fns@^4"]);
+  });
+
   it("asks before installing another registry's packages, and needs --allow-packages under --yes", async () => {
     const acme = await registry([
       {

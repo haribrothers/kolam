@@ -1,6 +1,7 @@
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { packageName } from "@kolamui/registry";
 import {
   type ControlOption,
   type EffectControl,
@@ -282,9 +283,6 @@ interface EffectFields {
 
 /** The motion-library fields the build adds to an effect's `meta`, by item name. */
 export type EffectMeta = ReadonlyMap<string, EffectFields>;
-
-/** `three@^0.180.0` → `three`, `@kolamui/motion@1` → `@kolamui/motion`. */
-const packageName = (spec: string) => spec.replace(/(?<=.)@.*$/, "");
 
 /** The packages an item installs that a motion-library item may not, and `three` without `3d`. */
 export function packageProblems(

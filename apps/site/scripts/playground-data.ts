@@ -14,7 +14,7 @@ import {
   type ManifestItem,
   playgroundRegistry,
 } from "../src/lib/playground/manifest.ts";
-import { themeStylesheet } from "../src/lib/playground/sandbox.ts";
+import { packageName, themeStylesheet } from "../src/lib/playground/sandbox.ts";
 import { registryFolder } from "../src/lib/registry-items.ts";
 import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
 import { readThemeRecords } from "./registry-data.ts";
@@ -84,10 +84,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     const catalog = await catalogVersions(repoRoot);
     const wanted = new Set([
       ...basePackages,
-      ...items.flatMap(({ item }) => [
-        ...(item.packages ?? []),
-        ...Object.values(item.primitivePackages ?? {}).flat(),
-      ]),
+      ...items.flatMap(({ item }) =>
+        [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()].map(
+          packageName,
+        ),
+      ),
     ]);
     const versions = Object.fromEntries(
       [...wanted].sort().flatMap((name) => (catalog[name] ? [[name, catalog[name]]] : [])),

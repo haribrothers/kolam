@@ -82,6 +82,24 @@ describe("inlineSystem", () => {
     );
   });
 
+  it("leaves out an import that only another part of the shared module reads", () => {
+    const system = {
+      effect: [
+        'import { useReducedMotion } from "@kolamui/motion";',
+        'import { useEffect, useState } from "react";',
+        "",
+        "export const useStill = () => useReducedMotion();",
+        "",
+        "export const useSeen = () => useState(false);",
+      ].join("\n"),
+    };
+    const source =
+      'import { useSeen } from "../../system/effect";\n\nexport const seen = useSeen;\n';
+    expect(inlineSystem(source, system)).toBe(
+      'import { useState } from "react";\n\nconst useSeen = () => useState(false);\n\nexport const seen = useSeen;\n',
+    );
+  });
+
   it("inlines only the declarations a file imports, with their comments and what they use", () => {
     const system = {
       control: [
@@ -249,11 +267,11 @@ describe("US-DATA-01 and US-DATA-09 block items", () => {
     expect(table).toMatchObject({
       kind: "block",
       files: ["registry/blocks/data-table-01/*"],
-      packages: ["@tanstack/react-table"],
+      packages: ["@tanstack/react-table@^8"],
     });
     expect(table?.uses).toEqual(expect.arrayContaining(["data-table", "csv", "drawer"]));
     const charts = manifest.items.find((item) => item.name === "charts-01");
-    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts"] });
+    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts@^3"] });
     const source = await readFile(
       path.join(out, "registry/blocks/data-table-01/data-table-01.tsx"),
       "utf8",
@@ -319,10 +337,10 @@ describe("Kolam registry build", () => {
       files: ["registry/ui/placeholder.tsx"],
       variants: { radix: { files: ["registry/radix/placeholder.tsx"] } },
     });
-    expect(placeholder?.packages).toEqual(["tailwind-variants"]);
+    expect(placeholder?.packages).toEqual(["tailwind-variants@^4"]);
     expect(placeholder?.primitivePackages).toEqual({
-      "base-ui": ["@base-ui/react"],
-      radix: ["radix-ui"],
+      "base-ui": ["@base-ui/react@^1"],
+      radix: ["radix-ui@^1"],
     });
     const base = await readFile(path.join(out, "registry/ui/placeholder.tsx"), "utf8");
     expect(base).not.toMatch(/\.\/styles/);
@@ -369,7 +387,7 @@ describe("Kolam registry build", () => {
       title: "Recurrence",
       status: "internal",
       summary: expect.any(String),
-      packages: ["temporal-polyfill"],
+      packages: ["temporal-polyfill@^1"],
       files: ["registry/lib/recurrence.ts"],
     });
     const source = await readFile(path.join(out, "registry/lib/recurrence.ts"), "utf8");

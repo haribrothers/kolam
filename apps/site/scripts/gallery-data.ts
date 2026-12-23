@@ -18,6 +18,7 @@ import {
 } from "@internal/registry-build/libraries";
 import { readPackageMajors } from "@internal/registry-build/library-versions";
 import type { BlockCode, BlockFacts, GalleryBlock, GalleryFile } from "../src/lib/gallery.ts";
+import { packageName } from "../src/lib/playground/sandbox.ts";
 import { registryFolder } from "../src/lib/registry-items.ts";
 import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
 
@@ -103,7 +104,7 @@ export function blockFacts(item: BuiltItem, items: ReadonlyMap<string, BuiltItem
   }
   return {
     uses,
-    packages: item.packages ?? [],
+    packages: (item.packages ?? []).map(packageName),
     primitives: bothPrimitives.filter((id) => lists.every((list) => list.includes(id))),
     related: related.filter((name) => name !== item.name),
   };
@@ -137,7 +138,7 @@ export function galleryBlock(
     title: item.title,
     summary: item.summary ?? "",
     uses: item.uses ?? [],
-    packages: item.packages ?? [],
+    packages: (item.packages ?? []).map(packageName),
     libraries,
     features,
     files: blockCode(item).files,

@@ -244,6 +244,9 @@ const packageChecks = [
 ];
 
 const index = JSON.parse(await readFile(path.join(registryDir, "index.json"), "utf8"));
+/** The packages an item declares, by name: `three@^0.188` is `three`. */
+const packageNames = (item) => (item.packages ?? []).map((spec) => spec.replace(/(?<=.)@.*$/, ""));
+
 // Inside packages/ui so the bundler finds the packages the items import.
 const work = path.join(root, "packages/ui/.size");
 await rm(work, { recursive: true, force: true });
@@ -274,7 +277,7 @@ try {
           measured.push({ name: `${main.name} with ${engine}`, file });
         }
       }
-      const declared = item.packages ?? [];
+      const declared = packageNames(item);
       for (const { name, file } of measured) {
         checks.push({
           name,
@@ -309,7 +312,7 @@ try {
     checks.push({
       name: `${entry.name} (block)`,
       files: [path.join(folder, main.path)],
-      ignore: [...external, ...(item.packages ?? [])],
+      ignore: [...external, ...packageNames(item)],
       gzip: true,
       ...(ownBudgets.has(entry.name) ? { budget: ownBudgets.get(entry.name) } : {}),
     });
@@ -333,7 +336,7 @@ try {
     checks.push({
       name: `${entry.name} (${entry.kind})`,
       files: [all],
-      ignore: [...external, ...(item.packages ?? [])],
+      ignore: [...external, ...packageNames(item)],
       gzip: true,
       budget: shopItems.get(entry.name),
     });
@@ -355,7 +358,7 @@ try {
     checks.push({
       name: `${entry.name} (template)`,
       files: [path.join(folder, "routes.tsx")],
-      ignore: [...external, "react-router", ...(item.packages ?? [])],
+      ignore: [...external, "react-router", ...packageNames(item)],
       gzip: true,
       budget: templatePages.get(entry.name),
     });

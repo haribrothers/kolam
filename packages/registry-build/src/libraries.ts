@@ -163,6 +163,9 @@ function shortName(packageName: string): string {
 /** The command a docs page shows above the Built on line, which installs the packages too. */
 export const addCommand = "npx kolamui add";
 
+/** A package without its version. Written out here, since pages load this file in the browser. */
+const packageName = (spec: string) => spec.replace(/(?<=.)@.*$/, "");
+
 /** An item as the closure over `uses` reads it: its own packages and the items it uses. */
 export interface ItemPackages {
   packages?: readonly string[];
@@ -185,9 +188,9 @@ export function packagesThroughUses(
     seen.add(current);
     const item = items.get(current);
     if (!item) return;
-    for (const pkg of item.packages ?? []) packages.add(pkg);
+    for (const pkg of item.packages ?? []) packages.add(packageName(pkg));
     for (const list of Object.values(item.primitivePackages ?? {})) {
-      for (const pkg of list ?? []) packages.add(pkg);
+      for (const pkg of list ?? []) packages.add(packageName(pkg));
     }
     for (const used of item.uses ?? []) visit(used);
   };

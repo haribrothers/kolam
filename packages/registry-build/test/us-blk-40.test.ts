@@ -78,4 +78,16 @@ describe("US-BLK-40 a shop's shared code and photos in the registry", () => {
       ),
     ).toBe('import { Button } from "@/components/ui/button";');
   });
+
+  it("points a lib module at another lib, whether that one is a folder or one file", () => {
+    const link = (source: string) =>
+      linkOwnImports(source, { name: "stage-light", uses: ["scene-3d", "kolam-lines"] }, {});
+    expect(link('import type { Stage } from "../scene-3d/stage";')).toBe(
+      'import type { Stage } from "@/lib/scene-3d/stage";',
+    );
+    expect(link('import { sikku } from "../kolam-lines/kolam-lines";')).toBe(
+      'import { sikku } from "@/lib/kolam-lines";',
+    );
+    expect(() => link('import { x } from "../shop/cart";')).toThrow('add "shop" to uses');
+  });
 });

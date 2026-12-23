@@ -129,6 +129,7 @@ export {
   fallsBackToBaseUi,
   installedPrimitives,
   type PlannedFile,
+  packageName,
   planItemFiles,
   planItemFilesWith,
   rewriteImports,

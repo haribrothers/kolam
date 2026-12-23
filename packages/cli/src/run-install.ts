@@ -1,7 +1,7 @@
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
-import { KolamError, passToThemeProvider, selectPackages } from "@kolamui/registry";
+import { KolamError, packageName, passToThemeProvider, selectPackages } from "@kolamui/registry";
 import type { KolamJson, KolamLock } from "@kolamui/schema";
 import { missingIconsFor, warnMissingIcon } from "./commands/icons";
 import type { Context } from "./context";
@@ -244,8 +244,11 @@ export async function runInstall(
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
   };
-  const present = (name: string) =>
-    Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
+  // An item may name a package with the version it is built for; the project's own version stays.
+  const present = (spec: string) => {
+    const name = packageName(spec);
+    return Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
+  };
   const packages = new Set<string>(options.setup?.packages);
   for (const entry of resolved) {
     // The icon file draws with the project's pack, so that pack's package comes with it.
