@@ -22,6 +22,12 @@ const cycling = (item: Locator) =>
         : [],
     ),
   );
+/** Waits until no letter has changed for half a second, so a play that starts late is over too. */
+const settled = (item: Locator) =>
+  expect(async () => {
+    const until = Date.now() + 500;
+    while (Date.now() < until) expect(await cycling(item)).toEqual([]);
+  }).toPass();
 /** The middle of a letter on the screen. */
 const middleOf = (item: Locator, at: number) =>
   item.evaluate((root, at) => {
@@ -55,7 +61,7 @@ test.describe("US-MOT-23 text-decode", () => {
     page,
   }) => {
     const item = await open(page, "text-decode", "trigger=hover&radius=60");
-    await expect.poll(() => cycling(item)).toEqual([]);
+    await settled(item);
     const spot = await middleOf(item, 0);
     await page.mouse.move(spot.x - 4, spot.y);
     await page.mouse.move(spot.x, spot.y);

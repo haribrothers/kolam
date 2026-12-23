@@ -488,7 +488,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
           }
           await arrived(page);
           const results = await new AxeBuilder({ page }).analyze();
-          expect(results.violations, effect.name).toEqual([]);
+          expect.soft(results.violations, effect.name).toEqual([]);
         }
       });
     }

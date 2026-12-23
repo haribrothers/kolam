@@ -19,11 +19,14 @@ function wayTo(from: string, to: string, turns: number, pool: readonly string[],
   return [...way, to];
 }
 
+/** A cell's halves: the two that stay, then the two that turn over them. */
+const halves = ["top", "bottom", "falling", "landing"];
+
 const write = (part: Element | null | undefined, letter: string) =>
   part?.querySelector("[data-g]")?.setAttribute("data-g", letter);
 
 /** The flip each cell is on. A flap of an earlier one that has just landed starts no other. */
-const flips = new WeakMap<HTMLElement, symbol>();
+const flips = new WeakMap<HTMLElement, readonly string[]>();
 
 /** Shows a letter on a cell with both flaps down. */
 function layFlat(cell: HTMLElement, letter: string) {
@@ -37,16 +40,20 @@ function layFlat(cell: HTMLElement, letter: string) {
  * new one's top; as it passes level, the bottom flap comes down over the old letter's bottom.
  */
 function flip(cell: HTMLElement, way: readonly string[], delay: number) {
-  const part = (name: string) => cell.querySelector<HTMLElement>(`[data-half="${name}"]`);
-  const [top, bottom, falling, landing] = ["top", "bottom", "falling", "landing"].map(part);
+  const [top, bottom, falling, landing] = halves.map((name) =>
+    cell.querySelector<HTMLElement>(`[data-half="${name}"]`),
+  );
   if (!top || !bottom || !falling || !landing) return;
   const near = getComputedStyle(cell).getPropertyValue("--perspective-near").trim() || "600px";
-  const turn = (degrees: number) => `perspective(${near}) rotateX(${degrees}deg)`;
+  const turn = (degrees: number, more?: Keyframe): Keyframe => ({
+    transform: `perspective(${near}) rotateX(${degrees}deg)`,
+    opacity: 1,
+    ...more,
+  });
   const fall = tokenMs(cell, "--duration-fast", 120);
   const settle = springCurve(readSpringToken(cell, "--spring-bouncy", [400, 18]), 0, 0);
 
-  const own = Symbol();
-  flips.set(cell, own);
+  flips.set(cell, way);
   const step = (at: number) => {
     const from = way[at] ?? " ";
     const to = way[at + 1];
@@ -57,10 +64,7 @@ function flip(cell: HTMLElement, way: readonly string[], delay: number) {
     const wait = at === 0 ? delay : 0;
     const timing = { duration: fall, delay: wait, easing: "cubic-bezier(.5,0,.9,.6)" };
     falling.animate(
-      [
-        { transform: turn(0), opacity: 1 },
-        { transform: turn(-90), opacity: 1 },
-      ],
+      [turn(0), turn(-90)],
       // It covers the cell while it waits, so the letter behind it can already be the next one.
       { ...timing, fill: "backwards" },
     );
@@ -72,18 +76,15 @@ function flip(cell: HTMLElement, way: readonly string[], delay: number) {
     const down = landing.animate(
       last
         ? [
-            { transform: turn(90), opacity: 1, easing: "cubic-bezier(.2,.5,.6,1)" },
-            { transform: turn(0), opacity: 1, offset: 0.34 },
-            { transform: turn(16), opacity: 1, offset: 0.48, easing: "ease-in" },
-            { transform: turn(0), opacity: 1, offset: 0.62 },
-            { transform: turn(5), opacity: 1, offset: 0.7, easing: "ease-in" },
-            { transform: turn(0), opacity: 1, offset: 0.78 },
-            { transform: turn(0), opacity: 1 },
+            turn(90, { easing: "cubic-bezier(.2,.5,.6,1)" }),
+            turn(0, { offset: 0.34 }),
+            turn(16, { offset: 0.48, easing: "ease-in" }),
+            turn(0, { offset: 0.62 }),
+            turn(5, { offset: 0.7, easing: "ease-in" }),
+            turn(0, { offset: 0.78 }),
+            turn(0),
           ]
-        : [
-            { transform: turn(90), opacity: 1 },
-            { transform: turn(0), opacity: 1 },
-          ],
+        : [turn(90), turn(0)],
       land,
     );
     landing.querySelector("[data-shade]")?.animate([{ opacity: 0.16 }, { opacity: 0 }], {
@@ -92,7 +93,7 @@ function flip(cell: HTMLElement, way: readonly string[], delay: number) {
       fill: "backwards",
     });
     down.onfinish = () => {
-      if (flips.get(cell) !== own) return;
+      if (flips.get(cell) !== way) return;
       write(bottom, to);
       step(at + 1);
     };
@@ -162,12 +163,9 @@ export function FlapBoard(props: FlapBoardProps) {
       const cell = child as HTMLElement;
       const from = before[index];
       const to = next[index] ?? " ";
-      layFlat(cell, from ?? to);
-      if (from === undefined || from === to) return;
-      if (still || typeof cell.animate !== "function") {
-        layFlat(cell, to);
-        return;
-      }
+      const flat = from === undefined || from === to || still || !cell.animate;
+      layFlat(cell, flat ? to : from);
+      if (flat) return;
       flip(cell, wayTo(from, to, most, pool, index + turn), place * stagger);
       place += 1;
     });
@@ -177,17 +175,18 @@ export function FlapBoard(props: FlapBoardProps) {
   // Out of sight, the flaps still on their way are down at once.
   useEffect(() => {
     if (onScreen) return;
-    [...(board.current?.children ?? [])].forEach((cell, index) => {
-      layFlat(cell as HTMLElement, showing.current[index] ?? " ");
+    showing.current.forEach((letter, index) => {
+      const cell = board.current?.children[index];
+      if (cell) layFlat(cell as HTMLElement, letter);
     });
   }, [onScreen]);
 
   const first = letters[0] ?? [];
-  const half = (side: "top" | "bottom", name: string, letter: string) => {
-    const flap = name === "falling" || name === "landing";
-    const part = flapBoardStyles({ side, flap });
+  const half = (letter: string) => (name: string, place: number) => {
+    const flap = place > 1;
+    const part = flapBoardStyles({ side: place % 2 ? "bottom" : "top", flap });
     return (
-      <span data-half={name} className={part.half()}>
+      <span key={name} data-half={name} className={part.half()}>
         {/* The script writes the letters, so React leaves this first one alone. */}
         <span data-g={letter} className={part.letter()} />
         {flap ? <span data-shade="" className={part.shade()} /> : null}
@@ -213,10 +212,7 @@ export function FlapBoard(props: FlapBoardProps) {
                 {letter}
               </span>
             ))}
-            {half("top", "top", first[cell] ?? " ")}
-            {half("bottom", "bottom", first[cell] ?? " ")}
-            {half("top", "falling", first[cell] ?? " ")}
-            {half("bottom", "landing", first[cell] ?? " ")}
+            {halves.map(half(first[cell] ?? " "))}
           </span>
         ))}
       </span>

@@ -2,7 +2,7 @@
 
 import { MotionConfig } from "@kolamui/motion";
 import { generateScopedThemeBlock, tokens } from "@kolamui/tokens";
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { type PlaygroundView, stageScopes, stageTheme } from "@/lib/live-playground/view";
 
 import { FrameRate } from "./frame-rate";
@@ -27,6 +27,22 @@ export interface PlaygroundStageProps {
   reducedLine?: ReactNode;
 }
 
+/** Whether a preview is larger than its stage, so the keyboard needs a way to scroll it. */
+function useScrolls(replay: number, children: ReactNode) {
+  const stage = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const node = stage.current;
+    if (!node || typeof ResizeObserver !== "function") return;
+    const sizes = new ResizeObserver(() =>
+      setScrolls(node.scrollHeight > node.clientHeight || node.scrollWidth > node.clientWidth),
+    );
+    for (const part of [node, ...node.children]) sizes.observe(part);
+    return () => sizes.disconnect();
+  }, [replay, children]);
+  return { stage, scrolls };
+}
+
 /**
  * The plain stage a playground's preview plays on, in the Style tab's theme, look, mode and
  * direction, with the frame rate in its corner. "Reduced motion" holds the preview in its still
@@ -47,6 +63,7 @@ export function PlaygroundStage({
   );
   const scopes = stageScopes(view);
   const edgeToEdge = layout === "fill";
+  const { stage, scrolls } = useScrolls(replay, children);
   return (
     <div
       {...scopes.theme}
@@ -63,7 +80,13 @@ export function PlaygroundStage({
         }`}
       >
         <MotionConfig reducedMotion={view.reduced ? "always" : "user"}>
-          <div key={replay} data-testid="stage-scroll" className="h-full overflow-auto">
+          <div
+            key={replay}
+            ref={stage}
+            data-testid="stage-scroll"
+            className="h-full overflow-auto focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
+            {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": "Preview" } : {})}
+          >
             {edgeToEdge ? (
               children
             ) : (
