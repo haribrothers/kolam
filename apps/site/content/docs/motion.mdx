@@ -138,3 +138,21 @@ export default function Layout() {
   )
 }
 ```
+
+### Other ways to change pages
+
+`KolamWipe` is one style of `PageTransition`, from the same place. Its `style` takes `fade` (the
+default), `slide`, which follows the direction your page reads, `wipe`, with a slanted edge, `iris`,
+which opens from the link that was followed, and `kolam`, the panel above. Pick a style, then follow
+the small site's links.
+
+<PageStyles />
+
+```tsx
+<PageTransition style="slide" routeKey={path}>{children}</PageTransition>
+```
+
+They all take 640 ms and become a 120 ms fade with reduced motion. In a browser without view
+transitions the pages just switch. The transition plays when a link is followed; the back button and
+a route changed from code show the new page at once. Your framework still announces the new page to
+screen readers.

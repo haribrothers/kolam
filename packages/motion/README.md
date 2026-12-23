@@ -208,6 +208,26 @@ export default function Layout() {
 
 The wipe uses the View Transitions API, which holds the old page on screen until the new one is ready. In a browser without it, the panel covers the new page as it arrives and slides away. Only a plain click on a link to another page of the same site plays it: a click with a modifier key, a link that opens a new tab or downloads, and a jump within the page are left alone. A page that takes longer than 3 seconds to show skips the wipe, so it never adds to a wait. Without `routeKey`, the wipe watches the address after a link is followed instead.
 
+`KolamWipe` is one style of `PageTransition`, which wraps a layout in the same way:
+
+```tsx
+import { PageTransition } from "@kolamui/motion/transition";
+
+<PageTransition style="slide" routeKey={path}>
+  {children}
+</PageTransition>;
+```
+
+| `style`          | The page change                                                           |
+| ---------------- | ------------------------------------------------------------------------- |
+| `fade` (default) | The old page fades out and the new one fades in.                          |
+| `slide`          | The new page slides in over the old one, in the direction the page reads. |
+| `wipe`           | A slanted edge uncovers the new page.                                     |
+| `iris`           | The new page opens in a circle from the link that was followed.           |
+| `kolam`          | The panel with the kolam line, the same as `KolamWipe`.                   |
+
+Every style takes `--duration-page` and is a `--duration-fast` fade with reduced motion. In a browser without view transitions the pages switch with nothing in between, except `kolam`, whose panel slides off the new page. Links play the transition; the back button and a route changed from code show the new page at once.
+
 ## Make your own preset
 
 `npx kolamui motion new drop-in` adds a preset of your own that works like the built-in ones. It writes two files into your `lib` folder and imports the CSS into your stylesheet:
