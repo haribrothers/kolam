@@ -72,3 +72,17 @@ export const tools = [
   { id: "indigo-labs", label: "Indigo Labs" },
   { id: "tala-calendar", label: "Tala Calendar" },
 ] as const;
+
+/** Photos from the road, each a link to its story, for the wall. */
+export const photos = [
+  { src: photo("mountains"), alt: "Mountains at dawn", href: "#spiti" },
+  { src: photo("tram"), alt: "A tram on a hill street", href: "#hill-tram" },
+  { src: photo("fern"), alt: "A fern unfurling in a forest", href: "#silent-valley" },
+  { src: photo("shore"), alt: "Waves on a black sand beach", href: "#tarkarli" },
+  { src: photo("building"), alt: "A curved building by a pool", href: "#pool-house" },
+  { src: photo("snow-leopard"), alt: "A snow leopard on rocks", href: "#hemis" },
+  { src: photo("cliffs"), alt: "A walker on sea cliffs", href: "#varkala" },
+  { src: photo("aurora"), alt: "A cabin under the aurora", href: "#pine-cabin" },
+  { src: photo("room"), alt: "A living room with a sofa", href: "#teak-house" },
+  { src: photo("portrait"), alt: "A smiling designer", href: "#anjali" },
+] as const;

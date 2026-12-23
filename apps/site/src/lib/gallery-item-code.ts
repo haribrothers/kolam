@@ -42,4 +42,8 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     ),
     fixed: ["items={tools}", 'label="Works with"', "center={<Logo />}"],
   },
+  "marquee-wall": {
+    declarations: list("photos", content.photos),
+    fixed: ["items={photos}", 'label="Photos from the road"'],
+  },
 };

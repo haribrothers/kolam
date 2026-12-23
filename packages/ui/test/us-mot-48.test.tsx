@@ -61,6 +61,7 @@ const needs: Record<string, Props> = {
   "cover-rail": { items: [{ src: "/a.webp", alt: "A" }] },
   "depth-rail": { items: [{ src: "/a.webp", alt: "A" }] },
   orbit: { items: [{ label: "Mail" }] },
+  "marquee-wall": { items: [{ src: "/a.webp", alt: "A" }] },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

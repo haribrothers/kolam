@@ -2,6 +2,7 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import * as content from "../../../lib/gallery-content";
@@ -79,9 +80,25 @@ function OrbitScene(_: SceneProps) {
   );
 }
 
+/** A wall of photos that leans and drifts past. */
+function WallScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <MarqueeWall
+        items={content.photos}
+        label="Photos from the road"
+        gap={12}
+        speed="fast"
+        className="h-full"
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
   "depth-rail": { Scene: DepthScene, plays: 5000 },
   orbit: { Scene: OrbitScene, plays: 6000 },
+  "marquee-wall": { Scene: WallScene, plays: 6000 },
 };

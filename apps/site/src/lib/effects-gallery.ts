@@ -370,6 +370,14 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["drag"],
   },
   {
+    name: "marquee-wall",
+    title: "Marquee wall",
+    description:
+      "A leaning wall of pictures drifts past on the diagonal, or flies toward you row by row.",
+    family: "carousels",
+    tags: ["3d", "pointer"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

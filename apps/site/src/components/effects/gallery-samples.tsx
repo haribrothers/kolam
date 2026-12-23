@@ -2,6 +2,7 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import type { ReactNode } from "react";
@@ -47,6 +48,14 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
       items={values.path === "sikku" || values.path === "lotus" ? tools.slice(0, 7) : tools}
       label="Works with"
       center={<Mark className="size-16" />}
+    />
+  ),
+  "marquee-wall": (values) => (
+    <MarqueeWall
+      {...values}
+      items={content.photos}
+      label="Photos from the road"
+      className="h-full min-h-120"
     />
   ),
 };
