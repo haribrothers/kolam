@@ -25,7 +25,7 @@ export function SideHoverDemo() {
           key={title}
           content={
             <>
-              <h3 className="font-semibold text-lg">{title}</h3>
+              <p className="m-0 font-semibold text-lg">{title}</p>
               <p className="m-0">{text}</p>
               <a
                 href={`#${image}`}

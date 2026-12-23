@@ -654,7 +654,7 @@ export function FoilCard(props: FoilCardProps) {
   const write = useRef((pose: FoilLight, time: number): boolean => {
     const [root, card] = [own.current, plane.current];
     if (!root || !card) return false;
-    const { look: now, still: rests } = latest.current;
+    const { look: now, still: rests, onScreen: seen } = latest.current;
     const { sweep, held, lift } = run.current;
     const to = held && !rests ? now.hoverLift : 1;
     run.current.lift = Math.abs(to - lift) < 0.0004 ? to : lift + (to - lift) * 0.14;
@@ -665,6 +665,8 @@ export function FoilCard(props: FoilCardProps) {
       flat && run.current.lift === 1
         ? ""
         : `scale(${run.current.lift.toFixed(4)}) ${tiltTransform(pose, `${tilts ? now.maxTilt : 0}deg`)}`;
+    // Out of sight nothing is left to finish: the light has gone by when the card comes back.
+    if (!seen) run.current.sweep = 0;
     let swept = -60;
     if (sweep) {
       const share = (time - sweep) / (tokenMs(root, "--duration-slower", 480) * 2.4);
@@ -684,7 +686,7 @@ export function FoilCard(props: FoilCardProps) {
       root.style.setProperty(`--foil-${key}`, value);
     let more = false;
     for (const engine of engines.current) if (engine.draw(pose, time)) more = true;
-    return more || run.current.sweep > 0 || run.current.lift !== to;
+    return seen && (more || run.current.sweep > 0 || run.current.lift !== to);
   });
 
   const redraw = () => {

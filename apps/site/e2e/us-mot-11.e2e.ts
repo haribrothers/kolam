@@ -42,10 +42,16 @@ const stillScenes = (page: Page) =>
           const effects = names.flatMap((name) => [
             ...scene.querySelectorAll(`[data-slot="${name}"], [data-card="${name}"]`),
           ]);
+          // Text that would look like any headline once it has played is held part way through.
+          const stopped = (effect: Element) => {
+            const moves = effect.getAnimations({ subtree: true });
+            return moves.length > 0 && moves.every((move) => move.playState === "paused");
+          };
           // Essential motion (the spinner) keeps going with reduced motion, so the poster pauses it.
           const held = (effect: Element) =>
             effect.hasAttribute("data-still") ||
-            (effect.hasAttribute("data-motion-essential") && effect.closest("[data-poster]"));
+            (effect.hasAttribute("data-motion-essential") && effect.closest("[data-poster]")) ||
+            stopped(effect);
           return effects.length > 0 && effects.every(held);
         })
         .map((scene) => scene.dataset.scene);
@@ -149,7 +155,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       page.getByRole("link", { name: "Looking for presets? See all 22 →" }),
     ).toHaveAttribute("href", "/motion");
     // A card is one link; its preview never takes focus.
-    await expect(page.locator("[data-slot=effect-preview] [tabindex='0']")).toHaveCount(0);
+    await expect(
+      page.locator("[data-slot=effect-preview]:not([inert]) [tabindex='0']"),
+    ).toHaveCount(0);
   });
 
   test("a card opens the effect's own page with its install command", async ({ page }) => {
@@ -282,7 +290,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       );
     }
     await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
-    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
+    await expect.poll(() => stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
     await expect.poll(() => moving(page.locator("main"))).toBe(0);
     await expect(card(page, "number-roll").locator("[data-slot=number-roll]")).toContainText(
       "1,284",
@@ -388,7 +396,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await expect(
       card(page, "number-roll").locator("[data-slot=number-roll] > [aria-hidden]"),
     ).toHaveText("1,284");
-    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
+    await expect.poll(() => stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
   });
 
   test.describe("on a phone", () => {

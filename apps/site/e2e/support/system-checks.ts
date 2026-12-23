@@ -41,6 +41,7 @@ export async function checkFocus(
         el.matches(
           "textarea, select, [contenteditable=true], [role=spinbutton], [role=combobox], input:not([type=checkbox], [type=radio], [type=range], [type=button], [type=submit], [type=reset], [type=file], [type=color])",
         ) || fieldTriggers.some((selector) => el.matches(selector));
+      const ringOf = /0px 0px 0px 2px.*0px 0px 0px [45]px/;
       const ringColour = (el: Element) => {
         const probe = document.createElement("span");
         probe.style.color = "var(--ring)";
@@ -50,12 +51,15 @@ export async function checkFocus(
         return colour;
       };
       const shownOn = (el: Element): string => {
+        // A card that turns in 3D draws its ring on a layer of its own, over both of its sides.
+        const layers = [...el.querySelectorAll(":scope > [aria-hidden=true]")];
+        if (layers.some((layer) => ringOf.test(getComputedStyle(layer).boxShadow))) return "ring";
         let node: Element | null = el;
         for (let depth = 0; node && depth < 5 && node.tagName !== "MAIN"; depth++) {
           for (const pseudo of [null, "::before", "::after"]) {
             const style = getComputedStyle(node, pseudo);
             const shadow = style.boxShadow;
-            if (/0px 0px 0px 2px.*0px 0px 0px [45]px/.test(shadow) && !/inset/.test(shadow)) {
+            if (ringOf.test(shadow) && !/inset/.test(shadow)) {
               return "ring";
             }
             if (/inset/.test(shadow) && /0px 0px 0px 3px/.test(shadow)) {

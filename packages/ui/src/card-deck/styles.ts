@@ -6,7 +6,8 @@ export const cardDeckStyles = tv({
     // A card that flies off never makes the page scroll sideways.
     root: "relative isolate flex w-full flex-col items-center gap-5 overflow-x-clip",
     stage: [
-      "grid w-full grid-cols-[minmax(0,1fr)] touch-pan-y select-none place-items-center",
+      // A layer of its own, so a card on its way never covers the buttons.
+      "isolate grid w-full grid-cols-[minmax(0,1fr)] touch-pan-y select-none place-items-center",
       // Only from side to side: a card may stand out above and below.
       "data-loose:[mask-image:linear-gradient(to_right,transparent,black_var(--k-free)_calc(100%-var(--k-free)),transparent)] [mask-clip:no-clip]",
     ],
@@ -14,7 +15,7 @@ export const cardDeckStyles = tv({
       "relative col-start-1 row-start-1 max-w-full rounded-card outline-none will-change-transform",
       "data-waiting:opacity-0 focus-visible:shadow-focus-ring",
     ],
-    controls: "flex items-center gap-4",
+    controls: "relative z-1 flex items-center gap-4",
     dots: "flex items-center gap-1.5",
     dot: "size-1.5 rounded-pill bg-input transition-[scale,background-color] duration-(--duration-base) ease-standard data-current:scale-150 data-current:bg-accent motion-reduce:transition-none",
     status: "sr-only",

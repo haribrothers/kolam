@@ -16,6 +16,7 @@ import {
   showView,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { arrived } from "./support/arrived";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
@@ -485,6 +486,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
               document.documentElement.setAttribute("data-theme", "high-contrast"),
             );
           }
+          await arrived(page);
           const results = await new AxeBuilder({ page }).analyze();
           expect(results.violations, effect.name).toEqual([]);
         }

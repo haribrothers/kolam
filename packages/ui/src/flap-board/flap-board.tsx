@@ -1,9 +1,8 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useCycle } from "../../system/cycle";
 import { useOnScreen, useStill } from "../../system/effect";
-import { useHeld } from "../../system/entrance";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve, tokenMs } from "../../system/spring-curve";
@@ -23,8 +22,12 @@ function wayTo(from: string, to: string, turns: number, pool: readonly string[],
 const write = (part: Element | null | undefined, letter: string) =>
   part?.querySelector("[data-g]")?.setAttribute("data-g", letter);
 
+/** The flip each cell is on. A flap of an earlier one that has just landed starts no other. */
+const flips = new WeakMap<HTMLElement, symbol>();
+
 /** Shows a letter on a cell with both flaps down. */
 function layFlat(cell: HTMLElement, letter: string) {
+  flips.delete(cell);
   for (const running of cell.getAnimations?.({ subtree: true }) ?? []) running.cancel();
   for (const part of cell.querySelectorAll("[data-half]")) write(part, letter);
 }
@@ -42,6 +45,8 @@ function flip(cell: HTMLElement, way: readonly string[], delay: number) {
   const fall = tokenMs(cell, "--duration-fast", 120);
   const settle = springCurve(readSpringToken(cell, "--spring-bouncy", [400, 18]), 0, 0);
 
+  const own = Symbol();
+  flips.set(cell, own);
   const step = (at: number) => {
     const from = way[at] ?? " ";
     const to = way[at + 1];
@@ -87,6 +92,7 @@ function flip(cell: HTMLElement, way: readonly string[], delay: number) {
       fill: "backwards",
     });
     down.onfinish = () => {
+      if (flips.get(cell) !== own) return;
       write(bottom, to);
       step(at + 1);
     };
@@ -119,7 +125,6 @@ export function FlapBoard(props: FlapBoardProps) {
   const at = still ? 0 : turn % Math.max(1, words.length);
   const turns = Math.min(5, Math.max(1, Math.round(asked)));
   const styles = flapBoardStyles();
-  useHeld(own, !onScreen);
 
   // A board wider than its place is set smaller, all its cells together, so nothing is cut off.
   useLayoutEffect(() => {
@@ -147,7 +152,7 @@ export function FlapBoard(props: FlapBoardProps) {
   useLayoutEffect(() => {
     const node = board.current;
     if (!node) return;
-    const { letters: all, turns: flips } = latest.current;
+    const { letters: all, turns: most } = latest.current;
     const next = Array.from({ length: cells }, (_, cell) => all[at]?.[cell] ?? " ");
     const pool = [...new Set(all.flat())].filter((letter) => letter.trim());
     const stagger = tokenMs(node, "--stagger", 40);
@@ -163,11 +168,19 @@ export function FlapBoard(props: FlapBoardProps) {
         layFlat(cell, to);
         return;
       }
-      flip(cell, wayTo(from, to, flips, pool, index + turn), place * stagger);
+      flip(cell, wayTo(from, to, most, pool, index + turn), place * stagger);
       place += 1;
     });
     showing.current = next;
   }, [turn, still, cells, words.join("|")]);
+
+  // Out of sight, the flaps still on their way are down at once.
+  useEffect(() => {
+    if (onScreen) return;
+    [...(board.current?.children ?? [])].forEach((cell, index) => {
+      layFlat(cell as HTMLElement, showing.current[index] ?? " ");
+    });
+  }, [onScreen]);
 
   const first = letters[0] ?? [];
   const half = (side: "top" | "bottom", name: string, letter: string) => {
