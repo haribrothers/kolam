@@ -319,9 +319,13 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
       3,
     ),
   );
-  ribbon.setIndex(
-    Array.from({ length: steps }, (_, at) => [0, 1, 2, 2, 1, 3].map((by) => by + at * 2)).flat(),
-  );
+  /** Two triangles for each square, whose corners start `apart` places after the last one's. */
+  const squares = (count: number, apart: number) =>
+    Array.from(
+      { length: count * 6 },
+      (_, at) => ([0, 1, 2, 2, 1, 3][at % 6] ?? 0) + Math.floor(at / 6) * apart,
+    );
+  ribbon.setIndex(squares(steps, 2));
 
   const dotSize = { value: 0.01 };
   const pointSize = { value: 0.02 };
@@ -368,24 +372,18 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
     // Thousands of small squares go faster as one shape than as a copy each.
     const each = spreadDots(apart, look.landOnly);
     const corners = each.length;
-    const position = new Float32Array(corners * 3);
     const place = new Float32Array(corners * 4);
-    const index = new Uint32Array(corners * 1.5);
-    for (let corner = 0; corner < corners; corner++) {
-      const dot = corner >> 2;
-      position.set([(corner & 1) - 0.5, ((corner >> 1) & 1) - 0.5], corner * 3);
-      place.set(each.subarray(dot * 4, dot * 4 + 4), corner * 4);
-      if (corner % 4 === 0)
-        index.set(
-          [0, 1, 2, 2, 1, 3].map((by) => corner + by),
-          dot * 6,
-        );
+    for (let at = 0; at < place.length; at++) place[at] = each[((at >> 4) << 2) | (at & 3)] ?? 0;
+    const position = new Float32Array(corners * 3);
+    for (let at = 0; at < corners; at++) {
+      position[at * 3] = (at & 1) - 0.5;
+      position[at * 3 + 1] = ((at >> 1) & 1) - 0.5;
     }
     dots.geometry.dispose();
     dots.geometry = new BufferGeometry()
       .setAttribute("position", new BufferAttribute(position, 3))
       .setAttribute("aDot", new BufferAttribute(place, 4))
-      .setIndex(new BufferAttribute(index, 1));
+      .setIndex(squares(corners / 4, 4));
     dots.visible = corners > 0;
   };
   const place = () => {

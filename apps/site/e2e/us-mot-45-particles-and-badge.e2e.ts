@@ -11,17 +11,19 @@ const badgeOf = (item: Locator) => item.getByRole("group", { name: "Event badge"
 /** Waits until the badge hangs in one place, and gives that place. */
 async function settled(badge: Locator) {
   let last = await boxOf(badge);
+  // Two looks between the same two frames, or one at the top of a swing, prove nothing.
+  let rests = 0;
   await expect
     .poll(
       async () => {
         const now = await boxOf(badge);
-        const moved = Math.hypot(now.x - last.x, now.y - last.y);
+        rests = Math.hypot(now.x - last.x, now.y - last.y) < 0.05 ? rests + 1 : 0;
         last = now;
-        return moved;
+        return rests;
       },
-      { timeout: 30_000 },
+      { timeout: 30_000, intervals: [120] },
     )
-    .toBeLessThan(0.05);
+    .toBeGreaterThanOrEqual(3);
   return last;
 }
 

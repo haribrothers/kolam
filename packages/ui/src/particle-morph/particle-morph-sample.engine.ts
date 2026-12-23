@@ -83,7 +83,7 @@ const coarser = ({ alpha, width, height }: Mask, by: number) => {
  * Each place with the way the edges round it run, for marks that lie along them. Both sides of a
  * thin line pull the same way here, where a plain slope would cancel out between them.
  */
-const withAngles = (mask: Mask, found: readonly number[]): Places => {
+export const withAngles = (mask: Mask, found: readonly number[]): Places => {
   // The way of an edge is a broad thing, so a picture a third as fine tells it as well.
   const by = Math.max(1, Math.round(Math.max(mask.width, mask.height) / 140));
   const { alpha, width, height } = coarser(mask, by);
@@ -115,12 +115,12 @@ const withAngles = (mask: Mask, found: readonly number[]): Places => {
 };
 
 /**
- * `count` places in a shape. None is nearer to another than the shape's size allows, and a third
+ * `count` pixels of a shape. None is nearer to another than the shape's size allows, and a third
  * of them at most sit on its outline.
  */
-export function samplePlaces(mask: Mask, count: number, seed = 7): Places {
+export function pickPixels(mask: Mask, count: number, seed = 7): number[] {
   const { all, edge } = inside(mask);
-  if (all.length === 0 || count === 0) return new Float32Array(0);
+  if (all.length === 0 || count === 0) return [];
   const random = seeded(seed);
   const { width } = mask;
   const found: number[] = [];
@@ -166,8 +166,12 @@ export function samplePlaces(mask: Mask, count: number, seed = 7): Places {
       }
     if (near <= 1) break;
   }
-  return withAngles(mask, found);
+  return found;
 }
+
+/** Those pixels as places, with the way the edge runs near each. */
+export const samplePlaces = (mask: Mask, count: number, seed?: number): Places =>
+  withAngles(mask, pickPixels(mask, count, seed));
 
 /** Places on an even grid of rows set half a step apart: how a word is dotted. */
 export function gridPlaces(mask: Mask, gap: number, most: number): Places {

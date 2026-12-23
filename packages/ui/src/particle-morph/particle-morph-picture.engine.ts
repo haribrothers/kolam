@@ -1,5 +1,11 @@
 // Reads a drawing, a picture or a word into places for particles, on a canvas of its own.
-import { gridPlaces, type Mask, type Places, samplePlaces } from "./particle-morph-sample.engine";
+import {
+  gridPlaces,
+  type Mask,
+  type Places,
+  pickPixels,
+  withAngles,
+} from "./particle-morph-sample.engine";
 
 /** What the particles make: one drawing by its address, or one short word. */
 export interface Subject {
@@ -66,7 +72,9 @@ const shapePlaces = (shape: string, count: number) => {
     pen.drawImage(picture, 0, 0, pen.canvas.width, pen.canvas.height);
     const mask = maskOf(pen);
     await breath();
-    const places = samplePlaces(mask, count);
+    const pixels = pickPixels(mask, count);
+    await breath();
+    const places = withAngles(mask, pixels);
     await breath();
     // The empty margin round a drawing doesn't count: what is drawn is centred and fills the stage.
     let [left, right, top, bottom] = [Infinity, -Infinity, Infinity, -Infinity];

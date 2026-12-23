@@ -62,6 +62,7 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = VSMShadowMap;
+  renderer.shadowMap.autoUpdate = !plain;
 
   // Flour is made of grains and brass of fine lines: one small sheet of noise serves both.
   const grain = (() => {
@@ -222,7 +223,9 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
   const trace = tokenMs(host, "--duration-trace", 1200) / 1000;
   /** A long line takes longer than an icon's, at a pace the eye can follow. */
   const lasts = trace * 2.6;
-  let [run, age, sway, swell] = [0, 0, 0, 0];
+  let [run, age, sway, swell, frames] = [0, 0, 0, 0, 0];
+  /** The dots stand as they will: nothing more to work out for them. */
+  let placed = false;
   const random = uneven(5);
   const sizes = Array.from({ length: 64 }, () => 0.94 + random() * 0.12);
 
@@ -279,9 +282,11 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
       if (key !== built) {
         built = key;
         build(next);
+        placed = false;
       }
       if (next.run !== run) {
         run = next.run;
+        placed = false;
         age = next.intro ? 0 : Number.POSITIVE_INFINITY;
       }
       lights.set(next.light, brightness[next.material]);
@@ -337,7 +342,8 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
         }
       }
       if (t < 1) moving = true;
-      setDots(age);
+      if (!placed) setDots(age);
+      placed = t >= 1;
 
       const sways = settings.turn === "sway" && !settings.paused;
       swell += ((sways && !turn.held ? 1 : 0) - swell) * (1 - Math.exp(-seconds * 1.6));
@@ -360,6 +366,9 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
       near =
         near === 0 || seconds === 0 ? goal : near + (goal - near) * (1 - Math.exp(-seconds * 6));
       if (Math.abs(goal - near) > 0.002) moving = true;
+      // Without a graphics card its shadow follows in every second picture, and in the last.
+      frames += 1;
+      renderer.shadowMap.needsUpdate = frames % 2 === 0 || !moving;
       camera.fov = lens;
       camera.near = 0.2;
       camera.far = near + 6;
