@@ -19,6 +19,14 @@ const altOf = (name: string, photo: ProductPhoto) => `${name}, ${photo.label.toL
  */
 export function Gallery({ name, photos }: { name: string; photos: ProductPhoto[] }) {
   const [index, setIndex] = useState(0);
+  // One photo leaves nothing to choose, and no need to say which one it is.
+  if (photos.length === 1 && photos[0]) {
+    return (
+      <AspectRatio data-slot="product-photos" className="rounded-card bg-muted">
+        <img src={photos[0].src} alt={name} {...size} {...loading(0)} />
+      </AspectRatio>
+    );
+  }
   return (
     <>
       <Rail name={name} photos={photos} index={index} onIndexChange={setIndex} />

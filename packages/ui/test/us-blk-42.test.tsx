@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { ProductDetail01 } from "../blocks/product-detail-01/product-detail-01";
+import { sampleProduct } from "../blocks/product-detail-01/sample-data";
 import { PrimitivesProvider } from "../src/primitives";
 import { expectUsesMatchImports } from "./blocks";
 
@@ -105,6 +106,19 @@ describe.each(primitiveNames)("US-BLK-42 Photos of the product (%s)", (name) => 
       expect(photo.getAttribute("fetchpriority")).toBe(isFirst ? "high" : null);
       expect(photo.getAttribute("loading")).toBe(isFirst ? null : "lazy");
     }
+  });
+
+  it("shows a product's only photo by itself, with nothing to pick", () => {
+    const [photo] = sampleProduct.photos;
+    if (!photo) throw new Error("The sample has no photo.");
+    render(
+      <PrimitivesProvider value={name}>
+        <ProductDetail01 product={{ ...sampleProduct, photos: [photo] }} />
+      </PrimitivesProvider>,
+    );
+    expect(screen.getByRole("img", { name: "Kolam Mug, Indigo" })).toHaveAttribute("src", front);
+    expect(screen.queryByRole("group", { name: "Photos of Kolam Mug, Indigo" })).toBeNull();
+    expect(screen.queryByText("Front")).toBeNull();
   });
 });
 

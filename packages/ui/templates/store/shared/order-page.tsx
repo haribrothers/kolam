@@ -23,7 +23,7 @@ export function OrderPage({ id }: { id: string }) {
     return (
       <MissingPage
         title="We can’t find that order"
-        description="Check the number in your receipt, or go back to the shop."
+        description="Check the number in your receipt."
       />
     );
   }

@@ -22,7 +22,7 @@ export function MissingProduct() {
   return (
     <MissingPage
       title="We don’t have that product"
-      description="It may have sold out for good, or its address has a typo."
+      description="It may have sold out. The shop has plenty more."
     />
   );
 }
