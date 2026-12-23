@@ -114,6 +114,14 @@ export {
   resolveRegistry,
   scopedRegistry,
 } from "./registry-config";
+export {
+  readTemplateProject,
+  routesFile,
+  type TemplateProject,
+  templateFolder,
+  templateRoutes,
+  unsupportedTemplateProject,
+} from "./template";
 export { type UseCandidate, useCandidates } from "./uses";
 export {
   fallsBackToBaseUi,

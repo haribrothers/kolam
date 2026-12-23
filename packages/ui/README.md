@@ -25,6 +25,25 @@ After adding or removing a folder or an example, run `pnpm --filter @internal/ui
 
 Plain modules that components share, such as the `recurrence` engine, live in `lib/<name>/`: `<name>.ts`, its tests and an `item.json` with `kind: "lib"` (no primitives, no demo). `kolam add` installs them into the project's lib folder (`@/lib/<name>`). A component imports one as `../../lib/<name>/<name>` and lists `<name>` in `uses`; the build points the import at `@/lib/<name>`.
 
+## A template folder
+
+A template is a whole app: its pages, in `templates/<name>/`. `npx kolamui init -t <name>` starts an app from it and `npx kolamui add <name>` adds it to one. The registry build (`packages/registry-build/src/template-items.ts`) turns the folder into an item of kind `template` and stops, naming the template, when one of these rules is broken.
+
+| File                      | What it holds                                                                                                                                                                                                              | Installs into                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `item.json`               | `kind: "template"`, `uses` (every block, component and lib module it imports) and `meta`: `category` (`dashboards`, `business`, `commerce`, `communication`, `consumer`, `marketing` or `content`), `stack` and `thumbnail` | —                                             |
+| `shared/`                 | The parts and data both frameworks' pages use. It imports nothing from a framework                                                                                                                                         | `components/templates/<name>/`                |
+| `next/app/`               | App Router files at the paths of their routes: `products/[slug]/page.tsx`                                                                                                                                                  | the app folder, `app/` or `src/app/`          |
+| `vite/routes.tsx`         | `export const routes: RouteObject[]`, one flat object a route: `{ path: "/products/:slug", Component: StoreProduct }`. Each component is a default import from `./pages/<name>/`, named after the template                   | its objects are added to `src/routes.tsx`     |
+| `vite/pages/<name>/`      | The pages those routes show, one default export each                                                                                                                                                                       | `src/pages/<name>/`                           |
+| `next/components/`, `vite/components/` | Parts only one framework needs, such as the shell that hands links to its router                                                                                                                              | `components/templates/<name>/`                |
+
+- Both frameworks have the same routes; the build compares them and publishes the list as `meta.routes`.
+- Import blocks, components and lib modules by relative path (`../../../blocks/storefront-01/storefront-01`); the build points them at the project's aliases.
+- Blocks link with plain `<a href>`s. Wrap the pages in `lib/app-links`, which hands those links to the router, and take the Vite app's base from `useHref("/")`, so the template also runs under `/templates/<name>/preview` on the site.
+- Vite pages use hooks (`useParams`, `useNavigate`, `useSearchParams`) and a `<title>`; no loaders, actions or `ScrollRestoration`, which need the app's own router object.
+- To show it on the site, add a line to `apps/site/src/components/templates/template-views.tsx`.
+
 ## Rules every component follows
 
 - **Props** match `reference/props.d.ts` in name and type; `test/props.test.ts` checks it. Radix may differ only where the reference says: `render` (Base UI) vs `asChild` (Radix) for custom triggers, `onClick` vs `onSelect` for menu items, slider values.

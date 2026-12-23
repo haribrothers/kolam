@@ -19,7 +19,10 @@ export interface MittiLink {
   href: string;
 }
 
-/** The header's links: the whole shop, four categories of it (`?category=kitchen`) and the journal. */
+/**
+ * The header's links: the whole shop, four categories of it (`?category=kitchen`) and the journal.
+ * An empty `journalHref` leaves the journal out.
+ */
 export function mittiLinks(shopHref: string, journalHref: string): MittiLink[] {
   const category = (id: string) => `${shopHref}${shopHref.includes("?") ? "&" : "?"}category=${id}`;
   return [
@@ -28,7 +31,7 @@ export function mittiLinks(shopHref: string, journalHref: string): MittiLink[] {
     { label: "Textiles", href: category("textiles") },
     { label: "Decor", href: category("decor") },
     { label: "Festive", href: category("festive") },
-    { label: "Journal", href: journalHref },
+    ...(journalHref ? [{ label: "Journal", href: journalHref }] : []),
   ];
 }
 

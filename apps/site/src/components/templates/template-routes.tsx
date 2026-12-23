@@ -1,0 +1,40 @@
+"use client";
+
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { createContext, useContext, useMemo } from "react";
+import { createPath, type Navigator, type RouteObject, Router, useRoutes } from "react-router";
+
+/** The address the running template starts at, such as `/templates/store/preview`. */
+export const TemplateBase = createContext("/");
+
+const Pages = ({ routes }: { routes: RouteObject[] }) => useRoutes(routes);
+
+/**
+ * Runs a template's own route objects inside the site: React Router picks the page and reads its
+ * parameters, and Next.js keeps the address, so links, back and reload work as in the installed app.
+ */
+export function TemplateRoutes({ routes }: { routes: RouteObject[] }) {
+  const base = useContext(TemplateBase);
+  const router = useRouter();
+  const pathname = usePathname();
+  const search = useSearchParams().toString();
+  const navigator = useMemo<Navigator>(() => {
+    const href = (to: Parameters<Navigator["push"]>[0]) =>
+      typeof to === "string" ? to : createPath(to);
+    return {
+      createHref: href,
+      push: (to) => router.push(href(to)),
+      replace: (to) => router.replace(href(to)),
+      go: (delta) => window.history.go(delta),
+    };
+  }, [router]);
+  return (
+    <Router
+      basename={base}
+      location={{ pathname, search: search ? `?${search}` : "" }}
+      navigator={navigator}
+    >
+      <Pages routes={routes} />
+    </Router>
+  );
+}

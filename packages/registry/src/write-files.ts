@@ -6,11 +6,14 @@ import { KolamError } from "./errors";
 import { fileBytes } from "./integrity";
 import { motionPresetFolder } from "./motion-preset";
 import { aliasToDirectory, readTsconfigPaths } from "./project-paths";
+import { readTemplateProject, type TemplateProject, templateFolder } from "./template";
 
 export interface PlannedFile {
   /** Where the file goes, relative to the project root, with forward slashes. */
   readonly path: string;
   readonly content: Uint8Array;
+  /** A page of a template's framework: one that is already there is only replaced when asked. */
+  readonly route?: boolean;
 }
 
 export interface WrittenFile {
@@ -20,11 +23,18 @@ export interface WrittenFile {
 
 const FORBIDDEN_FOLDERS = new Set([".git", ".kolam", "node_modules"]);
 
-/** The files for the project's primitives: the radix variant replaces the default files. */
+/**
+ * The files for the project: the radix variant replaces the default files, and a template's
+ * framework variant adds its route files to the ones both frameworks share.
+ */
 export function selectFiles(
   item: RegistryItem,
   config: Pick<KolamJson, "primitives">,
+  framework?: TemplateProject["framework"],
 ): BuiltFile[] {
+  if (item.kind === "template") {
+    return [...item.files, ...((framework && item.variants?.[framework]?.files) ?? [])];
+  }
   if (config.primitives === "radix" && item.variants?.radix) return item.variants.radix.files;
   return item.files;
 }
@@ -70,22 +80,32 @@ export async function planItemFiles(
   config: KolamJson,
 ): Promise<PlannedFile[]> {
   const root = path.resolve(projectDir);
-  return planItemFilesWith(item, root, config, await readTsconfigPaths(root));
+  const template = item.kind === "template" ? await readTemplateProject(root) : undefined;
+  return planItemFilesWith(item, root, config, await readTsconfigPaths(root), template);
 }
 
 /**
  * Plans an item's files as `planItemFiles` does, for a project whose tsconfig paths are already
  * known, so nothing is read from disk (a hosted service plans for a default project this way).
+ * A template also needs the project's framework. Its route objects are left out: they join a file
+ * of the project's own, which `templateRoutes` is for.
  */
 export function planItemFilesWith(
   item: RegistryItem,
   projectDir: string,
   config: KolamJson,
   paths: Record<string, string[]>,
+  template?: TemplateProject,
 ): PlannedFile[] {
   const root = path.resolve(projectDir);
-  return selectFiles(item, config).map((file) => {
-    const directory = targetDirectory(item, file, config, paths);
+  if (template && !item.variants?.[template.framework]) {
+    const name = template.framework === "next" ? "Next.js" : "Vite + React Router";
+    throw new KolamError("E_UNSUPPORTED_SETUP", `${item.name} has no files for ${name}.`);
+  }
+  const files = selectFiles(item, config, template?.framework);
+  return files.flatMap((file) => {
+    if (item.kind === "template" && file.target === "routes") return [];
+    const directory = targetDirectory(item, file, config, paths, template);
     const relative = path.posix.normalize(path.posix.join(directory, file.path));
     const absolute = path.resolve(root, relative);
     const fromRoot = path.relative(root, absolute);
@@ -103,7 +123,8 @@ export function planItemFilesWith(
     const bytes = fileBytes(file.content, file.encoding);
     const content =
       file.encoding === "base64" ? bytes : Buffer.from(rewriteImports(file.content, config));
-    return { path: fromRoot.split(path.sep).join("/"), content };
+    const route = template !== undefined && (file.target === "app" || file.target === "pages");
+    return [{ path: fromRoot.split(path.sep).join("/"), content, ...(route ? { route } : {}) }];
   });
 }
 
@@ -127,7 +148,10 @@ function targetDirectory(
   file: BuiltFile,
   config: KolamJson,
   paths: Record<string, string[]>,
+  template: TemplateProject | undefined,
 ): string {
+  if (template && file.target === "app") return template.appDir;
+  if (template && file.target === "pages") return template.pagesDir;
   const key = aliasKey.safeParse(file.target);
   if (!key.success) {
     throw new KolamError(
@@ -139,6 +163,9 @@ function targetDirectory(
   const directory = key.data === "public" ? alias : aliasToDirectory(alias, paths);
   if (item.kind === "block" && key.data === "components") {
     return path.posix.join(directory, "blocks", item.name);
+  }
+  if (item.kind === "template" && key.data === "components") {
+    return path.posix.join(directory, templateFolder, item.name);
   }
   // A motion preset's files sit together in lib/motion, where `kolam motion new` writes them.
   if (item.kind === "motion-preset" && key.data === "lib") {
