@@ -13,6 +13,12 @@ const smooth = (from: number, to: number, value: number) => {
 
 let kept: { key: string; dots: Float32Array } | undefined;
 
+/** One part of a colour, 0 to 255, as the two letters a canvas colour spells it with. */
+const hex = (part: number) =>
+  Math.round(Math.min(255, Math.max(0, part)))
+    .toString(16)
+    .padStart(2, "0");
+
 /** Draws the globe as it faces now, with every arc drawn in full. */
 export default function drawStill(canvas: HTMLCanvasElement, look: GlobeLook, view: GlobeView) {
   const { clientWidth: width, clientHeight: height } = canvas;
@@ -24,9 +30,9 @@ export default function drawStill(canvas: HTMLCanvasElement, look: GlobeLook, vi
   const host = canvas.parentElement ?? canvas;
   const [dotInk, arcInk, ground] = (
     readQuietColors(host, [look.dotColor, look.arcColor, "var(--background)"]) ?? []
-  ).map(([r, g, b]) => `${r} ${g} ${b}`);
+  ).map((parts) => parts.map(hex).join(""));
   const ink = (color: string | undefined, alpha: number) =>
-    `rgb(${color} / ${Math.max(0, alpha).toFixed(3)})`;
+    `#${color ?? "000000"}${hex(alpha * 255)}`;
   const radius = view.radius(width, height);
   const focal = radius * Math.sqrt(view.away ** 2 - 1);
   pen.setTransform(ratio, 0, 0, ratio, (width / 2) * ratio, (height / 2) * ratio);
