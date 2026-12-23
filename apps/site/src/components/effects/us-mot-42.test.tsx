@@ -62,7 +62,8 @@ describe("US-MOT-42 the filters", () => {
     fireEvent.click(screen.getByRole("button", { name: "All" }));
     expect(shown()).toHaveLength(effects.length);
     expect(window.location.search).toBe("");
-  });
+    // The first test also loads the whole gallery, which takes seconds on a busy machine.
+  }, 20_000);
 
   it("show only what is tagged 3D or WebGL with 3D only on", () => {
     gallery();

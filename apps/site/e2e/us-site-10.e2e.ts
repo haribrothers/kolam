@@ -29,13 +29,14 @@ test.describe("US-SITE-10 phone menu", () => {
       "Illustrations",
       "Avatars",
       "Blocks",
+      "Templates",
     ]);
-    // Blocks is a link of its own until Templates joins it in a Patterns group.
     await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
       "Data",
       "Animation",
       "Styling",
       "Graphics",
+      "Patterns",
     ]);
     await expect(nav.getByRole("list", { name: "Graphics" }).getByRole("link")).toHaveText([
       "Icons",

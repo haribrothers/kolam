@@ -500,6 +500,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "nav-pill": { note: "The bar, its links and its pill are fully rounded." },
   "model-stage": { corners: [[`${s("model-stage")} [role=img]`, "card"]] },
   "kolam-3d": { corners: [[`${s("kolam-3d")} [role=img]`, "card"]] },
+  "pulli-globe": { note: "A round globe; it has no corners." },
   "badge-swing": { note: "Its badge takes the corners badgeRadius gives it." },
   "particle-morph": { corners: [[`${s("particle-morph")} [role=img]`, "card"]] },
   "card-deck": { note: "Its cards keep their own corners." },

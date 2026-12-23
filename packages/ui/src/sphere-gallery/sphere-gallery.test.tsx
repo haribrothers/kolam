@@ -104,14 +104,16 @@ describe("US-MOT-44 SphereGallery", () => {
     front().focus();
     fireEvent.click(front(), { detail: 0 });
     const dialog = await screen.findByRole("dialog", { name: "Mugs" });
-    expect(within(dialog).getByRole("img")).toHaveAccessibleName("Mugs on a shelf");
+    await waitFor(() =>
+      expect(within(dialog).getByRole("img")).toHaveAccessibleName("Mugs on a shelf"),
+    );
     expect(within(dialog).getByText("1 of 8")).toBeInTheDocument();
     fireEvent.click(within(dialog).getByRole("button", { name: "Next" }));
     expect(await screen.findByRole("dialog", { name: "Bowls" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(front()).toHaveFocus());
-    expect(front()).toHaveAccessibleName("Bowls on a shelf");
+    await waitFor(() => expect(front()).toHaveAccessibleName("Bowls on a shelf"));
   });
 
   it("shows labelled links in the menu, which the arrow keys step through", () => {

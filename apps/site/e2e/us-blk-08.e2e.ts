@@ -50,8 +50,12 @@ test.describe("US-BLK-08 Read and copy a block's code", () => {
   test("copies the open file and says Copied for 2 s", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto(`${url}?view=code`);
-    const copy = page.locator("[data-slot=block-stage] [data-slot=code-block-copy]");
+    // The file left behind may stay a moment while it fades out, so its button isn't the one meant.
+    const button = (name: string) =>
+      page.getByRole("tabpanel", { name }).locator("[data-slot=code-block-copy]");
+    const copy = button("sample-data.ts");
     for (const name of ["hero-02.tsx", "sample-data.ts"]) {
+      const copy = button(name);
       await file(page, name).click();
       await expect(copy).toHaveText("Copy code");
       await copy.click();
