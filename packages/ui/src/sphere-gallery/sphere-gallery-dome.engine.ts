@@ -3,7 +3,7 @@
 import type { BufferGeometry, InstancedBufferAttribute, Mesh as MeshType } from "three";
 import type { CreateDrawing } from "../../lib/scene-3d/stage";
 import { tokenMs } from "../../system/spring-curve";
-import { createLifts, createTiles, easeOut } from "./sphere-gallery-tiles.engine";
+import { createLifts, createTiles, easeOut } from "./sphere-gallery.engine";
 import type { SphereLook, SphereView } from "./styles";
 
 const bend = /* glsl */ `

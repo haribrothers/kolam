@@ -159,6 +159,8 @@ describe("US-MOT-41 effect controls from the props schema", () => {
               // What cards far back and corners fade into: the page itself.
               // Pulli reveal's paper is the page's own ground.
               "background",
+              // The dark the theme keeps behind pictures, which a dome of them fades into.
+              "media-ground",
               // Slide to confirm's track, handle and outcome colours are surfaces with text of
               // their own on them.
               "muted",

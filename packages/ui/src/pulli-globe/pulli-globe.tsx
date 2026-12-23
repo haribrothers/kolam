@@ -259,6 +259,7 @@ export function PulliGlobe(props: PulliGlobeProps) {
       aria-label={label}
       data-slot="pulli-globe"
       data-state={stands ? "still" : state}
+      data-still={stands ? "" : undefined}
       className={styles.root({ className })}
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {
         onKeyDown?.(event);

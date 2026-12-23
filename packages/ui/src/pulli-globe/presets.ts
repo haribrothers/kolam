@@ -22,7 +22,7 @@ export const pulliGlobePresets = {
     landOnly: false,
     rim: 0,
     farSide: 0,
-    arcHeight: 0.12,
+    arcHeight: 0.1,
     arcSpeed: "still",
     arcColor: "foreground",
   },
