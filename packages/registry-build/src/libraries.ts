@@ -85,6 +85,13 @@ export const libraries: readonly Library[] = [
     licence: "MIT",
     packages: ["temporal-polyfill"],
   },
+  {
+    name: "three.js",
+    url: "https://threejs.org",
+    licence: "MIT",
+    // Its types come in a package of their own.
+    packages: ["three", "@types/three"],
+  },
 ];
 
 /**

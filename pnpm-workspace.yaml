@@ -81,6 +81,7 @@ catalog:
   "@types/mdx": ~2.0.13
   "@types/react": ~19.3.3
   "@types/react-dom": ~19.3.0
+  "@types/three": ~0.188.0
   "@vitejs/plugin-react": ~6.3.1
   commander: ~15.1.0
   diff: ~9.0.0
@@ -108,6 +109,7 @@ catalog:
   tailwindcss: ~4.3.5
   shiki: ~4.6.0
   temporal-polyfill: ~1.0.9
+  three: ~0.188.0
   ts-morph: ~28.0.0
   tsdown: ~0.23.8
   vite: ~8.4.1

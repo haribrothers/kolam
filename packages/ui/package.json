@@ -109,6 +109,7 @@
     "@kolamui/motion": "workspace:*",
     "@tanstack/react-table": "catalog:",
     "@tanstack/react-virtual": "catalog:",
+    "@types/three": "catalog:",
     "libphonenumber-js": "catalog:",
     "radix-ui": "catalog:",
     "react": "catalog:",
@@ -118,7 +119,8 @@
     "remark-gfm": "catalog:",
     "shiki": "catalog:",
     "tailwind-variants": "catalog:",
-    "temporal-polyfill": "catalog:"
+    "temporal-polyfill": "catalog:",
+    "three": "catalog:"
   },
   "devDependencies": {
     "@fontsource-variable/geist": "catalog:",

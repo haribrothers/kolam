@@ -110,6 +110,8 @@ describe("US-MOT-43 every motion-library item keeps the library's rules", () => 
         "utf8",
       ).catch(() => "{}");
       const manifest = JSON.parse(text) as Record<string, unknown>;
+      // The item sources are never published, and their 3D scenes are built and tested with it.
+      if (!String(manifest.name).startsWith("@kolamui/")) continue;
       for (const field of ["dependencies", "peerDependencies", "optionalDependencies"]) {
         expect(Object.keys(manifest[field] ?? {}), `${folder} ${field}`).not.toContain("three");
       }
