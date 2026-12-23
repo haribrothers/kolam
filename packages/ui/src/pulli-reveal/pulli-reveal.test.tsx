@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { fakeCanvas, handFrames } from "../../test/fake-pen";
 import { observeScreen, systemReduces } from "../../test/effects";
+import { fakeCanvas, handFrames } from "../../test/fake-pen";
 import { PulliReveal, type PulliRevealProps } from ".";
 import { makeField, type RevealScene } from "./pulli-reveal.engine";
 import { pulliRevealDefaults } from "./styles";
