@@ -126,6 +126,7 @@ import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
 import { OrbitStates } from "./orbit/orbit.states";
 import { PaginationStates } from "./pagination/pagination.states";
+import { ParticleMorphStates } from "./particle-morph/particle-morph.states";
 import { PatternStates } from "./pattern/pattern.states";
 import { PerspectiveGridStates } from "./perspective-grid/perspective-grid.states";
 import { PetalBurstStates } from "./petal-burst/petal-burst.states";
@@ -341,6 +342,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "number-roll": NumberRollStates,
   orbit: OrbitStates,
   pagination: PaginationStates,
+  "particle-morph": ParticleMorphStates,
   pattern: PatternStates,
   "perspective-grid": PerspectiveGridStates,
   "petal-burst": PetalBurstStates,

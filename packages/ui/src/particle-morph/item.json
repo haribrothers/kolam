@@ -1,0 +1,24 @@
+{
+  "name": "particle-morph",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Particle morph",
+  "summary": "Thousands of dots that gather into your logo or a short word, stream from one shape to the next, part around the pointer and burst where you click.",
+  "packages": ["@kolamui/motion", "@types/three", "tailwind-variants", "three"],
+  "uses": ["button", "icon", "scene-3d"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["webgl", "pointer"],
+    "reducedMotion": "Shows the finished shape or word in still dots.",
+    "keywords": ["dots", "logo", "morph", "swarm", "typography", "hero", "powder", "brand"]
+  },
+  "accessibility": [
+    "It is one image, named by `label`, or by the word itself with `source` set to text.",
+    "Tab reaches it, where Enter bursts the particles from the middle as a click does.",
+    "A Play again button repeats the entrance, and a Next shape button goes through several shapes.",
+    "A Pause button stops the drift and the steps. Nothing moves off screen or in a hidden tab.",
+    "It never holds a finger that scrolls the page.",
+    "With reduced motion on, without WebGL2 and when the drawing context is lost, the finished shape shows in still dots."
+  ]
+}

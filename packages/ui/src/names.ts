@@ -127,6 +127,7 @@ export const componentNames = [
   "number-roll",
   "orbit",
   "pagination",
+  "particle-morph",
   "pattern",
   "perspective-grid",
   "petal-burst",
