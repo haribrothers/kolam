@@ -82,4 +82,7 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
   </article>
 ))}`,
   },
+  "scroll-grow": {
+    children: '<video src="/cabin.mp4" autoPlay muted loop playsInline />',
+  },
 };

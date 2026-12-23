@@ -148,6 +148,7 @@ import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
 import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
 import { ScrollCardsDemo } from "./scroll-cards/scroll-cards.demo";
+import { ScrollGrowDemo } from "./scroll-grow/scroll-grow.demo";
 import { ScrollProgressDemo } from "./scroll-progress/scroll-progress.demo";
 import { ScrollTextRevealDemo } from "./scroll-text-reveal/scroll-text-reveal.demo";
 import { SecretRevealDemo } from "./secret-reveal/secret-reveal.demo";
@@ -349,6 +350,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,
   "scroll-cards": ScrollCardsDemo,
+  "scroll-grow": ScrollGrowDemo,
   "scroll-progress": ScrollProgressDemo,
   "scroll-text-reveal": ScrollTextRevealDemo,
   "secret-reveal": SecretRevealDemo,

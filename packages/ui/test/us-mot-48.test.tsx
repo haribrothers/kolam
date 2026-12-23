@@ -68,6 +68,7 @@ const needs: Record<string, Props> = {
   "sticky-reveal": { steps: [{ title: "One", src: "/a.webp", alt: "A" }] },
   "scroll-cards": { children: "Card" },
   "horizontal-scroll": { children: "Panel" },
+  "scroll-grow": { children: "Video" },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

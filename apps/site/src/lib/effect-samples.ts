@@ -340,6 +340,7 @@ export function withVariantContent(
 
 /** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
 export const edgeToEdge: ReadonlySet<string> = new Set([
+  "scroll-grow",
   "horizontal-scroll",
   "scroll-cards",
   "sticky-reveal",
@@ -371,6 +372,12 @@ export function effectHints(name: string, values: ControlValues): ControlHint[] 
     hints.push({
       id: "hint-unprotected",
       text: "The quiet zone is off. Text over this background may be hard to read.",
+    });
+  }
+  if (name === "scroll-grow" && !values.title) {
+    hints.push({
+      id: "hint-no-title",
+      text: "Type a title to see the scrim and how the words go.",
     });
   }
   return hints;

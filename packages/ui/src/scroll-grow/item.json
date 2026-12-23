@@ -1,0 +1,31 @@
+{
+  "name": "scroll-grow",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scroll grow",
+  "summary": "A picture or video in a rounded card that pins and grows to the full width as the page scrolls, while what is in it eases back so it never looks stretched. A title over it parts or fades on the way, and the full picture holds for a moment.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "scroll",
+    "tags": [],
+    "reducedMotion": "The picture is at its full width from the start, with its title over it.",
+    "keywords": [
+      "expand",
+      "full width",
+      "video",
+      "hero",
+      "zoom",
+      "pinned",
+      "product page",
+      "cinema"
+    ]
+  },
+  "accessibility": [
+    "The picture or video keeps its own alt text, captions and controls.",
+    "The title is one line of text for screen readers, however its words part.",
+    "The scrim and a soft ground behind the words keep the title at 4.5:1 or more on any picture.",
+    "With reduced motion on, nothing pins or grows."
+  ]
+}

@@ -147,6 +147,7 @@ export const componentNames = [
   "scan-sweep",
   "scroll-area",
   "scroll-cards",
+  "scroll-grow",
   "scroll-progress",
   "scroll-text-reveal",
   "secret-reveal",

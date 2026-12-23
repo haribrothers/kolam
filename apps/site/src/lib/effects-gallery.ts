@@ -416,6 +416,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "scroll",
   },
   {
+    name: "scroll-grow",
+    title: "Scroll grow",
+    description: "A rounded card that pins and grows to the full width as the page scrolls.",
+    family: "scroll",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

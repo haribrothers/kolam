@@ -9,6 +9,7 @@ import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
+import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
@@ -166,6 +167,13 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
       <HorizontalScroll {...values} label="A year of walks">
         {journeyPanels("h-64")}
       </HorizontalScroll>
+    </Scrolled>
+  ),
+  "scroll-grow": (values) => (
+    <Scrolled over="Laterite Stays" title="Past the last road">
+      <ScrollGrow {...values}>
+        <img src={content.stays[0].src} alt={content.stays[0].alt} />
+      </ScrollGrow>
     </Scrolled>
   ),
 };

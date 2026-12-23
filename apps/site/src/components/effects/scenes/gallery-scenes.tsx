@@ -9,6 +9,7 @@ import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
+import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
@@ -242,6 +243,19 @@ function JourneyScene({ playing }: SceneProps) {
   );
 }
 
+/** A cabin that grows from a card to the whole page. */
+function GrowScene({ playing }: SceneProps) {
+  return (
+    <Page playing={playing} rest={0.35}>
+      {() => (
+        <ScrollGrow title="Past the last road">
+          <img src={content.stays[0].src} alt={content.stays[0].alt} />
+        </ScrollGrow>
+      )}
+    </Page>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -254,4 +268,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "sticky-reveal": { Scene: StepsScene, plays: 6000 },
   "scroll-cards": { Scene: PileScene, plays: 6000 },
   "horizontal-scroll": { Scene: JourneyScene, plays: 6000 },
+  "scroll-grow": { Scene: GrowScene, plays: 6000 },
 };
