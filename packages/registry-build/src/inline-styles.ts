@@ -1,3 +1,5 @@
+import path from "node:path";
+
 /**
  * Joins a primitive implementation and its shared styles into the one file users install.
  * Import statements must end with a semicolon (the formatter guarantees it).
@@ -201,6 +203,61 @@ export function linkBlockImports(
   return linkOwnImports(masked, item, libTargets).replace(
     new RegExp(`${siblingMark}(\\d+)${siblingMark}`, "g"),
     (_match, index: string) => siblings[Number(index)] ?? "",
+  );
+}
+
+/**
+ * Points the imports of a template's file at the installed items and files. `file` is its path in
+ * the template's folder, such as `next/app/page.tsx`: its relative imports are read from there.
+ * Blocks go to `@/components/blocks/<name>`, components and lib modules where `linkItemImports`
+ * points them, and the template's own parts to `@/components/templates/<name>`. Files that install
+ * together keep their relative imports. Every imported item must be in `uses`.
+ */
+export function linkTemplateImports(
+  source: string,
+  item: { name: string; uses?: string[] },
+  file: string,
+  libTargets: Readonly<Record<string, LibTarget>> = {},
+): string {
+  const folder = path.posix.join("templates", item.name, path.posix.dirname(file));
+  const parts = `templates/${item.name}/`;
+  return source.replace(
+    /(\bfrom\s+)(["'])(\.\.?\/[^"']+)\2/g,
+    (match, keyword: string, quote: string, relative: string) => {
+      const target = path.posix.join(folder, relative);
+      const link = (to: string) => `${keyword}${quote}${to}${quote}`;
+      const [root, used = "", ...rest] = target.split("/");
+      if (target.startsWith(parts)) {
+        const own = target.slice(parts.length);
+        const part = /^(?:shared|next\/components|vite\/components)\/(.+)$/.exec(own)?.[1];
+        // Files of one folder, and the routes with their pages, install side by side.
+        const together =
+          file === "vite/routes.tsx"
+            ? "vite/pages"
+            : path.posix.dirname(file).split("/").slice(0, 2).join("/");
+        if (own.startsWith(`${together}/`)) return match;
+        if (part) return link(`@/components/templates/${item.name}/${part}`);
+        throw new Error(
+          `${item.name}: ${file} can't import ${relative}, which installs elsewhere.`,
+        );
+      }
+      if (!["src", "lib", "blocks"].includes(root as string)) {
+        throw new Error(
+          `${item.name}: ${file} imports ${relative}, which isn't a component, a block or a lib module.`,
+        );
+      }
+      if (!item.uses?.includes(used)) {
+        throw new Error(
+          `${item.name}: ${file} imports ${relative}; add "${used}" to uses in its item.json.`,
+        );
+      }
+      if (root === "blocks") return link(`@/components/blocks/${used}/${rest.join("/")}`);
+      if (root === "src") return link(`@/components/ui/${used}`);
+      const at = libTargets[used];
+      const base = at ? libTargetFolders[at] : "@/lib";
+      const module = rest.join("/");
+      return link(module === used ? `${base}/${used}` : `${base}/${used}/${module}`);
+    },
   );
 }
 

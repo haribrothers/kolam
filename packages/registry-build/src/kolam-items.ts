@@ -16,6 +16,7 @@ import {
 } from "./inline-styles.ts";
 import { type ItemPackages, librariesFor, packagesThroughUses } from "./libraries.ts";
 import { readPackageMajors } from "./library-versions.ts";
+import { writeTemplateItems } from "./template-items.ts";
 
 interface ComponentItemJson {
   name: string;
@@ -40,7 +41,7 @@ interface ComponentItemJson {
  * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
  * controls and named presets to its `meta`. The component effects beside the components (`packages/ui/effects`)
  * join them as items of kind `effect`, and the blocks (`packages/ui/blocks`) as items of kind
- * `block`. The result builds with the same checks as any other registry.
+ * `block`, and the templates (`packages/ui/templates`) as items of kind `template`. The result builds with the same checks as any other registry.
  */
 export async function writeSourceProject(
   uiSrc: string,
@@ -173,6 +174,9 @@ export async function writeSourceProject(
       new Map(items.map((entry) => [entry.name, entry])),
       await readPackageMajors(path.join(uiSrc, "..")),
     )),
+  );
+  items.push(
+    ...(await writeTemplateItems(path.join(uiSrc, "..", "templates"), outDir, libTargets)),
   );
   items.sort((a, b) => a.name.localeCompare(b.name));
   const manifest: RegistryManifest = { name: "kolam", items };

@@ -14,6 +14,7 @@ import {
   primitives,
   semverRange,
   semverVersion,
+  templateTarget,
   themeModes,
   themeSeed,
 } from "./common";
@@ -23,7 +24,8 @@ export const manifestFile = z.union([
   z.string().min(1),
   z.object({
     path: z.string().min(1),
-    target: aliasKey.optional(),
+    /** An alias key, or in a template's variants the framework's own folders. */
+    target: z.enum([...aliasKey.options, ...templateTarget.options]).optional(),
     encoding: z.enum(["utf8", "base64"]).optional(),
   }),
 ]);
@@ -91,6 +93,21 @@ export const manifestItem = z
         code: "custom",
         path: ["tokens"],
         message: "A theme needs tokens or a from URL.",
+      });
+    }
+    const { next, vite } = item.variants ?? {};
+    if (item.kind === "template" && !next && !vite) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["variants"],
+        message: "A template lists its route files in variants.next, variants.vite or both.",
+      });
+    }
+    if (item.kind !== "template" && (next || vite)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["variants"],
+        message: "Only templates have next and vite variants.",
       });
     }
     if (item.primitives && item.kind !== "component") {
