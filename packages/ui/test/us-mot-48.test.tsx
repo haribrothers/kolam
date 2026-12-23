@@ -66,16 +66,21 @@ const needs: Record<string, Props> = {
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },
 };
-const items = Object.entries(presetModules).map(([file, exported]) => {
-  const name = file.split("/")[2] as string;
-  const component = name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
-  return [
-    name,
-    modules[`../src/${name}/index.ts`]?.[component] as FunctionComponent<Props>,
-    Object.values(exported)[0] as Record<string, Props>,
-    needs[name] ?? {},
-  ] as const;
-});
+/** Items that are hooks, not components. */
+const hooks = ["hide-on-scroll"];
+const items = Object.entries(presetModules)
+  .map(([file, exported]) => {
+    const name = file.split("/")[2] as string;
+    const component = name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
+    return [
+      name,
+      modules[`../src/${name}/index.ts`]?.[component] as FunctionComponent<Props>,
+      Object.values(exported)[0] as Record<string, Props>,
+      needs[name] ?? {},
+    ] as const;
+    // A hook renders nothing of its own; its tests cover its presets.
+  })
+  .filter(([name]) => !hooks.includes(name));
 
 /** The item's markup, without React's generated ids. */
 const html = (item: FunctionComponent<Props>, props: Props) => {

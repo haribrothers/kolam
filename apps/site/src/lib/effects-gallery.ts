@@ -681,6 +681,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "navigation",
   },
   {
+    name: "hide-on-scroll",
+    title: "Hide on scroll",
+    description: "A header that slides away as you scroll down and comes back when you scroll up.",
+    family: "navigation",
+  },
+  {
     name: "magnify-bar",
     title: "Magnify bar",
     description: "A bar of icons that grow toward the pointer while their neighbours make room.",

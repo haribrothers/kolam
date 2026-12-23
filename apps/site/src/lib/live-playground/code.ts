@@ -18,6 +18,8 @@ export interface CodeSource {
   fixed?: readonly string[];
   /** Lines inside the element, such as sample content. A `children` control replaces them. */
   children?: string;
+  /** For a hook: its name, and the component that calls it, with `options` where its call goes. */
+  hook?: { name: string; component: string };
   /** Controls written even at their default, because the prop has no default of its own. */
   alwaysWrite?: readonly string[];
 }
@@ -67,6 +69,16 @@ export function playgroundCode(
     (control) =>
       control.prop !== "children" && (changed.has(control.prop) || always.has(control.prop)),
   );
+  if (source.hook) {
+    const options = [
+      ...(base?.name ? [`${presetParam}: ${JSON.stringify(base.name)}`] : []),
+      ...written.map(
+        ({ prop, default: fallback }) => `${prop}: ${JSON.stringify(values[prop] ?? fallback)}`,
+      ),
+    ].join(", ");
+    const call = `${source.hook.name}(${options ? `{ ${options} }` : ""})`;
+    return `import { ${source.hook.name} } from "${source.importFrom}"\n\n${source.hook.component.replace("options", call)}`;
+  }
   const childrenControl = controls.find((control) => control.prop === "children");
   const children =
     childrenControl !== undefined

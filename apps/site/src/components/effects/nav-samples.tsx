@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { useHideOnScroll } from "@internal/ui/components/hide-on-scroll";
 import { Icon } from "@internal/ui/components/icon";
 import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
@@ -174,7 +175,72 @@ function JournalPage({ values }: { values: ControlValues }) {
   );
 }
 
+/** A phone-sized page to scroll, whose header or tabs get out of the way. */
+export function GuidePage({
+  options = {},
+  className = "",
+}: {
+  options?: object;
+  className?: string;
+}) {
+  const { ref } = useHideOnScroll<HTMLElement>(options);
+  const { guide, house } = content;
+  const below = "edge" in options && options.edge === "bottom";
+  const bar = (
+    <header
+      ref={ref}
+      data-slot="hide-on-scroll"
+      className={`sticky z-10 mx-3 flex min-h-12 items-center gap-2 rounded-card border border-border bg-surface px-3 text-foreground shadow-md ${below ? "bottom-3 justify-around" : "top-3"}`}
+    >
+      {below ? (
+        (["home", "search", "calendar", "user"] as const).map((icon, i) => (
+          <Button
+            key={icon}
+            size="icon"
+            variant="ghost"
+            aria-label={["Home", "Search", "Stays", "Account"][i] ?? ""}
+          >
+            <Icon name={icon} />
+          </Button>
+        ))
+      ) : (
+        <>
+          <HouseMark />
+          <span className="me-auto font-semibold text-sm">{house.name}</span>
+          <Button size="sm">{house.action}</Button>
+        </>
+      )}
+    </header>
+  );
+  return (
+    <section
+      aria-label="Guide"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a region that scrolls takes focus, so the keyboard can scroll it
+      tabIndex={0}
+      className={`relative h-96 w-full max-w-md overflow-y-auto overscroll-contain rounded-card border border-border bg-background focus-visible:shadow-focus-ring focus-visible:outline-none ${className}`}
+    >
+      {below ? null : bar}
+      <img
+        src={photo(guide.image)}
+        alt={guide.alt}
+        className={`block h-52 w-full object-cover ${below ? "" : "-mt-12"}`}
+      />
+      <div className="flex flex-col gap-5 p-5">
+        <p className="m-0 font-semibold text-foreground text-xl tracking-tight">{guide.heading}</p>
+        {guide.parts.map((part) => (
+          <div key={part.title} className="flex flex-col gap-1">
+            <p className="m-0 font-medium text-foreground text-sm">{part.title}</p>
+            <p className="m-0 text-muted-foreground text-sm leading-relaxed">{part.text}</p>
+          </div>
+        ))}
+      </div>
+      {below ? bar : null}
+    </section>
+  );
+}
+
 export const navSamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
+  "hide-on-scroll": (values) => <GuidePage options={values} />,
   "magnify-bar": (values) => <FrontDesk values={values} />,
   "marquee-menu": (values) => (
     <div className="w-full max-w-3xl">

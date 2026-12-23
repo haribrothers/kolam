@@ -62,11 +62,14 @@ describe.each(components)("component folder %s", (name) => {
       () => true,
       () => false,
     );
-  // A component that uses no primitive (such as theme-provider) is one <name>.tsx file instead.
-  const primitiveFree = () => exists(`${name}.tsx`);
+  // A component that uses no primitive (such as theme-provider) is one <name>.tsx file instead,
+  // and a hook one <name>.ts file.
+  const primitiveFree = async () => (await exists(`${name}.tsx`)) || exists(`${name}.ts`);
 
   it("has its source, a demo, a states demo, a test suite and item.json", async () => {
-    const source = (await primitiveFree()) ? [`${name}.tsx`] : ["base-ui.tsx", "styles.ts"];
+    const source = (await primitiveFree())
+      ? [(await exists(`${name}.tsx`)) ? `${name}.tsx` : `${name}.ts`]
+      : ["base-ui.tsx", "styles.ts"];
     for (const f of [
       ...source,
       `${name}.demo.tsx`,

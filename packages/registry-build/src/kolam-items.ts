@@ -18,7 +18,7 @@ import { readPackageMajors } from "./library-versions.ts";
 
 interface ComponentItemJson {
   name: string;
-  kind: "component";
+  kind: "component" | "hook";
   version: string;
   status?: "internal" | "preview" | "stable" | "deprecated";
   title: string;
@@ -35,7 +35,7 @@ interface ComponentItemJson {
 /**
  * Turns Kolam's component folders into a standard registry source project: one file per
  * primitive with the shared styles inlined, the lib modules beside them, and a kolam-registry.json
- * that lists them. `docs` (item name → Markdown) becomes each item's `docs` file, which the
+ * that lists them. A folder of kind `hook` holds one plain module, installed into the hooks folder. `docs` (item name → Markdown) becomes each item's `docs` file, which the
  * registry publishes inside the item and as `<name>.md`. `effects` adds each effect's playground
  * controls and named presets to its `meta`. The component effects beside the components (`packages/ui/effects`)
  * join them as items of kind `effect`, and the blocks (`packages/ui/blocks`) as items of kind
@@ -67,6 +67,25 @@ export async function writeSourceProject(
     const fullMeta = { ...item.meta, ...effects.get(name) };
     const meta = Object.keys(fullMeta).length > 0 ? { meta: fullMeta } : {};
     const docsFile = await writeDocs(outDir, name, docs.get(name));
+    if (item.kind === "hook") {
+      const target = `registry/hooks/${name}.ts`;
+      if (!(await emit(outDir, target, folder, `${name}.ts`, shared, system, item, libTargets)))
+        throw new Error(`${folder} is a hook, so it needs its module, ${name}.ts.`);
+      items.push({
+        name: item.name,
+        kind: item.kind,
+        version: item.version,
+        title: item.title,
+        ...(item.status ? { status: item.status } : {}),
+        ...(item.summary ? { summary: item.summary } : {}),
+        ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
+        ...uses,
+        files: [target],
+        ...docsFile,
+        ...meta,
+      });
+      continue;
+    }
     if (
       await emit(
         outDir,

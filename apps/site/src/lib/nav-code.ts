@@ -6,7 +6,7 @@ import * as content from "./nav-content.ts";
  * playground shows, read from the content the preview itself uses.
  */
 
-type Extra = Pick<CodeSource, "declarations" | "fixed" | "children">;
+type Extra = Partial<CodeSource>;
 
 const quoted = JSON.stringify;
 /** A value as code: a list of links reads as one, not as JSON. */
@@ -34,6 +34,21 @@ export const navCode: Readonly<Record<string, Extra>> = {
   "nav-pill": {
     declarations: list("links", pick(content.pages, "label", "href")),
     fixed: ["links={links}"],
+  },
+  "hide-on-scroll": {
+    importFrom: "@/hooks/hide-on-scroll",
+    hook: {
+      name: "useHideOnScroll",
+      component: `export function AppHeader({ children }: { children: React.ReactNode }) {
+  const { ref } = options
+
+  return (
+    <header ref={ref} className="sticky top-0">
+      {children}
+    </header>
+  )
+}`,
+    },
   },
   "magnify-bar": {
     declarations: `const items = [\n${content.apps

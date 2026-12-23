@@ -165,7 +165,7 @@ const work = path.join(root, "packages/ui/.size");
 await rm(work, { recursive: true, force: true });
 const checks = [];
 try {
-  for (const entry of index.items.filter((item) => item.kind === "component")) {
+  for (const entry of index.items.filter((item) => ["component", "hook"].includes(item.kind))) {
     const item = JSON.parse(await readFile(path.join(registryDir, `${entry.name}.json`), "utf8"));
     const variants = [
       ["base-ui", item.files],

@@ -70,6 +70,7 @@ import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
 import { GrainDemo } from "./grain/grain.demo";
+import { HideOnScrollDemo } from "./hide-on-scroll/hide-on-scroll.demo";
 import { HoldToConfirmDemo } from "./hold-to-confirm/hold-to-confirm.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
@@ -265,6 +266,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
   grain: GrainDemo,
+  "hide-on-scroll": HideOnScrollDemo,
   "hold-to-confirm": HoldToConfirmDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,

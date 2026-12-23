@@ -81,6 +81,31 @@ export const story = {
   pictureAlt: "Fern leaves in the potter's yard",
 };
 
+/** A long page to scroll, for the header that gets out of its way. */
+export const guide = {
+  heading: "A slow week on the shore",
+  image: "cliffs",
+  alt: "A walker on green cliffs above the sea",
+  parts: [
+    {
+      title: "Arrive by the evening train",
+      text: "The six o'clock from the junction runs along the backwaters for an hour. Sit on the left and keep the window down.",
+    },
+    {
+      title: "Walk before breakfast",
+      text: "The cliff path is empty until eight. Turn round at the lighthouse, where the tea stall opens with the first boats.",
+    },
+    {
+      title: "Eat where the boats land",
+      text: "Whatever came in that morning is on the board by noon. Ask for the fish in green mango, and a second helping of rice.",
+    },
+    {
+      title: "Leave a day for nothing",
+      text: "The hammocks under the banyan are first come, first served. Bring a book you have been meaning to finish.",
+    },
+  ],
+};
+
 /** The parts of the house's guest book, as text links. */
 export const chapters = [
   { label: "Finding us", href: "#finding-us" },

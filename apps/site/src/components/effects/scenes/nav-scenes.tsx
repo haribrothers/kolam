@@ -9,6 +9,7 @@ import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/nav-content";
+import { GuidePage } from "../nav-samples";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /** The navigation and pointer effects in small product scenes. Each uses the effect's own component. */
@@ -199,7 +200,38 @@ function ZoomLensScene({ playing }: SceneProps) {
   );
 }
 
+/** A page that scrolls down and back up a little, with its header leaving and coming back. */
+function HideOnScrollScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const page = box.current?.querySelector("section");
+    if (!page) return;
+    if (!playing) {
+      page.scrollTop = 0;
+      return;
+    }
+    let frame = 0;
+    let began: number | undefined;
+    const step = (now: number) => {
+      began ??= now;
+      const time = Math.min(1, (now - began) / 4200);
+      const down = Math.min(1, time / 0.5);
+      const up = Math.max(0, (time - 0.68) / 0.32);
+      page.scrollTop = 260 * down * down * (3 - 2 * down) - 120 * up * up * (3 - 2 * up);
+      if (time < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [playing]);
+  return (
+    <div ref={box} className="absolute inset-0 grid justify-items-center overflow-hidden px-6 pt-5">
+      <GuidePage className="h-full rounded-b-none [scrollbar-width:none]" />
+    </div>
+  );
+}
+
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "hide-on-scroll": { Scene: HideOnScrollScene, plays: 4200 },
   "magnify-bar": { Scene: MagnifyBarScene, plays: 3600 },
   "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
