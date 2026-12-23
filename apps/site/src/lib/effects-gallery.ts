@@ -392,6 +392,20 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["pointer"],
   },
   {
+    name: "helix-gallery",
+    title: "Helix gallery",
+    description: "Pictures climb a spiral past you, by themselves, by hand or as the page scrolls.",
+    family: "carousels",
+    tags: ["3d", "drag", "scroll"],
+  },
+  {
+    name: "sphere-gallery",
+    title: "Sphere gallery",
+    description: "Look around a dome of pictures and open one, or settle on a link of a tile ball.",
+    family: "carousels",
+    tags: ["3d", "webgl", "drag"],
+  },
+  {
     name: "scroll-progress",
     title: "Scroll progress",
     description: "A thin line that grows as people read, on its own or through pulli dots.",
@@ -748,6 +762,13 @@ export const galleryEffects: GalleryEffect[] = [
     title: "Beam lines",
     description: "Light that runs along the lines between your product and its integrations.",
     family: "showpieces",
+  },
+  {
+    name: "pulli-globe",
+    title: "Pulli globe",
+    description: "A world in pulli dots that turns slowly while arcs rise from place to place.",
+    family: "showpieces",
+    tags: ["3d", "webgl", "drag"],
   },
   {
     name: "nav-pill",

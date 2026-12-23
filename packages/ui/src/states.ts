@@ -71,6 +71,7 @@ import { GlowCardStates } from "./glow-card/glow-card.states";
 import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
+import { HelixGalleryStates } from "./helix-gallery/helix-gallery.states";
 import { HideOnScrollStates } from "./hide-on-scroll/hide-on-scroll.states";
 import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
 import { HorizontalScrollStates } from "./horizontal-scroll/horizontal-scroll.states";
@@ -135,6 +136,7 @@ import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
+import { PulliGlobeStates } from "./pulli-globe/pulli-globe.states";
 import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
@@ -172,6 +174,7 @@ import { SlideToConfirmStates } from "./slide-to-confirm/slide-to-confirm.states
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
 import { SpectrumStates } from "./spectrum/spectrum.states";
+import { SphereGalleryStates } from "./sphere-gallery/sphere-gallery.states";
 import { SpinnerStates } from "./spinner/spinner.states";
 import { SplitRevealStates } from "./split-reveal/split-reveal.states";
 import { StarKolamStates } from "./star-kolam/star-kolam.states";
@@ -283,6 +286,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbStates,
   "glyph-field": GlyphFieldStates,
   grain: GrainStates,
+  "helix-gallery": HelixGalleryStates,
   "hide-on-scroll": HideOnScrollStates,
   "hold-to-confirm": HoldToConfirmStates,
   "horizontal-scroll": HorizontalScrollStates,
@@ -347,6 +351,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
+  "pulli-globe": PulliGlobeStates,
   "pulli-loader": PulliLoaderStates,
   "pulli-network": PulliNetworkStates,
   "pulli-relief": PulliReliefStates,
@@ -384,6 +389,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   slider: SliderStates,
   sortable: SortableStates,
   spectrum: SpectrumStates,
+  "sphere-gallery": SphereGalleryStates,
   spinner: SpinnerStates,
   "split-reveal": SplitRevealStates,
   "star-kolam": StarKolamStates,

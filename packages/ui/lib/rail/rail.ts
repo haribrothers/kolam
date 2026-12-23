@@ -297,7 +297,7 @@ export const useRail = (
     own.mode = "hand";
     wake();
   };
-  const letGo = (speed: number, from: number) => {
+  const letGo = (speed: number, from: number, byPerson = true) => {
     const { momentum = 0.6, snap = true } = latest.current;
     own.resume = performance.now() + patience;
     if (!snap && inRange(own.target) === own.target) {
@@ -310,8 +310,22 @@ export const useRail = (
     // A short flick still turns to the next card.
     if (target === Math.round(from) && Math.abs(speed) > 1.2) target += Math.sign(speed);
     own.speed = speed;
-    aim(target, true);
+    aim(target, byPerson);
   };
+
+  const pushed = useRef(0);
+  /** Moves by so many cards with something other than a hand, such as the page's scroll. */
+  const push = (by: number, byPerson = true) => {
+    if (latest.current.still || !count) return;
+    drag((own.mode === "hand" ? own.target : own.place) + by);
+    clearTimeout(pushed.current);
+    // It lands once the pushing stops.
+    pushed.current = window.setTimeout(() => letGo(0, own.target, byPerson), 140);
+  };
+  useEffect(() => () => clearTimeout(pushed.current), []);
+
+  const latestPush = useRef(push);
+  latestPush.current = push;
 
   const press = useRef<
     | {
@@ -332,21 +346,14 @@ export const useRail = (
   useEffect(() => {
     const box = stage.current;
     if (!box || !draggable || still) return;
-    let timer = 0;
     const scrolled = (event: WheelEvent) => {
       if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
       event.preventDefault();
       const unit = event.deltaMode === 1 ? 16 : 1;
-      const now = own.mode === "hand" ? own.target : own.place;
-      drag(now + (event.deltaX * unit * own.side) / latest.current.reach);
-      clearTimeout(timer);
-      timer = window.setTimeout(() => letGo(0, own.target), 140);
+      latestPush.current((event.deltaX * unit * own.side) / latest.current.reach);
     };
     box.addEventListener("wheel", scrolled, { passive: false });
-    return () => {
-      box.removeEventListener("wheel", scrolled);
-      clearTimeout(timer);
-    };
+    return () => box.removeEventListener("wheel", scrolled);
   }, [draggable, still, count, loop]);
 
   const release = (event: PointerEvent<HTMLElement>) => {
@@ -383,6 +390,7 @@ export const useRail = (
     onScreen,
     go,
     goTo,
+    push,
     wake,
     toggle: () => {
       setPaused(!paused);

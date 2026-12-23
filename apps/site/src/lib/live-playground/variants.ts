@@ -22,6 +22,7 @@ import { controlsByStyle as folderControls } from "@internal/ui/folder-open-look
 import { controlsByLight } from "@internal/ui/glow-card-looks";
 import { controlsByStyle as orbControls } from "@internal/ui/glow-orb-looks";
 import { controlsByStyle } from "@internal/ui/glyph-field-looks";
+import { controlsByMove as helixControls } from "@internal/ui/helix-gallery-looks";
 import { controlsByTransition as morphControls } from "@internal/ui/image-morph-looks";
 import {
   controlsByStyle as imageRippleControls,
@@ -52,6 +53,7 @@ import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
+import { controlsByMode as sphereControls } from "@internal/ui/sphere-gallery-looks";
 import { controlsByStyle as zoomLensControls } from "@internal/ui/zoom-lens-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
@@ -434,6 +436,16 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     presets: {},
     controls: {},
     onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
+  "helix-gallery": {
+    prop: "move",
+    presets: {},
+    controls: helixControls,
+  },
+  "sphere-gallery": {
+    prop: "mode",
+    presets: { gallery: "courtyard-dome", menu: "lamp-menu" },
+    controls: sphereControls,
   },
   orbit: {
     prop: "path",

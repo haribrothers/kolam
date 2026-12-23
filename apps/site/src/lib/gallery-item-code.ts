@@ -54,6 +54,18 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("prints", content.prints),
     fixed: ["items={prints}", 'label="Prints for sale"'],
   },
+  "helix-gallery": {
+    declarations: list("walks", content.album),
+    fixed: ["items={walks}", 'label="A year of walks"'],
+  },
+  "pulli-globe": {
+    declarations: `${list("cities", content.cities)}\n\n${list("orders", content.shipments)}`,
+    fixed: ["points={cities}", "arcs={orders}", 'label="Where our customers are"'],
+  },
+  "sphere-gallery": {
+    declarations: list("courtyard", content.courtyard),
+    fixed: ["images={courtyard}", 'label="Around the workshop"'],
+  },
   "scroll-progress": { fixed: [] },
   "sticky-reveal": {
     declarations: list("steps", content.staySteps),

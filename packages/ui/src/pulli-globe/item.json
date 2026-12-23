@@ -1,0 +1,23 @@
+{
+  "name": "pulli-globe",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli globe",
+  "summary": "A globe whose land is drawn in even pulli dots. It turns slowly, arcs rise from point to point one after another, and a point shows its name when it is pointed at. It turns with a drag, the arrow keys and two buttons.",
+  "packages": ["@kolamui/motion", "tailwind-variants", "three"],
+  "uses": ["button", "icon", "scene-3d"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["3d", "webgl", "drag"],
+    "reducedMotion": "A still picture of the same globe with every arc drawn. The buttons and arrow keys turn it at once, and points still show their names.",
+    "keywords": ["globe", "world map", "earth", "arcs", "locations", "customers", "hero"]
+  },
+  "accessibility": [
+    "It is a named region. Tab reaches the globe, where the arrow keys turn it, then each point with a label.",
+    "A point with a label is a button of that name. Focus turns the globe to it and shows its name in a card, and Escape hides the card. A plain list of the points and of what the arcs join stands in for the drawing.",
+    "The Turn left and Turn right buttons turn it, so dragging is never needed. A finger that moves up or down still scrolls the page.",
+    "Points pulse about once in two seconds, softly. Nothing is drawn off screen or in a hidden tab.",
+    "With reduced motion on, without WebGL2 or when its context is lost, a still picture of the same globe shows, and the points and buttons still work."
+  ]
+}

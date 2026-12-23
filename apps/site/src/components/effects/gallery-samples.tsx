@@ -3,16 +3,19 @@
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
+import { HelixGallery } from "@internal/ui/components/helix-gallery";
 import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
+import { PulliGlobe } from "@internal/ui/components/pulli-globe";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { SphereGallery } from "@internal/ui/components/sphere-gallery";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
@@ -113,6 +116,40 @@ function Scrolled({ over, title, children }: Omit<TitledProps, "top">) {
   );
 }
 
+/** The spiral in the middle of the preview, or with a page to scroll where the scroll moves it. */
+function Album(values: ControlValues) {
+  const scrolls =
+    values.move === "scroll" ||
+    values.move === "all" ||
+    (values.move === undefined && values.preset === "wide-well");
+  const spiral = (className: string) => (
+    <HelixGallery {...values} items={content.album} label="A year of walks" className={className} />
+  );
+  return scrolls ? (
+    <Scrolled over="Photo journal" title="A year of walks">
+      {spiral("h-140")}
+    </Scrolled>
+  ) : (
+    <div className="flex h-full min-h-120 w-full flex-col py-6">{spiral("min-h-0 flex-1")}</div>
+  );
+}
+
+/** A dome of pictures, or a shop's shelves as a ball of links, filling the preview. */
+function Dome(values: ControlValues) {
+  const menu =
+    values.mode === "menu" || (values.mode === undefined && values.preset === "lamp-menu");
+  return (
+    <div className="flex h-full min-h-120 w-full flex-col pb-6">
+      <SphereGallery
+        {...values}
+        images={menu ? content.shelves : content.courtyard}
+        label={menu ? "Shelves" : "Around the workshop"}
+        className="min-h-0 flex-1 *:data-stage:rounded-none"
+      />
+    </div>
+  );
+}
+
 export const gallerySamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "ring-carousel": (values) => (
     <Titled over="Photo journal" title="A year of walks">
@@ -150,6 +187,19 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
     <ExpandingRow {...values} items={content.houses} label="Houses to stay in" />
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
+  "helix-gallery": (values) => <Album {...values} />,
+  "pulli-globe": (values) => (
+    <div className="flex h-full min-h-120 w-full flex-col pb-6">
+      <PulliGlobe
+        {...values}
+        points={content.cities}
+        arcs={content.shipments}
+        label="Where our customers are"
+        className="min-h-0 flex-1"
+      />
+    </div>
+  ),
+  "sphere-gallery": (values) => <Dome {...values} />,
   "scroll-progress": (values) => <Article {...values} />,
   "sticky-reveal": (values) => (
     <Scrolled over="Laterite Stays" title="How a stay works">

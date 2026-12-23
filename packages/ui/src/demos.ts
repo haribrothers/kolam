@@ -73,6 +73,7 @@ import { GlowCardDemo } from "./glow-card/glow-card.demo";
 import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
 import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
 import { GrainDemo } from "./grain/grain.demo";
+import { HelixGalleryDemo } from "./helix-gallery/helix-gallery.demo";
 import { HideOnScrollDemo } from "./hide-on-scroll/hide-on-scroll.demo";
 import { HoldToConfirmDemo } from "./hold-to-confirm/hold-to-confirm.demo";
 import { HorizontalScrollDemo } from "./horizontal-scroll/horizontal-scroll.demo";
@@ -137,6 +138,7 @@ import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
+import { PulliGlobeDemo } from "./pulli-globe/pulli-globe.demo";
 import { PulliLoaderDemo } from "./pulli-loader/pulli-loader.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
@@ -174,6 +176,7 @@ import { SlideToConfirmDemo } from "./slide-to-confirm/slide-to-confirm.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
 import { SpectrumDemo } from "./spectrum/spectrum.demo";
+import { SphereGalleryDemo } from "./sphere-gallery/sphere-gallery.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
 import { SplitRevealDemo } from "./split-reveal/split-reveal.demo";
 import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
@@ -285,6 +288,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "glow-orb": GlowOrbDemo,
   "glyph-field": GlyphFieldDemo,
   grain: GrainDemo,
+  "helix-gallery": HelixGalleryDemo,
   "hide-on-scroll": HideOnScrollDemo,
   "hold-to-confirm": HoldToConfirmDemo,
   "horizontal-scroll": HorizontalScrollDemo,
@@ -349,6 +353,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,
+  "pulli-globe": PulliGlobeDemo,
   "pulli-loader": PulliLoaderDemo,
   "pulli-network": PulliNetworkDemo,
   "pulli-relief": PulliReliefDemo,
@@ -386,6 +391,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   slider: SliderDemo,
   sortable: SortableDemo,
   spectrum: SpectrumDemo,
+  "sphere-gallery": SphereGalleryDemo,
   spinner: SpinnerDemo,
   "split-reveal": SplitRevealDemo,
   "star-kolam": StarKolamDemo,

@@ -3,15 +3,18 @@
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
+import { HelixGallery } from "@internal/ui/components/helix-gallery";
 import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
+import { PulliGlobe } from "@internal/ui/components/pulli-globe";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
+import { SphereGallery } from "@internal/ui/components/sphere-gallery";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
@@ -119,6 +122,50 @@ function RowScene(_: SceneProps) {
         label="Houses to stay in"
         defaultOpen={open}
         gap={6}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/** A year of walks that climbs a spiral. */
+function HelixScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <HelixGallery
+        items={content.album.map((walk) => ({ src: walk.src, alt: walk.alt }))}
+        label="A year of walks"
+        turns={1.5}
+        speed={0.8}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/** The dome around the workshop, gathering. */
+function DomeScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <SphereGallery
+        images={content.courtyard}
+        label="Around the workshop"
+        fit={1.3}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/** A workshop's orders, crossing the world. */
+function GlobeScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <PulliGlobe
+        points={content.cities}
+        arcs={content.shipments}
+        label="Where our customers are"
+        speed="normal"
         className="h-full"
       />
     </div>
@@ -280,6 +327,9 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "marquee-wall": { Scene: WallScene, plays: 6000 },
   "expanding-row": { Scene: RowScene, plays: 5000 },
   "masonry-grid": { Scene: PrintsScene, plays: 6000 },
+  "helix-gallery": { Scene: HelixScene, plays: 6000 },
+  "pulli-globe": { Scene: GlobeScene, plays: 6000 },
+  "sphere-gallery": { Scene: DomeScene, plays: 3000 },
   "scroll-progress": { Scene: ProgressScene, plays: 6000 },
   "sticky-reveal": { Scene: StepsScene, plays: 6000 },
   "scroll-cards": { Scene: PileScene, plays: 6000 },
