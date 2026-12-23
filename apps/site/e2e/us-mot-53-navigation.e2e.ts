@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { speedWhilePlaying } from "./support/speed";
 
 /** The navigation effects on their pages: where things are, what has focus and what fits. */
 
@@ -138,6 +139,78 @@ test.describe("US-MOT-53 Menu overlay", () => {
   });
 });
 
+test.describe("US-MOT-53 Marquee menu", () => {
+  test.use({ viewport: { width: 1440, height: 1000 } });
+  const rows = (page: Page) => stage(page).locator("[data-slot=marquee-menu]");
+  /** How much of a row's height and width its strip covers, as the browser paints it. */
+  const strip = (page: Page) =>
+    rows(page)
+      .locator("[data-sheet]")
+      .evaluate((sheet) => {
+        const path = getComputedStyle(sheet).clipPath;
+        const points = [...path.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map(([, x, y]) => [
+          Number(x),
+          Number(y),
+        ]) as [number, number][];
+        if (!path.startsWith("path")) return undefined;
+        const at = (n: 0 | 1) => points.map((point) => point[n]);
+        return { top: Math.min(...at(1)), bottom: Math.max(...at(1)), right: Math.max(...at(0)) };
+      });
+  const covers = async (page: Page, name: string) => {
+    const [row, box] = [
+      await rows(page).getByRole("link", { name }).boundingBox(),
+      await rows(page).boundingBox(),
+    ];
+    const seen = await strip(page);
+    if (!seen || !row || !box) return false;
+    return Math.abs(seen.top - (row.y - box.y)) < 12 && Math.abs(seen.right - box.width) < 2;
+  };
+
+  test("the strip covers the row that is pointed at, goes to the next and leaves", async ({
+    page,
+  }) => {
+    await openAnimation(page, "/effects/marquee-menu");
+    const before = await rows(page).boundingBox();
+    await rows(page).getByRole("link", { name: "Rooms" }).hover();
+    await expect.poll(() => covers(page, "Rooms")).toBe(true);
+    await rows(page).getByRole("link", { name: "Walks" }).hover();
+    await expect.poll(() => covers(page, "Walks")).toBe(true);
+    expect(await rows(page).boundingBox()).toEqual(before);
+    await page.mouse.move(2, 2);
+    await expect.poll(() => strip(page)).toBeUndefined();
+  });
+
+  test("the strip follows Tab", async ({ page }) => {
+    await openAnimation(page, "/effects/marquee-menu");
+    await rows(page).getByRole("link").first().focus();
+    await page.keyboard.press("Tab");
+    await expect(rows(page).getByRole("link", { name: "Events" })).toBeFocused();
+    await expect.poll(() => covers(page, "Events")).toBe(true);
+  });
+
+  test("the strip is there at once and stands still under reduced motion", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openAnimation(page, "/effects/marquee-menu");
+    await rows(page).getByRole("link", { name: "Events" }).hover();
+    await expect.poll(() => covers(page, "Events")).toBe(true);
+    const running = await rows(page).evaluate(
+      (menu) =>
+        menu.getAnimations({ subtree: true }).filter(({ playState }) => playState === "running")
+          .length,
+    );
+    expect(running).toBe(0);
+  });
+
+  test("the running strip keeps 50 fps with no long task @perf", async ({ page }) => {
+    await openAnimation(page, "/effects/marquee-menu");
+    await rows(page).getByRole("link", { name: "Rooms" }).hover();
+    await expect.poll(() => covers(page, "Rooms")).toBe(true);
+    const speed = await speedWhilePlaying(rows(page), { while: "[data-strip]" });
+    expect.soft(speed.fps, "frames a second").toBeGreaterThanOrEqual(50);
+    expect.soft(speed.longest, "the longest task, in ms").toBeLessThanOrEqual(50);
+  });
+});
+
 test.describe("US-MOT-53 Navigation on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
@@ -155,5 +228,13 @@ test.describe("US-MOT-53 Navigation on a phone", () => {
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await expect(links).toHaveCount(0);
+  });
+
+  test("the marquee menu's rows are plain links, with no strip", async ({ page }) => {
+    await openAnimation(page, "/effects/marquee-menu");
+    const menu = stage(page).locator("[data-slot=marquee-menu]");
+    await expect(menu.locator("[data-sheet]")).toBeHidden();
+    for (const link of await menu.getByRole("link").all())
+      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
   });
 });

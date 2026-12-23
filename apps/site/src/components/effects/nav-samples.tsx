@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
 import { type ReactNode, useState } from "react";
@@ -90,6 +91,16 @@ function HouseMenu({ values }: { values: ControlValues }) {
 }
 
 export const navSamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
+  "marquee-menu": (values) => (
+    <div className="w-full max-w-3xl">
+      <MarqueeMenu
+        {...values}
+        label="Banyan House"
+        items={content.rows}
+        onPick={(_, event) => event.preventDefault()}
+      />
+    </div>
+  ),
   "menu-overlay": (values) => <HouseMenu values={values} />,
   "nav-pill": (values) => (
     <HouseHero>

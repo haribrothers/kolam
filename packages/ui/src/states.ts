@@ -100,6 +100,7 @@ import { LightPourStates } from "./light-pour/light-pour.states";
 import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
+import { MarqueeMenuStates } from "./marquee-menu/marquee-menu.states";
 import { MenuOverlayStates } from "./menu-overlay/menu-overlay.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
@@ -292,6 +293,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "loom-weave": LoomWeaveStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
+  "marquee-menu": MarqueeMenuStates,
   "menu-overlay": MenuOverlayStates,
   menubar: MenubarStates,
   message: MessageStates,

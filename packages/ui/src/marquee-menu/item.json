@@ -1,0 +1,33 @@
+{
+  "name": "marquee-menu",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Marquee menu",
+  "summary": "Big rows of links that answer with a running strip of their own words and picture. It slides in from the side the pointer came from, and stretches like liquid from row to row.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["marquee"],
+  "meta": {
+    "family": "navigation",
+    "tags": ["pointer"],
+    "reducedMotion": "A row shows its strip at once, and the strip stands still.",
+    "keywords": [
+      "navigation",
+      "menu",
+      "marquee",
+      "ticker",
+      "rows",
+      "links",
+      "images",
+      "liquid",
+      "hover"
+    ]
+  },
+  "accessibility": [
+    "It is a nav with a label and a list of links; Enter follows a row's link.",
+    "The running strip is a copy, hidden from screen readers and out of the Tab order.",
+    "Keyboard focus shows a row's strip as pointing at it does.",
+    "Under 640 px and on touch the rows are plain links at least 44 px high, with no strip.",
+    "With reduced motion the strip appears at once and stands still."
+  ]
+}

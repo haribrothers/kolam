@@ -1,5 +1,6 @@
 "use client";
 
+import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
@@ -106,6 +107,23 @@ function NavPillScene({ playing }: SceneProps) {
   );
 }
 
+/** The house's pages as rows, with the pointer going down them. */
+function MarqueeMenuScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=marquee-menu] ul",
+    playing,
+    (time) => [0.3 + 0.3 * time, 0.12 + 0.5 * Math.min(1, time * 1.5)],
+    3600,
+  );
+  return (
+    <Stage box={box}>
+      <MarqueeMenu items={content.rows} className="max-w-md" />
+    </Stage>
+  );
+}
+
 /** The header's Menu pressed: panels of colour, then the links. */
 function MenuOverlayScene({ playing }: SceneProps) {
   const box = useRef<HTMLDivElement>(null);
@@ -139,6 +157,7 @@ function MenuOverlayScene({ playing }: SceneProps) {
 }
 
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },
 };

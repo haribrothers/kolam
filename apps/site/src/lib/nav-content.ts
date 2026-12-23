@@ -24,6 +24,14 @@ export const pages = [
   { label: "Journal", href: "#journal" },
 ];
 
+/** The same pages with a picture each, for the menu whose rows run past. */
+export const rows = [
+  { ...pages[0], image: photo("room") },
+  { ...pages[1], image: photo("aurora") },
+  { ...pages[2], image: photo("cliffs") },
+  { ...pages[3], image: photo("fern") },
+] as { label: string; href: string; image: string }[];
+
 /** The same pages with what is inside each, for the menu whose links are cards. */
 export const sections = [
   {

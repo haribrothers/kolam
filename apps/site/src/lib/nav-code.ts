@@ -35,6 +35,10 @@ export const navCode: Readonly<Record<string, Extra>> = {
     declarations: list("links", pick(content.pages, "label", "href")),
     fixed: ["links={links}"],
   },
+  "marquee-menu": {
+    declarations: list("rows", content.rows),
+    fixed: ["items={rows}"],
+  },
   "menu-overlay": {
     declarations: list("links", content.sections),
     fixed: ["links={links}", 'current="#rooms"', "logo={<Logo />}"],
