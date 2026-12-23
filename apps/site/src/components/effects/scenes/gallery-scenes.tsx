@@ -2,9 +2,11 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { ExpandingRow } from "@internal/ui/components/expanding-row";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
+import { useEffect, useState } from "react";
 import * as content from "../../../lib/gallery-content";
 import { Mark, tools } from "../gallery-parts";
 import type { GalleryScene, SceneProps } from "./scenes";
@@ -95,10 +97,32 @@ function WallScene(_: SceneProps) {
   );
 }
 
+/** Houses that open one after another. */
+function RowScene(_: SceneProps) {
+  const [open, setOpen] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setOpen((was) => (was + 1) % 4), 1200);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="absolute inset-0 grid place-items-center p-6">
+      <ExpandingRow
+        key="houses"
+        items={content.houses.slice(0, 4)}
+        label="Houses to stay in"
+        defaultOpen={open}
+        gap={6}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
   "depth-rail": { Scene: DepthScene, plays: 5000 },
   orbit: { Scene: OrbitScene, plays: 6000 },
   "marquee-wall": { Scene: WallScene, plays: 6000 },
+  "expanding-row": { Scene: RowScene, plays: 5000 },
 };

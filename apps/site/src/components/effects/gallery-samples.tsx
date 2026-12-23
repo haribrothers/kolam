@@ -2,6 +2,7 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { ExpandingRow } from "@internal/ui/components/expanding-row";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
@@ -57,5 +58,8 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
       label="Photos from the road"
       className="h-full min-h-120"
     />
+  ),
+  "expanding-row": (values) => (
+    <ExpandingRow {...values} items={content.houses} label="Houses to stay in" />
   ),
 };

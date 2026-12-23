@@ -56,6 +56,7 @@ import { EdgeGlowStates } from "./edge-glow/edge-glow.states";
 import { EdgeTraceStates } from "./edge-trace/edge-trace.states";
 import { EmberFieldStates } from "./ember-field/ember-field.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
+import { ExpandingRowStates } from "./expanding-row/expanding-row.states";
 import { FabricFlowStates } from "./fabric-flow/fabric-flow.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
@@ -251,6 +252,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "edge-trace": EdgeTraceStates,
   "ember-field": EmberFieldStates,
   "empty-state": EmptyStateStates,
+  "expanding-row": ExpandingRowStates,
   "fabric-flow": FabricFlowStates,
   field: FieldStates,
   "file-upload": FileUploadStates,

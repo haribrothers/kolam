@@ -378,6 +378,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["3d", "pointer"],
   },
   {
+    name: "expanding-row",
+    title: "Expanding row",
+    description: "Slim picture panels; the one you point at widens and its caption follows.",
+    family: "carousels",
+    tags: ["pointer"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

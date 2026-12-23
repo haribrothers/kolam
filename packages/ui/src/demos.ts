@@ -58,6 +58,7 @@ import { EdgeGlowDemo } from "./edge-glow/edge-glow.demo";
 import { EdgeTraceDemo } from "./edge-trace/edge-trace.demo";
 import { EmberFieldDemo } from "./ember-field/ember-field.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
+import { ExpandingRowDemo } from "./expanding-row/expanding-row.demo";
 import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
@@ -253,6 +254,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "edge-trace": EdgeTraceDemo,
   "ember-field": EmberFieldDemo,
   "empty-state": EmptyStateDemo,
+  "expanding-row": ExpandingRowDemo,
   "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,

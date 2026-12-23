@@ -86,3 +86,47 @@ export const photos = [
   { src: photo("room"), alt: "A living room with a sofa", href: "#teak-house" },
   { src: photo("portrait"), alt: "A smiling designer", href: "#anjali" },
 ] as const;
+
+/** Houses to stay in, for the row that expands. */
+export const houses = [
+  {
+    src: photo("aurora"),
+    alt: "A cabin under the aurora",
+    title: "Pine cabin",
+    text: "Two rooms and a stove, an hour past the last road.",
+    href: "#pine-cabin",
+    action: "See the cabin",
+  },
+  {
+    src: photo("building"),
+    alt: "A curved building by a pool",
+    title: "Pool house",
+    text: "Long curves, deep shade and water on three sides.",
+    href: "#pool-house",
+    action: "See the house",
+  },
+  {
+    src: photo("room"),
+    alt: "A living room with a sofa",
+    title: "Teak house",
+    text: "A garden room that opens to the rain.",
+    href: "#teak-house",
+    action: "See the rooms",
+  },
+  {
+    src: photo("cliffs"),
+    alt: "A walker on sea cliffs",
+    title: "Cliff cottage",
+    text: "The path to the beach starts at the door.",
+    href: "#cliff-cottage",
+    action: "See the cottage",
+  },
+  {
+    src: photo("fern"),
+    alt: "A fern unfurling in a forest",
+    title: "Forest lodge",
+    text: "Four tents under the canopy, open until June.",
+    href: "#forest-lodge",
+    action: "See the tents",
+  },
+] as const;

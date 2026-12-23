@@ -57,6 +57,7 @@ export const componentNames = [
   "edge-trace",
   "ember-field",
   "empty-state",
+  "expanding-row",
   "fabric-flow",
   "field",
   "file-upload",

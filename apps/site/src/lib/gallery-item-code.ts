@@ -46,4 +46,8 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("photos", content.photos),
     fixed: ["items={photos}", 'label="Photos from the road"'],
   },
+  "expanding-row": {
+    declarations: list("houses", content.houses),
+    fixed: ["items={houses}", 'label="Houses to stay in"'],
+  },
 };
