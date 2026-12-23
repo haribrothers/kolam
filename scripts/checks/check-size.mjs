@@ -96,15 +96,36 @@ const ownBudgets = new Map([
   // Text decode has six effects and eight looks. An app loads only the part its effect needs, so
   // each part is measured with the component by itself.
   ["text-decode", 8 * 1024],
+  // Navigation: a nav pill has three ways to move, one of them liquid, and a menu overlay three
+  // looks that share one menu. A row that a strip covers and a header that hides are smaller.
+  ["nav-pill", 8 * 1024],
+  ["menu-overlay", 6.5 * 1024],
+  ["marquee-menu", 4.5 * 1024],
+  ["hide-on-scroll", 1.5 * 1024],
+  // An image that comes out of its effect, a trail behind the pointer, and a logo drawn in light
+  // load only the style they show, with what all their styles share. The logo's metal and jelly
+  // also read its shape, for their relief.
+  ["pulli-reveal", 7.5 * 1024],
+  ["pulli-trail", 7.5 * 1024],
+  ["logo-light", 10 * 1024],
+]);
+/** An engine `import()` loads; `import("…").Name` only names a type, so it loads nothing. */
+const engineImport = /import\("\.\/([\w-]+\.engine)"\)(?!\.[A-Z])/g;
+/** What some components load with every one of their engines: a pointer and a clock, a drawn logo. */
+const alwaysLoaded = new Map([
+  ["pulli-reveal", ["pulli-reveal.engine"]],
+  ["pulli-trail", ["pulli-trail.engine"]],
+  ["logo-light", ["logo-light.engine", "logo-light-shape.engine"]],
 ]);
 /** The engines `import()` names, each loaded only when its part is shown. */
-const enginesOf = (source) => [
-  ...new Set([...source.matchAll(/import\("\.\/([\w-]+\.engine)"\)/g)].map((found) => found[1])),
-];
+const enginesOf = (source, shared) =>
+  [...new Set([...source.matchAll(engineImport)].map((found) => found[1]))].filter(
+    (name) => !shared.includes(name),
+  );
 /** The component as an app that shows only `engine`'s part loads it, the other engines left out. */
-const withOnly = (source, engine) =>
-  source.replace(/import\("\.\/([\w-]+\.engine)"\)/g, (all, name) =>
-    name === engine ? all : "Promise.resolve({})",
+const withOnly = (source, engine, shared) =>
+  source.replace(engineImport, (all, name) =>
+    name === engine || shared.includes(name) ? all : "Promise.resolve({})",
   );
 const external = [
   "react",
@@ -121,7 +142,7 @@ const external = [
 ];
 
 // Published runtime packages, measured from their build. @kolamui/motion's entry stays within 4 kB,
-// and each subpath adds at most 2 kB to it (measured with the entry, less the entry on its own);
+// and each subpath adds at most 2 kB to it, 3 kB for the five page transitions and 3.5 kB for layout (measured with the entry, less the entry on its own);
 // Motion (motion.dev) loads on demand, so it is left out.
 const motionDist = path.join(root, "packages/motion/dist");
 const motionIgnore = ["react", "react-dom", "react/*", "motion"];
@@ -147,6 +168,14 @@ const packageChecks = [
     ignore: motionIgnore,
     gzip: true,
     budget: 3.5 * 1024,
+    more: "@kolamui/motion",
+  },
+  {
+    name: "@kolamui/motion/transition",
+    files: [path.join(motionDist, "index.js"), path.join(motionDist, "transition.js")],
+    ignore: motionIgnore,
+    gzip: true,
+    budget: 3 * 1024,
     more: "@kolamui/motion",
   },
   {
@@ -180,12 +209,13 @@ try {
       // The first file is the component; what it loads later counts too. One that splits its
       // engine is measured once for each part, with the others left out.
       const main = { name: `${entry.name} (${variant})`, file: path.join(folder, code[0].path) };
-      const engines = enginesOf(code[0].content);
+      const shared = alwaysLoaded.get(entry.name) ?? [];
+      const engines = enginesOf(code[0].content, shared);
       const measured = engines.length > 1 ? [] : [main];
       if (engines.length > 1) {
         for (const engine of engines) {
           const file = path.join(folder, `only-${engine}.tsx`);
-          await writeFile(file, withOnly(code[0].content, engine));
+          await writeFile(file, withOnly(code[0].content, engine, shared));
           measured.push({ name: `${main.name} with ${engine}`, file });
         }
       }
@@ -249,7 +279,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 10 kB for foil-card with any one finish, 7 kB for card-peel, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 10 kB for foil-card with any one finish, 7 kB for card-peel, 8 kB for nav-pill, 6.5 kB for menu-overlay, 7.5 kB for pulli-reveal and pulli-trail and 10 kB for logo-light with any one style, 12 kB for fluid with any one look)`,
     );
     console.log(`✔ ${blockCount} AI blocks are within 6 kB each (7 kB for tool-run-view)`);
     console.log(`✔ ${packageChecks.map((p) => p.name).join(", ")} within budget`);
