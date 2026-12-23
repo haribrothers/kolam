@@ -67,7 +67,11 @@ describe("US-MOT-42 the filters", () => {
   it("show only what is tagged 3D or WebGL with 3D only on", () => {
     gallery();
     fireEvent.click(screen.getByRole("switch", { name: "3D only" }));
-    expect(shown()).toEqual(["glow-card"]);
+    const deep = effects
+      .filter((effect) => effect.tags?.some((tag) => tag === "3d" || tag === "webgl"))
+      .map(({ name }) => name);
+    expect(deep).toContain("glow-card");
+    expect(shown()).toEqual(deep);
     expect(window.location.search).toBe("?3d=1");
   });
 

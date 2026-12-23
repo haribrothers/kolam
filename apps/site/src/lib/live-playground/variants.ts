@@ -5,6 +5,7 @@ import { controlsByLayout as deckControls } from "@internal/ui/card-deck-looks";
 import { controlsByShape as peelControls } from "@internal/ui/card-peel-looks";
 import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
+import { controlsByShape as coverShapeControls } from "@internal/ui/cover-rail-looks";
 import { controlsByShape } from "@internal/ui/dawn-glow-looks";
 import {
   controlsByStyle as raysControls,
@@ -30,12 +31,15 @@ import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
 import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
+import { controlsByWallMode } from "@internal/ui/marquee-wall-looks";
+import { controlsByPath } from "@internal/ui/orbit-looks";
 import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
 } from "@internal/ui/perspective-grid-looks";
 import { controlsWith, controlsByStyle as powderControls } from "@internal/ui/powder-drift-looks";
 import { controlsByLens } from "@internal/ui/pulli-field-looks";
+import { controlsByShape as ringShapeControls } from "@internal/ui/ring-carousel-looks";
 import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
@@ -348,6 +352,51 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "layout",
     presets: { pile: "letter-pile", fan: "dealt-hand" },
     controls: deckControls,
+  },
+  "ring-carousel": {
+    prop: "shape",
+    presets: {
+      drum: "gallery-drum",
+      garland: "garland",
+      wheel: "temple-car",
+      courtyard: "courtyard",
+    },
+    controls: ringShapeControls,
+    onlyWith: {
+      speed: { prop: "autoplay", values: ["drift"] },
+      interval: { prop: "autoplay", values: ["step"] },
+      direction: { prop: "autoplay", values: ["drift", "step"] },
+      pauseOnHover: { prop: "autoplay", values: ["drift", "step"] },
+      momentum: { prop: "draggable", values: ["true"] },
+      snap: { prop: "draggable", values: ["true"] },
+    },
+  },
+  "cover-rail": {
+    prop: "shape",
+    presets: { flat: "record-shelf", curved: "river-bend" },
+    controls: coverShapeControls,
+    onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
+  "depth-rail": {
+    prop: "turnSide",
+    presets: {},
+    controls: {},
+    onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
+  orbit: {
+    prop: "path",
+    presets: {
+      circle: "temple-round",
+      ellipse: "evening-star",
+      sikku: "sikku-walk",
+      lotus: "lotus-pond",
+    },
+    controls: controlsByPath,
+  },
+  "marquee-wall": {
+    prop: "mode",
+    presets: { drift: "photo-wall", fly: "night-flight" },
+    controls: controlsByWallMode,
   },
   "edge-trace": {
     prop: "style",

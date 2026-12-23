@@ -144,6 +144,20 @@ With an `id` it joins two elements, such as the image on a card and the image in
 
 Give each pair an id of its own: one used by more elements logs a warning in development. Moves use transforms alone, Motion loads only for them, and with reduced motion everything is in place at once. The `card-to-dialog` effect (`npx kolamui add card-to-dialog`) is a whole card and dialog joined this way.
 
+## Move with the scroll
+
+```tsx
+import { Parallax } from "@kolamui/motion/scroll";
+
+<Parallax speed={0.5}>
+  <img src="/hills.webp" alt="Hills at dawn" />
+</Parallax>;
+```
+
+`Parallax` moves a layer slower than the page: at `speed` 0.5 it moves half as fast as the scroll, at 0 it stands still in the view, and below 0 it goes the other way (−1 to 1). It is in its own place in the middle of the view. Only `transform` changes. With reduced motion it rests, and so it does on touch screens under 640 px wide.
+
+`playOnScroll(track, moves)`, from the same entry, ties your own keyframes to how far an element has gone through the view; the scroll effects (`scroll-grow`, `scroll-cards`, `scroll-tilt` and others) are built on it. It runs on the browser's scroll timeline, and on a scroll listener with the same result where there is none.
+
 ## Play on scroll
 
 ```tsx

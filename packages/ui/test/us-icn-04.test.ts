@@ -70,6 +70,8 @@ const drawingsThatArentIcons: Record<string, number> = {
   // An edge glow that follows an outline of the Dev's own, and a foil card's printed patterns.
   "edge-glow/edge-glow.tsx": 1,
   "foil-card/foil-card.tsx": 1,
+  // The line of pulli dots that orbiting items follow.
+  "orbit/orbit.tsx": 1,
   // Feedback and controls drawn as kolam art or as the control itself: a kolam glyph, the undo
   // ring and the dial's face, an icon toggle's halo, a slide's kolam dot and sling tether, and a
   // field drawn along an arc.

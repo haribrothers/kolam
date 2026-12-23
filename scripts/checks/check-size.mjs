@@ -93,6 +93,17 @@ const ownBudgets = new Map([
   ["text-ring", 3 * 1024],
   ["layered-text", 3 * 1024],
   ["variable-text", 4 * 1024],
+  // So do the scroll effects, and a row of panels, which are mostly CSS.
+  ["expanding-row", 3 * 1024],
+  ["scroll-progress", 2 * 1024],
+  ["sticky-reveal", 2.5 * 1024],
+  ["scroll-cards", 2.5 * 1024],
+  ["horizontal-scroll", 2.5 * 1024],
+  ["scroll-grow", 3 * 1024],
+  ["scroll-tilt", 1.5 * 1024],
+  // A rail carries its own dragging, throwing and landing.
+  ["cover-rail", 4.5 * 1024],
+  ["depth-rail", 4.5 * 1024],
   // Text decode has six effects and eight looks. An app loads only the part its effect needs, so
   // each part is measured with the component by itself.
   ["text-decode", 8 * 1024],
@@ -161,6 +172,14 @@ const packageChecks = [
     ignore: motionIgnore,
     gzip: true,
     budget: 3.5 * 1024,
+    more: "@kolamui/motion",
+  },
+  {
+    name: "@kolamui/motion/scroll",
+    files: [path.join(motionDist, "index.js"), path.join(motionDist, "scroll.js")],
+    ignore: motionIgnore,
+    gzip: true,
+    budget: 2 * 1024,
     more: "@kolamui/motion",
   },
   {

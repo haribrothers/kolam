@@ -1,0 +1,33 @@
+{
+  "name": "masonry-grid",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Masonry grid",
+  "summary": "Pictures of every height packed into even columns. They rise in as they come into view, spring to their new places when a filter or the width changes, and each one grows into a dialog with Previous, Next and Close, then shrinks back to its place.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "dialog", "icon"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["pointer"],
+    "reducedMotion": "Tiles are in place from the start, a filter or a new width changes the grid at once, and the dialog fades.",
+    "keywords": [
+      "photo grid",
+      "gallery",
+      "lightbox",
+      "columns",
+      "filter",
+      "portfolio",
+      "tiles",
+      "packed"
+    ]
+  },
+  "accessibility": [
+    "The tiles are a named list, read and tabbed through in the order you give them whatever column they stand in.",
+    "Each tile is a button named by its picture; Enter, Space or a click opens it in a dialog.",
+    "In the dialog Previous, Next, Left, Right, Home and End move between pictures, and the picture and its place are announced.",
+    "Escape or Close shrinks the picture back, and focus goes to the tile it belongs to.",
+    "With openOnClick off the tiles are plain pictures and not Tab stops.",
+    "With reduced motion on, nothing moves and the dialog only fades."
+  ]
+}
