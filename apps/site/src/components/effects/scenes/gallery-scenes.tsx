@@ -1,6 +1,7 @@
 "use client";
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
+import { DepthRail } from "@internal/ui/components/depth-rail";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import * as content from "../../../lib/gallery-content";
 import type { GalleryScene, SceneProps } from "./scenes";
@@ -42,7 +43,25 @@ function CoverScene(_: SceneProps) {
   );
 }
 
+/** Places to stay that step forward one by one. */
+function DepthScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-hidden">
+      <DepthRail
+        items={content.stays}
+        label="Places to stay"
+        cardWidth={136}
+        spacing={150}
+        spread={56}
+        autoplay
+        interval={1.5}
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
+  "depth-rail": { Scene: DepthScene, plays: 5000 },
 };

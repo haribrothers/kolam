@@ -44,6 +44,7 @@ import { DateRangePickerStates } from "./date-range-picker/date-range-picker.sta
 import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
 import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
 import { DaySkyStates } from "./day-sky/day-sky.states";
+import { DepthRailStates } from "./depth-rail/depth-rail.states";
 import { DialStates } from "./dial/dial.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
@@ -236,6 +237,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "dawn-glow": DawnGlowStates,
   "dawn-rays": DawnRaysStates,
   "day-sky": DaySkyStates,
+  "depth-rail": DepthRailStates,
   dial: DialStates,
   dialog: DialogStates,
   direction: DirectionStates,

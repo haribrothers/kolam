@@ -46,6 +46,7 @@ import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo"
 import { DawnGlowDemo } from "./dawn-glow/dawn-glow.demo";
 import { DawnRaysDemo } from "./dawn-rays/dawn-rays.demo";
 import { DaySkyDemo } from "./day-sky/day-sky.demo";
+import { DepthRailDemo } from "./depth-rail/depth-rail.demo";
 import { DialDemo } from "./dial/dial.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
@@ -238,6 +239,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "dawn-glow": DawnGlowDemo,
   "dawn-rays": DawnRaysDemo,
   "day-sky": DaySkyDemo,
+  "depth-rail": DepthRailDemo,
   dial: DialDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,

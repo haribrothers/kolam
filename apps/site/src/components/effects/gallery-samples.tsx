@@ -1,6 +1,7 @@
 "use client";
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
+import { DepthRail } from "@internal/ui/components/depth-rail";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import type { ReactNode } from "react";
 import * as content from "@/lib/gallery-content";
@@ -30,6 +31,11 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   "cover-rail": (values) => (
     <Titled over="Banyan Records" title="New on the shelf">
       <CoverRail {...values} items={content.records} label="New records" defaultIndex={3} />
+    </Titled>
+  ),
+  "depth-rail": (values) => (
+    <Titled over="Laterite Stays" title="Somewhere quiet">
+      <DepthRail {...values} items={content.stays} label="Places to stay" />
     </Titled>
   ),
 };

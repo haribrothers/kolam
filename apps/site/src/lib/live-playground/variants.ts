@@ -375,6 +375,12 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     controls: coverShapeControls,
     onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
   },
+  "depth-rail": {
+    prop: "turnSide",
+    presets: {},
+    controls: {},
+    onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
   "edge-trace": {
     prop: "style",
     presets: { beam: "thread-of-light", electric: "monsoon-wire", star: "festival-star" },

@@ -27,4 +27,8 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("records", content.records),
     fixed: ["items={records}", 'label="New records"', "defaultIndex={3}"],
   },
+  "depth-rail": {
+    declarations: list("stays", content.stays),
+    fixed: ["items={stays}", 'label="Places to stay"'],
+  },
 };

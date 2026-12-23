@@ -356,6 +356,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["3d"],
   },
   {
+    name: "depth-rail",
+    title: "Depth rail",
+    description: "Cards recede along a rail; the front one leaves past you and the rest step up.",
+    family: "carousels",
+    tags: ["3d"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

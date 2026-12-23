@@ -45,6 +45,7 @@ export const componentNames = [
   "dawn-glow",
   "dawn-rays",
   "day-sky",
+  "depth-rail",
   "dial",
   "dialog",
   "direction",

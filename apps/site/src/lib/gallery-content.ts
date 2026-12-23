@@ -33,3 +33,30 @@ export const records = [
   { src: photo("shore"), alt: "Waves on a black sand beach", caption: "Low Tide, Fort Kochi Four" },
   { src: photo("room"), alt: "A living room with a sofa", caption: "At Home, Vol. 2, Anand Pai" },
 ] as const;
+
+/** Places to stay, for the depth rail. */
+export const stays = [
+  { src: photo("aurora"), alt: "A cabin under the aurora", caption: "Pine cabin, ₹4,200 a night" },
+  {
+    src: photo("building"),
+    alt: "A curved building by a pool",
+    caption: "Pool house, ₹9,800 a night",
+  },
+  { src: photo("cliffs"), alt: "A walker on sea cliffs", caption: "Cliff cottage, ₹3,600 a night" },
+  {
+    src: photo("tram"),
+    alt: "A tram on a hill street",
+    caption: "Rooms over the tram, ₹2,900 a night",
+  },
+  {
+    src: photo("shore"),
+    alt: "Waves on a black sand beach",
+    caption: "Beach huts, ₹2,400 a night",
+  },
+  { src: photo("mountains"), alt: "Mountains at dawn", caption: "Base camp, ₹1,800 a night" },
+  {
+    src: photo("fern"),
+    alt: "A fern unfurling in a forest",
+    caption: "Forest lodge, ₹3,100 a night",
+  },
+] as const;

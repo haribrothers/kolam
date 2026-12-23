@@ -490,6 +490,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "card-deck": { note: "Its cards keep their own corners." },
   "ring-carousel": { note: "Its cards take the corners its radius gives them." },
   "cover-rail": { note: "Its cards take the corners its radius gives them." },
+  "depth-rail": { note: "Its cards take the corners its radius gives them." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },
   "edge-glow": { corners: [['[data-card="edge-glow"]', "card"]] },
