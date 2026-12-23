@@ -26,6 +26,25 @@ const paintedAt = async (page: Page, one: Locator, x: number, y: number) => {
   const clip = { x: box.x + box.width * x - 2, y: box.y + box.height * y - 2, width: 4, height: 4 };
   return (await page.screenshot({ clip })).toString("base64");
 };
+/** The largest difference between two such pictures, 0 to 255 in any one colour. */
+const apart = (page: Page, one: string, other: string) =>
+  page.evaluate(
+    async (pictures) => {
+      const [a, b] = await Promise.all(
+        pictures.map(async (data) => {
+          const image = new Image();
+          image.src = `data:image/png;base64,${data}`;
+          await image.decode();
+          const pen = new OffscreenCanvas(image.width, image.height).getContext("2d");
+          if (!pen) throw new Error("No 2D canvas.");
+          pen.drawImage(image, 0, 0);
+          return pen.getImageData(0, 0, image.width, image.height).data;
+        }),
+      );
+      return Math.max(...Array.from(a ?? [], (value, i) => Math.abs(value - (b?.[i] ?? 0))));
+    },
+    [one, other],
+  );
 const picture = async (one: Locator) => (await one.screenshot()).toString("base64");
 /** Waits until two pictures in a row are the same: nothing moves any more. */
 const comesToRest = async (one: Locator) => {
@@ -83,9 +102,13 @@ test.describe("US-MOT-52 Pulli reveal", () => {
     await comesToRest(reveal(page));
     const focused = await paintedAt(page, reveal(page), 0.9, 0.85);
     await reveal(page).blur();
-    await expect.poll(() => paintedAt(page, reveal(page), 0.9, 0.85)).toBe(corner);
+    // The edge of a dot may come back a shade off, since only the part that changed is drawn again.
+    const from = async (was: string) =>
+      apart(page, await paintedAt(page, reveal(page), 0.9, 0.85), was);
+    expect(await apart(page, focused, corner)).toBeGreaterThan(12);
+    await expect.poll(() => from(corner)).toBeLessThanOrEqual(4);
     await reveal(page).hover();
-    await expect.poll(() => paintedAt(page, reveal(page), 0.9, 0.85)).toBe(focused);
+    await expect.poll(() => from(focused)).toBeLessThanOrEqual(4);
   });
 
   test("the stages keep the frame's size and say Ready at the end", async ({ page }) => {
