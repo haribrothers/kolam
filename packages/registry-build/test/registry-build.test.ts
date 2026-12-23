@@ -522,6 +522,16 @@ describe("tidyImports", () => {
     );
   });
 
+  it("declares the environment value a file reads, so a project without Node's types still typechecks", () => {
+    const body = 'export const warn = () => process.env.NODE_ENV !== "production";';
+    const declared = "declare const process: { env: { NODE_ENV?: string } };";
+    expect(tidyImports(`"use client";\n\nimport { a } from "a";\n\n${body}\n`)).toBe(
+      `"use client";\nimport { a } from "a";\n\n${declared}\n\n${body}\n`,
+    );
+    expect(tidyImports(`${body}\n`)).toBe(`${declared}\n\n${body}\n`);
+    expect(tidyImports(`${declared}\n\n${body}\n`)).toBe(`${declared}\n\n${body}\n`);
+  });
+
   it("puts the marks in a path where import sorters do", () => {
     const sorted = ["./a", "./a/d", "./a.c", "./a_f", "./a-b", "./a1", "./ab"];
     expect([...sorted].reverse().sort(comparePaths)).toEqual(sorted);

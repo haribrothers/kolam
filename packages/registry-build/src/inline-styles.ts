@@ -442,7 +442,9 @@ export function tidyImports(source: string): string {
   const directive = /^\s*["']use client["'];?\s*\n/.exec(source);
   const rest = directive ? source.slice(directive[0].length) : source;
   const { imports, body } = splitImports(rest);
-  if (imports.length === 0) return source;
+  const code = declareNodeEnv(body.trim());
+  if (imports.length === 0)
+    return code === body.trim() ? source : `${directive ? '"use client";\n\n' : ""}${code}\n`;
   const parsed = imports.map((statement) => {
     const from = /\sfrom\s+["']([^"']+)["'];?$/s.exec(statement);
     return { statement, source: from?.[1] };
@@ -465,9 +467,18 @@ export function tidyImports(source: string): string {
       .sort(bySpecifier);
     return importStatement(named[1] ? "import type" : "import", specifiers, named[3] as string);
   });
-  return [directive ? '"use client";\n' : "", printed.join("\n"), "\n\n", body.trim(), "\n"].join(
-    "",
-  );
+  return [directive ? '"use client";\n' : "", printed.join("\n"), "\n\n", code, "\n"].join("");
+}
+
+/**
+ * Declares the one value of `process` a component reads, for its warnings while developing. A Vite
+ * project without Node's types replaces it at build time but has no type for it, so its typecheck
+ * would fail. The declaration stays inside the file and leaves a project's own types alone.
+ */
+function declareNodeEnv(body: string): string {
+  if (!/\bprocess\.env\.NODE_ENV\b/.test(body) || /\bdeclare const process\b/.test(body))
+    return body;
+  return `declare const process: { env: { NODE_ENV?: string } };\n\n${body}`;
 }
 
 /** One import statement, or something that may come between imports: a blank line, a comment or a directive. */
