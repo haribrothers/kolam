@@ -261,7 +261,9 @@ const subscribe = (listener: () => void) => {
   };
 };
 const snapshot = () => records;
-const serverSnapshot = (): ToastRecord[] => [];
+// The same list each time: React warns when a server snapshot changes between reads.
+const noRecords: ToastRecord[] = [];
+const serverSnapshot = () => noRecords;
 
 /** Every toast, oldest first, for the region to draw. */
 export function useToastRecords(): ToastRecord[] {

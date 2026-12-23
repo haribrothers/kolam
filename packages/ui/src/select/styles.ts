@@ -97,6 +97,8 @@ export interface SelectProps {
   name?: string;
   /** The id of the form that owns the select, when it sits outside it. */
   form?: string;
+  /** What the browser may fill in, such as "address-level1" for a state. */
+  autoComplete?: string;
   /** The trigger's id, for a `<label htmlFor>`. */
   id?: string;
   open?: boolean;
