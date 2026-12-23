@@ -1,0 +1,31 @@
+{
+  "name": "orbit",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Orbit",
+  "summary": "Logos or icons that circle whatever is in the middle, on one or two rings, each staying upright. The path can be a circle, a tilted ellipse that passes behind the middle, a sikku line, a lotus or your own SVG path. It can be dragged round and thrown.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["drag"],
+    "reducedMotion": "The items stand still, spread evenly along the path.",
+    "keywords": [
+      "integrations",
+      "logos",
+      "rotating icons",
+      "solar system",
+      "satellites",
+      "ellipse",
+      "motion path"
+    ]
+  },
+  "accessibility": [
+    "The items are a named list, read in the order given wherever they are on the path.",
+    "An item with an href is a link and one with onSelect is a button, each named by its label. The label also shows under the item when the pointer is over it or it has keyboard focus.",
+    "It slows to a stop under the pointer and while an item has focus, so a moving item can be clicked. A Pause button always shows while it can move.",
+    "Tab reaches the orbit, where Left and Right turn it by one item. Dragging does the same; a finger that moves up or down still scrolls the page.",
+    "It stops off screen and in a hidden tab. With reduced motion on it doesn't move."
+  ]
+}

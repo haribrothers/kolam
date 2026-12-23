@@ -2,10 +2,12 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import type { ReactNode } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
+import { Mark, tools } from "./gallery-parts";
 
 /** The carousels, galleries and scroll effects as their playgrounds show them. */
 
@@ -37,5 +39,14 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
     <Titled over="Laterite Stays" title="Somewhere quiet">
       <DepthRail {...values} items={content.stays} label="Places to stay" />
     </Titled>
+  ),
+  orbit: (values) => (
+    <Orbit
+      {...values}
+      // On a line that crosses itself, seven never meet where eight would.
+      items={values.path === "sikku" || values.path === "lotus" ? tools.slice(0, 7) : tools}
+      label="Works with"
+      center={<Mark className="size-16" />}
+    />
   ),
 };

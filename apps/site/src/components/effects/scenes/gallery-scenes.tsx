@@ -2,8 +2,10 @@
 
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
+import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import * as content from "../../../lib/gallery-content";
+import { Mark, tools } from "../gallery-parts";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /**
@@ -60,8 +62,26 @@ function DepthScene(_: SceneProps) {
   );
 }
 
+/** The tools a product works with, going round it. */
+function OrbitScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-hidden">
+      <Orbit
+        items={tools.slice(0, 6)}
+        label="Works with"
+        path="ellipse"
+        radius={120}
+        itemSize={44}
+        speed={2}
+        center={<Mark className="size-14" />}
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
   "depth-rail": { Scene: DepthScene, plays: 5000 },
+  orbit: { Scene: OrbitScene, plays: 6000 },
 };

@@ -60,3 +60,15 @@ export const stays = [
     caption: "Forest lodge, ₹3,100 a night",
   },
 ] as const;
+
+/** The made-up tools a product works with, for the orbit. */
+export const tools = [
+  { id: "saffron-cafe", label: "Saffron Café" },
+  { id: "monsoon", label: "Monsoon" },
+  { id: "banyan", label: "Banyan" },
+  { id: "kite-mail", label: "Kite Mail" },
+  { id: "peacock-pay", label: "Peacock Pay" },
+  { id: "lotus-studio", label: "Lotus Studio" },
+  { id: "indigo-labs", label: "Indigo Labs" },
+  { id: "tala-calendar", label: "Tala Calendar" },
+] as const;

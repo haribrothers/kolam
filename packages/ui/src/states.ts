@@ -111,6 +111,7 @@ import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
+import { OrbitStates } from "./orbit/orbit.states";
 import { PaginationStates } from "./pagination/pagination.states";
 import { PatternStates } from "./pattern/pattern.states";
 import { PerspectiveGridStates } from "./perspective-grid/perspective-grid.states";
@@ -304,6 +305,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
   "number-roll": NumberRollStates,
+  orbit: OrbitStates,
   pagination: PaginationStates,
   pattern: PatternStates,
   "perspective-grid": PerspectiveGridStates,

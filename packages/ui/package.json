@@ -74,6 +74,7 @@
     "./foil-card-looks": "./src/foil-card/looks.ts",
     "./ring-carousel-looks": "./src/ring-carousel/looks.ts",
     "./cover-rail-looks": "./src/cover-rail/looks.ts",
+    "./orbit-looks": "./src/orbit/looks.ts",
     "./card-deck-looks": "./src/card-deck/looks.ts",
     "./edge-trace-looks": "./src/edge-trace/looks.ts",
     "./edge-glow-looks": "./src/edge-glow/looks.ts",

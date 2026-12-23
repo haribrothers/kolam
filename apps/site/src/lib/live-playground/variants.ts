@@ -31,6 +31,7 @@ import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
 import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
+import { controlsByPath } from "@internal/ui/orbit-looks";
 import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
@@ -380,6 +381,16 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     presets: {},
     controls: {},
     onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
+  },
+  orbit: {
+    prop: "path",
+    presets: {
+      circle: "temple-round",
+      ellipse: "evening-star",
+      sikku: "sikku-walk",
+      lotus: "lotus-pond",
+    },
+    controls: controlsByPath,
   },
   "edge-trace": {
     prop: "style",

@@ -113,6 +113,7 @@ import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
+import { OrbitDemo } from "./orbit/orbit.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
 import { PatternDemo } from "./pattern/pattern.demo";
 import { PerspectiveGridDemo } from "./perspective-grid/perspective-grid.demo";
@@ -306,6 +307,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
   "number-roll": NumberRollDemo,
+  orbit: OrbitDemo,
   pagination: PaginationDemo,
   pattern: PatternDemo,
   "perspective-grid": PerspectiveGridDemo,

@@ -363,6 +363,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["3d"],
   },
   {
+    name: "orbit",
+    title: "Orbit",
+    description: "Logos circle your own on a ring, a tilted ellipse, a sikku line or a lotus.",
+    family: "carousels",
+    tags: ["drag"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

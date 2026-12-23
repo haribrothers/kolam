@@ -112,6 +112,7 @@ export const componentNames = [
   "navigation-menu",
   "number-field",
   "number-roll",
+  "orbit",
   "pagination",
   "pattern",
   "perspective-grid",

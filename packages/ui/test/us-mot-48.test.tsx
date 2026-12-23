@@ -60,6 +60,7 @@ const needs: Record<string, Props> = {
   "ring-carousel": { items: [{ src: "/a.webp", alt: "A" }] },
   "cover-rail": { items: [{ src: "/a.webp", alt: "A" }] },
   "depth-rail": { items: [{ src: "/a.webp", alt: "A" }] },
+  orbit: { items: [{ label: "Mail" }] },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

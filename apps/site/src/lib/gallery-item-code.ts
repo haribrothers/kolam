@@ -31,4 +31,15 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("stays", content.stays),
     fixed: ["items={stays}", 'label="Places to stay"'],
   },
+  orbit: {
+    declarations: list(
+      "tools",
+      content.tools.map(({ id, label }) => ({
+        label,
+        src: `/logos/${id}.svg`,
+        href: `/with/${id}`,
+      })),
+    ),
+    fixed: ["items={tools}", 'label="Works with"', "center={<Logo />}"],
+  },
 };
