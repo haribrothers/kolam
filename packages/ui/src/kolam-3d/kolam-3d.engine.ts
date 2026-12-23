@@ -332,13 +332,16 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
       const drawn = t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t);
       const done = Math.floor(drawn * pieces);
       if (ribbon) {
-        ribbon.geometry.setDrawRange(0, done * around * 6);
-        ribbon.visible = done > 0;
-        const open = done > 0 && done < pieces;
+        // One speck of it is there from the first picture, so that all it needs is made ready then and
+        // not as the line sets off.
+        ribbon.geometry.setDrawRange(0, Math.max(3, done * around * 6));
+        const open = done < pieces;
         for (const tip of tips) tip.visible = open;
         if (open) {
           setTip(tips[0], done, 1);
           setTip(tips[1], 0, -1);
+          // As small as a speck until the line sets off.
+          if (done === 0) for (const tip of tips) tip.matrix.scale(at.setScalar(0.0001));
         }
       }
       if (t < 1) moving = true;
@@ -366,9 +369,10 @@ export const createKolam: CreateDrawing<KolamSettings, KolamShared> = async (sta
       near =
         near === 0 || seconds === 0 ? goal : near + (goal - near) * (1 - Math.exp(-seconds * 6));
       if (Math.abs(goal - near) > 0.002) moving = true;
-      // Without a graphics card its shadow follows in every second picture, and in the last.
+      // Without a graphics card its shadow follows in every second picture from the first, and in
+      // the last.
       frames += 1;
-      renderer.shadowMap.needsUpdate = frames % 2 === 0 || !moving;
+      renderer.shadowMap.needsUpdate = frames % 2 === 1 || !moving;
       camera.fov = lens;
       camera.near = 0.2;
       camera.far = near + 6;

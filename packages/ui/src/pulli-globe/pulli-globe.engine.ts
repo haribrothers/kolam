@@ -38,19 +38,18 @@ vec3 lying(vec3 n, vec2 by) {
   return n + along * by.x + cross(n, along) * by.y;
 }`;
 
+/** The dots swell into place from the north, as if the ball were dusted. */
 const dotVertex = /* glsl */ `${shared}
 attribute vec4 aDot;
 uniform float uSize;
-uniform float uSea;
 uniform float uEnter;
 varying vec2 vAt;
 varying float vInk;
 void main() {
   vAt = position.xy * 2.6;
-  // They swell into place from the north, as if the ball were dusted.
   float come = smoothstep(0.0, 0.3, uEnter * 1.3 - (0.5 - aDot.y * 0.5));
   vec3 n = turned(aDot.xyz);
-  vInk = shows(n) * mix(uSea, 1.0, aDot.w) * come;
+  vInk = shows(n) * mix(0.28, 1.0, aDot.w) * come;
   gl_Position = seen(turned(lying(aDot.xyz, vAt * uSize * mix(0.2, 1.0, come))));
 }`;
 const dotFragment = /* glsl */ `
@@ -81,6 +80,10 @@ void main() {
   // A little over the ball's own dots.
   gl_Position = seen(turned(lying(aPoint.xyz * 1.004, vAt * uSize * (1.0 + 0.55 * aGrow))));
 }`;
+/**
+ * A pulli, a ring, or a lotus: eight petals round a seed, each a mango with its tip out. A ring goes
+ * out from it every two seconds and a bit, and is gone before the next comes.
+ */
 const pointFragment = /* glsl */ `
 uniform vec3 uInk;
 uniform vec3 uGround;
@@ -104,12 +107,10 @@ void main() {
     solid = soft(abs(far - 1.1) - 0.3);
     solid = max(solid, soft(far - 0.38));
   } else {
-    // Eight petals round a seed, each a mango with its tip out.
     float petal = abs(mod(turn + 0.3927, 0.7854) - 0.3927);
     solid = soft(far - (0.95 + 0.85 * pow(max(0.0, 1.0 - petal / 0.3927), 0.75)));
     clear = soft(abs(far - 0.62) - 0.12);
   }
-  // One ring every two seconds and a bit, that is gone before the next comes.
   float beat = fract(uTime * 0.45 + vPhase);
   float ring = soft(abs(far - mix(1.2, 3.1, beat)) - 0.14) * pow(1.0 - beat, 1.6) * smoothstep(0.0, 0.12, beat);
   float glow = exp(-far * far * 0.5) * (0.25 + 0.25 * vGrow);
@@ -160,7 +161,6 @@ uniform float uTime;
 uniform float uPace;
 uniform float uCycle;
 uniform float uWide;
-uniform float uLine;
 varying float vAlong;
 varying float vSide;
 varying float vTurn;
@@ -176,7 +176,7 @@ void main() {
   float hidden = behind * smoothstep(1.02, 0.97, past);
   float seenBy = mix(1.0, uFar * 0.8, hidden);
 
-  float line = clamp(0.5 - (abs(vSide) * uWide - uLine) / max(fwidth(vSide) * uWide, 1e-5), 0.0, 1.0);
+  float line = clamp(0.5 - (abs(vSide) * uWide - 0.8) / max(fwidth(vSide) * uWide, 1e-5), 0.0, 1.0);
   float drawn = 1.0;
   float head = 0.0;
   if (uPace > 0.0) {
@@ -210,6 +210,10 @@ void main() {
   vAt = position.xy * 4.0;
   gl_Position = vec4(position.xy * 2.0, 0.0, 1.0);
 }`;
+/**
+ * The light lies along the edge, falls a little way in and glows out into the air, with nothing of it
+ * left at the edge of the box.
+ */
 const rimFragment = /* glsl */ `
 uniform vec3 uInk;
 uniform vec3 uBody;
@@ -225,10 +229,8 @@ void main() {
   side = pow(side, 2.4);
   float pixel = fwidth(far);
   float inside = clamp(0.5 - (far - 1.0) / pixel, 0.0, 1.0);
-  // The light lies along the edge, falls a little way in and glows out into the air.
   float inner = inside * (pow(far, 14.0) * 0.55 + pow(far, 5.0) * 0.16);
   float outer = (1.0 - inside) * exp(-(far - 1.0) * 9.0) * 0.5;
-  // Nothing is left at the edge of the box.
   vec2 left = abs(vAt * 0.5);
   outer *= smoothstep(1.0, 0.8, max(left.x, left.y));
   float light = (inner + outer) * side * uRim * uEnter;
@@ -267,7 +269,6 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
   };
   const ink = { dots: { value: new Ink() }, arcs: { value: new Ink() } };
   const own = {
-    uSea: { value: 0.28 },
     uGround: { value: new Ink() },
     uBright: { value: new Ink() },
     uShape: { value: 0 },
@@ -277,7 +278,6 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
     uReach: { value: new Vector2(1, 1) },
     uRim: { value: 0 },
     uWide: { value: 9 },
-    uLine: { value: 0.8 },
   };
   const material = (
     vertexShader: string,
@@ -323,7 +323,7 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
   const squares = (count: number, apart: number) =>
     Array.from(
       { length: count * 6 },
-      (_, at) => ([0, 1, 2, 2, 1, 3][at % 6] ?? 0) + Math.floor(at / 6) * apart,
+      (_, at) => +("012213"[at % 6] ?? 0) + Math.floor(at / 6) * apart,
     );
   ribbon.setIndex(squares(steps, 2));
 
@@ -373,18 +373,18 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
     const each = spreadDots(apart, look.landOnly);
     const corners = each.length;
     const place = new Float32Array(corners * 4);
-    for (let at = 0; at < place.length; at++) place[at] = each[((at >> 4) << 2) | (at & 3)] ?? 0;
     const position = new Float32Array(corners * 3);
     for (let at = 0; at < corners; at++) {
-      position[at * 3] = (at & 1) - 0.5;
-      position[at * 3 + 1] = ((at >> 1) & 1) - 0.5;
+      // Its dot: four corners each have the same four numbers.
+      const dot = at & -4;
+      place.set(each.subarray(dot, dot + 4), at * 4);
+      position.set([(at & 1) - 0.5, ((at >> 1) & 1) - 0.5], at * 3);
     }
     dots.geometry.dispose();
     dots.geometry = new BufferGeometry()
       .setAttribute("position", new BufferAttribute(position, 3))
       .setAttribute("aDot", new BufferAttribute(place, 4))
       .setIndex(squares(corners / 4, 4));
-    dots.visible = corners > 0;
   };
   const place = () => {
     const key = JSON.stringify([look.points, look.arcs, look.arcHeight]);
@@ -443,7 +443,6 @@ const createGlobe: CreateDrawing<GlobeLook, GlobeView> = async (stage, first) =>
       own.uBright.value
         .copy(ink.arcs.value)
         .lerp(dark ? new Ink(1, 1, 1) : stage.colorOf("var(--foreground)"), dark ? 0.75 : 0.35);
-      own.uSea.value = 0.28;
       own.uRim.value = next.rim;
       own.uPace.value = next.arcPace;
       own.uShape.value = { pulli: 0, ring: 1, lotus: 2 }[next.shape];
