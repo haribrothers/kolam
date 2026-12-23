@@ -150,6 +150,14 @@ const packageChecks = [
     more: "@kolamui/motion",
   },
   {
+    name: "@kolamui/motion/scroll",
+    files: [path.join(motionDist, "index.js"), path.join(motionDist, "scroll.js")],
+    ignore: motionIgnore,
+    gzip: true,
+    budget: 2 * 1024,
+    more: "@kolamui/motion",
+  },
+  {
     // The avatar art generator ships with the Avatar component, so it stays within 3 kB.
     name: "@kolamui/icons/avatar",
     files: [path.join(root, "packages/icons/dist/avatar.js")],

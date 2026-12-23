@@ -36,6 +36,10 @@
       "types": "./dist/presence.d.ts",
       "default": "./dist/presence.js"
     },
+    "./scroll": {
+      "types": "./dist/scroll.d.ts",
+      "default": "./dist/scroll.js"
+    },
     "./transition": {
       "types": "./dist/transition.d.ts",
       "default": "./dist/transition.js"
