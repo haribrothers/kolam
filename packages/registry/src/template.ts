@@ -98,24 +98,3 @@ export function templateVitePlugins(
     from: `./${path.posix.join(directory, module)}.ts`,
   }));
 }
-
-/**
- * Adds plugins to the source of a `vite.config.ts`: an import each, and a call at the start of its
- * `plugins` list. One that is already imported is left alone. Undefined when the config has no
- * such list, for the caller to say what to add by hand.
- */
-export function addVitePlugins(
-  source: string,
-  plugins: readonly { name: string; from: string }[],
-): string | undefined {
-  const missing = plugins.filter(({ from }) => !source.includes(`"${from}"`));
-  if (missing.length === 0) return source;
-  const list = /\bplugins:\s*\[/;
-  if (!list.test(source)) return undefined;
-  const calls = missing.map(({ name }) => `${name}(), `).join("");
-  const imports = missing.map(({ name, from }) => `import ${name} from "${from}";\n`).join("");
-  const last = [...source.matchAll(/^import\s[^;]*?["'][^"']+["'];?[ \t]*\r?\n/gm)].pop();
-  const at = last ? last.index + last[0].length : 0;
-  const withImports = source.slice(0, at) + imports + source.slice(at);
-  return withImports.replace(list, (start) => `${start}${calls}`);
-}

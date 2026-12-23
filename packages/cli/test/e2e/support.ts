@@ -127,7 +127,11 @@ export interface TestItem {
   radixFiles?: Record<string, string>;
   /** For a template: each framework's files by folder, as `{ app: { "page.tsx": … } }`. */
   next?: { app: Record<string, string> };
-  vite?: { pages: Record<string, string>; routes: string };
+  vite?: {
+    pages: Record<string, string>;
+    routes: string;
+    components?: Record<string, string>;
+  };
   target?: string;
   meta?: Record<string, unknown>;
 }
@@ -154,6 +158,7 @@ function templateVariants({ name, next, vite }: TestItem) {
   if (next) put("next/app", next.app);
   if (vite) {
     put("vite/pages", vite.pages);
+    if (vite.components) put("vite/components", vite.components);
     put("vite", { "routes.tsx": vite.routes });
   }
   const manifest = {
@@ -164,6 +169,9 @@ function templateVariants({ name, next, vite }: TestItem) {
             files: [
               { path: `${root}/vite/pages/**/*`, target: "pages" },
               { path: `${root}/vite/routes.tsx`, target: "routes" },
+              ...(vite.components
+                ? [{ path: `${root}/vite/components/**/*`, target: "components" }]
+                : []),
             ],
           },
         }

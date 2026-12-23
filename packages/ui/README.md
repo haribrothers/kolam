@@ -43,7 +43,7 @@ A template is a whole app: its pages, in `templates/<name>/`. `npx kolamui init 
 - Import blocks, components and lib modules by relative path (`../../../blocks/storefront-01/storefront-01`); the build points them at the project's aliases.
 - Blocks link with plain `<a href>`s. Wrap the pages in `lib/app-links`, which hands those links to the router, and take the Vite app's base from `useHref("/")`, so the template also runs under `/templates/<name>/preview` on the site.
 - Vite pages use hooks (`useParams`, `useNavigate`, `useSearchParams`) and a `<title>`; no loaders, actions or `ScrollRestoration`, which need the app's own router object.
-- A template that needs a Vite plugin puts a module that makes it, as its default export, in `vite/components/` and names it in `meta.vitePlugins`. `addVitePlugins` of `@kolamui/registry` adds it to the project's `vite.config.ts`.
+- A template that needs a Vite plugin puts a module that makes it, as its default export, in `vite/components/` and names it in `meta.vitePlugins`. The CLI adds it to the `plugins` in the project's `vite.config.ts`.
 - To show it on the site, add a line to `apps/site/src/components/templates/template-views.tsx`.
 
 ## Rules every component follows

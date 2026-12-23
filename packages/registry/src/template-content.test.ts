@@ -4,7 +4,7 @@ import path from "node:path";
 import { kolamJson, type RegistryItem } from "@kolamui/schema";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { integrity } from "./integrity";
-import { addVitePlugins, templateVitePlugins } from "./template";
+import { templateVitePlugins } from "./template";
 import { planItemFiles } from "./write-files";
 
 const file = (target: string, filePath: string, content = "export {};\n") => ({
@@ -57,38 +57,10 @@ describe("US-BLK-50 where a template's posts go", () => {
 
 describe("US-BLK-50 the Vite plugin that reads the posts", () => {
   const plugins = templateVitePlugins(blog, config, paths);
-  const starter = `import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-
-export default defineConfig({
-  plugins: [react()],
-});
-`;
-
   it("is named after its module, at the path it installs to", () => {
     expect(plugins).toEqual([
       { name: "mdxPosts", from: "./src/components/templates/blog/mdx-posts.ts" },
     ]);
     expect(templateVitePlugins({ ...blog, meta: {} }, config, paths)).toEqual([]);
-  });
-
-  it("goes first in the config's plugins, once", () => {
-    const added = addVitePlugins(starter, plugins) as string;
-    expect(added).toBe(`import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import mdxPosts from "./src/components/templates/blog/mdx-posts.ts";
-
-export default defineConfig({
-  plugins: [mdxPosts(), react()],
-});
-`);
-    expect(addVitePlugins(added, plugins)).toBe(added);
-  });
-
-  it("fits a config without other imports, and leaves one without a list to its owner", () => {
-    expect(addVitePlugins("export default { plugins: [] };\n", plugins)).toBe(
-      'import mdxPosts from "./src/components/templates/blog/mdx-posts.ts";\nexport default { plugins: [mdxPosts(), ] };\n',
-    );
-    expect(addVitePlugins("export default {};\n", plugins)).toBeUndefined();
   });
 });

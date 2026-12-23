@@ -161,7 +161,9 @@ describe("US-CLI-52 A new app from a template", () => {
     for (const name of ["nope", "button"]) {
       const result = await run(dir, source, ["-t", name]);
       expect(result.exitCode).toBe(1);
-      expect(result.stdout).toContain(`✖ Unknown template “${name}”. Available: shop, diary.`);
+      expect(result.stdout).toContain(
+        `✖ Unknown template “${name}”. Available: shop, diary, zine.`,
+      );
     }
     const json = await run(dir, source, ["-t", "nope", "--json"]);
     expect(JSON.parse(json.stdout).error.code).toBe("E_NOT_FOUND");

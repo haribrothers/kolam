@@ -160,6 +160,62 @@ export const routes = [
     expect(await readText(path.join(dir, "src/routes.tsx"))).toBe(own);
   });
 
+  describe("a template that needs a Vite plugin", () => {
+    const config = "vite.config.ts";
+    const addZine = (dir: string, source: TestRegistry, ...args: string[]) =>
+      kolam(["add", "zine", "--yes", "--registry", source.url, ...args], { cwd: dir });
+    const from = "./src/components/templates/zine/zine-pages.ts";
+
+    it("adds it to the project's config, backs that up, and does so once", async () => {
+      const { source, dir } = await setUp("vite-app");
+      const mine = await readText(path.join(dir, config));
+      const run = await addZine(dir, source);
+      expect(run.exitCode).toBe(0);
+      expect(run.stdout).toContain("✔ Added zinePages to the plugins in vite.config.ts");
+      const after = await readText(path.join(dir, config));
+      expect(after).toBe(
+        mine
+          .replace(
+            /(import \{ defineConfig \} from "vite";\n)/,
+            `$1import zinePages from "${from}";\n`,
+          )
+          .replace("tailwindcss()]", "tailwindcss(), zinePages()]"),
+      );
+      const backup = /\.kolam\/backup\/[^/]+\//.exec(run.stdout)?.[0];
+      expect(await readText(path.join(dir, backup ?? "", config))).toBe(mine);
+      expect((await addZine(dir, source)).exitCode).toBe(0);
+      expect(await readText(path.join(dir, config))).toBe(after);
+    });
+
+    it("leaves a config it can't read alone, and prints the lines to add", async () => {
+      const { source, dir } = await setUp("vite-app");
+      const own = 'import { ours } from "./tools/vite";\n\nexport default ours({ plugins: [] });\n';
+      await writeFile(path.join(dir, config), own);
+      const run = await addZine(dir, source);
+      expect(run.exitCode).toBe(0);
+      expect(run.stdout).toContain("vite.config.ts has no plugins list Kolam can add to.");
+      expect(run.stdout).toContain(`import zinePages from "${from}";`);
+      expect(run.stdout).toContain("plugins: [zinePages()],");
+      expect(await readText(path.join(dir, config))).toBe(own);
+      const json = await addZine(dir, source, "--json");
+      const files = JSON.parse(json.stdout).result.items.find(
+        (item: { name: string }) => item.name === "zine",
+      ).files;
+      expect(files).toContainEqual({
+        path: config,
+        status: "skipped",
+        plugins: { added: [], byHand: expect.stringContaining("zinePages()") },
+      });
+    });
+
+    it("needs none in a Next.js project", async () => {
+      const { source, dir } = await setUp("next-app");
+      const run = await addZine(dir, source);
+      expect(run.exitCode).toBe(0);
+      expect(run.stdout).not.toContain("plugins");
+    });
+  });
+
   it("refuses React Router framework mode before it writes anything", async () => {
     const source = await registry(templateItems);
     const dir = await project({

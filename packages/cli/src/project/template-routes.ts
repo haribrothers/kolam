@@ -5,6 +5,7 @@ import {
   readTsconfigPaths,
   routesFile,
   templateRoutes,
+  templateVitePlugins,
 } from "@kolamui/registry";
 import type { KolamJson } from "@kolamui/schema";
 import type { Resolved } from "../install";
@@ -76,4 +77,59 @@ export async function planRoutes(
     plan.status = "skipped";
   }
   return plan;
+}
+
+/** What a run does to a project's Vite config. */
+export interface PluginsPlan {
+  path: string;
+  status: "merged" | "unchanged" | "skipped";
+  /** The whole file afterwards, when it changes. */
+  content?: string;
+  /** The plugins it gains, by their name in the file. */
+  added: string[];
+  /** The lines to add by hand, when Kolam can't tell where they go. */
+  byHand?: string;
+  /** The templates that need them. */
+  entries: Resolved[];
+}
+
+const viteConfigs = ["ts", "mts", "js", "mjs"].map((ending) => `vite.config.${ending}`);
+
+/**
+ * Plans the Vite plugins of a run's templates, such as the one that reads a blog's posts. Undefined
+ * when no template needs one, or the project isn't a Vite app.
+ */
+export async function planPlugins(
+  root: string,
+  config: KolamJson,
+  resolved: Resolved[],
+): Promise<PluginsPlan | undefined> {
+  const paths = await readTsconfigPaths(root);
+  const needed = resolved.map((entry) => ({
+    entry,
+    plugins: templateVitePlugins(entry.item, config, paths),
+  }));
+  const entries = needed.filter((one) => one.plugins.length > 0).map((one) => one.entry);
+  if (entries.length === 0) return undefined;
+  if ((await readTemplateProject(root)).framework !== "vite") return undefined;
+  let file = viteConfigs[0] as string;
+  let before: string | undefined;
+  for (const name of viteConfigs) {
+    before = await readFile(path.join(root, name), "utf8").catch(() => undefined);
+    if (before === undefined) continue;
+    file = name;
+    break;
+  }
+  const { mergeVitePlugins } = await import("./vite-config");
+  const merged = mergeVitePlugins(
+    before ?? "",
+    needed.flatMap((one) => one.plugins),
+  );
+  if (merged.code === undefined) {
+    return { path: file, status: "skipped", added: [], byHand: merged.byHand, entries };
+  }
+  const { code: content, added } = merged;
+  return added.length > 0
+    ? { path: file, status: "merged", content, added, entries }
+    : { path: file, status: "unchanged", added, entries };
 }

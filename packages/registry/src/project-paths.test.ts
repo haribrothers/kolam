@@ -54,4 +54,34 @@ describe("US-CLI-52 Import aliases of a project", () => {
     expect(await readTsconfigPaths(dir)).toEqual({ "@/*": ["app/src/*"] });
     expect(await readTsconfigPaths(path.join(dir, "gone"))).toEqual({});
   });
+
+  it("reads them through extends, from the config they are written in", async () => {
+    const dir = await project({
+      "tsconfig.json": { references: [{ path: "./tsconfig.app.json" }] },
+      "tsconfig.app.json": { extends: ["./config/strict.json", "./config/paths"] },
+      "config/strict.json": { compilerOptions: { strict: true } },
+      "config/paths.json": { compilerOptions: { paths: { "@/*": ["../src/*"] } } },
+    });
+    expect(await readTsconfigPaths(dir)).toEqual({ "@/*": ["src/*"] });
+  });
+
+  it("reads them from a config in a package, and keeps a config's own over an extended one's", async () => {
+    const dir = await project({
+      "tsconfig.json": { extends: "@acme/tsconfig" },
+      "node_modules/@acme/tsconfig/tsconfig.json": {
+        compilerOptions: { paths: { "~/*": ["../../../web/*"] } },
+      },
+      "own/tsconfig.json": { extends: "../tsconfig.json", compilerOptions: { paths: alias } },
+    });
+    expect(await readTsconfigPaths(dir)).toEqual({ "~/*": ["web/*"] });
+    expect(await readTsconfigPaths(path.join(dir, "own"))).toEqual({ "@/*": ["src/*"] });
+  });
+
+  it("is not caught by configs that extend each other or something missing", async () => {
+    const dir = await project({
+      "tsconfig.json": { extends: "./b.json" },
+      "b.json": { extends: ["./tsconfig.json", "@acme/nowhere"] },
+    });
+    expect(await readTsconfigPaths(dir)).toEqual({});
+  });
 });

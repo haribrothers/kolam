@@ -23,7 +23,12 @@ import { addImport, hasImport, importSpecifier } from "./motion/css-import";
 import { lockFile } from "./project/config";
 import { detectProject, type PackageManager } from "./project/detect";
 import { addCommand, installPackages, uninterrupted } from "./project/package-manager";
-import { planRoutes, type RoutesPlan } from "./project/template-routes";
+import {
+  type PluginsPlan,
+  planPlugins,
+  planRoutes,
+  type RoutesPlan,
+} from "./project/template-routes";
 import { packageFiles, remember } from "./project/undo";
 import { Cancelled } from "./prompts";
 
@@ -31,7 +36,7 @@ export interface RunInstallOptions {
   dryRun?: boolean;
   allowPackages?: boolean;
   prefer?: "yours" | "registry";
-  /** For update: leaves `src/routes.tsx` alone. */
+  /** For update: leaves `src/routes.tsx` and the Vite config alone. */
   keepRoutes?: boolean;
   /** `--no-tui`: sequential prompts instead of the full-screen merge view. */
   tui?: boolean;
@@ -92,14 +97,27 @@ async function presetImports(
     .filter(({ specifier }) => !hasImport(css, specifier));
 }
 
-/** The routes file's row in a template's files. */
-function routesRow(routes: RoutesPlan | undefined, entry: Resolved) {
-  if (!routes?.entries.includes(entry)) return [];
-  const { path: file, status, added, skipped } = routes;
-  return [{ path: file, status, routes: { added, skipped } }];
+/** What a run changes in the project's own files for a template: its routes and its Vite plugins. */
+interface OwnFiles {
+  routes?: RoutesPlan;
+  plugins?: PluginsPlan;
 }
 
-function result(plans: FilePlan[], packages: string[], routes?: RoutesPlan, backup?: string) {
+/** The rows of the project's own files in a template's files. */
+function ownRows({ routes, plugins }: OwnFiles, entry: Resolved) {
+  const rows = [];
+  if (routes?.entries.includes(entry)) {
+    const { path: file, status, added, skipped } = routes;
+    rows.push({ path: file, status, routes: { added, skipped } });
+  }
+  if (plugins?.entries.includes(entry)) {
+    const { path: file, status, added, byHand } = plugins;
+    rows.push({ path: file, status, plugins: { added, ...(byHand ? { byHand } : {}) } });
+  }
+  return rows;
+}
+
+function result(plans: FilePlan[], packages: string[], own: OwnFiles, backup?: string) {
   const entries = [...new Set(plans.map((p) => p.entry))];
   return {
     items: entries.map((entry) => ({
@@ -111,7 +129,7 @@ function result(plans: FilePlan[], packages: string[], routes?: RoutesPlan, back
       pro: false,
       files: [
         ...plans.filter((p) => p.entry === entry).map((p) => ({ path: p.path, status: p.status })),
-        ...routesRow(routes, entry),
+        ...ownRows(own, entry),
       ],
     })),
     conflicts: plans.flatMap((p) =>
@@ -156,11 +174,20 @@ export async function settlePages(
   }
 }
 
-/** Says what became of a template's pages and routes. */
-function reportPages(ctx: Context, plans: FilePlan[], routes: RoutesPlan | undefined): void {
+/** Says what became of a template's pages, its routes and its Vite plugins. */
+function reportPages(ctx: Context, plans: FilePlan[], { routes, plugins }: OwnFiles): void {
   const { out } = ctx;
   for (const plan of plans.filter((p) => p.status === "skipped")) {
     out.line(`Skipped ${plan.path} (already exists)`);
+  }
+  if (plugins && plugins.added.length > 0) {
+    out.ok(`Added ${plugins.added.join(", ")} to the plugins in ${plugins.path}`);
+  }
+  if (plugins?.byHand) {
+    out.warn(
+      `${plugins.path} has no plugins list Kolam can add to. The template needs these lines there, so add them yourself:`,
+    );
+    for (const line of plugins.byHand.split("\n")) out.line(line ? `    ${line}` : "");
   }
   if (!routes) return;
   for (const route of routes.skipped) {
@@ -262,6 +289,7 @@ export async function runInstall(
   // Updating a template never touches the routes: one the owner took out stays out.
   const adding = templates.filter((entry) => !options.keepRoutes && entry.requested);
   const routes = await planRoutes(cwd, config, adding);
+  const plugins = await planPlugins(cwd, config, adding);
   const imports = await presetImports(cwd, config, plans);
 
   if (options.dryRun) {
@@ -281,10 +309,12 @@ export async function runInstall(
       out.line(`  ${config.tailwind.css}  would import ${specifier}`);
     }
     if (routes?.added.length) out.line(`  ${routes.path}  would add ${routes.added.join(", ")}`);
+    if (plugins?.added.length)
+      out.line(`  ${plugins.path}  would add ${plugins.added.join(", ")} to its plugins`);
     if (packages.size > 0) out.line(`  npm packages: ${[...packages].join(", ")}`);
     return {
       dryRun: true,
-      ...result(plans, [...packages], routes),
+      ...result(plans, [...packages], { routes, plugins }),
       ...(imports.length > 0
         ? { css: { path: config.tailwind.css, imports: imports.map((i) => i.specifier) } }
         : {}),
@@ -323,6 +353,7 @@ export async function runInstall(
   const undoFiles = await remember(cwd, [
     ...plans.map((plan) => plan.path),
     ...(routes ? [routes.path] : []),
+    ...(plugins ? [plugins.path] : []),
     ...(setup?.files ?? []),
     ...(setup ? packageFiles : []),
     config.tailwind.css,
@@ -337,19 +368,25 @@ export async function runInstall(
   let committed: CommitResult;
   // A preset whose files were written is imported by the project's CSS file, once.
   let toImport: typeof imports = [];
-  // A template that waits for a choice gets its routes with its files, once it is made.
+  // A template that waits for a choice gets its routes and plugins with its files, once it is made.
   const waiting = new Set(plans.filter((p) => openConflicts(p) > 0).map((p) => p.entry));
-  const settled = routes?.entries.some((entry) => waiting.has(entry)) ? undefined : routes;
-  const newRoutes = settled?.content !== undefined ? settled : undefined;
+  const ready = <Plan extends { entries: Resolved[] }>(plan: Plan | undefined) =>
+    plan?.entries.some((entry) => waiting.has(entry)) ? undefined : plan;
+  const own: OwnFiles = { routes: ready(routes), plugins: ready(plugins) };
+  const newOwn = [own.routes, own.plugins].flatMap((plan) =>
+    plan?.content === undefined ? [] : [{ ...plan, content: plan.content }],
+  );
+  const pathsOf = (status: string) =>
+    newOwn.filter((plan) => plan.status === status).map((plan) => plan.path);
   try {
     await setup?.write();
     committed = await commitInstall(ctx, lock, plans, configFor, {
       modified: [
         ...(options.extraModified ?? []),
         ...(imports.length > 0 ? [config.tailwind.css] : []),
-        ...(newRoutes?.status === "merged" ? [newRoutes.path] : []),
+        ...pathsOf("merged"),
       ],
-      created: newRoutes?.status === "written" ? [newRoutes.path] : [],
+      created: pathsOf("written"),
     });
     backup = committed.backup;
     const complete = new Set(committed.complete);
@@ -360,9 +397,9 @@ export async function runInstall(
       for (const { specifier } of toImport) css = addImport(css, specifier);
       await writeFile(cssFile, css);
     }
-    if (newRoutes?.content !== undefined) {
-      await mkdir(path.join(cwd, path.dirname(newRoutes.path)), { recursive: true });
-      await writeFile(path.join(cwd, newRoutes.path), newRoutes.content);
+    for (const plan of newOwn) {
+      await mkdir(path.join(cwd, path.dirname(plan.path)), { recursive: true });
+      await writeFile(path.join(cwd, plan.path), plan.content);
     }
   } catch (error) {
     await undo();
@@ -370,7 +407,7 @@ export async function runInstall(
   }
   const written = new Set(committed.complete);
   options.report(plans, written);
-  if (!options.leavePackages) reportPages(ctx, plans, settled);
+  if (!options.leavePackages) reportPages(ctx, plans, own);
   // An item that asks for an icon the project's pack lacks gets one warning per name.
   const iconsUsed = new Set<string>();
   for (const plan of plans) {
@@ -386,11 +423,7 @@ export async function runInstall(
     out.ok(`${config.tailwind.css} imports ${specifier}`);
   }
   const replaced = committed.written.filter((p) => p.yours).length;
-  if (
-    committed.backup &&
-    !options.leavePackages &&
-    replaced + (newRoutes?.status === "merged" ? 1 : 0) > 0
-  ) {
+  if (committed.backup && !options.leavePackages && replaced + pathsOf("merged").length > 0) {
     out.line(`Your file is backed up to ${committed.backup}`);
   }
 
@@ -402,7 +435,7 @@ export async function runInstall(
 
   const left = unresolved(plans);
   const summary = {
-    ...result(plans, [...packages], settled, committed.backup),
+    ...result(plans, [...packages], own, committed.backup),
     ...(toImport.length > 0
       ? { css: { path: config.tailwind.css, imports: toImport.map((i) => i.specifier) } }
       : {}),

@@ -115,7 +115,6 @@ export {
   scopedRegistry,
 } from "./registry-config";
 export {
-  addVitePlugins,
   contentFolder,
   readTemplateProject,
   routesFile,

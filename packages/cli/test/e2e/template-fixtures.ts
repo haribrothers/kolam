@@ -49,4 +49,30 @@ export const diary: TestItem = {
   meta: { category: "content", stack: ["Next.js"], routes: ["/", "/entries"] },
 };
 
-export const templateItems = [button, shop, diary];
+/** A template whose Vite pages read files that a plugin turns into components. */
+export const zine: TestItem = {
+  name: "zine",
+  kind: "template",
+  title: "Zine",
+  packages: ["@mdx-js/rollup"],
+  meta: {
+    category: "content",
+    stack: ["Vite"],
+    routes: ["/issues"],
+    vitePlugins: ["zine-pages"],
+  },
+  files: { "registry/templates/zine/issues.ts": "export const issues = [1];\n" },
+  target: "components",
+  next: { app: { "issues/page.tsx": page("Issues") } },
+  vite: {
+    pages: { "zine/issues.tsx": page("Issues") },
+    routes: `import type { RouteObject } from "react-router";
+import ZineIssues from "./pages/zine/issues";
+
+export const routes: RouteObject[] = [{ path: "/issues", Component: ZineIssues }];
+`,
+    components: { "zine-pages.ts": 'export default () => ({ name: "zine-pages" });\n' },
+  },
+};
+
+export const templateItems = [button, shop, diary, zine];

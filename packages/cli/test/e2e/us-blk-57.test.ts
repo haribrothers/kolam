@@ -18,6 +18,20 @@ async function clone(name: string): Promise<string> {
   return dir;
 }
 
+describe("US-BLK-57 What each starter needs for Kolam's components", () => {
+  it("lets the Next.js page keep the saved light or dark mode that is there before React", async () => {
+    const layout = await readText(path.join(starters, "next-app/src/app/layout.tsx"));
+    expect(layout).toMatch(/<html lang="en" suppressHydrationWarning>/);
+  });
+
+  it("knows Node's types in the Vite app, which components use for process.env", async () => {
+    const app = await readJson(path.join(starters, "vite-app/tsconfig.app.json"));
+    expect(app.compilerOptions.types).toContain("node");
+    const { devDependencies } = await readJson(path.join(starters, "vite-app/package.json"));
+    expect(devDependencies).toHaveProperty("@types/node");
+  });
+});
+
 describe.each([
   ["next-app", "src/app/globals.css"],
   ["vite-app", "src/index.css"],

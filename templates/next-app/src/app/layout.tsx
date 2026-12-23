@@ -9,7 +9,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    // The saved light or dark mode is on <html> before React starts, so the two may differ here.
+    <html lang="en" suppressHydrationWarning>
       <body className="bg-background font-sans text-foreground antialiased">{children}</body>
     </html>
   );
