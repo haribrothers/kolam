@@ -103,6 +103,15 @@ describe.each(primitiveNames)("US-BLK-15 Centered hero with the kolam dot grid (
     expect(screen.queryByRole("list", { name: "Customers" })).toBeNull();
   });
 
+  it("leaves its own header out for a page that has one, and takes a note under the actions", () => {
+    show({ header: false, note: "Free for 3 dashboards" });
+    expect(screen.queryByRole("banner")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Open menu" })).toBeNull();
+    const demo = screen.getByRole("link", { name: "Watch the 2-min demo" });
+    const note = screen.getByText("Free for 3 dashboards");
+    expect(demo.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = show();
     expect((await axe(container)).violations).toEqual([]);

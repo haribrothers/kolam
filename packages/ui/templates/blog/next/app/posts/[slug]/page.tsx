@@ -13,9 +13,6 @@ interface Props {
 export const generateStaticParams = async () =>
   (await readPostInfos()).map(({ slug }) => ({ slug }));
 
-// Every post is known when the site is built, so any other address is not found.
-export const dynamicParams = false;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const post = (await readPostInfos()).find((entry) => entry.slug === slug);

@@ -94,7 +94,8 @@ export function templateVitePlugins(
   );
   return modules.map(String).map((module) => ({
     name: module.replace(/-(\w)/g, (_dash, letter: string) => letter.toUpperCase()),
-    from: `./${path.posix.join(directory, module)}`,
+    // Vite reads its config without a bundler, so the path needs its extension.
+    from: `./${path.posix.join(directory, module)}.ts`,
   }));
 }
 

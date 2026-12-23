@@ -2,13 +2,9 @@
 
 import { createContext, type ReactNode, useContext, useMemo } from "react";
 import { AccentStyles } from "../../../blocks/settings-01/accents";
-import {
-  AppearanceScript,
-  defaultStorageKey,
-  useAppearance,
-} from "../../../blocks/settings-01/use-appearance";
+import { useAppearance } from "../../../blocks/settings-01/use-appearance";
 import { AppLinks } from "../../../lib/app-links/app-links";
-import { ThemeProvider, ThemeScript } from "../../../src/theme-provider";
+import { ThemeProvider } from "../../../src/theme-provider";
 
 interface App {
   /** The full address of a page of the app, such as `/customers`. */
@@ -38,8 +34,7 @@ export interface DashboardAppProps {
 
 /**
  * What every page of the app sits in: links that your router follows, and the mode, accent,
- * density and motion this device chose on the Appearance page. The scripts apply those before the
- * first paint of a page the server sent.
+ * density and motion this device chose on the Appearance page.
  */
 export function DashboardApp({ navigate, base = "", sidebarOpen, children }: DashboardAppProps) {
   useAppearance();
@@ -50,8 +45,6 @@ export function DashboardApp({ navigate, base = "", sidebarOpen, children }: Das
   return (
     <AppContext value={app}>
       <ThemeProvider>
-        <ThemeScript accentStorageKey={`${defaultStorageKey}-accent`} />
-        <AppearanceScript />
         <AccentStyles />
         <AppLinks navigate={navigate} base={base}>
           {children}
