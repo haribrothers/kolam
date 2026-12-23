@@ -668,6 +668,12 @@ export const galleryEffects: GalleryEffect[] = [
     description: "Header links with a pill that slides, fills or flows to the one you point at.",
     family: "navigation",
   },
+  {
+    name: "menu-overlay",
+    title: "Menu overlay",
+    description: "A Menu button that opens a full-screen list, round tiles or a header of cards.",
+    family: "navigation",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */

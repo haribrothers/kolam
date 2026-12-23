@@ -13,6 +13,7 @@ export const house = {
   image: "shore",
   alt: "Waves on a black sand beach",
   place: "Varkala, Kerala",
+  phone: "+91 00000 20140",
   action: "Book",
 };
 
@@ -22,3 +23,31 @@ export const pages = [
   { label: "Walks", href: "#walks" },
   { label: "Journal", href: "#journal" },
 ];
+
+/** The same pages with what is inside each, for the menu whose links are cards. */
+export const sections = [
+  {
+    ...pages[0],
+    links: [
+      { label: "Shore rooms", href: "#shore-rooms" },
+      { label: "Garden rooms", href: "#garden-rooms" },
+      { label: "The tree house", href: "#tree-house" },
+    ],
+  },
+  {
+    ...pages[1],
+    links: [
+      { label: "Supper with the cook", href: "#supper" },
+      { label: "Full moon music", href: "#music" },
+    ],
+  },
+  {
+    ...pages[2],
+    links: [
+      { label: "Cliff path", href: "#cliff-path" },
+      { label: "Spice garden", href: "#spice-garden" },
+      { label: "Fishing harbour", href: "#harbour" },
+    ],
+  },
+  { ...pages[3], links: [] },
+] as { label: string; href: string; links: { label: string; href: string }[] }[];

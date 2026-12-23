@@ -9,12 +9,21 @@ import * as content from "./nav-content.ts";
 type Extra = Pick<CodeSource, "declarations" | "fixed" | "children">;
 
 const quoted = JSON.stringify;
+/** A value as code: a list of links reads as one, not as JSON. */
+const written = (value: unknown): string =>
+  Array.isArray(value)
+    ? `[${value.map(written).join(", ")}]`
+    : typeof value === "object" && value !== null
+      ? `{ ${Object.entries(value)
+          .map(([key, part]) => `${key}: ${written(part)}`)
+          .join(", ")} }`
+      : quoted(value);
 const list = (name: string, rows: readonly object[]) =>
   `const ${name} = [\n${rows
     .map(
       (row) =>
         `  { ${Object.entries(row)
-          .map(([key, value]) => `${key}: ${quoted(value)}`)
+          .map(([key, value]) => `${key}: ${written(value)}`)
           .join(", ")} },`,
     )
     .join("\n")}\n]`;
@@ -25,5 +34,9 @@ export const navCode: Readonly<Record<string, Extra>> = {
   "nav-pill": {
     declarations: list("links", pick(content.pages, "label", "href")),
     fixed: ["links={links}"],
+  },
+  "menu-overlay": {
+    declarations: list("links", content.sections),
+    fixed: ["links={links}", 'current="#rooms"', "logo={<Logo />}"],
   },
 };

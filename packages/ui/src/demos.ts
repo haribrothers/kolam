@@ -102,6 +102,7 @@ import { LightPourDemo } from "./light-pour/light-pour.demo";
 import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
+import { MenuOverlayDemo } from "./menu-overlay/menu-overlay.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
@@ -293,6 +294,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "loom-weave": LoomWeaveDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
+  "menu-overlay": MenuOverlayDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,

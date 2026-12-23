@@ -101,6 +101,7 @@ export const componentNames = [
   "loom-weave",
   "marker",
   "marquee",
+  "menu-overlay",
   "menubar",
   "message",
   "message-scroller",

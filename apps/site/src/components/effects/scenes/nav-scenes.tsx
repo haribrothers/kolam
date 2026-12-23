@@ -1,7 +1,9 @@
 "use client";
 
+import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
-import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import { MenuPicture } from "@internal/ui/demo/menu-overlay";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/nav-content";
 import type { GalleryScene, SceneProps } from "./scenes";
 
@@ -104,6 +106,39 @@ function NavPillScene({ playing }: SceneProps) {
   );
 }
 
+/** The header's Menu pressed: panels of colour, then the links. */
+function MenuOverlayScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(true);
+  useEffect(() => {
+    setOpen(!playing);
+    if (!playing) return;
+    const timer = setTimeout(() => setOpen(true), 500);
+    return () => clearTimeout(timer);
+  }, [playing]);
+  const mark = <span className="font-semibold text-sm">{content.house.name}</span>;
+  return (
+    <div ref={box} className="absolute inset-0 overflow-hidden">
+      <img
+        src={photo(content.house.image)}
+        alt=""
+        className="absolute inset-0 size-full object-cover"
+      />
+      <div className="relative p-3">
+        <MenuOverlay links={content.pages} logo={mark} />
+      </div>
+      {open ? (
+        <MenuPicture
+          links={content.pages}
+          logo={mark}
+          bar={() => box.current?.querySelector("[data-slot=menu-overlay]") ?? null}
+        />
+      ) : null}
+    </div>
+  );
+}
+
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },
 };

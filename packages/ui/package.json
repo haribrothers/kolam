@@ -46,6 +46,7 @@
     "./demo/looks-screen": "./demo/looks-screen.tsx",
     "./demo/edge-glow": "./src/edge-glow/edge-glow.demo.tsx",
     "./demo/folder-open": "./src/folder-open/folder-open.demo.tsx",
+    "./demo/menu-overlay": "./src/menu-overlay/menu-overlay.demo.tsx",
     "./demo/icons": "./demo/icons.tsx",
     "./system/*": "./system/*.ts",
     "./lib/background": "./lib/background/background.ts",
@@ -80,6 +81,7 @@
     "./card-peel-looks": "./src/card-peel/looks.ts",
     "./folder-open-looks": "./src/folder-open/looks.ts",
     "./nav-pill-looks": "./src/nav-pill/looks.ts",
+    "./menu-overlay-looks": "./src/menu-overlay/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

@@ -1,0 +1,34 @@
+{
+  "name": "menu-overlay",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Menu overlay",
+  "summary": "A header whose Menu button opens a full-screen menu: big links that rise out of their own line behind sweeping panels of colour, round tiles that pop in, or the header itself springing open into cards.",
+  "packages": ["tailwind-variants", "@kolamui/motion"],
+  "uses": ["dialog", "icon"],
+  "meta": {
+    "family": "navigation",
+    "tags": [],
+    "reducedMotion": "The menu and its links appear together with a short fade.",
+    "keywords": [
+      "navigation",
+      "menu",
+      "full screen",
+      "fullscreen",
+      "overlay",
+      "header",
+      "hamburger",
+      "panels",
+      "tiles",
+      "mega menu"
+    ]
+  },
+  "accessibility": [
+    "Menu opens a dialog with the navigation's name. Focus moves into it and Tab stays inside.",
+    "Escape or Close menu closes it, and focus goes back to Menu.",
+    "The links are a list in a nav with a label, and the link to the page you are on has aria-current=\"page\".",
+    "The numbers beside the links and the panels of colour are hidden from screen readers.",
+    "Opened by hovering, it still opens with a click, Enter or Space. With reduced motion everything appears with one fade."
+  ]
+}

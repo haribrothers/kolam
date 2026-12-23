@@ -1,8 +1,9 @@
 "use client";
 
 import { Button } from "@internal/ui/components/button";
+import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import * as content from "@/lib/nav-content";
 
@@ -50,7 +51,46 @@ function HouseHero({ children }: { children: ReactNode }) {
   );
 }
 
+/** A page with the menu's header. The menu opens inside the page's picture, as in a browser. */
+function HouseMenu({ values }: { values: ControlValues }) {
+  const [page, setPage] = useState<HTMLElement | null>(null);
+  const [current, setCurrent] = useState("#rooms");
+  return (
+    <div
+      ref={setPage}
+      className="relative h-112 w-full max-w-3xl overflow-hidden rounded-card bg-background-sunken"
+    >
+      <img
+        src={photo(content.house.image)}
+        alt={content.house.alt}
+        className="absolute inset-0 size-full object-cover"
+      />
+      <div className="relative p-3">
+        <MenuOverlay
+          {...values}
+          label="Banyan House"
+          links={content.sections}
+          current={current}
+          onPick={(link, event) => {
+            event.preventDefault();
+            setCurrent(link.href);
+          }}
+          logo={
+            <span className="flex items-center gap-2 font-semibold text-sm">
+              <HouseMark />
+              {content.house.name}
+            </span>
+          }
+          footer={`${content.house.place} · ${content.house.phone}`}
+          container={page}
+        />
+      </div>
+    </div>
+  );
+}
+
 export const navSamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
+  "menu-overlay": (values) => <HouseMenu values={values} />,
   "nav-pill": (values) => (
     <HouseHero>
       <NavPill
