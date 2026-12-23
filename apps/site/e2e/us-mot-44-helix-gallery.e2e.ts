@@ -13,7 +13,6 @@ import {
 /** The helix gallery: its climb, the hand, the scroll, focus and what stops it. */
 
 const front = (helix: Locator) => helix.locator("[data-front]").first();
-const place = (card: Locator) => card.evaluate((node) => getComputedStyle(node).transform);
 
 /** Whether the cards move between one frame and the third after it. */
 const moves = (helix: Locator) =>
@@ -72,11 +71,13 @@ test.describe("US-MOT-44 Helix gallery", () => {
     const helix = inStage(page, "helix-gallery");
     await scrollStageUntil(page, helix, 200);
     await expect.poll(() => moves(helix)).toBe(false);
-    const before = await place(front(helix));
+    // It settles on a card again, so the card is what changes, not where the front one stands.
+    const picture = front(helix).locator("img");
+    const before = await picture.getAttribute("src");
     await stageScroll(page).evaluate((box) => {
       box.scrollTop += 160;
     });
-    await expect.poll(() => place(front(helix))).not.toBe(before);
+    await expect.poll(() => picture.getAttribute("src")).not.toBe(before);
   });
 
   test("it stops in a hidden tab", async ({ page }) => {

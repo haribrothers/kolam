@@ -60,10 +60,10 @@ test.describe("US-MOT-44 Pulli globe", () => {
     await expect(first).toHaveCount(1);
     const name = ((await first.getAttribute("aria-label")) ?? "").split(",")[0] ?? "";
     await expect.poll(() => across(globe, name).then(Math.abs)).toBeLessThan(4);
-    const card = ball(globe).getByText(name, { exact: true });
-    await expect(card).toBeVisible();
+    const card = ball(globe).getByText(name, { exact: true }).locator("..");
+    await expect(card).toHaveCSS("opacity", "1");
     await page.keyboard.press("Escape");
-    await expect(card).toBeHidden();
+    await expect(card).toHaveCSS("opacity", "0");
     await expect(first).toBeFocused();
   });
 
