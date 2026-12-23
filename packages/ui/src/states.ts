@@ -144,6 +144,7 @@ import { RingCarouselStates } from "./ring-carousel/ring-carousel.states";
 import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
 import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
+import { ScrollCardsStates } from "./scroll-cards/scroll-cards.states";
 import { ScrollProgressStates } from "./scroll-progress/scroll-progress.states";
 import { ScrollTextRevealStates } from "./scroll-text-reveal/scroll-text-reveal.states";
 import { SecretRevealStates } from "./secret-reveal/secret-reveal.states";
@@ -343,6 +344,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "ripple-lines": RippleLinesStates,
   "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,
+  "scroll-cards": ScrollCardsStates,
   "scroll-progress": ScrollProgressStates,
   "scroll-text-reveal": ScrollTextRevealStates,
   "secret-reveal": SecretRevealStates,

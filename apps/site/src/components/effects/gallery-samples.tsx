@@ -7,13 +7,14 @@ import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
+import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
-import { Mark, tools } from "./gallery-parts";
+import { houseCards, Mark, tools } from "./gallery-parts";
 
 /** The carousels, galleries and scroll effects as their playgrounds show them. */
 
@@ -150,6 +151,13 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   "sticky-reveal": (values) => (
     <Scrolled over="Laterite Stays" title="How a stay works">
       <StickyReveal {...values} steps={content.staySteps} className="px-6" />
+    </Scrolled>
+  ),
+  "scroll-cards": (values) => (
+    <Scrolled over="Laterite Stays" title="Four quiet places">
+      <div className="mx-auto max-w-xl px-6">
+        <ScrollCards {...values}>{houseCards("h-48")}</ScrollCards>
+      </div>
     </Scrolled>
   ),
 };

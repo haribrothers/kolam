@@ -59,4 +59,16 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("steps", content.staySteps),
     fixed: ["steps={steps}"],
   },
+  "scroll-cards": {
+    declarations: list("houses", content.houses.slice(0, 4)),
+    children: `{houses.map((house) => (
+  <article key={house.title}>
+    <img src={house.src} alt={house.alt} className="block h-48 w-full object-cover" />
+    <div className="p-5">
+      <h3 className="font-semibold text-lg">{house.title}</h3>
+      <p className="text-muted-foreground">{house.text}</p>
+    </div>
+  </article>
+))}`,
+  },
 };

@@ -74,3 +74,15 @@ export function Mark({ className }: { className: string }) {
     </span>
   );
 }
+
+/** Houses to stay in as cards, each with its picture on top. */
+export const houseCards = (height: string) =>
+  content.houses.slice(0, 4).map(({ src, alt, title, text }) => (
+    <div key={title}>
+      <img src={src} alt={alt} className={`block w-full object-cover ${height}`} />
+      <div className="p-5">
+        <p className="m-0 font-semibold text-foreground text-lg">{title}</p>
+        <p className="m-0 mt-1 text-muted-foreground text-sm">{text}</p>
+      </div>
+    </div>
+  ));

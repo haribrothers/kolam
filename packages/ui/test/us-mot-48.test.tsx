@@ -66,6 +66,7 @@ const needs: Record<string, Props> = {
   "masonry-grid": { items: [{ src: "/a.webp", alt: "A" }] },
   "scroll-progress": {},
   "sticky-reveal": { steps: [{ title: "One", src: "/a.webp", alt: "A" }] },
+  "scroll-cards": { children: "Card" },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

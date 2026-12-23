@@ -404,6 +404,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "scroll",
   },
   {
+    name: "scroll-cards",
+    title: "Scroll cards",
+    description: "Cards pin one over another and settle back into a pile as the page scrolls.",
+    family: "scroll",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

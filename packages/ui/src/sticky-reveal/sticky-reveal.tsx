@@ -60,7 +60,7 @@ export function StickyReveal(props: StickyRevealProps) {
         }
       },
       {
-        root: scroller === document.scrollingElement ? null : scroller,
+        root: scroller.contains(document.body) ? null : scroller,
         rootMargin: "-50% 0px -50% 0px",
       },
     );
