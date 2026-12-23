@@ -55,4 +55,8 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     fixed: ["items={prints}", 'label="Prints for sale"'],
   },
   "scroll-progress": { fixed: [] },
+  "sticky-reveal": {
+    declarations: list("steps", content.staySteps),
+    fixed: ["steps={steps}"],
+  },
 };

@@ -398,6 +398,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "scroll",
   },
   {
+    name: "sticky-reveal",
+    title: "Sticky reveal",
+    description: "Steps scroll past a pinned picture that changes to match the one in view.",
+    family: "scroll",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

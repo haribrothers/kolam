@@ -168,6 +168,7 @@ import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
 import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
+import { StickyRevealDemo } from "./sticky-reveal/sticky-reveal.demo";
 import { SwipeActionsDemo } from "./swipe-actions/swipe-actions.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
@@ -366,6 +367,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,
+  "sticky-reveal": StickyRevealDemo,
   "swipe-actions": SwipeActionsDemo,
   switch: SwitchDemo,
   table: TableDemo,

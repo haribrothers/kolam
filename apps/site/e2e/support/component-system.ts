@@ -496,6 +496,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "expanding-row": { note: "Its panels take the corners its radius gives them." },
   "masonry-grid": { note: "Its tiles take the corners its radius gives them." },
   "scroll-progress": { note: "Decoration that shows a place: it takes no clicks and no focus." },
+  "sticky-reveal": { note: "Its picture takes the corners its radius gives it." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },
   "edge-glow": { corners: [['[data-card="edge-glow"]', "card"]] },

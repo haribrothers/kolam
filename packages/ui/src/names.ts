@@ -167,6 +167,7 @@ export const componentNames = [
   "star-streaks",
   "stat-card",
   "stepper",
+  "sticky-reveal",
   "swipe-actions",
   "switch",
   "table",

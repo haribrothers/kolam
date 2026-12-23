@@ -234,3 +234,31 @@ export const essay = {
     },
   ],
 } as const;
+
+/** How a stay works, for the steps beside a pinned picture. */
+export const staySteps = [
+  {
+    title: "Pick a house",
+    text: "Forty of them, all lived in, from the coast to the high passes.",
+    src: photo("building"),
+    alt: "A curved building by a pool",
+  },
+  {
+    title: "Meet the people",
+    text: "Whoever looks after it writes back the same day, usually with a question about breakfast.",
+    src: photo("portrait"),
+    alt: "A woman at a cafe table",
+  },
+  {
+    title: "Turn up",
+    text: "Someone is at the gate, and the kettle is already on.",
+    src: photo("room"),
+    alt: "A living room with a sofa",
+  },
+  {
+    title: "Stay longer",
+    text: "A fifth night costs nothing. Most people find a reason.",
+    src: photo("shore"),
+    alt: "Waves on a black sand beach",
+  },
+] as const;

@@ -8,6 +8,7 @@ import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
+import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
 import { Mark, tools } from "../gallery-parts";
@@ -204,6 +205,15 @@ function ProgressScene({ playing }: SceneProps) {
   );
 }
 
+/** Steps passing their pinned picture. */
+function StepsScene({ playing }: SceneProps) {
+  return (
+    <Page playing={playing}>
+      {() => <StickyReveal steps={content.staySteps} effect="wipe" className="px-6" />}
+    </Page>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -213,4 +223,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "expanding-row": { Scene: RowScene, plays: 5000 },
   "masonry-grid": { Scene: PrintsScene, plays: 6000 },
   "scroll-progress": { Scene: ProgressScene, plays: 6000 },
+  "sticky-reveal": { Scene: StepsScene, plays: 6000 },
 };

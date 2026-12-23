@@ -65,6 +65,7 @@ const needs: Record<string, Props> = {
   "expanding-row": { items: [{ src: "/a.webp", alt: "A", title: "A" }] },
   "masonry-grid": { items: [{ src: "/a.webp", alt: "A" }] },
   "scroll-progress": {},
+  "sticky-reveal": { steps: [{ title: "One", src: "/a.webp", alt: "A" }] },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

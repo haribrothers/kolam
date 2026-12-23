@@ -9,6 +9,7 @@ import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
@@ -91,6 +92,23 @@ function Article(values: ControlValues) {
   );
 }
 
+/** A page's worth of room around a scroll effect, so all of it can be scrolled through. */
+function Scrolled({ over, title, children }: Omit<TitledProps, "top">) {
+  return (
+    <div className="w-full">
+      <div className="flex min-h-60 flex-col justify-center gap-1 px-6 py-16 text-center">
+        <p className="m-0 text-muted-foreground text-sm">{over}</p>
+        <p className="m-0 font-semibold text-3xl text-foreground tracking-tight">{title}</p>
+        <p className="m-0 mt-4 text-muted-foreground text-sm">Scroll</p>
+      </div>
+      {children}
+      <div className="grid min-h-60 place-items-center px-6 py-16 text-center text-muted-foreground text-sm">
+        And the page goes on.
+      </div>
+    </div>
+  );
+}
+
 export const gallerySamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "ring-carousel": (values) => (
     <Titled over="Photo journal" title="A year of walks">
@@ -129,4 +147,9 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
   "scroll-progress": (values) => <Article {...values} />,
+  "sticky-reveal": (values) => (
+    <Scrolled over="Laterite Stays" title="How a stay works">
+      <StickyReveal {...values} steps={content.staySteps} className="px-6" />
+    </Scrolled>
+  ),
 };

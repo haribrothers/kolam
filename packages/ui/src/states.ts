@@ -166,6 +166,7 @@ import { StarKolamStates } from "./star-kolam/star-kolam.states";
 import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
+import { StickyRevealStates } from "./sticky-reveal/sticky-reveal.states";
 import { SwipeActionsStates } from "./swipe-actions/swipe-actions.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
@@ -364,6 +365,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
+  "sticky-reveal": StickyRevealStates,
   "swipe-actions": SwipeActionsStates,
   switch: SwitchStates,
   table: TableStates,
