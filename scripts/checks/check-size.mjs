@@ -107,6 +107,8 @@ const ownBudgets = new Map([
   ["helix-gallery", 5 * 1024],
   // With its dialog, and the stage and the turn that the 3D scenes share.
   ["sphere-gallery", 12 * 1024],
+  // The globe carries its own small map of the world.
+  ["pulli-globe", 10 * 1024],
   // Text decode has six effects and eight looks. An app loads only the part its effect needs, so
   // each part is measured with the component by itself.
   ["text-decode", 8 * 1024],

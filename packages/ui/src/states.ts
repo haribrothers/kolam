@@ -136,6 +136,7 @@ import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
+import { PulliGlobeStates } from "./pulli-globe/pulli-globe.states";
 import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
 import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
 import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
@@ -350,6 +351,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
+  "pulli-globe": PulliGlobeStates,
   "pulli-loader": PulliLoaderStates,
   "pulli-network": PulliNetworkStates,
   "pulli-relief": PulliReliefStates,

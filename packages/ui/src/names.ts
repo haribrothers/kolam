@@ -137,6 +137,7 @@ export const componentNames = [
   "progress",
   "prompt-input",
   "pulli-field",
+  "pulli-globe",
   "pulli-loader",
   "pulli-network",
   "pulli-relief",

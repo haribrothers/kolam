@@ -138,6 +138,7 @@ import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
+import { PulliGlobeDemo } from "./pulli-globe/pulli-globe.demo";
 import { PulliLoaderDemo } from "./pulli-loader/pulli-loader.demo";
 import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
 import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
@@ -352,6 +353,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,
+  "pulli-globe": PulliGlobeDemo,
   "pulli-loader": PulliLoaderDemo,
   "pulli-network": PulliNetworkDemo,
   "pulli-relief": PulliReliefDemo,

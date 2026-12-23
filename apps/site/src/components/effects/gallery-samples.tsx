@@ -8,6 +8,7 @@ import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
+import { PulliGlobe } from "@internal/ui/components/pulli-globe";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
@@ -187,6 +188,17 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
   "helix-gallery": (values) => <Album {...values} />,
+  "pulli-globe": (values) => (
+    <div className="flex h-full min-h-120 w-full flex-col pb-6">
+      <PulliGlobe
+        {...values}
+        points={content.cities}
+        arcs={content.shipments}
+        label="Where our customers are"
+        className="min-h-0 flex-1"
+      />
+    </div>
+  ),
   "sphere-gallery": (values) => <Dome {...values} />,
   "scroll-progress": (values) => <Article {...values} />,
   "sticky-reveal": (values) => (

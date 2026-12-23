@@ -764,6 +764,13 @@ export const galleryEffects: GalleryEffect[] = [
     family: "showpieces",
   },
   {
+    name: "pulli-globe",
+    title: "Pulli globe",
+    description: "A world in pulli dots that turns slowly while arcs rise from place to place.",
+    family: "showpieces",
+    tags: ["3d", "webgl", "drag"],
+  },
+  {
     name: "nav-pill",
     title: "Nav pill",
     description: "Header links with a pill that slides, fills or flows to the one you point at.",

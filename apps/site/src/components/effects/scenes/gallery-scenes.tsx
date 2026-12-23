@@ -8,6 +8,7 @@ import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
+import { PulliGlobe } from "@internal/ui/components/pulli-globe";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
@@ -150,6 +151,21 @@ function DomeScene(_: SceneProps) {
         images={content.courtyard}
         label="Around the workshop"
         fit={1.3}
+        className="h-full"
+      />
+    </div>
+  );
+}
+
+/** A workshop's orders, crossing the world. */
+function GlobeScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      <PulliGlobe
+        points={content.cities}
+        arcs={content.shipments}
+        label="Where our customers are"
+        speed="normal"
         className="h-full"
       />
     </div>
@@ -312,6 +328,7 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "expanding-row": { Scene: RowScene, plays: 5000 },
   "masonry-grid": { Scene: PrintsScene, plays: 6000 },
   "helix-gallery": { Scene: HelixScene, plays: 6000 },
+  "pulli-globe": { Scene: GlobeScene, plays: 6000 },
   "sphere-gallery": { Scene: DomeScene, plays: 3000 },
   "scroll-progress": { Scene: ProgressScene, plays: 6000 },
   "sticky-reveal": { Scene: StepsScene, plays: 6000 },
