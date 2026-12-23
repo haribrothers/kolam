@@ -686,6 +686,12 @@ export const galleryEffects: GalleryEffect[] = [
     description: "A bar of icons that grow toward the pointer while their neighbours make room.",
     family: "pointer",
   },
+  {
+    name: "zoom-lens",
+    title: "Zoom lens",
+    description: "A lens that enlarges the picture under the pointer, or a bead of clear glass.",
+    family: "pointer",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */

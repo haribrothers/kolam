@@ -42,6 +42,7 @@ import { controlsByMode } from "@internal/ui/ripple-lines-looks";
 import { controlsByStyle as scanControls } from "@internal/ui/scan-sweep-looks";
 import { controlsByCaption as sideHoverControls } from "@internal/ui/side-hover-looks";
 import { controlsByStyle as spectrumControls } from "@internal/ui/spectrum-looks";
+import { controlsByStyle as zoomLensControls } from "@internal/ui/zoom-lens-looks";
 import type { ControlValues, PlaygroundControl } from "./controls.ts";
 
 /**
@@ -122,6 +123,11 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     prop: "style",
     presets: { list: "silk-screens", bubbles: "river-pebbles", cards: "spice-box" },
     controls: menuOverlayControls,
+  },
+  "zoom-lens": {
+    prop: "style",
+    presets: { zoom: "clear-loupe", glass: "river-bead" },
+    controls: zoomLensControls,
   },
   "nav-pill": {
     prop: "style",

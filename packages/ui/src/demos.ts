@@ -194,6 +194,7 @@ import { VariableTextDemo } from "./variable-text/variable-text.demo";
 import { WheelPickerDemo } from "./wheel-picker/wheel-picker.demo";
 import { WordCycleDemo } from "./word-cycle/word-cycle.demo";
 import { ZariBandsDemo } from "./zari-bands/zari-bands.demo";
+import { ZoomLensDemo } from "./zoom-lens/zoom-lens.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
@@ -388,4 +389,5 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "wheel-picker": WheelPickerDemo,
   "word-cycle": WordCycleDemo,
   "zari-bands": ZariBandsDemo,
+  "zoom-lens": ZoomLensDemo,
 };

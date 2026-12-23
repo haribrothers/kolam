@@ -192,6 +192,7 @@ import { VariableTextStates } from "./variable-text/variable-text.states";
 import { WheelPickerStates } from "./wheel-picker/wheel-picker.states";
 import { WordCycleStates } from "./word-cycle/word-cycle.states";
 import { ZariBandsStates } from "./zari-bands/zari-bands.states";
+import { ZoomLensStates } from "./zoom-lens/zoom-lens.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
@@ -386,4 +387,5 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "wheel-picker": WheelPickerStates,
   "word-cycle": WordCycleStates,
   "zari-bands": ZariBandsStates,
+  "zoom-lens": ZoomLensStates,
 };

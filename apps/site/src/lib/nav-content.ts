@@ -69,6 +69,18 @@ export const apps = [
   { label: "Settings", icon: "settings", color: "foreground" },
 ] as const;
 
+/** What the lens looks into: a photo from the journal, and a page of it for the glass to lie on. */
+export const story = {
+  image: "tram",
+  alt: "A yellow tram climbing a narrow street",
+  caption: "Line 28 on its first run of the morning",
+  heading: "The potter by the bridge",
+  text: "Every pot is thrown by hand, dried in the shade for a week and fired with coconut husk. Look closely and you can see the turner's fingers in the clay.",
+  more: "Read the whole story",
+  picture: "fern",
+  pictureAlt: "Fern leaves in the potter's yard",
+};
+
 /** The parts of the house's guest book, as text links. */
 export const chapters = [
   { label: "Finding us", href: "#finding-us" },

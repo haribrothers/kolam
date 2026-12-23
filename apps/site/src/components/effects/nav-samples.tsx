@@ -6,6 +6,7 @@ import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
+import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { type ReactNode, useState } from "react";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import * as content from "@/lib/nav-content";
@@ -139,6 +140,40 @@ function FrontDesk({ values }: { values: ControlValues }) {
   );
 }
 
+/** A journal: a photo to look into, or a page with the glass on it. */
+function JournalPage({ values }: { values: ControlValues }) {
+  const { story } = content;
+  if (values.style !== "glass") {
+    return (
+      <figure className="m-0 flex w-full max-w-2xl flex-col gap-3">
+        <ZoomLens
+          {...values}
+          src={photo(story.image)}
+          alt={story.alt}
+          className="overflow-hidden rounded-card"
+        />
+        <figcaption className="caption text-muted-foreground">{story.caption}</figcaption>
+      </figure>
+    );
+  }
+  return (
+    <ZoomLens {...values} rest={[0.6, 0.62]} className="w-full max-w-2xl rounded-card">
+      <article className="flex flex-col gap-4 rounded-card bg-surface p-5 text-foreground shadow-sm">
+        <img
+          src={photo(story.picture)}
+          alt={story.pictureAlt}
+          className="block h-36 w-full rounded-control object-cover"
+        />
+        <p className="m-0 font-semibold text-xl tracking-tight">{story.heading}</p>
+        <p className="m-0 text-base leading-relaxed">{story.text}</p>
+        <a href="#story" className="w-fit font-medium text-accent-text underline">
+          {story.more}
+        </a>
+      </article>
+    </ZoomLens>
+  );
+}
+
 export const navSamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "magnify-bar": (values) => <FrontDesk values={values} />,
   "marquee-menu": (values) => (
@@ -162,4 +197,5 @@ export const navSamples: Readonly<Record<string, (values: ControlValues) => Reac
       />
     </HouseHero>
   ),
+  "zoom-lens": (values) => <JournalPage values={values} />,
 };

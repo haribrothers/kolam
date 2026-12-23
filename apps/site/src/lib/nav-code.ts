@@ -46,6 +46,13 @@ export const navCode: Readonly<Record<string, Extra>> = {
       .join("\n")}\n]`,
     fixed: ["items={items}"],
   },
+  "zoom-lens": {
+    declarations: "",
+    fixed: [
+      `src=${quoted(content.photo(content.story.image))}`,
+      `alt=${quoted(content.story.alt)}`,
+    ],
+  },
   "marquee-menu": {
     declarations: list("rows", content.rows),
     fixed: ["items={rows}"],

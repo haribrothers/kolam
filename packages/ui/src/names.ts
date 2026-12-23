@@ -193,5 +193,6 @@ export const componentNames = [
   "wheel-picker",
   "word-cycle",
   "zari-bands",
+  "zoom-lens",
 ] as const;
 export type ComponentName = (typeof componentNames)[number];

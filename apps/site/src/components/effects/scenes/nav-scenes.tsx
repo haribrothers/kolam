@@ -5,6 +5,7 @@ import { MagnifyBar } from "@internal/ui/components/magnify-bar";
 import { MarqueeMenu } from "@internal/ui/components/marquee-menu";
 import { MenuOverlay } from "@internal/ui/components/menu-overlay";
 import { NavPill } from "@internal/ui/components/nav-pill";
+import { ZoomLens } from "@internal/ui/components/zoom-lens";
 import { MenuPicture } from "@internal/ui/demo/menu-overlay";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/nav-content";
@@ -178,9 +179,30 @@ function MenuOverlayScene({ playing }: SceneProps) {
   );
 }
 
+/** A photo with the lens drifting over it. */
+function ZoomLensScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=zoom-lens]",
+    playing,
+    (time) => [
+      0.5 - 0.24 * Math.cos(time * Math.PI * 2),
+      0.5 + 0.12 * Math.sin(time * Math.PI * 2),
+    ],
+    4200,
+  );
+  return (
+    <div ref={box} className="absolute inset-0 grid place-items-center overflow-hidden">
+      <ZoomLens src={photo(content.story.image)} alt="" size={130} className="w-full" />
+    </div>
+  );
+}
+
 export const navScenes: Readonly<Record<string, GalleryScene>> = {
   "magnify-bar": { Scene: MagnifyBarScene, plays: 3600 },
   "marquee-menu": { Scene: MarqueeMenuScene, plays: 3600 },
   "menu-overlay": { Scene: MenuOverlayScene, plays: 2600 },
   "nav-pill": { Scene: NavPillScene, plays: 3200 },
+  "zoom-lens": { Scene: ZoomLensScene, plays: 4200 },
 };
