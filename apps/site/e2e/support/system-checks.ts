@@ -54,6 +54,9 @@ export async function checkFocus(
         // A card that turns in 3D draws its ring on a layer of its own, over both of its sides.
         const layers = [...el.querySelectorAll(":scope > [aria-hidden=true]")];
         if (layers.some((layer) => ringOf.test(getComputedStyle(layer).boxShadow))) return "ring";
+        // A carousel's stage and a bar's button draw it on the card in front and on the icon's tile.
+        const parts = [...el.querySelectorAll("[data-front], [data-face]")];
+        if (parts.some((part) => ringOf.test(getComputedStyle(part).boxShadow))) return "ring";
         let node: Element | null = el;
         for (let depth = 0; node && depth < 5 && node.tagName !== "MAIN"; depth++) {
           for (const pseudo of [null, "::before", "::after"]) {

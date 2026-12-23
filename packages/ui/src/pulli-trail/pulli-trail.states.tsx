@@ -6,7 +6,10 @@ export function PulliTrailStates() {
     <section className="relative flex max-w-xl flex-col items-start gap-3 rounded-card border border-border bg-surface p-6">
       <p className="font-semibold text-foreground text-lg">Before the pointer comes</p>
       <p className="text-muted-foreground">The trail is empty and takes no clicks.</p>
-      <a href="#trail" className="text-accent-text underline">
+      <a
+        href="#trail"
+        className="rounded-control text-accent-text underline outline-none focus-visible:shadow-focus-ring"
+      >
         A link under it still works
       </a>
       <PulliTrail />

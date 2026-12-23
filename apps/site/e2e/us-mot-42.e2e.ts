@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { componentEffectCards } from "../src/lib/component-effects";
 import { galleryEffectsOn } from "../src/lib/effects-gallery";
-import { type LibraryPageId, libraryPages } from "../src/lib/motion-library";
+import { type LibraryPageId, libraryFamilyId, libraryPages } from "../src/lib/motion-library";
 import { libraryItems } from "./support/library-rules";
 
 /** The component effects this build lists have cards of their own on Interactions. */
@@ -101,15 +101,26 @@ test.describe("US-MOT-42 the three pages", () => {
   });
 
   test("a family with nothing out yet is quieter, and says so when picked", async ({ page }) => {
-    await open(page, "effects");
-    await expect(chip(page, "Scroll")).toHaveAttribute("data-dimmed", "");
-    await expect(chip(page, "Text")).not.toHaveAttribute("data-dimmed");
-    await chip(page, "Scroll").click();
-    await expect(page.getByTestId("no-matches")).toContainText(
-      "Nothing in Scroll yet. Pick another family or clear the filters.",
-    );
-    await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(cards(page)).toHaveCount(released.effects);
+    for (const id of ["effects", "backgrounds", "interactions"] as const) {
+      await open(page, id);
+      for (const { id: family, label } of libraryPages[id].families) {
+        const out =
+          family === "component-effects"
+            ? componentEffects
+            : galleryEffectsOn(id).filter((effect) => libraryFamilyId(effect) === family).length;
+        if (out > 0) {
+          await expect(chip(page, label)).not.toHaveAttribute("data-dimmed");
+          continue;
+        }
+        await expect(chip(page, label)).toHaveAttribute("data-dimmed", "");
+        await chip(page, label).click();
+        await expect(page.getByTestId("no-matches")).toContainText(
+          `Nothing in ${label} yet. Pick another family or clear the filters.`,
+        );
+        await page.getByRole("button", { name: "Clear filters" }).click();
+        await expect(cards(page)).toHaveCount(released[id]);
+      }
+    }
   });
 
   test("3D only leaves the items tagged 3D or WebGL, or says there are none, and clears", async ({

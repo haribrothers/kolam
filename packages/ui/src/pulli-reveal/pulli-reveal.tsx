@@ -184,7 +184,7 @@ export function PulliReveal(props: PulliRevealProps) {
       {...others}
       ref={shareRef(own, ref)}
       data-slot="pulli-reveal"
-      data-effect={effect}
+      data-reveal={effect}
       data-still={still ? "" : undefined}
       data-drawn={drawn ? "" : undefined}
       className={styles.root({ className })}

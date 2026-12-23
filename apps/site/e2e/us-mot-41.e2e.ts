@@ -6,6 +6,7 @@ import { stagingToken } from "../playwright.config";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
 import type { PlaygroundControl } from "../src/lib/live-playground/controls";
 import { playgroundVariants, variantControls } from "../src/lib/live-playground/variants";
+import { navCode } from "../src/lib/nav-code";
 import {
   expectCode,
   onCode,
@@ -17,6 +18,7 @@ import {
   toggleReducedMotion,
 } from "./support/animation-playground";
 import { arrived } from "./support/arrived";
+import { pauseMovement } from "./support/pause-movement";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {
@@ -181,7 +183,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
       await expect(page.getByTestId("customise-note")).toHaveText(
         reducedLines[effect.name] as string,
       );
-      await expectCode(page, `@/components/ui/${effect.name}`);
+      await expectCode(page, navCode[effect.name]?.importFrom ?? `@/components/ui/${effect.name}`);
       // Accessibility props such as a marquee's label are never controls, except a spoken status.
       if (!spokenLabels.has(effect.name)) {
         await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
@@ -491,6 +493,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
                 document.documentElement.setAttribute("data-theme", "high-contrast"),
               );
             }
+            await pauseMovement(page);
             await arrived(page);
             const results = await new AxeBuilder({ page }).analyze();
             expect.soft(results.violations, effect.name).toEqual([]);

@@ -76,6 +76,28 @@ test.describe("US-MOT-34 Galleries", () => {
     await expect(wall).not.toHaveAttribute("data-playing");
   });
 
+  test("a click anywhere on a picture of the wall lands on that picture", async ({ page }) => {
+    await openAnimation(page, "/effects/marquee-wall");
+    const wall = inStage(page, "marquee-wall");
+    await wall.getByRole("button", { name: "Pause" }).click();
+    await page.mouse.move(2, 2);
+    await expect(wall).not.toHaveAttribute("data-playing");
+    await page.waitForTimeout(700);
+    const missed = await wall.evaluate((box) => {
+      const edge = box.getBoundingClientRect();
+      const inside = [...box.querySelectorAll("[data-tile]")].flatMap((tile) => {
+        const { left, top, width, height } = tile.getBoundingClientRect();
+        const [x, y] = [left + width / 2, top + height / 2];
+        const shows =
+          x > edge.left + 4 && x < edge.right - 4 && y > edge.top + 4 && y < edge.bottom - 60;
+        return shows ? [document.elementFromPoint(x, y)?.closest("[data-tile]") === tile] : [];
+      });
+      return { all: inside.length, missed: inside.filter((hit) => !hit).length };
+    });
+    expect(missed.all).toBeGreaterThan(6);
+    expect(missed.missed).toBe(0);
+  });
+
   test("an expanding panel widens on hover and as Tab reaches it, and the rest narrow", async ({
     page,
   }) => {

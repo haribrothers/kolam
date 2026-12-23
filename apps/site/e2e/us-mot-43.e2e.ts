@@ -21,6 +21,13 @@ const items = await libraryItems();
 const named = (list: readonly LibraryItem[]) => list.map((item) => item.name).join(", ");
 const previews = (list: readonly LibraryItem[], query = "") =>
   list.map(({ name, preview }) => ({ name, url: `${preview}${query}` }));
+/** The style that draws with WebGL, for the items whose own style doesn't. */
+const webglStyles: Record<string, string> = { "logo-light": "liquid", "pulli-trail": "smoke" };
+const webglPreviews = (list: readonly LibraryItem[]) =>
+  list.map(({ name, preview, playground }) => ({
+    name,
+    url: webglStyles[name] ? `${playground}?style=${webglStyles[name]}` : preview,
+  }));
 const tagged = (...tags: string[]) =>
   items.filter((item) => item.tags.some((tag) => tags.includes(tag)));
 
@@ -211,14 +218,14 @@ test.describe("US-MOT-43 text over a background stays readable in its quiet zone
 test.describe("US-MOT-43 WebGL items fall back to a still version and log no error", () => {
   for (const group of groupsOf(tagged("webgl"), perPage)) {
     test(`without WebGL2: ${named(group)}`, async ({ page }) => {
-      const opened = await openTogether(page, previews(group), { withoutWebGL: true });
+      const opened = await openTogether(page, webglPreviews(group), { withoutWebGL: true });
       for (const { name, frame } of opened.frames)
         await expect(frame.locator("[data-fallback]").first(), name).toBeVisible();
       expect(opened.errors).toEqual([]);
     });
 
     test(`after a lost context: ${named(group)}`, async ({ page }) => {
-      const opened = await openTogether(page, previews(group));
+      const opened = await openTogether(page, webglPreviews(group));
       for (const { name, frame } of opened.frames) {
         await expect
           .poll(() => frame.evaluate(() => window.libraryWatch.contexts.length), name)

@@ -7,14 +7,15 @@ export const marqueeWallStyles = tv({
     // Sizes on the wall are shares of the stage's width and height. What leans it is a camera of its own.
     stage:
       "absolute inset-0 overflow-hidden [container-type:size] [mask-composite:intersect] [perspective:1200px]",
+    // Only the tiles take the pointer: the leaning layers they stand on can cross in front of them.
     camera:
-      "group/wall absolute top-1/2 left-1/2 [translate:-50%_-50%] [--wall-side:1] [transform-style:preserve-3d] rtl:[--wall-side:-1] [direction:ltr]",
+      "group/wall pointer-events-none absolute top-1/2 left-1/2 [translate:-50%_-50%] [--wall-side:1] [transform-style:preserve-3d] rtl:[--wall-side:-1] [direction:ltr]",
     // Both ways it is twice as long as what shows; the middle of the first half starts in view.
     slide: "flex w-max [transform-style:preserve-3d] [translate:25%_25%]",
     column: "flex flex-col [transform-style:preserve-3d]",
     row: "absolute top-1/2 left-1/2 flex w-max transition-[translate] duration-(--duration-slow) ease-standard [transform-style:preserve-3d] motion-reduce:transition-none",
     tile: [
-      "relative block shrink-0 overflow-hidden rounded-(--wall-radius) bg-muted outline-none",
+      "pointer-events-auto relative block shrink-0 overflow-hidden rounded-(--wall-radius) bg-muted outline-none",
       "transition-[transform,opacity,filter] duration-(--duration-base) ease-standard motion-reduce:transition-none",
       "group-has-[[data-tile]:hover]/wall:opacity-(--wall-dim) group-has-[[data-tile]:focus-visible]/wall:opacity-(--wall-dim)",
       "hover:opacity-100! hover:transform-(--wall-lift) hover:shadow-overlay hover:filter-none focus-visible:opacity-100! focus-visible:transform-(--wall-lift) focus-visible:shadow-focus-ring focus-visible:filter-none",

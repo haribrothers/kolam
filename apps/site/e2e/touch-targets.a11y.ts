@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { componentNames } from "./items";
+import { arrived } from "./support/arrived";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // On phone layouts and under a coarse pointer every interactive element of every component demo
@@ -12,6 +13,7 @@ for (const item of await componentNames()) {
   }) => {
     await page.goto(`/preview/${item}`);
     await expect(page.locator("main[data-ready]")).toBeVisible();
+    await arrived(page);
     expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
     const small = await measureTouchTargets(page, item);
     expect(small, small.map((t) => `${t.target}: ${t.width} × ${t.height}`).join("\n")).toEqual([]);

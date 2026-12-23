@@ -165,7 +165,7 @@ describe("US-MOT-52 PulliReveal", () => {
     "draws %s in one ink and in four, from both images",
     async (effect) => {
       await drawn({ effect, swap: true, swapSrc: "/fern.webp", swapAlt: "Fern", mode: "four-ink" });
-      expect(root()).toHaveAttribute("data-effect", effect);
+      expect(root()).toHaveAttribute("data-reveal", effect);
       expect(calls.length).toBeGreaterThan(0);
       fireEvent.pointerEnter(root(), { clientX: 5, clientY: 5, pointerType: "mouse" });
       fireEvent.pointerMove(root(), { clientX: 200, clientY: 150, pointerType: "mouse" });

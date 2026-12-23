@@ -91,7 +91,7 @@ export function MittiHeader({
         />
         <a
           href={homeHref}
-          className="flex min-h-touch-min items-center gap-2.5 rounded-control outline-none focus-visible:shadow-focus-ring"
+          className="flex min-h-touch-min min-w-touch-min items-center gap-2.5 rounded-control outline-none focus-visible:shadow-focus-ring"
         >
           <Pot />
           <span className="font-semibold text-xl leading-none tracking-tight">mitti</span>

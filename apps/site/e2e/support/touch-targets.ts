@@ -14,7 +14,15 @@ export interface SmallTarget {
  * exceptions: inline, equivalent, user agent control, essential). Keyed by component; `selector`
  * matches the element inside that component's demo.
  */
-export const touchTargetExceptions: Record<string, { selector: string; reason: string }[]> = {};
+export const touchTargetExceptions: Record<string, { selector: string; reason: string }[]> = {
+  "marquee-wall": [
+    {
+      selector: "[data-tile]",
+      reason:
+        "Every tile is at least 120 px wide, but the wall moves them out past its edges, where only a part still shows.",
+    },
+  ],
+};
 
 /**
  * Measures the touch target of every enabled interactive element on the page by hit testing:

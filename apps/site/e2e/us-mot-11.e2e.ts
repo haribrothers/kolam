@@ -5,6 +5,7 @@ import {
   galleryEffects as everyEffect,
   galleryEffectsOn,
 } from "../src/lib/effects-gallery";
+import { libraryPages } from "../src/lib/motion-library";
 
 /** The cards of the Effects page. Backgrounds and Interactions have theirs on their own pages. */
 const galleryEffects = galleryEffectsOn("effects");
@@ -167,7 +168,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       // The whole card is the link.
       await expect(card(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
     }
-    await page.getByRole("link", { name: /Marquee/ }).click();
+    await card(page, "marquee").click();
     await expect(page).toHaveURL(/\/effects\/marquee$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marquee");
     await expect(page.locator("main")).toContainText("npx kolamui add marquee");
@@ -217,8 +218,11 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "/effects",
       );
       // Each family opens to its effects; the page's own family starts open.
-      for (const family of ["Text", "Cards", "Carousels", "Showpieces"]) {
-        const group = menu.getByRole("button", { name: family });
+      const shown = libraryPages.effects.families.filter(({ id }) =>
+        galleryEffects.some(({ family }) => family === id),
+      );
+      for (const { label } of shown) {
+        const group = menu.getByRole("button", { name: label });
         await expect(async () => {
           if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
           await expect(group).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
@@ -227,7 +231,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       const links = menu.getByRole("link").filter({ hasNotText: "All effects" });
       await expect(links).toHaveCount(galleryEffects.length);
       for (const effect of galleryEffects) {
-        await expect(menu.getByRole("link", { name: effect.title })).toHaveAttribute(
+        await expect(menu.getByRole("link", { name: effect.title, exact: true })).toHaveAttribute(
           "href",
           `/effects/${effect.name}`,
         );
