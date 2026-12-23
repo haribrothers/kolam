@@ -1,4 +1,5 @@
 import { cardCode, stickerCode } from "./card-code.ts";
+import { depthCode } from "./depth-code.ts";
 import { galleryCode } from "./gallery-item-code.ts";
 import { type CodeSource, componentName } from "./live-playground/code.ts";
 import type { ControlValues, PlaygroundControl } from "./live-playground/controls.ts";
@@ -247,6 +248,7 @@ const words = (list: readonly string[]) => `[${list.map((word) => `"${word}"`).j
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   ...cardCode,
+  ...depthCode,
   ...galleryCode,
   ...navCode,
   marquee: marqueeSamples.logos,
@@ -336,11 +338,13 @@ export function withVariantContent(
   source: CodeSource,
   values: ControlValues,
 ): CodeSource {
+  // A word is its own label.
+  if (name === "particle-morph" && values.source === "text") return { ...source, fixed: [] };
   if (name !== "card-peel" || values.shape !== "sticker") return source;
   return { ...source, children: undefined, ...stickerCode };
 }
 
-/** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
+/** Effects that run across a page or have a stage of their own, so their preview fills the stage from edge to edge as a background's does. */
 export const edgeToEdge: ReadonlySet<string> = new Set([
   "scroll-tilt",
   "scroll-grow",
@@ -348,6 +352,10 @@ export const edgeToEdge: ReadonlySet<string> = new Set([
   "scroll-cards",
   "sticky-reveal",
   "scroll-progress",
+  "model-stage",
+  "kolam-3d",
+  "badge-swing",
+  "particle-morph",
   "marquee-wall",
   "masonry-grid",
   "helix-gallery",

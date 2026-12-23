@@ -74,6 +74,7 @@
     "./perspective-grid-looks": "./src/perspective-grid/looks.ts",
     "./image-ripple-looks": "./src/image-ripple/looks.ts",
     "./image-morph-looks": "./src/image-morph/looks.ts",
+    "./particle-morph-looks": "./src/particle-morph/looks.ts",
     "./foil-card-looks": "./src/foil-card/looks.ts",
     "./ring-carousel-looks": "./src/ring-carousel/looks.ts",
     "./cover-rail-looks": "./src/cover-rail/looks.ts",

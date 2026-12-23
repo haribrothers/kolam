@@ -151,6 +151,7 @@ export async function checkGallery(root: string, uiRoot: string): Promise<string
     ["interaction-scenes", "interactionScenes"],
     ["text-scenes", "textScenes"],
     ["card-scenes", "cardScenes"],
+    ["depth-scenes", "depthScenes"],
     ["gallery-scenes", "galleryItemScenes"],
     ["nav-scenes", "navScenes"],
   ] as const;

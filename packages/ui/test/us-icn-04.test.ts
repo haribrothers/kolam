@@ -93,6 +93,11 @@ const drawingsThatArentIcons: Record<string, number> = {
   "zoom-lens/zoom-lens.tsx": 1,
   // The outlines of a logo's words, for the pen to draw.
   "logo-light/logo-light.tsx": 1,
+  // A kolam in 3D as its flat drawing, a hanging badge's kolam and still clip, and the two shapes
+  // particles make by themselves.
+  "kolam-3d/kolam-3d.tsx": 1,
+  "badge-swing/badge-swing.tsx": 2,
+  "particle-morph/styles.ts": 1,
 };
 
 const isComponentSource = (file: string) => !/\.(test|demo|states)\.tsx?$/.test(file);

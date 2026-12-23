@@ -78,6 +78,7 @@ import {
 } from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { cardSamples } from "./card-samples";
+import { depthSamples } from "./depth-samples";
 import { feedbackSamples } from "./feedback-samples";
 import { gallerySamples } from "./gallery-samples";
 import { interactionSamples } from "./interaction-samples";
@@ -272,6 +273,7 @@ function Joined({ values }: { values: ControlValues }) {
 
 export const effectSamples: Readonly<Record<string, Sample>> = {
   ...cardSamples,
+  ...depthSamples,
   ...feedbackSamples,
   ...gallerySamples,
   ...interactionSamples,
