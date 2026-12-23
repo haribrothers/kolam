@@ -11,7 +11,7 @@ export const zoomLensStyles = tv({
     lens: "pointer-events-none absolute top-0 left-0 z-10 size-(--lens-size) select-none",
     // Grows out of the point it shows.
     show: [
-      "absolute inset-0 origin-center transition-[opacity,scale] duration-(--duration-base,200ms) ease-(--ease-enter,ease-out)",
+      "absolute inset-0 origin-center transition-[opacity,scale] duration-(--duration-base) ease-(--ease-enter)",
       "scale-60 opacity-0 data-[shown]:scale-100 data-[shown]:opacity-100",
       "[[data-still]_&]:transition-none",
     ],
@@ -19,14 +19,17 @@ export const zoomLensStyles = tv({
     // Larger than the window, so the rim has something past its edge to bend in.
     bent: "absolute overflow-hidden",
     copy: "absolute top-0 left-0 origin-top-left *:max-w-none",
-    light: "absolute inset-0 rounded-full",
+    light: "absolute inset-0 rounded-full shadow-[shadow:var(--lens-edge)]",
     shadow: "absolute inset-0 rounded-full",
   },
   variants: {
     style: {
       // The lens slides under the picture's own edge.
-      zoom: { root: "overflow-clip", light: "contrast-more:border-2 contrast-more:border-border" },
-      glass: { light: "contrast-more:border-2 contrast-more:border-border" },
+      zoom: {
+        root: "overflow-clip",
+        light: "contrast-more:border contrast-more:border-foreground",
+      },
+      glass: { light: "contrast-more:border contrast-more:border-foreground" },
     },
   },
   defaultVariants: { style: "zoom" },

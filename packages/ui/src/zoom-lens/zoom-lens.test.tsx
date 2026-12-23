@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { ZoomLens, type ZoomLensProps } from ".";
-import { lensShift } from "./zoom-lens.map";
+import { lensShift } from "./zoom-lens.engine";
 
 /** jsdom has no layout: the picture is 400 px by 300 px, from the page's top left. */
 beforeEach(() => {

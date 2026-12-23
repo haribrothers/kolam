@@ -20,12 +20,12 @@ export const magnifyBarStyles = tv({
       "size-full h-full min-w-0 rounded-[24%] bg-transparent p-0 hover:bg-transparent active:bg-transparent focus-visible:shadow-none pointer-coarse:h-full pointer-coarse:min-w-0",
     // Grows away from the bar's base, so every icon stands on the same line.
     face: [
-      "absolute inset-0 grid place-items-center rounded-[24%] border border-border bg-surface text-foreground shadow-sm",
+      "absolute inset-0 grid place-items-center rounded-[24%] border border-border bg-surface text-foreground",
       "group-focus-visible/item:shadow-focus-ring group-active/item:brightness-95",
       "[&_svg]:size-[46%]!",
     ],
     tinted:
-      "border-transparent bg-[linear-gradient(160deg,color-mix(in_oklab,var(--bar-tint)_82%,white),var(--bar-tint)_70%)] text-[oklch(from_var(--bar-tint)_clamp(0,(0.7_-_l)*1000,1)_0_0)]",
+      "border-transparent bg-[linear-gradient(160deg,color-mix(in_oklab,var(--bar-tint)_82%,white),var(--bar-tint)_70%)] text-[color:var(--bar-ink)]",
     badge:
       "absolute -top-[10%] -end-[10%] grid h-[38%] min-w-[38%] place-items-center rounded-full bg-danger px-[8%] font-semibold text-[length:calc(var(--bar-item)*0.22)] text-danger-foreground leading-none tabular-nums",
     dot: "absolute size-1 rounded-full bg-foreground",

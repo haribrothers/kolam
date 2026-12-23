@@ -116,7 +116,7 @@ describe("US-MOT-53 MenuOverlay", () => {
     show();
     await user.click(menu());
     expect(root()).toHaveAttribute("data-still");
-    expect(root().style.getPropertyValue("--menu-wait")).toBe("0ms");
+    expect(root().style.getPropertyValue("--menu-wait")).toBe("0s");
     expect(root().className).toContain("group/menu");
   });
 

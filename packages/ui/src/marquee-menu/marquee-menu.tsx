@@ -10,6 +10,7 @@ import {
 } from "react";
 import { tokenColor } from "../../system/color";
 import { useOnScreen, useStill } from "../../system/effect";
+import { useInks } from "../../system/ink";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken } from "../../system/spring-curve";
@@ -218,6 +219,7 @@ export function MarqueeMenu(props: MarqueeMenuProps) {
     ...rest
   } = withPreset<MarqueeMenuProps>(props, marqueeMenuPresets);
   const own = useRef<HTMLElement | null>(null);
+  const [ink] = useInks(own, [tokenColor(color)]);
   const list = useRef<HTMLUListElement | null>(null);
   const sheet = useRef<HTMLDivElement | null>(null);
   const pane = useRef<ReturnType<typeof createWindow> | null>(null);
@@ -355,10 +357,7 @@ export function MarqueeMenu(props: MarqueeMenuProps) {
           {
             "--menu-strip": tokenColor(color),
             // Dark words on a light ground and light ones on a dark ground, whatever the colour.
-            "--menu-strip-ink":
-              color === "foreground"
-                ? "var(--background)"
-                : "oklch(from var(--menu-strip) clamp(0, (0.66 - l) * 1000, 1) 0 0)",
+            "--menu-strip-ink": ink,
           } as CSSProperties
         }
       >

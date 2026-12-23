@@ -12,6 +12,7 @@ import {
 } from "react";
 import { tokenColor } from "../../system/color";
 import { useStill } from "../../system/effect";
+import { useInks } from "../../system/ink";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve } from "../../system/spring-curve";
@@ -98,6 +99,7 @@ export function MenuScreen({
   onOver,
 }: ScreenProps) {
   const screen = useRef<HTMLDivElement | null>(null);
+  const inks = useInks(screen, [tokenColor(color), tokenColor(color2)]);
   const place = useRef<HTMLDivElement | null>(null);
   const styles = menuOverlayStyles({ style: look, open: true });
   const cards = look === "cards";
@@ -177,7 +179,7 @@ export function MenuScreen({
       "--menu-back": shown.length - 1 - index,
       "--menu-lean": `${leans[index % leans.length]}deg`,
       "--menu-tile": index % 2 ? "var(--menu-color2)" : "var(--menu-color)",
-      "--menu-tile-ink": "oklch(from var(--menu-tile) clamp(0, (0.66 - l) * 1000, 1) 0 0)",
+      "--menu-tile-ink": inks[index % 2],
     }) as CSSProperties;
 
   const roll = (from: string, to: string) =>
@@ -274,7 +276,9 @@ export function MenuScreen({
             tokenColor(color) === "var(--accent)" ? "var(--accent-text)" : tokenColor(color),
           "--menu-panels": count,
           "--menu-cards": shown.length,
-          "--menu-wait": still ? "0ms" : look === "list" ? `${280 + count * 70}ms` : "60ms",
+          "--menu-wait": still
+            ? "0s"
+            : `calc(var(--stagger) * ${look === "list" ? 7 + count * 1.75 : 1.5})`,
         } as CSSProperties
       }
       data-side={side}

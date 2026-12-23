@@ -12,6 +12,7 @@ import {
 } from "react";
 import { tokenColor } from "../../system/color";
 import { useOnScreen, useStill } from "../../system/effect";
+import { useInks } from "../../system/ink";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken } from "../../system/spring-curve";
@@ -134,6 +135,10 @@ export function MagnifyBar(props: MagnifyBarProps) {
   const springs = useRef<ReturnType<typeof createNearness> | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
+  const inks = useInks(
+    own,
+    items.map(({ color }) => tokenColor(color ?? "foreground")),
+  );
   const [rtl, setRtl] = useState(false);
   const upright = orientation === "vertical";
   const size = keep(itemSize, 24, 96);
@@ -349,7 +354,10 @@ export function MagnifyBar(props: MagnifyBarProps) {
                   className={styles.face({ className: item.color ? styles.tinted() : undefined })}
                   style={
                     item.color
-                      ? ({ "--bar-tint": tokenColor(item.color) } as CSSProperties)
+                      ? ({
+                          "--bar-tint": tokenColor(item.color),
+                          "--bar-ink": inks[index],
+                        } as CSSProperties)
                       : undefined
                   }
                 >

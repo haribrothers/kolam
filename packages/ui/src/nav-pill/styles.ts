@@ -61,16 +61,16 @@ export const navPillStyles = tv({
     fill: [
       // Its top is a wide dome, so it comes up like a swell and not like a shutter.
       "absolute inset-x-[-25%] top-0 h-[180%] translate-y-[62%] rounded-[50%_50%_0_0/34%_34%_0_0] bg-primary",
-      "transition-[translate] duration-(--duration-slow) ease-standard group-data-[still]/nav:duration-0",
+      "transition-[translate] duration-(--duration-slow) ease-standard group-data-[still]/nav:transition-none",
       "group-data-[lit]/link:-translate-y-[24%]",
     ],
     roll: "relative block overflow-hidden",
     label: [
-      "flex items-center justify-center gap-2 transition-[translate,color] duration-(--nav-roll-time,var(--duration-slow)) ease-(--nav-roll,var(--ease-standard)) group-data-[still]/nav:duration-0",
+      "flex items-center justify-center gap-2 transition-[translate,color] duration-(--nav-roll-time,var(--duration-slow)) ease-(--nav-roll,var(--ease-standard)) group-data-[still]/nav:transition-none",
       "group-data-[lit]/link:-translate-y-[130%]",
     ],
     second: [
-      "absolute inset-0 flex translate-y-[130%] items-center justify-center gap-2 text-primary-foreground transition-[translate] duration-(--nav-roll-time,var(--duration-slow)) ease-(--nav-roll,var(--ease-standard)) group-data-[still]/nav:duration-0",
+      "absolute inset-0 flex translate-y-[130%] items-center justify-center gap-2 text-primary-foreground transition-[translate] duration-(--nav-roll-time,var(--duration-slow)) ease-(--nav-roll,var(--ease-standard)) group-data-[still]/nav:transition-none",
       "group-data-[lit]/link:translate-y-0",
     ],
   },

@@ -17,7 +17,6 @@ import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve } from "../../system/spring-curve";
 import { Icon } from "../icon";
-import type { Gooey } from "./nav-pill.engine";
 import { navPillPresets } from "./presets";
 import {
   type NavPillLink,
@@ -61,7 +60,7 @@ export function NavPill(props: NavPillProps) {
   const list = useRef<HTMLUListElement | null>(null);
   const pill = useRef<HTMLDivElement | null>(null);
   const menu = useRef<HTMLButtonElement | null>(null);
-  const gooey = useRef<Gooey | null>(null);
+  const gooey = useRef<import("./nav-pill.engine").Gooey | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
   const panelId = useId();

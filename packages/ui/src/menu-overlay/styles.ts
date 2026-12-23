@@ -22,7 +22,7 @@ export const menuOverlayCss = [
 ].join("");
 
 /** One of a row's own times: the stagger token for each item before it, after the way in. */
-const nth = "calc(var(--menu-wait, 0ms) + var(--menu-nth, 0) * var(--stagger, 40ms))";
+const nth = "calc(var(--menu-wait) + var(--menu-nth, 0) * var(--stagger))";
 
 export const menuOverlayStyles = tv({
   slots: {
@@ -49,8 +49,8 @@ export const menuOverlayStyles = tv({
     ],
     place: "absolute z-10 flex",
     panel: [
-      "absolute inset-0 [animation:kolam-menu-sweep_var(--duration-page)_var(--ease-in-out)_both] [animation-delay:calc(var(--menu-nth)*70ms)]",
-      "group-data-[closing]/menu:[animation:kolam-menu-sweep-out_var(--duration-slower)_var(--ease-in-out)_both] group-data-[closing]/menu:[animation-delay:calc((2-var(--menu-nth))*50ms)]",
+      "absolute inset-0 [animation:kolam-menu-sweep_var(--duration-page)_var(--ease-in-out)_both] [animation-delay:calc(var(--menu-nth)*var(--stagger)*1.75)]",
+      "group-data-[closing]/menu:[animation:kolam-menu-sweep-out_var(--duration-slower)_var(--ease-in-out)_both] group-data-[closing]/menu:[animation-delay:calc((2-var(--menu-nth))*var(--stagger)*1.25)]",
       "group-data-[still]/menu:hidden",
     ],
     ground: [
@@ -72,7 +72,7 @@ export const menuOverlayStyles = tv({
       focusRing,
     ],
     footer: [
-      "relative z-10 text-muted-foreground text-sm [animation:kolam-menu-fade_var(--duration-slower)_var(--ease-enter)_both] [animation-delay:calc(var(--menu-wait,0ms)+240ms)]",
+      "relative z-10 text-muted-foreground text-sm [animation:kolam-menu-fade_var(--duration-slower)_var(--ease-enter)_both] [animation-delay:calc(var(--menu-wait)+var(--duration-fast)*2)]",
       "group-data-[still]/menu:[animation:none]",
     ],
   },
@@ -80,7 +80,7 @@ export const menuOverlayStyles = tv({
     style: {
       list: {
         ground: [
-          "[animation:kolam-menu-sweep_var(--duration-page)_var(--ease-in-out)_both] [animation-delay:calc(var(--menu-panels)*70ms)]",
+          "[animation:kolam-menu-sweep_var(--duration-page)_var(--ease-in-out)_both] [animation-delay:calc(var(--menu-panels)*var(--stagger)*1.75)]",
           "group-data-[closing]/menu:[animation:kolam-menu-sweep-out_var(--duration-slower)_var(--ease-in-out)_both]",
         ],
         body: "px-6 pt-24 pb-6",
@@ -98,15 +98,15 @@ export const menuOverlayStyles = tv({
       },
       bubbles: {
         ground: [
-          "bg-[color-mix(in_oklab,var(--background)_78%,transparent)] [-webkit-backdrop-filter:blur(var(--space-5))] [backdrop-filter:blur(var(--space-5))] contrast-more:bg-background [[data-transparency=reduce]_&]:bg-background",
+          "bg-[color-mix(in_oklab,var(--background)_78%,transparent)] [-webkit-backdrop-filter:var(--float-filter,blur(var(--space-5)))] [backdrop-filter:var(--float-filter,blur(var(--space-5)))] contrast-more:bg-background [[data-transparency=reduce]_&]:bg-background",
           "[animation:kolam-menu-fade_var(--duration-slow)_var(--ease-enter)_both]",
-          "group-data-[closing]/menu:[animation:kolam-menu-fade-out_var(--duration-base)_var(--ease-exit)_both] group-data-[closing]/menu:[animation-delay:120ms]",
+          "group-data-[closing]/menu:[animation:kolam-menu-fade-out_var(--duration-base)_var(--ease-exit)_both] group-data-[closing]/menu:[animation-delay:var(--duration-fast)]",
         ],
         body: "px-4 pt-20 pb-6",
         list: "m-auto max-w-4xl flex-wrap justify-center gap-3",
         row: [
           "[animation:kolam-menu-pop_var(--menu-spring-time,var(--duration-slow))_var(--menu-spring,var(--ease-enter))_both]",
-          "group-data-[closing]/menu:[animation:kolam-menu-pop-out_var(--duration-base)_var(--ease-exit)_both] group-data-[closing]/menu:[animation-delay:calc(var(--menu-back)*24ms)]",
+          "group-data-[closing]/menu:[animation:kolam-menu-pop-out_var(--duration-base)_var(--ease-exit)_both] group-data-[closing]/menu:[animation-delay:calc(var(--menu-back)*var(--stagger)*0.6)]",
           "group-data-[still]/menu:![animation:none]",
         ],
         link: [
@@ -114,7 +114,7 @@ export const menuOverlayStyles = tv({
           "transition-[rotate,scale,background-color,color,border-color] duration-(--duration-slow) ease-[var(--menu-spring,var(--ease-standard))]",
           "hover:border-transparent hover:bg-[var(--menu-tile)] hover:text-[color:var(--menu-tile-ink)] focus-visible:border-transparent focus-visible:bg-[var(--menu-tile)] focus-visible:text-[color:var(--menu-tile-ink)] aria-[current=page]:border-foreground",
           "motion-safe:hover:[rotate:var(--menu-lean)] motion-safe:hover:[scale:1.06] motion-safe:focus-visible:[rotate:var(--menu-lean)]",
-          "group-data-[still]/menu:![rotate:none] group-data-[still]/menu:![scale:none] group-data-[still]/menu:duration-0",
+          "group-data-[still]/menu:![rotate:none] group-data-[still]/menu:![scale:none] group-data-[still]/menu:transition-none",
         ],
       },
       cards: {

@@ -6,6 +6,7 @@ import {
   type PointerEvent,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -15,7 +16,6 @@ import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { zoomLensPresets } from "./presets";
 import { type ZoomLensProps, zoomLensStyles } from "./styles";
-import { drawLensMap, type LensMap } from "./zoom-lens.map";
 
 const keep = (value: number, least: number, most: number) =>
   Math.min(most, Math.max(least, Number.isFinite(value) ? value : least));
@@ -34,6 +34,8 @@ const groundOf = (element: HTMLElement) => {
   }
   return "var(--background)";
 };
+
+type LensMap = import("./zoom-lens.engine").LensMap;
 
 /** What holds the lens: nothing, the pointer, a finger or the keyboard. */
 type Held = "" | "pointer" | "touch" | "keys";
@@ -151,7 +153,7 @@ export function ZoomLens(props: ZoomLensProps) {
   // The copy is as large as what it copies, and glass lies in its place from the start.
   useEffect(() => {
     const root = own.current;
-    if (!root) return;
+    if (!root || typeof ResizeObserver !== "function") return;
     const measure = () => {
       setBox({ width: root.offsetWidth, height: root.offsetHeight, ground: groundOf(root) });
       spot.current.placed = false;
@@ -176,7 +178,10 @@ export function ZoomLens(props: ZoomLensProps) {
   // The rim's map is drawn once for each shape of lens, when it is first needed.
   const needed = onScreen && (asked || isGlass);
   useEffect(() => {
-    if (needed)
+    if (!needed) return;
+    let gone = false;
+    import("./zoom-lens.engine").then(({ drawLensMap }) => {
+      if (gone || typeof drawLensMap !== "function") return;
       setMap(
         drawLensMap({
           radius,
@@ -187,8 +192,12 @@ export function ZoomLens(props: ZoomLensProps) {
           glass: isGlass,
         }),
       );
+    });
+    return () => {
+      gone = true;
+    };
   }, [needed, radius, times, bend, soft, hole, isGlass]);
-  useEffect(() => draw.current(), [map, radius, larger, shown, box]);
+  useLayoutEffect(() => draw.current(), [map, radius, larger, shown, box]);
 
   /** A finger that may become a hold. */
   const finger = useRef({ timer: 0, x: 0, y: 0, holding: false });
@@ -446,17 +455,20 @@ export function ZoomLens(props: ZoomLensProps) {
   );
 }
 
+const white = (share: number) =>
+  `color-mix(in oklab, white ${(share * 100).toFixed(1)}%, transparent)`;
+const black = (share: number) =>
+  `color-mix(in oklab, black ${(share * 100).toFixed(1)}%, transparent)`;
+
 /** The edge of the plain lens: a fine bright line and a soft shadow, fainter the softer it is. */
-const loupeEdge = (soft: number): CSSProperties => ({
-  opacity: 1 - soft * 0.8,
-  boxShadow:
-    "inset 0 0 0 1.5px rgb(255 255 255 / 0.85), 0 0 0 0.5px rgb(0 0 0 / 0.35), 0 6px 22px rgb(0 0 0 / 0.35)",
-});
+const loupeEdge = (soft: number) =>
+  ({
+    opacity: 1 - soft * 0.8,
+    "--lens-edge": `inset 0 0 0 1.5px ${white(0.85)}, 0 0 0 0.5px ${black(0.35)}, 0 6px 22px ${black(0.35)}`,
+  }) as CSSProperties;
 
 /** How light lies on the glass: a tint, bright and dark edges, and a gleam from the upper left. */
 function glassLight(radius: number, hole: number, tint: number, color: string): CSSProperties {
-  const white = (share: number) => `rgb(255 255 255 / ${share})`;
-  const black = (share: number) => `rgb(0 0 0 / ${share})`;
   const middle = ((1 + hole) / 2) * 100;
   return {
     background: [
@@ -471,6 +483,6 @@ function glassLight(radius: number, hole: number, tint: number, color: string): 
         : `radial-gradient(closest-side, transparent 72%, ${black(0.16)} 96%, ${black(0.3)})`,
       `linear-gradient(color-mix(in oklab, ${color} ${tint * 70}%, transparent), color-mix(in oklab, ${color} ${tint * 70}%, transparent))`,
     ].join(", "),
-    boxShadow: `inset 0 0 0 1px ${white(0.45)}, inset 0 ${radius * 0.03}px ${radius * 0.06}px ${white(0.6)}`,
-  };
+    "--lens-edge": `inset 0 0 0 1px ${white(0.45)}, inset 0 ${radius * 0.03}px ${radius * 0.06}px ${white(0.6)}`,
+  } as CSSProperties;
 }
