@@ -38,6 +38,7 @@ export const componentNames = [
   "context-menu",
   "contour-lines",
   "copy-button",
+  "cover-rail",
   "data-table",
   "date-picker",
   "date-range-picker",

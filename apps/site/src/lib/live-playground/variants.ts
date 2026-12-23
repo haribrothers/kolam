@@ -5,6 +5,7 @@ import { controlsByLayout as deckControls } from "@internal/ui/card-deck-looks";
 import { controlsByShape as peelControls } from "@internal/ui/card-peel-looks";
 import { controlsByStyle as washControls } from "@internal/ui/colour-wash-looks";
 import { controlsByView } from "@internal/ui/contour-lines-views";
+import { controlsByShape as coverShapeControls } from "@internal/ui/cover-rail-looks";
 import { controlsByShape } from "@internal/ui/dawn-glow-looks";
 import {
   controlsByStyle as raysControls,
@@ -367,6 +368,12 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       momentum: { prop: "draggable", values: ["true"] },
       snap: { prop: "draggable", values: ["true"] },
     },
+  },
+  "cover-rail": {
+    prop: "shape",
+    presets: { flat: "record-shelf", curved: "river-bend" },
+    controls: coverShapeControls,
+    onlyWith: { interval: { prop: "autoplay", values: ["true"] } },
   },
   "edge-trace": {
     prop: "style",

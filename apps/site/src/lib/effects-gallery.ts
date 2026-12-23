@@ -349,6 +349,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["3d"],
   },
   {
+    name: "cover-rail",
+    title: "Cover rail",
+    description: "One picture faces you, the rest angle away beside it like records on a shelf.",
+    family: "carousels",
+    tags: ["3d"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

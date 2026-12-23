@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverRail } from "@internal/ui/components/cover-rail";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import * as content from "../../../lib/gallery-content";
 import type { GalleryScene, SceneProps } from "./scenes";
@@ -24,6 +25,24 @@ function RingScene(_: SceneProps) {
   );
 }
 
+/** A shelf of records that goes through them one by one. */
+function CoverScene(_: SceneProps) {
+  return (
+    <div className="absolute inset-0 grid place-items-center overflow-hidden">
+      <CoverRail
+        items={content.records}
+        label="New records"
+        cardWidth={132}
+        gap={16}
+        defaultIndex={3}
+        autoplay
+        interval={1.5}
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
+  "cover-rail": { Scene: CoverScene, plays: 5000 },
 };

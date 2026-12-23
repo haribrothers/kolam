@@ -339,7 +339,7 @@ export function withVariantContent(
 }
 
 /** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
-export const edgeToEdge: ReadonlySet<string> = new Set(["ring-carousel"]);
+export const edgeToEdge: ReadonlySet<string> = new Set(["ring-carousel", "cover-rail"]);
 
 /** A line under an effect's controls, such as why its effect can't be seen. */
 export interface ControlHint {

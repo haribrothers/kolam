@@ -37,6 +37,7 @@ import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
 import { ContourLinesStates } from "./contour-lines/contour-lines.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { CoverRailStates } from "./cover-rail/cover-rail.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
@@ -228,6 +229,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "context-menu": ContextMenuStates,
   "contour-lines": ContourLinesStates,
   "copy-button": CopyButtonStates,
+  "cover-rail": CoverRailStates,
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
