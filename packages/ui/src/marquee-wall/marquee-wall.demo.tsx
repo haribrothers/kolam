@@ -1,3 +1,5 @@
+"use client";
+
 import { MarqueeWall } from ".";
 
 const photos = [
@@ -12,5 +14,13 @@ const photos = [
 ].map((photo) => ({ ...photo, href: photo.src }));
 
 export function MarqueeWallDemo() {
-  return <MarqueeWall items={photos} label="Photos from the road" className="max-w-4xl" />;
+  return (
+    <MarqueeWall
+      items={photos}
+      label="Photos from the road"
+      className="max-w-4xl"
+      // This example stays where it is. Without it, a picture opens its link.
+      onClick={(event) => event.preventDefault()}
+    />
+  );
 }
