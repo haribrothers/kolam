@@ -8,7 +8,7 @@ export function PostLine({ post }: { post: PostInfo }) {
       <span aria-hidden="true">·</span>
       <time dateTime={post.date}>{formatDate(post.date)}</time>
       <span aria-hidden="true">·</span>
-      <span>{post.readingTime} min read</span>
+      <span dir="auto">{post.readingTime} min read</span>
     </p>
   );
 }
