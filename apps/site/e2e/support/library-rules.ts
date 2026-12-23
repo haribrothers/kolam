@@ -203,6 +203,12 @@ export async function setHidden(opened: Opened, hidden: boolean) {
 /** The fewest changes of brightness in a second that break the rule, and the least that counts. */
 const tooMany = 4;
 const leastChange = 0.1;
+/**
+ * How many patches of any three by three have to change like that to count as light that flashes.
+ * WCAG lets less than a quarter of any 341 by 256 px flash, which is just over two patches: a
+ * letter that bounces through one is movement, not a flash.
+ */
+const leastPatches = 3;
 
 /**
  * Counts changes of brightness: each time a value turns and then moves by a tenth of the whole
@@ -228,8 +234,8 @@ function mostChanges(samples: readonly { at: number; value: number }[], least: n
 
 /**
  * Watches every frame for `ms` and returns what changes brightness more than three times in a
- * second: an element, by its opacity, or a patch of the picture, by its average light. A patch is
- * 100 px wide, so words that travel through it don't count as light that flashes.
+ * second: an element, by its opacity, or a part of the picture, by the average light of patches
+ * 100 px wide. Words that travel through a patch, or fill only one, aren't light that flashes.
  */
 export async function flashes(page: Page, opened: Opened, ms: number): Promise<string[]> {
   const session: CDPSession = await page.context().newCDPSession(page);
@@ -314,16 +320,30 @@ export async function flashes(page: Page, opened: Opened, ms: number): Promise<s
   const [columns, rows] = [libraryViewport.width / 100, libraryViewport.height / 105];
   for (const [index, { name }] of opened.frames.entries()) {
     const [left, top] = [(index % perRow) * 6, Math.floor(index / perRow) * 4];
-    let most = 0;
+    const busy: { x: number; y: number; changes: number }[] = [];
     for (let y = top; y < Math.min(rows, top + 4); y++) {
       for (let x = left; x < Math.min(columns, left + 6); x++) {
         const samples = light.map((row, at) => ({
           at: pictures[at]?.at ?? 0,
           value: row[y * columns + x] ?? 0,
         }));
-        most = Math.max(most, mostChanges(samples, leastChange));
+        const changes = mostChanges(samples, leastChange);
+        if (changes >= tooMany) busy.push({ x, y, changes });
       }
     }
+    // The three by three patches that start at each place around a busy one.
+    const together = busy.flatMap((one) =>
+      [-2, -1, 0].flatMap((dy) =>
+        [-2, -1, 0].map((dx) =>
+          busy.filter(
+            ({ x, y }) =>
+              x >= one.x + dx && x < one.x + dx + 3 && y >= one.y + dy && y < one.y + dy + 3,
+          ),
+        ),
+      ),
+    );
+    const flashing = together.filter((patches) => patches.length >= leastPatches).flat();
+    const most = Math.max(0, ...flashing.map(({ changes }) => changes));
     if (most >= tooMany)
       found.push(`${name}: part of the picture changes brightness ${most}× in a second`);
   }

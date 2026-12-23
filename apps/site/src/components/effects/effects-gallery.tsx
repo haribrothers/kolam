@@ -123,7 +123,10 @@ const cardLabels = (effect: GalleryEffect) => [
   ...depthTags.filter((tag) => effect.tags?.includes(tag)).map(effectTagLabel),
 ];
 
-/** An effect's or a background's card: one link, with its scene as a picture. */
+/**
+ * An effect's or a background's card, with its scene as a picture. Its name is the link and covers
+ * the whole card: a scene may hold links of its own, which can't sit inside another.
+ */
 function EffectCard({
   effect,
   wide,
@@ -142,14 +145,12 @@ function EffectCard({
   const Scene = scene?.Scene;
   return (
     <li className="flex">
-      <Link
-        href={effectHref(effect)}
-        prefetch={false}
+      <div
         data-testid="effect-card"
         data-effect={effect.name}
         data-playing={playing ? "" : undefined}
         {...handlers}
-        className={`${cardStyle} ${focusRing}`}
+        className={`relative ${cardStyle} has-[a:focus-visible]:shadow-focus-ring`}
       >
         <div
           ref={preview}
@@ -169,11 +170,17 @@ function EffectCard({
           </MotionConfig>
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-4">
-          <span className="font-medium text-foreground">{effect.title}</span>
+          <Link
+            href={effectHref(effect)}
+            prefetch={false}
+            className="self-start font-medium text-foreground outline-none after:absolute after:inset-0"
+          >
+            {effect.title}
+          </Link>
           <p className="text-muted-foreground text-sm">{effect.description}</p>
           <CardTags labels={cardLabels(effect)} />
         </div>
-      </Link>
+      </div>
     </li>
   );
 }

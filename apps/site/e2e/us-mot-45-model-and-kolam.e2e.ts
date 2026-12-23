@@ -109,11 +109,11 @@ test.describe("US-MOT-45 Model stage", () => {
     }
   });
 
-  test("nothing it needs comes from another site", async ({ page }) => {
+  test("nothing it needs comes from another site", async ({ page, baseURL }) => {
     const elsewhere: string[] = [];
     page.on("request", (request) => {
       const url = new URL(request.url());
-      if (/^https?:$/.test(url.protocol) && url.hostname !== new URL(page.url()).hostname)
+      if (/^https?:$/.test(url.protocol) && url.hostname !== new URL(baseURL ?? "").hostname)
         elsewhere.push(request.url());
     });
     await openAnimation(page, "/effects/model-stage?light=lamp");

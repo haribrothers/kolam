@@ -119,6 +119,8 @@ test.describe("US-BLK-53 Copy a template's init command and preview it", () => {
     const button = card(page, "store").getByRole("button", {
       name: "Copy npx kolamui init -t store",
     });
+    // A click would scroll it into view, which moves it.
+    await button.scrollIntoViewIfNeeded();
     const before = await button.boundingBox();
     await expect(async () => {
       await button.click();

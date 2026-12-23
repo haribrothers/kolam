@@ -22,14 +22,15 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Data, Animation, Styling, Graphics and Blocks before their phases ship. Blocks
-    // is a link until Templates joins it in a Patterns menu; Studio and Pricing wait too.
-    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components", "Blocks"]);
+    // Staging shows the menus before their phases ship. Blocks and Templates share the Patterns
+    // menu; Studio and Pricing wait.
+    await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
     await expect(mainNav(page).getByRole("button")).toHaveText([
       "Data",
       "Animation",
       "Styling",
       "Graphics",
+      "Patterns",
     ]);
     const search = header(page).getByRole("button", { name: /^Search/ });
     await expect(search).toBeVisible();

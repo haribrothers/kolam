@@ -17,6 +17,8 @@ async function open(page: Page) {
 }
 
 const card = (page: Page, name: string) => page.locator(`[data-effect="${name}"]`);
+/** The card's link, which covers all of it. The scene's own links are out of reach. */
+const cardLink = (page: Page, name: string) => card(page, name).getByRole("link");
 const previews = (page: Page) => page.locator("[data-slot=effect-preview]");
 
 /** Animations under the locator that run and would be seen moving (not one-frame fades). */
@@ -166,7 +168,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await open(page);
     for (const effect of galleryEffects) {
       // The whole card is the link.
-      await expect(card(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
+      await expect(cardLink(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
     }
     await card(page, "marquee").click();
     await expect(page).toHaveURL(/\/effects\/marquee$/);
@@ -334,18 +336,19 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
     const first = card(page, galleryEffects[0]?.name as string);
+    const firstLink = first.getByRole("link");
     // Tab through the page to the first card.
     for (let press = 0; press < 40; press++) {
       await page.keyboard.press("Tab");
-      if (await first.evaluate((element) => element === document.activeElement)) break;
+      if (await firstLink.evaluate((element) => element === document.activeElement)) break;
     }
-    await expect(first).toBeFocused();
+    await expect(firstLink).toBeFocused();
     await expect(first).toHaveAttribute("data-playing", "");
     await expect.poll(() => moving(first)).toBeGreaterThan(0);
 
     await page.keyboard.press("Tab");
     const second = card(page, galleryEffects[1]?.name as string);
-    await expect(second).toBeFocused();
+    await expect(second.getByRole("link")).toBeFocused();
     await expect(second).toHaveAttribute("data-playing", "");
     await expect(first).not.toHaveAttribute("data-playing");
     await expect(first.locator("[data-slot=marquee]")).toHaveAttribute("data-still", "");
@@ -355,7 +358,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
     const marquee = card(page, "marquee");
-    await marquee.focus();
+    await marquee.getByRole("link").focus();
     await expect.poll(() => moving(marquee)).toBeGreaterThan(0);
     await page.evaluate(() => {
       document.querySelector("main")?.style.setProperty("padding-bottom", "400vh");
@@ -388,7 +391,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await open(page);
     await page.waitForLoadState("networkidle");
     await card(page, "marquee").hover();
-    await card(page, "text-shimmer").focus();
+    await cardLink(page, "text-shimmer").focus();
     await page.waitForTimeout(300);
     await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
     await expect.poll(() => moving(page.locator("main"))).toBe(0);
@@ -448,7 +451,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         if (look === "high-contrast") await highContrast(page);
         await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
         await open(page);
-        await card(page, "marquee").focus();
+        await cardLink(page, "marquee").focus();
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations).toEqual([]);
       });
