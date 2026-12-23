@@ -60,6 +60,9 @@ export function frameColumns(slug: string): 1 | 2 | 3 {
 /** What a block's badge says: nothing once it is stable. */
 export type BlockStatus = "internal" | "preview" | "stable";
 
+export const statusOf = ({ status }: Pick<RegistryItem, "status">): BlockStatus =>
+  status === "internal" || status === "preview" ? status : "stable";
+
 export interface Block {
   name: string;
   title: string;
@@ -124,7 +127,7 @@ export function galleryBlocks(items: readonly RegistryItem[]): Block[] {
         topic,
         category,
         categoryLabel: labelOf(category),
-        status: item.status === "internal" || item.status === "preview" ? item.status : "stable",
+        status: statusOf(item),
         thumbnail: text(item.meta.thumbnail),
         rtl: item.meta.rtl === true,
         darkMode: item.meta.darkMode === true,

@@ -101,8 +101,8 @@ function MenuPanel({ pages, current }: { pages: readonly NavPage[]; current?: st
 /**
  * The sticky site header: logo, the Preview chip, Docs, Components, the Data, Animation, Styling,
  * Graphics and Patterns menus, Studio and Pricing, docs search, GitHub, the theme toggle and Open
- * Studio. From 768 to 1023 px search shrinks to an icon and the items that don't fit move into the
- * menu button; below 768 px the row keeps only the logo, a search button and the menu button.
+ * Studio. Under 1280 px search shrinks to an icon, which leaves the menus their room, and from 768 to
+ * 1023 px the items that don't fit move into the menu button; below 768 px the row keeps only the logo, a search button and the menu button.
  */
 export function Header({ nav, openStudio, previewChip }: HeaderProps) {
   const pathname = usePathname() ?? "/";
@@ -162,7 +162,7 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
             type="button"
             onClick={() => openSearch()}
             aria-keyshortcuts="Meta+K Control+K"
-            className={`hidden h-control w-56 items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover lg:inline-flex ${focusRing}`}
+            className={`hidden h-control w-56 items-center gap-2 rounded-control border border-input bg-background px-3 text-muted-foreground text-sm transition-colors duration-(--duration-fast) ease-standard hover:border-input-hover xl:inline-flex ${focusRing}`}
           >
             <Icon name="search" className="shrink-0" />
             <span>Search</span>
@@ -173,7 +173,7 @@ export function Header({ nav, openStudio, previewChip }: HeaderProps) {
             size="icon"
             aria-label="Search"
             aria-keyshortcuts="Meta+K Control+K"
-            className="lg:hidden"
+            className="xl:hidden"
             onClick={() => openSearch()}
           >
             <Icon name="search" />

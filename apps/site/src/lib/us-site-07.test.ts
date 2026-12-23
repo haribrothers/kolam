@@ -82,7 +82,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(header(6)).toContain("Pricing");
   });
 
-  it("shows the data, motion, effects, looks, icon and block pages on staging before their phase ships, and nothing else early", () => {
+  it("shows the data, motion, effects, looks, icon, block and template pages on staging before their phase ships, and nothing else early", () => {
     const early = [
       "Docs",
       "Components",
@@ -90,7 +90,7 @@ describe("US-SITE-07 site header and theme toggle", () => {
       "Animation (Motion, Effects, Backgrounds, Interactions)",
       "Styling (Themes, Looks, Type)",
       "Graphics (Icons, Illustrations, Avatars)",
-      "Blocks",
+      "Patterns (Blocks, Templates)",
     ];
     expect(header(1, "staging")).toEqual(early);
     expect(header(2, "staging")).toEqual(early);
@@ -207,10 +207,10 @@ describe("US-SITE-07 site header and theme toggle", () => {
         expect(currentGroup(path, nav), path).toBeUndefined();
       }
     }
-    // Staging shows the block gallery first, on its own until the templates ship.
+    // Staging shows the block and template galleries first.
     const staging = headerNav({ shippedPhase: 3 }, "staging");
-    expect(link(staging, "Blocks")?.href).toBe("/blocks");
-    expect(link(staging, "Templates")).toBeUndefined();
+    expect(currentGroup("/blocks", staging)).toBe("Patterns");
+    expect(currentGroup("/templates", staging)).toBe("Patterns");
     expect(link(headerNav({ shippedPhase: 3 }), "Blocks")).toBeUndefined();
     const later = headerNav({ shippedPhase: 6 });
     expect(currentGroup("/blocks", later)).toBe("Patterns");

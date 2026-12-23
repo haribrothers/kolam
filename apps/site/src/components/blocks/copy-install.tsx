@@ -22,12 +22,12 @@ function select(node: HTMLElement | null) {
 const copyKeys = () => (/Mac|iPhone|iPad/.test(navigator.platform) ? "⌘C" : "Ctrl+C");
 
 /**
- * Copies the install command. When the clipboard is blocked it selects the command's text
+ * Copies a command. When the clipboard is blocked it selects the command's text
  * instead, and `blocked` names the keys that copy it until the visitor moves on.
  */
-function useInstallCopy(name: string, code: RefObject<HTMLElement | null>) {
+export function useCommandCopy(command: string, code: RefObject<HTMLElement | null>) {
   const [blocked, setBlocked] = useState<string>();
-  const { copied, copy } = useCopy(installCommand(name), () => {
+  const { copied, copy } = useCopy(command, () => {
     select(code.current);
     setBlocked(`Press ${copyKeys()} to copy.`);
   });
@@ -43,7 +43,7 @@ function useInstallCopy(name: string, code: RefObject<HTMLElement | null>) {
 }
 
 /** What a screen reader hears after copying, or when it has to be done by hand. */
-function CopyStatus({ copied, blocked }: { copied: boolean; blocked: string | undefined }) {
+export function CopyStatus({ copied, blocked }: { copied: boolean; blocked: string | undefined }) {
   return (
     <span role="status" className="sr-only">
       {copied ? "Copied" : (blocked ?? "")}
@@ -54,7 +54,7 @@ function CopyStatus({ copied, blocked }: { copied: boolean; blocked: string | un
 /** The install command as a button that copies it: "npx kolamui add hero-02 Copy". */
 export function CopyInstallButton({ name }: { name: string }) {
   const code = useRef<HTMLElement>(null);
-  const { copied, blocked, dismiss, copy } = useInstallCopy(name, code);
+  const { copied, blocked, dismiss, copy } = useCommandCopy(installCommand(name), code);
   return (
     <>
       <Tooltip
@@ -83,7 +83,7 @@ export function CopyInstallButton({ name }: { name: string }) {
  */
 export function CopyInstallIcon({ name }: { name: string }) {
   const code = useRef<HTMLElement>(null);
-  const { copied, blocked, dismiss, copy } = useInstallCopy(name, code);
+  const { copied, blocked, dismiss, copy } = useCommandCopy(installCommand(name), code);
   return (
     <>
       <code
