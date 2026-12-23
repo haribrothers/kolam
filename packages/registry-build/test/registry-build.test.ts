@@ -112,6 +112,34 @@ describe("inlineSystem", () => {
     expect(out.indexOf("focusRing =")).toBeLessThan(out.indexOf("fieldFocus ="));
   });
 
+  it("takes along the module's own constants and the interfaces an import refers to", () => {
+    const system = {
+      clock: [
+        "/** Frames a second. */",
+        "const rate = 60;",
+        "const unused = 1;",
+        "",
+        "/** A clock. */",
+        "export interface Clock {",
+        "  wake(): void;",
+        "}",
+        "",
+        "/** Makes a clock. Nothing here is unused. */",
+        "export const makeClock = (): Clock => ({ wake: () => void rate });",
+        "",
+      ].join("\n"),
+    };
+    const out = inlineSystem(
+      'import { makeClock } from "../../system/clock";\n\nexport const c = makeClock();\n',
+      system,
+    );
+    expect(out).toContain("/** Frames a second. */\nconst rate = 60;");
+    expect(out).toContain("/** A clock. */\nexport interface Clock {\n  wake(): void;\n}");
+    expect(out).toContain("const makeClock = (): Clock =>");
+    // A name that is only in a comment isn't a use.
+    expect(out).not.toContain("const unused");
+  });
+
   it("names a missing system export", () => {
     expect(() =>
       inlineSystem('import { nothing } from "../../system/control";\nexport const s = 1;\n', {

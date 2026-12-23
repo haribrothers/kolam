@@ -19,16 +19,16 @@ function importedNames(statement: string): string[] {
 }
 
 /**
- * The top-level `export const` and `export type` declarations of a system module, each with the
- * comment right above it, keyed by name in source order. Constants lose their `export`; types keep
- * it, so a project can name the type an installed component's props use.
+ * The top-level constants, types and interfaces of a system module, exported or its own, each with
+ * the comment right above it, keyed by name in source order. Constants lose their `export`; types
+ * keep it, so a project can name the type an installed component's props use.
  */
 function declarations(body: string): Map<string, string> {
   const lines = body.split("\n");
   const starts: { name: string; line: number; type: boolean }[] = [];
   lines.forEach((line, i) => {
-    const match = /^export (const|type) (\w+)/.exec(line);
-    if (match) starts.push({ name: match[2] as string, line: i, type: match[1] === "type" });
+    const match = /^(?:export )?(const|type|interface) (\w+)/.exec(line);
+    if (match) starts.push({ name: match[2] as string, line: i, type: match[1] !== "const" });
   });
   const isComment = (line: string | undefined) =>
     line !== undefined && /^\s*(?:\/\*\*|\*|\*\/|\/\/)/.test(line);
@@ -44,6 +44,10 @@ function declarations(body: string): Map<string, string> {
   return found;
 }
 
+/** Code without its comments, whose words can be the same as a declaration's name. */
+const withoutComments = (code: string) =>
+  code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
 /** The declarations a file imports, plus any declaration they refer to, in source order. */
 function pick(all: Map<string, string>, wanted: Iterable<string>, module: string): string {
   const needed = new Set<string>();
@@ -52,8 +56,9 @@ function pick(all: Map<string, string>, wanted: Iterable<string>, module: string
     const code = all.get(name);
     if (code === undefined) throw new Error(`The system module "${module}" has no "${name}".`);
     needed.add(name);
+    const read = withoutComments(code);
     for (const other of all.keys()) {
-      if (other !== name && new RegExp(`\\b${other}\\b`).test(code)) add(other);
+      if (other !== name && new RegExp(`\\b${other}\\b`).test(read)) add(other);
     }
   };
   for (const name of wanted) add(name);
