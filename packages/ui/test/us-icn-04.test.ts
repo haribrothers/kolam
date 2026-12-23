@@ -98,6 +98,8 @@ const drawingsThatArentIcons: Record<string, number> = {
   "kolam-3d/kolam-3d.tsx": 1,
   "badge-swing/badge-swing.tsx": 2,
   "particle-morph/styles.ts": 1,
+  // The kolam line that runs along a helix of pictures.
+  "helix-gallery/helix-gallery.tsx": 1,
 };
 
 const isComponentSource = (file: string) => !/\.(test|demo|states)\.tsx?$/.test(file);
