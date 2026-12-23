@@ -385,6 +385,13 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["pointer"],
   },
   {
+    name: "masonry-grid",
+    title: "Masonry grid",
+    description: "Packed columns that rise in, spring to a new filter and open tile by tile.",
+    family: "carousels",
+    tags: ["pointer"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

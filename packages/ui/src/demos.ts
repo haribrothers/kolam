@@ -106,6 +106,7 @@ import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
 import { MarqueeWallDemo } from "./marquee-wall/marquee-wall.demo";
+import { MasonryGridDemo } from "./masonry-grid/masonry-grid.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
@@ -302,6 +303,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   marker: MarkerDemo,
   marquee: MarqueeDemo,
   "marquee-wall": MarqueeWallDemo,
+  "masonry-grid": MasonryGridDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,

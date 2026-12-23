@@ -494,6 +494,7 @@ export const componentSystem: Record<string, SystemRow> = {
   orbit: { note: "Its tiles are round, or take corners of their own." },
   "marquee-wall": { note: "Its tiles take the corners its radius gives them." },
   "expanding-row": { note: "Its panels take the corners its radius gives them." },
+  "masonry-grid": { note: "Its tiles take the corners its radius gives them." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },
   "edge-glow": { corners: [['[data-card="edge-glow"]', "card"]] },

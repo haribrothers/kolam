@@ -4,6 +4,7 @@ import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
+import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { useEffect, useState } from "react";
@@ -118,6 +119,28 @@ function RowScene(_: SceneProps) {
   );
 }
 
+/** Prints that rise in, then spring together as the shop is filtered. */
+function PrintsScene({ playing }: SceneProps) {
+  const [some, setSome] = useState(false);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => setSome((was) => !was), 2000);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const prints = content.prints.slice(0, 9);
+  return (
+    <div className="absolute inset-0 overflow-hidden p-5">
+      <MasonryGrid
+        items={some ? prints.filter(({ kind }) => kind !== "City") : prints}
+        label="Prints for sale"
+        openOnClick={false}
+        captions="none"
+        gap={8}
+      />
+    </div>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -125,4 +148,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   orbit: { Scene: OrbitScene, plays: 6000 },
   "marquee-wall": { Scene: WallScene, plays: 6000 },
   "expanding-row": { Scene: RowScene, plays: 5000 },
+  "masonry-grid": { Scene: PrintsScene, plays: 6000 },
 };

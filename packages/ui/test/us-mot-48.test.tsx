@@ -63,6 +63,7 @@ const needs: Record<string, Props> = {
   orbit: { items: [{ label: "Mail" }] },
   "marquee-wall": { items: [{ src: "/a.webp", alt: "A" }] },
   "expanding-row": { items: [{ src: "/a.webp", alt: "A", title: "A" }] },
+  "masonry-grid": { items: [{ src: "/a.webp", alt: "A" }] },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

@@ -341,6 +341,7 @@ export function withVariantContent(
 /** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
 export const edgeToEdge: ReadonlySet<string> = new Set([
   "marquee-wall",
+  "masonry-grid",
   "ring-carousel",
   "depth-rail",
   "cover-rail",

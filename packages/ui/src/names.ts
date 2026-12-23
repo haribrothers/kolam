@@ -105,6 +105,7 @@ export const componentNames = [
   "marker",
   "marquee",
   "marquee-wall",
+  "masonry-grid",
   "menubar",
   "message",
   "message-scroller",

@@ -104,6 +104,7 @@ import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
 import { MarqueeWallStates } from "./marquee-wall/marquee-wall.states";
+import { MasonryGridStates } from "./masonry-grid/masonry-grid.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
@@ -300,6 +301,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   marker: MarkerStates,
   marquee: MarqueeStates,
   "marquee-wall": MarqueeWallStates,
+  "masonry-grid": MasonryGridStates,
   menubar: MenubarStates,
   message: MessageStates,
   "message-scroller": MessageScrollerStates,

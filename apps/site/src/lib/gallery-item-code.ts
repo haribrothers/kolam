@@ -50,4 +50,8 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("houses", content.houses),
     fixed: ["items={houses}", 'label="Houses to stay in"'],
   },
+  "masonry-grid": {
+    declarations: list("prints", content.prints),
+    fixed: ["items={prints}", 'label="Prints for sale"'],
+  },
 };
