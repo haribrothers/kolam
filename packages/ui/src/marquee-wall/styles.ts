@@ -4,15 +4,15 @@ import { tv } from "tailwind-variants";
 export const marqueeWallStyles = tv({
   slots: {
     root: "relative isolate h-120 w-full overflow-hidden",
-    // Sizes on the wall are shares of the stage's width. What leans it is a camera of its own.
+    // Sizes on the wall are shares of the stage's width and height. What leans it is a camera of its own.
     stage:
-      "absolute inset-0 overflow-hidden [container-type:inline-size] [mask-composite:intersect] [perspective:1200px]",
+      "absolute inset-0 overflow-hidden [container-type:size] [mask-composite:intersect] [perspective:1200px]",
     camera:
       "group/wall absolute top-1/2 left-1/2 [translate:-50%_-50%] [--wall-side:1] [transform-style:preserve-3d] rtl:[--wall-side:-1] [direction:ltr]",
     // Both ways it is twice as long as what shows; the middle of the first half starts in view.
     slide: "flex w-max [transform-style:preserve-3d] [translate:25%_25%]",
     column: "flex flex-col [transform-style:preserve-3d]",
-    row: "absolute top-1/2 left-1/2 flex w-max [transform-style:preserve-3d]",
+    row: "absolute top-1/2 left-1/2 flex w-max transition-[translate] duration-(--duration-slow) ease-standard [transform-style:preserve-3d] motion-reduce:transition-none",
     tile: [
       "relative block shrink-0 overflow-hidden rounded-(--wall-radius) bg-muted outline-none",
       "transition-[transform,opacity,filter] duration-(--duration-base) ease-standard motion-reduce:transition-none",

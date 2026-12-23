@@ -73,6 +73,19 @@ describe("US-MOT-34 MarqueeWall", () => {
     expect(screen.getAllByRole("link")).toHaveLength(10);
   });
 
+  it("covers the whole height with rows at every moment of the flight", () => {
+    show({ mode: "fly" });
+    const rows = lines().map((line) => {
+      const [, high = "", deep = ""] = line.style.transform.match(/([-\d.]+)cqh, (-?\d+)px/) ?? [];
+      return { part: Math.floor((Number(high) * 1200) / (1200 - Number(deep)) / 25), deep };
+    });
+    // Each quarter of the height has two rows, half a loop apart, so one shows when one is gone.
+    for (const part of [-2, -1, 0, 1])
+      expect(rows.filter((row) => row.part === part)).toHaveLength(2);
+    const parts = rows.map(({ part }) => part);
+    expect(parts.slice(0, 4)).toEqual(parts.slice(4));
+  });
+
   it("leans by tilt, turn and roll", () => {
     show({ tilt: 30, turn: -20, roll: 10 });
     const lean = camera()?.style.transform;

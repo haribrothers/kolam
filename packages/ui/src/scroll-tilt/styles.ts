@@ -6,7 +6,7 @@ export const scrollTiltStyles = tv({
     root: "w-full",
     // The perspective is in the transform itself, so the panel's shadow leans with it.
     panel:
-      "overflow-clip border border-border bg-surface shadow-overlay [--tilt-far:var(--perspective,1000px)] [--tilt-side:1] rtl:[--tilt-side:-1]",
+      "overflow-clip border border-border bg-surface shadow-overlay [--tilt-far:var(--perspective-near,600px)] [--tilt-side:1] rtl:[--tilt-side:-1]",
   },
 });
 

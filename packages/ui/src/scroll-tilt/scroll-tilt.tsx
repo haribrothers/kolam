@@ -10,7 +10,7 @@ import { type ScrollTiltProps, scrollTiltStyles } from "./styles";
 
 /**
  * A panel that lies back as it scrolls into view and stands upright by the time it reaches the
- * middle of it, seen from `--perspective`. Only `transform` and `opacity` change. With reduced
+ * middle of it, seen from close by, at `--perspective-near`. Only `transform` and `opacity` change. With reduced
  * motion it is upright all the time.
  */
 export function ScrollTilt(props: ScrollTiltProps) {
@@ -35,8 +35,13 @@ export function ScrollTilt(props: ScrollTiltProps) {
     if (!track || !node || still) return;
     const least = Math.min(1, Math.max(0, 1 - fade));
     // 1 as it comes in, 0 upright and -1 as it goes out at the top.
-    const look = (lean: number): Keyframe => ({
-      transform: `perspective(var(--tilt-far)) rotateX(${angle * lean}deg) rotateY(calc(${turn * lean}deg * var(--tilt-side))) scale(${1 - (1 - scale) * Math.abs(lean)})`,
+    // Seen from close by, the edge that leans toward the viewer would grow wider than the panel's
+    // place, so the panel goes back until that edge is as far off as the page.
+    const back = (height: number, lean: number) =>
+      Math.sin((Math.abs(angle * lean) * Math.PI) / 180) * (height / 2) +
+      Math.sin((Math.abs(turn * lean) * Math.PI) / 180) * (node.offsetWidth / 2);
+    const look = (height: number, lean: number): Keyframe => ({
+      transform: `perspective(var(--tilt-far)) translateZ(${-back(height, lean).toFixed(1)}px) rotateX(${angle * lean}deg) rotateY(calc(${turn * lean}deg * var(--tilt-side))) scale(${1 - (1 - scale) * Math.abs(lean)})`,
       opacity: 1 - (1 - least) * Math.abs(lean),
     });
     return playOnScroll(track, ({ view, track: height, at }) => {
@@ -45,11 +50,11 @@ export function ScrollTilt(props: ScrollTiltProps) {
         [
           node,
           [
-            { offset: 0, ...look(1) },
+            { offset: 0, ...look(height, 1) },
             // Only once enough of it shows to be seen standing up.
-            { offset: middle * 0.35, ...look(1) },
-            { offset: middle, ...look(0) },
-            { offset: 1, ...look(leave ? -1 : 0) },
+            { offset: middle * 0.35, ...look(height, 1) },
+            { offset: middle, ...look(height, 0) },
+            { offset: 1, ...look(height, leave ? -1 : 0) },
           ],
         ],
       ];

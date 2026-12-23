@@ -132,8 +132,8 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
   orbit: (values) => (
     <Orbit
       {...values}
-      // On a line that crosses itself, seven never meet where eight would.
-      items={values.path === "sikku" || values.path === "lotus" ? tools.slice(0, 7) : tools}
+      // A line that crosses itself has room for one fewer.
+      items={values.path === "sikku" ? tools.slice(0, 7) : tools}
       label="Works with"
       center={<Mark className="size-16" />}
     />

@@ -28,7 +28,9 @@ const upright = /rotateX\(0deg\).*scale\(1\)/;
 describe("US-MOT-36 ScrollTilt", () => {
   it("leans back 20° as it comes in, and is upright in the middle of the view", () => {
     show();
-    expect(frames()[0]?.transform).toContain("perspective(var(--tilt-far)) rotateX(20deg)");
+    expect(frames()[0]?.transform).toMatch(
+      /^perspective\(var\(--tilt-far\)\) translateZ\(-[\d.]+px\) rotateX\(20deg\)/,
+    );
     expect(frames()[2]?.offset).toBeCloseTo(0.5);
     expect(frames()[2]?.transform).toMatch(upright);
   });

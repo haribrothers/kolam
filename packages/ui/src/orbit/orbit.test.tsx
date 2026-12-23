@@ -5,6 +5,7 @@ import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { Orbit, type OrbitProps } from ".";
 import { orbitPresets } from "./presets";
+import { orbitPaths } from "./styles";
 
 afterEach(() => observeScreen.reset());
 
@@ -87,6 +88,41 @@ describe("US-MOT-34 Orbit", () => {
     expect(Number(back?.style.opacity)).toBeLessThan(Number(front?.style.opacity));
     expect(Number(back?.style.zIndex)).toBeLessThan(500);
     expect(Number(front?.style.zIndex)).toBeGreaterThan(500);
+  });
+
+  it("draws a lotus of eight equal petals, evenly round the middle and clear of it", () => {
+    const ends = [...orbitPaths.lotus.matchAll(/([\d.]+) ([\d.]+)(?=C|Z)/g)].map(([, x, y]) => ({
+      far: Math.hypot(Number(x) - 16, Number(y) - 16) / 14,
+      way: (Math.atan2(Number(y) - 16, Number(x) - 16) * 180) / Math.PI,
+    }));
+    const tips = ends.filter(({ far }) => far > 0.9);
+    expect(tips).toHaveLength(8);
+    for (const { far, way } of tips) {
+      expect(far).toBeCloseTo(1, 1);
+      expect(Math.abs(way / 45 - Math.round(way / 45))).toBeLessThan(0.01);
+    }
+    expect(Math.min(...ends.map(({ far }) => far))).toBeCloseTo(0.5, 1);
+  });
+
+  it("leaves a gap where evenly spaced items would meet at a crossing", () => {
+    // A figure of eight, in the middle of which items half a loop apart would meet.
+    const svg = SVGElement.prototype as unknown as Record<string, unknown>;
+    svg.getTotalLength = () => 1;
+    svg.getPointAtLength = (at: number) => ({
+      x: Math.sin(at * Math.PI * 2),
+      y: Math.sin(at * Math.PI * 4) / 2,
+    });
+    show({ path: "M0 0C1 1 1 -1 0 0C-1 1 -1 -1 0 0", radius: 200, itemSize: 40, tilt: 0 });
+    // Evenly spaced, the first and the third would both be in the very middle now.
+    const width = 2 * 200 + 40 + 8;
+    const at = spots().map((place) =>
+      [...place.matchAll(/([\d.]+)cqw/g)].map(([, share]) => (Number(share) / 100) * width),
+    );
+    for (const [one, [x = 0, y = 0]] of at.entries())
+      for (const [left = 0, top = 0] of at.slice(one + 1))
+        expect(Math.hypot(x - left, y - top)).toBeGreaterThan(40);
+    delete svg.getTotalLength;
+    delete svg.getPointAtLength;
   });
 
   it("takes a path of the developer's own", () => {

@@ -52,6 +52,8 @@ const measure = (path: string): readonly Point[] => {
     return [x, y];
   });
   if (!box) return points;
+  // Kolam's own paths know their middle; a path of the Dev's own is set in the middle of its box.
+  if (path in orbitPaths) return points.map(([x, y]) => [(x - 16) / 14, (y - 16) / 14]);
   const [xs, ys] = [points.map(([x]) => x), points.map(([, y]) => y)];
   const [left, right, top, bottom] = [
     Math.min(...xs),
@@ -61,6 +63,26 @@ const measure = (path: string): readonly Point[] => {
   ];
   const half = Math.max(right - left, bottom - top) / 2 || 1;
   return points.map(([x, y]) => [(x - (left + right) / 2) / half, (y - (top + bottom) / 2) / half]);
+};
+
+/**
+ * How many equal steps to divide a path into for `count` items `size` wide, so that two never meet
+ * where the line crosses itself or comes near itself: one or two more than there are items, which
+ * leaves a gap, where that keeps them further apart.
+ */
+const stepsFor = (points: readonly Point[], count: number, size: number) => {
+  let [best, most] = [count, 0];
+  for (const steps of [count, count + 1, count + 2]) {
+    let least = Number.POSITIVE_INFINITY;
+    for (let apart = 1; apart < count; apart++)
+      for (const [at, [x, y]] of points.entries()) {
+        const other = points[Math.round(at + (apart * points.length) / steps) % points.length];
+        if (other) least = Math.min(least, Math.hypot(x - other[0], y - other[1]));
+      }
+    if (least > most) [best, most] = [steps, least];
+    if (least >= size) return steps;
+  }
+  return best;
 };
 
 const wrap = (share: number) => share - Math.floor(share);
@@ -113,12 +135,15 @@ export function Orbit(props: OrbitProps) {
 
   // On two rings, the shorter inner one takes about a third of the items.
   const inside = rings === 2 ? Math.max(1, Math.round((items.length * inner) / (1 + inner))) : 0;
+  const outside = Math.max(1, items.length - inside);
+  const line = useRef<{ path: string; points: readonly Point[] }>({ path: "", points: [] });
+  /** The steps the inner and the outer ring are divided into. */
+  const steps = useRef<readonly [number, number]>([inside, outside]);
+  const spaced = useRef("");
   const ringOf = (at: number) =>
     at < inside
-      ? { size: inner, share: at / inside, way: -1 }
-      : { size: 1, share: (at - inside) / Math.max(1, items.length - inside), way: 1 };
-
-  const line = useRef<{ path: string; points: readonly Point[] }>({ path: "", points: [] });
+      ? { size: inner, share: at / steps.current[0], way: -1 }
+      : { size: 1, share: (at - inside) / steps.current[1], way: 1 };
   /** Where a place on the path is, in px from the middle, and how far back it is, 0 to 1. */
   const spot = (share: number, size: number) => {
     const { points } = line.current;
@@ -134,7 +159,6 @@ export function Orbit(props: OrbitProps) {
 
   const own = useRef({ phase: 0, speed: 0, turn: 0, hand: false, last: 0, frame: 0 }).current;
   const draw = () => {
-    if (line.current.path !== path) line.current = { path, points: measure(path) };
     for (const [at, place] of places.current.slice(0, items.length).entries()) {
       if (!place) continue;
       const { size, share, way } = ringOf(at);
@@ -184,6 +208,17 @@ export function Orbit(props: OrbitProps) {
   useLayoutEffect(() => {
     base.current = tokenMs(root.current, "--duration-ambient", 12000);
     if (still) Object.assign(own, { phase: 0, speed: 0, turn: 0 });
+    if (line.current.path !== path) line.current = { path, points: measure(path) };
+    // On a circle or an ellipse, evenly spaced is as far apart as the items can be.
+    const spread = (count: number, size: number) =>
+      path === "circle" || oval
+        ? count
+        : stepsFor(line.current.points, count, (itemSize + 6) / (radius * size));
+    const fits = [path, items.length, inside, itemSize, radius].join(" ");
+    if (spaced.current !== fits) {
+      spaced.current = fits;
+      steps.current = [spread(inside, inner), spread(outside, 1)];
+    }
     draw();
     // A path that isn't round is drawn through the points it was measured at.
     for (const [at, node] of lines.current.entries()) {
@@ -304,7 +339,7 @@ export function Orbit(props: OrbitProps) {
           const by = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
           if (!by || still) return;
           event.preventDefault();
-          own.turn += by / Math.max(1, items.length - inside);
+          own.turn += by / steps.current[1];
           wake();
         }}
         onFocus={(event) => {

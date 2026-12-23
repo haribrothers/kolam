@@ -19,15 +19,26 @@ import {
 const paces = [0.1, -0.55, 0.6, -0.3, 0.8, -0.7, 0.35, -0.1];
 /** fly: rows on their way at once, and how far off they start and how near they end, in px. */
 const rows = 8;
-const [far, near] = [-2400, 620];
+const [far, near] = [-1500, 500];
+/**
+ * fly: how far from the middle each row passes, in shares of the wall's height. Four rows on end
+ * cover all of it, and the next four follow half a loop behind them, so no part is ever empty. A
+ * row and the one just ahead of it are apart, so neither hides the other.
+ */
+const passes = [-38, 13, -13, 38];
 /** How far the wall leans toward the pointer, in degrees. */
 const leans = 9;
 
-/** fly: a row part of the way to the viewer. They pass over and under by turns. */
+/**
+ * fly: a row part of the way to the viewer. Far rows start further out than they pass, as distance
+ * draws them toward the middle.
+ */
 const onItsWay = (row: number, share: number) => {
-  const seen = Math.min(1, share / 0.36, (1 - share) / 0.1);
+  const seen = Math.min(1, share / 0.16, (1 - share) / 0.1);
+  const pass = (passes[row % 4] ?? 0) * (1.9 - 1.2 * share);
+  const aside = (row + Math.floor(row / 4)) % 2 ? 3 : -3;
   return {
-    transform: `translate(-50%, -50%) translate3d(${row % 4 < 2 ? 0 : -22}%, ${row % 2 ? 88 : -88}%, ${Math.round(far + (near - far) * share)}px)`,
+    transform: `translate(-50%, -50%) translate3d(${aside}%, ${pass.toFixed(2)}cqh, ${Math.round(far + (near - far) * share)}px)`,
     opacity: Math.max(0, seen).toFixed(3),
   };
 };
@@ -94,12 +105,12 @@ export function MarqueeWall(props: MarqueeWallProps) {
     };
     const lines = box.querySelectorAll("[data-line]");
     if (flies) {
-      const steps = [0, 0.36, 0.9, 1];
+      const steps = [0, 0.16, 0.9, 1];
       for (const [row, line] of lines.entries())
         play(
           line,
           steps.map((offset) => ({ offset, ...onItsWay(row, offset) })),
-          each * rows * 0.4,
+          each * rows * 0.32,
           row / rows,
         );
     } else {
@@ -187,10 +198,12 @@ export function MarqueeWall(props: MarqueeWallProps) {
     };
     if (flies) {
       // Every row keeps its place behind the others.
+      // The tile comes to the middle, as the ends of a row this near are out of the wall.
+      line.style.translate = `${line.offsetWidth / 2 - tile.offsetLeft - tile.offsetWidth / 2}px 0`;
       const lines = [...(camera.current?.querySelectorAll("[data-line]") ?? [])];
       const own = lines.indexOf(line);
       for (const [row, other] of lines.entries())
-        toward(other, () => (0.72 + (row - own) / rows + 1) % 1);
+        toward(other, () => (0.75 + (row - own) / rows + 1) % 1);
     } else {
       const slide = line.parentElement;
       const column = slide ? [...slide.children].indexOf(line) : 0;
@@ -330,6 +343,7 @@ export function MarqueeWall(props: MarqueeWallProps) {
         rest.onBlur?.(event);
         if (!event.currentTarget.contains(event.relatedTarget))
           setHeld((was) => ({ ...was, focus: false }));
+        event.target.closest<HTMLElement>("[data-line]")?.style.removeProperty("translate");
       }}
     >
       <div
@@ -364,7 +378,11 @@ export function MarqueeWall(props: MarqueeWallProps) {
                 className={styles.row()}
                 style={{ gap, ...onItsWay(row, row / rows) }}
               >
-                {count(wide).map((at) => tile(row, at, true, `${row} ${at}`))}
+                {/* Far off a row looks half as wide, so it goes on past both ends of the wall. */}
+                {count(wide * 2).map((at) => {
+                  const own = at - Math.floor(wide / 2);
+                  return tile(row, own + most * wide, own >= 0 && own < wide, `${row} ${at}`);
+                })}
               </div>
             ))
           ) : (

@@ -17,7 +17,9 @@ export const orbitPresets = {
   "lotus-pond": {
     path: "lotus",
     radius: 210,
-    itemSize: 48,
+    itemSize: 44,
+    // Upright, so its petals point up, down and to the sides.
+    tilt: 0,
     speed: 0.5,
     direction: "anticlockwise",
   },
