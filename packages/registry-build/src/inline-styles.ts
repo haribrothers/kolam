@@ -113,6 +113,9 @@ const itemImport = /(\bfrom\s+)(["'])\.\.\/([a-z0-9-]+)\2/g;
  */
 const libImport = /(\bfrom\s+)(["'])(?:\.\.\/)+(?:lib\/)?([a-z0-9-]+)\/\3\2/g;
 
+/** An import of one file of a lib item that is a folder, such as `from "../../lib/shop/cart"`. */
+const libFolderImport = /(\bfrom\s+)(["'])(?:\.\.\/)+lib\/([a-z0-9-]+)\/(?!\3\2)([a-z0-9-]+)\2/g;
+
 /** The folder a lib item installs into when its item.json sets `target`. */
 export type LibTarget = "components" | "hooks" | "ui";
 
@@ -126,8 +129,9 @@ const libTargetFolders: Record<LibTarget, string> = {
  * Points imports of other items at their installed folders, which the CLI then rewrites to the
  * project's aliases: components (`../label`) at `@/components/ui/label` and lib modules
  * (`../../lib/recurrence/recurrence`) at `@/lib/recurrence`, or at the folder their `target`
- * names (`libTargets`), such as `@/components/ui/icon` for the icon item. Every imported item must
- * be in `uses`.
+ * names (`libTargets`), such as `@/components/ui/icon` for the icon item. A lib item that is a
+ * folder keeps its files apart: `../../lib/shop/cart` is `@/lib/shop/cart`. Every imported item
+ * must be in `uses`.
  */
 export function linkItemImports(
   source: string,
@@ -139,13 +143,22 @@ export function linkItemImports(
       throw new Error(`${item.name} imports ${path}; add "${used}" to uses in its item.json.`);
     }
   };
+  const folderOf = (used: string) => {
+    const target = libTargets[used];
+    return target ? libTargetFolders[target] : "@/lib";
+  };
   return source
     .replace(libImport, (match, keyword: string, quote: string, used: string) => {
       check(used, match.slice(keyword.length + 1, -1));
-      const target = libTargets[used];
-      const folder = target ? libTargetFolders[target] : "@/lib";
-      return `${keyword}${quote}${folder}/${used}${quote}`;
+      return `${keyword}${quote}${folderOf(used)}/${used}${quote}`;
     })
+    .replace(
+      libFolderImport,
+      (match, keyword: string, quote: string, used: string, file: string) => {
+        check(used, match.slice(keyword.length + 1, -1));
+        return `${keyword}${quote}${folderOf(used)}/${used}/${file}${quote}`;
+      },
+    )
     .replace(itemImport, (_match, keyword: string, quote: string, used: string) => {
       check(used, `../${used}`);
       return `${keyword}${quote}@/components/ui/${used}${quote}`;
@@ -190,7 +203,11 @@ export function linkBlockImports(
 const blockSiblingImport = /(\bfrom\s+)(["'])\.\.\/(?!src\/|lib\/)([a-z0-9-]+)\/[a-z0-9.-]+\2/g;
 const siblingMark = "\u0000sibling\u0000";
 
-function linkOwnImports(
+/**
+ * Points a lib module's imports at the installed items, as `linkBlockImports` does for a block's: a
+ * lib with React components may be built from core ones (`../../src/button`).
+ */
+export function linkOwnImports(
   source: string,
   item: { name: string; uses?: string[] },
   libTargets: Readonly<Record<string, LibTarget>>,

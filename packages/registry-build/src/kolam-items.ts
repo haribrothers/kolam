@@ -1,4 +1,4 @@
-import { mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { RegistryManifest } from "@kolamui/schema";
 import { blockMarkdown } from "./block-markdown.ts";
@@ -11,6 +11,7 @@ import {
   type LibTarget,
   linkBlockImports,
   linkItemImports,
+  linkOwnImports,
   tidyImports,
 } from "./inline-styles.ts";
 import { type ItemPackages, librariesFor, packagesThroughUses } from "./libraries.ts";
@@ -176,8 +177,35 @@ async function writeDocs(
   return { docs: file };
 }
 
+/**
+ * The photos an item ships: the project's public folder each set installs into, and its folder in
+ * `packages/kits/assets`, such as `{ "images/shop": "shop" }`. Only the files right in that folder
+ * go along, their licence included, so a folder inside it can belong to another item.
+ */
+type ItemAssets = Record<string, string>;
+
+/** Copies an item's photos into the source project and returns the entry of `files` for them. */
+async function writeAssets(
+  assetsDir: string,
+  outDir: string,
+  item: { name: string; assets?: ItemAssets },
+): Promise<{ path: string; target: "public" }[]> {
+  if (!item.assets) return [];
+  const root = path.join("registry/public", item.name);
+  for (const [to, from] of Object.entries(item.assets)) {
+    const source = path.join(assetsDir, from);
+    await mkdir(path.join(outDir, root, to), { recursive: true });
+    for (const entry of await readdir(source, { withFileTypes: true })) {
+      if (!entry.isFile() || entry.name.startsWith(".")) continue;
+      await copyFile(path.join(source, entry.name), path.join(outDir, root, to, entry.name));
+    }
+  }
+  return [{ path: `${root}/**/*`, target: "public" }];
+}
+
 interface LibItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "lib";
+  assets?: ItemAssets;
   /** The alias folder the module installs into instead of `lib`, such as `components`. */
   target?: LibTarget;
 }
@@ -204,7 +232,8 @@ async function readLibTargets(libDir: string): Promise<Record<string, LibTarget>
  * Turns the lib folders (`packages/ui/lib/<name>/`, holding `item.json` and `<name>.ts`, or
  * `<name>.tsx` for a module with React components) into lib items: plain modules with no
  * primitive, installed into the project's lib folder, or the folder `target` names. What they
- * import from the shared system is put into the file, as it is for a component.
+ * import from the shared system is put into the file, as it is for a component. A folder with no
+ * file of its own name is a lib of several modules, which install together as `lib/<name>/`.
  */
 async function writeLibItems(
   libDir: string,
@@ -219,6 +248,7 @@ async function writeLibItems(
     return [];
   }
   const items: RegistryManifest["items"] = [];
+  const assetsDir = path.join(libDir, "../../kits/assets");
   for (const name of names) {
     const folder = path.join(libDir, name);
     if (!(await stat(folder)).isDirectory()) continue;
@@ -229,14 +259,20 @@ async function writeLibItems(
     if (item.kind !== "lib") {
       throw new Error(`${folder}/item.json has kind ${item.kind}; items in lib/ are kind lib.`);
     }
-    const file = (await exists(path.join(folder, `${name}.tsx`))) ? `${name}.tsx` : `${name}.ts`;
-    const target = `registry/lib/${file}`;
-    const source = await readFile(path.join(folder, file), "utf8");
-    await mkdir(path.join(outDir, "registry/lib"), { recursive: true });
-    await writeFile(
-      path.join(outDir, target),
-      tidyImports(linkItemImports(inlineSystem(source, system), item, libTargets)),
-    );
+    const single = [`${name}.tsx`, `${name}.ts`];
+    const modules = (await readdir(folder)).filter(isInstalled).sort();
+    const own = single.find((file) => modules.includes(file));
+    // The files of a folder keep its name, since the glob's own folder is left out of their paths.
+    const written = own ? "registry/lib" : `registry/folders/${name}/${name}`;
+    await mkdir(path.join(outDir, written), { recursive: true });
+    for (const file of own ? [own] : modules) {
+      const source = await readFile(path.join(folder, file), "utf8");
+      await writeFile(
+        path.join(outDir, written, file),
+        tidyImports(linkOwnImports(inlineSystem(source, system), item, libTargets)),
+      );
+    }
+    const target = own ? `${written}/${own}` : `registry/folders/${name}/**/*`;
     items.push({
       name: item.name,
       kind: "lib",
@@ -246,7 +282,10 @@ async function writeLibItems(
       ...(item.summary ? { summary: item.summary } : {}),
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
-      files: [item.target ? { path: target, target: item.target } : target],
+      files: [
+        item.target ? { path: target, target: item.target } : target,
+        ...(await writeAssets(assetsDir, outDir, item)),
+      ],
     });
   }
   return items;
@@ -254,6 +293,7 @@ async function writeLibItems(
 
 interface BlockItemJson extends Omit<ComponentItemJson, "kind" | "primitivePackages"> {
   kind: "block";
+  assets?: ItemAssets;
 }
 
 /**
@@ -294,9 +334,7 @@ async function writeBlockItems(
       );
     }
     if (item.meta?.category === "ai") checkAiUses(item, names, others);
-    const files = (await readdir(folder))
-      .filter((file) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file))
-      .sort();
+    const files = (await readdir(folder)).filter(isInstalled).sort();
     await mkdir(path.join(outDir, "registry/blocks", name), { recursive: true });
     const installed: { name: string; code: string }[] = [];
     for (const file of files) {
@@ -337,7 +375,10 @@ async function writeBlockItems(
       ...(item.summary ? { summary: item.summary } : {}),
       ...(item.packages?.length ? { packages: [...item.packages].sort() } : {}),
       ...(item.uses?.length ? { uses: [...item.uses].sort() } : {}),
-      files: [`registry/blocks/${name}/*`],
+      files: [
+        `registry/blocks/${name}/*`,
+        ...(await writeAssets(path.join(blocksDir, "../../kits/assets"), outDir, item)),
+      ],
       ...docsFile,
       ...(item.meta && Object.keys(item.meta).length > 0 ? { meta: item.meta } : {}),
     });
@@ -365,6 +406,9 @@ export function checkAiUses(
     }
   }
 }
+
+/** A module that installs: TypeScript, and not a test. */
+const isInstalled = (file: string) => /\.tsx?$/.test(file) && !/\.test\.tsx?$/.test(file);
 
 async function exists(file: string): Promise<boolean> {
   return stat(file).then(
