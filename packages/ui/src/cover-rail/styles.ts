@@ -7,7 +7,7 @@ export const coverRailStyles = tv({
     root: "relative isolate flex w-full flex-col items-center gap-4",
     stage: "group/rail relative w-full touch-pan-y select-none overflow-hidden outline-none",
     rail: "absolute left-1/2 [transform-style:preserve-3d]",
-    card: "absolute top-0 left-0 rounded-(--cover-radius) outline-none will-change-transform group-focus-visible/rail:data-front:shadow-focus-ring",
+    card: "absolute top-0 left-0 rounded-(--cover-radius) outline-none [transform-style:preserve-3d] will-change-transform group-focus-visible/rail:data-front:shadow-focus-ring",
     strip: "absolute overflow-hidden will-change-transform",
     face: "relative overflow-hidden rounded-(--cover-radius) border border-border bg-muted",
     image: "pointer-events-none block size-full object-cover",
