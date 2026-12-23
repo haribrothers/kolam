@@ -108,6 +108,7 @@ import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
 import { MonsoonBoltDemo } from "./monsoon-bolt/monsoon-bolt.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
+import { NavPillDemo } from "./nav-pill/nav-pill.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
 import { NumberRollDemo } from "./number-roll/number-roll.demo";
@@ -298,6 +299,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   meter: MeterDemo,
   "monsoon-bolt": MonsoonBoltDemo,
   "native-select": NativeSelectDemo,
+  "nav-pill": NavPillDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
   "number-roll": NumberRollDemo,

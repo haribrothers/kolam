@@ -662,6 +662,12 @@ export const galleryEffects: GalleryEffect[] = [
     description: "Light that runs along the lines between your product and its integrations.",
     family: "showpieces",
   },
+  {
+    name: "nav-pill",
+    title: "Nav pill",
+    description: "Header links with a pill that slides, fills or flows to the one you point at.",
+    family: "navigation",
+  },
 ];
 
 /** The cards of one page. Component effects have cards of their own on Interactions. */

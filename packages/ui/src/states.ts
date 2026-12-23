@@ -106,6 +106,7 @@ import { MessageScrollerStates } from "./message-scroller/message-scroller.state
 import { MeterStates } from "./meter/meter.states";
 import { MonsoonBoltStates } from "./monsoon-bolt/monsoon-bolt.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
+import { NavPillStates } from "./nav-pill/nav-pill.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
 import { NumberRollStates } from "./number-roll/number-roll.states";
@@ -296,6 +297,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   meter: MeterStates,
   "monsoon-bolt": MonsoonBoltStates,
   "native-select": NativeSelectStates,
+  "nav-pill": NavPillStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
   "number-roll": NumberRollStates,

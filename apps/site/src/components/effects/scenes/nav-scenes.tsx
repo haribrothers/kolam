@@ -1,0 +1,109 @@
+"use client";
+
+import { NavPill } from "@internal/ui/components/nav-pill";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
+import * as content from "../../../lib/nav-content";
+import type { GalleryScene, SceneProps } from "./scenes";
+
+/** The navigation and pointer effects in small product scenes. Each uses the effect's own component. */
+
+const { photo } = content;
+
+const eventAt = (type: string, x: number, y: number, to?: Element) =>
+  new PointerEvent(type, {
+    bubbles: true,
+    clientX: x,
+    clientY: y,
+    pointerType: "mouse",
+    relatedTarget: to ?? null,
+  });
+
+/**
+ * Moves a make-believe pointer over the scene, since it takes no real one: `path` gives its place,
+ * as shares of the element `selector` finds, for a time from 0 to 1. At rest it stays where the
+ * path ends. What it says stays inside the scene, so the gallery's card doesn't take it for a
+ * pointer of its own.
+ */
+function useWander(
+  scene: RefObject<HTMLElement | null>,
+  selector: string,
+  playing: boolean,
+  path: (time: number) => readonly [number, number],
+  lasts: number,
+) {
+  const way = useRef(path);
+  useEffect(() => {
+    const root = scene.current;
+    if (!root) return;
+    let over: Element | undefined;
+    const go = (time: number) => {
+      const target = root.querySelector(selector);
+      if (!target) return;
+      const box = target.getBoundingClientRect();
+      const [sx, sy] = way.current(time);
+      const [x, y] = [box.left + box.width * sx, box.top + box.height * sy];
+      const under = [...target.querySelectorAll("a, li")].find((one) => {
+        const spot = one.getBoundingClientRect();
+        return x >= spot.left && x <= spot.right && y >= spot.top && y <= spot.bottom;
+      });
+      const next = under ?? target;
+      if (next !== over) {
+        over?.dispatchEvent(eventAt("pointerout", x, y, next));
+        next.dispatchEvent(eventAt("pointerover", x, y, over ?? root));
+        over = next;
+      }
+      next.dispatchEvent(eventAt("pointermove", x, y));
+    };
+    const stay = (event: Event) => event.stopPropagation();
+    const kinds = ["pointerout", "pointerover", "pointermove"];
+    for (const kind of kinds) root.addEventListener(kind, stay);
+    let frame = 0;
+    let began: number | undefined;
+    const step = (now: number) => {
+      began ??= now;
+      const time = Math.min(1, (now - began) / lasts);
+      go(time);
+      if (time < 1) frame = requestAnimationFrame(step);
+    };
+    if (playing) frame = requestAnimationFrame(step);
+    else go(1);
+    return () => {
+      cancelAnimationFrame(frame);
+      for (const kind of kinds) root.removeEventListener(kind, stay);
+    };
+  }, [scene, selector, playing, lasts]);
+}
+
+function Stage({ box, children }: { box?: RefObject<HTMLDivElement | null>; children: ReactNode }) {
+  return (
+    <div ref={box} className="absolute inset-0 grid place-items-center p-4">
+      {children}
+    </div>
+  );
+}
+
+/** A guest house's header over its photo. */
+function NavPillScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement>(null);
+  useWander(
+    box,
+    "[data-slot=nav-pill] ul",
+    playing,
+    (time) => [0.12 + 0.52 * Math.min(1, Math.sin(time * Math.PI * 0.86) * 1.5), 0.5],
+    3200,
+  );
+  return (
+    <Stage box={box}>
+      <img
+        src={photo(content.house.image)}
+        alt=""
+        className="absolute inset-0 size-full object-cover"
+      />
+      <NavPill label="Banyan House" size="sm" collapse="never" links={content.pages} />
+    </Stage>
+  );
+}
+
+export const navScenes: Readonly<Record<string, GalleryScene>> = {
+  "nav-pill": { Scene: NavPillScene, plays: 3200 },
+};

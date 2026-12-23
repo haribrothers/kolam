@@ -79,6 +79,7 @@
     "./side-hover-looks": "./src/side-hover/looks.ts",
     "./card-peel-looks": "./src/card-peel/looks.ts",
     "./folder-open-looks": "./src/folder-open/looks.ts",
+    "./nav-pill-looks": "./src/nav-pill/looks.ts",
     "./frames": "./src/frames.ts",
     "./shadcn-coverage.json": "./shadcn-coverage.json"
   },

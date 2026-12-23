@@ -80,6 +80,7 @@ import type { ControlValues } from "@/lib/live-playground/controls";
 import { cardSamples } from "./card-samples";
 import { feedbackSamples } from "./feedback-samples";
 import { interactionSamples } from "./interaction-samples";
+import { navSamples } from "./nav-samples";
 import { textSamples } from "./text-samples";
 import { Wordmark, WordmarkGlyph } from "./wordmarks";
 
@@ -272,6 +273,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   ...cardSamples,
   ...feedbackSamples,
   ...interactionSamples,
+  ...navSamples,
   ...textSamples,
   "beam-lines": (values) => <Joined values={values} />,
   "colour-wash": behindHero(ColourWash),

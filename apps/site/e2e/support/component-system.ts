@@ -487,6 +487,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "tilt-card": { corners: [[`${s("tilt-card")} ${s("card")}`, "card"]] },
   "foil-card": { note: "Takes the corners its radius gives it." },
   "flip-card": { corners: [[`${s("flip-card")} ${s("card")}`, "card"]] },
+  "nav-pill": { note: "The bar, its links and its pill are fully rounded." },
   "card-deck": { note: "Its cards keep their own corners." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },

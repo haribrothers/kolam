@@ -30,6 +30,7 @@ import { controlsByCell, controlsByEffect } from "@internal/ui/interactive-grid-
 import { controlsByStyle as flowControls } from "@internal/ui/kolam-flow-looks";
 import { controlsByStyle as ringControls } from "@internal/ui/lamp-rings-looks";
 import { controlsByStyle as corridorControls } from "@internal/ui/light-corridor-looks";
+import { controlsByStyle as navPillControls } from "@internal/ui/nav-pill-looks";
 import {
   controlsByShape as gridControls,
   scanControls as gridScanControls,
@@ -115,6 +116,11 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
       crumple: ["style", "collapse"],
       tear: ["style", "collapse"],
     },
+  },
+  "nav-pill": {
+    prop: "style",
+    presets: { pill: "river-stone", fill: "shop-shutter", gooey: "ghee-drop" },
+    controls: navPillControls,
   },
   fluid: {
     prop: "look",

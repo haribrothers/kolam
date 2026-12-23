@@ -37,6 +37,7 @@ const needs: Record<string, Props> = {
   "side-hover": { children: "Image", content: "Caption" },
   "glow-card": { children: "Card" },
   marquee: { children: "Item" },
+  "nav-pill": { links: [{ label: "Stays", href: "#stays" }] },
   "number-roll": { value: 12840 },
   "text-shimmer": { children: "Text" },
   typewriter: { text: "Text" },

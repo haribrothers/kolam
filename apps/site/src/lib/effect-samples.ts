@@ -1,6 +1,7 @@
 import { cardCode, stickerCode } from "./card-code.ts";
 import { type CodeSource, componentName } from "./live-playground/code.ts";
 import type { ControlValues, PlaygroundControl } from "./live-playground/controls.ts";
+import { navCode } from "./nav-code.ts";
 
 /**
  * What an effect's playground writes around its controls: sample content and props every copy
@@ -245,6 +246,7 @@ const words = (list: readonly string[]) => `[${list.map((word) => `"${word}"`).j
 
 const extras: Readonly<Record<string, Pick<CodeSource, "declarations" | "fixed" | "children">>> = {
   ...cardCode,
+  ...navCode,
   marquee: marqueeSamples.logos,
   "beam-lines": joined,
   "colour-wash": behindHero,

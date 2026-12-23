@@ -107,6 +107,7 @@ export const componentNames = [
   "meter",
   "monsoon-bolt",
   "native-select",
+  "nav-pill",
   "navigation-menu",
   "number-field",
   "number-roll",
