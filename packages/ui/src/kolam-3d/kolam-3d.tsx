@@ -143,7 +143,9 @@ export function Kolam3D(props: Kolam3DProps) {
   const [live, setLive] = useState(false);
   useLayoutEffect(() => setLive(true), []);
 
-  const styles = kolam3DStyles({ drag: !still, ready });
+  // The flat kolam can't be turned, so what turns it goes.
+  const flat = still || state === "failed";
+  const styles = kolam3DStyles({ drag: !flat, ready });
   return (
     <div
       {...others}
@@ -156,25 +158,21 @@ export function Kolam3D(props: Kolam3DProps) {
         ref={area}
         role="img"
         aria-label={label ?? names[look.pattern]}
-        aria-describedby={still ? undefined : hint}
-        tabIndex={still ? undefined : 0}
+        aria-describedby={flat ? undefined : hint}
+        tabIndex={flat ? undefined : 0}
         className={styles.stage()}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          if (!still) keys(event);
+          if (!flat) keys(event);
         }}
         {...pointer}
       >
-        <Flat
-          look={look}
-          waits={live && look.intro && !still && state !== "failed"}
-          className={styles.flat()}
-        />
+        <Flat look={look} waits={live && look.intro && !flat} className={styles.flat()} />
         <div ref={layer} data-part="canvas" data-state={state} className={styles.canvas()} />
       </div>
       <p id={hint} hidden>
         Turn it with the arrow keys.
       </p>
-      {still ? null : (
+      {flat ? null : (
         <TurnButtons onTurn={step} left="Rotate left" right="Rotate right">
           {plays ? (
             <Button

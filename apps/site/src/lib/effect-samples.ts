@@ -344,7 +344,7 @@ export function withVariantContent(
   return { ...source, children: undefined, ...stickerCode };
 }
 
-/** Effects that run across a page, so their preview fills the stage from edge to edge as a background's does. */
+/** Effects that run across a page or have a stage of their own, so their preview fills the stage from edge to edge as a background's does. */
 export const edgeToEdge: ReadonlySet<string> = new Set([
   "scroll-tilt",
   "scroll-grow",
@@ -352,6 +352,10 @@ export const edgeToEdge: ReadonlySet<string> = new Set([
   "scroll-cards",
   "sticky-reveal",
   "scroll-progress",
+  "model-stage",
+  "kolam-3d",
+  "badge-swing",
+  "particle-morph",
   "marquee-wall",
   "masonry-grid",
   "ring-carousel",

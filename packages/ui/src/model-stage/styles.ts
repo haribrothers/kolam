@@ -9,7 +9,7 @@ export const modelStageStyles = tv({
       "relative isolate aspect-4/3 w-full select-none overflow-hidden rounded-card outline-none focus-visible:shadow-focus-ring",
     canvas: "absolute inset-0",
     poster:
-      "pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-(--duration-slow) ease-standard motion-reduce:transition-none",
+      "pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-(--duration-fast) ease-standard motion-reduce:transition-none",
     note: "absolute inset-0 flex items-center justify-center p-6 text-center text-muted-foreground text-sm",
     // Over the poster, so it is on a surface of its own.
     waiting:

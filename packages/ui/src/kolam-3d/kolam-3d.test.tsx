@@ -146,6 +146,8 @@ describe("US-MOT-45 Kolam3D", () => {
     await showScene(lost.root);
     await loseContext(lost.root);
     expect(line(lost.root)).not.toHaveAttribute("visibility");
+    // Nothing is left that would seem to turn a still picture.
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("is one image named by its pattern, or by its label", () => {

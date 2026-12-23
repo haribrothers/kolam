@@ -234,6 +234,8 @@ describe("US-MOT-45 ModelStage", () => {
     await loseContext(lost.root);
     expect(lost.root.querySelector('[data-part="canvas"]')).toHaveAttribute("data-state", "failed");
     expect(lost.root.querySelector("img")?.className).not.toMatch(/invisible|opacity-0/);
+    // Nothing is left that would seem to turn a still picture.
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("stops with Pause, off screen and in a hidden tab", async () => {

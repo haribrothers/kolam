@@ -37,10 +37,10 @@ void main() {
   high = at.y;
   gl_Position = projectionMatrix * viewMatrix * at;
 }`;
+// What stands on the floor shades it fully, and what is far above it hardly at all.
 const nearFragment = /* glsl */ `
 varying float high;
 void main() {
-  // What stands on the floor shades it fully, and what is far above it hardly at all.
   gl_FragColor = vec4(exp(-max(0.0, high) * 11.0), exp(-max(0.0, high) * 2.6), 0.0, 1.0);
 }`;
 const flatVertex = /* glsl */ `
@@ -49,6 +49,7 @@ void main() {
   at = uv;
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
+// The near shade stays tighter than the far one.
 const blurFragment = /* glsl */ `
 varying vec2 at;
 uniform sampler2D map;
@@ -60,7 +61,6 @@ void main() {
   for (int i = -14; i <= 14; i++) {
     float x = float(i) / 14.0;
     float w = exp(-x * x * 3.5);
-    // The near shade stays tighter than the far one.
     sum.x += texture2D(map, at + way * x * reach.x).x * w;
     sum.y += texture2D(map, at + way * x * reach.y).y * w;
     all += w;
@@ -73,6 +73,8 @@ void main() {
   at = uv;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }`;
+// It was seen from below, so it is laid down the other way up.
+// The far shade falls away from the light, as a lamp's shadow does.
 const shadeFragment = /* glsl */ `
 varying vec2 at;
 uniform sampler2D map;
@@ -80,10 +82,8 @@ uniform float strength;
 uniform float lift;
 uniform vec2 thrown;
 void main() {
-  // It was seen from below, so it is laid down the other way up.
   vec2 p = vec2(at.x, 1.0 - at.y);
   vec2 shade = texture2D(map, p).xy;
-  // The far shade falls away from the light, as a lamp's shadow does.
   float far = texture2D(map, p - thrown).y;
   float dark = shade.x * mix(0.62, 0.12, lift) + mix(shade.y, far, 0.6) * mix(0.5, 0.42, lift);
   vec2 edge = smoothstep(0.0, 0.12, at) * smoothstep(1.0, 0.88, at);
@@ -91,6 +91,8 @@ void main() {
 }`;
 
 /** The room behind the model: a wall that runs down into the floor without a line. */
+// The sun comes in low through the slats of a door and lies across the wall in bars.
+// A trace of grain, so a slow change of tone never shows as bands.
 const roomFragment = /* glsl */ `
 varying vec2 at;
 uniform float share[4];
@@ -107,7 +109,6 @@ void main() {
   vec3 studio = mix(vec3(0.80, 0.80, 0.81), vec3(0.95, 0.95, 0.945), halo);
   studio = mix(studio, vec3(0.90, 0.895, 0.885), floor_) + pool * 0.05;
 
-  // The sun comes in low through the slats of a door and lies across the wall in bars.
   vec3 dawn = mix(vec3(0.95, 0.72, 0.60), vec3(0.80, 0.68, 0.76), smoothstep(0.25, 1.05, at.y));
   dawn = mix(dawn, vec3(0.86, 0.60, 0.48), floor_);
   float slant = p.x * 0.42 + at.y * 1.05;
@@ -123,7 +124,6 @@ void main() {
 
   vec3 c = studio * share[0] + dawn * share[1] + dusk * share[2] + lamp * share[3];
   c *= mix(0.84, 1.0, corner) * mix(0.72, 1.12, clamp((bright - 0.4) / 1.4, 0.0, 1.0)) * 1.04;
-  // A trace of grain, so a slow change of tone never shows as bands.
   c += (grain(gl_FragCoord.xy) - 0.5) / 128.0;
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
 }`;

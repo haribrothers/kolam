@@ -48,6 +48,7 @@ function Scene({
   turn,
   view,
   wake,
+  onFail,
 }: {
   host: RefObject<HTMLDivElement | null>;
   src: string;
@@ -58,6 +59,8 @@ function Scene({
   turn: Turn;
   view: ModelShared["view"];
   wake: RefObject<() => void>;
+  /** Told whether the model can't be drawn. */
+  onFail: (failed: boolean) => void;
 }) {
   const [come, setCome] = useState<{ share: number; bytes: number }>({ share: 0, bytes: 0 });
   const [slow, setSlow] = useState(false);
@@ -90,13 +93,14 @@ function Scene({
     return () => window.clearTimeout(timer);
   }, [fetching]);
 
-  const ready = state === "ready";
+  const [ready, failed] = [state === "ready", state === "failed"];
+  useEffect(() => onFail(failed), [onFail, failed]);
   const styles = modelStageStyles({ ready });
   const percent = Math.round(come.share * 100);
   return (
     <>
       {poster ? <img src={poster} alt="" draggable={false} className={styles.poster()} /> : null}
-      {state === "failed" && !poster ? (
+      {failed && !poster ? (
         <span aria-hidden="true" className={styles.note()}>
           The model can't be shown here.
         </span>
@@ -132,6 +136,9 @@ export function ModelStage(props: ModelStageProps) {
   const root = useRef<HTMLDivElement | null>(null);
   const box = useRef<HTMLDivElement | null>(null);
   const still = useStill(root);
+  const [failed, setFailed] = useState(false);
+  // A poster can't be turned, so what turns the model goes.
+  const flat = still || failed;
   const [paused, setPaused] = useState(false);
   const hint = useId();
   const wake = useRef(() => {});
@@ -212,7 +219,7 @@ export function ModelStage(props: ModelStageProps) {
     pointer.onPointerUp(event);
   };
 
-  const styles = modelStageStyles({ drag: !still });
+  const styles = modelStageStyles({ drag: !flat });
   return (
     <div
       {...others}
@@ -225,11 +232,11 @@ export function ModelStage(props: ModelStageProps) {
         ref={box}
         role="img"
         aria-label={alt}
-        aria-describedby={still ? undefined : hint}
-        tabIndex={still ? undefined : 0}
+        aria-describedby={flat ? undefined : hint}
+        tabIndex={flat ? undefined : 0}
         className={styles.stage()}
         onKeyDown={(event: KeyboardEvent<HTMLDivElement>) => {
-          if (!still) keys(event);
+          if (!flat) keys(event);
         }}
         onDoubleClick={still ? undefined : reset}
         {...pointer}
@@ -284,12 +291,13 @@ export function ModelStage(props: ModelStageProps) {
           turn={turn}
           view={view}
           wake={wake}
+          onFail={setFailed}
         />
       </div>
       <p id={hint} hidden>
         {free ? "Turn it with the arrow keys." : "Turn it with the left and right arrow keys."}
       </p>
-      {still ? null : (
+      {flat ? null : (
         // Left and right are sides of the stage, which stay put in right-to-left text.
         <div dir="ltr" className={styles.controls()}>
           <Button variant="outline" size="icon" aria-label="Rotate left" onClick={() => step(-1)}>
