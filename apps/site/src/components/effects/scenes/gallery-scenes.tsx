@@ -7,7 +7,8 @@ import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
-import { useEffect, useState } from "react";
+import { ScrollProgress } from "@internal/ui/components/scroll-progress";
+import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
 import { Mark, tools } from "../gallery-parts";
 import type { GalleryScene, SceneProps } from "./scenes";
@@ -141,6 +142,68 @@ function PrintsScene({ playing }: SceneProps) {
   );
 }
 
+/**
+ * A small page that scrolls down and back by itself while its card plays, for the scroll effects.
+ * It rests at `rest`, the share of the way where the effect shows best.
+ */
+function Page({ playing, rest = 0.5, children }: PageProps) {
+  const page = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const node = page.current;
+    if (!node) return;
+    const room = () => node.scrollHeight - node.clientHeight;
+    node.scrollTop = room() * rest;
+    if (!playing) return;
+    let frame = 0;
+    const began = performance.now();
+    const turn = (now: number) => {
+      const share = (1 - Math.cos(((now - began) / 6000) * Math.PI * 2)) / 2;
+      node.scrollTop = room() * share;
+      frame = requestAnimationFrame(turn);
+    };
+    frame = requestAnimationFrame(turn);
+    return () => cancelAnimationFrame(frame);
+  }, [playing, rest]);
+  return (
+    <div
+      ref={page}
+      inert
+      className="pointer-events-none absolute inset-0 overflow-y-auto [scrollbar-width:none]"
+    >
+      {children(page)}
+    </div>
+  );
+}
+interface PageProps extends SceneProps {
+  rest?: number;
+  children: (page: RefObject<HTMLDivElement | null>) => ReactNode;
+}
+
+/** A long read with its line through the pulli dots. */
+function ProgressScene({ playing }: SceneProps) {
+  const box = useRef<HTMLDivElement | null>(null);
+  return (
+    <>
+      <Page playing={playing}>
+        {(page) => {
+          box.current = page.current;
+          return (
+            <div className="flex flex-col gap-3 px-8 pt-10 pb-8">
+              <p className="m-0 font-semibold text-foreground text-xl">{content.essay.title}</p>
+              {content.essay.parts.map(({ text }) => (
+                <p key={text} className="m-0 text-muted-foreground text-sm leading-relaxed">
+                  {text}
+                </p>
+              ))}
+            </div>
+          );
+        }}
+      </Page>
+      <ScrollProgress target={box} preset="pulli-path" />
+    </>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -149,4 +212,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "marquee-wall": { Scene: WallScene, plays: 6000 },
   "expanding-row": { Scene: RowScene, plays: 5000 },
   "masonry-grid": { Scene: PrintsScene, plays: 6000 },
+  "scroll-progress": { Scene: ProgressScene, plays: 6000 },
 };

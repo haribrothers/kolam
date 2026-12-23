@@ -7,8 +7,9 @@ import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
 import { RingCarousel } from "@internal/ui/components/ring-carousel";
+import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { Mark, tools } from "./gallery-parts";
@@ -58,6 +59,38 @@ function PrintShop(values: ControlValues) {
 const only = (kind: string) => content.prints.filter((print) => print.kind === kind);
 const filtered = { Coast: only("Coast"), Hills: only("Hills"), City: only("City") };
 
+/** A long read in a box of its own, with the line along its edge. */
+function Article(values: ControlValues) {
+  const box = useRef<HTMLElement>(null);
+  return (
+    <div className="relative h-full min-h-100">
+      <ScrollProgress {...values} target={box} />
+      <section
+        ref={box}
+        // biome-ignore lint/a11y/noNoninteractiveTabindex: a box that scrolls needs the keyboard.
+        tabIndex={0}
+        aria-label={content.essay.title}
+        className="absolute inset-0 overflow-y-auto outline-none focus-visible:outline-2 focus-visible:outline-ring focus-visible:-outline-offset-2"
+      >
+        <div className="mx-auto flex max-w-prose flex-col gap-8 px-8 py-16">
+          <div className="flex flex-col gap-1">
+            <p className="m-0 text-muted-foreground text-sm">{content.essay.over}</p>
+            <p className="m-0 font-semibold text-3xl text-foreground tracking-tight">
+              {content.essay.title}
+            </p>
+          </div>
+          {content.essay.parts.map(({ title, text }) => (
+            <div key={title} className="flex flex-col gap-2">
+              <p className="m-0 font-medium text-foreground">{title}</p>
+              <p className="m-0 text-muted-foreground leading-relaxed">{text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export const gallerySamples: Readonly<Record<string, (values: ControlValues) => ReactNode>> = {
   "ring-carousel": (values) => (
     <Titled over="Photo journal" title="A year of walks">
@@ -95,4 +128,5 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
     <ExpandingRow {...values} items={content.houses} label="Houses to stay in" />
   ),
   "masonry-grid": (values) => <PrintShop {...values} />,
+  "scroll-progress": (values) => <Article {...values} />,
 };

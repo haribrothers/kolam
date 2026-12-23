@@ -206,3 +206,31 @@ export const prints = [
     kind: "Hills",
   },
 ] as const;
+
+/** A long read, for the line that shows how far someone has read. */
+export const essay = {
+  over: "From the workshop",
+  title: "Four thousand knots",
+  parts: [
+    {
+      title: "The lane",
+      text: "Before a single row is woven, two people walk the length of the lane with the warp between them, combing it flat. They start at five, while the stones are cool and nobody needs to pass.",
+    },
+    {
+      title: "The starch",
+      text: "The threads are sized with rice starch, brushed until they shine, and left to dry before the sun is high. Too little and they fray in the loom. Too much and the cloth stands up by itself.",
+    },
+    {
+      title: "The knots",
+      text: "Then each one is tied to the end of the last cloth: four thousand small knots, so that the new warp follows the old one through the reed. Two sisters do it in a morning, and talk the whole time.",
+    },
+    {
+      title: "The first throw",
+      text: "Only after that does the weaver sit down, press the first treadle and throw the shuttle across. The first hand-width is never sold. It goes to whoever tied the knots.",
+    },
+    {
+      title: "The border",
+      text: "Temple steps run up both edges, three to a finger. They are counted, not measured, and a miscount in the first metre is still there in the sixth.",
+    },
+  ],
+} as const;

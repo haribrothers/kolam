@@ -54,4 +54,5 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
     declarations: list("prints", content.prints),
     fixed: ["items={prints}", 'label="Prints for sale"'],
   },
+  "scroll-progress": { fixed: [] },
 };

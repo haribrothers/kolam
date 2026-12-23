@@ -392,6 +392,12 @@ export const galleryEffects: GalleryEffect[] = [
     tags: ["pointer"],
   },
   {
+    name: "scroll-progress",
+    title: "Scroll progress",
+    description: "A thin line that grows as people read, on its own or through pulli dots.",
+    family: "scroll",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:
