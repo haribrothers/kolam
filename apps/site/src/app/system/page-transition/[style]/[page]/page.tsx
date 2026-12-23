@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { photo } from "@/lib/nav-content";
 import { changeStyles } from "../change-styles";
@@ -21,6 +22,16 @@ export const dynamicParams = false;
 
 export function generateStaticParams() {
   return changeStyles.flatMap((style) => Object.keys(pages).map((page) => ({ style, page })));
+}
+
+/** Each page has a title of its own, which is what a screen reader hears when the page changes. */
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ page: string }>;
+}): Promise<Metadata> {
+  const shown = pages[(await params).page];
+  return shown ? { title: `${shown.title} · Page change · Kolam` } : {};
 }
 
 /** One page of the made-up site. */

@@ -33,7 +33,9 @@ test.describe("US-MOT-38 Magnify bar", () => {
     page,
   }) => {
     await openAnimation(page, "/effects/magnify-bar");
-    const [before, size] = [await bar(page).boundingBox(), await wide(face(page, "Orders"))];
+    // The icons' bar; the second one on the stage is the list of text links.
+    const icons = bar(page).first();
+    const [before, size] = [await icons.boundingBox(), await wide(face(page, "Orders"))];
     await bar(page).getByRole("button", { name: "Orders" }).hover();
     await expect.poll(async () => (await wide(face(page, "Orders"))) / size).toBeGreaterThan(1.55);
     const [near, far] = [
@@ -43,7 +45,7 @@ test.describe("US-MOT-38 Magnify bar", () => {
     expect(near).toBeGreaterThan(1.05);
     expect(near).toBeLessThan(1.55);
     expect(far).toBeLessThan(near);
-    expect(await bar(page).boundingBox()).toEqual(before);
+    expect(await icons.boundingBox()).toEqual(before);
     await page.mouse.move(2, 2);
     await expect.poll(async () => (await wide(face(page, "Orders"))) / size).toBeLessThan(1.01);
   });

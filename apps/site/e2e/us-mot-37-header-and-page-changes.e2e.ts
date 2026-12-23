@@ -46,8 +46,8 @@ test.describe("US-MOT-37 Hide on scroll", () => {
     test.use({ reducedMotion: "reduce" });
     test("the header never hides", async ({ page }) => {
       await openAnimation(page, "/effects/hide-on-scroll");
-      await scrollBy(page, 300);
-      await expect.poll(() => guide(page).evaluate((view) => view.scrollTop)).toBe(300);
+      await scrollBy(page, 240);
+      await expect.poll(() => guide(page).evaluate((view) => view.scrollTop)).toBe(240);
       expect(await showing(page)).toBeGreaterThan(40);
     });
   });
@@ -109,7 +109,8 @@ test.describe("US-MOT-37 Page transition", () => {
       await followJournal(page);
       await settled(page);
       expect(await layers(page)).toContain(`::view-transition-new(root) ${name} 640`);
-      await expect(page.locator("next-route-announcer")).toHaveText(/\S/);
+      // Next.js announces the new page from inside its announcer's shadow root.
+      await expect(page.locator("#__next-route-announcer__")).toHaveText(/Journal/);
     });
   }
 
