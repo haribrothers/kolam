@@ -2,7 +2,7 @@
 export const sectionSpace = "py-11!";
 
 /** Keeps a section's start clear of the sticky header when a link scrolls to it. */
-export const sectionAnchor = "scroll-mt-16";
+export const sectionAnchor = "scroll-mt-17";
 
 /** The accent colours in place of the primary ones, for the one button that stands out. */
 export const accentAction =

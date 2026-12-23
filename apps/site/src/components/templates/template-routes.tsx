@@ -1,11 +1,24 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, useContext, useMemo } from "react";
-import { createPath, type Navigator, type RouteObject, Router, useRoutes } from "react-router";
+import { createContext, useContext, useEffect, useMemo } from "react";
+import {
+  createPath,
+  NavigationType,
+  type Navigator,
+  type RouteObject,
+  Router,
+  useRoutes,
+} from "react-router";
 
 /** The address the running template starts at, such as `/templates/store/preview`. */
 export const TemplateBase = createContext("/");
+
+/**
+ * How the page that shows was reached: a new one starts at its top, and one gone back to doesn't.
+ * Next.js draws each address anew, so this outlives the component.
+ */
+let reached = NavigationType.Pop;
 
 const Pages = ({ routes }: { routes: RouteObject[] }) => useRoutes(routes);
 
@@ -18,13 +31,23 @@ export function TemplateRoutes({ routes }: { routes: RouteObject[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams().toString();
+  // biome-ignore lint/correctness/useExhaustiveDependencies: each new address has used it up
+  useEffect(() => {
+    reached = NavigationType.Pop;
+  }, [pathname, search]);
   const navigator = useMemo<Navigator>(() => {
     const href = (to: Parameters<Navigator["push"]>[0]) =>
       typeof to === "string" ? to : createPath(to);
     return {
       createHref: href,
-      push: (to) => router.push(href(to)),
-      replace: (to) => router.replace(href(to)),
+      push: (to) => {
+        reached = NavigationType.Push;
+        router.push(href(to));
+      },
+      replace: (to) => {
+        reached = NavigationType.Replace;
+        router.replace(href(to));
+      },
       go: (delta) => window.history.go(delta),
     };
   }, [router]);
@@ -32,6 +55,7 @@ export function TemplateRoutes({ routes }: { routes: RouteObject[] }) {
     <Router
       basename={base}
       location={{ pathname, search: search ? `?${search}` : "" }}
+      navigationType={reached}
       navigator={navigator}
     >
       <Pages routes={routes} />

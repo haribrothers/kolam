@@ -3,11 +3,16 @@
 import { useReducedMotion } from "@kolamui/motion";
 import type { MouseEvent } from "react";
 
-/** Scrolls to the section a link such as `#pricing` names and puts the focus on its heading. */
+/**
+ * Scrolls to the section a link such as `#pricing` names and puts the focus on its heading, or on
+ * the section itself where that takes the focus, as the page's content does for Skip to content.
+ */
 export function goToSection(hash: string, reducedMotion: boolean): boolean {
   const section = hash.length > 1 ? document.getElementById(hash.slice(1)) : null;
   if (!section) return false;
-  const heading = section.querySelector<HTMLElement>("h1, h2, h3") ?? section;
+  const heading = section.hasAttribute("tabindex")
+    ? section
+    : (section.querySelector<HTMLElement>("h1, h2, h3") ?? section);
   // A heading takes focus from a script only, so it stays out of the Tab order.
   if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
   heading.focus({ preventScroll: true });

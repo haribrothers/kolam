@@ -29,7 +29,7 @@ export function LandingPage() {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="content" tabIndex={-1} className="scroll-mt-16 outline-none">
+      <main id="content" tabIndex={-1} className="scroll-mt-17 outline-none">
         <Hero />
         <ProductShot />
         <LogoRow />
