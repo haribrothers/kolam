@@ -34,7 +34,7 @@
     "darkMode": true,
     "rtl": true,
     "updatedAt": "2026-12-23",
-    "related": ["empty-01", "error-500"],
+    "related": ["order-confirmation-01"],
     "keywords": [
       "checkout",
       "payment",

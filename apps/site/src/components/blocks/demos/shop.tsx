@@ -1,6 +1,8 @@
 "use client";
 
 import { Checkout01 } from "@internal/ui/blocks/checkout-01";
+import { OrderConfirmation01 } from "@internal/ui/blocks/order-confirmation-01";
+import { Toaster, toast } from "@internal/ui/components/toast";
 
 /** The shop's pages by their preview addresses, so one leads to the next. */
 const hrefs = {
@@ -12,3 +14,17 @@ const hrefs = {
 
 /** Without `onPay`, as `kolam add` installs it: it says that nothing is sent. */
 export const CheckoutDemo = () => <Checkout01 {...hrefs} />;
+
+/** Both actions are the app's own, so the sample says where they would lead. */
+export const OrderConfirmationDemo = () => (
+  <>
+    <OrderConfirmation01
+      {...hrefs}
+      onTrackOrder={(id) => toast({ title: `Sample only. Tracking for ${id} opens here.` })}
+      onInvoiceDownload={(id) =>
+        toast({ title: `Sample only. The invoice for ${id} downloads here.` })
+      }
+    />
+    <Toaster />
+  </>
+);

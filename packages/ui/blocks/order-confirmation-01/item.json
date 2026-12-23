@@ -1,0 +1,21 @@
+{
+  "name": "order-confirmation-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Order confirmation",
+  "summary": "The page after paying: a thank you by name, a tracker with the day it arrives, the address and payment, what was bought and the points earned.",
+  "uses": ["alert", "button", "card", "item", "kolam-check", "mitti-store", "separator", "stepper"],
+  "meta": {
+    "category": "ecommerce",
+    "group": "checkout",
+    "preview": "/preview/order-confirmation-01",
+    "thumbnail": "/thumbnails/blocks/order-confirmation-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["checkout-01"],
+    "keywords": ["order", "confirmation", "thank you", "receipt", "tracking", "delivery", "shop"]
+  }
+}
