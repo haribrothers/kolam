@@ -27,6 +27,6 @@ export const marqueeWallPresets = {
     gap: 26,
     radius: 26,
     variance: 0.2,
-    lift: 110,
+    lift: 112,
   },
 } as const satisfies Record<NonNullable<MarqueeWallProps["preset"]>, Partial<MarqueeWallProps>>;

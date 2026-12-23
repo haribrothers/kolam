@@ -12,7 +12,7 @@ export const orbitStyles = tv({
     list: "m-0 list-none p-0",
     place: "absolute top-0 left-0 will-change-transform",
     item: [
-      "group/item relative grid size-full select-none place-items-center border border-border bg-surface text-foreground no-underline shadow-md outline-none",
+      "group/item relative grid size-full select-none place-items-center border border-border bg-surface text-foreground no-underline shadow-overlay outline-none",
       "transition-[scale,border-color] duration-(--duration-base) ease-standard motion-reduce:transition-none",
       "focus-visible:shadow-focus-ring",
     ],

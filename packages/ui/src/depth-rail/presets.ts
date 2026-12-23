@@ -33,7 +33,7 @@ export const depthRailPresets = {
     cardWidth: 200,
     depth: 6,
     spacing: 170,
-    spread: 34,
+    spread: 35,
     turn: 40,
     turnSide: "start",
     falloff: 0.12,

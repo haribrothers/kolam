@@ -312,11 +312,7 @@ export function RingCarousel(props: RingCarouselProps) {
             style={{ transform: `${shift} scale(${zoom.toFixed(3)})` }}
           />
         )}
-        <span
-          aria-hidden="true"
-          className={styles.fade()}
-          style={{ backgroundColor: color, borderRadius: 0 }}
-        />
+        <span aria-hidden="true" className={styles.fade()} style={{ backgroundColor: color }} />
         {captions === "none" || item.content ? null : (
           <span aria-hidden="true" className={styles.caption()}>
             {item.caption ?? item.alt}

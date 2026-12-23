@@ -18,7 +18,7 @@ export const ringCarouselStyles = tv({
     picture: "relative size-full overflow-hidden",
     image: "pointer-events-none block size-full object-cover",
     content: "size-full overflow-hidden bg-surface",
-    fade: "pointer-events-none absolute inset-0 rounded-[inherit] opacity-(--ring-fade)",
+    fade: "pointer-events-none absolute inset-0 opacity-(--ring-fade)",
     shade:
       "pointer-events-none absolute inset-0 rounded-[inherit] bg-media-ground opacity-(--ring-shade)",
     // An opaque band above the fade, so its words stay readable on any picture.

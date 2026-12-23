@@ -20,8 +20,9 @@ export const expandingRowStyles = tv({
     button: "absolute inset-0 size-full cursor-pointer outline-none",
     label: [
       "pointer-events-none absolute whitespace-nowrap font-medium text-(--media-foreground) text-sm",
-      "transition-opacity delay-(--duration-base) duration-(--duration-base) ease-standard motion-reduce:transition-none",
-      "group-data-open/panel:opacity-0 group-data-open/panel:delay-0 group-data-open/panel:duration-(--duration-fast)",
+      "transition-opacity duration-(--duration-base) ease-standard motion-reduce:transition-none",
+      // It waits for the panel to close before it comes back, and goes at once.
+      "group-not-data-open/panel:delay-(--duration-base) group-data-open/panel:opacity-0 group-data-open/panel:duration-(--duration-fast)",
     ],
     caption: [
       "pointer-events-none invisible absolute bottom-0 left-0 flex flex-col items-start gap-1 p-5 text-(--media-foreground) opacity-0 rtl:right-0 rtl:left-auto",

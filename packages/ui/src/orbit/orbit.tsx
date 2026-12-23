@@ -370,7 +370,7 @@ export function Orbit(props: OrbitProps) {
               oval && depth
                 ? {
                     // The far side of the line is as dim as what stands on it.
-                    maskImage: `linear-gradient(to top, black 40%, rgb(0 0 0 / ${(1 - depth * 0.55).toFixed(2)}))`,
+                    maskImage: `linear-gradient(to top, black 40%, color-mix(in srgb, black ${Math.round((1 - depth * 0.55) * 100)}%, transparent))`,
                   }
                 : undefined
             }

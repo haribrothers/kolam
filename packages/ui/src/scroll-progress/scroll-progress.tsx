@@ -3,7 +3,9 @@
 import { playWithScroller } from "@kolamui/motion/scroll";
 import { useEffect, useRef } from "react";
 import { tokenColor } from "../../system/color";
+import { useStill } from "../../system/effect";
 import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
 import { scrollProgressPresets } from "./presets";
 import { type ScrollProgressProps, scrollProgressStyles } from "./styles";
 
@@ -23,8 +25,12 @@ export function ScrollProgress(props: ScrollProgressProps) {
     track = false,
     className,
     style,
+    ref,
     ...rest
   } = withPreset<ScrollProgressProps>(props, scrollProgressPresets);
+  const root = useRef<HTMLDivElement | null>(null);
+  // Only said, for styles and tests: what follows the scroll is the same either way.
+  const still = useStill(root);
   const fill = useRef<HTMLSpanElement | null>(null);
   const dots = useRef<HTMLSpanElement | null>(null);
   const count = Math.max(0, Math.round(marks));
@@ -67,7 +73,9 @@ export function ScrollProgress(props: ScrollProgressProps) {
     <div
       {...rest}
       aria-hidden="true"
+      ref={shareRef(root, ref)}
       data-slot="scroll-progress"
+      data-still={still ? "" : undefined}
       className={styles.root({ className })}
       style={{
         height: thickness,

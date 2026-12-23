@@ -156,6 +156,8 @@ describe("US-MOT-41 effect controls from the props schema", () => {
               "border",
               "faint-foreground",
               "muted-foreground",
+              // What cards far back and corners fade into: the page itself.
+              "background",
               // Slide to confirm's track, handle and outcome colours are surfaces with text of
               // their own on them.
               "muted",
