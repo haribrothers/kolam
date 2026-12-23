@@ -1,0 +1,26 @@
+---
+title: Dark mode is a different palette, not an inverted one
+date: "2026-11-10"
+tags: [Colour]
+summary: Why every dark surface step in Kolam was chosen by contrast, not by flipping.
+readingTime: 7
+cover: twins
+---
+
+The first dark theme I shipped was one line of CSS that inverted the page. It took a minute to write and about a year to apologise for.
+
+Inverting fails because light and dark surfaces do different jobs. On white paper, a card separates from the page with a thin grey line, and a shadow if you need one. On a dark page the shadow has nothing to darken. What lifts a surface there is light, so the card has to be a step brighter than the ground it sits on.
+
+## Pick steps by contrast
+
+So we threw away the mirror and started with questions. How bright must a card be for you to see its edge on a cheap laptop, in daylight? How much brighter is a menu that opens over it? Each answer is a contrast ratio, and the colour comes last.
+
+That gave us three dark surfaces that look almost the same in a swatch and are easy to tell apart in use. None of them is the opposite of anything in the light theme.
+
+## Accents need their own pair
+
+Our vermilion passes on white and glows on black. The dark theme uses the next lighter step, and the text on it turns from white to ink. It is the same hue to anyone who isn’t holding a colour picker, which is all “the same” has ever meant.
+
+## A quick test
+
+Open your app at night with the lights off. If a panel seems to float when it shouldn’t, it is too bright. If you can’t find the edge of a field, it is too dark. Then try again at noon, by a window. A palette that survives both was chosen, not flipped.
