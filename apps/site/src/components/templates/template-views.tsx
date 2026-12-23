@@ -13,5 +13,8 @@ const view = (load: () => Promise<{ routes: RouteObject[] }>) =>
 
 /** Each template's Vite routes by id, which its preview runs. */
 export const templateViews: Readonly<Record<string, ComponentType>> = {
+  blog: view(() => import("@internal/ui/templates/blog/routes")),
+  dashboard: view(() => import("@internal/ui/templates/dashboard/routes")),
+  landing: view(() => import("@internal/ui/templates/landing/routes")),
   store: view(() => import("@internal/ui/templates/store/routes")),
 };

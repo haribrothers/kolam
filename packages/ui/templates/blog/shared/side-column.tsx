@@ -4,6 +4,7 @@ import { Avatar } from "../../../src/avatar";
 import { Button } from "../../../src/button";
 import { Icon } from "../../../src/icon";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemMedia, ItemTitle } from "../../../src/item";
+import { useAddress } from "./blog-app";
 import { author, selectedWork, subscribe } from "./site";
 import { authorAvatar } from "./site-frame";
 import { SubscribeCard } from "./subscribe";
@@ -20,6 +21,7 @@ export function SideColumn() {
 }
 
 function AuthorCard() {
+  const address = useAddress();
   return (
     <section aria-labelledby="author">
       <span aria-hidden="true" className="flex">
@@ -35,7 +37,7 @@ function AuthorCard() {
         variant="link"
         className="mt-1.5 -ms-0.5 px-0.5!"
         endIcon={<Icon name="arrow-right" />}
-        render={<a href="/about" />}
+        render={<a href={address("/about")} />}
       >
         More about me
       </Button>
@@ -51,11 +53,7 @@ function SelectedWork() {
       </h2>
       <ItemGroup className="mt-1.5 gap-0!">
         {selectedWork.map(({ title, year, colour }) => (
-          <Item
-            key={title}
-            size="sm"
-            className="min-h-8! border-transparent! bg-transparent! px-0! py-0.5!"
-          >
+          <Item key={title} size="sm" className="min-h-8! border-0! bg-transparent! px-0! py-0.5!">
             <ItemMedia>
               <span
                 aria-hidden="true"

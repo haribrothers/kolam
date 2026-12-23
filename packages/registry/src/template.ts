@@ -2,10 +2,14 @@ import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { KolamJson, RegistryItem } from "@kolamui/schema";
 import { KolamError } from "./errors";
+import { aliasToDirectory } from "./project-paths";
 import { rewriteImports } from "./write-files";
 
 /** The folder in the components folder that holds each template's own page parts and data. */
 export const templateFolder = "templates";
+
+/** The folder at the top of a project for what a template's pages read, such as posts. */
+export const contentFolder = "content";
 
 /** The file of a Vite app a template's route objects are added to. */
 export const routesFile = "src/routes.tsx";
@@ -69,4 +73,48 @@ export function templateRoutes(
 ): string | undefined {
   const file = item.variants?.vite?.files.find((entry) => entry.target === "routes");
   return file && rewriteImports(file.content, config);
+}
+
+/**
+ * The Vite plugins a template needs, such as one that reads MDX: its item names their modules in
+ * `meta.vitePlugins`, and each module's default export makes the plugin. Returns each one's name in
+ * the config and the path to import it from, which starts at the project's top folder.
+ */
+export function templateVitePlugins(
+  item: RegistryItem,
+  config: Pick<KolamJson, "aliases">,
+  paths: Record<string, string[]>,
+): { name: string; from: string }[] {
+  const modules = item.meta?.vitePlugins;
+  if (item.kind !== "template" || !Array.isArray(modules)) return [];
+  const directory = path.posix.join(
+    aliasToDirectory(config.aliases.components, paths),
+    templateFolder,
+    item.name,
+  );
+  return modules.map(String).map((module) => ({
+    name: module.replace(/-(\w)/g, (_dash, letter: string) => letter.toUpperCase()),
+    from: `./${path.posix.join(directory, module)}`,
+  }));
+}
+
+/**
+ * Adds plugins to the source of a `vite.config.ts`: an import each, and a call at the start of its
+ * `plugins` list. One that is already imported is left alone. Undefined when the config has no
+ * such list, for the caller to say what to add by hand.
+ */
+export function addVitePlugins(
+  source: string,
+  plugins: readonly { name: string; from: string }[],
+): string | undefined {
+  const missing = plugins.filter(({ from }) => !source.includes(`"${from}"`));
+  if (missing.length === 0) return source;
+  const list = /\bplugins:\s*\[/;
+  if (!list.test(source)) return undefined;
+  const calls = missing.map(({ name }) => `${name}(), `).join("");
+  const imports = missing.map(({ name, from }) => `import ${name} from "${from}";\n`).join("");
+  const last = [...source.matchAll(/^import\s[^;]*?["'][^"']+["'];?[ \t]*\r?\n/gm)].pop();
+  const at = last ? last.index + last[0].length : 0;
+  const withImports = source.slice(0, at) + imports + source.slice(at);
+  return withImports.replace(list, (start) => `${start}${calls}`);
 }

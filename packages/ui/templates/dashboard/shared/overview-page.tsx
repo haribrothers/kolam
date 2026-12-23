@@ -1,11 +1,16 @@
-import { Dashboard01 } from "../../../blocks/dashboard-01/dashboard-01";
-import { AppShell } from "./app-shell";
+"use client";
 
-/** The overview at `/`. Give `Dashboard01` your own `data`, `customers` and `activity`. */
-export function OverviewPage({ sidebarOpen }: { sidebarOpen?: boolean }) {
+import { Dashboard01 } from "../../../blocks/dashboard-01/dashboard-01";
+import { lumen } from "../../../blocks/dashboard-01/sample-data";
+import { AppShell } from "./app-shell";
+import { useApp } from "./dashboard-app";
+
+/** The overview at `/`. Its numbers are a sample: give it your own in their place. */
+export function OverviewPage() {
+  const { address } = useApp();
   return (
-    <AppShell currentPath="/" sidebarOpen={sidebarOpen}>
-      <Dashboard01 />
+    <AppShell currentPath="/">
+      <Dashboard01 {...lumen} customersHref={address("/customers")} />
     </AppShell>
   );
 }

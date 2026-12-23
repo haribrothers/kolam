@@ -43,8 +43,14 @@ export function readPostInfo(slug: string, data: Record<string, unknown>): PostI
   };
 }
 
+/** The post that came out before one, to read on; the newest after the oldest. */
+export function nextPost(posts: readonly PostInfo[], slug: string): PostInfo | undefined {
+  if (posts.length < 2) return undefined;
+  return posts[(posts.findIndex((post) => post.slug === slug) + 1) % posts.length];
+}
+
 /** Newest first. */
-export const newestFirst = (posts: readonly PostInfo[]): PostInfo[] =>
+export const newestFirst = <Post extends PostInfo>(posts: readonly Post[]): Post[] =>
   [...posts].sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
 
 const day = new Intl.DateTimeFormat("en-US", {

@@ -61,3 +61,13 @@ export const settingsSlugs: string[] = settingsPages.map(slugOf);
 /** The settings page an address such as "profile" names. */
 export const findSettingsPage = (slug: string | undefined): SettingsLink | undefined =>
   settingsPages.find((page) => slugOf(page) === slug);
+
+/** The same groups with each link's full address, for an app that isn't at the top of its site. */
+export const withAddresses = <Group extends { items: { href: string }[] }>(
+  groups: readonly Group[],
+  address: (path: string) => string,
+): Group[] =>
+  groups.map((group) => ({
+    ...group,
+    items: group.items.map((item) => ({ ...item, href: address(item.href) })),
+  }));

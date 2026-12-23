@@ -1,6 +1,9 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Icon } from "../../../src/icon";
 import { Typography } from "../../../src/typography";
+import { useAddress } from "./blog-app";
 import { CoverArt } from "./cover-art";
 import type { PostInfo } from "./post";
 import { PostLine } from "./post-line";
@@ -22,6 +25,7 @@ export function PostPage({
   /** The post's own content. */
   children: ReactNode;
 }) {
+  const address = useAddress();
   return (
     <SiteFrame currentPath={`/posts/${post.slug}`}>
       <div className="grid gap-x-14 gap-y-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)]">
@@ -30,7 +34,7 @@ export function PostPage({
           <div className="mt-6">
             <PostLine post={post} />
           </div>
-          <h1 className="h1 mt-2.5 max-w-2xl text-balance max-md:text-[1.75rem]!">{post.title}</h1>
+          <h1 className="h1 mt-2.5 max-w-3xl text-balance max-md:text-[1.75rem]!">{post.title}</h1>
           <Typography
             variant="prose"
             className="mt-7 max-w-[64ch]! text-base! leading-[1.7]! [&_pre]:mt-5 [&_pre]:whitespace-pre-wrap [&_pre]:rounded-card [&_pre]:border [&_pre]:border-border [&_pre]:bg-code-surface [&_pre]:p-4 [&_pre]:font-mono [&_pre]:text-code-text [&_pre]:text-sm [&_h2]:text-[1.375rem]!"
@@ -41,12 +45,12 @@ export function PostPage({
             aria-label="More posts"
             className="mt-12 flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-border border-t pt-5"
           >
-            <a href="/" className={linkStyles}>
+            <a href={address("/")} className={linkStyles}>
               <Icon name="arrow-left" size="sm" />
               All writing
             </a>
             {next ? (
-              <a href={`/posts/${next.slug}`} className={linkStyles}>
+              <a href={address(`/posts/${next.slug}`)} className={linkStyles}>
                 <span>
                   <span className="text-muted-foreground">Next: </span>
                   {next.title}

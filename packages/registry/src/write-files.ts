@@ -6,13 +6,18 @@ import { KolamError } from "./errors";
 import { fileBytes } from "./integrity";
 import { motionPresetFolder } from "./motion-preset";
 import { aliasToDirectory, readTsconfigPaths } from "./project-paths";
-import { readTemplateProject, type TemplateProject, templateFolder } from "./template";
+import {
+  contentFolder,
+  readTemplateProject,
+  type TemplateProject,
+  templateFolder,
+} from "./template";
 
 export interface PlannedFile {
   /** Where the file goes, relative to the project root, with forward slashes. */
   readonly path: string;
   readonly content: Uint8Array;
-  /** A page of a template's framework: one that is already there is only replaced when asked. */
+  /** A page or a post of a template: one that is already there is only replaced when asked. */
   readonly route?: boolean;
 }
 
@@ -123,7 +128,9 @@ export function planItemFilesWith(
     const bytes = fileBytes(file.content, file.encoding);
     const content =
       file.encoding === "base64" ? bytes : Buffer.from(rewriteImports(file.content, config));
-    const route = template !== undefined && (file.target === "app" || file.target === "pages");
+    // Pages and posts are the project's own work: one that is there stays unless asked.
+    const route =
+      template !== undefined && ["app", "pages", "content"].includes(file.target as string);
     return [{ path: fromRoot.split(path.sep).join("/"), content, ...(route ? { route } : {}) }];
   });
 }
@@ -152,6 +159,7 @@ function targetDirectory(
 ): string {
   if (template && file.target === "app") return template.appDir;
   if (template && file.target === "pages") return template.pagesDir;
+  if (template && file.target === "content") return contentFolder;
   const key = aliasKey.safeParse(file.target);
   if (!key.success) {
     throw new KolamError(

@@ -1,7 +1,8 @@
 "use client";
 
 import { Appearance, Settings01 } from "../../../blocks/settings-01/settings-01";
-import { brand, findSettingsPage, settingsNav } from "./navigation";
+import { useApp } from "./dashboard-app";
+import { brand, findSettingsPage, settingsNav, withAddresses } from "./navigation";
 import { PageToFill } from "./page-to-fill";
 
 /**
@@ -9,10 +10,16 @@ import { PageToFill } from "./page-to-fill";
  * for their settings.
  */
 export function SettingsPage({ page }: { page: string }) {
+  const { address } = useApp();
   const link = findSettingsPage(page);
   if (!link) return null;
   return (
-    <Settings01 product={brand.name} backHref={brand.href} nav={settingsNav} currentPath={link.href}>
+    <Settings01
+      product={brand.name}
+      backHref={address(brand.href)}
+      nav={withAddresses(settingsNav, address)}
+      currentPath={address(link.href)}
+    >
       <main>
         {page === "appearance" ? (
           <Appearance product={brand.name} />

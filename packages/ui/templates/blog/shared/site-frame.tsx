@@ -1,5 +1,8 @@
+"use client";
+
 import type { ReactNode } from "react";
 import { Avatar } from "../../../src/avatar";
+import { useAddress } from "./blog-app";
 import { author, pages } from "./site";
 import { SubscribeButton } from "./subscribe";
 
@@ -19,6 +22,7 @@ export function SiteFrame({
   currentPath: string;
   children: ReactNode;
 }) {
+  const address = useAddress();
   return (
     <div className="flex min-h-dvh flex-col bg-background px-4 text-foreground sm:px-6">
       <a
@@ -29,7 +33,7 @@ export function SiteFrame({
       </a>
       <header className="mx-auto flex w-full max-w-page flex-wrap items-center gap-x-6 gap-y-1 pt-4 pb-3 sm:pb-5">
         <a
-          href="/"
+          href={address("/")}
           className="flex items-center gap-2.5 rounded-badge font-semibold text-base text-foreground no-underline outline-none focus-visible:shadow-focus-ring pointer-coarse:min-h-touch-min"
         >
           <span aria-hidden="true" className="flex">
@@ -45,7 +49,7 @@ export function SiteFrame({
               return (
                 <li key={href}>
                   <a
-                    href={href}
+                    href={address(href)}
                     aria-current={href === currentPath ? "page" : writing ? "true" : undefined}
                     className={linkStyles}
                   >

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "../../../src/item";
 import { ToggleGroup, ToggleGroupItem } from "../../../src/toggle-group";
+import { useAddress } from "./blog-app";
 import { formatDate, type PostInfo, tagsOf } from "./post";
 
 const all = "All";
@@ -50,12 +51,13 @@ export function PostList({ posts }: { posts: PostInfo[] }) {
 
 /** One post. The whole row is its link; on a phone its parts stand under each other. */
 function PostRow({ post }: { post: PostInfo }) {
+  const address = useAddress();
   return (
     <Item
-      className="-mx-3! w-auto! border-transparent! bg-transparent! px-3! py-3.5!"
+      className="-mx-3! w-auto! border-0! bg-transparent! px-3! py-3.5!"
       render={
         <a
-          href={`/posts/${post.slug}`}
+          href={address(`/posts/${post.slug}`)}
           className="items-baseline! gap-x-6! gap-y-1! max-sm:flex-col! max-sm:items-start!"
         />
       }

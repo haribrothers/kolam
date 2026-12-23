@@ -1,3 +1,6 @@
+"use client";
+
+import { useAddress } from "./blog-app";
 import { CoverArt } from "./cover-art";
 import type { PostInfo } from "./post";
 import { PostLine } from "./post-line";
@@ -25,6 +28,7 @@ export function HomePage({ posts }: { posts: PostInfo[] }) {
 
 /** The newest post. Its title is the link, and the link covers the picture and the intro too. */
 function FeaturedPost({ post }: { post: PostInfo }) {
+  const address = useAddress();
   return (
     <article className="group relative">
       <CoverArt name={post.cover} className="aspect-[28/11]" />
@@ -33,7 +37,7 @@ function FeaturedPost({ post }: { post: PostInfo }) {
       </div>
       <h2 className="h1 mt-2.5 text-balance max-md:text-[1.75rem]!">
         <a
-          href={`/posts/${post.slug}`}
+          href={address(`/posts/${post.slug}`)}
           className="text-foreground no-underline decoration-from-font underline-offset-4 outline-none after:absolute after:-inset-2 after:rounded-card focus-visible:after:shadow-focus-ring group-hover:underline"
         >
           {post.title}

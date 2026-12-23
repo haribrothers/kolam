@@ -30,7 +30,7 @@ export function SiteHeader() {
     >
       <div className="mx-auto flex h-16 max-w-page items-center gap-4">
         <a
-          href="/"
+          href="#content"
           className="flex items-center gap-2 rounded-badge font-semibold text-base text-foreground no-underline outline-none focus-visible:shadow-focus-ring pointer-coarse:min-h-touch-min"
         >
           <span aria-hidden="true" className="size-6 rounded-badge bg-primary" />
@@ -76,6 +76,7 @@ function PhoneMenu({ title, links }: { title: string; links: PageLink[] }) {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       {/* The closing sheet gives the focus back to its button, which sends it on from there. */}
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only hears its button take the focus */}
       <span className="contents md:hidden" onFocus={arrive}>
         <SheetTrigger variant="ghost" size="icon" aria-label="Open menu" className="md:hidden">
           <Icon name="menu" />

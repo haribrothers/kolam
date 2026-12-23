@@ -115,11 +115,14 @@ export {
   scopedRegistry,
 } from "./registry-config";
 export {
+  addVitePlugins,
+  contentFolder,
   readTemplateProject,
   routesFile,
   type TemplateProject,
   templateFolder,
   templateRoutes,
+  templateVitePlugins,
   unsupportedTemplateProject,
 } from "./template";
 export { type UseCandidate, useCandidates } from "./uses";

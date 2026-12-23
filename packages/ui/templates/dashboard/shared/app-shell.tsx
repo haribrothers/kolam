@@ -2,26 +2,25 @@
 
 import type { ReactNode } from "react";
 import { Sidebar02 } from "../../../blocks/sidebar-02/sidebar-02";
-import { account, appNav, brand } from "./navigation";
+import { useApp } from "./dashboard-app";
+import { account, appNav, brand, withAddresses } from "./navigation";
 
 /** The app's frame: the main sidebar, and a page beside it. */
 export function AppShell({
   currentPath,
-  sidebarOpen,
   children,
 }: {
-  /** The address of the page being shown, so its link is marked. */
+  /** The page being shown, such as `/reports`, so its link is marked. */
   currentPath: string;
-  /** Whether the sidebar starts expanded, when the server knows from its cookie. */
-  sidebarOpen?: boolean;
   children: ReactNode;
 }) {
+  const { address, sidebarOpen } = useApp();
   return (
     <Sidebar02
-      brand={brand}
-      groups={appNav}
+      brand={{ ...brand, href: address(brand.href) }}
+      groups={withAddresses(appNav, address)}
       account={account}
-      currentPath={currentPath}
+      currentPath={address(currentPath)}
       defaultOpen={sidebarOpen}
     >
       <main className="min-w-0 flex-1">{children}</main>

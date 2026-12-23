@@ -4,9 +4,7 @@ import { customers } from "./content";
 /** A mark for each customer in the row, drawn in the text's colour on a 20 × 20 grid. */
 const marks: Record<(typeof customers.names)[number], ReactNode> = {
   Northwind: <path d="M3 16V4l14 12V4" />,
-  Tidewater: (
-    <path d="M2 7q4-4 8 0t8 0M2 13q4-4 8 0t8 0" />
-  ),
+  Tidewater: <path d="M2 7q4-4 8 0t8 0M2 13q4-4 8 0t8 0" />,
   Brightpath: (
     <>
       <circle cx="10" cy="10" r="3" />
