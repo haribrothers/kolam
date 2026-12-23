@@ -296,3 +296,10 @@ export const journeys = [
     text: "The stove went out at three. We stayed up.",
   },
 ] as const;
+
+/** A week of bookings, for the screen that stands up. */
+export const bookings = [
+  { house: "Pine cabin", guest: "Tara Bose", nights: 3, total: "₹12,600", state: "Arrives today" },
+  { house: "Teak house", guest: "Neel Rao", nights: 2, total: "₹9,400", state: "Paid" },
+  { house: "Cliff cottage", guest: "Ira Sen", nights: 5, total: "₹18,000", state: "Paid" },
+] as const;

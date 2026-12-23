@@ -11,12 +11,13 @@ import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
+import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
 import { SegmentedControl } from "@internal/ui/components/segmented-control";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
-import { houseCards, journeyPanels, Mark, tools } from "./gallery-parts";
+import { Bookings, houseCards, journeyPanels, Mark, tools } from "./gallery-parts";
 
 /** The carousels, galleries and scroll effects as their playgrounds show them. */
 
@@ -174,6 +175,15 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
       <ScrollGrow {...values}>
         <img src={content.stays[0].src} alt={content.stays[0].alt} />
       </ScrollGrow>
+    </Scrolled>
+  ),
+  "scroll-tilt": (values) => (
+    <Scrolled over="Laterite Stays" title="Your week, on one page">
+      <div className="mx-auto max-w-2xl px-6 pt-40 pb-40">
+        <ScrollTilt {...values}>
+          <Bookings />
+        </ScrollTilt>
+      </div>
     </Scrolled>
   ),
 };

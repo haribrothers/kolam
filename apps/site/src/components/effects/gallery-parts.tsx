@@ -96,3 +96,42 @@ export const journeyPanels = (height: string) =>
       <p className="m-0 mt-1 text-muted-foreground text-sm">{text}</p>
     </div>
   ));
+
+/** The bookings screen of a small stays business. */
+export function Bookings() {
+  return (
+    <div className="flex flex-col gap-4 p-5">
+      <div className="flex items-end justify-between">
+        <div>
+          <p className="m-0 text-muted-foreground text-xs">Laterite Stays</p>
+          <p className="m-0 font-semibold text-foreground text-lg">This week</p>
+        </div>
+        <p className="m-0 font-semibold text-2xl text-foreground tabular-nums">₹40,000</p>
+      </div>
+      <div className="flex h-16 items-end gap-1.5" aria-hidden="true">
+        {[38, 52, 44, 70, 62, 96, 84].map((share) => (
+          <span
+            key={share}
+            className="flex-1 rounded-sm bg-accent"
+            style={{ height: `${share}%`, opacity: 0.35 + share / 150 }}
+          />
+        ))}
+      </div>
+      <div className="flex flex-col">
+        {content.bookings.map(({ house, guest, total, state }) => (
+          <div
+            key={house}
+            className="flex items-center gap-3 border-border border-t py-2.5 text-sm"
+          >
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-medium text-foreground">{house}</span>
+              <span className="truncate text-muted-foreground text-xs">{guest}</span>
+            </span>
+            <span className="text-muted-foreground text-xs">{state}</span>
+            <span className="text-foreground tabular-nums">{total}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

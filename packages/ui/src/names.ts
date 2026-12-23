@@ -150,6 +150,7 @@ export const componentNames = [
   "scroll-grow",
   "scroll-progress",
   "scroll-text-reveal",
+  "scroll-tilt",
   "secret-reveal",
   "segmented-control",
   "select",

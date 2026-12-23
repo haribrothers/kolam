@@ -69,6 +69,7 @@ const needs: Record<string, Props> = {
   "scroll-cards": { children: "Card" },
   "horizontal-scroll": { children: "Panel" },
   "scroll-grow": { children: "Video" },
+  "scroll-tilt": { children: "Screenshot" },
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },

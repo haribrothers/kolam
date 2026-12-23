@@ -151,6 +151,7 @@ import { ScrollCardsDemo } from "./scroll-cards/scroll-cards.demo";
 import { ScrollGrowDemo } from "./scroll-grow/scroll-grow.demo";
 import { ScrollProgressDemo } from "./scroll-progress/scroll-progress.demo";
 import { ScrollTextRevealDemo } from "./scroll-text-reveal/scroll-text-reveal.demo";
+import { ScrollTiltDemo } from "./scroll-tilt/scroll-tilt.demo";
 import { SecretRevealDemo } from "./secret-reveal/secret-reveal.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
@@ -353,6 +354,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "scroll-grow": ScrollGrowDemo,
   "scroll-progress": ScrollProgressDemo,
   "scroll-text-reveal": ScrollTextRevealDemo,
+  "scroll-tilt": ScrollTiltDemo,
   "secret-reveal": SecretRevealDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,

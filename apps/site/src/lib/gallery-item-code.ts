@@ -85,4 +85,7 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
   "scroll-grow": {
     children: '<video src="/cabin.mp4" autoPlay muted loop playsInline />',
   },
+  "scroll-tilt": {
+    children: '<img src="/bookings.webp" alt="This week\'s bookings" />',
+  },
 };

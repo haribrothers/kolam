@@ -149,6 +149,7 @@ import { ScrollCardsStates } from "./scroll-cards/scroll-cards.states";
 import { ScrollGrowStates } from "./scroll-grow/scroll-grow.states";
 import { ScrollProgressStates } from "./scroll-progress/scroll-progress.states";
 import { ScrollTextRevealStates } from "./scroll-text-reveal/scroll-text-reveal.states";
+import { ScrollTiltStates } from "./scroll-tilt/scroll-tilt.states";
 import { SecretRevealStates } from "./secret-reveal/secret-reveal.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
@@ -351,6 +352,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "scroll-grow": ScrollGrowStates,
   "scroll-progress": ScrollProgressStates,
   "scroll-text-reveal": ScrollTextRevealStates,
+  "scroll-tilt": ScrollTiltStates,
   "secret-reveal": SecretRevealStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,

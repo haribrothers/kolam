@@ -422,6 +422,13 @@ export const galleryEffects: GalleryEffect[] = [
     family: "scroll",
   },
   {
+    name: "scroll-tilt",
+    title: "Scroll tilt",
+    description: "A panel that lies back as it comes into view and stands up by the middle.",
+    family: "scroll",
+    tags: ["3d"],
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

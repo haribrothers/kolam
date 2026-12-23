@@ -500,6 +500,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "scroll-cards": { note: "Its cards take the corners its radius gives them." },
   "horizontal-scroll": { note: "Its panels bring their own corners." },
   "scroll-grow": { note: "Its frame takes the corners startRadius and endRadius give it." },
+  "scroll-tilt": { note: "Its panel takes the corners its radius gives it." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },
   "edge-glow": { corners: [['[data-card="edge-glow"]', "card"]] },

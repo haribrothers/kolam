@@ -11,10 +11,11 @@ import { RingCarousel } from "@internal/ui/components/ring-carousel";
 import { ScrollCards } from "@internal/ui/components/scroll-cards";
 import { ScrollGrow } from "@internal/ui/components/scroll-grow";
 import { ScrollProgress } from "@internal/ui/components/scroll-progress";
+import { ScrollTilt } from "@internal/ui/components/scroll-tilt";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
-import { houseCards, journeyPanels, Mark, tools } from "../gallery-parts";
+import { Bookings, houseCards, journeyPanels, Mark, tools } from "../gallery-parts";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /**
@@ -256,6 +257,21 @@ function GrowScene({ playing }: SceneProps) {
   );
 }
 
+/** A bookings screen that stands up as it scrolls in. */
+function TiltScene({ playing }: SceneProps) {
+  return (
+    <Page playing={playing} rest={0.6}>
+      {() => (
+        <div className="px-8 pt-60 pb-10">
+          <ScrollTilt preset="roof-tilt">
+            <Bookings />
+          </ScrollTilt>
+        </div>
+      )}
+    </Page>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -269,4 +285,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "scroll-cards": { Scene: PileScene, plays: 6000 },
   "horizontal-scroll": { Scene: JourneyScene, plays: 6000 },
   "scroll-grow": { Scene: GrowScene, plays: 6000 },
+  "scroll-tilt": { Scene: TiltScene, plays: 6000 },
 };
