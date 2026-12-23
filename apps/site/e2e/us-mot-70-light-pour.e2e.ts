@@ -217,8 +217,9 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
     const card = await cardIn(at(page));
     const y = Math.round(card.top * 0.6);
     expect(right.brightest(y) - left.brightest(y)).toBeGreaterThan((card.right - card.left) / 2);
-    // How many columns of a fine picture, in a row above the card, are at least half as bright as
-    // the beam's middle: a wider beam has a wider bright middle.
+    // How many columns of a fine picture, in a row above the card, are nearly as bright as the
+    // beam's middle: a wider beam has a wider core. The glow around it is left out, since a busy
+    // computer draws a smaller picture, which softens the glow of a narrow beam.
     const width = async (beamWidth: number) => {
       const field = await open(page, `${still}&quietZone=off&position=0.5&beamWidth=${beamWidth}`);
       await settled(field);
@@ -230,9 +231,9 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
       );
       const ground = Math.min(...row);
       const peak = Math.max(...row) - ground;
-      return row.filter((value) => value - ground > peak / 2).length;
+      return row.filter((value) => value - ground > peak * 0.7).length;
     };
-    expect(await width(2.5)).toBeGreaterThan((await width(0.4)) + 1);
+    expect(await width(3)).toBeGreaterThan((await width(0.3)) + 3);
   });
 
   test("is rich ink on a light page, in its own colour", async ({ page }) => {

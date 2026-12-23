@@ -473,24 +473,30 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
 
   for (const look of ["light", "dark", "high-contrast"] as const) {
     for (const width of [1440, 390]) {
-      test(`has no axe violations (${look}, ${width} px)`, async ({ page }) => {
-        await page.setViewportSize({ width, height: 1000 });
-        await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
-        for (const effect of galleryEffects) {
-          await open(
-            page,
-            `${effectHref(effect)}${look === "high-contrast" ? "?stage-mode=high-contrast" : ""}`,
-          );
-          if (look === "high-contrast") {
-            await page.evaluate(() =>
-              document.documentElement.setAttribute("data-theme", "high-contrast"),
+      // Every effect is looked at. In parts, so they run side by side, each within its time.
+      const parts = 4;
+      for (let part = 0; part < parts; part += 1) {
+        test(`has no axe violations (${look}, ${width} px, part ${part + 1} of ${parts})`, async ({
+          page,
+        }) => {
+          await page.setViewportSize({ width, height: 1000 });
+          await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
+          for (const effect of galleryEffects.filter((_, at) => at % parts === part)) {
+            await open(
+              page,
+              `${effectHref(effect)}${look === "high-contrast" ? "?stage-mode=high-contrast" : ""}`,
             );
+            if (look === "high-contrast") {
+              await page.evaluate(() =>
+                document.documentElement.setAttribute("data-theme", "high-contrast"),
+              );
+            }
+            await arrived(page);
+            const results = await new AxeBuilder({ page }).analyze();
+            expect.soft(results.violations, effect.name).toEqual([]);
           }
-          await arrived(page);
-          const results = await new AxeBuilder({ page }).analyze();
-          expect.soft(results.violations, effect.name).toEqual([]);
-        }
-      });
+        });
+      }
     }
   }
 });
