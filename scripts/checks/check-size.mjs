@@ -339,7 +339,7 @@ try {
     process.exitCode = 1;
   } else {
     console.log(
-      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 10 kB for foil-card with any one finish, 7 kB for card-peel, 8 kB for nav-pill, 6.5 kB for menu-overlay, 7.5 kB for pulli-reveal and pulli-trail and 10 kB for logo-light with any one style, 12 kB for fluid with any one look)`,
+      `✔ ${componentCount} component files are within 6 kB each (8 kB for chart and data-table, 9 kB for powder-drift, for pulli-relief with any one surface and for glyph-field, fabric-flow, kolam-flow, ember-field, spectrum, glow-orb, scan-sweep, dawn-glow, colour-wash, light-corridor, ripple-lines, interactive-grid, perspective-grid, lamp-rings, monsoon-bolt, dawn-rays, image-ripple, image-morph, light-pour and relief-tiles with any one style, 8 kB for text-decode with either part, 10 kB for foil-card with any one finish, 7 kB for card-peel, 8 kB for nav-pill, 6.5 kB for menu-overlay, 7.5 kB for pulli-reveal and pulli-trail and 10 kB for logo-light with any one style, 12 kB for fluid with any one look and for sphere-gallery with either mode and 10 kB for pulli-globe)`,
     );
     console.log(`✔ ${blockCount} AI and shop blocks are within 6 kB each (7 kB for tool-run-view)`);
     console.log(`✔ ${[...shopItems.keys()].join(", ")} within budget`);
