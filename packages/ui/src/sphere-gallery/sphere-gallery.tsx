@@ -40,14 +40,15 @@ type Point = readonly [number, number, number];
 
 const full = Math.PI * 2;
 const degree = Math.PI / 180;
-/** How far behind the middle of the dome the viewer stands, in radii, so it curves round them. */
-const behind = 0.9;
-/** How far from the middle of the ball the viewer stands once a tile has landed, in radii. */
-const near = 2.6;
+/** The farthest the viewer stands behind the middle of the dome, in radii: far enough back that
+ * the tiles to the sides are seen to turn away and narrow. */
+const behind = 2.8;
+/** How far from the middle of the ball the viewer stands to see all of it, in radii. */
+const whole = 3.36;
 /** How wide the ball's front tile is, in radii. */
 const frontSize = 0.62;
 /** The highest a tile sits on the dome. */
-const top = 68 * degree;
+const top = 78 * degree;
 /** The tiles on top of the ball and under it only close it: one can't face the viewer upright. */
 const pole = 80 * degree;
 
@@ -177,6 +178,17 @@ interface Seen extends Omit<SphereView, "speed"> {
   room: Room;
 }
 
+/**
+ * How large the menu's front tile is, in px, and whether there is room for the words beside it.
+ * Where there is not they go over and under it.
+ */
+const layoutOf = ({ room: { width, height }, fit }: Pick<Seen, "room" | "fit">) => {
+  const large = Math.min(0.84, fit * 0.78) * height;
+  const beside = width - large > 350;
+  const tile = beside ? large : Math.min(large, height - 170, width * 0.74);
+  return { beside, tile: Math.max(90, tile) };
+};
+
 const createView = (): Seen => {
   const view: Seen = {
     menu: false,
@@ -201,15 +213,25 @@ const createView = (): Seen => {
       return view.facing.tilt;
     },
     get away() {
-      return view.menu ? near + (1 - view.settled) * view.pullBack * 0.95 : behind;
+      const { width, height } = view.room;
+      const focal = view.focal(width, height);
+      if (!view.menu) {
+        // Near enough that the dome's rim stays outside the corners of the box.
+        const corner = (Math.hypot(width, height) / 2 / focal) * 1.08;
+        return Math.min(behind, Math.sqrt(1 + 1 / corner ** 2)) || behind;
+      }
+      // So near that the tile in front is as large as it should be.
+      const close = 1 + (frontSize * focal) / layoutOf(view).tile || whole;
+      return close + (1 - view.settled) * view.pullBack * 1.25 * (whole - close);
     },
     focal(width, height) {
       return view.menu
         ? view.fit * 1.44 * Math.min(height, width * 1.05)
-        : view.fit * 1.62 * Math.sqrt(width * height);
+        : // A small box shows less of the dome, so its tiles stay large enough to press.
+          view.fit * 2.25 * Math.max(540, Math.sqrt(width * height));
     },
     pose(cell) {
-      const { yaw, tilt, away, menu, settled, half, gap } = view;
+      const { yaw, tilt, away, menu, settled, half, gap, room } = view;
       const inside = menu ? 1 : -1;
       const [sy, cy] = [Math.sin(cell.yaw), Math.cos(cell.yaw)];
       const [st, ct] = [Math.sin(cell.tilt), Math.cos(cell.tilt)];
@@ -219,26 +241,55 @@ const createView = (): Seen => {
       let up = place([-sy * st, ct, -cy * st * inside]);
       const size = half * (1 - gap);
       if (!menu) {
-        return { at: [at[0], at[1], at[2] - away], right, up, half: [size * ct, size], show: 1 };
+        return {
+          at: [at[0], at[1], at[2] - away],
+          right,
+          up,
+          half: [size * ct, size],
+          show: 1,
+          seen: 1,
+        };
       }
-      // Once one has landed it grows, and the others make room for it and dim.
+      // Once one has landed it grows, and the others go to the corners and edges of the box.
       const from = Math.acos(clamp(at[2], -1, 1));
       const first = settled * Math.exp(-((from / (half * 0.9)) ** 2));
+      const parted = settled * (1 - first);
       const out = Math.hypot(at[0], at[1]);
-      if (out > 1e-4) {
-        const way = [at[0] / out, at[1] / out] as const;
-        const push = settled * from * 0.62 * Math.exp(-((from / 0.85) ** 2)) * (1 - first);
-        at = leaned(at, way, push);
-        right = leaned(right, way, push);
-        up = leaned(up, way, push);
+      const gone = smooth(parted * 1.8);
+      // The one right behind the first has no way to go.
+      let seen = from > 2 ? 1 - gone : 1;
+      if (out > 1e-4 && parted > 1e-3) {
+        const { width, height } = room;
+        const focal = view.focal(width, height);
+        const { beside, tile } = layoutOf(view);
+        const [wx, wy] = [at[0] / out, at[1] / out];
+        // They turn back towards the viewer, or they would be seen from the side out there.
+        right = leaned(right, [wx, wy], -from * 0.55 * parted);
+        up = leaned(up, [wx, wy], -from * 0.55 * parted);
+        const deep = away - at[2];
+        const reach = (size * focal) / deep;
+        const [x, y] = [
+          Math.tanh(wx * 2.4) * (width / 2 + reach * (beside ? 0.9 - Math.abs(wy) * 1.3 : 0.55)),
+          Math.tanh(wy * 2.2) * (height / 2 + reach * 0.12),
+        ];
+        const to = (now: number, px: number) => now + ((px * deep) / focal - now) * parted;
+        at = [to(at[0], x), to(at[1], y), at[2]];
+        // How far it stays from the words, in px: nothing is ever behind them.
+        const [far, high] = [at[0], at[1]].map((part) => Math.abs((part * focal) / deep) - reach);
+        const clear = beside
+          ? (high ?? 0) - height * 0.19
+          : Math.max((far ?? 0) - Math.min(width / 2, 180), tile / 2 - (high ?? 0) - reach * 2);
+        // Only the ones around the first are left; the rest of the ball would show between them.
+        seen = 1 - gone * (1 - smooth(clear / 24 + 0.5) * (1 - smooth((from / half - 2.6) / 0.8)));
       }
-      const scale = 1 + first * (frontSize / 2 / size - 1) - settled * (1 - first) * 0.12;
+      const scale = 1 + first * (frontSize / 2 / size - 1);
       return {
         at: [at[0], at[1], at[2] - away],
         right,
         up,
         half: [size * scale, size * scale],
-        show: 1 - view.dim * settled * (1 - first),
+        show: 1 - view.dim * parted,
+        seen,
       };
     },
     move: () => false,
@@ -296,7 +347,7 @@ const tileAt = (view: Seen, x: number, y: number): number => {
     const { at, right, up, half } = pose;
     const facing = outOf(pose);
     const towards = dot(facing, ray);
-    if (towards >= 0) continue;
+    if (towards >= 0 || pose.seen < 0.5) continue;
     const far = dot(facing, at) / towards;
     if (far <= 0 || far >= first) continue;
     const hit: Point = [ray[0] * far - at[0], ray[1] * far - at[1], ray[2] * far - at[2]];
@@ -421,7 +472,7 @@ export function SphereGallery(props: SphereGalleryProps) {
     if (menu) return highest;
     const { width, height } = view.room;
     const seen = Math.atan(height / 2 / Math.max(1, view.focal(width, height)));
-    const reach = seen + Math.asin(clamp(behind * Math.sin(seen), -1, 1));
+    const reach = seen + Math.asin(clamp(view.away * Math.sin(seen), -1, 1));
     return clamp(pitchLimit * degree, 0, Math.max(0, top - reach));
   };
   const most = steepest();
@@ -463,7 +514,7 @@ export function SphereGallery(props: SphereGalleryProps) {
     {
       perPixel: () => {
         const { width, height } = view.room;
-        const each = view.focal(width, height) / (menu ? view.away - 1 : 1 + behind);
+        const each = view.focal(width, height) / (view.away + (menu ? -1 : 1));
         return dragSpeed / Math.max(60, each);
       },
       limits: [-most, most],
@@ -523,7 +574,7 @@ export function SphereGallery(props: SphereGalleryProps) {
       view.settled += left * (1 - Math.exp(-seconds * (left < 0 ? 9 : 6)));
       if (Math.abs(left) < 0.002) view.settled = goal;
       settles = view.settled !== goal;
-      tell({ front: index, landed: view.entered && view.settled > 0.7 && far < 0.05 });
+      tell({ front: index, landed: view.entered && view.settled > 0.85 && far < 0.05 });
     } else tell({ front: index, landed: true });
     cover();
     return moves || settles;
@@ -603,6 +654,20 @@ export function SphereGallery(props: SphereGalleryProps) {
     if (!menu && !joined.current) join(still);
   };
 
+  // Fetched as soon as the page has nothing better to do, so the first press never waits for it.
+  const ready = onScreen && (stands || state === "ready");
+  const warmed = useRef(warm);
+  warmed.current = warm;
+  useEffect(() => {
+    if (!ready) return;
+    let wanted = true;
+    // Safari has no idle callbacks.
+    (window.requestIdleCallback ?? window.setTimeout)(() => wanted && warmed.current());
+    return () => {
+      wanted = false;
+    };
+  }, [ready]);
+
   /** Brings a tile to the front, or as near to it as the dome turns. */
   const choose = (index: number, aloud: boolean) => {
     const cell = cells[index];
@@ -622,7 +687,9 @@ export function SphereGallery(props: SphereGalleryProps) {
     if (!from) return at;
     const { width, height } = view.room;
     const seen = Math.atan((0.6 * height) / 2 / Math.max(1, view.focal(width, height)));
-    const highestSeen = menu ? highest : most + seen + Math.asin(behind * Math.sin(seen));
+    const highestSeen = menu
+      ? highest
+      : most + seen + Math.asin(clamp(view.away * Math.sin(seen), -1, 1));
     let found = at;
     let least = Number.POSITIVE_INFINITY;
     for (const [index, cell] of cells.entries()) {
@@ -698,21 +765,11 @@ export function SphereGallery(props: SphereGalleryProps) {
   }, [running, autoplay, at]);
 
   const settled = !menu || stands || landed;
-  const styles = sphereGalleryStyles({ mono, settled, still: stands });
-  const edge = clamp(edgeFade, 0, 0.6) * 55;
-  /** Eased, so the fade has no line where it starts. */
-  const into = (to: string) =>
-    `linear-gradient(to ${to}, ${[
-      [100, 0],
-      [80, 0.2],
-      [50, 0.5],
-      [20, 0.8],
-      [0, 1],
-    ]
-      .map(
-        ([ink, far]) => `color-mix(in oklab, ${fade} ${ink}%, transparent) ${edge * (far ?? 0)}%`,
-      )
-      .join(", ")})`;
+  const { beside: roomy, tile: large } = layoutOf({ room, fit });
+  const styles = sphereGalleryStyles({ mono, settled, beside: roomy, still: stands });
+  // What the menu shows at rest is at its edges, so they fade less there.
+  const edge = clamp(edgeFade, 0, 0.6) * (menu ? 20 : 55);
+  const into = (to: string) => `linear-gradient(to ${to}, ${fade}, transparent ${edge}%)`;
   const focal = view.focal(room.width, room.height);
   const [aspects, setAspects] = useState<Record<string, number>>({});
   const measured = (src: string) => (node: HTMLImageElement | null) => {
@@ -727,11 +784,13 @@ export function SphereGallery(props: SphereGalleryProps) {
         .map((cell, index) => ({ item: images[cell.image], index, pose: view.pose(cell) }))
         .sort((a, b) => a.pose.at[2] - b.pose.at[2])
         .flatMap(({ item, index, pose }) => {
-          const { at, half, show } = pose;
+          const { at, half, show, seen } = pose;
+          const back = dot(outOf(pose), at) >= 0;
           const wide = half[0] * focal * 2;
           const [x = 0, y = 0] = [at[0], at[1]].map((part) => Math.abs(part / at[2]) * focal);
           const inside = at[2] < -0.2 && x < room.width / 2 + wide && y < room.height / 2 + wide;
-          if (!item || !inside) return [];
+          // The dome's near side is behind the viewer's back, so to say.
+          if (!item || !inside || seen < 0.01 || (back && !menu)) return [];
           const tile = flat(pose, focal);
           return (
             <div
@@ -751,7 +810,7 @@ export function SphereGallery(props: SphereGalleryProps) {
                 decoding="async"
                 className={styles.picture()}
                 // The far side of the ball is seen from behind.
-                style={{ opacity: dot(outOf(pose), at) < 0 ? show : show * 0.3 }}
+                style={{ opacity: seen * (back ? show * 0.3 : show) }}
               />
             </div>
           );
@@ -774,7 +833,8 @@ export function SphereGallery(props: SphereGalleryProps) {
         {
           ...style,
           "--sphere-fade": fade,
-          "--sphere-tile": `${((frontSize * focal) / (near - 1)).toFixed(1)}px`,
+          "--sphere-tile": `${large.toFixed(1)}px`,
+          "--sphere-side": `${((room.width - large) / 2).toFixed(1)}px`,
         } as CSSProperties
       }
       onKeyDown={(event: KeyboardEvent<HTMLElement>) => {

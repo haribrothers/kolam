@@ -83,7 +83,7 @@ const createBall: CreateDrawing<SphereLook, SphereView> = async (stage, first) =
       for (const [order, index] of cells.entries()) {
         const cell = view.cells[index];
         if (!cell) continue;
-        const { at, right, up, half, show } = view.pose(cell);
+        const { at, right, up, half, show, seen } = view.pose(cell);
         // The way it moves: the ball turns about its upright axis and the viewer's level one.
         const deep = at[2] + view.away;
         const way = [yaw * deep, -tilt * deep, tilt * at[1] - yaw * at[0]];
@@ -129,7 +129,7 @@ const createBall: CreateDrawing<SphereLook, SphereView> = async (stage, first) =
           1,
         );
         for (const mesh of meshes) mesh.setMatrixAt(order, matrix);
-        state.setXY(order, show, come);
+        state.setXY(order, show, come * seen);
       }
       state.needsUpdate = true;
       for (const mesh of meshes) mesh.instanceMatrix.needsUpdate = true;

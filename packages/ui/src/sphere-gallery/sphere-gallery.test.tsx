@@ -1,9 +1,15 @@
+import { shareLayout } from "@kolamui/motion/layout";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { observeScreen, systemReduces } from "../../test/effects";
 import { SphereGallery, type SphereGalleryProps } from ".";
 import { sphereGalleryPresets } from "./presets";
+
+vi.mock("@kolamui/motion/layout", async (original) => {
+  const real = await original<typeof import("@kolamui/motion/layout")>();
+  return { ...real, shareLayout: vi.fn(real.shareLayout) };
+});
 
 const names = ["Mugs", "Bowls", "Lamps", "Planters", "Cloth", "Brass", "Boards", "Runners"];
 const images = names.map((title) => ({
@@ -138,7 +144,62 @@ describe("US-MOT-44 SphereGallery", () => {
     show({ mode: "menu", dim: 0.75 });
     const seen = [...tiles()].map((tile) => Number(tile.querySelector("img")?.style.opacity));
     expect(Math.max(...seen)).toBeCloseTo(1, 1);
-    expect(seen.filter((one) => Math.abs(one - 0.25) < 0.02).length).toBeGreaterThan(4);
+    expect(seen.filter((one) => Math.abs(one - 0.25) < 0.02).length).toBeGreaterThan(3);
+  });
+
+  it.each([
+    ["beside the front tile", 1000, 500],
+    ["over and under it in a narrow box", 340, 500],
+  ])("keeps the ground clear behind the menu's words, %s", (_, width, height) => {
+    systemReduces(true);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(width);
+    show({ mode: "menu" });
+    const root = region();
+    const large = Number.parseFloat(root.style.getPropertyValue("--sphere-tile"));
+    for (let step = 0; step < 12; step++) {
+      fireEvent.click(screen.getByRole("button", { name: "Next" }));
+      if (step % 4 === 3) {
+        within(root).getByRole("link").focus();
+        press(step % 8 === 3 ? "ArrowUp" : "ArrowDown");
+      }
+      const focal = Number.parseFloat(
+        root.querySelector<HTMLElement>("[style*=perspective]")?.style.perspective ?? "",
+      );
+      for (const tile of tiles()) {
+        if (Number(tile.querySelector("img")?.style.opacity) < 0.05) continue;
+        const [x = 0, y = 0, z = 0] = (tile.style.transform.match(/-?[\d.e-]+/g) ?? [])
+          .slice(-4, -1)
+          .map(Number);
+        const near = focal / (focal - z);
+        const [across, down] = [Math.abs(x * near), Math.abs(y * near)];
+        const reach = (Number.parseFloat(tile.style.width) / 2) * near;
+        if (Math.hypot(across, down) < 2) expect(reach * 2).toBeCloseTo(large, 0);
+        else if (width > 600) expect(down - reach).toBeGreaterThan(height * 0.15);
+        else if (down + reach > large / 2 + 12) expect(across - reach).toBeGreaterThan(150);
+      }
+    }
+  });
+
+  it("turns and narrows the dome's tiles towards its sides", () => {
+    systemReduces(true);
+    show();
+    // How much of its width a tile shows: the cosine it is turned away by, from its matrix.
+    const turned = [...tiles()].map((tile) =>
+      Number(tile.style.transform.match(/-?[\d.e-]+/g)?.slice(1)[0]),
+    );
+    expect(Math.max(...turned)).toBeGreaterThan(0.99);
+    expect(Math.min(...turned)).toBeLessThan(0.55);
+  });
+
+  it("fetches what the dialog grows with once it is in view and the page is idle", async () => {
+    systemReduces(false);
+    vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockReturnValue(null);
+    vi.mocked(shareLayout).mockClear();
+    show();
+    expect(shareLayout).not.toHaveBeenCalled();
+    act(() => observeScreen.show(region().querySelector("[data-stage]") as Element));
+    act(() => observeScreen.show(region()));
+    await waitFor(() => expect(shareLayout).toHaveBeenCalled());
   });
 
   it("has more, smaller tiles with more columns, and rounder ones with a larger radius", () => {
