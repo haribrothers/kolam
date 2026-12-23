@@ -1,0 +1,23 @@
+{
+  "name": "kolam-3d",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Kolam in 3D",
+  "summary": "A kolam line as one unbroken ribbon with real thickness, in rice flour, brass or glaze. It draws itself over its pulli dots, passes over and under itself at every crossing, then turns slowly.",
+  "packages": ["@types/three", "tailwind-variants", "three"],
+  "uses": ["button", "icon", "kolam-lines", "scene-3d", "stage-light"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["3d", "webgl", "drag"],
+    "reducedMotion": "Shows the finished kolam as a flat drawing, and nothing turns.",
+    "keywords": ["ribbon", "knot", "rangoli", "sikku", "lotus", "brand", "hero", "logo"]
+  },
+  "accessibility": [
+    "It is one image, named by its pattern or by the `label` you give it.",
+    "Tab reaches it, where Left and Right turn it and Up and Down tilt it. The Rotate left and Rotate right buttons do the same.",
+    "While it turns by itself a Pause button shows. It also stops off screen and in a hidden tab.",
+    "A finger that moves up or down scrolls the page, and a sideways one turns the kolam.",
+    "With reduced motion on, without WebGL2 and when the drawing context is lost, it shows the flat kolam."
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "name": "badge-swing",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Badge swing",
+  "summary": "An event badge that drops in on a woven strap, swings and settles. Drag it, stretch it, throw it or turn it over: the strap bends and twists like cloth, and light travels over a gloss, foil or brushed finish.",
+  "packages": ["@types/three", "tailwind-variants", "three"],
+  "uses": ["button", "icon", "scene-3d", "stage-light"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["3d", "webgl", "drag"],
+    "reducedMotion": "The badge hangs still from a flat strap, and turns over without a movement.",
+    "keywords": ["conference", "event pass", "id card", "name tag", "physics", "attendee", "ticket"]
+  },
+  "accessibility": [
+    "The badge is a group named by `label`, and its name, role and event are real text, read once. The side that faces away is hidden from screen readers and can't take focus.",
+    "Tab reaches the badge, where the arrow keys nudge it and Enter gives it a swing. A Turn over button does what a click does.",
+    "Its words keep 4.5:1 or better in every finish, also while light passes over them.",
+    "A Pause button stops the breeze. Nothing moves off screen or in a hidden tab.",
+    "A finger that moves up or down scrolls the page; a sideways one takes hold of the badge.",
+    "With reduced motion on, without WebGL2 and when the drawing context is lost, it hangs still."
+  ]
+}

@@ -80,13 +80,18 @@ const needs: Record<string, Props> = {
   "secret-reveal": { value: "sk_test_1234" },
   "swipe-actions": { actions: [{ label: "Archive", onSelect: () => {} }] },
   "wheel-picker": { options: ["Mon", "Tue", "Wed"] },
+  "model-stage": { src: "/a.glb", alt: "A" },
+  "badge-swing": { name: "Name" },
 };
+/** Components whose name isn't their folder's in plain capitals. */
+const spelled: Record<string, string> = { "kolam-3d": "Kolam3D" };
 /** Items that are hooks, not components. */
 const hooks = ["hide-on-scroll"];
 const items = Object.entries(presetModules)
   .map(([file, exported]) => {
     const name = file.split("/")[2] as string;
-    const component = name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
+    const component =
+      spelled[name] ?? name.replace(/(^|-)(\w)/g, (_match, _dash, letter) => letter.toUpperCase());
     return [
       name,
       modules[`../src/${name}/index.ts`]?.[component] as FunctionComponent<Props>,

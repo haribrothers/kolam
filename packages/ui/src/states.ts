@@ -11,6 +11,7 @@ import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
+import { BadgeSwingStates } from "./badge-swing/badge-swing.states";
 import { BarListStates } from "./bar-list/bar-list.states";
 import { BeamLinesStates } from "./beam-lines/beam-lines.states";
 import { BlockPrintStates } from "./block-print/block-print.states";
@@ -89,6 +90,7 @@ import { IsometricCubesStates } from "./isometric-cubes/isometric-cubes.states";
 import { ItemStates } from "./item/item.states";
 import { JaliLightStates } from "./jali-light/jali-light.states";
 import { KbdStates } from "./kbd/kbd.states";
+import { Kolam3dStates } from "./kolam-3d/kolam-3d.states";
 import { KolamBorderStates } from "./kolam-border/kolam-border.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
 import { KolamFlowStates } from "./kolam-flow/kolam-flow.states";
@@ -115,6 +117,7 @@ import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
+import { ModelStageStates } from "./model-stage/model-stage.states";
 import { MonsoonBoltStates } from "./monsoon-bolt/monsoon-bolt.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
 import { NavPillStates } from "./nav-pill/nav-pill.states";
@@ -223,6 +226,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
+  "badge-swing": BadgeSwingStates,
   "bar-list": BarListStates,
   "beam-lines": BeamLinesStates,
   "block-print": BlockPrintStates,
@@ -301,6 +305,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   item: ItemStates,
   "jali-light": JaliLightStates,
   kbd: KbdStates,
+  "kolam-3d": Kolam3dStates,
   "kolam-border": KolamBorderStates,
   "kolam-check": KolamCheckStates,
   "kolam-flow": KolamFlowStates,
@@ -327,6 +332,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
+  "model-stage": ModelStageStates,
   "monsoon-bolt": MonsoonBoltStates,
   "native-select": NativeSelectStates,
   "nav-pill": NavPillStates,

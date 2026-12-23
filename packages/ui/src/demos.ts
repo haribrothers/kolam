@@ -13,6 +13,7 @@ import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
+import { BadgeSwingDemo } from "./badge-swing/badge-swing.demo";
 import { BarListDemo } from "./bar-list/bar-list.demo";
 import { BeamLinesDemo } from "./beam-lines/beam-lines.demo";
 import { BlockPrintDemo } from "./block-print/block-print.demo";
@@ -91,6 +92,7 @@ import { IsometricCubesDemo } from "./isometric-cubes/isometric-cubes.demo";
 import { ItemDemo } from "./item/item.demo";
 import { JaliLightDemo } from "./jali-light/jali-light.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
+import { Kolam3dDemo } from "./kolam-3d/kolam-3d.demo";
 import { KolamBorderDemo } from "./kolam-border/kolam-border.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
 import { KolamFlowDemo } from "./kolam-flow/kolam-flow.demo";
@@ -117,6 +119,7 @@ import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
+import { ModelStageDemo } from "./model-stage/model-stage.demo";
 import { MonsoonBoltDemo } from "./monsoon-bolt/monsoon-bolt.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
 import { NavPillDemo } from "./nav-pill/nav-pill.demo";
@@ -225,6 +228,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
+  "badge-swing": BadgeSwingDemo,
   "bar-list": BarListDemo,
   "beam-lines": BeamLinesDemo,
   "block-print": BlockPrintDemo,
@@ -303,6 +307,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   item: ItemDemo,
   "jali-light": JaliLightDemo,
   kbd: KbdDemo,
+  "kolam-3d": Kolam3dDemo,
   "kolam-border": KolamBorderDemo,
   "kolam-check": KolamCheckDemo,
   "kolam-flow": KolamFlowDemo,
@@ -329,6 +334,7 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
+  "model-stage": ModelStageDemo,
   "monsoon-bolt": MonsoonBoltDemo,
   "native-select": NativeSelectDemo,
   "nav-pill": NavPillDemo,
