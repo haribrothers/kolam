@@ -71,14 +71,23 @@ function Files({ code }: { code: BlockCode }) {
           focusable={false}
           className="rounded-none bg-code-surface"
         >
-          <CodeBlock
-            code={file.code}
-            language={fileLanguage(file.path)}
-            title={file.path}
-            lineNumbers
-            collapseAfter={false}
-            fill
-          />
+          {file.picture ? (
+            <img
+              src={file.picture}
+              alt={file.path}
+              loading="lazy"
+              className="mx-auto max-h-120 max-w-full p-4"
+            />
+          ) : (
+            <CodeBlock
+              code={file.code}
+              language={fileLanguage(file.path)}
+              title={file.path}
+              lineNumbers
+              collapseAfter={false}
+              fill
+            />
+          )}
         </TabsPanel>
       ))}
     </Tabs>

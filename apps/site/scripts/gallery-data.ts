@@ -30,6 +30,8 @@ export const galleryCodeFolder = path.join(siteRoot, "public/gallery-code");
 interface BuiltFile {
   path: string;
   content?: string;
+  target?: string;
+  encoding?: "utf8" | "base64";
 }
 
 export interface BuiltItem {
@@ -52,7 +54,12 @@ const isMain = (file: string, name: string) => file === `${name}.tsx` || file ==
 /** A block's files with their code, its own file first. */
 function codeFiles(files: readonly BuiltFile[], name: string): GalleryFile[] {
   return files
-    .map((file) => ({ path: file.path, code: file.content ?? "" }))
+    .map((file) =>
+      // A photo's bytes are no code: the site serves it where an installed block would.
+      file.encoding === "base64"
+        ? { path: file.path, code: "", picture: `/${file.path}` }
+        : { path: file.path, code: file.content ?? "" },
+    )
     .sort(
       (a, b) =>
         Number(isMain(b.path, name)) - Number(isMain(a.path, name)) || a.path.localeCompare(b.path),

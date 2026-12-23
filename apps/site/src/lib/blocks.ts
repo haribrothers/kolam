@@ -33,6 +33,7 @@ const categoryLabels: Readonly<Record<string, string>> = {
   charts: "Charts",
   calendars: "Calendars",
   "kanban-boards": "Kanban boards",
+  storefronts: "Storefronts",
   conversation: "Conversation",
   thinking: "Thinking & steps",
   sources: "Sources",

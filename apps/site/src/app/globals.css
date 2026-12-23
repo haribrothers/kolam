@@ -72,6 +72,7 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";
 @source "../../../../packages/ui/blocks";
+@source "../../../../packages/ui/lib";
 @source "../../../../packages/ui/demo";
 @source "../../../../packages/testing/fixtures/theme-demo.tsx";
 

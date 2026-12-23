@@ -10,6 +10,8 @@ import { type BuiltOnLibrary, addCommand as kolamAdd } from "@internal/registry-
 export interface GalleryFile {
   path: string;
   code: string;
+  /** The address of a file that is a picture, which has no code to read. */
+  picture?: string;
 }
 
 /** A block's files: one set for both primitives, or a set of its own for Radix as well. */

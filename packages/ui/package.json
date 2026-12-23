@@ -33,6 +33,7 @@
     "./blocks/charts-01": "./blocks/charts-01/charts-01.tsx",
     "./blocks/onboarding-02/sample-data": "./blocks/onboarding-02/sample-data.ts",
     "./blocks/sidebar-02/sample-data": "./blocks/sidebar-02/sample-data.ts",
+    "./blocks/storefront-01/sample-data": "./blocks/storefront-01/sample-data.ts",
     "./blocks/maintenance-01/sample-data": "./blocks/maintenance-01/sample-data.ts",
     "./blocks/agent-chat-01/sample-data": "./blocks/agent-chat-01/sample-data.ts",
     "./blocks/ai-agent-routing/sample-data": "./blocks/ai-agent-routing/sample-data.ts",

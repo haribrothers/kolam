@@ -261,7 +261,9 @@ const subscribe = (listener: () => void) => {
   };
 };
 const snapshot = () => records;
-const serverSnapshot = (): ToastRecord[] => [];
+// The same list every time: React compares it with the last one.
+const noRecords: ToastRecord[] = [];
+const serverSnapshot = () => noRecords;
 
 /** Every toast, oldest first, for the region to draw. */
 export function useToastRecords(): ToastRecord[] {

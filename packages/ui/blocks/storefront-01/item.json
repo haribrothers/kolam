@@ -1,0 +1,44 @@
+{
+  "name": "storefront-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Mitti storefront",
+  "summary": "A shop's front page: an offer, category filters, search and sorting kept in the address, a photo grid with saving and quick add, and on phones a cart bar and a tab bar. The cart stays on the device.",
+  "uses": [
+    "aspect-ratio",
+    "badge",
+    "button",
+    "empty-state",
+    "icon",
+    "mitti-store",
+    "scroll-area",
+    "select",
+    "skeleton",
+    "toast",
+    "toggle",
+    "toggle-group"
+  ],
+  "meta": {
+    "category": "ecommerce",
+    "group": "storefronts",
+    "preview": "/preview/storefront-01",
+    "thumbnail": "/thumbnails/blocks/storefront-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["hero-02", "sign-in-01", "footer-02"],
+    "keywords": [
+      "shop",
+      "store",
+      "ecommerce",
+      "products",
+      "product grid",
+      "cart",
+      "wishlist",
+      "filter",
+      "sort"
+    ]
+  }
+}

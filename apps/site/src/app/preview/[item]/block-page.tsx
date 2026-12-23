@@ -96,10 +96,13 @@ export function BlockPage({
     return () => observer.disconnect();
   }, [item]);
 
-  // Sample links lead nowhere: a link to another page would load it inside the frame.
+  // Sample links lead nowhere: a link to another page would load it inside the frame. On its own a
+  // preview does lead to another one, so someone can walk through the pages of a sample shop.
   const keepHere = (event: MouseEvent) => {
-    const link = (event.target as Element).closest("a[href]");
-    if (link && !link.getAttribute("href")?.startsWith("#")) event.preventDefault();
+    const href = (event.target as Element).closest("a[href]")?.getAttribute("href");
+    if (!href || href.startsWith("#")) return;
+    if (href.startsWith("/preview/") && window.parent === window) return;
+    event.preventDefault();
   };
 
   // A frame without allow-forms never submits a form, not even to the block's own handler. So the

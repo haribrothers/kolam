@@ -121,7 +121,7 @@ export function MittiHeader({
           variant="ghost"
           size="icon"
           aria-label="Account"
-          className="ms-2 max-sm:hidden"
+          className="ms-2 max-sm:hidden [&_svg]:size-5!"
           render={<a href={accountHref} />}
         >
           <Icon name="user" size="lg" />
@@ -146,15 +146,15 @@ function CartButton({ href }: { href: string }) {
       variant="ghost"
       size="icon"
       aria-label={ready ? `Cart, ${items}` : "Cart"}
-      className="max-sm:ms-auto max-sm:size-touch-min"
-      render={<a href={href} />}
+      className="max-sm:-me-2 max-sm:ms-auto max-sm:size-touch-min [&_svg]:size-5!"
+      render={<a href={href} data-mitti-cart="" />}
     >
       <Icon name="cart" size="lg" />
       {count > 0 ? (
         <span
           data-slot="mitti-cart-count"
           aria-hidden="true"
-          className="absolute -end-0.5 -top-0.5 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-text px-1 font-semibold text-[0.6875rem] text-background tabular-nums leading-none"
+          className="absolute end-0 top-0 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-accent-text px-1 font-semibold text-[0.6875rem] text-background tabular-nums leading-none"
         >
           {count > 99 ? "99+" : count}
         </span>
@@ -212,7 +212,7 @@ function Menu({
         variant="ghost"
         size="icon"
         aria-label="Menu"
-        className="-ms-2 max-sm:size-touch-min lg:hidden"
+        className="-ms-2 max-sm:size-touch-min lg:hidden [&_svg]:size-5!"
       >
         <Icon name="menu" size="lg" />
       </SheetTrigger>
