@@ -1,0 +1,39 @@
+{
+  "name": "product-detail-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Product page",
+  "summary": "A product with its photos in a rail or a carousel, its price, colours and quantity, two ways to buy, the day it arrives and the details.",
+  "uses": [
+    "accordion",
+    "aspect-ratio",
+    "badge",
+    "breadcrumb",
+    "button",
+    "carousel",
+    "field",
+    "icon",
+    "input",
+    "mitti-store",
+    "number-field",
+    "popover",
+    "radio-group",
+    "rating",
+    "toast",
+    "toggle-group"
+  ],
+  "assets": { "images/mitti/mug": "mitti/mug" },
+  "meta": {
+    "category": "ecommerce",
+    "group": "product-pages",
+    "preview": "/preview/product-detail-01",
+    "thumbnail": "/thumbnails/blocks/product-detail-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["checkout-01", "order-confirmation-01"],
+    "keywords": ["product", "gallery", "photos", "swatches", "quantity", "add to cart", "shop"]
+  }
+}

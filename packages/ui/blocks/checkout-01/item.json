@@ -34,7 +34,7 @@
     "darkMode": true,
     "rtl": true,
     "updatedAt": "2026-12-23",
-    "related": ["order-confirmation-01"],
+    "related": ["order-confirmation-01", "product-detail-01"],
     "keywords": [
       "checkout",
       "payment",

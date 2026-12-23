@@ -15,7 +15,7 @@
     "darkMode": true,
     "rtl": true,
     "updatedAt": "2026-12-23",
-    "related": ["checkout-01"],
+    "related": ["checkout-01", "product-detail-01"],
     "keywords": ["order", "confirmation", "thank you", "receipt", "tracking", "delivery", "shop"]
   }
 }

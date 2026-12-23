@@ -2,6 +2,7 @@
 
 import { Checkout01 } from "@internal/ui/blocks/checkout-01";
 import { OrderConfirmation01 } from "@internal/ui/blocks/order-confirmation-01";
+import { ProductDetail01 } from "@internal/ui/blocks/product-detail-01";
 import { Toaster, toast } from "@internal/ui/components/toast";
 
 /** The shop's pages by their preview addresses, so one leads to the next. */
@@ -27,4 +28,14 @@ export const OrderConfirmationDemo = () => (
     />
     <Toaster />
   </>
+);
+
+/** In the gallery's sandboxed frame there is no cart to carry over, so it stays and says so. */
+const openCheckout = () => {
+  if (window.origin === "null") toast({ title: "Sample only. The checkout opens here." });
+  else window.location.assign(hrefs.checkoutHref);
+};
+
+export const ProductDetailDemo = () => (
+  <ProductDetail01 {...hrefs} reviewsHref="#reviews" onCheckout={openCheckout} />
 );
