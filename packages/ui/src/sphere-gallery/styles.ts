@@ -20,22 +20,15 @@ export const sphereGalleryStyles = tv({
       "absolute top-0 left-0 cursor-[inherit] border-0 bg-transparent p-0 outline-none focus-visible:shadow-focus-ring",
     // The same picture, seen only while it grows into the dialog.
     twin: "pointer-events-none absolute inset-0 overflow-hidden opacity-0",
-    controls: "flex items-center justify-center gap-3",
     list: "sr-only",
     // The menu's words and its link, around the tile in front.
-    menu: [
-      "pointer-events-none absolute inset-0 grid grid-cols-[1fr_var(--sphere-tile)_1fr] items-center gap-x-[clamp(1rem,4cqw,3.5rem)] px-6 text-foreground",
-      "@max-[40rem]:grid-cols-1 @max-[40rem]:grid-rows-[1fr_var(--sphere-tile)_1fr] @max-[40rem]:gap-x-0 @max-[40rem]:gap-y-9 @max-[40rem]:py-5",
-    ],
-    // The ground shows through behind them, so they read over any picture.
-    words:
-      "relative isolate min-w-0 before:absolute before:-inset-x-12 before:-inset-y-10 before:-z-1 before:bg-[radial-gradient(closest-side,var(--sphere-fade)_40%,transparent)] transition-[opacity,translate,filter] duration-(--duration-slow) ease-standard motion-reduce:transition-none",
-    title:
-      "m-0 text-balance text-end font-semibold text-[clamp(1.5rem,5cqw,3.25rem)] leading-[1.05] tracking-tight @max-[40rem]:self-end @max-[40rem]:text-center",
-    text: "m-0 max-w-64 text-pretty text-base leading-relaxed @max-[40rem]:col-start-1 @max-[40rem]:row-start-3 @max-[40rem]:max-w-80 @max-[40rem]:self-start @max-[40rem]:justify-self-center @max-[40rem]:text-center @max-[40rem]:text-sm",
+    menu: "pointer-events-none absolute inset-0 grid text-foreground",
+    words: "min-w-0 transition-[opacity,translate,filter] duration-(--duration-slow) ease-standard",
+    title: "m-0 text-balance font-semibold leading-[1.02] tracking-tight wrap-break-word",
+    text: "m-0 text-pretty",
     link: [
       "pointer-events-auto absolute top-[calc(50%+var(--sphere-tile)/2)] left-1/2 grid size-14 -translate-1/2 place-items-center rounded-full border border-border bg-background text-foreground shadow-overlay outline-none",
-      "transition-[opacity,scale,background-color,color] duration-(--duration-base) ease-standard hover:bg-accent hover:text-accent-foreground focus-visible:shadow-focus-ring motion-reduce:transition-none",
+      "transition-[opacity,scale,background-color,color] duration-(--duration-base) ease-standard hover:bg-accent hover:text-accent-foreground focus-visible:shadow-focus-ring",
     ],
     // The dialog.
     window: "h-[min(88dvh,46rem)] max-w-240 gap-0 overflow-clip p-0 [--dialog-enter-scale:1]",
@@ -56,8 +49,21 @@ export const sphereGalleryStyles = tv({
     settled: {
       true: {},
       false: {
-        words: "translate-y-2 opacity-0 blur-[6px]",
+        words: "translate-y-2 opacity-0 blur-[6px] duration-(--duration-fast)",
         link: "scale-50 opacity-0 focus-visible:scale-100 focus-visible:opacity-100",
+      },
+    },
+    // The words stand at both sides of the tile in front, or over and under it.
+    beside: {
+      true: {
+        menu: "grid-cols-[1fr_var(--sphere-tile)_1fr] items-center px-5 gap-x-[calc(var(--sphere-side)*0.1)]",
+        title: "text-end text-[clamp(1.25rem,calc(var(--sphere-side)*0.17),4.75rem)]",
+        text: "max-w-72 text-[clamp(0.875rem,calc(var(--sphere-side)*0.055),1.125rem)] leading-relaxed",
+      },
+      false: {
+        menu: "grid-rows-[1fr_var(--sphere-tile)_1fr] justify-items-center px-5 text-center",
+        title: "self-center text-[clamp(1.5rem,min(9cqw,8cqh),2.75rem)]",
+        text: "max-w-80 pt-9 text-sm leading-snug",
       },
     },
     still: { true: { layer: "hidden", words: "transition-none", link: "transition-none" } },
@@ -193,6 +199,8 @@ export interface SpherePose {
   half: readonly [number, number];
   /** How much of its own colour it has, from 0 to 1. */
   show: number;
+  /** How much of it is there at all, from 0 to 1. */
+  seen: number;
 }
 
 /** What the component and its drawing both hold, for what changes with every frame. */
