@@ -71,4 +71,15 @@ export const galleryCode: Readonly<Record<string, Extra>> = {
   </article>
 ))}`,
   },
+  "horizontal-scroll": {
+    declarations: list("walks", content.journeys),
+    fixed: ['label="A year of walks"'],
+    children: `{walks.map((walk) => (
+  <article key={walk.title}>
+    <img src={walk.src} alt={walk.alt} className="h-64 w-full rounded-surface object-cover" />
+    <h3 className="mt-3 font-semibold text-lg">{walk.title}</h3>
+    <p className="text-muted-foreground">{walk.text}</p>
+  </article>
+))}`,
+  },
 };

@@ -73,6 +73,7 @@ export const componentNames = [
   "glyph-field",
   "grain",
   "hold-to-confirm",
+  "horizontal-scroll",
   "hover-card",
   "icon",
   "icon-toggle",

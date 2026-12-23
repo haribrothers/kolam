@@ -410,6 +410,12 @@ export const galleryEffects: GalleryEffect[] = [
     family: "scroll",
   },
   {
+    name: "horizontal-scroll",
+    title: "Horizontal scroll",
+    description: "A pinned row that moves sideways as the page scrolls down, panel by panel.",
+    family: "scroll",
+  },
+  {
     name: "glow-card",
     title: "Glow card",
     description:

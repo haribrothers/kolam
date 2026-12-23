@@ -498,6 +498,7 @@ export const componentSystem: Record<string, SystemRow> = {
   "scroll-progress": { note: "Decoration that shows a place: it takes no clicks and no focus." },
   "sticky-reveal": { note: "Its picture takes the corners its radius gives it." },
   "scroll-cards": { note: "Its cards take the corners its radius gives them." },
+  "horizontal-scroll": { note: "Its panels bring their own corners." },
   "card-shuffle": { note: "Its cards keep their own corners." },
   "edge-trace": { corners: [['[data-card="edge-trace"]', "card"]] },
   "edge-glow": { corners: [['[data-card="edge-glow"]', "card"]] },

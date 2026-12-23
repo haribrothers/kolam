@@ -262,3 +262,37 @@ export const staySteps = [
     alt: "Waves on a black sand beach",
   },
 ] as const;
+
+/** A year of walks told in panels, for the row that moves sideways. */
+export const journeys = [
+  {
+    src: photo("cliffs"),
+    alt: "A walker on sea cliffs",
+    title: "January, Varkala",
+    text: "Cliffs on the left hand, all the way south.",
+  },
+  {
+    src: photo("fern"),
+    alt: "A fern unfurling in a forest",
+    title: "April, Silent Valley",
+    text: "Four days under one canopy.",
+  },
+  {
+    src: photo("mountains"),
+    alt: "Mountains at dawn",
+    title: "June, Spiti",
+    text: "First light, and nobody else awake.",
+  },
+  {
+    src: photo("shore"),
+    alt: "Waves on a black sand beach",
+    title: "September, Tarkarli",
+    text: "Black sand and a borrowed boat.",
+  },
+  {
+    src: photo("aurora"),
+    alt: "A cabin under the aurora",
+    title: "December, the last night",
+    text: "The stove went out at three. We stayed up.",
+  },
+] as const;

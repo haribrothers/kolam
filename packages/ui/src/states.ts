@@ -72,6 +72,7 @@ import { GlowOrbStates } from "./glow-orb/glow-orb.states";
 import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
 import { GrainStates } from "./grain/grain.states";
 import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
+import { HorizontalScrollStates } from "./horizontal-scroll/horizontal-scroll.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
 import { IconToggleStates } from "./icon-toggle/icon-toggle.states";
@@ -272,6 +273,7 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "glyph-field": GlyphFieldStates,
   grain: GrainStates,
   "hold-to-confirm": HoldToConfirmStates,
+  "horizontal-scroll": HorizontalScrollStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
   "icon-toggle": IconToggleStates,

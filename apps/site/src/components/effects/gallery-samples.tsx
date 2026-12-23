@@ -3,6 +3,7 @@
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
+import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
@@ -14,7 +15,7 @@ import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, useRef, useState } from "react";
 import * as content from "@/lib/gallery-content";
 import type { ControlValues } from "@/lib/live-playground/controls";
-import { houseCards, Mark, tools } from "./gallery-parts";
+import { houseCards, journeyPanels, Mark, tools } from "./gallery-parts";
 
 /** The carousels, galleries and scroll effects as their playgrounds show them. */
 
@@ -158,6 +159,13 @@ export const gallerySamples: Readonly<Record<string, (values: ControlValues) => 
       <div className="mx-auto max-w-xl px-6">
         <ScrollCards {...values}>{houseCards("h-48")}</ScrollCards>
       </div>
+    </Scrolled>
+  ),
+  "horizontal-scroll": (values) => (
+    <Scrolled over="Photo journal" title="A year of walks">
+      <HorizontalScroll {...values} label="A year of walks">
+        {journeyPanels("h-64")}
+      </HorizontalScroll>
     </Scrolled>
   ),
 };

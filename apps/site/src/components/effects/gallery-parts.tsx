@@ -86,3 +86,13 @@ export const houseCards = (height: string) =>
       </div>
     </div>
   ));
+
+/** A year of walks as panels, each a picture over its month. */
+export const journeyPanels = (height: string) =>
+  content.journeys.map(({ src, alt, title, text }) => (
+    <div key={title}>
+      <img src={src} alt={alt} className={`block w-full rounded-surface object-cover ${height}`} />
+      <p className="m-0 mt-3 font-semibold text-foreground text-lg">{title}</p>
+      <p className="m-0 mt-1 text-muted-foreground text-sm">{text}</p>
+    </div>
+  ));

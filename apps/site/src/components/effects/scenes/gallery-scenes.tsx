@@ -3,6 +3,7 @@
 import { CoverRail } from "@internal/ui/components/cover-rail";
 import { DepthRail } from "@internal/ui/components/depth-rail";
 import { ExpandingRow } from "@internal/ui/components/expanding-row";
+import { HorizontalScroll } from "@internal/ui/components/horizontal-scroll";
 import { MarqueeWall } from "@internal/ui/components/marquee-wall";
 import { MasonryGrid } from "@internal/ui/components/masonry-grid";
 import { Orbit } from "@internal/ui/components/orbit";
@@ -12,7 +13,7 @@ import { ScrollProgress } from "@internal/ui/components/scroll-progress";
 import { StickyReveal } from "@internal/ui/components/sticky-reveal";
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from "react";
 import * as content from "../../../lib/gallery-content";
-import { houseCards, Mark, tools } from "../gallery-parts";
+import { houseCards, journeyPanels, Mark, tools } from "../gallery-parts";
 import type { GalleryScene, SceneProps } from "./scenes";
 
 /**
@@ -228,6 +229,19 @@ function PileScene({ playing }: SceneProps) {
   );
 }
 
+/** A year of walks going by sideways. */
+function JourneyScene({ playing }: SceneProps) {
+  return (
+    <Page playing={playing}>
+      {() => (
+        <HorizontalScroll label="A year of walks" gap={16}>
+          {journeyPanels("h-32")}
+        </HorizontalScroll>
+      )}
+    </Page>
+  );
+}
+
 export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "ring-carousel": { Scene: RingScene, plays: 5000 },
   "cover-rail": { Scene: CoverScene, plays: 5000 },
@@ -239,4 +253,5 @@ export const galleryItemScenes: Readonly<Record<string, GalleryScene>> = {
   "scroll-progress": { Scene: ProgressScene, plays: 6000 },
   "sticky-reveal": { Scene: StepsScene, plays: 6000 },
   "scroll-cards": { Scene: PileScene, plays: 6000 },
+  "horizontal-scroll": { Scene: JourneyScene, plays: 6000 },
 };
