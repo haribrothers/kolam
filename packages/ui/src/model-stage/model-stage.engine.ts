@@ -131,7 +131,7 @@ void main() {
 /** What a file has to end in, when its address ends in anything. */
 const readable = (src: string) => {
   const [path = ""] = src.split(/[?#]/);
-  const ending = /\.([a-z0-9]{2,5})$/i.exec(path.split("/").at(-1) ?? "")?.[1]?.toLowerCase();
+  const ending = /\.([a-z0-9]{2,5})$/i.exec(path.split("/").pop() ?? "")?.[1]?.toLowerCase();
   return src.startsWith("data:") || !ending || ending === "glb" || ending === "gltf";
 };
 

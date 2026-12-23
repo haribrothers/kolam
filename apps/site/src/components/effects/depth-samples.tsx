@@ -10,7 +10,7 @@ import type { ControlValues } from "@/lib/live-playground/controls";
 
 /** The 3D effects as their playgrounds show them: on the whole stage, in its middle. */
 const Middle = ({ children }: { children: ReactNode }) => (
-  <div className="flex h-full min-h-120 flex-col items-center justify-center pb-14">{children}</div>
+  <div className="flex h-full min-h-120 flex-col items-center justify-center px-2 pb-14">{children}</div>
 );
 
 /** As tall as it is wide, for a stage that is taller than most pages give it. */

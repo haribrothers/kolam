@@ -5,7 +5,7 @@
   "status": "internal",
   "title": "Badge swing",
   "summary": "An event badge that drops in on a woven strap, swings and settles. Drag it, stretch it, throw it or turn it over: the strap bends and twists like cloth, and light travels over a gloss, foil or brushed finish.",
-  "packages": ["tailwind-variants", "three"],
+  "packages": ["@kolamui/motion", "tailwind-variants", "three"],
   "uses": ["button", "icon", "scene-3d", "stage-light"],
   "meta": {
     "family": "showpieces",
