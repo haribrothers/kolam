@@ -117,6 +117,11 @@ async function searchCss(root: string, dir: string, depth: number): Promise<stri
 
 /** The package manager of the nearest lockfile, else npm. */
 export async function detectPackageManager(root: string): Promise<PackageManager> {
+  return (await findLockfile(root)) ?? "npm";
+}
+
+/** The package manager of the nearest lockfile, when there is one. */
+export async function findLockfile(root: string): Promise<PackageManager | undefined> {
   // The nearest lockfile wins, so a package inside a workspace uses the workspace's manager.
   let dir = root;
   for (;;) {
@@ -126,7 +131,7 @@ export async function detectPackageManager(root: string): Promise<PackageManager
     if (await exists(path.join(dir, "yarn.lock"))) return "yarn";
     if (await exists(path.join(dir, "package-lock.json"))) return "npm";
     const parent = path.dirname(dir);
-    if (parent === dir) return "npm";
+    if (parent === dir) return undefined;
     dir = parent;
   }
 }

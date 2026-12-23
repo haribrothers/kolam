@@ -101,7 +101,8 @@ export function createProgram(version = cliVersion()): Command {
     .option("--motion <scheme>", "standard, expressive, calm, snappy or productive.")
     .option("--ai <tools>", "Comma-separated AI tool ids.")
     .option("--no-ai", "Write no AI tool files.")
-    .option("-t, --template <name>", "Start from a template.")
+    .option("-t, --template <name>", "Start a new app from a template, or add it to this project.")
+    .option("--framework <framework>", "With -t in an empty folder: next or vite.")
     .action(action("init", init));
 
   program

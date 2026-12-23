@@ -101,6 +101,7 @@ export const commandSections: readonly { title: string; commands: readonly strin
 /** Commands and flags left out until the phase that ships them. */
 export const heldBack: Readonly<Record<string, Phase>> = {
   "init --template": 4,
+  "init --framework": 4,
   "init --motion": 3,
   publish: 6,
   "registry create": 6,
@@ -133,6 +134,7 @@ export const flagNotes: Readonly<Record<string, { type?: string; default?: strin
   "init --motion": { type: quoted(motionScheme.options), default: '"standard"' },
   "init --ai": { type: "comma-separated ids" },
   "init --template": { type: "template name" },
+  "init --framework": { type: quoted(["next", "vite"]), default: '"next"' },
   "add --ai": { type: "comma-separated ids", default: "ai.tools" },
   "search --kind": { type: quoted(itemKind.options) },
   "search --limit": { type: "number", default: "20" },

@@ -28,10 +28,9 @@ export function iconNamesIn(source: string): Set<string> {
   for (const match of source.matchAll(iconElement)) names.add(match[1] as string);
   for (const match of source.matchAll(namedImport)) {
     for (const specifier of (match[1] as string).split(",")) {
-      const imported = specifier
-        .trim()
-        .replace(/^type\s+/, "")
-        .split(/\s+as\s+/)[0];
+      // A type such as `type IconMap` draws nothing.
+      if (/^type\s/.test(specifier.trim())) continue;
+      const imported = specifier.trim().split(/\s+as\s+/)[0];
       if (!imported || notIcons.has(imported) || !/^[A-Z]/.test(imported)) continue;
       if (/Props$/.test(imported)) continue;
       names.add(kebabName(imported));

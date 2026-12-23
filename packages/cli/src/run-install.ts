@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { confirm, isCancel } from "@clack/prompts";
 import { KolamError, passToThemeProvider, selectPackages } from "@kolamui/registry";
@@ -8,8 +8,10 @@ import type { Context } from "./context";
 import { iconNamesIn } from "./icons/scan";
 import { iconPackPackages, isIconFile } from "./icons/settings";
 import {
+  type CommitResult,
   commitInstall,
   type FilePlan,
+  openConflicts,
   planInstall,
   preferAll,
   type Resolved,
@@ -18,13 +20,19 @@ import {
 } from "./install";
 import { askConflicts, runMergeView } from "./merge-view/run";
 import { addImport, hasImport, importSpecifier } from "./motion/css-import";
-import { detectProject } from "./project/detect";
-import { addCommand, installPackages } from "./project/package-manager";
+import { lockFile } from "./project/config";
+import { detectProject, type PackageManager } from "./project/detect";
+import { addCommand, installPackages, uninterrupted } from "./project/package-manager";
+import { planRoutes, type RoutesPlan } from "./project/template-routes";
+import { packageFiles, remember } from "./project/undo";
+import { Cancelled } from "./prompts";
 
 export interface RunInstallOptions {
   dryRun?: boolean;
   allowPackages?: boolean;
   prefer?: "yours" | "registry";
+  /** For update: leaves `src/routes.tsx` alone. */
+  keepRoutes?: boolean;
   /** `--no-tui`: sequential prompts instead of the full-screen merge view. */
   tui?: boolean;
   /** Writes the human summary once files are written. */
@@ -32,6 +40,24 @@ export interface RunInstallOptions {
   configFor?: (entry: Resolved) => KolamJson;
   /** Other files the run changes afterwards, backed up with it (migrate's kolam.json). */
   extraModified?: string[];
+  /**
+   * For a run that sets a project up too: it writes everything or nothing. An open conflict stops
+   * it before the first file, and a failure, npm's included, puts every file back.
+   */
+  setup?: {
+    /** The files `write` writes. */
+    files: string[];
+    /** Writes the project's settings, just before the items' files. */
+    write: () => Promise<void>;
+    /** npm packages the settings need, installed with the items'. */
+    packages: string[];
+    /** What to say when files here differ from the items' and nobody can be asked. */
+    onConflict: (files: string[]) => KolamError;
+  };
+  /** The package manager to install with; the lockfile's when left out. */
+  packageManager?: PackageManager;
+  /** Leaves npm to the caller: a new app installs once, when it is in place. */
+  leavePackages?: boolean;
 }
 
 /** The kinds whose CSS file the project's CSS file imports: it styles nothing until then. */
@@ -66,7 +92,14 @@ async function presetImports(
     .filter(({ specifier }) => !hasImport(css, specifier));
 }
 
-function result(plans: FilePlan[], packages: string[], backup?: string) {
+/** The routes file's row in a template's files. */
+function routesRow(routes: RoutesPlan | undefined, entry: Resolved) {
+  if (!routes?.entries.includes(entry)) return [];
+  const { path: file, status, added, skipped } = routes;
+  return [{ path: file, status, routes: { added, skipped } }];
+}
+
+function result(plans: FilePlan[], packages: string[], routes?: RoutesPlan, backup?: string) {
   const entries = [...new Set(plans.map((p) => p.entry))];
   return {
     items: entries.map((entry) => ({
@@ -76,9 +109,10 @@ function result(plans: FilePlan[], packages: string[], backup?: string) {
       ...(entry.source.github ? { ref: entry.source.github.sha } : {}),
       status: entry.item.status,
       pro: false,
-      files: plans
-        .filter((p) => p.entry === entry)
-        .map((p) => ({ path: p.path, status: p.status })),
+      files: [
+        ...plans.filter((p) => p.entry === entry).map((p) => ({ path: p.path, status: p.status })),
+        ...routesRow(routes, entry),
+      ],
     })),
     conflicts: plans.flatMap((p) =>
       (p.hunks ?? []).flatMap((h, i) =>
@@ -98,6 +132,49 @@ function result(plans: FilePlan[], packages: string[], backup?: string) {
     packages,
     ...(backup ? { backup } : {}),
   };
+}
+
+/**
+ * Settles the pages of a template that are already there: `--prefer registry` replaces them, a
+ * person is asked about each, and any other run leaves them.
+ */
+export async function settlePages(
+  ctx: Context,
+  plans: FilePlan[],
+  prefer: RunInstallOptions["prefer"],
+) {
+  for (const plan of plans.filter((p) => p.status === "skipped")) {
+    if (prefer === "registry") plan.status = "written";
+    else if (!prefer && ctx.interactive && !ctx.options.yes) {
+      const yes = await confirm({
+        message: `Overwrite ${plan.path}? A backup is kept.`,
+        initialValue: false,
+      });
+      if (isCancel(yes)) throw new Cancelled();
+      if (yes) plan.status = "written";
+    }
+  }
+}
+
+/** Says what became of a template's pages and routes. */
+function reportPages(ctx: Context, plans: FilePlan[], routes: RoutesPlan | undefined): void {
+  const { out } = ctx;
+  for (const plan of plans.filter((p) => p.status === "skipped")) {
+    out.line(`Skipped ${plan.path} (already exists)`);
+  }
+  if (!routes) return;
+  for (const route of routes.skipped) {
+    out.line(`Skipped ${route} in ${routes.path} (already exists)`);
+  }
+  if (routes.status === "written") {
+    out.line(`Created ${routes.path}. Add it to your router: \`createBrowserRouter([...routes])\``);
+  } else if (routes.added.length > 0) {
+    out.ok(`Added ${routes.added.join(", ")} to ${routes.path}`);
+  }
+  if (routes.byHand) {
+    out.warn(`${routes.path} has no routes array to add to. Add these routes yourself:`);
+    for (const line of routes.byHand.split("\n")) out.line(line ? `    ${line}` : "");
+  }
 }
 
 /**
@@ -142,7 +219,7 @@ export async function runInstall(
   };
   const present = (name: string) =>
     Boolean(pkg.dependencies?.[name] ?? pkg.devDependencies?.[name]);
-  const packages = new Set<string>();
+  const packages = new Set<string>(options.setup?.packages);
   for (const entry of resolved) {
     // The icon file draws with the project's pack, so that pack's package comes with it.
     const iconPack = entry.item.files.some((file) => isIconFile(file.content))
@@ -176,6 +253,15 @@ export async function runInstall(
     for (const name of wanted) packages.add(name);
   }
 
+  const templates = resolved.filter((entry) => entry.item.kind === "template");
+  // A template's pages import from react-router, which a project may only have through
+  // react-router-dom: the same version, by its own name.
+  const dom = pkg.dependencies?.["react-router-dom"] ?? pkg.devDependencies?.["react-router-dom"];
+  if (templates.length > 0 && dom && !present("react-router")) packages.add(`react-router@${dom}`);
+
+  // Updating a template never touches the routes: one the owner took out stays out.
+  const adding = templates.filter((entry) => !options.keepRoutes && entry.requested);
+  const routes = await planRoutes(cwd, config, adding);
   const imports = await presetImports(cwd, config, plans);
 
   if (options.dryRun) {
@@ -186,22 +272,26 @@ export async function runInstall(
           ? "would write"
           : plan.status === "fast-forward"
             ? "would update"
-            : plan.status;
+            : plan.status === "skipped"
+              ? "already exists, would ask"
+              : plan.status;
       out.line(`  ${plan.path}  ${label}`);
     }
     for (const { specifier } of imports) {
       out.line(`  ${config.tailwind.css}  would import ${specifier}`);
     }
+    if (routes?.added.length) out.line(`  ${routes.path}  would add ${routes.added.join(", ")}`);
     if (packages.size > 0) out.line(`  npm packages: ${[...packages].join(", ")}`);
     return {
       dryRun: true,
-      ...result(plans, [...packages]),
+      ...result(plans, [...packages], routes),
       ...(imports.length > 0
         ? { css: { path: config.tailwind.css, imports: imports.map((i) => i.specifier) } }
         : {}),
     };
   }
 
+  await settlePages(ctx, plans, options.prefer);
   const conflicts = unresolved(plans);
   if (conflicts > 0) {
     if (options.prefer) {
@@ -222,20 +312,65 @@ export async function runInstall(
     }
   }
 
-  const committed = await commitInstall(ctx, lock, plans, configFor, [
-    ...(options.extraModified ?? []),
-    ...(imports.length > 0 ? [config.tailwind.css] : []),
-  ]);
-  const written = new Set(committed.complete);
-  // A preset whose files were written is imported by the project's CSS file, once.
-  const toImport = imports.filter(({ entry }) => written.has(entry));
-  if (toImport.length > 0) {
-    const cssFile = path.join(cwd, config.tailwind.css);
-    let css = await readFile(cssFile, "utf8");
-    for (const { specifier } of toImport) css = addImport(css, specifier);
-    await writeFile(cssFile, css);
+  const { setup } = options;
+  if (setup && unresolved(plans) > 0) {
+    throw setup.onConflict(plans.filter((plan) => openConflicts(plan) > 0).map((p) => p.path));
   }
+
+  // Whatever goes wrong from here on, a full disk or a folder that can't be written to, the
+  // project gets its files back.
+  const hadBackups = await stat(path.join(cwd, ".kolam")).then(Boolean, () => false);
+  const undoFiles = await remember(cwd, [
+    ...plans.map((plan) => plan.path),
+    ...(routes ? [routes.path] : []),
+    ...(setup?.files ?? []),
+    ...(setup ? packageFiles : []),
+    config.tailwind.css,
+    lockFile,
+  ]);
+  let backup: string | undefined;
+  const undo = async () => {
+    await undoFiles();
+    const left = hadBackups ? backup : ".kolam";
+    if (left) await rm(path.join(cwd, left), { recursive: true, force: true });
+  };
+  let committed: CommitResult;
+  // A preset whose files were written is imported by the project's CSS file, once.
+  let toImport: typeof imports = [];
+  // A template that waits for a choice gets its routes with its files, once it is made.
+  const waiting = new Set(plans.filter((p) => openConflicts(p) > 0).map((p) => p.entry));
+  const settled = routes?.entries.some((entry) => waiting.has(entry)) ? undefined : routes;
+  const newRoutes = settled?.content !== undefined ? settled : undefined;
+  try {
+    await setup?.write();
+    committed = await commitInstall(ctx, lock, plans, configFor, {
+      modified: [
+        ...(options.extraModified ?? []),
+        ...(imports.length > 0 ? [config.tailwind.css] : []),
+        ...(newRoutes?.status === "merged" ? [newRoutes.path] : []),
+      ],
+      created: newRoutes?.status === "written" ? [newRoutes.path] : [],
+    });
+    backup = committed.backup;
+    const complete = new Set(committed.complete);
+    toImport = imports.filter(({ entry }) => complete.has(entry));
+    if (toImport.length > 0) {
+      const cssFile = path.join(cwd, config.tailwind.css);
+      let css = await readFile(cssFile, "utf8");
+      for (const { specifier } of toImport) css = addImport(css, specifier);
+      await writeFile(cssFile, css);
+    }
+    if (newRoutes?.content !== undefined) {
+      await mkdir(path.join(cwd, path.dirname(newRoutes.path)), { recursive: true });
+      await writeFile(path.join(cwd, newRoutes.path), newRoutes.content);
+    }
+  } catch (error) {
+    await undo();
+    throw error;
+  }
+  const written = new Set(committed.complete);
   options.report(plans, written);
+  if (!options.leavePackages) reportPages(ctx, plans, settled);
   // An item that asks for an icon the project's pack lacks gets one warning per name.
   const iconsUsed = new Set<string>();
   for (const plan of plans) {
@@ -250,7 +385,12 @@ export async function runInstall(
   for (const { specifier } of toImport) {
     out.ok(`${config.tailwind.css} imports ${specifier}`);
   }
-  if (committed.backup && plans.some((p) => p.yours && committed.written.includes(p))) {
+  const replaced = committed.written.filter((p) => p.yours).length;
+  if (
+    committed.backup &&
+    !options.leavePackages &&
+    replaced + (newRoutes?.status === "merged" ? 1 : 0) > 0
+  ) {
     out.line(`Your file is backed up to ${committed.backup}`);
   }
 
@@ -262,7 +402,7 @@ export async function runInstall(
 
   const left = unresolved(plans);
   const summary = {
-    ...result(plans, [...packages], committed.backup),
+    ...result(plans, [...packages], settled, committed.backup),
     ...(toImport.length > 0
       ? { css: { path: config.tailwind.css, imports: toImport.map((i) => i.specifier) } }
       : {}),
@@ -270,10 +410,24 @@ export async function runInstall(
   };
   if (left > 0) throw unresolvedError(left, summary);
 
-  if (!(await installPackages(cwd, project.packageManager, [...packages]))) {
+  if (options.leavePackages) return summary;
+  const manager = options.packageManager ?? project.packageManager;
+  const install = () => installPackages(cwd, manager, [...packages]);
+  const { result: done, stopped } = setup
+    ? await uninterrupted(install)
+    : { result: await install(), stopped: false };
+  if (!done || stopped) {
+    if (setup) {
+      await undo();
+      if (stopped) throw new Cancelled();
+      throw new KolamError(
+        "E_VALIDATION",
+        "Installing npm packages failed, so every file was put back. Check your connection and run the command again.",
+      );
+    }
     throw new KolamError(
       "E_VALIDATION",
-      `Installing npm packages failed. Your files are written; run: ${addCommand(project.packageManager, [...packages]).join(" ")}`,
+      `Installing npm packages failed. Your files are written; run: ${addCommand(manager, [...packages]).join(" ")}`,
     );
   }
   return summary;

@@ -65,9 +65,10 @@ Components land in `src/components/ui`, and you import them with the `@/` alias 
 
 ## Project files
 
-- `kolam.json`: your Kolam settings, such as the style, theme, radius, density, icon library, the Tailwind CSS entry file and the import aliases the CLI writes to. `rsc` is `false` because this app renders on the client only.
+- `kolam.json`: your Kolam settings, such as the theme, layout style, primitives, icon library, the Tailwind CSS entry file and the import aliases the CLI writes to. `rsc` is `false` because this app renders on the client only.
 - `kolam.lock`: written by the CLI. It records each installed item, its version, where it came from and a hash of every file it wrote, so the CLI can update items without overwriting your edits. Commit it, and don't edit it by hand.
-- `src/index.css`: the Tailwind CSS entry file. Kolam themes add their tokens here.
+- `src/lib/utils.ts`: the `cn()` helper components join their class names with.
+- `src/index.css`: the Tailwind CSS entry file, with the tokens of the Kolam theme. Change them with `npx kolamui theme add <theme>`.
 
 ## Learn more
 

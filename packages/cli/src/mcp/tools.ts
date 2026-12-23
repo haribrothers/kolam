@@ -283,6 +283,8 @@ function fileLines(plans: FilePlan[], written: Set<Resolved>): string[] {
       lines.push(`+ ${plan.path}`);
     } else if (plan.status === "unchanged") {
       lines.push(`= ${plan.path} (unchanged)`);
+    } else if (plan.status === "skipped") {
+      lines.push(`= ${plan.path} (already exists, not replaced)`);
     } else if (plan.status === "kept") {
       lines.push(`= ${plan.path} (kept your version)`);
     } else {

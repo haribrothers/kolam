@@ -1,23 +1,50 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
-/** `compilerOptions.paths` from the project's tsconfig.json, or {} when there is none. */
-export async function readTsconfigPaths(projectDir: string): Promise<Record<string, string[]>> {
+interface Tsconfig {
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
+  references?: { path: string }[];
+}
+
+async function readTsconfig(file: string): Promise<Tsconfig | null> {
   let text: string;
   try {
-    text = await readFile(path.join(projectDir, "tsconfig.json"), "utf8");
+    text = await readFile(file, "utf8");
   } catch {
-    return {};
+    return null;
   }
-  const config = JSON.parse(stripJsonComments(text)) as {
-    compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
-  };
-  const baseUrl = config.compilerOptions?.baseUrl ?? ".";
-  const paths: Record<string, string[]> = {};
-  for (const [pattern, targets] of Object.entries(config.compilerOptions?.paths ?? {})) {
-    paths[pattern] = targets.map((target) => path.posix.join(baseUrl, target));
+  return JSON.parse(stripJsonComments(text)) as Tsconfig;
+}
+
+/**
+ * `compilerOptions.paths` from the project's tsconfig.json, or {} when there is none. A Vite app's
+ * tsconfig.json often only points to others (`references`): the first of those with paths counts.
+ */
+export async function readTsconfigPaths(projectDir: string): Promise<Record<string, string[]>> {
+  const root = await readTsconfig(path.join(projectDir, "tsconfig.json"));
+  if (!root) return {};
+  const own = pathsOf(root, ".");
+  if (Object.keys(own).length > 0) return own;
+  for (const reference of root.references ?? []) {
+    const file = reference.path.endsWith(".json")
+      ? reference.path
+      : path.posix.join(reference.path, "tsconfig.json");
+    const config = await readTsconfig(path.join(projectDir, file));
+    const paths = config ? pathsOf(config, path.posix.dirname(path.posix.normalize(file))) : {};
+    if (Object.keys(paths).length > 0) return paths;
   }
-  return paths;
+  return {};
+}
+
+/** A config's paths, from the project folder. */
+function pathsOf({ compilerOptions }: Tsconfig, folder: string): Record<string, string[]> {
+  const base = path.posix.join(folder, compilerOptions?.baseUrl ?? ".");
+  return Object.fromEntries(
+    Object.entries(compilerOptions?.paths ?? {}).map(([pattern, targets]) => [
+      pattern,
+      targets.map((target) => path.posix.join(base, target)),
+    ]),
+  );
 }
 
 /**

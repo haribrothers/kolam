@@ -125,6 +125,9 @@ export interface TestItem {
   /** Source path under registry/ → content. The first is the main file. */
   files: Record<string, string>;
   radixFiles?: Record<string, string>;
+  /** For a template: each framework's files by folder, as `{ app: { "page.tsx": … } }`. */
+  next?: { app: Record<string, string> };
+  vite?: { pages: Record<string, string>; routes: string };
   target?: string;
   meta?: Record<string, unknown>;
 }
@@ -139,6 +142,36 @@ export interface TestRegistry {
   tamper(name: string, change: (item: Record<string, unknown>) => void): void;
 }
 
+/** A template's framework files as the registry build writes them: globs with a target each. */
+function templateVariants({ name, next, vite }: TestItem) {
+  const root = `registry/templates/${name}`;
+  const sources: Record<string, string> = {};
+  const put = (folder: string, files: Record<string, string>) => {
+    for (const [file, content] of Object.entries(files)) {
+      sources[`${root}/${folder}/${file}`] = content;
+    }
+  };
+  if (next) put("next/app", next.app);
+  if (vite) {
+    put("vite/pages", vite.pages);
+    put("vite", { "routes.tsx": vite.routes });
+  }
+  const manifest = {
+    ...(next ? { next: { files: [{ path: `${root}/next/app/**/*`, target: "app" }] } } : {}),
+    ...(vite
+      ? {
+          vite: {
+            files: [
+              { path: `${root}/vite/pages/**/*`, target: "pages" },
+              { path: `${root}/vite/routes.tsx`, target: "routes" },
+            ],
+          },
+        }
+      : {}),
+  };
+  return { sources, manifest };
+}
+
 /** Builds items with the real registry build and serves them over HTTP, optionally behind a token. */
 export async function registry(
   items: TestItem[],
@@ -148,7 +181,9 @@ export async function registry(
   const out = await tempDir("kolam-registry-out-");
   const manifestItems = [];
   for (const item of items) {
-    for (const [file, content] of Object.entries({ ...item.files, ...item.radixFiles })) {
+    const variants = templateVariants(item);
+    const sources = { ...item.files, ...item.radixFiles, ...variants.sources };
+    for (const [file, content] of Object.entries(sources)) {
       await mkdir(path.dirname(path.join(root, file)), { recursive: true });
       await writeFile(path.join(root, file), content);
     }
@@ -172,6 +207,7 @@ export async function registry(
       files: Object.keys(item.files).map((file) =>
         item.target ? { path: file, target: item.target } : file,
       ),
+      ...(item.next || item.vite ? { variants: variants.manifest } : {}),
       ...(item.radixFiles ? { variants: { radix: { files: Object.keys(item.radixFiles) } } } : {}),
     });
   }

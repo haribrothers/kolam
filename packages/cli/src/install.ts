@@ -47,7 +47,15 @@ export interface Resolved {
   requested: boolean;
 }
 
-export type FileStatus = "written" | "fast-forward" | "merged" | "kept" | "unchanged" | "conflict";
+export type FileStatus =
+  | "written"
+  | "fast-forward"
+  | "merged"
+  | "kept"
+  | "unchanged"
+  | "conflict"
+  /** A template's page that was already there, left as it is. */
+  | "skipped";
 
 /** One file of a run: what is on disk, what the registry has, and what happens to it. */
 export interface FilePlan {
@@ -64,6 +72,8 @@ export interface FilePlan {
   noBase?: boolean;
   /** The version installed before this run, when there was one. */
   fromVersion?: string;
+  /** A page of a template: replaced whole when the person says so, never merged. */
+  route?: boolean;
   /** The whole file as the person wrote it in their editor; resolves every conflict in it. */
   manual?: string;
 }
@@ -75,12 +85,13 @@ export async function transformedFiles(
   item: RegistryItem,
   cwd: string,
   config: KolamJson,
-): Promise<{ path: string; content: Buffer }[]> {
+): Promise<{ path: string; content: Buffer; route?: boolean }[]> {
   const planned = await planItemFiles(item, cwd, config);
   return planned.map((file) => {
     const raw = Buffer.from(file.content);
     return {
       path: file.path,
+      ...(file.route ? { route: true } : {}),
       content: /\.[cm]?[jt]sx?$/.test(file.path)
         ? Buffer.from(
             applyIllustrationSettings(
@@ -124,6 +135,7 @@ function sectionsOf(item: RegistryItem, file: string): Section[] {
  * Decides what happens to every file of a run: new files are written, unchanged ones skipped,
  * files nobody edited since the installed version fast-forward, and edited files merge three ways
  * against that version. Without it (not installed, or not fetchable) every difference is a conflict.
+ * A template's page that is there and differs is skipped, until the person says to replace it.
  */
 export async function planInstall(
   ctx: Context,
@@ -165,6 +177,7 @@ export async function planInstall(
         yours,
         status: "written",
         choices: new Map(),
+        ...(file.route ? { route: true } : {}),
         ...(locked ? { fromVersion: locked.version } : {}),
       };
       plans.push(plan);
@@ -176,6 +189,10 @@ export async function planInstall(
       const lockedHash = locked?.files[file.path];
       if (lockedHash && integrity(yours) === lockedHash) {
         plan.status = "fast-forward";
+        continue;
+      }
+      if (file.route) {
+        plan.status = "skipped";
         continue;
       }
       if (!textFile(file.path)) {
@@ -257,21 +274,24 @@ export async function commitInstall(
   lock: KolamLock,
   plans: FilePlan[],
   configFor: (entry: Resolved) => KolamJson,
-  extraModified: string[] = [],
+  extra: { modified?: string[]; created?: string[] } = {},
 ): Promise<CommitResult> {
   const blocked = new Set(plans.filter((p) => openConflicts(p) > 0).map((p) => p.entry));
   const toWrite = plans.filter(
-    (p) => !blocked.has(p.entry) && p.status !== "unchanged" && p.status !== "kept",
+    (p) => !blocked.has(p.entry) && !["unchanged", "kept", "skipped"].includes(p.status),
   );
-  const modified = toWrite.filter((p) => p.yours).map((p) => p.path);
-  const created = toWrite.filter((p) => !p.yours).map((p) => p.path);
+  const modified = [
+    ...toWrite.filter((p) => p.yours).map((p) => p.path),
+    ...(extra.modified ?? []),
+  ];
+  const created = [...toWrite.filter((p) => !p.yours).map((p) => p.path), ...(extra.created ?? [])];
   const lockBefore = structuredClone(lock);
 
   let backup: string | undefined;
   if (modified.length > 0 || created.length > 0) {
     backup = await createBackup(ctx.cwd, {
       created,
-      modified: [...modified, ...extraModified],
+      modified,
       deleted: [],
       lockBefore,
     });
@@ -287,6 +307,7 @@ export async function commitInstall(
   const complete = entries.filter((entry) => !blocked.has(entry));
   for (const entry of complete) {
     const files = plans.filter((p) => p.entry === entry);
+    const before = lock.items[entry.source.id]?.files ?? {};
     const primitives = installedPrimitives(entry.item, configFor(entry));
     lock.items[entry.source.id] = {
       version: entry.item.version,
@@ -302,7 +323,13 @@ export async function commitInstall(
         ? { packages: selectPackages(entry.item, configFor(entry)) }
         : {}),
       // The lock keeps the hash of the registry's transformed file, the next merge's base.
-      files: Object.fromEntries(files.map((f) => [f.path, integrity(f.theirs)])),
+      // A skipped page isn't the template's, unless an earlier version of it was installed there.
+      files: Object.fromEntries(
+        files.flatMap((f) => {
+          const hash = f.status === "skipped" ? before[f.path] : integrity(f.theirs);
+          return hash ? [[f.path, hash]] : [];
+        }),
+      ),
     };
   }
   if (complete.length > 0) await writeLock(ctx.cwd, lock);
