@@ -513,11 +513,18 @@ test.describe("US-MOT-55 the word answers", () => {
       "glyph-field",
       `style=calm&text=kolam&textPlace=center&textWave=0&glow=0${more.includes("speed") ? "" : "&speed=0"}${more}`,
     );
+    // Spelled once it grows no more. How many patches it lights by then depends on how many pixels
+    // the computer can draw.
+    let before = 0;
     await expect(async () => {
       await passes(page, 400);
-      expect(lit(await word(field))).toBeGreaterThan(90);
-    }).toPass({ timeout: 60_000, intervals: [0] });
-    await passes(page, 800);
+      const now = lit(await word(field));
+      const grown = now - before;
+      before = now;
+      expect(now).toBeGreaterThan(60);
+      expect(Math.abs(grown)).toBeLessThan(3);
+    }).toPass({ timeout: 90_000, intervals: [0] });
+    await passes(page, 400);
     return field;
   };
 

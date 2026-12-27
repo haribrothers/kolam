@@ -25,14 +25,17 @@ async function open(page: Page, query: string) {
   return image;
 }
 
-/** Sweeps the pointer across the middle of the box, from side to side. */
+/**
+ * Its picture as a sweep of the pointer across the middle of the box, from side to side, ends. The
+ * sweep takes 400 ms of the page's own clock, however slow or quick its frames are.
+ */
 async function sweep(page: Page, image: Locator) {
   const box = await image.boundingBox();
   if (!box) throw new Error("no box");
-  const y = box.y + box.height / 2;
-  await page.mouse.move(box.x + box.width * 0.15, y);
-  for (let step = 1; step <= 12; step++)
-    await page.mouse.move(box.x + box.width * (0.15 + (0.7 * step) / 12), y, { steps: 2 });
+  const to = (share: number) => () =>
+    page.mouse.move(box.x + box.width * share, box.y + box.height / 2);
+  const steps = Array.from({ length: 13 }, (_, step) => to(0.15 + (0.7 * step) / 12));
+  return lookAfter(page, steps, 32, () => patches(image));
 }
 
 /** Moves the pointer off the box. */
@@ -50,8 +53,7 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
       await away(page, image);
       await passes(page, 1_500);
       const rest = await patches(image);
-      await sweep(page, image);
-      const swept = await patches(image);
+      const swept = await sweep(page, image);
       // The words fill little of their box, so they are judged where they are.
       const moved = kind === "text" ? apartWhereLit(rest, swept) : apart(rest, swept);
       expect(moved, "how far the sweep moves it").toBeGreaterThan(1.5);
@@ -83,8 +85,7 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
     await away(page, image);
     await passes(page, 800);
     const rest = await patches(image);
-    await sweep(page, image);
-    expect(apart(rest, await patches(image))).toBeLessThan(0.5);
+    expect(apart(rest, await sweep(page, image))).toBeLessThan(0.5);
     const clicked = await lookAfter(
       page,
       () => image.click(),

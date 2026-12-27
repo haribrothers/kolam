@@ -56,23 +56,17 @@ export const passes = (page: Page, ms: number) =>
     ms,
   );
 
-/**
- * Does something, such as a click, and looks at the page exactly `ms` later on its own clock. The
- * clock stands still while the picture is taken, however long that takes, and then runs on.
- */
-export async function lookAfter<T>(
-  page: Page,
-  act: () => Promise<unknown>,
-  ms: number,
-  look: () => T,
-) {
-  await page.evaluate(() => {
+/** Stops the page's own clock where it is. */
+const hold = (page: Page) =>
+  page.evaluate(() => {
     const { pageClock } = window as PageWithClock;
     if (!pageClock) throw new Error("This page has no clock of its own.");
     pageClock.stop = pageClock.now();
   });
-  await act();
-  await page.evaluate(
+
+/** Moves a stopped clock on by exactly `ms`, and draws the moment it stops at. */
+const moveOn = (page: Page, ms: number) =>
+  page.evaluate(
     (time) =>
       new Promise<void>((done) => {
         const { pageClock } = window as PageWithClock;
@@ -89,6 +83,23 @@ export async function lookAfter<T>(
       }),
     ms,
   );
+
+/**
+ * Does something, such as a click, and looks at the page exactly `ms` later on its own clock. The
+ * clock stands still while the picture is taken, however long that takes, and then runs on. Several
+ * steps, such as the moves of a sweep, each get `ms`.
+ */
+export async function lookAfter<T>(
+  page: Page,
+  act: (() => Promise<unknown>) | readonly (() => Promise<unknown>)[],
+  ms: number,
+  look: () => T,
+) {
+  await hold(page);
+  for (const step of typeof act === "function" ? [act] : act) {
+    await step();
+    await moveOn(page, ms);
+  }
   const seen = await look();
   await page.evaluate(() => {
     const { pageClock } = window as PageWithClock;

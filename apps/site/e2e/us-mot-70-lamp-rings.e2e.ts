@@ -145,9 +145,11 @@ test.describe("US-MOT-70 lamp-rings: what it shows", () => {
       expect(Math.min(...light)).toBeGreaterThan(0.005);
       return light.map((value) => value > middle);
     });
-    // The first and the last are bright at the same time, but for a little.
-    const together = (above[0] ?? []).filter((one, i) => one === above[2]?.[i]).length;
-    expect(together / looks.length).toBeGreaterThan(0.6);
+    // Each is bright at the same time as the next, but for a little: the breath starts in the middle.
+    for (const i of [0, 1]) {
+      const together = (above[i] ?? []).filter((one, at) => one === above[i + 1]?.[at]).length;
+      expect(together / looks.length, `rings ${i + 1} and ${i + 2}`).toBeGreaterThan(0.65);
+    }
   });
 
   test("rings near the pointer thicken and brighten, and the far side doesn't", async ({

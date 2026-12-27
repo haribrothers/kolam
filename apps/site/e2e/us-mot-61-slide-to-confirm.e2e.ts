@@ -112,6 +112,10 @@ test.describe("US-MOT-61 Slide to confirm", () => {
     await openAnimation(page, "/interactions/slide-to-confirm");
     await pickPreset(page, "Send");
     const pad = handle(page, "Pull back to send");
+    // Picking the preset can leave it under the site's header, out of the mouse's reach.
+    await pad.evaluate((element) =>
+      element.scrollIntoView({ block: "center", behavior: "instant" }),
+    );
     const box = await pad.boundingBox();
     if (!box) throw new Error("No pad.");
     const x = box.x + box.width / 2;
@@ -122,6 +126,9 @@ test.describe("US-MOT-61 Slide to confirm", () => {
     await page.mouse.move(x, y + 30, { steps: 6 });
     await page.mouse.up();
     await expect(control(page)).toHaveAttribute("data-phase", "idle");
+    await expect
+      .poll(async () => Math.abs(((await pad.boundingBox())?.y ?? 0) - box.y))
+      .toBeLessThan(1);
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x, y + 100, { steps: 10 });

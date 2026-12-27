@@ -39,6 +39,10 @@ const moving = (locator: Locator) =>
       element
         .getAnimations({ subtree: true })
         .filter((animation) => animation.playState === "running")
+        // A colour that changes, such as the card's border, isn't something that moves.
+        .filter(
+          (one) => !(one instanceof CSSTransition && one.transitionProperty.endsWith("color")),
+        )
         .filter((animation) => {
           const timing = animation.effect?.getComputedTiming();
           return Number(timing?.duration ?? 0) > 100 || timing?.iterations === Infinity;

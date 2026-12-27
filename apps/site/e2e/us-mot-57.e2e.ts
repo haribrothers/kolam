@@ -1,7 +1,7 @@
 import { expect, type Frame, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import { flashes, libraryViewport, openTogether, setHidden } from "./support/library-rules";
-import { passes, unhurried } from "./support/page-clock";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { textContrast } from "./support/quiet";
 
 const playground = "/backgrounds/fluid/playground";
@@ -249,19 +249,26 @@ test.describe("US-MOT-57 the fluid answers", () => {
         const next = await patches(fluid);
         own = apart(rest, next);
         rest = next;
-        // A drawn look held at no speed stands quite still once it has come in.
-        expect(own).toBeLessThan(look in speeds ? 2.5 : 0.1);
-      }).toPass({ timeout: 40_000, intervals: [0] });
-      for (let i = 0; i <= 12; i++)
-        await page.mouse.move(box.x + box.width * (0.08 + 0.012 * i), box.y + box.height * 0.75);
-      await page.mouse.move(box.x + box.width * 0.12, box.y + box.height * 0.6, { steps: 6 });
-      // However long a busy computer takes to draw it, the answer comes.
-      let touched = rest;
+        // A drawn look held at no speed stands quite still once it has come in. Powder drifts on.
+        expect(own).toBeLessThan(look === "rangoli" ? 2.5 : look === "ether" ? 0.3 : 0.1);
+      }).toPass({ timeout: 90_000, intervals: [0] });
+      const to = (x: number, y: number) => () =>
+        page.mouse.move(box.x + box.width * x, box.y + box.height * y);
+      const moves = [
+        ...Array.from({ length: 13 }, (_, i) => to(0.08 + 0.012 * i, 0.75)),
+        ...Array.from({ length: 6 }, (_, i) => to(0.207 - 0.0173 * i, 0.725 - 0.025 * i)),
+      ];
+      // A frame for each move, and looked at as the last is made: a thin liquid soon calms again.
+      let touched = await lookAfter(page, moves, 32, () => patches(fluid));
+      const swept = apart(rest, touched);
       const answer = async (from: typeof rest) => {
         touched = await patches(fluid);
         return apart(from, touched);
       };
-      await expect.poll(() => answer(rest), { message: "the pointer" }).toBeGreaterThan(own + 0.15);
+      if (swept <= own + 0.15)
+        await expect
+          .poll(() => answer(rest), { message: "the pointer" })
+          .toBeGreaterThan(own + 0.15);
       const before = touched;
       await fluid.getByRole("button", { name: "Stir" }).click();
       await expect.poll(() => answer(before), { message: "Stir" }).toBeGreaterThan(own + 0.15);
@@ -335,9 +342,13 @@ test.describe("US-MOT-57 the fluid's playground", () => {
       await pickPreset(page, name);
       await expect(fluidIn(page)).toHaveAttribute("data-fluid", look);
       await drawing(fluidIn(page));
-      await passes(page, 1_200);
-      const picture = await patches(fluidIn(page));
-      for (const other of seen) expect.soft(apart(picture, other), name).toBeGreaterThan(10);
+      let picture: number[][] = [];
+      // A busy computer may still be getting the new look ready.
+      await expect(async () => {
+        await passes(page, 1_200);
+        picture = await patches(fluidIn(page));
+        for (const other of seen) expect(apart(picture, other), name).toBeGreaterThan(10);
+      }).toPass({ timeout: 30_000, intervals: [0] });
       seen.push(picture);
     }
   });

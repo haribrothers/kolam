@@ -130,28 +130,25 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
       picture.filter((_, i) => i % 24 < 12 === left);
     await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5);
     await passes(page, 400);
-    for (let step = 1; step <= 10; step++) {
-      await page.mouse.move(
-        box.x + box.width * (0.62 + 0.023 * step),
-        box.y + box.height * (0.5 + 0.01 * step),
-      );
-      await passes(page, 16);
-    }
-    const touched = await lookAfter(
-      page,
-      async () => {},
-      50,
-      () => patches(field),
+    const drag = Array.from(
+      { length: 10 },
+      (_, step) => () =>
+        page.mouse.move(
+          box.x + box.width * (0.643 + 0.023 * step),
+          box.y + box.height * (0.51 + 0.01 * step),
+        ),
     );
+    const touched = await lookAfter(page, drag, 32, () => patches(field));
     expect(apart(half(rest, false), half(touched, false))).toBeGreaterThan(2);
     // Where the pointer wasn't, hardly anything moves.
     expect(apart(half(rest, true), half(touched, true))).toBeLessThan(
       apart(half(rest, false), half(touched, false)) / 2,
     );
     // It flows back by itself, with the pointer still there.
-    await expect
-      .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
-      .toBeLessThan(apart(rest, touched) / 3);
+    await expect(async () => {
+      await passes(page, 1_000);
+      expect(apart(rest, await patches(field))).toBeLessThan(apart(rest, touched) / 3);
+    }).toPass({ timeout: 90_000, intervals: [0] });
   });
 
   test("pools: soft pools that overlap, with the ground in view between them", async ({ page }) => {

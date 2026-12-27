@@ -125,9 +125,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     await expect(dots.locator("[data-pulli=open] canvas")).toHaveCount(1);
   });
 
-  test("when hovered, small dots spread over the surface from the centre, and leave the same way", async ({
-    page,
-  }) => {
+  test("when hovered, small dots spread over the surface from the centre", async ({ page }) => {
     const card = await open(page, "light=pulli&spreadTime=3");
     await enter(page, card);
     // Part way, the middle shows dots and the far sides don't yet.
@@ -142,11 +140,22 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
         { timeout: 30_000 },
       )
       .toBeGreaterThan(1.5);
-    // Closing, the sides empty before the middle.
+  });
+
+  test("when the pointer leaves, the sides empty before the middle", async ({ page }) => {
+    const card = await open(page, "light=pulli&spreadTime=1");
+    // The dots are taken away a while after they have closed, by the real clock, so each closing
+    // is looked at once.
     const ahead: number[] = [];
-    for (let i = 0; i < 30; i++) {
-      const act = i === 0 ? () => leave(page, card) : async () => {};
-      const now = await lookAfter(page, act, 100, () => sparkle(card));
+    for (const ms of [300, 450, 600, 750]) {
+      await enter(page, card);
+      await passes(page, 1_300);
+      const now = await lookAfter(
+        page,
+        () => leave(page, card),
+        ms,
+        () => sparkle(card),
+      );
       ahead.push(now.middle - (now.left + now.right) / 2);
     }
     expect(Math.max(...ahead)).toBeGreaterThan(1);
