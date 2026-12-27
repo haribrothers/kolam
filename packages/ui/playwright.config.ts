@@ -23,7 +23,8 @@ export default defineConfig({
   // seven at once can take most of a minute there.
   timeout: 120_000,
   expect: {
-    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled", timeout: 30_000 },
+    timeout: 30_000,
+    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" },
   },
   use: {
     ...devices["Desktop Chrome"],
