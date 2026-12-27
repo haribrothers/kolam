@@ -10,6 +10,7 @@ import {
   openTogether,
   setHidden,
 } from "./support/library-rules";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import {
   apart,
   downloaded,
@@ -37,6 +38,7 @@ const [across, down] = [96, 54];
 
 /** Opens the light by itself on its stage; the card and the heading keep their places unseen. */
 async function open(page: Page, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address}?${query}`);
   const field = at(page);
   await drawing(field);
@@ -183,14 +185,17 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
     expect(narrow.left - wide.left).toBeGreaterThan(4);
     // The light now pours over the narrow card's corner, and has left the wide card's corner.
     await expect
-      .poll(async () => {
-        const { spot } = await lightOf(field);
-        return (
-          spot(wide.left - 1, wide.top + 2) < corner() / 3 &&
-          spot(narrow.left - 1, narrow.top + 2) > 40 &&
-          spot(narrow.left + 2, narrow.top) > 10
-        );
-      })
+      .poll(
+        async () => {
+          const { spot } = await lightOf(field);
+          return (
+            spot(wide.left - 1, wide.top + 2) < corner() / 3 &&
+            spot(narrow.left - 1, narrow.top + 2) > 40 &&
+            spot(narrow.left + 2, narrow.top) > 10
+          );
+        },
+        { timeout: 30_000 },
+      )
       .toBe(true);
   });
 
@@ -420,15 +425,10 @@ test.describe("US-MOT-70 light-pour: the pointer and a click", () => {
       await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.3);
       await away();
     };
-    await expect
-      .poll(
-        async () => {
-          await click();
-          return apart(rest, await patches(field));
-        },
-        { intervals: [100], timeout: 15_000 },
-      )
-      .toBeGreaterThan(0.4);
+    const clicked: number[] = [];
+    for (const ms of [150, 350, 700])
+      clicked.push(apart(rest, await lookAfter(page, click, ms, () => patches(field))));
+    expect(Math.max(...clicked)).toBeGreaterThan(0.4);
     await expect
       .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
       .toBeLessThan(0.2);
@@ -438,7 +438,7 @@ test.describe("US-MOT-70 light-pour: the pointer and a click", () => {
     const field = await open(page, "paused=true");
     await expect(field).toHaveAttribute("data-paused", "");
     const first = await patches(field);
-    await page.waitForTimeout(700);
+    await passes(page, 700);
     expect(apart(first, await patches(field))).toBe(0);
   });
 });

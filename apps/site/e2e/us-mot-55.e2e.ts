@@ -8,6 +8,7 @@ import {
   perPage,
   setHidden,
 } from "./support/library-rules";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { textContrast } from "./support/quiet";
 
 const address = (item: string) => `/backgrounds/${item}/playground`;
@@ -124,6 +125,7 @@ async function settled(field: Locator): Promise<number[][]> {
 }
 /** Opens a background by itself, with no text over it. */
 async function open(page: Page, item: string, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address(item)}?${query}`);
   const field = fieldIn(page);
   await drawing(field);
@@ -166,7 +168,7 @@ test.describe("US-MOT-55 the views of contour lines and the styles of glyph fiel
       for (const group of groupsOf(all, perPage)) {
         const opened = await openTogether(page, group);
         for (const { frame } of opened.frames) await drawing(fieldIn(frame));
-        await page.waitForTimeout(1_000);
+        await passes(page, 1_000);
         await setHidden(opened, true);
         for (const { name, frame } of opened.frames)
           expect.soft(await textContrast(fieldIn(frame)), name).toBeGreaterThanOrEqual(4.5);
@@ -263,10 +265,10 @@ test.describe("US-MOT-55 what each one shows", () => {
     const whole = mean((await patches(field)).map(lightness));
     await page.emulateMedia({ reducedMotion: "no-preference" });
     field = await open(page, "contour-lines", "view=map");
-    await page.waitForTimeout(3_500);
+    await passes(page, 3_500);
     const drawn = await patches(field);
     expect(mean(drawn.map(lightness))).toBeGreaterThan(whole * 0.7);
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     const later = apart(drawn, await patches(field));
     expect(later).toBeGreaterThan(0.3);
     expect(later).toBeLessThan(20);
@@ -280,7 +282,7 @@ test.describe("US-MOT-55 what each one shows", () => {
     expect(light.filter((value) => value < 25).length).toBeGreaterThan(light.length * 0.2);
     // One phosphor colour: all that is lit is green before it is red.
     for (const [red = 0, green = 0] of first) if (green > 40) expect(green).toBeGreaterThan(red);
-    await page.waitForTimeout(3_000);
+    await passes(page, 3_000);
     expect(apart(first, await patches(field))).toBeGreaterThan(6);
   });
 
@@ -365,9 +367,9 @@ test.describe("US-MOT-55 what each one shows", () => {
       expect
         .soft(mean(part(first, x, y, x + 0.25, y + 0.5).map(lightness)), `${x}, ${y}`)
         .toBeGreaterThan(24);
-    await page.waitForTimeout(400);
+    await passes(page, 400);
     const soon = apart(first, await patches(field));
-    await page.waitForTimeout(3_000);
+    await passes(page, 3_000);
     expect(apart(first, await patches(field))).toBeGreaterThan(soon);
   });
 
@@ -379,7 +381,7 @@ test.describe("US-MOT-55 what each one shows", () => {
       const picture = await patches(field, 70, 36);
       const lit = picture.filter((rgb) => Math.max(...rgb) - Math.min(...rgb) > 14).length;
       shares.push(lit / picture.length);
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
     }
     expect(mean(shares)).toBeGreaterThan(0.03);
     expect(mean(shares)).toBeLessThan(0.2);
@@ -430,16 +432,11 @@ test.describe("US-MOT-55 the pointer and a click", () => {
       const far = apart(part(rest, 0.75, 0, 1, 1), part(touched, 0.75, 0, 1, 1));
       expect(near, "near the pointer").toBeGreaterThan(stir * 2);
       expect(near, "near the pointer and far from it").toBeGreaterThan(far * 1.5);
-      await page.mouse.down();
-      await page.mouse.up();
-      // It runs for three seconds, so a slow computer still sees it pass.
-      await expect
-        .poll(async () => apart(touched, await patches(field)), {
-          message: "a click",
-          intervals: [100],
-          timeout: 3_000,
-        })
-        .toBeGreaterThan(stir);
+      const click = () => page.mouse.down().then(() => page.mouse.up());
+      const clicked: number[] = [];
+      for (const ms of [300, 900, 1_800])
+        clicked.push(apart(touched, await lookAfter(page, click, ms, () => patches(field))));
+      expect(Math.max(...clicked), "a click").toBeGreaterThan(stir);
       const changed = apart(rest, touched);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
       await expect
@@ -461,14 +458,14 @@ test.describe("US-MOT-55 the pointer and a click", () => {
       ["glyph-field", "style=letters"],
     ] as const) {
       const field = await open(page, item, `${query}&speed=0&entrance=false`);
-      await page.waitForTimeout(500);
+      await passes(page, 500);
       const rest = await patches(field);
       const own = apart(rest, await patches(field));
       const box = await field.boundingBox();
       if (!box) throw new Error("no box");
-      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.3);
-      await page.waitForTimeout(400);
-      expect(apart(rest, await patches(field)), item).toBeGreaterThan(own + 0.3);
+      const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.3);
+      const tapped = await lookAfter(page, tap, 400, () => patches(field));
+      expect(apart(rest, tapped), item).toBeGreaterThan(own + 0.3);
     }
     await context.close();
   });
@@ -516,8 +513,11 @@ test.describe("US-MOT-55 the word answers", () => {
       "glyph-field",
       `style=calm&text=kolam&textPlace=center&textWave=0&glow=0${more.includes("speed") ? "" : "&speed=0"}${more}`,
     );
-    await expect.poll(async () => lit(await word(field)), { timeout: 15_000 }).toBeGreaterThan(90);
-    await page.waitForTimeout(800);
+    await expect(async () => {
+      await passes(page, 400);
+      expect(lit(await word(field))).toBeGreaterThan(90);
+    }).toPass({ timeout: 60_000, intervals: [0] });
+    await passes(page, 800);
     return field;
   };
 
@@ -538,24 +538,21 @@ test.describe("US-MOT-55 the word answers", () => {
     // Beside the sample text, whose buttons keep a click for themselves.
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.5);
     await page.mouse.move(box.x + box.width * 0.27, box.y + box.height * 0.5, { steps: 5 });
-    await page.waitForTimeout(500);
+    await passes(page, 500);
     const turned = await word(field);
     // Green over red is the hue of an orange: it moves while the light stays much the same.
     const hue = (picture: number[][]) =>
       picture.map(([r = 0, g = 0]) => (r > 60 ? Math.round((g / r) * 100) : 0));
     const moved = hue(rest).map((value, i) => Math.abs(value - (hue(turned)[i] ?? 0)));
     expect(moved.filter((value) => value > 8).length).toBeGreaterThan(10);
-    // The ring is soon gone, and a busy computer may take its picture late, so each try clicks again.
-    const ringed = async () => {
-      await page.mouse.down();
-      await page.mouse.up();
-      await page.waitForTimeout(150);
-      return apart(turned, await word(field));
-    };
-    await expect.poll(ringed, { intervals: [900], timeout: 12_000 }).toBeGreaterThan(1);
+    const click = () => page.mouse.down().then(() => page.mouse.up());
+    const ringed: number[] = [];
+    for (const ms of [150, 300, 450])
+      ringed.push(apart(turned, await lookAfter(page, click, ms, () => word(field))));
+    expect(Math.max(...ringed)).toBeGreaterThan(1);
     // It settles back to the word as it was.
     await expect
-      .poll(async () => apart(turned, await word(field)), { timeout: 8_000 })
+      .poll(async () => apart(turned, await word(field)), { timeout: 30_000 })
       .toBeLessThan(0.3);
   });
 
@@ -563,7 +560,7 @@ test.describe("US-MOT-55 the word answers", () => {
     const moves = async (more: string) => {
       const field = await spelled(page, `&speed=1${more}`);
       const first = await word(field);
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
       return apart(first, await word(field));
     };
     const [still, swaying] = [await moves("&textSway=false"), await moves("")];
@@ -607,7 +604,7 @@ test.describe("US-MOT-55 the playgrounds", () => {
         await pickPreset(page, `${name.charAt(0).toUpperCase()}${name.slice(1).replace("-", " ")}`);
         await drawing(fieldIn(page));
         // Past the entrance, and until the word is there.
-        await page.waitForTimeout(3_500);
+        await passes(page, 3_500);
         const picture = await patches(fieldIn(page));
         for (const [other, one] of seen)
           expect.soft(apart(picture, one), `${name} and ${other}`).toBeGreaterThan(1.5);

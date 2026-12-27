@@ -5,6 +5,7 @@ import { controlsByLight } from "../../../packages/ui/src/glow-card/looks";
 import { glowCardPresets } from "../../../packages/ui/src/glow-card/presets";
 import { expectCode, openAnimation, showRail } from "./support/animation-playground";
 import { libraryViewport } from "./support/library-rules";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 
@@ -15,6 +16,7 @@ const dotted = Object.entries(glowCardPresets)
 const soft = Object.keys(glowCardPresets).filter((name) => !dotted.includes(name));
 
 async function open(page: Page, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address}?${query}`);
   const card = onStage(page, "glow-card");
   await expect(card).toBeVisible();
@@ -91,6 +93,20 @@ const leave = async (page: Page, card: Locator) => {
   await page.mouse.move(box.x + box.width + 120, box.y - 120);
 };
 
+/** The card at the first moment, 100 ms apart, that this part of it shows dots. */
+async function opening(page: Page, card: Locator, part: "left" | "middle") {
+  for (let i = 0; i < 40; i++) {
+    const now = await lookAfter(
+      page,
+      async () => {},
+      100,
+      () => sparkle(card),
+    );
+    if (now[part] > 1.5) return now;
+  }
+  throw new Error(`No dots in the ${part} of the card.`);
+}
+
 test.describe("US-MOT-72 glow-card: the pulli light", () => {
   test.use({ colorScheme: "dark" });
 
@@ -115,10 +131,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     const card = await open(page, "light=pulli&spreadTime=3");
     await enter(page, card);
     // Part way, the middle shows dots and the far sides don't yet.
-    await expect
-      .poll(async () => (await sparkle(card)).middle, { timeout: 10_000, intervals: [50] })
-      .toBeGreaterThan(1.5);
-    const early = await sparkle(card);
+    const early = await opening(page, card, "middle");
     expect(early.left + early.right).toBeLessThan(early.middle);
     await expect
       .poll(
@@ -148,10 +161,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
   test("from pointer, they spread from where the pointer came in", async ({ page }) => {
     const card = await open(page, "light=pulli&spreadTime=3&from=pointer");
     await enter(page, card, 0.08, 0.5);
-    await expect
-      .poll(async () => (await sparkle(card)).left, { timeout: 10_000, intervals: [50] })
-      .toBeGreaterThan(1.5);
-    const early = await sparkle(card);
+    const early = await opening(page, card, "left");
     expect(early.right).toBeLessThan(early.left);
   });
 
@@ -185,11 +195,11 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     page,
   }) => {
     const card = await open(page, "light=pulli&trigger=always");
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     const [one, two] = [
       await bare(card, 96, 54),
       await (async () => {
-        await page.waitForTimeout(500);
+        await passes(page, 500);
         return bare(card, 96, 54);
       })(),
     ];
@@ -208,15 +218,15 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     const at = (picture: number[], x: number, y: number) =>
       picture[Math.round(y * 11) * 24 + Math.round(x * 23)] ?? 0;
     await leave(page, card);
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     const away = lightness(await bare(card, 24, 12));
     const box = await enter(page, card, 0.75, 0.3);
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     const near = lightness(await bare(card, 24, 12));
     expect(at(near, 0.75, 0.3)).toBeGreaterThan(at(away, 0.75, 0.3) + 15);
     const before = await bare(card, 24, 12);
     await page.mouse.click(box.x + box.width * 0.75, box.y + box.height * 0.3);
-    await page.waitForTimeout(250);
+    await passes(page, 250);
     expect(apart(before, await bare(card, 24, 12))).toBeGreaterThan(1);
   });
 
@@ -230,7 +240,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
           for (const line of element.querySelectorAll<HTMLElement>(":scope > span"))
             line.style.alignSelf = "flex-start";
         });
-        await page.waitForTimeout(1_500);
+        await passes(page, 1_500);
         for (const index of [0, 1]) {
           await card.evaluate((element, i) => {
             for (const child of element.querySelectorAll("[data-quiet]"))
@@ -249,7 +259,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     for (const name of [...soft, ...dotted]) {
       const card = await open(page, `preset=${name}&trigger=always`);
       await enter(page, card);
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
       const picture = await bare(card);
       for (const [other, one] of seen)
         expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(2);
@@ -278,7 +288,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
       let most = 0;
       for (const value of values) {
         const card = await open(page, `light=pulli&trigger=always&${name}=${value}`);
-        await page.waitForTimeout(300);
+        await passes(page, 300);
         most = Math.max(most, apart(rest, await bare(card, 96, 54)));
       }
       expect.soft(most, name).toBeGreaterThan(0.25);
@@ -292,7 +302,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     await enter(page, card);
     await expect.poll(() => covered(card, ground), { timeout: 2_000 }).toBeGreaterThan(0.6);
     const first = await bare(card);
-    await page.waitForTimeout(600);
+    await passes(page, 600);
     expect(apart(first, await bare(card))).toBe(0);
   });
 
@@ -364,7 +374,7 @@ test.describe("US-MOT-72 glow-card: every style and preset keeps its speed", () 
     test(`${name} keeps 50 fps for 5 s with no long task @perf`, async ({ page }) => {
       const card = await open(page, query);
       const box = await enter(page, card, 0.6, 0.4);
-      await page.waitForTimeout(500);
+      await passes(page, 500);
       const renderer = await page.evaluate(() => {
         const gl = document.createElement("canvas").getContext("webgl2");
         const info = gl?.getExtension("WEBGL_debug_renderer_info");
@@ -377,9 +387,9 @@ test.describe("US-MOT-72 glow-card: every style and preset keeps its speed", () 
               await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5, {
                 steps: 3,
               });
-              await page.waitForTimeout(250);
+              await passes(page, 250);
               await page.mouse.move(box.x + box.width + 60, box.y - 60, { steps: 3 });
-              await page.waitForTimeout(250);
+              await passes(page, 250);
             }
           })()
         : Promise.resolve();

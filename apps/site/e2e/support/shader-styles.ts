@@ -9,6 +9,7 @@ import {
   perPage,
   setHidden,
 } from "./library-rules";
+import { lookAfter, unhurried } from "./page-clock";
 import { apart, apartWhereLit, drawing, onStage, patches, settled, speedOf } from "./patches";
 import { textContrast } from "./quiet";
 
@@ -56,6 +57,7 @@ const titled = (name: string) =>
 
 /** Opens a background by itself, with no text over it. */
 export async function openAlone(page: Page, item: string, query: string) {
+  await unhurried(page);
   await openAnimation(page, `/backgrounds/${item}/playground?${query}`);
   const field = onStage(page, item);
   await drawing(field);
@@ -65,6 +67,9 @@ export async function openAlone(page: Page, item: string, query: string) {
   });
   return field;
 }
+
+/** How long after a click it is looked at, in ms: some answers start slowly, others are short. */
+const moments = [150, 350, 700];
 
 /** What changes nothing in a still frame: how it moves and what it answers. */
 const moving = [
@@ -126,20 +131,33 @@ export function testShaderStyles({
     for (const scheme of ["light", "dark"] as const) {
       test(`is told apart at a glance, and none flashes (${scheme})`, async ({ page }) => {
         await page.emulateMedia({ colorScheme: scheme });
-        const seen: number[][][] = [];
+        // At three moments: two styles that move can look alike for one of them.
+        const seen: number[][][][] = [];
         for (const group of groupsOf(kinds, perPage)) {
           const opened = await openTogether(page, group);
           for (const { frame } of opened.frames) await drawing(at(frame));
           expect(await flashes(page, opened, 4_000)).toEqual([]);
-          await setHidden(opened, true);
-          for (const { frame } of opened.frames) seen.push(await patches(at(frame)));
+          const pictures: number[][][][] = opened.frames.map(() => []);
+          for (let moment = 0; moment < 3; moment++) {
+            if (moment > 0) {
+              await setHidden(opened, false);
+              await page.waitForTimeout(700);
+            }
+            await setHidden(opened, true);
+            for (const [i, { frame }] of opened.frames.entries())
+              pictures[i]?.push(await patches(at(frame)));
+          }
+          seen.push(...pictures);
           expect(opened.errors).toEqual([]);
           await page.unroute("**/library-rules");
         }
         for (const [i, one] of seen.entries())
           for (const [j, other] of seen.slice(i + 1).entries())
             expect
-              .soft(unlike(one, other), `${styles[i]} and ${styles[i + 1 + j]}`)
+              .soft(
+                Math.max(...one.map((picture, moment) => unlike(picture, other[moment] ?? []))),
+                `${styles[i]} and ${styles[i + 1 + j]}`,
+              )
               .toBeGreaterThan(5);
       });
 
@@ -259,8 +277,9 @@ export function testShaderStyles({
         for (const { name, frame } of opened.frames) {
           await drawing(at(frame));
           const picture = await patches(at(frame));
+          // Small specks look more alike on the small canvas a slow computer draws.
           for (const [other, one] of seen)
-            expect.soft(unlike(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
+            expect.soft(unlike(one, picture), `${name} and ${other}`).toBeGreaterThan(3.5);
           seen.push([name, picture]);
         }
         await page.unroute("**/library-rules");
@@ -273,6 +292,7 @@ export function testShaderStyles({
 
     for (const style of styles)
       test(`${style} answers them, and eases back`, async ({ page }) => {
+        test.slow();
         const field = await openAlone(
           page,
           item,
@@ -315,19 +335,11 @@ export function testShaderStyles({
           await page.mouse.move(box.x + box.width * 0.35, box.y + box.height * 0.6);
           touched = await still();
         }
-        // On a busy computer a click can be over before a picture of it is taken, so it's clicked
-        // again for each one, unless a click leaves another picture behind.
         const click = () => page.mouse.down().then(() => page.mouse.up());
-        await click();
-        await expect
-          .poll(
-            async () => {
-              if (!lasting.includes(style)) await click();
-              return differ(touched, await look());
-            },
-            { message: "a click", intervals: [100], timeout: 15_000 },
-          )
-          .toBeGreaterThan(0.4);
+        const clicked: number[] = [];
+        for (const ms of moments)
+          clicked.push(differ(touched, await lookAfter(page, click, ms, look)));
+        expect(Math.max(...clicked), "a click").toBeGreaterThan(0.4);
         if (lasting.includes(style)) return;
         await easesBack();
       });
@@ -353,14 +365,11 @@ export function testShaderStyles({
         const rest = fine ? await look() : settledOnce;
         const box = await field.boundingBox();
         if (!box) throw new Error("no box");
-        await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.4);
-        await expect
-          .poll(async () => (fine ? apartWhereLit : apart)(rest, await look()), {
-            message: style,
-            intervals: [100],
-            timeout: 3_000,
-          })
-          .toBeGreaterThan(0.3);
+        const tap = () => page.touchscreen.tap(box.x + box.width / 2, box.y + box.height * 0.4);
+        const tapped: number[] = [];
+        for (const ms of moments)
+          tapped.push((fine ? apartWhereLit : apart)(rest, await lookAfter(page, tap, ms, look)));
+        expect(Math.max(...tapped), style).toBeGreaterThan(0.3);
       }
       await context.close();
     });

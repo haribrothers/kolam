@@ -9,6 +9,7 @@ import {
   perPage,
   setHidden,
 } from "./support/library-rules";
+import { lookAfter, unhurried } from "./support/page-clock";
 import {
   apart,
   downloaded,
@@ -39,6 +40,8 @@ const every = (key: string, values: readonly string[], more = "") =>
 const reliefs = async (opened: Opened) => {
   for (const { frame } of opened.frames) await drawing(onStage(frame, "pulli-relief"));
 };
+
+test.beforeEach(({ page }) => unhurried(page));
 
 test.describe("US-MOT-71 pulli-relief", () => {
   test.use({ viewport: libraryViewport });
@@ -208,10 +211,11 @@ test.describe("US-MOT-71 pulli-relief answers", () => {
     const relief = onStage(page, "pulli-relief");
     await drawing(relief);
     const rest = await settled(relief);
-    await relief.click({ position: { x: 90, y: 80 } });
-    await expect(async () => {
-      expect(apart(rest, await patches(relief))).toBeGreaterThan(0.5);
-    }).toPass({ timeout: 5_000, intervals: [50] });
+    const click = () => relief.click({ position: { x: 90, y: 80 } });
+    const ringed: number[] = [];
+    for (const ms of [300, 700, 1_200])
+      ringed.push(apart(rest, await lookAfter(page, click, ms, () => patches(relief))));
+    expect(Math.max(...ringed)).toBeGreaterThan(0.5);
     await expect(async () => {
       expect(apart(rest, await patches(relief))).toBeLessThan(0.1);
     }).toPass({ timeout: 30_000 });

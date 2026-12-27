@@ -1,6 +1,7 @@
 import { expect, type Frame, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import { flashes, libraryViewport, openTogether, setHidden } from "./support/library-rules";
+import { passes, unhurried } from "./support/page-clock";
 import { textContrast } from "./support/quiet";
 
 const playground = "/backgrounds/fluid/playground";
@@ -53,6 +54,8 @@ const apart = (one: number[][], other: number[][]) =>
     0,
   ) / Math.max(1, one.length);
 
+test.beforeEach(({ page }) => unhurried(page));
+
 test.describe("US-MOT-57 the six looks of the fluid", () => {
   test.use({ viewport: libraryViewport });
 
@@ -98,7 +101,7 @@ test.describe("US-MOT-57 the six looks of the fluid", () => {
         const opened = await openTogether(page, every("preset", group));
         for (const { frame } of opened.frames) await drawing(fluidIn(frame));
         for (const moment of [1, 2]) {
-          await page.waitForTimeout(700);
+          await passes(page, 700);
           await setHidden(opened, true);
           for (const { name, frame } of opened.frames)
             expect
@@ -182,14 +185,14 @@ test.describe("US-MOT-57 what each look is made of", () => {
   test("molten is a few threads in the dark", async ({ page }) => {
     await openAnimation(page, `${playground}?look=molten`);
     await drawing(fluidIn(page));
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     expect((await darkness(fluidIn(page), 60)).dark).toBeGreaterThan(0.85);
   });
 
   test("chrome is neutral silver between large dark pools", async ({ page }) => {
     await openAnimation(page, `${playground}?look=chrome`);
     await drawing(fluidIn(page));
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     const { dark, tint } = await darkness(fluidIn(page), 45);
     expect.soft(dark).toBeGreaterThan(0.35);
     expect.soft(dark).toBeLessThan(0.7);
@@ -203,7 +206,7 @@ test.describe("US-MOT-57 what each look is made of", () => {
     await openAnimation(page, `${playground}?look=heat&grain=0&quietZone=off`);
     const fluid = fluidIn(page);
     await drawing(fluid);
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     expect((await darkness(fluid, 45)).dark).toBeGreaterThan(0.3);
   });
 
@@ -212,12 +215,12 @@ test.describe("US-MOT-57 what each look is made of", () => {
       await openAnimation(page, `${playground}?autoStir=false&drift=none&addPowder=${add}`);
       const fluid = fluidIn(page);
       await drawing(fluid);
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
       const box = await fluid.boundingBox();
       if (!box) throw new Error("The fluid has no box.");
       for (let i = 0; i <= 24; i++) {
         await page.mouse.move(box.x + box.width * (0.1 + 0.033 * i), box.y + box.height * 0.2);
-        await page.waitForTimeout(16);
+        await passes(page, 16);
       }
       return patches(fluid);
     };
@@ -242,7 +245,7 @@ test.describe("US-MOT-57 the fluid answers", () => {
       let rest = await patches(fluid);
       let own = Number.POSITIVE_INFINITY;
       await expect(async () => {
-        await page.waitForTimeout(700);
+        await passes(page, 700);
         const next = await patches(fluid);
         own = apart(rest, next);
         rest = next;
@@ -332,7 +335,7 @@ test.describe("US-MOT-57 the fluid's playground", () => {
       await pickPreset(page, name);
       await expect(fluidIn(page)).toHaveAttribute("data-fluid", look);
       await drawing(fluidIn(page));
-      await page.waitForTimeout(1_200);
+      await passes(page, 1_200);
       const picture = await patches(fluidIn(page));
       for (const other of seen) expect.soft(apart(picture, other), name).toBeGreaterThan(10);
       seen.push(picture);

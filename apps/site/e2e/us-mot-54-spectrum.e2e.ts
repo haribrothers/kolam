@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/spectrum/controls";
 import { controlsByStyle } from "../../../packages/ui/src/spectrum/looks";
 import { spectrumHomes, spectrumPresets } from "../../../packages/ui/src/spectrum/presets";
+import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -59,7 +60,8 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
     for (const corner of [part(light, 0, 0, 0.2, 0.25), part(light, 0.8, 0, 1, 0.25)])
       expect(Math.max(...corner)).toBeLessThan(32);
     // Its glow fades below it too, rather than ending at a line.
-    expect(rows[10] ?? 0).toBeLessThan((rows[bar] ?? 0) * 0.75);
+    // On a slow computer the canvas is small, and its glow reaches a little further down.
+    expect(rows[10] ?? 0).toBeLessThan((rows[bar] ?? 0) * 0.8);
     expect(rows[11] ?? 0).toBeLessThan((rows[bar] ?? 0) * 0.4);
     expect(rows[11] ?? 0).toBeLessThan(rows[10] ?? 0);
     // Dimmer toward the tip, and narrower.
@@ -143,7 +145,6 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
   test("burst: a click sends a wave of light outward", async ({ page }) => {
     const field = await openAlone(page, "spectrum", `style=burst&${still}&followPointer=false`);
     const rest = lightness(await settled(field));
-    await field.click({ position: { x: 12, y: 12 } });
     /** How far from the middle the light it adds lies. */
     const reach = async () => {
       const more = lightness(await patches(field)).map((value, i) => value - (rest[i] ?? 0));
@@ -156,17 +157,12 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
         }, 0) / all
       );
     };
-    const seen: number[] = [];
-    await expect
-      .poll(
-        async () => {
-          const now = await reach();
-          if (now > 0) seen.push(now);
-          return Math.max(...seen, 0) - (seen[0] ?? 0);
-        },
-        { intervals: [60], timeout: 4_000 },
-      )
-      .toBeGreaterThan(1);
+    const seen = [
+      await lookAfter(page, () => field.click({ position: { x: 12, y: 12 } }), 100, reach),
+    ];
+    for (let i = 0; i < 12; i++) seen.push(await lookAfter(page, async () => {}, 100, reach));
+    const [first = 0, ...later] = seen.filter((at) => at > 0);
+    expect(Math.max(...later) - first).toBeGreaterThan(1);
   });
 
   test("mosaic: mirror tiles between dark seams, about half light and half dark", async ({

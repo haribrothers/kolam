@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/kolam-flow/controls";
 import { controlsByStyle } from "../../../packages/ui/src/kolam-flow/looks";
 import { kolamFlowHomes, kolamFlowPresets } from "../../../packages/ui/src/kolam-flow/presets";
+import { passes } from "./support/page-clock";
 import { apart, lightness, patches } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -52,7 +53,7 @@ test.describe("US-MOT-46 kolam-flow: what each style shows", () => {
     for (const pointerEffect of ["steer", "part"]) {
       const field = await openAlone(page, "kolam-flow", `${still}&pointerEffect=${pointerEffect}`);
       await field.hover({ position: { x: 420, y: 260 } });
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
       seen.push(await patches(field));
     }
     expect(apart(seen[0] ?? [], seen[1] ?? [])).toBeGreaterThan(1);

@@ -4,6 +4,7 @@ import { controlsByShape } from "../../../packages/ui/src/dawn-glow/looks";
 import { dawnGlowHomes, dawnGlowPresets } from "../../../packages/ui/src/dawn-glow/presets";
 import { openAnimation, showRail } from "./support/animation-playground";
 import { libraryViewport } from "./support/library-rules";
+import { passes } from "./support/page-clock";
 import { apart, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
@@ -182,7 +183,7 @@ test.describe("US-MOT-72 dawn-glow: the slanted bands of US-MOT-26", () => {
     const quiet = await open(page, "shape=bands");
     await expect(quiet).toHaveAttribute("data-still", "");
     const rest = await patches(quiet);
-    await page.waitForTimeout(600);
+    await passes(page, 600);
     expect(apart(rest, await patches(quiet))).toBe(0);
   });
 

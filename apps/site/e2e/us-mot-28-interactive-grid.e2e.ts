@@ -6,6 +6,7 @@ import {
   interactiveGridPresets,
 } from "../../../packages/ui/src/interactive-grid/presets";
 import { groupsOf, libraryViewport, openTogether, perPage } from "./support/library-rules";
+import { lookAfter } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -138,8 +139,8 @@ test.describe("US-MOT-28 interactive-grid: what each effect shows", () => {
       return top > 45 ? row.indexOf(top) / 48 : -1;
     };
     const seen: number[] = [];
-    const start = Date.now();
-    while (Date.now() - start < 12_000) seen.push(await crest());
+    test.slow();
+    for (let i = 0; i < 28; i++) seen.push(await lookAfter(page, async () => {}, 250, crest));
     const outward = seen.filter(
       (at, i) => i > 0 && at > (seen[i - 1] ?? 0) && (seen[i - 1] ?? 0) >= 0,
     );

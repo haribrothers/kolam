@@ -5,6 +5,7 @@ import { controlsByLens } from "../../../packages/ui/src/pulli-field/looks";
 import { pulliFieldHomes, pulliFieldPresets } from "../../../packages/ui/src/pulli-field/presets";
 import { expectCode, openAnimation, showRail } from "./support/animation-playground";
 import { libraryViewport } from "./support/library-rules";
+import { lookAfter, passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
@@ -259,7 +260,7 @@ test.describe("US-MOT-72 pulli-field: what a lens shows", () => {
       const before = await patches(field, 48, 27);
       await field.hover({ position: { x: 100, y: 100 } });
       await field.click({ position: { x: 140, y: 120 } });
-      await page.waitForTimeout(300);
+      await passes(page, 300);
       expect(apart(before, await patches(field, 48, 27)), String(time)).toBe(0);
       frames.push(before);
     }
@@ -307,21 +308,19 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
   test("a click sends a ring of light through the dots", async ({ page }) => {
     const { field, box } = await open(page, "&clickRipple=true");
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await page.waitForTimeout(2_500);
+    await passes(page, 2_500);
     const before = await patches(field, 48, 27);
     // The lens keeps gliding a little, so a click is weighed against what that alone does.
-    await page.waitForTimeout(150);
-    const drift = apart(before, await patches(field, 48, 27));
-    await page.mouse.down();
-    await page.mouse.up();
-    await page.waitForTimeout(150);
-    expect(apart(before, await patches(field, 48, 27))).toBeGreaterThan(drift + 0.4);
+    const now = () => patches(field, 48, 27);
+    const drift = apart(before, await lookAfter(page, async () => {}, 150, now));
+    const click = () => page.mouse.down().then(() => page.mouse.up());
+    expect(apart(before, await lookAfter(page, click, 150, now))).toBeGreaterThan(drift + 0.4);
   });
 
   test("press and hold looks closer, and letting go eases back", async ({ page }) => {
     const { field, box } = await open(page);
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
-    await page.waitForTimeout(3_000);
+    await passes(page, 3_000);
     // In 4 px patches, so a lens a pixel to one side counts the same.
     const area = async () => {
       const box = await field.boundingBox();
@@ -359,7 +358,7 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
     const { field } = await open(page, "&paused=true");
     await expect(field).toHaveAttribute("data-paused", "");
     const first = await patches(field, 48, 27);
-    await page.waitForTimeout(700);
+    await passes(page, 700);
     expect(apart(first, await patches(field, 48, 27))).toBe(0);
   });
 

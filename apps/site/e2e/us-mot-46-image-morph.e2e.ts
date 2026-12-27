@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
 
 const address = "/effects/image-morph/playground";
@@ -17,20 +18,20 @@ const transitions = Object.keys(presets) as Transition[];
 const showIn = (page: Page) => onStage(page, "image-morph");
 
 async function open(page: Page, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address}?${query}`);
   const show = showIn(page);
   await drawing(show);
   // Its neighbours are read a frame at a time once it is at rest.
-  await page.waitForTimeout(500);
+  await passes(page, 500);
   return show;
 }
 
 /** Turns to the next slide and gives the pictures part way through and once it is over. */
 async function turn(page: Page, show: Locator) {
-  await show.getByRole("button", { name: "Next image" }).click();
-  await page.waitForTimeout(250);
-  const during = await patches(show);
-  await page.waitForTimeout(1_200);
+  const next = () => show.getByRole("button", { name: "Next image" }).click();
+  const during = await lookAfter(page, next, 250, () => patches(show));
+  await passes(page, 1_200);
   return { during, after: await patches(show) };
 }
 
@@ -60,11 +61,11 @@ test.describe("US-MOT-46 the transitions of image morph", () => {
     await page.mouse.move(box.x + box.width * 0.9, y);
     await page.mouse.down();
     await page.mouse.move(box.x + box.width * 0.75, y, { steps: 6 });
-    await page.waitForTimeout(150);
+    await passes(page, 150);
     const held = await patches(show);
     expect(apart(rest, held), "the glass where the hand holds it").toBeGreaterThan(1);
     await page.mouse.up();
-    await page.waitForTimeout(1_000);
+    await passes(page, 1_000);
     expect(apart(rest, await patches(show)), "back where it was").toBeLessThan(1);
     await expect(show.getByText("Image 1 of 4:")).toBeAttached();
     await page.mouse.move(box.x + box.width * 0.9, y);

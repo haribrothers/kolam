@@ -5,6 +5,7 @@ import {
   perspectiveGridHomes,
   perspectiveGridPresets,
 } from "../../../packages/ui/src/perspective-grid/presets";
+import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -151,9 +152,9 @@ test.describe("US-MOT-28 perspective-grid: what each shape shows", () => {
       ];
     };
     const seen: number[][] = [];
-    const start = Date.now();
-    while (seen.length < 6 && Date.now() - start < 30_000) {
-      const sides = await frame();
+    test.slow();
+    for (let i = 0; seen.length < 6 && i < 80; i++) {
+      const sides = await lookAfter(page, async () => {}, 250, frame);
       if (sides.every((side) => side !== undefined) && (seen.length > 0 || (sides[0] ?? 0) > 0.28))
         seen.push(sides as number[]);
       else if (seen.length > 0) break;

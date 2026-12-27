@@ -3,6 +3,7 @@ import { controls } from "../../../packages/ui/src/dawn-rays/controls";
 import { controlsByStyle, controlsWith } from "../../../packages/ui/src/dawn-rays/looks";
 import { dawnRaysHomes, dawnRaysPresets } from "../../../packages/ui/src/dawn-rays/presets";
 import { libraryViewport } from "./support/library-rules";
+import { lookAfter } from "./support/page-clock";
 import { apart, drawing, lightness, patches } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -112,20 +113,9 @@ test.describe("US-MOT-72 dawn-rays: the pillar and the dust", () => {
     // computer can take longer than all the clicks below.
     await drawing(field);
     const before = await view(field);
-    // On a busy computer a surge can be over before a picture of it is taken, so it's clicked
-    // again for each one.
-    let after = before;
-    await expect
-      .poll(
-        async () => {
-          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-          await page.waitForTimeout(300);
-          after = await view(field);
-          return apart(before.picture, after.picture);
-        },
-        { intervals: [100], timeout: 15_000 },
-      )
-      .toBeGreaterThan(0.4);
+    const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const after = await lookAfter(page, click, 300, () => view(field));
+    expect(apart(before.picture, after.picture)).toBeGreaterThan(0.4);
     expect(after.light.filter((value) => value > 240).length / after.light.length).toBeLessThan(
       0.1,
     );

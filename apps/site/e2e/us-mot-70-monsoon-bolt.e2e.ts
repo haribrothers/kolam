@@ -2,6 +2,7 @@ import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/monsoon-bolt/controls";
 import { monsoonBoltPresets } from "../../../packages/ui/src/monsoon-bolt/presets";
 import { flashes, libraryViewport, openTogether } from "./support/library-rules";
+import { passes } from "./support/page-clock";
 import {
   apart,
   drawing,
@@ -190,7 +191,7 @@ test.describe("US-MOT-70 monsoon-bolt: what it shows", () => {
     const field = await openAlone(page, item, `${still}&clickEffect=false&followPointer=false`);
     const rest = await settled(field);
     await field.click({ position: { x: 40, y: 40 } });
-    await page.waitForTimeout(300);
+    await passes(page, 300);
     expect(apart(rest, await patches(field))).toBeLessThan(0.05);
     await field.getByRole("button", { name: "Strike" }).click();
     await expect
@@ -243,7 +244,7 @@ test.describe("US-MOT-70 monsoon-bolt never flashes", () => {
         await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.7);
         if (clicks > 1) {
           await field.getByRole("button", { name: "Strike" }).press("Enter");
-          await page.waitForTimeout(90);
+          await passes(page, 90);
         }
       }
       const frames = await watched;

@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, type Frame, type Locator, type Page } from "@playwright/test";
+import { passes } from "./page-clock";
 
 /** Reads what a background draws, as a small grid of colours, for its browser tests. */
 
@@ -70,11 +71,12 @@ export const apartWhereLit = (one: readonly number[][], other: readonly number[]
 export async function settled(background: Locator): Promise<number[][]> {
   let last = await patches(background);
   await expect(async () => {
+    await passes(background.page(), 400);
     const next = await patches(background);
     const moved = apart(last, next);
     last = next;
     expect(moved).toBeLessThan(0.05);
-  }).toPass({ timeout: 40_000, intervals: [400] });
+  }).toPass({ timeout: 60_000, intervals: [0] });
   return last;
 }
 

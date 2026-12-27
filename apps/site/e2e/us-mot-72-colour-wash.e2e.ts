@@ -3,6 +3,7 @@ import { controls } from "../../../packages/ui/src/colour-wash/controls";
 import { controlsByStyle } from "../../../packages/ui/src/colour-wash/looks";
 import { colourWashHomes, colourWashPresets } from "../../../packages/ui/src/colour-wash/presets";
 import { openAnimation, showRail } from "./support/animation-playground";
+import { lookAfter, passes } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -128,22 +129,28 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
     const half = (picture: number[][], left: boolean) =>
       picture.filter((_, i) => i % 24 < 12 === left);
     await page.mouse.move(box.x + box.width * 0.62, box.y + box.height * 0.5);
-    await page.waitForTimeout(400);
-    await page.mouse.move(box.x + box.width * 0.85, box.y + box.height * 0.6, { steps: 10 });
-    let touched = rest;
-    await expect
-      .poll(async () => {
-        touched = await patches(field);
-        return apart(half(rest, false), half(touched, false));
-      })
-      .toBeGreaterThan(2);
+    await passes(page, 400);
+    for (let step = 1; step <= 10; step++) {
+      await page.mouse.move(
+        box.x + box.width * (0.62 + 0.023 * step),
+        box.y + box.height * (0.5 + 0.01 * step),
+      );
+      await passes(page, 16);
+    }
+    const touched = await lookAfter(
+      page,
+      async () => {},
+      50,
+      () => patches(field),
+    );
+    expect(apart(half(rest, false), half(touched, false))).toBeGreaterThan(2);
     // Where the pointer wasn't, hardly anything moves.
     expect(apart(half(rest, true), half(touched, true))).toBeLessThan(
       apart(half(rest, false), half(touched, false)) / 2,
     );
     // It flows back by itself, with the pointer still there.
     await expect
-      .poll(async () => apart(rest, await patches(field)), { timeout: 8_000 })
+      .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
       .toBeLessThan(apart(rest, touched) / 3);
   });
 
@@ -272,7 +279,7 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
     await expect.poll(place, { timeout: 15_000 }).toBeGreaterThan(0.64);
     const box = await boxOf(field);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
-    await page.waitForTimeout(2_500);
+    await passes(page, 2_500);
     const first = await place();
     await expect
       .poll(async () => Math.abs((await place()) - first), { timeout: 20_000 })

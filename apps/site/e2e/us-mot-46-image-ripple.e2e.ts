@@ -1,5 +1,6 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, apartWhereLit, drawing, onStage, patches, speedOf } from "./support/patches";
 
 const address = "/effects/image-ripple/playground";
@@ -17,6 +18,7 @@ const imageIn = (page: Page) => onStage(page, "image-ripple");
 
 /** Opens a style at rest, its entrance over. */
 async function open(page: Page, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address}?${query}`);
   const image = imageIn(page);
   await drawing(image);
@@ -46,7 +48,7 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
     test(`${kind} answers a sweep of the pointer and heals once it goes`, async ({ page }) => {
       const image = await open(page, `${query(kind)}&entrance=false&idle=0&warp=0`);
       await away(page, image);
-      await page.waitForTimeout(1_500);
+      await passes(page, 1_500);
       const rest = await patches(image);
       await sweep(page, image);
       const swept = await patches(image);
@@ -62,28 +64,34 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
   test("a click sends a ring out through the grid's blocks", async ({ page }) => {
     const image = await open(page, "style=grid&entrance=false");
     await away(page, image);
-    await page.waitForTimeout(800);
+    await passes(page, 800);
     const rest = await patches(image);
     const box = await image.boundingBox();
-    await page.mouse.click(
-      (box?.x ?? 0) + (box?.width ?? 0) / 2,
-      (box?.y ?? 0) + (box?.height ?? 0) / 2,
-    );
-    await page.mouse.move(10, 10);
-    await page.waitForTimeout(250);
-    expect(apart(rest, await patches(image))).toBeGreaterThan(1);
+    const click = async () => {
+      await page.mouse.click(
+        (box?.x ?? 0) + (box?.width ?? 0) / 2,
+        (box?.y ?? 0) + (box?.height ?? 0) / 2,
+      );
+      await page.mouse.move(10, 10);
+    };
+    const clicked = await lookAfter(page, click, 250, () => patches(image));
+    expect(apart(rest, clicked)).toBeGreaterThan(1);
   });
 
   test("with the click trigger, only a click moves it", async ({ page }) => {
     const image = await open(page, "style=ripple&trigger=click&entrance=false&idle=0");
     await away(page, image);
-    await page.waitForTimeout(800);
+    await passes(page, 800);
     const rest = await patches(image);
     await sweep(page, image);
     expect(apart(rest, await patches(image))).toBeLessThan(0.5);
-    await image.click();
-    await page.waitForTimeout(200);
-    expect(apart(rest, await patches(image))).toBeGreaterThan(1);
+    const clicked = await lookAfter(
+      page,
+      () => image.click(),
+      200,
+      () => patches(image),
+    );
+    expect(apart(rest, clicked)).toBeGreaterThan(1);
   });
 
   test("keeps the real image and its alt text, and shows it plain with reduced motion", async ({

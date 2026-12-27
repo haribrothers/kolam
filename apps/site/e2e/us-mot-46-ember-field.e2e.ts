@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/ember-field/controls";
 import { controlsByStyle, screenControls } from "../../../packages/ui/src/ember-field/looks";
 import { emberFieldHomes, emberFieldPresets } from "../../../packages/ui/src/ember-field/presets";
+import { passes } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -62,7 +63,7 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
     const before = await settled(field);
     await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.45);
     await page.mouse.click(box.x + box.width * 0.4, box.y + box.height * 0.45);
-    await page.waitForTimeout(300);
+    await passes(page, 300);
     const after = await patches(field);
     expect(coloured(after)).toBeGreaterThan(coloured(before) * 0.85);
     expect(white(after)).toBeLessThan(white(before) + 0.05);
@@ -164,7 +165,7 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
       const field = await openAlone(page, "ember-field", `${query}&finish=crt&followPointer=false`);
       const first = await settled(field);
       expect(apart(plain, first), style).toBeGreaterThan(1.5);
-      await page.waitForTimeout(1_000);
+      await passes(page, 1_000);
       expect(apart(first, await patches(field)), style).toBeLessThan(0.3);
     }
   });
@@ -176,7 +177,7 @@ test.describe("US-MOT-46 ember-field: what each style shows", () => {
       const seen: number[] = [];
       for (let i = 0; i < 12; i++) {
         seen.push(mean(lightness(await patches(field))));
-        await page.waitForTimeout(250);
+        await passes(page, 250);
       }
       return mean(seen);
     };

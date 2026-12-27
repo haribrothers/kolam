@@ -10,6 +10,7 @@ import {
   openTogether,
   setHidden,
 } from "./support/library-rules";
+import { passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
@@ -95,7 +96,7 @@ test.describe("US-MOT-71 relief-tiles: what it shows", () => {
   test("the sheet rolls by itself", async ({ page }) => {
     const field = await openAlone(page, "relief-tiles", "entrance=false&grain=0&quietZone=off");
     const first = await patches(field);
-    await page.waitForTimeout(1_500);
+    await passes(page, 1_500);
     expect(apart(first, await patches(field))).toBeGreaterThan(1);
   });
 
@@ -173,7 +174,7 @@ test.describe("US-MOT-71 relief-tiles: its looks and presets", () => {
       for (const group of groupsOf(named, together)) {
         const opened = await openTogether(page, group);
         for (const { frame } of opened.frames) await drawing(at(frame));
-        await page.waitForTimeout(1_000);
+        await passes(page, 1_000);
         await setHidden(opened, true);
         for (const { name, frame } of opened.frames)
           expect.soft(await textContrast(at(frame)), name).toBeGreaterThanOrEqual(4.5);
@@ -325,7 +326,7 @@ test.describe("US-MOT-71 relief-tiles: the pointer and a click", () => {
     const field = await openAlone(page, "relief-tiles", "paused=true");
     await expect(field).toHaveAttribute("data-paused", "");
     const first = await patches(field);
-    await page.waitForTimeout(700);
+    await passes(page, 700);
     expect(apart(first, await patches(field))).toBe(0);
   });
 });

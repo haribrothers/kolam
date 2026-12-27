@@ -4,6 +4,7 @@ import { controlsByStyle, controlsWith } from "../../../packages/ui/src/powder-d
 import { powderDriftPresets } from "../../../packages/ui/src/powder-drift/presets";
 import { powderDriftDefaults } from "../../../packages/ui/src/powder-drift/styles";
 import { libraryViewport } from "./support/library-rules";
+import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -161,13 +162,12 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
     const sky = await view(field, 96, 48);
     const lit = (now: number[]) =>
       now.filter((value, i) => value > (sky.light[i] ?? 0) + 15).length / now.length;
-    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-    await page.waitForTimeout(400);
-    const streaked = lit((await view(field, 96, 48)).light);
+    const click = () => page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    const streaked = lit((await lookAfter(page, click, 400, () => view(field, 96, 48))).light);
     expect(streaked).toBeGreaterThan(0.1);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
     await expect
-      .poll(async () => lit((await view(field, 96, 48)).light), { timeout: 6_000 })
+      .poll(async () => lit((await view(field, 96, 48)).light), { timeout: 30_000 })
       .toBeLessThan(streaked * 0.5);
   });
 

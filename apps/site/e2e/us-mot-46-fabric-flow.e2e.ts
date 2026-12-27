@@ -8,6 +8,7 @@ import {
   perPage,
   setHidden,
 } from "./support/library-rules";
+import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 
@@ -71,6 +72,7 @@ async function pixels(cloth: Locator): Promise<number[][]> {
 
 /** Opens the cloth by itself, with no text over it. */
 async function open(page: Page, query: string) {
+  await unhurried(page);
   await openAnimation(page, `${address}?${query}`);
   const cloth = clothIn(page);
   await drawing(cloth);
@@ -128,7 +130,7 @@ test.describe("US-MOT-46 the seven styles of fabric flow", () => {
       for (const group of groupsOf(everyPreset, perPage)) {
         const opened = await openTogether(page, group);
         for (const { frame } of opened.frames) await drawing(clothIn(frame));
-        await page.waitForTimeout(2_000);
+        await passes(page, 2_000);
         await setHidden(opened, true);
         for (const { name, frame } of opened.frames)
           expect.soft(await textContrast(clothIn(frame)), name).toBeGreaterThanOrEqual(4.5);
@@ -383,10 +385,11 @@ test.describe("US-MOT-46 what each style shows", () => {
     expect(rims.length / picture.length).toBeGreaterThan(0.6);
   });
 
-  test("every style but the liquid leaves part of the box truly empty, in light and dark", async ({
-    page,
-  }) => {
-    for (const scheme of ["light", "dark"] as const) {
+  for (const scheme of ["light", "dark"] as const)
+    test(`every style but the liquid leaves part of the box truly empty (${scheme})`, async ({
+      page,
+    }) => {
+      test.slow();
       await page.emulateMedia({ colorScheme: scheme });
       for (const style of styles.filter((one) => one !== "iridescent")) {
         const picture = (await pixels(await moment(page, style))).flat();
@@ -397,8 +400,7 @@ test.describe("US-MOT-46 what each style shows", () => {
         const strong = picture.filter((value) => Math.abs(value - ground) > 70).length;
         expect.soft(strong / picture.length, `${style}, ${scheme}`).toBeGreaterThan(0.015);
       }
-    }
-  });
+    });
 });
 
 test.describe("US-MOT-46 the pointer and a click on fabric", () => {
@@ -432,16 +434,13 @@ test.describe("US-MOT-46 the pointer and a click on fabric", () => {
       expect(near, "near the pointer").toBeGreaterThan(changed * 0.9);
       // What a click sends out can be as fine as a wrinkle, so it is looked for in smaller patches.
       const before = await patches(cloth, 96, 48);
-      await page.mouse.down();
-      await page.mouse.up();
-      // It runs for seconds, so a slow computer still sees it pass.
-      await expect
-        .poll(async () => apart(before, await patches(cloth, 96, 48)), {
-          message: "a click",
-          intervals: [150],
-          timeout: 4_000,
-        })
-        .toBeGreaterThan(stir);
+      const click = () => page.mouse.down().then(() => page.mouse.up());
+      const clicked: number[] = [];
+      for (const ms of [300, 900, 1_800]) {
+        const now = await lookAfter(page, click, ms, () => patches(cloth, 96, 48));
+        clicked.push(apart(before, now));
+      }
+      expect(Math.max(...clicked), "a click").toBeGreaterThan(stir);
       await away();
       await expect
         .poll(async () => apart(rest, await patches(cloth)), { timeout: 20_000 })
@@ -462,14 +461,11 @@ test.describe("US-MOT-46 the pointer and a click on fabric", () => {
       const rest = await settled(cloth);
       const box = await cloth.boundingBox();
       if (!box) throw new Error("no box");
-      await page.touchscreen.tap(box.x + box.width * 0.4, box.y + box.height * 0.65);
-      await expect
-        .poll(async () => apart(rest, await patches(cloth)), {
-          message: style,
-          intervals: [150],
-          timeout: 4_000,
-        })
-        .toBeGreaterThan(stir);
+      const tap = () => page.touchscreen.tap(box.x + box.width * 0.4, box.y + box.height * 0.65);
+      const tapped: number[] = [];
+      for (const ms of [300, 900, 1_800])
+        tapped.push(apart(rest, await lookAfter(page, tap, ms, () => patches(cloth))));
+      expect(Math.max(...tapped), style).toBeGreaterThan(stir);
     }
     await context.close();
   });
@@ -561,7 +557,7 @@ test.describe("US-MOT-46 the playground of fabric flow", () => {
       await pickPreset(page, `${name.charAt(0).toUpperCase()}${name.slice(1).replace("-", " ")}`);
       await drawing(clothIn(page));
       // Past the entrance.
-      await page.waitForTimeout(2_500);
+      await passes(page, 2_500);
       const picture = await patches(clothIn(page));
       for (const [other, one] of seen)
         expect.soft(apart(picture, one), `${name} and ${other}`).toBeGreaterThan(5);

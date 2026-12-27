@@ -2,6 +2,7 @@ import { expect, type Locator, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/glow-orb/controls";
 import { controlsByStyle } from "../../../packages/ui/src/glow-orb/looks";
 import { glowOrbHomes, glowOrbPresets } from "../../../packages/ui/src/glow-orb/presets";
+import { passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -222,7 +223,7 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
           value > (row[x - 1] ?? 0),
       );
       expect(peaks.length).toBeGreaterThanOrEqual(2);
-      await page.waitForTimeout(700);
+      await passes(page, 700);
     }
   });
 

@@ -5,6 +5,7 @@ import {
   lightCorridorHomes,
   lightCorridorPresets,
 } from "../../../packages/ui/src/light-corridor/presets";
+import { lookAfter, passes } from "./support/page-clock";
 import { apart, everyFrame, jumps, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -199,7 +200,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
 
   test("fall: the box is filled to its foot within the first second", async ({ page }) => {
     const field = await openAlone(page, "light-corridor", "style=fall&quietZone=off&grain=0");
-    await page.waitForTimeout(1_000);
+    await passes(page, 1_000);
     const { where } = await seen(field);
     expect(
       share(
@@ -229,15 +230,11 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
     expect(Math.abs(mean(touched(ring(0.6, 2))) - mean(calm(ring(0.6, 2))))).toBeLessThan(1);
     const outer = ring(0.3, 0.6);
     const rest = mean(touched(outer));
-    let best = 0;
-    await expect
-      .poll(async () => {
-        await page.mouse.down();
-        await page.mouse.up();
-        best = Math.max(best, mean((await seen(field, 100)).where(outer)));
-        return best;
-      })
-      .toBeGreaterThan(rest * 1.15);
+    const click = () => page.mouse.down().then(() => page.mouse.up());
+    const ringed: number[] = [];
+    for (const ms of [150, 300, 450, 600, 800])
+      ringed.push(mean((await lookAfter(page, click, ms, () => seen(field, 100))).where(outer)));
+    expect(Math.max(...ringed)).toBeGreaterThan(rest * 1.15);
   });
 
   test("road: two colours of traffic under an empty sky, up to a horizon a third of the way down", async ({
@@ -281,7 +278,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
       await page.mouse.move(box.x + box.width * 0.4, box.y + box.height * 0.6);
       await page.mouse.down();
       // The press's own wave is over by the time the picture holds still.
-      await page.waitForTimeout(2_600);
+      await passes(page, 2_600);
       const held = await settled(field);
       expect(apart(rest, held)).toBeGreaterThan(1.5);
       await page.mouse.up();
@@ -315,7 +312,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
       // place: a pointer that jumps about moves the lines themselves, which isn't a flash.
       for (let i = 0; i < 10; i++) {
         await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.6);
-        await page.waitForTimeout(180);
+        await passes(page, 180);
       }
       const frames = await watched;
       expect(frames.length).toBeGreaterThan(60);
