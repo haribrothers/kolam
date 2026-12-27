@@ -31,3 +31,12 @@ export async function scanDirectory(dir, pattern, allowed) {
   }
   return hits.sort();
 }
+
+/**
+ * Whether a file in a tarball must not ship: a source map, a test or a package's own source. The
+ * starter projects the CLI creates apps from have a `src` folder of their own, which is theirs.
+ */
+export function isStray(file) {
+  const own = file.replace(/^(package\/dist\/starters\/[^/]+)\/src\//, "$1/");
+  return /\.map$|\/(src|test|tests|__snapshots__)\/|\.test\.|\.spec\./.test(own);
+}
