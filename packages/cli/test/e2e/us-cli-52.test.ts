@@ -1,5 +1,6 @@
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   cleanup,
@@ -116,7 +117,7 @@ describe("US-CLI-52 A new app from a template", () => {
     const source = await registry(templateItems);
     const dir = await project({});
     await run(dir, source, ["-t", "shop"]);
-    const starter = new URL("../../../../templates/next-app/", import.meta.url).pathname;
+    const starter = fileURLToPath(new URL("../../../../templates/next-app/", import.meta.url));
     for (const file of ["kolam.json", "src/app/globals.css", "src/app/layout.tsx"]) {
       expect(await readText(path.join(dir, file)), file).toBe(
         await readText(path.join(starter, file)),

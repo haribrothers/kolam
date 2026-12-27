@@ -68,20 +68,25 @@ export async function kolam(
       `@echo off\r\necho ${manager} %*>> "${log}"\r\nexit /b ${options.installExit ?? 0}\r\n`,
     );
   }
+  const env: Record<string, string | undefined> = {
+    CI: "1",
+    NO_COLOR: "1",
+    PATH: `${fake}${path.delimiter}${process.env.PATH}`,
+    ...options.env,
+  };
+  // Windows treats names that differ only in case as one and may keep the outer one, so leave it out.
+  const set = new Set(Object.keys(env).map((name) => name.toLowerCase()));
+  const outer = Object.entries(process.env).filter(([name]) => !set.has(name.toLowerCase()));
   const result = await execa("node", [bin, ...args], {
     cwd: options.cwd,
     reject: false,
-    env: {
-      CI: "1",
-      NO_COLOR: "1",
-      PATH: `${fake}${path.delimiter}${process.env.PATH}`,
-      ...options.env,
-    },
-    extendEnv: true,
+    env: { ...Object.fromEntries(outer), ...env },
+    extendEnv: false,
   });
   const installs = (await readFile(log, "utf8"))
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    // Windows echoes the quotes round a version, which npm itself never sees.
+    .map((line) => line.trim().replaceAll('"', ""))
     .filter(Boolean);
   return {
     exitCode: result.exitCode ?? 1,

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { type StdioOptions, spawn } from "node:child_process";
 import type { PackageManager } from "./detect";
 
 /** The command that adds packages with this manager, as the user would type it. */
@@ -20,14 +20,25 @@ export function installPackages(
   return runManager(root, addCommand(manager, packages));
 }
 
+/**
+ * A command as one line for Windows' shell, which package managers need there. The shell drops `^`
+ * and reads `>`, `<`, `|`, `&` and spaces as its own, so a version such as `^4` or `>=7 <9` goes in
+ * quotes. No version holds a quote of its own, so one is left out and can't end them early.
+ */
+export function windowsLine(line: string[]): string {
+  return line
+    .map((part) => (/^[\w@./:~-]+$/.test(part) ? part : `"${part.replaceAll('"', "")}"`))
+    .join(" ");
+}
+
 function runManager(root: string, line: string[]): Promise<boolean> {
   const [command, ...args] = line as [string, ...string[]];
+  const stdio: StdioOptions = ["ignore", process.stderr, process.stderr];
   return new Promise((resolve) => {
-    const child = spawn(command, args, {
-      cwd: root,
-      stdio: ["ignore", process.stderr, process.stderr],
-      shell: process.platform === "win32",
-    });
+    const child =
+      process.platform === "win32"
+        ? spawn(windowsLine(line), { cwd: root, stdio, shell: true })
+        : spawn(command, args, { cwd: root, stdio });
     child.on("error", () => resolve(false));
     child.on("close", (code) => resolve(code === 0));
   });
