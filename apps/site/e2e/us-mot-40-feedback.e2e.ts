@@ -21,26 +21,31 @@ test.describe("US-MOT-40 Petal burst", () => {
     await openAnimation(page, "/interactions/petal-burst");
     const burst = stage(page).locator("[data-slot=petal-burst]");
     const send = stage(page).getByRole("button", { name: "Send invites" });
-    await expect.poll(() => burst.locator("[data-petal]").count()).toBe(0);
-    await send.click();
     const petals = burst.locator("[data-petal]");
-    await expect(petals).toHaveCount(24);
+    await expect(send).toBeVisible();
+    // The playground plays a burst of its own as it opens, so only what the click adds is counted.
     const flight = await burst.evaluate((root) => {
-      const colours = new Set<string>();
-      let longest = 0;
-      for (const petal of root.querySelectorAll<HTMLElement>("[data-petal]")) {
-        colours.add(petal.style.background);
-        for (const animation of petal.getAnimations()) {
-          longest = Math.max(longest, Number(animation.effect?.getComputedTiming().endTime ?? 0));
-        }
-      }
-      return { colours: [...colours], longest };
+      const all = () => [...root.querySelectorAll<HTMLElement>("[data-petal]")];
+      const before = new Set(all());
+      root.querySelector("button")?.click();
+      const added = all().filter((petal) => !before.has(petal));
+      const times = added.flatMap((petal) =>
+        petal
+          .getAnimations()
+          .map((animation) => Number(animation.effect?.getComputedTiming().endTime ?? 0)),
+      );
+      return {
+        count: added.length,
+        colours: [...new Set(added.map((petal) => petal.style.background))],
+        longest: Math.max(...times),
+      };
     });
+    expect(flight.count).toBe(24);
     expect(flight.colours).toHaveLength(6);
     for (const colour of flight.colours) expect(colour).toMatch(/var\(--(chart-[1-5]|accent)\)/);
     expect(flight.longest).toBeLessThanOrEqual(1200);
     // Once: every petal is gone when its flight ends.
-    await expect(petals).toHaveCount(0, { timeout: 2000 });
+    await expect(petals).toHaveCount(0);
     await expect(burst.locator("[aria-hidden=true]").first()).toBeAttached();
     await expect(stage(page).locator("[aria-live=polite]")).toHaveText("Invites sent");
   });

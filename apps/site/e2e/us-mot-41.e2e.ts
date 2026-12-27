@@ -167,29 +167,34 @@ const shownLabels = (page: Page) =>
 test.describe("US-MOT-41 Tune any effect in its playground and copy the code", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("each effect's page has its install command, a plain stage, its own controls and its code", async ({
-    page,
-  }) => {
-    for (const effect of galleryEffects) {
-      await open(page, effectHref(effect));
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(effect.title);
-      await expect(page.locator("main")).toContainText(`npx kolamui add ${effect.name}`);
-      await expect(stage(page)).toBeVisible();
-      expect(
-        await stage(page).evaluate((element) => getComputedStyle(element).backgroundImage),
-      ).toBe("none");
-      await expect(panel(page).getByRole("heading", { name: "Customise" })).toBeAttached();
-      expect(await shownLabels(page), effect.name).toEqual(controlLabels[effect.name]);
-      await expect(page.getByTestId("customise-note")).toHaveText(
-        reducedLines[effect.name] as string,
-      );
-      await expectCode(page, navCode[effect.name]?.importFrom ?? `@/components/ui/${effect.name}`);
-      // Accessibility props such as a marquee's label are never controls, except a spoken status.
-      if (!spokenLabels.has(effect.name)) {
-        await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
+  // In parts, so they run side by side, each within its time.
+  for (const part of [0, 1, 2, 3])
+    test(`each effect's page has its install command, a plain stage, its own controls and its code (part ${part + 1} of 4)`, async ({
+      page,
+    }) => {
+      for (const effect of galleryEffects.filter((_, at) => at % 4 === part)) {
+        await open(page, effectHref(effect));
+        await expect(page.getByRole("heading", { level: 1 })).toHaveText(effect.title);
+        await expect(page.locator("main")).toContainText(`npx kolamui add ${effect.name}`);
+        await expect(stage(page)).toBeVisible();
+        expect(
+          await stage(page).evaluate((element) => getComputedStyle(element).backgroundImage),
+        ).toBe("none");
+        await expect(panel(page).getByRole("heading", { name: "Customise" })).toBeAttached();
+        expect(await shownLabels(page), effect.name).toEqual(controlLabels[effect.name]);
+        await expect(page.getByTestId("customise-note")).toHaveText(
+          reducedLines[effect.name] as string,
+        );
+        await expectCode(
+          page,
+          navCode[effect.name]?.importFrom ?? `@/components/ui/${effect.name}`,
+        );
+        // Accessibility props such as a marquee's label are never controls, except a spoken status.
+        if (!spokenLabels.has(effect.name)) {
+          await expect(panel(page).getByText("Label", { exact: true })).toHaveCount(0);
+        }
       }
-    }
-  });
+    });
 
   test('"Fast" updates the preview and writes <Marquee speed="fast">, and Reset brings back a bare one', async ({
     page,
@@ -476,7 +481,7 @@ test.describe("US-MOT-41 Tune any effect in its playground and copy the code", (
   for (const look of ["light", "dark", "high-contrast"] as const) {
     for (const width of [1440, 390]) {
       // Every effect is looked at. In parts, so they run side by side, each within its time.
-      const parts = 4;
+      const parts = 12;
       for (let part = 0; part < parts; part += 1) {
         test(`has no axe violations (${look}, ${width} px, part ${part + 1} of ${parts})`, async ({
           page,

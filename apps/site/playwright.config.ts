@@ -11,7 +11,8 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
-  timeout: 120_000,
+  // Without a graphics card everything that moves is drawn many times slower.
+  timeout: process.env.CI ? 240_000 : 120_000,
   use: { baseURL: siteUrl ?? `http://localhost:${port}`, trace: "retain-on-failure" },
   projects: [
     { name: "e2e", testMatch: /.*\.e2e\.ts/, use: { ...devices["Desktop Chrome"] } },
