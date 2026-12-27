@@ -133,19 +133,24 @@ jobs:
       - run: pnpm check:format
 
   a11y:
-    name: Accessibility
+    name: Accessibility (${{ matrix.shard }} of 2)
     needs: changes
     if: needs.changes.outputs.ui == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # Every test runs once, split over machines so the whole set ends sooner.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
-      - run: pnpm check:a11y
+      - run: pnpm check:a11y -- --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: a11y-report
+          name: a11y-report-${{ matrix.shard }}
           path: apps/site/playwright-report
           retention-days: 7
 
@@ -183,17 +188,21 @@ jobs:
           echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
   e2e:
-    name: End-to-end
+    name: End-to-end (${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e -- --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.shard }}
           path: apps/site/playwright-report
           retention-days: 7
 
