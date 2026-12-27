@@ -70,10 +70,10 @@ for (const primitives of ["base-ui", "radix"]) {
       await expect
         .poll(() => highlight.evaluate((el) => el.getBoundingClientRect().x))
         .toBeCloseTo(month.x, 0);
-      expect(await highlight.evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(
-        month.width,
-        0,
-      );
+      // Its edges land one after the other, so the width comes last.
+      await expect
+        .poll(() => highlight.evaluate((el) => el.getBoundingClientRect().width))
+        .toBeCloseTo(month.width, 0);
     });
 
     test("jumps with reduced motion", async ({ page }) => {
