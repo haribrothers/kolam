@@ -60,6 +60,25 @@ const scrolledBy = (page: Page) =>
   stageScroll(page).evaluate((box) => window.scrollY + box.scrollTop);
 
 /**
+ * Puts a finger down, moves it `by` px up the screen and lifts it, as touches the browser scrolls
+ * from. Its own ready-made scroll gesture moves nothing on Linux.
+ */
+export async function fingerUp(page: Page, x: number, y: number, by: number) {
+  const session = await page.context().newCDPSession(page);
+  const at = (up: number) => [{ x, y: y - up }];
+  await session.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+  const steps = 10;
+  for (let step = 1; step <= steps; step += 1) {
+    await session.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: at((by * step) / steps),
+    });
+  }
+  await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await session.detach();
+}
+
+/**
  * Moves a finger up the screen over an element and checks that it scrolls. On a phone a preview
  * may have a few px of its own to scroll, and a finger moves those before it moves the page.
  */
@@ -67,14 +86,7 @@ export async function expectFingerScrollsPage(page: Page, element: Locator) {
   await element.scrollIntoViewIfNeeded();
   const box = await boxOf(element);
   const before = await scrolledBy(page);
-  const session = await page.context().newCDPSession(page);
-  await session.send("Input.synthesizeScrollGesture", {
-    x: box.x + box.width / 2,
-    y: box.y + box.height / 2,
-    yDistance: -200,
-    gestureSourceType: "touch",
-  });
-  await session.detach();
+  await fingerUp(page, box.x + box.width / 2, box.y + box.height / 2, 200);
   await expect.poll(() => scrolledBy(page)).toBeGreaterThan(before + 10);
 }
 

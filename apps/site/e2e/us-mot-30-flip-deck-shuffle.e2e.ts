@@ -1,6 +1,7 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { fingerUp } from "./support/stage-scroll";
 
 /** Flip card, card deck and card shuffle on their pages: drags, flicks, keys, autoplay, scrolling. */
 
@@ -29,14 +30,7 @@ async function drag(page: Page, element: Locator, dx: number, hold = true) {
 async function scrollFrom(page: Page, element: Locator, by: number) {
   const box = await element.boundingBox();
   if (!box) throw new Error("The card isn't on the page.");
-  const session = await page.context().newCDPSession(page);
-  await session.send("Input.synthesizeScrollGesture", {
-    x: box.x + box.width / 2,
-    y: box.y + box.height / 2,
-    yDistance: -by,
-    gestureSourceType: "touch",
-  });
-  await session.detach();
+  await fingerUp(page, box.x + box.width / 2, box.y + box.height / 2, by);
 }
 
 test.describe("US-MOT-30 Flip, deck and shuffle", () => {
