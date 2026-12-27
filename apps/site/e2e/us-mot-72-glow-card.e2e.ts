@@ -142,17 +142,14 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
         { timeout: 30_000 },
       )
       .toBeGreaterThan(1.5);
-    await leave(page, card);
     // Closing, the sides empty before the middle.
-    await expect
-      .poll(
-        async () => {
-          const now = await sparkle(card);
-          return now.middle - (now.left + now.right) / 2;
-        },
-        { timeout: 30_000, intervals: [50] },
-      )
-      .toBeGreaterThan(1);
+    const ahead: number[] = [];
+    for (let i = 0; i < 30; i++) {
+      const act = i === 0 ? () => leave(page, card) : async () => {};
+      const now = await lookAfter(page, act, 100, () => sparkle(card));
+      ahead.push(now.middle - (now.left + now.right) / 2);
+    }
+    expect(Math.max(...ahead)).toBeGreaterThan(1);
     await expect
       .poll(async () => Math.max(...Object.values(await sparkle(card))), { timeout: 30_000 })
       .toBeLessThan(0.2);
