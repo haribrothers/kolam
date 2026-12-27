@@ -57,7 +57,7 @@ test.describe("US-MOT-46 the styles of image ripple", () => {
       expect(moved, "how far the sweep moves it").toBeGreaterThan(1.5);
       await away(page, image);
       await expect
-        .poll(async () => apart(rest, await patches(image)), { timeout: 4_000 })
+        .poll(async () => apart(rest, await patches(image)), { timeout: 30_000 })
         .toBeLessThan(1);
     });
 

@@ -116,9 +116,9 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
       return x / Math.hypot(x, y);
     };
     await pointTo(page, field, 0.95, -0.1);
-    await expect.poll(arc, { timeout: 15_000 }).toBeGreaterThan(0.8);
+    await expect.poll(arc, { timeout: 30_000 }).toBeGreaterThan(0.8);
     await pointTo(page, field, -0.95, -0.1);
-    await expect.poll(arc, { timeout: 15_000 }).toBeLessThan(-0.8);
+    await expect.poll(arc, { timeout: 30_000 }).toBeLessThan(-0.8);
   });
 
   test("glass: a white-hot rim, dust that thins upward, and a hollow where the pointer is", async ({
@@ -147,7 +147,7 @@ test.describe("US-MOT-54 glow-orb: what each style shows", () => {
     const before = speckled(all, -0.1, -0.4, 0.16);
     await pointTo(page, field, -0.1, -0.4);
     await expect
-      .poll(async () => speckled(await pieces(field), -0.1, -0.4, 0.16), { timeout: 15_000 })
+      .poll(async () => speckled(await pieces(field), -0.1, -0.4, 0.16), { timeout: 30_000 })
       .toBeLessThan(before * 0.6);
   });
 

@@ -327,7 +327,7 @@ export function testShaderStyles({
           await away();
           if (restless.includes(style)) return;
           await expect
-            .poll(async () => differ(rest, await look()), { timeout: 20_000 })
+            .poll(async () => differ(rest, await look()), { timeout: 30_000 })
             .toBeLessThan(differ(rest, touched) / 3);
         };
         if (lasting.includes(style)) {

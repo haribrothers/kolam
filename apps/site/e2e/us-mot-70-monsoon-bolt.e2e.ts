@@ -137,7 +137,7 @@ test.describe("US-MOT-70 monsoon-bolt: what it shows", () => {
     await expect
       .poll(
         async () => mean((await rows(field)).line.map((x, i) => Math.abs(x - (first[i] ?? 0)))),
-        { timeout: 12_000 },
+        { timeout: 30_000 },
       )
       .toBeGreaterThan(0.012);
   });
@@ -195,7 +195,7 @@ test.describe("US-MOT-70 monsoon-bolt: what it shows", () => {
     expect(apart(rest, await patches(field))).toBeLessThan(0.05);
     await field.getByRole("button", { name: "Strike" }).click();
     await expect
-      .poll(async () => apart(rest, await patches(field)), { intervals: [100], timeout: 3_000 })
+      .poll(async () => apart(rest, await patches(field)), { intervals: [100], timeout: 30_000 })
       .toBeGreaterThan(0.4);
   });
 

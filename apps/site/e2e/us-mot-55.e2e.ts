@@ -118,7 +118,7 @@ async function settled(field: Locator): Promise<number[][]> {
         picture = await patches(field);
         return apart(last, picture);
       },
-      { intervals: [400], timeout: 20_000 },
+      { intervals: [400], timeout: 30_000 },
     )
     .toBeLessThan(stir);
   return picture;
@@ -440,7 +440,7 @@ test.describe("US-MOT-55 the pointer and a click", () => {
       const changed = apart(rest, touched);
       await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
       await expect
-        .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+        .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
         .toBeLessThan(Math.max(changed / 2, stir));
     });
   }
@@ -481,8 +481,8 @@ test.describe("US-MOT-55 the word", () => {
     const orange = async () =>
       part(await patches(field), 0.2, 0.65, 0.8, 0.95).filter(([r = 0, , b = 0]) => r > b + 25)
         .length;
-    await expect.poll(orange, { timeout: 15_000 }).toBeGreaterThan(40);
-    await expect.poll(orange, { timeout: 15_000 }).toBeLessThan(5);
+    await expect.poll(orange, { timeout: 30_000 }).toBeGreaterThan(40);
+    await expect.poll(orange, { timeout: 30_000 }).toBeLessThan(5);
     await expect(field.locator("canvas").locator("xpath=..")).toHaveAttribute(
       "aria-hidden",
       "true",

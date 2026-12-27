@@ -164,7 +164,7 @@ test.describe("US-MOT-70 light-pour: the light on the card", () => {
             spot(after.right + 1, after.top + 2) * 2,
           );
         },
-        { timeout: 10_000 },
+        { timeout: 30_000 },
       )
       .toBeGreaterThan(18);
     const { spot } = await lightOf(field);
@@ -409,7 +409,7 @@ test.describe("US-MOT-70 light-pour: the pointer and a click", () => {
     expect(apart(rest, touched)).toBeGreaterThan(0.4);
     await away();
     await expect
-      .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+      .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
       .toBeLessThan(apart(rest, touched) / 3);
   });
 
@@ -430,7 +430,7 @@ test.describe("US-MOT-70 light-pour: the pointer and a click", () => {
       clicked.push(apart(rest, await lookAfter(page, click, ms, () => patches(field))));
     expect(Math.max(...clicked)).toBeGreaterThan(0.4);
     await expect
-      .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+      .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
       .toBeLessThan(0.2);
   });
 

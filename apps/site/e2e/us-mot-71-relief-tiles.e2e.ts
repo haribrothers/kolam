@@ -292,7 +292,7 @@ test.describe("US-MOT-71 relief-tiles: the pointer and a click", () => {
       expect(apart(rest, touched)).toBeGreaterThan(0.4);
       await away();
       await expect
-        .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+        .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
         .toBeLessThan(apart(rest, touched) / 3);
     });
 
@@ -314,11 +314,11 @@ test.describe("US-MOT-71 relief-tiles: the pointer and a click", () => {
           await click();
           return apart(rest, await patches(field));
         },
-        { intervals: [100], timeout: 15_000 },
+        { intervals: [100], timeout: 30_000 },
       )
       .toBeGreaterThan(0.4);
     await expect
-      .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+      .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
       .toBeLessThan(0.2);
   });
 

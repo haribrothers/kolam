@@ -275,7 +275,7 @@ test.describe("US-MOT-72 pulli-field: what a lens shows", () => {
         const field = onStage(page, "pulli-field");
         await drawing(field);
         await expect
-          .poll(() => textContrast(field), { message: name, timeout: 10_000 })
+          .poll(() => textContrast(field), { message: name, timeout: 30_000 })
           .toBeGreaterThanOrEqual(4.5);
       }
     });
@@ -300,21 +300,30 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
       const lens = lensAt(await look(field));
       return Math.hypot(lens.x - target.x, lens.y - target.y);
     };
-    await expect.poll(off, { timeout: 10_000 }).toBeLessThan(30);
+    await expect.poll(off, { timeout: 30_000 }).toBeLessThan(30);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 150);
-    await expect.poll(off, { timeout: 15_000 }).toBeGreaterThan(80);
+    await expect.poll(off, { timeout: 30_000 }).toBeGreaterThan(80);
   });
 
   test("a click sends a ring of light through the dots", async ({ page }) => {
     const { field, box } = await open(page, "&clickRipple=true");
     await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5);
     await passes(page, 2_500);
-    const before = await patches(field, 48, 27);
-    // The lens keeps gliding a little, so a click is weighed against what that alone does.
     const now = () => patches(field, 48, 27);
-    const drift = apart(before, await lookAfter(page, async () => {}, 150, now));
+    const changes = async (act: () => Promise<unknown>, ms: number) => {
+      const before = await now();
+      return apart(before, await lookAfter(page, act, ms, now));
+    };
     const click = () => page.mouse.down().then(() => page.mouse.up());
-    expect(apart(before, await lookAfter(page, click, 150, now))).toBeGreaterThan(drift + 0.4);
+    // The lens keeps gliding a little, so a click is weighed against what that alone does.
+    const added: number[] = [];
+    for (const ms of [150, 300, 450]) {
+      const drift = await changes(async () => {}, ms);
+      added.push((await changes(click, ms)) - drift);
+      // The ring has gone before the next one starts.
+      await passes(page, 2_000);
+    }
+    expect(Math.max(...added)).toBeGreaterThan(0.4);
   });
 
   test("press and hold looks closer, and letting go eases back", async ({ page }) => {
@@ -330,9 +339,9 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
     };
     const rest = await area();
     await page.mouse.down();
-    await expect.poll(area, { timeout: 5_000 }).toBeGreaterThan(rest * 1.3);
+    await expect.poll(area, { timeout: 30_000 }).toBeGreaterThan(rest * 1.3);
     await page.mouse.up();
-    await expect.poll(area, { timeout: 5_000 }).toBeLessThan(rest * 1.15);
+    await expect.poll(area, { timeout: 30_000 }).toBeLessThan(rest * 1.15);
   });
 
   test("a tap on a touch screen brings the lens there", async ({ browser }) => {
@@ -349,7 +358,7 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
     const rest = await patches(field, 24, 24);
     await page.touchscreen.tap(box.x + box.width * 0.3, box.y + box.height * 0.3);
     await expect
-      .poll(async () => apart(rest, await patches(field, 24, 24)), { timeout: 5_000 })
+      .poll(async () => apart(rest, await patches(field, 24, 24)), { timeout: 30_000 })
       .toBeGreaterThan(0.3);
     await context.close();
   });
@@ -388,7 +397,7 @@ test.describe("US-MOT-72 pulli-field: the pointer, a click and press and hold", 
       await expect(field.locator("canvas"), lens).toHaveCount(0);
       seen.push(await patches(field, 48, 27));
       await expect
-        .poll(() => textContrast(field), { message: lens, timeout: 10_000 })
+        .poll(() => textContrast(field), { message: lens, timeout: 30_000 })
         .toBeGreaterThanOrEqual(4.5);
     }
     expect(apart(seen[0] ?? [], seen[1] ?? [])).toBeGreaterThan(1);

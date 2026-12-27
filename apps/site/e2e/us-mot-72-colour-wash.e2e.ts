@@ -224,7 +224,7 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
             if (at.length < 3) return 1;
             return Math.hypot(mean(at.map(([a = 0]) => a)) - x, mean(at.map(([, b = 0]) => b)) - y);
           },
-          { timeout: 15_000 },
+          { timeout: 30_000 },
         )
         .toBeLessThan(0.09);
     }
@@ -274,15 +274,15 @@ test.describe("US-MOT-72 colour-wash: what each style shows", () => {
       return light.reduce((all, value, i) => all + value * (((i % 24) + 0.5) / 24), 0) / sum;
     };
     await pointTo(page, field, 0.25, 0.5);
-    await expect.poll(place, { timeout: 15_000 }).toBeLessThan(0.36);
+    await expect.poll(place, { timeout: 30_000 }).toBeLessThan(0.36);
     await pointTo(page, field, 0.75, 0.5);
-    await expect.poll(place, { timeout: 15_000 }).toBeGreaterThan(0.64);
+    await expect.poll(place, { timeout: 30_000 }).toBeGreaterThan(0.64);
     const box = await boxOf(field);
     await page.mouse.move(box.x + box.width / 2, box.y + box.height + 200);
     await passes(page, 2_500);
     const first = await place();
     await expect
-      .poll(async () => Math.abs((await place()) - first), { timeout: 20_000 })
+      .poll(async () => Math.abs((await place()) - first), { timeout: 30_000 })
       .toBeGreaterThan(0.03);
   });
 

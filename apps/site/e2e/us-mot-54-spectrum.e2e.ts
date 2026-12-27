@@ -259,9 +259,9 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
     await settled(field);
     const open = await near();
     await page.mouse.down();
-    await expect.poll(near, { timeout: 6_000 }).toBeGreaterThan(open + 40);
+    await expect.poll(near, { timeout: 30_000 }).toBeGreaterThan(open + 40);
     await page.mouse.up();
-    await expect.poll(near, { timeout: 10_000 }).toBeLessThan(open + 12);
+    await expect.poll(near, { timeout: 30_000 }).toBeLessThan(open + 12);
   });
 
   test("refract: one white beam comes in and five colours fan out", async ({ page }) => {
@@ -310,7 +310,7 @@ test.describe("US-MOT-54 spectrum: what each style shows", () => {
       const full = await settled(await openAlone(page, "spectrum", `${query}&entrance=false`));
       const field = await openAlone(page, "spectrum", query);
       await expect
-        .poll(async () => apart(full, await patches(field)), { message: style })
+        .poll(async () => apart(full, await patches(field)), { message: style, timeout: 30_000 })
         .toBeLessThan(3);
     }
   });

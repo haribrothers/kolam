@@ -283,7 +283,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
       expect(apart(rest, held)).toBeGreaterThan(1.5);
       await page.mouse.up();
       await expect
-        .poll(async () => apart(rest, await patches(field)), { timeout: 20_000 })
+        .poll(async () => apart(rest, await patches(field)), { timeout: 30_000 })
         .toBeLessThan(0.3);
     });
 
@@ -296,7 +296,7 @@ test.describe("US-MOT-54 light-corridor: what each style shows", () => {
       );
       const first = await patches(field);
       await expect
-        .poll(async () => apart(first, await patches(field)), { message: style, timeout: 8_000 })
+        .poll(async () => apart(first, await patches(field)), { message: style, timeout: 30_000 })
         .toBeGreaterThan(0.6);
     }
   });

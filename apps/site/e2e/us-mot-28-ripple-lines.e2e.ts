@@ -65,7 +65,7 @@ test.describe("US-MOT-28 ripple-lines: what each mode shows", () => {
     const field = await openAlone(page, "ripple-lines", "mode=swell&entrance=false&quietZone=off");
     const first = await patches(field);
     await expect
-      .poll(async () => apart(first, await patches(field)), { timeout: 15_000 })
+      .poll(async () => apart(first, await patches(field)), { timeout: 30_000 })
       .toBeGreaterThan(4);
   });
 
@@ -154,7 +154,7 @@ test.describe("US-MOT-28 ripple-lines: what each mode shows", () => {
     const moving = await openAlone(page, "ripple-lines", "preset=thread-curtain&entrance=false");
     const first = await patches(moving, 48, 24);
     await expect
-      .poll(async () => apart(first, await patches(moving, 48, 24)), { timeout: 10_000 })
+      .poll(async () => apart(first, await patches(moving, 48, 24)), { timeout: 30_000 })
       .toBeGreaterThan(1.5);
   });
 

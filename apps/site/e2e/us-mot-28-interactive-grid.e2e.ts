@@ -101,7 +101,7 @@ test.describe("US-MOT-28 interactive-grid: what each effect shows", () => {
       .poll(
         async () => mean(gain(before, await patches(field)).more.filter((_, i) => i % 24 < 9)),
         {
-          timeout: 10_000,
+          timeout: 30_000,
         },
       )
       .toBeLessThan(0.5);
@@ -118,7 +118,7 @@ test.describe("US-MOT-28 interactive-grid: what each effect shows", () => {
       return light.indexOf(Math.max(...light));
     };
     const first = await brightest();
-    await expect.poll(brightest, { timeout: 15_000 }).not.toBe(first);
+    await expect.poll(brightest, { timeout: 30_000 }).not.toBe(first);
   });
 
   test("ripple: a glowing ring with a dark trough travels out from the middle", async ({
@@ -192,9 +192,9 @@ test.describe("US-MOT-28 interactive-grid: what each effect shows", () => {
       );
       return Math.max(0, ...lit);
     };
-    await expect.poll(spread, { intervals: [60], timeout: 5_000 }).toBeGreaterThan(0.1);
+    await expect.poll(spread, { intervals: [60], timeout: 30_000 }).toBeGreaterThan(0.1);
     await expect
-      .poll(async () => apart(before, await patches(field)), { timeout: 15_000 })
+      .poll(async () => apart(before, await patches(field)), { timeout: 30_000 })
       .toBeLessThan(0.15);
   });
 

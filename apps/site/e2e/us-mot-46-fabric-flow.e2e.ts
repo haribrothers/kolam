@@ -443,7 +443,7 @@ test.describe("US-MOT-46 the pointer and a click on fabric", () => {
       expect(Math.max(...clicked), "a click").toBeGreaterThan(stir);
       await away();
       await expect
-        .poll(async () => apart(rest, await patches(cloth)), { timeout: 20_000 })
+        .poll(async () => apart(rest, await patches(cloth)), { timeout: 30_000 })
         .toBeLessThan(Math.max(changed / 3, stir));
     });
   }

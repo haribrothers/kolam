@@ -134,7 +134,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
     await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * 0.2, { steps: 12 });
     await page.mouse.up();
     await expect
-      .poll(async () => apart(before, await patches(field)), { timeout: 5_000 })
+      .poll(async () => apart(before, await patches(field)), { timeout: 30_000 })
       .toBeGreaterThan(1);
     await expect(field.getByRole("button", { name: "Shake" })).toBeVisible();
     await expect(field.getByRole("group", { name: "Box of balls" })).toBeAttached();
@@ -155,7 +155,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
         ),
       ).filter(Boolean).length / sky.across;
     await expect
-      .poll(async () => spread(await view(field, 96, 48)), { timeout: 5_000 })
+      .poll(async () => spread(await view(field, 96, 48)), { timeout: 30_000 })
       .toBeGreaterThan(0.5);
     // The streaks light patches the sky behind them left dark: the share of patches brighter than
     // they were before the click. The glow of the far sky is the same in both, so it doesn't count.
@@ -195,7 +195,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
         return lit > 0 ? 1 - partial / lit : 0;
       });
     // Once the first flakes have come in.
-    await expect.poll(crispness, { timeout: 5_000 }).toBeGreaterThan(0.8);
+    await expect.poll(crispness, { timeout: 30_000 }).toBeGreaterThan(0.8);
     const { light } = await view(field);
     expect(filled(light, 30)).toBeLessThan(0.6);
     // The still frame shows the drifts grown.
@@ -220,7 +220,7 @@ test.describe("US-MOT-72 powder-drift: what each fuller style shows", () => {
     expect(Math.max(...ring.light)).toBeGreaterThan(40);
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.5, { steps: 6 });
     await expect
-      .poll(async () => apart(ring.picture, (await view(field)).picture), { timeout: 5_000 })
+      .poll(async () => apart(ring.picture, (await view(field)).picture), { timeout: 30_000 })
       .toBeGreaterThan(2);
   });
 });

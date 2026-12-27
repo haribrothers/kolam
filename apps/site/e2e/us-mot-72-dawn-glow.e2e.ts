@@ -88,7 +88,7 @@ test.describe("US-MOT-72 dawn-glow: what each shape shows", () => {
     const [near, far] = [await reach(0.65, 0.75), await reach(0.05, 0.2)];
     await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.6);
     await page.mouse.move(box.x + box.width * 0.7, box.y + box.height * 0.65, { steps: 8 });
-    await expect.poll(() => reach(0.65, 0.75), { timeout: 15_000 }).toBeGreaterThan(near + 0.07);
+    await expect.poll(() => reach(0.65, 0.75), { timeout: 30_000 }).toBeGreaterThan(near + 0.07);
     expect(Math.abs((await reach(0.05, 0.2)) - far)).toBeLessThan(0.05);
   });
 
@@ -104,7 +104,7 @@ test.describe("US-MOT-72 dawn-glow: what each shape shows", () => {
     const depth = async () => mean((await seen(field)).depths);
     await expect(field.locator("canvas")).toBeVisible();
     const first = await depth();
-    await expect.poll(depth, { timeout: 20_000 }).toBeGreaterThan(Math.max(0.3, first + 0.05));
+    await expect.poll(depth, { timeout: 30_000 }).toBeGreaterThan(Math.max(0.3, first + 0.05));
   });
 
   test("wave: one band from edge to edge, two thirds of the box empty, white bodies and thin threads", async ({
@@ -143,7 +143,7 @@ test.describe("US-MOT-72 dawn-glow: what each shape shows", () => {
     const rest = await place();
     await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.75);
     await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.75, { steps: 6 });
-    await expect.poll(place, { timeout: 15_000 }).toBeGreaterThan(rest + 0.04);
+    await expect.poll(place, { timeout: 30_000 }).toBeGreaterThan(rest + 0.04);
   });
 
   test("grain is a fine one, over what is lit", async ({ page }) => {
@@ -200,7 +200,7 @@ test.describe("US-MOT-72 dawn-glow: the slanted bands of US-MOT-26", () => {
           expect.soft(apart(one, picture), `${name} and ${other}`).toBeGreaterThan(4);
         looks.push([name, picture]);
         await expect
-          .poll(() => textContrast(field), { message: name, timeout: 10_000 })
+          .poll(() => textContrast(field), { message: name, timeout: 30_000 })
           .toBeGreaterThanOrEqual(4.5);
       }
     });

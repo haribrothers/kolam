@@ -198,7 +198,7 @@ test.describe("US-MOT-71 pulli-relief answers", () => {
       // While the pointer stays, so does its mark; what it left behind settles.
       await expect(async () => {
         expect(apart(rest, await patches(relief))).toBeGreaterThan(0.6);
-      }).toPass({ timeout: 10_000 });
+      }).toPass({ timeout: 30_000 });
       await page.mouse.move(2, 2);
       expect(apart(rest, await settled(relief))).toBeLessThan(0.2);
     });

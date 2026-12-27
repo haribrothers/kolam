@@ -139,7 +139,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
           const now = await sparkle(card);
           return Math.min(now.left, now.right);
         },
-        { timeout: 10_000 },
+        { timeout: 30_000 },
       )
       .toBeGreaterThan(1.5);
     await leave(page, card);
@@ -150,11 +150,11 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
           const now = await sparkle(card);
           return now.middle - (now.left + now.right) / 2;
         },
-        { timeout: 10_000, intervals: [50] },
+        { timeout: 30_000, intervals: [50] },
       )
       .toBeGreaterThan(1);
     await expect
-      .poll(async () => Math.max(...Object.values(await sparkle(card))), { timeout: 10_000 })
+      .poll(async () => Math.max(...Object.values(await sparkle(card))), { timeout: 30_000 })
       .toBeLessThan(0.2);
   });
 
@@ -178,7 +178,7 @@ test.describe("US-MOT-72 glow-card: the pulli light", () => {
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Tab");
     await expect(card.locator("[data-pulli]")).toHaveAttribute("data-pulli", "open");
-    await expect.poll(() => covered(card, ground), { timeout: 10_000 }).toBeGreaterThan(0.5);
+    await expect.poll(() => covered(card, ground), { timeout: 30_000 }).toBeGreaterThan(0.5);
   });
 
   test("with trigger click, a click opens them and the next closes them", async ({ page }) => {

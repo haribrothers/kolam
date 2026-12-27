@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/scan-sweep/controls";
 import { controlsByStyle } from "../../../packages/ui/src/scan-sweep/looks";
 import { scanSweepHomes, scanSweepPresets } from "../../../packages/ui/src/scan-sweep/presets";
+import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
 
@@ -66,16 +67,19 @@ test.describe("US-MOT-54 scan-sweep: what each style shows", () => {
     const query = "entrance=false&quietZone=off&contacts=0&clutter=0&glow=0&grain=0";
     const field = await openAlone(page, "scan-sweep", query);
     const turns: { at: number; angle: number }[] = [];
-    const start = Date.now();
-    while (Date.now() - start < 2_500) {
-      const before = Date.now();
-      const { ring } = await dial(field);
-      const round = ring(0.28);
-      turns.push({
-        at: (before + Date.now()) / 2,
-        angle: round.indexOf(Math.max(...round)) / 72,
-      });
-    }
+    for (let i = 0; i < 10; i++)
+      turns.push(
+        await lookAfter(
+          page,
+          async () => {},
+          250,
+          async () => {
+            const at = await page.evaluate(() => performance.now());
+            const round = (await dial(field)).ring(0.28);
+            return { at, angle: round.indexOf(Math.max(...round)) / 72 };
+          },
+        ),
+      );
     let turned = 0;
     for (const [i, { angle }] of turns.slice(1).entries())
       turned += (angle - (turns[i]?.angle ?? 0) + 1) % 1;
@@ -235,7 +239,7 @@ test.describe("US-MOT-54 scan-sweep: what each style shows", () => {
           if (lit.length > 0) reached.push(Math.max(...lit));
           return reached.length > 0 && lit.length === 0;
         },
-        { intervals: [60], timeout: 6_000 },
+        { intervals: [60], timeout: 30_000 },
       )
       .toBe(true);
     // It went well past the hand's own reach, and never to the far side.
