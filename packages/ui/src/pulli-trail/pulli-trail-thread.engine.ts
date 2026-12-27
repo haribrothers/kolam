@@ -14,6 +14,9 @@ export const createThread = withPen((pen) => {
       chain.trail(head, seconds, look.length * 0.68, 0.56);
       const reach = chain.reach();
       const { points } = chain;
+      const calm = points.every((point) => Math.hypot(point.vx, point.vy) < 6);
+      // At rest nothing is left of it, not even a speck at the pointer.
+      if (calm && reach < 2) return false;
       pen.lineCap = "round";
       pen.globalAlpha = clamp(reach / 24, 0, 1);
       let from: Spot = head;
@@ -29,8 +32,7 @@ export const createThread = withPen((pen) => {
         pen.stroke();
         from = to;
       }
-      const calm = points.every((point) => Math.hypot(point.vx, point.vy) < 6);
-      return !(calm && reach < 2);
+      return true;
     },
   };
 });
