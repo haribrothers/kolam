@@ -28,7 +28,7 @@
     },
     "test:e2e": {
       "dependsOn": ["build", "^build"],
-      "env": ["KOLAM_REGISTRY_TOKEN"],
+      "env": ["KOLAM_REGISTRY_TOKEN", "E2E_TESTS"],
       "outputs": ["test-results/**", "playwright-report/**"]
     },
     "test:perf": {

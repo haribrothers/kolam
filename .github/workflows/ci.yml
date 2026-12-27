@@ -187,22 +187,32 @@ jobs:
           echo "### Visual diff" >> "$GITHUB_STEP_SUMMARY"
           echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
+  # What draws is slow on a machine without a graphics card, so those tests are shared out by
+  # themselves: Playwright deals tests out by number, not by how long they take.
   e2e:
-    name: End-to-end (${{ matrix.shard }} of 8)
+    name: End-to-end (${{ matrix.tests }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+        tests: [drawn]
+        shard: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
+        include:
+          - { tests: other, shard: 1/4 }
+          - { tests: other, shard: 2/4 }
+          - { tests: other, shard: 3/4 }
+          - { tests: other, shard: 4/4 }
+    env:
+      E2E_TESTS: ${{ matrix.tests }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
-      - run: pnpm test:e2e -- --shard=${{ matrix.shard }}/8
+      - run: pnpm test:e2e -- --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-report-${{ matrix.shard }}
+          name: e2e-report-${{ matrix.tests }}-${{ strategy.job-index }}
           path: apps/site/playwright-report
           retention-days: 7
 
