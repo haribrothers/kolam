@@ -1,6 +1,8 @@
 import {
   type ComponentProps,
   createContext,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   useCallback,
   useContext,
@@ -45,6 +47,10 @@ export interface HoverCardProps {
   children?: ReactNode;
 }
 
+/**
+ * The trigger is a link when it has an `href`. Without one it is words in a sentence, such as a term
+ * or a name: a button in the Tab order that also opens on a tap, Enter or Space.
+ */
 export interface HoverCardTriggerProps extends Omit<ComponentProps<"a">, "ref"> {
   /** Data attributes go to the link. */
   [dataAttribute: `data-${string}`]: string | undefined;
@@ -61,6 +67,8 @@ export interface HoverCardState {
   side: NonNullable<HoverCardProps["side"]>;
   align: NonNullable<HoverCardProps["align"]>;
   container: HTMLElement | null | undefined;
+  open: boolean;
+  setOpen: (open: boolean) => void;
 }
 
 export const HoverCardContext = createContext<HoverCardState | null>(null);
@@ -69,6 +77,33 @@ export function useHoverCard(part: string): HoverCardState {
   const state = useContext(HoverCardContext);
   if (!state) throw new Error(`${part} must be inside a HoverCard.`);
   return state;
+}
+
+/**
+ * What makes a trigger without an `href` reachable and usable by keyboard and touch, where there is
+ * nothing to follow and no pointer to hover with. The trigger's own props win, and an event it has
+ * prevented is left to it.
+ */
+export function textTriggerProps(
+  { onClick, onKeyDown }: Pick<HoverCardTriggerProps, "onClick" | "onKeyDown">,
+  { open, setOpen }: Pick<HoverCardState, "open" | "setOpen">,
+) {
+  return {
+    role: "button",
+    tabIndex: 0,
+    "aria-expanded": open,
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      onClick?.(event);
+      if (!event.defaultPrevented) setOpen(true);
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLAnchorElement>) => {
+      onKeyDown?.(event);
+      if (event.defaultPrevented || (event.key !== "Enter" && event.key !== " ")) return;
+      // Space would scroll the page.
+      event.preventDefault();
+      setOpen(!open);
+    },
+  };
 }
 
 /** Open state that works controlled (`open`) or uncontrolled (`defaultOpen`). */

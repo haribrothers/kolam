@@ -2,7 +2,13 @@
 
 import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { Kbd } from "../kbd";
-import { shortcutKeys, type TooltipProps, tooltipStyles, triggerElement } from "./styles";
+import {
+  shortcutKeys,
+  type TooltipProps,
+  tooltipStyles,
+  triggerElement,
+  useWarmTooltip,
+} from "./styles";
 
 const styles = tooltipStyles();
 
@@ -22,15 +28,13 @@ export function Tooltip({
   className,
   children,
 }: TooltipProps) {
+  const warm = useWarmTooltip(open, defaultOpen, onOpenChange);
   return (
-    <BaseTooltip.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={(next) => onOpenChange?.(next)}
-    >
+    <BaseTooltip.Root open={warm.shown} onOpenChange={(next) => warm.change(next)}>
       <BaseTooltip.Trigger
         data-slot="tooltip-trigger"
         delay={delay}
+        onPointerEnter={warm.onPointerEnter}
         render={triggerElement(children, styles.wrapper())}
       />
       <BaseTooltip.Portal container={container ?? undefined}>
@@ -40,7 +44,11 @@ export function Tooltip({
           sideOffset={6}
           collisionPadding={8}
         >
-          <BaseTooltip.Popup data-slot="tooltip" className={styles.popup({ className })}>
+          <BaseTooltip.Popup
+            data-slot="tooltip"
+            data-instant={warm.instant ? "" : undefined}
+            className={styles.popup({ className })}
+          >
             {content}
             {shortcut ? <Kbd keys={shortcutKeys(shortcut)} className={styles.shortcut()} /> : null}
           </BaseTooltip.Popup>

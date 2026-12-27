@@ -1,0 +1,21 @@
+{
+  "name": "pricing-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Three tiers with billing toggle",
+  "summary": "Pricing plans beside each other with a switch between monthly and yearly prices. One plan can be the highlighted, dark one, and the plans stack on phones.",
+  "uses": ["badge", "button", "card", "icon", "segmented-control"],
+  "meta": {
+    "category": "marketing",
+    "group": "pricing",
+    "preview": "/preview/pricing-02",
+    "thumbnail": "/thumbnails/blocks/pricing-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["testimonials-01"],
+    "keywords": ["pricing", "plans", "tiers", "billing", "monthly", "yearly", "landing page"]
+  }
+}

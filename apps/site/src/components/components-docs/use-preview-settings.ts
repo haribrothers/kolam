@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   defaultPreviewSettings,
   type PreviewSettings,
@@ -10,9 +10,11 @@ import {
 
 /**
  * The reader's stored preview choices. `ready` turns true once they are read, so a preview loads
- * once, with the right theme, rather than first with the defaults.
+ * once, with the right theme, rather than first with the defaults. `linked` gives the choices the
+ * page's address makes: they show over the stored ones, and are stored only once the reader
+ * changes something.
  */
-export function usePreviewSettings(): {
+export function usePreviewSettings(linked?: () => Partial<PreviewSettings>): {
   settings: PreviewSettings;
   update: (change: Partial<PreviewSettings>) => void;
   ready: boolean;
@@ -20,8 +22,9 @@ export function usePreviewSettings(): {
   const [settings, setSettings] = useState<PreviewSettings>(defaultPreviewSettings);
   const [ready, setReady] = useState(false);
 
+  const fromAddress = useRef(linked);
   useEffect(() => {
-    setSettings(readPreviewSettings());
+    setSettings({ ...readPreviewSettings(), ...fromAddress.current?.() });
     setReady(true);
   }, []);
 

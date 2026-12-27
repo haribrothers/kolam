@@ -6,9 +6,14 @@ import { SectionTabs } from "./section-tabs";
 
 export interface SitePageProps {
   title: string;
-  lead: ReactNode;
+  /** A sentence or two under the title; left out where the page says it elsewhere. */
+  lead?: ReactNode;
   /** Buttons at the end of the heading row on a wide screen. */
   actions?: ReactNode;
+  /** The path to a page inside a section, over its title. */
+  breadcrumb?: ReactNode;
+  /** A badge beside the title, such as a release stage. */
+  badge?: ReactNode;
   /**
    * The page's address. A page in a header group gets tabs linking the group's pages, once the
    * group shows more than one.
@@ -29,6 +34,8 @@ export function SitePage({
   title,
   lead,
   actions,
+  breadcrumb,
+  badge,
   current,
   wide,
   className,
@@ -43,7 +50,13 @@ export function SitePage({
       } ${className ?? ""}`}
     >
       <div className="flex flex-col gap-6">
-        <PageHeading title={title} lead={lead} actions={actions} />
+        <PageHeading
+          title={title}
+          lead={lead}
+          actions={actions}
+          breadcrumb={breadcrumb}
+          badge={badge}
+        />
         {tabs && current ? (
           <SectionTabs label={tabs.label} pages={tabs.pages} current={current} />
         ) : null}

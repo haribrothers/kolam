@@ -1,0 +1,21 @@
+{
+  "name": "ai-terminal",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Terminal",
+  "summary": "A command the agent ran, its output streaming with a caret on the last line, and \"Running · 0:08\" with \"Stop\" while it runs.",
+  "uses": ["button", "code-block", "icon", "spinner"],
+  "meta": {
+    "category": "ai",
+    "group": "tools",
+    "preview": "/preview/ai-terminal",
+    "thumbnail": "/thumbnails/blocks/ai-terminal.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-test-results", "ai-stack-trace", "ai-tool"],
+    "keywords": ["ai", "terminal", "command", "shell", "output", "logs", "coding agent"]
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "sikku-weave",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sikku weave",
+  "summary": "A sikku kolam drawn in one unbroken line around a grid of dots, which draws, trails or weaves itself behind the content, loaded when first shown.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "kolam-lines"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "kolam-originals",
+    "tags": ["canvas"],
+    "reducedMotion": "Shows one finished design, still, with no glow and no redraw on click.",
+    "keywords": ["kolam", "sikku", "pulli", "line", "weave", "draw"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the lines are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "Nothing depends on the pointer: the glow and the redraw on click are extras.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, it shows one finished design, still, and ignores the pointer."
+  ]
+}

@@ -4,91 +4,202 @@ import type { ComponentType } from "react";
 import { AccordionStates } from "./accordion/accordion.states";
 import { AlertStates } from "./alert/alert.states";
 import { AlertDialogStates } from "./alert-dialog/alert-dialog.states";
+import { ArcInputStates } from "./arc-input/arc-input.states";
 import { AspectRatioStates } from "./aspect-ratio/aspect-ratio.states";
+import { AthangudiTilesStates } from "./athangudi-tiles/athangudi-tiles.states";
 import { AttachmentStates } from "./attachment/attachment.states";
 import { AutocompleteStates } from "./autocomplete/autocomplete.states";
 import { AvatarStates } from "./avatar/avatar.states";
 import { BadgeStates } from "./badge/badge.states";
+import { BadgeSwingStates } from "./badge-swing/badge-swing.states";
 import { BarListStates } from "./bar-list/bar-list.states";
+import { BeamLinesStates } from "./beam-lines/beam-lines.states";
+import { BlockPrintStates } from "./block-print/block-print.states";
 import { BreadcrumbStates } from "./breadcrumb/breadcrumb.states";
 import { BubbleStates } from "./bubble/bubble.states";
 import { ButtonStates } from "./button/button.states";
 import { ButtonGroupStates } from "./button-group/button-group.states";
 import { CalendarStates } from "./calendar/calendar.states";
 import { CardStates } from "./card/card.states";
+import { CardDeckStates } from "./card-deck/card-deck.states";
+import { CardPeelStates } from "./card-peel/card-peel.states";
+import { CardShuffleStates } from "./card-shuffle/card-shuffle.states";
+import { CardToDialogStates } from "./card-to-dialog/card-to-dialog.states";
 import { CarouselStates } from "./carousel/carousel.states";
 import { ChartStates } from "./chart/chart.states";
 import { CheckboxStates } from "./checkbox/checkbox.states";
 import { CodeBlockStates } from "./code-block/code-block.states";
 import { CollapsibleStates } from "./collapsible/collapsible.states";
 import { ColorPickerStates } from "./color-picker/color-picker.states";
+import { ColourFlowTextStates } from "./colour-flow-text/colour-flow-text.states";
+import { ColourWashStates } from "./colour-wash/colour-wash.states";
 import { ComboboxStates } from "./combobox/combobox.states";
 import { CommandPaletteStates } from "./command-palette/command-palette.states";
 import { ContextMenuStates } from "./context-menu/context-menu.states";
+import { ContourLinesStates } from "./contour-lines/contour-lines.states";
 import { CopyButtonStates } from "./copy-button/copy-button.states";
+import { CoverRailStates } from "./cover-rail/cover-rail.states";
 import { DataTableStates } from "./data-table/data-table.states";
 import { DatePickerStates } from "./date-picker/date-picker.states";
 import { DateRangePickerStates } from "./date-range-picker/date-range-picker.states";
+import { DawnGlowStates } from "./dawn-glow/dawn-glow.states";
+import { DawnRaysStates } from "./dawn-rays/dawn-rays.states";
+import { DaySkyStates } from "./day-sky/day-sky.states";
+import { DepthRailStates } from "./depth-rail/depth-rail.states";
+import { DialStates } from "./dial/dial.states";
 import { DialogStates } from "./dialog/dialog.states";
 import { DirectionStates } from "./direction/direction.states";
+import { DismissEffectStates } from "./dismiss-effect/dismiss-effect.states";
+import { DiyaLightsStates } from "./diya-lights/diya-lights.states";
 import { DrawerStates } from "./drawer/drawer.states";
 import { DropdownMenuStates } from "./dropdown-menu/dropdown-menu.states";
+import { EdgeGlowStates } from "./edge-glow/edge-glow.states";
+import { EdgeTraceStates } from "./edge-trace/edge-trace.states";
+import { EmberFieldStates } from "./ember-field/ember-field.states";
 import { EmptyStateStates } from "./empty-state/empty-state.states";
+import { ExpandingRowStates } from "./expanding-row/expanding-row.states";
+import { FabricFlowStates } from "./fabric-flow/fabric-flow.states";
 import { FieldStates } from "./field/field.states";
 import { FileUploadStates } from "./file-upload/file-upload.states";
+import { FlapBoardStates } from "./flap-board/flap-board.states";
+import { FlipCardStates } from "./flip-card/flip-card.states";
+import { FluidStates } from "./fluid/fluid.states";
+import { FocusGridStates } from "./focus-grid/focus-grid.states";
+import { FocusTextStates } from "./focus-text/focus-text.states";
+import { FoilCardStates } from "./foil-card/foil-card.states";
+import { FolderOpenStates } from "./folder-open/folder-open.states";
+import { GlowCardStates } from "./glow-card/glow-card.states";
+import { GlowOrbStates } from "./glow-orb/glow-orb.states";
+import { GlyphFieldStates } from "./glyph-field/glyph-field.states";
+import { GrainStates } from "./grain/grain.states";
+import { HelixGalleryStates } from "./helix-gallery/helix-gallery.states";
+import { HideOnScrollStates } from "./hide-on-scroll/hide-on-scroll.states";
+import { HoldToConfirmStates } from "./hold-to-confirm/hold-to-confirm.states";
+import { HorizontalScrollStates } from "./horizontal-scroll/horizontal-scroll.states";
 import { HoverCardStates } from "./hover-card/hover-card.states";
 import { IconStates } from "./icon/icon.states";
+import { IconToggleStates } from "./icon-toggle/icon-toggle.states";
+import { IkatBandsStates } from "./ikat-bands/ikat-bands.states";
 import { IllustrationStates } from "./illustration/illustration.states";
+import { ImageMorphStates } from "./image-morph/image-morph.states";
+import { ImageRippleStates } from "./image-ripple/image-ripple.states";
 import { InputStates } from "./input/input.states";
 import { InputGroupStates } from "./input-group/input-group.states";
 import { InputOtpStates } from "./input-otp/input-otp.states";
+import { InteractiveGridStates } from "./interactive-grid/interactive-grid.states";
+import { IsometricCubesStates } from "./isometric-cubes/isometric-cubes.states";
 import { ItemStates } from "./item/item.states";
+import { JaliLightStates } from "./jali-light/jali-light.states";
 import { KbdStates } from "./kbd/kbd.states";
+import { Kolam3dStates } from "./kolam-3d/kolam-3d.states";
+import { KolamBorderStates } from "./kolam-border/kolam-border.states";
 import { KolamCheckStates } from "./kolam-check/kolam-check.states";
+import { KolamFlowStates } from "./kolam-flow/kolam-flow.states";
 import { KolamPatternStates } from "./kolam-pattern/kolam-pattern.states";
 import { KolamSpinnerStates } from "./kolam-spinner/kolam-spinner.states";
+import { KolamStatusStates } from "./kolam-status/kolam-status.states";
+import { KolamTilesStates } from "./kolam-tiles/kolam-tiles.states";
+import { KolamUnderlineStates } from "./kolam-underline/kolam-underline.states";
 import { LabelStates } from "./label/label.states";
+import { LampRingsStates } from "./lamp-rings/lamp-rings.states";
+import { LayeredTextStates } from "./layered-text/layered-text.states";
+import { LightCorridorStates } from "./light-corridor/light-corridor.states";
+import { LightPourStates } from "./light-pour/light-pour.states";
+import { LogoLightStates } from "./logo-light/logo-light.states";
+import { LoomWeaveStates } from "./loom-weave/loom-weave.states";
+import { MagnifyBarStates } from "./magnify-bar/magnify-bar.states";
 import { MarkerStates } from "./marker/marker.states";
 import { MarqueeStates } from "./marquee/marquee.states";
+import { MarqueeMenuStates } from "./marquee-menu/marquee-menu.states";
+import { MarqueeWallStates } from "./marquee-wall/marquee-wall.states";
+import { MasonryGridStates } from "./masonry-grid/masonry-grid.states";
+import { MenuOverlayStates } from "./menu-overlay/menu-overlay.states";
 import { MenubarStates } from "./menubar/menubar.states";
 import { MessageStates } from "./message/message.states";
 import { MessageScrollerStates } from "./message-scroller/message-scroller.states";
 import { MeterStates } from "./meter/meter.states";
+import { ModelStageStates } from "./model-stage/model-stage.states";
+import { MonsoonBoltStates } from "./monsoon-bolt/monsoon-bolt.states";
 import { NativeSelectStates } from "./native-select/native-select.states";
+import { NavPillStates } from "./nav-pill/nav-pill.states";
 import { NavigationMenuStates } from "./navigation-menu/navigation-menu.states";
 import { NumberFieldStates } from "./number-field/number-field.states";
-import { NumberTickerStates } from "./number-ticker/number-ticker.states";
+import { NumberRollStates } from "./number-roll/number-roll.states";
+import { OrbitStates } from "./orbit/orbit.states";
 import { PaginationStates } from "./pagination/pagination.states";
+import { ParticleMorphStates } from "./particle-morph/particle-morph.states";
+import { PatternStates } from "./pattern/pattern.states";
+import { PerspectiveGridStates } from "./perspective-grid/perspective-grid.states";
+import { PetalBurstStates } from "./petal-burst/petal-burst.states";
+import { PetalDriftStates } from "./petal-drift/petal-drift.states";
 import { PhoneInputStates } from "./phone-input/phone-input.states";
 import { PlaceholderStates } from "./placeholder/placeholder.states";
 import { PopoverStates } from "./popover/popover.states";
+import { PosterTwistStates } from "./poster-twist/poster-twist.states";
+import { PowderDriftStates } from "./powder-drift/powder-drift.states";
 import { ProgressStates } from "./progress/progress.states";
 import { PromptInputStates } from "./prompt-input/prompt-input.states";
 import { PulliFieldStates } from "./pulli-field/pulli-field.states";
+import { PulliGlobeStates } from "./pulli-globe/pulli-globe.states";
+import { PulliLoaderStates } from "./pulli-loader/pulli-loader.states";
+import { PulliNetworkStates } from "./pulli-network/pulli-network.states";
+import { PulliReliefStates } from "./pulli-relief/pulli-relief.states";
+import { PulliRevealStates } from "./pulli-reveal/pulli-reveal.states";
+import { PulliTrailStates } from "./pulli-trail/pulli-trail.states";
 import { QuestionnaireStates } from "./questionnaire/questionnaire.states";
 import { RadioGroupStates } from "./radio-group/radio-group.states";
+import { RainRipplesStates } from "./rain-ripples/rain-ripples.states";
+import { RangoliBloomStates } from "./rangoli-bloom/rangoli-bloom.states";
+import { RangoliMandalaStates } from "./rangoli-mandala/rangoli-mandala.states";
+import { RatingStates } from "./rating/rating.states";
 import { RecurrenceEditorStates } from "./recurrence-editor/recurrence-editor.states";
+import { ReliefTilesStates } from "./relief-tiles/relief-tiles.states";
 import { ResizableStates } from "./resizable/resizable.states";
+import { RingCarouselStates } from "./ring-carousel/ring-carousel.states";
+import { RippleLinesStates } from "./ripple-lines/ripple-lines.states";
+import { ScanSweepStates } from "./scan-sweep/scan-sweep.states";
 import { ScrollAreaStates } from "./scroll-area/scroll-area.states";
+import { ScrollCardsStates } from "./scroll-cards/scroll-cards.states";
+import { ScrollGrowStates } from "./scroll-grow/scroll-grow.states";
+import { ScrollProgressStates } from "./scroll-progress/scroll-progress.states";
+import { ScrollTextRevealStates } from "./scroll-text-reveal/scroll-text-reveal.states";
+import { ScrollTiltStates } from "./scroll-tilt/scroll-tilt.states";
+import { SecretRevealStates } from "./secret-reveal/secret-reveal.states";
 import { SegmentedControlStates } from "./segmented-control/segmented-control.states";
 import { SelectStates } from "./select/select.states";
+import { SendFlightStates } from "./send-flight/send-flight.states";
 import { SeparatorStates } from "./separator/separator.states";
 import { SheetStates } from "./sheet/sheet.states";
+import { SideHoverStates } from "./side-hover/side-hover.states";
 import { SidebarStates } from "./sidebar/sidebar.states";
+import { SikkuWeaveStates } from "./sikku-weave/sikku-weave.states";
 import { SkeletonStates } from "./skeleton/skeleton.states";
+import { SlideToConfirmStates } from "./slide-to-confirm/slide-to-confirm.states";
 import { SliderStates } from "./slider/slider.states";
 import { SortableStates } from "./sortable/sortable.states";
+import { SpectrumStates } from "./spectrum/spectrum.states";
+import { SphereGalleryStates } from "./sphere-gallery/sphere-gallery.states";
 import { SpinnerStates } from "./spinner/spinner.states";
-import { SpotlightCardStates } from "./spotlight-card/spotlight-card.states";
+import { SplitRevealStates } from "./split-reveal/split-reveal.states";
+import { StarKolamStates } from "./star-kolam/star-kolam.states";
+import { StarStreaksStates } from "./star-streaks/star-streaks.states";
 import { StatCardStates } from "./stat-card/stat-card.states";
 import { StepperStates } from "./stepper/stepper.states";
+import { StickyRevealStates } from "./sticky-reveal/sticky-reveal.states";
+import { SwipeActionsStates } from "./swipe-actions/swipe-actions.states";
 import { SwitchStates } from "./switch/switch.states";
 import { TableStates } from "./table/table.states";
 import { TabsStates } from "./tabs/tabs.states";
 import { TagsInputStates } from "./tags-input/tags-input.states";
+import { TextAlongPathStates } from "./text-along-path/text-along-path.states";
+import { TextDecodeStates } from "./text-decode/text-decode.states";
+import { TextDropStates } from "./text-drop/text-drop.states";
+import { TextRingStates } from "./text-ring/text-ring.states";
 import { TextShimmerStates } from "./text-shimmer/text-shimmer.states";
+import { TextTraceStates } from "./text-trace/text-trace.states";
 import { TextareaStates } from "./textarea/textarea.states";
 import { ThemeProviderStates } from "./theme-provider/theme-provider.states";
+import { TiltCardStates } from "./tilt-card/tilt-card.states";
 import { TimePickerStates } from "./time-picker/time-picker.states";
 import { TimeZoneSelectStates } from "./time-zone-select/time-zone-select.states";
 import { ToastStates } from "./toast/toast.states";
@@ -100,97 +211,214 @@ import { TraceStates } from "./trace/trace.states";
 import { TreeViewStates } from "./tree-view/tree-view.states";
 import { TypewriterStates } from "./typewriter/typewriter.states";
 import { TypographyStates } from "./typography/typography.states";
+import { UndoActionStates } from "./undo-action/undo-action.states";
+import { VariableTextStates } from "./variable-text/variable-text.states";
+import { WheelPickerStates } from "./wheel-picker/wheel-picker.states";
+import { WordCycleStates } from "./word-cycle/word-cycle.states";
+import { ZariBandsStates } from "./zari-bands/zari-bands.states";
+import { ZoomLensStates } from "./zoom-lens/zoom-lens.states";
 
 /** Every component's states demo, by registry item name. The states app and visual tests read this. */
 export const states: Readonly<Record<string, ComponentType>> = {
   accordion: AccordionStates,
   alert: AlertStates,
   "alert-dialog": AlertDialogStates,
+  "arc-input": ArcInputStates,
   "aspect-ratio": AspectRatioStates,
+  "athangudi-tiles": AthangudiTilesStates,
   attachment: AttachmentStates,
   autocomplete: AutocompleteStates,
   avatar: AvatarStates,
   badge: BadgeStates,
+  "badge-swing": BadgeSwingStates,
   "bar-list": BarListStates,
+  "beam-lines": BeamLinesStates,
+  "block-print": BlockPrintStates,
   breadcrumb: BreadcrumbStates,
   bubble: BubbleStates,
   button: ButtonStates,
   "button-group": ButtonGroupStates,
   calendar: CalendarStates,
   card: CardStates,
+  "card-deck": CardDeckStates,
+  "card-peel": CardPeelStates,
+  "card-shuffle": CardShuffleStates,
+  "card-to-dialog": CardToDialogStates,
   carousel: CarouselStates,
   chart: ChartStates,
   checkbox: CheckboxStates,
   "code-block": CodeBlockStates,
   collapsible: CollapsibleStates,
   "color-picker": ColorPickerStates,
+  "colour-flow-text": ColourFlowTextStates,
+  "colour-wash": ColourWashStates,
   combobox: ComboboxStates,
   "command-palette": CommandPaletteStates,
   "context-menu": ContextMenuStates,
+  "contour-lines": ContourLinesStates,
   "copy-button": CopyButtonStates,
+  "cover-rail": CoverRailStates,
   "data-table": DataTableStates,
   "date-picker": DatePickerStates,
   "date-range-picker": DateRangePickerStates,
+  "dawn-glow": DawnGlowStates,
+  "dawn-rays": DawnRaysStates,
+  "day-sky": DaySkyStates,
+  "depth-rail": DepthRailStates,
+  dial: DialStates,
   dialog: DialogStates,
   direction: DirectionStates,
+  "dismiss-effect": DismissEffectStates,
+  "diya-lights": DiyaLightsStates,
   drawer: DrawerStates,
   "dropdown-menu": DropdownMenuStates,
+  "edge-glow": EdgeGlowStates,
+  "edge-trace": EdgeTraceStates,
+  "ember-field": EmberFieldStates,
   "empty-state": EmptyStateStates,
+  "expanding-row": ExpandingRowStates,
+  "fabric-flow": FabricFlowStates,
   field: FieldStates,
   "file-upload": FileUploadStates,
+  "flap-board": FlapBoardStates,
+  "flip-card": FlipCardStates,
+  fluid: FluidStates,
+  "focus-grid": FocusGridStates,
+  "focus-text": FocusTextStates,
+  "foil-card": FoilCardStates,
+  "folder-open": FolderOpenStates,
+  "glow-card": GlowCardStates,
+  "glow-orb": GlowOrbStates,
+  "glyph-field": GlyphFieldStates,
+  grain: GrainStates,
+  "helix-gallery": HelixGalleryStates,
+  "hide-on-scroll": HideOnScrollStates,
+  "hold-to-confirm": HoldToConfirmStates,
+  "horizontal-scroll": HorizontalScrollStates,
   "hover-card": HoverCardStates,
   icon: IconStates,
+  "icon-toggle": IconToggleStates,
+  "ikat-bands": IkatBandsStates,
   illustration: IllustrationStates,
+  "image-morph": ImageMorphStates,
+  "image-ripple": ImageRippleStates,
   input: InputStates,
   "input-group": InputGroupStates,
   "input-otp": InputOtpStates,
+  "interactive-grid": InteractiveGridStates,
+  "isometric-cubes": IsometricCubesStates,
   item: ItemStates,
+  "jali-light": JaliLightStates,
   kbd: KbdStates,
+  "kolam-3d": Kolam3dStates,
+  "kolam-border": KolamBorderStates,
   "kolam-check": KolamCheckStates,
+  "kolam-flow": KolamFlowStates,
   "kolam-pattern": KolamPatternStates,
   "kolam-spinner": KolamSpinnerStates,
+  "kolam-status": KolamStatusStates,
+  "kolam-tiles": KolamTilesStates,
+  "kolam-underline": KolamUnderlineStates,
   label: LabelStates,
+  "lamp-rings": LampRingsStates,
+  "layered-text": LayeredTextStates,
+  "light-corridor": LightCorridorStates,
+  "light-pour": LightPourStates,
+  "logo-light": LogoLightStates,
+  "loom-weave": LoomWeaveStates,
+  "magnify-bar": MagnifyBarStates,
   marker: MarkerStates,
   marquee: MarqueeStates,
+  "marquee-menu": MarqueeMenuStates,
+  "marquee-wall": MarqueeWallStates,
+  "masonry-grid": MasonryGridStates,
+  "menu-overlay": MenuOverlayStates,
   menubar: MenubarStates,
   message: MessageStates,
   "message-scroller": MessageScrollerStates,
   meter: MeterStates,
+  "model-stage": ModelStageStates,
+  "monsoon-bolt": MonsoonBoltStates,
   "native-select": NativeSelectStates,
+  "nav-pill": NavPillStates,
   "navigation-menu": NavigationMenuStates,
   "number-field": NumberFieldStates,
-  "number-ticker": NumberTickerStates,
+  "number-roll": NumberRollStates,
+  orbit: OrbitStates,
   pagination: PaginationStates,
+  "particle-morph": ParticleMorphStates,
+  pattern: PatternStates,
+  "perspective-grid": PerspectiveGridStates,
+  "petal-burst": PetalBurstStates,
+  "petal-drift": PetalDriftStates,
   "phone-input": PhoneInputStates,
   placeholder: PlaceholderStates,
   popover: PopoverStates,
+  "poster-twist": PosterTwistStates,
+  "powder-drift": PowderDriftStates,
   progress: ProgressStates,
   "prompt-input": PromptInputStates,
   "pulli-field": PulliFieldStates,
+  "pulli-globe": PulliGlobeStates,
+  "pulli-loader": PulliLoaderStates,
+  "pulli-network": PulliNetworkStates,
+  "pulli-relief": PulliReliefStates,
+  "pulli-reveal": PulliRevealStates,
+  "pulli-trail": PulliTrailStates,
   questionnaire: QuestionnaireStates,
   "radio-group": RadioGroupStates,
+  "rain-ripples": RainRipplesStates,
+  "rangoli-bloom": RangoliBloomStates,
+  "rangoli-mandala": RangoliMandalaStates,
+  rating: RatingStates,
   "recurrence-editor": RecurrenceEditorStates,
+  "relief-tiles": ReliefTilesStates,
   resizable: ResizableStates,
+  "ring-carousel": RingCarouselStates,
+  "ripple-lines": RippleLinesStates,
+  "scan-sweep": ScanSweepStates,
   "scroll-area": ScrollAreaStates,
+  "scroll-cards": ScrollCardsStates,
+  "scroll-grow": ScrollGrowStates,
+  "scroll-progress": ScrollProgressStates,
+  "scroll-text-reveal": ScrollTextRevealStates,
+  "scroll-tilt": ScrollTiltStates,
+  "secret-reveal": SecretRevealStates,
   "segmented-control": SegmentedControlStates,
   select: SelectStates,
+  "send-flight": SendFlightStates,
   separator: SeparatorStates,
   sheet: SheetStates,
+  "side-hover": SideHoverStates,
   sidebar: SidebarStates,
+  "sikku-weave": SikkuWeaveStates,
   skeleton: SkeletonStates,
+  "slide-to-confirm": SlideToConfirmStates,
   slider: SliderStates,
   sortable: SortableStates,
+  spectrum: SpectrumStates,
+  "sphere-gallery": SphereGalleryStates,
   spinner: SpinnerStates,
-  "spotlight-card": SpotlightCardStates,
+  "split-reveal": SplitRevealStates,
+  "star-kolam": StarKolamStates,
+  "star-streaks": StarStreaksStates,
   "stat-card": StatCardStates,
   stepper: StepperStates,
+  "sticky-reveal": StickyRevealStates,
+  "swipe-actions": SwipeActionsStates,
   switch: SwitchStates,
   table: TableStates,
   tabs: TabsStates,
   "tags-input": TagsInputStates,
+  "text-along-path": TextAlongPathStates,
+  "text-decode": TextDecodeStates,
+  "text-drop": TextDropStates,
+  "text-ring": TextRingStates,
   "text-shimmer": TextShimmerStates,
+  "text-trace": TextTraceStates,
   textarea: TextareaStates,
   "theme-provider": ThemeProviderStates,
+  "tilt-card": TiltCardStates,
   "time-picker": TimePickerStates,
   "time-zone-select": TimeZoneSelectStates,
   toast: ToastStates,
@@ -202,4 +430,10 @@ export const states: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewStates,
   typewriter: TypewriterStates,
   typography: TypographyStates,
+  "undo-action": UndoActionStates,
+  "variable-text": VariableTextStates,
+  "wheel-picker": WheelPickerStates,
+  "word-cycle": WordCycleStates,
+  "zari-bands": ZariBandsStates,
+  "zoom-lens": ZoomLensStates,
 };

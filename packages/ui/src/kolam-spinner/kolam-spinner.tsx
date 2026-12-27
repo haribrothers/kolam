@@ -2,8 +2,11 @@
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { tokenColor } from "../../system/color";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
 import { kolamPatterns, kolamViewBox } from "../../system/kolam";
+import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
+import { kolamSpinnerPresets } from "./presets";
 import {
   KOLAM_SPINNER_DELAY,
   type KolamSpinnerProps,
@@ -19,16 +22,17 @@ const lotus = kolamPatterns.lotus;
  * ends sooner never shows or announces it. With reduced motion it keeps turning, three times
  * slower; it stops while off screen or in a hidden tab.
  */
-export function KolamSpinner({
-  size = 40,
-  label = "Loading",
-  color = "accent",
-  delay = KOLAM_SPINNER_DELAY,
-  className,
-  style,
-  ref,
-  ...props
-}: KolamSpinnerProps) {
+export function KolamSpinner(props: KolamSpinnerProps) {
+  const {
+    size = 40,
+    label = "Loading",
+    color = "accent",
+    delay = KOLAM_SPINNER_DELAY,
+    className,
+    style,
+    ref,
+    ...rest
+  } = withPreset(props, kolamSpinnerPresets);
   const own = useRef<HTMLSpanElement | null>(null);
   const slow = useStill(own);
   const onScreen = useOnScreen(own);
@@ -48,7 +52,7 @@ export function KolamSpinner({
     // The status region is there from the start, empty until the spinner appears, so its label is
     // announced once, when it shows.
     <span
-      {...props}
+      {...rest}
       ref={shareRef(own, ref)}
       role="status"
       data-slot="kolam-spinner"

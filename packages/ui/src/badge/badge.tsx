@@ -8,15 +8,21 @@ export function Badge({
   variant,
   size,
   dot = false,
+  truncate = false,
   onRemove,
   className,
   children,
   ...props
 }: BadgeProps) {
-  const styles = badgeStyles({ variant, size });
+  const styles = badgeStyles({ variant, size, truncate });
   const text = textOf(children);
   return (
-    <span data-slot="badge" className={styles.root({ className })} {...props}>
+    <span
+      data-slot="badge"
+      title={truncate && text ? text : undefined}
+      className={styles.root({ className })}
+      {...props}
+    >
       {dot ? <span data-slot="badge-dot" aria-hidden="true" className={styles.dot()} /> : null}
       <span className={styles.label()}>{children}</span>
       {onRemove ? (

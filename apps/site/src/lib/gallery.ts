@@ -10,6 +10,25 @@ import { type BuiltOnLibrary, addCommand as kolamAdd } from "@internal/registry-
 export interface GalleryFile {
   path: string;
   code: string;
+  /** The address of a file that is a picture, which has no code to read. */
+  picture?: string;
+}
+
+/** A block's files: one set for both primitives, or a set of its own for Radix as well. */
+export interface BlockCode {
+  files: GalleryFile[];
+  radix?: GalleryFile[];
+}
+
+/** What the page of a gallery block says it uses, as the site build records it. */
+export interface BlockFacts {
+  /** The registry items it installs with it. */
+  uses: string[];
+  /** The npm packages it names itself. */
+  packages: string[];
+  primitives: ("base-ui" | "radix")[];
+  /** The names of related blocks, each of which has a page on staging. */
+  related: string[];
 }
 
 /** A gallery example's registry block, as the site build records it in `.generated/gallery.json`. */
@@ -141,7 +160,7 @@ export function usesLine(example: Pick<GalleryBlock, "uses" | "libraries">): str
   return [uses, adds].filter(Boolean).join(" · ");
 }
 
-/** Where a gallery example's files are served, as `{ files: GalleryFile[] }`. */
+/** Where a block's files are served, as `BlockCode`. */
 export const galleryCodePath = (name: string) => `/gallery-code/${name}.json`;
 
 /** The code fence language of a file, for syntax colours. */

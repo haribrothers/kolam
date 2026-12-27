@@ -1,0 +1,32 @@
+---
+title: "Density tokens: 32, 38, 44"
+date: "2026-10-28"
+tags: [Tokens]
+summary: Three row heights that cover tables, forms and touch.
+readingTime: 5
+cover: steps
+---
+
+Every product I have worked on had a compact mode, and every one of them was built twice. Once for the table that finance asked for, and again when somebody noticed that the filters above it hadn’t shrunk.
+
+Now a control has one height, read from one token, and the token has three values.
+
+```css
+--control-h: 38px; /* default */
+--control-h: 32px; /* compact */
+--control-h: 44px; /* comfortable */
+```
+
+## Why these three
+
+**32** is as low as a line of 14 px text goes before a list turns into a wall. It is for people who live in one table all day and know where everything is.
+
+**38** is the default. It leaves a finger-width of room around a label and still fits a form above the fold.
+
+**44** is what a thumb needs. On a touch screen we use it whatever the setting says, because no preference makes a finger smaller.
+
+## Why not a slider
+
+We tried one. People dragged it, admired the result and left it somewhere between two sizes we had never tested. Three named steps are easier to choose from, and we can look at every screen in all of them before a release.
+
+If you add density late, start with the table rows and the buttons beside them. When those two agree, the rest of the page tends to follow.

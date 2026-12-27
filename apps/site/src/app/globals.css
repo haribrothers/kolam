@@ -5,8 +5,14 @@
 @import "@kolamui/tokens/looks.css";
 /* The ripple effect's ink, for its page and its gallery card. */
 @import "@internal/ui/effects/ripple.css";
-/* The specular effect's light, for its page, the liquid glass page and their gallery cards. */
+/* The specular effect's light, for its page, the glass refraction page and their gallery cards. */
 @import "@internal/ui/effects/specular.css";
+/* The magnetic, shine, focus glow, click burst and edge blur effects, for their pages and cards. */
+@import "@internal/ui/effects/magnetic.css";
+@import "@internal/ui/effects/shine.css";
+@import "@internal/ui/effects/focus-glow.css";
+@import "@internal/ui/effects/click-burst.css";
+@import "@internal/ui/effects/edge-blur.css";
 
 /* Flat by default; inset only inside a page shell marked data-layout-style="inset". */
 @custom-variant inset (&:where([data-layout-style="inset"] *));
@@ -66,6 +72,8 @@
 @source "../../../../packages/ui/src";
 @source "../../../../packages/ui/system";
 @source "../../../../packages/ui/blocks";
+@source "../../../../packages/ui/templates";
+@source "../../../../packages/ui/lib";
 @source "../../../../packages/ui/demo";
 @source "../../../../packages/testing/fixtures/theme-demo.tsx";
 

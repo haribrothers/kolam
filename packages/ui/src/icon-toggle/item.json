@@ -1,0 +1,32 @@
+{
+  "name": "icon-toggle",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Icon toggle",
+  "summary": "A like, follow, star or save button: turned on, its outline icon fills in the accent with a small spring pop and a ring of dots bursts round it. It is a real toggle whose pressed state screen readers hear.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["toggle", "icon"],
+  "meta": {
+    "family": "feedback",
+    "tags": [],
+    "reducedMotion": "It changes at once: the icon is filled or not, with no pop and no dots.",
+    "keywords": [
+      "like",
+      "heart",
+      "favourite",
+      "star",
+      "bookmark",
+      "save",
+      "bell",
+      "follow",
+      "toggle"
+    ]
+  },
+  "accessibility": [
+    "It is a toggle button named by its label, and aria-pressed says whether it is on; the pop and the dots are hidden from screen readers.",
+    "Enter and Space switch it, as a click does, and the change happens once however often the animation is cut short.",
+    "On never rests on colour alone: the icon fills as well as changing colour.",
+    "On a touch screen its target is at least 44 px."
+  ]
+}

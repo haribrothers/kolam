@@ -46,9 +46,13 @@ export function findScopedLookBlock(
   return end === -1 ? null : { start, end: end + scopedLookBlockEnd.length };
 }
 
-/** Every token a look may set: the look-wide tokens and each component token. */
+/**
+ * Every token a look may set: the look-wide tokens, each component token and the motion moments,
+ * so a look can change how components move as well as how they look.
+ */
 export function lookTokenNames(tokens: Tokens): Set<string> {
   const names = new Set(tokens.look.tokens.map((token) => `--${token.name}`));
+  for (const moment of tokens.motion.moments.tokens) names.add(`--${moment.name}`);
   for (const [group, entries] of Object.entries(tokens.look.componentTokens)) {
     if (group === "note" || typeof entries !== "object") continue;
     for (const name of Object.keys(entries)) names.add(`--${name}`);

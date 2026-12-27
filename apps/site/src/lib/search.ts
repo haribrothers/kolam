@@ -10,6 +10,7 @@ export const searchGroups = [
   "components",
   "blocks",
   "examples",
+  "motion",
   "icons",
   "styling",
   "docs",
@@ -21,15 +22,17 @@ export const searchGroupLabels: Record<SearchGroup, string> = {
   components: "Components",
   blocks: "Blocks",
   examples: "Examples",
+  motion: "Motion",
   icons: "Icons",
   styling: "Styling",
   docs: "Docs",
 };
 
-/** The letter in the picture of a component, block or docs result. */
+/** The letter in the picture of a component, block, motion or docs result. */
 export const searchGroupLetters: Partial<Record<SearchGroup, string>> = {
   components: "C",
   blocks: "B",
+  motion: "M",
   docs: "D",
 };
 
@@ -46,6 +49,8 @@ export interface SearchEntry {
   path: string;
   /** A Pro item: shows a "Pro" tag. Only set once Pro items are listed. */
   pro?: boolean;
+  /** A block that isn't stable yet: shows its status as a badge. */
+  status?: "internal" | "preview";
   /** What a Styling result is. */
   kind?: StylingKind;
   /**
@@ -105,6 +110,7 @@ export const scopeIds = [
   "components",
   "blocks",
   "examples",
+  "motion",
   "icons",
   "styling",
   "themes",
@@ -120,6 +126,7 @@ export const scopeLabels: Record<ScopeId, string> = {
   components: "Components",
   blocks: "Blocks",
   examples: "Examples",
+  motion: "Motion",
   icons: "Icons",
   styling: "Styling",
   themes: "Themes",
@@ -134,6 +141,7 @@ export const chipScopes = [
   "components",
   "blocks",
   "examples",
+  "motion",
   "icons",
   "styling",
   "docs",
@@ -148,6 +156,7 @@ const prefixScopes: Readonly<Record<string, ScopeId>> = {
   blocks: "blocks",
   example: "examples",
   examples: "examples",
+  motion: "motion",
   icon: "icons",
   icons: "icons",
   theme: "themes",

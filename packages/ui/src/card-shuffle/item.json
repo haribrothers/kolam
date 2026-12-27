@@ -1,0 +1,22 @@
+{
+  "name": "card-shuffle",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Card shuffle",
+  "summary": "Cards standing one behind the other that change places by themselves. Every few seconds the front card dips and drops back in 3D, and the next one steps forward on a spring. It waits while you hover or focus it, and has a pause button.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d"],
+    "reducedMotion": "Nothing plays by itself; Previous and Next change the cards with a short fade.",
+    "keywords": ["cards", "deck", "rotate", "autoplay", "3d", "testimonials", "features"]
+  },
+  "accessibility": [
+    "The cards are a named carousel with Previous, Pause and Next buttons; the Left and Right keys work too.",
+    "It waits while the pointer or keyboard focus is on it, while it is off screen and after Pause.",
+    "A card you ask for is announced politely as \"Card 2 of 4\"; cards that change by themselves aren't announced.",
+    "Only the front card is read out and in the Tab order. With reduced motion nothing plays by itself."
+  ]
+}

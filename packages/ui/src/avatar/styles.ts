@@ -26,7 +26,12 @@ export const avatarStyles = tv({
     fallback:
       "flex size-full items-center justify-center font-medium text-avatar-foreground leading-none",
     status: "absolute end-0 bottom-0 block rounded-full ring-2 ring-background",
-    group: "isolate flex items-center",
+    // Hovered or holding focus, the avatars spread apart by --avatar-spread each (0, none, by
+    // default); with reduced motion they stay overlapped.
+    group: [
+      "isolate flex items-center",
+      "[&>*]:transition-[margin] [&>*]:duration-(--duration-base) [&>*]:ease-standard",
+    ],
     overflow:
       "relative inline-flex shrink-0 items-center justify-center rounded-full bg-muted font-medium text-muted-foreground leading-none ring-2 ring-background",
   },
@@ -35,31 +40,36 @@ export const avatarStyles = tv({
       xs: {
         root: "size-5 text-[0.5625rem]",
         status: "size-1.5",
-        group: "-space-x-1",
+        group:
+          "-space-x-1 motion-safe:hover:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-1+var(--avatar-spread,0px))] motion-safe:focus-within:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-1+var(--avatar-spread,0px))]",
         overflow: "size-5 text-[0.5625rem]",
       },
       sm: {
         root: "size-6 text-[0.625rem]",
         status: "size-2",
-        group: "-space-x-1.5",
+        group:
+          "-space-x-1.5 motion-safe:hover:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-1.5+var(--avatar-spread,0px))] motion-safe:focus-within:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-1.5+var(--avatar-spread,0px))]",
         overflow: "size-6 text-[0.625rem]",
       },
       md: {
         root: "size-8 text-xs",
         status: "size-2.5",
-        group: "-space-x-2",
+        group:
+          "-space-x-2 motion-safe:hover:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-2+var(--avatar-spread,0px))] motion-safe:focus-within:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-2+var(--avatar-spread,0px))]",
         overflow: "size-8 text-xs",
       },
       lg: {
         root: "size-10 text-sm",
         status: "size-3",
-        group: "-space-x-2.5",
+        group:
+          "-space-x-2.5 motion-safe:hover:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-2.5+var(--avatar-spread,0px))] motion-safe:focus-within:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-2.5+var(--avatar-spread,0px))]",
         overflow: "size-10 text-sm",
       },
       xl: {
         root: "size-16 text-xl",
         status: "size-4",
-        group: "-space-x-4",
+        group:
+          "-space-x-4 motion-safe:hover:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-4+var(--avatar-spread,0px))] motion-safe:focus-within:[&>*:not(:last-child)]:me-[calc(var(--spacing)*-4+var(--avatar-spread,0px))]",
         overflow: "size-16 text-xl",
       },
     },

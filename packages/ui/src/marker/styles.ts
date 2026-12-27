@@ -10,6 +10,8 @@ export const markerStyles = tv({
     label: "min-w-0",
     // The rule either side of a separator's label.
     line: "h-px min-w-4 flex-1 bg-border",
+    // The separator itself, when an action follows it on the same row.
+    rule: "flex min-w-0 flex-1 items-center gap-2",
     action: "ms-auto flex shrink-0 items-center",
   },
   variants: {
@@ -55,6 +57,6 @@ export interface MarkerProps {
   icon?: ReactNode;
   /** accent draws the label and line in the accent colour, such as "3 new messages". */
   tone?: "default" | "accent";
-  /** One action at the end of the row, such as a "Show summary" button. Its only Tab stop. */
+  /** One action at the end of the row, such as a "Show summary" button, or "Restore" after a separator. Its only Tab stop. */
   action?: ReactNode;
 }

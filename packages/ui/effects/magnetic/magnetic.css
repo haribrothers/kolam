@@ -1,0 +1,14 @@
+/*
+ * magnetic: buttons and toggles drift toward the pointer. magnetic.ts steps a spring for each
+ * control near the pointer and writes where it is as --magnetic-x and --magnetic-y; this file
+ * moves the control there with `translate`, which adds to the control's own transform and scale,
+ * so its pressed look still shows.
+ *
+ * The options are custom properties, set on the page or on one control:
+ *   --magnetic-reach: 24px      how near the pointer must come
+ *   --magnetic-pull: 6px        how far the control drifts at most
+ *   --magnetic-direction: away  lean away from the pointer instead (toward by default)
+ */
+[data-magnetic] {
+  translate: var(--magnetic-x, 0px) var(--magnetic-y, 0px);
+}

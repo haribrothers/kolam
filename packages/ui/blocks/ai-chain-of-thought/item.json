@@ -1,0 +1,21 @@
+{
+  "name": "ai-chain-of-thought",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Chain of thought",
+  "summary": "What the assistant checked, folded to one line: open, the steps run down a line with the sources each looked at, then the answer.",
+  "uses": ["badge", "collapsible", "icon"],
+  "meta": {
+    "category": "ai",
+    "group": "thinking",
+    "preview": "/preview/ai-chain-of-thought",
+    "thumbnail": "/thumbnails/blocks/ai-chain-of-thought.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-reasoning", "ai-plan", "ai-sources"],
+    "keywords": ["ai", "chain of thought", "reasoning", "steps", "sources"]
+  }
+}

@@ -1,0 +1,38 @@
+# Pull requests opened on a starter mirror get a link to this repository and are closed. It lives
+# here because the mirrors hold only the starter's own files, which "Use this template" copies.
+name: Mirror pull requests
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: mirror-pull-requests
+
+permissions:
+  contents: read
+
+jobs:
+  answer:
+    name: Answer and close
+    # Forks have no mirrors.
+    if: github.repository == 'haribrothers/kolam'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      # A fine-grained token that can read and write pull requests on the two mirrors only.
+      GITHUB_TOKEN: ${{ secrets.MIRROR_PULL_REQUESTS_TOKEN }}
+    steps:
+      - if: env.GITHUB_TOKEN == ''
+        run: echo "::warning title=Mirror pull requests::MIRROR_PULL_REQUESTS_TOKEN is not set, so pull requests on the mirrors stay open."
+      - if: env.GITHUB_TOKEN != ''
+        uses: actions/checkout@v7
+      - if: env.GITHUB_TOKEN != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - if: env.GITHUB_TOKEN != ''
+        run: >-
+          node scripts/templates/answer-pull-requests.mjs haribrothers/kolam
+          haribrothers/kolam-next-app haribrothers/kolam-vite-app

@@ -21,13 +21,15 @@ export function motionSchemeValues(tokens: Tokens, scheme: MotionScheme): Motion
  * The tokens with a scheme's durations, easings and springs in place of the defaults. Only the
  * tokens a scheme sets change: the instant, tick, page, trace and loop durations, `ease-in-out`,
  * the stagger and depth values and every reduced-motion rule stay as they are. `standard` returns
- * the tokens unchanged, so its output is the same as no scheme at all.
+ * the tokens unchanged, so its output is the same as no scheme at all. A scheme that sets moments
+ * of its own (`moments`) changes those moment tokens too.
  */
 export function withMotionScheme(tokens: Tokens, scheme: MotionScheme): Tokens {
   if (scheme === "standard") return tokens;
   const values = motionSchemeValues(tokens, scheme) as unknown as Record<string, unknown>;
   const pick = <T extends { name: string; value: unknown }>(token: T): T =>
     token.name in values ? { ...token, value: values[token.name] } : token;
+  const moments = (values.moments ?? {}) as Record<string, string>;
   return {
     ...tokens,
     motion: {
@@ -35,14 +37,21 @@ export function withMotionScheme(tokens: Tokens, scheme: MotionScheme): Tokens {
       duration: tokens.motion.duration.map(pick),
       easing: tokens.motion.easing.map(pick),
       spring: tokens.motion.spring.map(pick),
+      moments: {
+        ...tokens.motion.moments,
+        tokens: tokens.motion.moments.tokens.map((token) =>
+          token.name in moments ? { ...token, value: moments[token.name] as string } : token,
+        ),
+      },
     },
   };
 }
 
 /**
  * The CSS declarations that apply a scheme inside one element, such as a preview: the scheme's
- * durations, easings and springs, and the moment tokens whose defaults refer to them, which have to
- * be declared again there to pick up the scheme's values.
+ * durations, easings and springs, the moment tokens whose defaults refer to them, which have to
+ * be declared again there to pick up the scheme's values, and every moment some scheme sets, with
+ * this scheme's value, so a preview of one scheme inside another shows its own.
  */
 export function motionSchemeDeclarations(
   tokens: Tokens,
@@ -51,11 +60,16 @@ export function motionSchemeDeclarations(
   const values = motionSchemeValues(tokens, scheme);
   const out: Record<string, string> = {};
   for (const [name, value] of Object.entries(values)) {
-    if (name === "usage") continue;
+    if (name === "usage" || name === "moments") continue;
     out[`--${name}`] = typeof value === "string" ? value : `${value.stiffness} ${value.damping}`;
   }
+  const own = values.moments ?? {};
+  const set = new Set(
+    motionSchemes.flatMap((name) => Object.keys(tokens.motion.schemes[name].moments ?? {})),
+  );
   for (const moment of tokens.motion.moments.tokens) {
-    if (moment.value.includes("var(")) out[`--${moment.name}`] = moment.value;
+    const value = own[moment.name] ?? moment.value;
+    if (moment.value.includes("var(") || set.has(moment.name)) out[`--${moment.name}`] = value;
   }
   return out;
 }

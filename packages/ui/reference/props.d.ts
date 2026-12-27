@@ -125,10 +125,14 @@ export interface MessageProps {
   onRetry?: () => void;
   /** shows "Good reply" */
   onFeedback?: (value: "good" | "bad" | null) => void;
+  /** both adds "Bad reply" */
+  feedback?: "good" | "both";
   /** user messages: shows "Edit message" */
   onEdit?: () => void;
   /** replaces the default actions */
   actions?: React.ReactNode;
+  /** always keeps the actions in sight */
+  showActions?: "hover" | "always";
   /** remote images render as links unless this returns true */
   allowImage?: (url: string) => boolean;
 }
@@ -194,10 +198,19 @@ export interface PromptInputModel {
   label: string;
   description?: string;
 }
+export interface PromptInputMention {
+  id: string;
+  label: string;
+  icon?: React.ReactNode;
+}
+export interface PromptInputCommand {
+  name: string;
+  description?: string;
+}
 export interface PromptInputProps {
   value?: string;
   onValueChange?: (value: string) => void;
-  onSubmit: (message: { text: string; files: File[] }) => void;
+  onSubmit: (message: { text: string; files: File[]; mentions?: PromptInputMention[] }) => void;
   /** "streaming" turns Send into Stop */
   status?: "ready" | "streaming";
   onStop?: () => void;
@@ -212,10 +225,26 @@ export interface PromptInputProps {
   models?: PromptInputModel[];
   model?: string;
   onModelChange?: (value: string) => void;
+  /** controls after the model menu, such as toggles */
+  toolbar?: React.ReactNode;
+  /** controls just before Send */
+  toolbarEnd?: React.ReactNode;
+  /** start: a round plus button before the text */
+  attachPlacement?: "toolbar" | "start";
+  /** offered after "@" */
+  mentions?: PromptInputMention[];
+  /** offered after "/" at the start */
+  commands?: PromptInputCommand[];
+  /** attachments alone don't enable Send */
+  requireText?: boolean;
+  /** the text area, to focus it from outside */
+  inputRef?: React.Ref<HTMLTextAreaElement>;
   disabled?: boolean;
   note?: React.ReactNode;
   variant?: "default" | "compact";
   maxLength?: number;
+  /** the counter shows from this many characters */
+  countFrom?: number;
 }
 export declare function PromptInput(
   props: PromptInputProps & { children?: React.ReactNode; className?: string },
@@ -666,6 +695,8 @@ export interface BadgeProps {
     | "danger";
   size?: "sm" | "md";
   dot?: boolean;
+  /** a long label shrinks and ends with an ellipsis */
+  truncate?: boolean;
   onRemove?: () => void;
 }
 export declare function Badge(
@@ -815,7 +846,9 @@ export interface EmptyStateProps {
   icon?: React.ReactNode /** larger art slot: Illustration (04) or KolamPattern (03) */;
   art?: React.ReactNode;
   title: string;
-  description?: string;
+  /** Makes the title a heading of this level; plain text without it */
+  headingLevel?: 1 | 2 | 3 | 4;
+  description?: React.ReactNode;
   action?: React.ReactNode;
   variant?: "first-use" | "no-results" | "error" | "no-access";
 }

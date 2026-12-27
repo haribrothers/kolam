@@ -19,16 +19,20 @@ const exists = (file: string) =>
 const cssPath = "src/app/globals.css";
 const read = (dir: string, file: string) => readFile(path.join(dir, file), "utf8");
 
-async function liquidGlass(): Promise<TestItem> {
+async function glassRefraction(): Promise<TestItem> {
   return {
-    name: "liquid-glass",
+    name: "glass-refraction",
     kind: "effect",
-    title: "Liquid glass",
+    title: "Glass refraction",
     packages: ["@kolamui/motion"],
     targets: ["dialog-content", "select-popup"],
     engines: ["chromium"],
     reducedMotion: "Refraction doesn't move, so it stays on.",
-    files: { "registry/effects/liquid-glass.ts": await ui("effects/liquid-glass/liquid-glass.ts") },
+    files: {
+      "registry/effects/glass-refraction.ts": await ui(
+        "effects/glass-refraction/glass-refraction.ts",
+      ),
+    },
   };
 }
 
@@ -57,25 +61,25 @@ async function setUp(items: TestItem[]) {
   return { dir, env: { KOLAM_REGISTRY_URL: server.url } };
 }
 
-describe("US-MOT-18 kolam add liquid-glass and specular", () => {
-  it("writes lib/effects/liquid-glass.ts alone, imports no CSS and says how to turn it on", async () => {
-    const { dir, env } = await setUp([await liquidGlass()]);
+describe("US-MOT-18 kolam add glass-refraction and specular", () => {
+  it("writes lib/effects/glass-refraction.ts alone, imports no CSS and says how to turn it on", async () => {
+    const { dir, env } = await setUp([await glassRefraction()]);
     const before = await read(dir, cssPath);
-    const run = await kolam(["add", "liquid-glass"], { cwd: dir, env });
+    const run = await kolam(["add", "glass-refraction"], { cwd: dir, env });
     expect(run.exitCode).toBe(0);
     const lines = run.stdout.trim().split("\n");
-    expect(lines).toContain("✔ liquid-glass — 1 file");
+    expect(lines).toContain("✔ glass-refraction — 1 file");
     expect(lines.at(-1)).toBe(
-      "Pass liquidGlass to ThemeProvider: <ThemeProvider effects={[liquidGlass]}>.",
+      "Pass glassRefraction to ThemeProvider: <ThemeProvider effects={[glassRefraction]}>.",
     );
-    expect(await read(dir, "src/lib/effects/liquid-glass.ts")).toBe(
-      `"use client";\n\n${await ui("effects/liquid-glass/liquid-glass.ts")}`,
+    expect(await read(dir, "src/lib/effects/glass-refraction.ts")).toBe(
+      `"use client";\n\n${await ui("effects/glass-refraction/glass-refraction.ts")}`,
     );
-    expect(await exists(path.join(dir, "src/lib/effects/liquid-glass.css"))).toBe(false);
+    expect(await exists(path.join(dir, "src/lib/effects/glass-refraction.css"))).toBe(false);
     expect(await read(dir, cssPath)).toBe(before);
     const lock = await readJson(path.join(dir, "kolam.lock"));
-    expect(Object.keys(lock.items["liquid-glass"].files)).toEqual([
-      "src/lib/effects/liquid-glass.ts",
+    expect(Object.keys(lock.items["glass-refraction"].files)).toEqual([
+      "src/lib/effects/glass-refraction.ts",
     ]);
   });
 
@@ -96,17 +100,19 @@ describe("US-MOT-18 kolam add liquid-glass and specular", () => {
   });
 
   it("adds both in one go, and kolam remove takes both out again", async () => {
-    const { dir, env } = await setUp([await liquidGlass(), await specular()]);
+    const { dir, env } = await setUp([await glassRefraction(), await specular()]);
     const before = await read(dir, cssPath);
-    expect((await kolam(["add", "liquid-glass", "specular"], { cwd: dir, env })).exitCode).toBe(0);
-    expect(await exists(path.join(dir, "src/lib/effects/liquid-glass.ts"))).toBe(true);
+    expect((await kolam(["add", "glass-refraction", "specular"], { cwd: dir, env })).exitCode).toBe(
+      0,
+    );
+    expect(await exists(path.join(dir, "src/lib/effects/glass-refraction.ts"))).toBe(true);
     expect(await exists(path.join(dir, "src/lib/effects/specular.ts"))).toBe(true);
-    const removed = await kolam(["remove", "liquid-glass", "specular", "--yes"], {
+    const removed = await kolam(["remove", "glass-refraction", "specular", "--yes"], {
       cwd: dir,
       env,
     });
     expect(removed.exitCode).toBe(0);
-    expect(await exists(path.join(dir, "src/lib/effects/liquid-glass.ts"))).toBe(false);
+    expect(await exists(path.join(dir, "src/lib/effects/glass-refraction.ts"))).toBe(false);
     expect(await exists(path.join(dir, "src/lib/effects/specular.css"))).toBe(false);
     expect(await read(dir, cssPath)).toBe(before);
   });
@@ -116,21 +122,21 @@ describe("US-MOT-18 kolam check", () => {
   const warning = (effect: string, slot: string) =>
     `! Effect ${effect} looks for data-slot="${slot}", and no component in this project has it, so it does nothing. Add the component, or take ${effect} out of ThemeProvider.`;
 
-  it("warns about liquid-glass when the project has neither a dialog nor a Select", async () => {
-    const { dir, env } = await setUp([await liquidGlass()]);
-    await kolam(["add", "liquid-glass"], { cwd: dir, env });
+  it("warns about glass-refraction when the project has neither a dialog nor a Select", async () => {
+    const { dir, env } = await setUp([await glassRefraction()]);
+    await kolam(["add", "glass-refraction"], { cwd: dir, env });
     const run = await kolam(["check"], { cwd: dir });
     expect(run.stdout.trim().split("\n")).toEqual([
-      warning("liquid-glass", "dialog-content"),
-      warning("liquid-glass", "select-popup"),
+      warning("glass-refraction", "dialog-content"),
+      warning("glass-refraction", "select-popup"),
       "Nothing to fix. 2 warnings to look at.",
     ]);
     expect(run.exitCode).toBe(0);
   });
 
   it("passes once one of the slots it looks for is in the project", async () => {
-    const { dir, env } = await setUp([await liquidGlass(), await specular()]);
-    await kolam(["add", "liquid-glass", "specular"], { cwd: dir, env });
+    const { dir, env } = await setUp([await glassRefraction(), await specular()]);
+    await kolam(["add", "glass-refraction", "specular"], { cwd: dir, env });
     await writeFile(
       path.join(dir, "src/app/confirm.tsx"),
       'export const Confirm = () => <div role="dialog" data-slot="dialog-content">Sure?</div>;\n',

@@ -28,9 +28,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/layout.js"
+    },
     "./presence": {
       "types": "./dist/presence.d.ts",
       "default": "./dist/presence.js"
+    },
+    "./scroll": {
+      "types": "./dist/scroll.d.ts",
+      "default": "./dist/scroll.js"
     },
     "./transition": {
       "types": "./dist/transition.d.ts",

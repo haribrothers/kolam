@@ -10,14 +10,16 @@ const homePage = "page.tsx";
 
 /**
  * Folders whose pages aren't top-level pages: the documentation, the legal pages and the pages of
- * one preset or effect, which use the documentation layout with its sidebars, and the old
- * playground's redirect.
+ * one preset, effect, background or interaction, which use the documentation layout with its
+ * sidebars, and the old playground's redirect.
  */
 const notTopLevel = [
   "(components)",
   "docs",
   "legal",
   "effects/[name]",
+  "backgrounds/[name]",
+  "interactions/[name]",
   "motion/[preset]",
   "motion/playground",
 ];
@@ -39,11 +41,15 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     expect(topLevel).toEqual(
       expect.arrayContaining([
         "avatars/page.tsx",
-        "blocks/[name]/page.tsx",
+        "backgrounds/page.tsx",
+        "blocks/[category]/[name]/page.tsx",
+        "blocks/[category]/page.tsx",
+        "blocks/page.tsx",
         "changelog/page.tsx",
         "effects/page.tsx",
         "icons/page.tsx",
         "illustrations/page.tsx",
+        "interactions/page.tsx",
         "looks/page.tsx",
         "motion/page.tsx",
         "roadmap/page.tsx",
@@ -76,11 +82,11 @@ describe("US-SITE-07: every top-level page uses the shared page layout (D-196)",
     }
   });
 
-  it("uses the wide width only on Looks and Type", () => {
+  it("uses the wide width only on Looks, Type and the block gallery", () => {
     for (const file of topLevel) {
       const source = readFileSync(path.join(pages, file), "utf8");
       expect(/<SitePage[^>]*\swide\b/s.test(source), file).toBe(
-        file === "looks/page.tsx" || file === "type/page.tsx",
+        file === "looks/page.tsx" || file === "type/page.tsx" || file.startsWith("blocks/"),
       );
     }
   });

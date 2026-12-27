@@ -1,0 +1,34 @@
+{
+  "name": "zoom-lens",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Zoom lens",
+  "summary": "A round lens that enlarges the picture under the pointer, its rim bending and parting the picture into colours. As glass it is a clear bead or ring that lies on a page and bends the words under it.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "pointer",
+    "tags": ["drag"],
+    "reducedMotion": "The lens appears at once and stays exactly under the pointer, without easing or lag.",
+    "keywords": [
+      "zoom",
+      "lens",
+      "magnifier",
+      "loupe",
+      "image",
+      "product photo",
+      "glass",
+      "refraction",
+      "hover",
+      "press and hold"
+    ]
+  },
+  "accessibility": [
+    "The image keeps its own alt text, and the lens is hidden from screen readers.",
+    "It takes focus: the arrow keys show the lens and move it, with Shift for small steps, and Escape puts it away.",
+    "On touch, press and hold shows the lens above the finger. A swipe still scrolls the page.",
+    "Text under the glass stays selectable, and links under it still work.",
+    "With reduced motion the lens appears at once and doesn't lag."
+  ]
+}

@@ -26,6 +26,7 @@ import {
 import { Column, GlassEffects, LookCards, LooksBand, LooksIntro, LookTokens } from "./looks-docs";
 import { MotionMoments, MotionSchemes, MotionTokens, OwnPreset, UsePreset } from "./motion-docs";
 import { PageChanges } from "./page-changes";
+import { PageStyles } from "./page-styles";
 import { ThemeSettings } from "./theme-settings";
 import { ThemeBlockCode, TokenReference } from "./token-reference";
 import { TypeBand, TypeScaleTable } from "./typography-docs";
@@ -177,6 +178,7 @@ export const mdxComponents: MDXComponents = {
   UsePreset,
   OwnPreset,
   PageChanges,
+  PageStyles,
   ThemeSettings,
   GlassSurfaces,
   IconPackChooser,

@@ -1,0 +1,21 @@
+{
+  "name": "sign-up-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sign up with password strength",
+  "summary": "A sign-up form that rates the password as people type, with four bars, one per rule, and the strength in words.",
+  "uses": ["button", "checkbox", "field", "input", "progress"],
+  "meta": {
+    "category": "application",
+    "group": "authentication",
+    "preview": "/preview/sign-up-01",
+    "thumbnail": "/thumbnails/blocks/sign-up-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["sign-in-01", "otp-01"],
+    "keywords": ["sign up", "register", "auth", "password", "strength", "trial"]
+  }
+}

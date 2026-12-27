@@ -1,0 +1,21 @@
+{
+  "name": "reset-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Reset password",
+  "summary": "A form that asks for a link to reset a password. It says the same for every email, so it never tells who has an account.",
+  "uses": ["alert", "button", "field", "icon", "input"],
+  "meta": {
+    "category": "application",
+    "group": "authentication",
+    "preview": "/preview/reset-01",
+    "thumbnail": "/thumbnails/blocks/reset-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["sign-in-01"],
+    "keywords": ["reset", "forgot password", "email", "link", "auth"]
+  }
+}

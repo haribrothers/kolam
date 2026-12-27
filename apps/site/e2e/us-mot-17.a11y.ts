@@ -30,22 +30,21 @@ for (const scheme of ["light", "dark"] as const) {
     test.describe(`component effects · ${scheme} · ${width} px`, () => {
       test.use({ viewport: { width, height: 900 }, colorScheme: scheme });
 
-      test("/effects/ripple has no axe violations", async ({ page }) => {
-        await page.goto("/effects/ripple");
+      test("/interactions/ripple has no axe violations", async ({ page }) => {
+        await page.goto("/interactions/ripple");
         await expect(page.locator("[data-testid=effect-playground][data-effect-on]")).toBeVisible();
         await settled(page);
         expect(await violations(page)).toEqual([]);
       });
 
-      test("/effects/ripple has none with the stage in the other mode and ink on a button", async ({
+      test("/interactions/ripple has none with the stage in the other mode and ink on a button", async ({
         page,
       }) => {
-        await page.goto("/effects/ripple");
-        await expect(page.locator("[data-testid=effect-playground][data-effect-on]")).toBeVisible();
-        await page
-          .getByRole("radiogroup", { name: "Mode" })
-          .getByRole("radio", { name: scheme === "light" ? "Dark" : "Light" })
-          .click();
+        await page.goto(`/interactions/ripple?stage-mode=${scheme === "light" ? "dark" : "light"}`);
+        await expect(page.getByTestId("playground-stage")).toHaveAttribute(
+          "data-mode",
+          scheme === "light" ? "dark" : "light",
+        );
         await settled(page);
         expect(await violations(page)).toEqual([]);
         // Ink held part way, so the label is checked over it.
@@ -65,7 +64,7 @@ for (const scheme of ["light", "dark"] as const) {
         page,
       }) => {
         await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
-        await page.goto("/effects");
+        await page.goto("/interactions");
         await expect(page.getByTestId("component-effects")).toBeVisible();
         await settled(page);
         expect(await violations(page)).toEqual([]);

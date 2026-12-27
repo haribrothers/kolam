@@ -59,7 +59,7 @@ test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
         continue;
       }
       expect(line).toMatch(
-        /^- \[[^\]]+\]\(https:\/\/[^)]+\/(docs\/components|effects)\/[a-z0-9-]+\.md\): \S/,
+        /^- \[[^\]]+\]\(https:\/\/[^)]+\/(docs\/components|effects|backgrounds|interactions)\/[a-z0-9-]+\.md\): \S/,
       );
       // Every component page is followed by its examples; an effect has a playground instead.
       if (line.includes("/docs/components/")) expect(lines[i + 1]).toMatch(/^ {2}Examples: /);

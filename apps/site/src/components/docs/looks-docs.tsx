@@ -105,10 +105,10 @@ const effects = [
         Firefox keep frosted glass.
       </>
     ),
-    code: "npx kolamui add liquid-glass\n--glass-refraction: 48;  --glass-liquid-blur: 3px;",
-    name: "liquid-glass" as const,
-    href: "/effects/liquid-glass",
-    link: "Liquid glass effect →",
+    code: "npx kolamui add glass-refraction\n--glass-refraction: 48;  --glass-liquid-blur: 3px;",
+    name: "glass-refraction" as const,
+    href: "/interactions/glass-refraction",
+    link: "Glass refraction effect →",
   },
   {
     title: "Moving highlight",
@@ -120,7 +120,7 @@ const effects = [
     ),
     code: "npx kolamui add specular\n--specular-intensity: 20%;  --specular-size: 180px;",
     name: "specular" as const,
-    href: "/effects/specular",
+    href: "/interactions/specular",
     link: "Specular effect →",
   },
 ];

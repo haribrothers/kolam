@@ -1,0 +1,30 @@
+{
+  "name": "sticky-reveal",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Sticky reveal",
+  "summary": "Steps that scroll past a pinned picture. The picture changes to match the step in the middle of the view, by a fade, a slide or a wipe, and that step stands out while the others wait. On a small screen each step has its own picture above it.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "scroll",
+    "tags": [],
+    "reducedMotion": "The picture still changes with the step, at once and with no movement.",
+    "keywords": [
+      "pinned",
+      "steps",
+      "storytelling",
+      "feature tour",
+      "how it works",
+      "product page",
+      "side by side"
+    ]
+  },
+  "accessibility": [
+    "The steps are an ordered list and read in order, whatever the picture shows.",
+    "Only the picture of the step in view is exposed to screen readers beside the list; on a small screen each picture comes before its step.",
+    "Steps that wait use the muted text colour, which keeps its 4.5:1 contrast.",
+    "With reduced motion on, pictures change with no transition."
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "focus-grid",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Focus grid",
+  "summary": "A grid that gives the stage to one card. While a card is hovered or holds focus, the others fade back or turn grey. Colour can also stay only in a soft circle round the pointer, across the cards' edges.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "cards",
+    "tags": ["pointer"],
+    "reducedMotion": "The other cards step back and come back at once, with no fade.",
+    "keywords": ["grid", "hover", "focus", "dim", "greyscale", "gallery", "pointer", "cards"]
+  },
+  "accessibility": [
+    "Keyboard focus brings a card forward as hovering does, and a card that holds focus never steps back.",
+    "Only the look changes: every card stays readable to screen readers and in the Tab order.",
+    "On a touch screen every card keeps its full colour. In high contrast no card steps back.",
+    "With reduced motion the change is instant."
+  ]
+}

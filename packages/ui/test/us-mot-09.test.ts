@@ -29,14 +29,14 @@ async function sources(name: string): Promise<string[]> {
 }
 
 describe("US-MOT-09 the free effects", () => {
-  it("are six of the component items with an effect family", () => {
+  it("are six of the component items with a family", () => {
     const withFamily = items.filter((item) => item.meta?.family).map((item) => item.name);
-    expect(withFamily.sort()).toEqual([...effects].sort());
+    expect(withFamily.sort()).toEqual(effects);
     expect(landingEffects).toEqual([
       "marquee",
-      "number-ticker",
+      "number-roll",
       "pulli-field",
-      "spotlight-card",
+      "glow-card",
       "text-shimmer",
       "typewriter",
     ]);
@@ -44,10 +44,10 @@ describe("US-MOT-09 the free effects", () => {
   });
 
   it.each(effects)(
-    "%s is a component that installs @kolamui/motion, off the component index",
+    "%s is a component, or a hook, that installs @kolamui/motion, off the component index",
     (name) => {
       const item = items.find((entry) => entry.name === name);
-      expect(item?.kind).toBe("component");
+      expect(["component", "hook"]).toContain(item?.kind);
       expect(item?.packages).toContain("@kolamui/motion");
       expect(item?.meta?.category).toBeUndefined();
     },

@@ -7,6 +7,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { readComponentDocs } from "../src/component-docs.ts";
 import { type EffectMeta, readEffectMeta } from "../src/effect-controls.ts";
 import {
+  comparePaths,
   inlineStyles,
   inlineSystem,
   linkBlockImports,
@@ -81,6 +82,24 @@ describe("inlineSystem", () => {
     );
   });
 
+  it("leaves out an import that only another part of the shared module reads", () => {
+    const system = {
+      effect: [
+        'import { useReducedMotion } from "@kolamui/motion";',
+        'import { useEffect, useState } from "react";',
+        "",
+        "export const useStill = () => useReducedMotion();",
+        "",
+        "export const useSeen = () => useState(false);",
+      ].join("\n"),
+    };
+    const source =
+      'import { useSeen } from "../../system/effect";\n\nexport const seen = useSeen;\n';
+    expect(inlineSystem(source, system)).toBe(
+      'import { useState } from "react";\n\nconst useSeen = () => useState(false);\n\nexport const seen = useSeen;\n',
+    );
+  });
+
   it("inlines only the declarations a file imports, with their comments and what they use", () => {
     const system = {
       control: [
@@ -109,6 +128,34 @@ describe("inlineSystem", () => {
     expect(out).not.toContain("disabledControl");
     expect(out).not.toContain("The shared rules");
     expect(out.indexOf("focusRing =")).toBeLessThan(out.indexOf("fieldFocus ="));
+  });
+
+  it("takes along the module's own constants and the interfaces an import refers to", () => {
+    const system = {
+      clock: [
+        "/** Frames a second. */",
+        "const rate = 60;",
+        "const unused = 1;",
+        "",
+        "/** A clock. */",
+        "export interface Clock {",
+        "  wake(): void;",
+        "}",
+        "",
+        "/** Makes a clock. Nothing here is unused. */",
+        "export const makeClock = (): Clock => ({ wake: () => void rate });",
+        "",
+      ].join("\n"),
+    };
+    const out = inlineSystem(
+      'import { makeClock } from "../../system/clock";\n\nexport const c = makeClock();\n',
+      system,
+    );
+    expect(out).toContain("/** Frames a second. */\nconst rate = 60;");
+    expect(out).toContain("/** A clock. */\nexport interface Clock {\n  wake(): void;\n}");
+    expect(out).toContain("const makeClock = (): Clock =>");
+    // A name that is only in a comment isn't a use.
+    expect(out).not.toContain("const unused");
   });
 
   it("names a missing system export", () => {
@@ -220,11 +267,11 @@ describe("US-DATA-01 and US-DATA-09 block items", () => {
     expect(table).toMatchObject({
       kind: "block",
       files: ["registry/blocks/data-table-01/*"],
-      packages: ["@tanstack/react-table"],
+      packages: ["@tanstack/react-table@^8"],
     });
     expect(table?.uses).toEqual(expect.arrayContaining(["data-table", "csv", "drawer"]));
     const charts = manifest.items.find((item) => item.name === "charts-01");
-    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts"] });
+    expect(charts).toMatchObject({ kind: "block", packages: ["@kolamui/motion", "recharts@^3"] });
     const source = await readFile(
       path.join(out, "registry/blocks/data-table-01/data-table-01.tsx"),
       "utf8",
@@ -290,10 +337,10 @@ describe("Kolam registry build", () => {
       files: ["registry/ui/placeholder.tsx"],
       variants: { radix: { files: ["registry/radix/placeholder.tsx"] } },
     });
-    expect(placeholder?.packages).toEqual(["tailwind-variants"]);
+    expect(placeholder?.packages).toEqual(["tailwind-variants@^4"]);
     expect(placeholder?.primitivePackages).toEqual({
-      "base-ui": ["@base-ui/react"],
-      radix: ["radix-ui"],
+      "base-ui": ["@base-ui/react@^1"],
+      radix: ["radix-ui@^1"],
     });
     const base = await readFile(path.join(out, "registry/ui/placeholder.tsx"), "utf8");
     expect(base).not.toMatch(/\.\/styles/);
@@ -340,7 +387,7 @@ describe("Kolam registry build", () => {
       title: "Recurrence",
       status: "internal",
       summary: expect.any(String),
-      packages: ["temporal-polyfill"],
+      packages: ["temporal-polyfill@^1"],
       files: ["registry/lib/recurrence.ts"],
     });
     const source = await readFile(path.join(out, "registry/lib/recurrence.ts"), "utf8");
@@ -493,10 +540,33 @@ describe("tidyImports", () => {
     );
   });
 
+  it("declares the environment value a file reads, so a project without Node's types still typechecks", () => {
+    const body = 'export const warn = () => process.env.NODE_ENV !== "production";';
+    const declared = "declare const process: { env: { NODE_ENV?: string } };";
+    expect(tidyImports(`"use client";\n\nimport { a } from "a";\n\n${body}\n`)).toBe(
+      `"use client";\nimport { a } from "a";\n\n${declared}\n\n${body}\n`,
+    );
+    expect(tidyImports(`${body}\n`)).toBe(`${declared}\n\n${body}\n`);
+    expect(tidyImports(`${declared}\n\n${body}\n`)).toBe(`${declared}\n\n${body}\n`);
+  });
+
+  it("puts the marks in a path where import sorters do", () => {
+    const sorted = ["./a", "./a/d", "./a.c", "./a_f", "./a-b", "./a1", "./ab"];
+    expect([...sorted].reverse().sort(comparePaths)).toEqual(sorted);
+  });
+
   it("keeps the order of a file with a side-effect import", () => {
     const source =
       'import "./setup";\nimport { b } from "b";\nimport { a } from "a";\n\nexport {};\n';
     expect(tidyImports(source)).toBe(source);
+  });
+
+  it("leaves import lines inside a code sample where they are", () => {
+    const sample = 'export const sample = `\nimport { a } from "a";\nimport "./b";\n`;\n';
+    expect(tidyImports(`import { z } from "zod";\n\n${sample}`)).toBe(
+      `import { z } from "zod";\n\n${sample}`,
+    );
+    expect(tidyImports(sample)).toBe(sample);
   });
 
   it("puts upper case first where names first differ only in case", () => {
@@ -526,6 +596,50 @@ describe("US-DATA-31 chart example items", () => {
     expect(markdown).toContain("See it live: https://kolamui.com/data/charts#chart-radar-default");
     expect(markdown.indexOf("### chart-radar-default.tsx")).toBeLessThan(
       markdown.indexOf("### data.ts"),
+    );
+  });
+});
+
+describe("installed files stay as a formatter would leave them", () => {
+  it("puts other folders' files before the file's own", () => {
+    expect(
+      tidyImports(
+        'import { a } from "./sample-data";\nimport { b } from "../ai-tool/ai-tool";\n\na(b);\n',
+      ),
+    ).toBe(
+      'import { b } from "../ai-tool/ai-tool";\nimport { a } from "./sample-data";\n\na(b);\n',
+    );
+  });
+
+  it("keeps a single name on its line however long the path makes it", () => {
+    const statement = `import { OrderPage } from "@/components/blocks/${"order-".repeat(14)}page";`;
+    expect(statement.length).toBeGreaterThan(100);
+    expect(tidyImports(`${statement}\n\nOrderPage();\n`)).toBe(`${statement}\n\nOrderPage();\n`);
+  });
+
+  it("leaves one blank line where an import after a comment goes", () => {
+    const source =
+      '// What it is for.\n\nimport { a } from "./a";\n\ninterface Body {\n  a: typeof a;\n}\n';
+    expect(tidyImports(source)).not.toContain("\n\n\n");
+  });
+
+  it("rejoins a first line that fits once its export is gone, and leaves one that doesn't", () => {
+    const fits = `/${"a".repeat(80)}/u`;
+    const long = `/${"b".repeat(90)}/u`;
+    const system = {
+      text: [
+        `export const joined =\n  ${fits};`,
+        `export const apart =\n  ${long};`,
+        "export const spaceOf = (\n  letters: readonly string[],\n  measure: (text: string) => number,\n): number[] =>\n  letters.map(measure);",
+      ].join("\n\n"),
+    };
+    const source =
+      'import { apart, joined, spaceOf } from "../../system/text";\n\nuse(apart, joined, spaceOf);\n';
+    const inlined = inlineSystem(source, system);
+    expect(inlined).toContain(`const joined = ${fits};`);
+    expect(inlined).toContain(`const apart =\n  ${long};`);
+    expect(inlined).toContain(
+      "const spaceOf = (letters: readonly string[], measure: (text: string) => number): number[] =>\n  letters.map(measure);",
     );
   });
 });

@@ -1,6 +1,6 @@
 import type { ComponentDoc } from "@internal/registry-build/component-docs";
-import { itemControls } from "@kolamui/registry";
-import type { EffectControl } from "@kolamui/schema";
+import { itemControls, itemPresets } from "@kolamui/registry";
+import type { EffectControl, EffectPreset } from "@kolamui/schema";
 import type { RegistryItem } from "../registry-items.ts";
 
 /**
@@ -18,6 +18,8 @@ export interface ComponentPageData extends ComponentDoc {
   isNew: boolean;
   /** An effect's playground controls (`meta.controls`), as the registry serves them. */
   controls?: EffectControl[];
+  /** An effect's named presets (`meta.presets`), the first of them its defaults. */
+  presets?: EffectPreset[];
 }
 
 /** How long a component counts as new after its first published version. */
@@ -45,18 +47,22 @@ export function componentPagesFor(
   today: Date,
 ): ComponentPageData[] {
   const served = new Map(
-    index.filter((item) => item.kind === "component").map((item) => [item.name, item]),
+    index
+      .filter((item) => item.kind === "component" || item.kind === "hook")
+      .map((item) => [item.name, item]),
   );
   return docs.flatMap((doc) => {
     const item = served.get(doc.name);
     if (!item) return [];
     const controls = itemControls(item.meta);
+    const presets = itemPresets(item.meta);
     return [
       {
         ...doc,
         status: item.status,
         isNew: isNewItem(item.meta?.publishedAt, today),
         ...(controls ? { controls } : {}),
+        ...(presets ? { presets } : {}),
       },
     ];
   });

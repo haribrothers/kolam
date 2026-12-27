@@ -21,7 +21,22 @@
     "With reduced motion on, the highlight jumps to the new option instead of sliding."
   ],
   "moments": {
-    "indicator": ["--indicator-duration", "--indicator-ease"]
+    "indicator": [
+      "--indicator-duration",
+      "--indicator-ease",
+      "--indicator-stretch",
+      "--indicator-lead",
+      "--indicator-squash",
+      "--duration-fast"
+    ]
   },
-  "tokens": ["--segmented-control-shadow", "--segmented-control-weight", "--weight-control"]
+  "tokens": [
+    "--segmented-control-shadow",
+    "--segmented-control-weight",
+    "--weight-control",
+    "--segmented-bg",
+    "--segmented-selected-bg",
+    "--segmented-selected-fg",
+    "--segmented-selected-shadow"
+  ]
 }

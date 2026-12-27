@@ -1,0 +1,36 @@
+{
+  "name": "pulli-trail",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Pulli trail",
+  "summary": "Pulli dots that trail the pointer over a section and join into a short kolam line. Ten more styles follow it as a thread, light, smoke, a swarm, a drop of liquid, melting squares, pictures, ribbons, words or crossing hairlines, with only the one shown loaded.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "pointer",
+    "tags": ["canvas", "webgl"],
+    "reducedMotion": "Draws nothing.",
+    "keywords": [
+      "pointer",
+      "trail",
+      "mouse",
+      "follow",
+      "kolam",
+      "dots",
+      "smoke",
+      "liquid",
+      "ribbon",
+      "particles",
+      "crosshair",
+      "images",
+      "portfolio"
+    ]
+  },
+  "accessibility": [
+    "It is hidden from screen readers and takes no clicks, so everything under it works as before.",
+    "The system pointer always stays.",
+    "On a touch screen and with reduced motion on, it draws nothing.",
+    "It draws only while the trail moves: a resting pointer, one that has left, scrolling away and a hidden tab all stop it."
+  ]
+}

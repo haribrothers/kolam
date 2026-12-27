@@ -1,5 +1,5 @@
 import { eachPrimitive } from "@internal/testing";
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -66,6 +66,33 @@ describe.each(eachPrimitive({ "base-ui": Trace, radix: Trace }))(
       const tile = part(search, "trace-icon");
       expect(hasClass(tile, "size-6")).toBe(true);
       expect(hasClass(tile, "bg-muted")).toBe(true);
+    });
+
+    it("keeps a duration in order in a right-to-left row", () => {
+      const { container } = renderIn(
+        <div dir="rtl">
+          <Trace steps={running} />
+        </div>,
+      );
+      expect(part(rows(container)[1], "trace-duration").querySelector("bdi")).toHaveTextContent(
+        /^0\.8 s$/,
+      );
+    });
+
+    it("shows a running step's spinner after 300 ms, by a timer that reduced motion can't skip", () => {
+      vi.useFakeTimers();
+      try {
+        const { container } = renderIn(<Trace steps={running} />);
+        const spinner = () =>
+          container.querySelector<HTMLElement>("[data-slot=spinner]") as HTMLElement;
+        act(() => vi.advanceTimersByTime(299));
+        expect(hasClass(spinner(), "invisible")).toBe(true);
+        expect(spinner().className).not.toContain("motion-reduce");
+        act(() => vi.advanceTimersByTime(1));
+        expect(hasClass(spinner(), "invisible")).toBe(false);
+      } finally {
+        vi.useRealTimers();
+      }
     });
 
     it("words and colours every status", () => {
@@ -287,6 +314,37 @@ describe.each(eachPrimitive({ "base-ui": Trace, radix: Trace }))(
         expect((await axe(container)).violations).toEqual([]);
         unmount();
       }
+    });
+
+    it("says a status in your own words, with its icon kept", () => {
+      const { container } = renderIn(
+        <Trace
+          steps={[
+            { id: "a", title: "Edit 3 files", status: "pending", statusLabel: "Needs your OK" },
+            { id: "b", title: "Send an email", status: "skipped", statusLabel: "Denied" },
+            { id: "c", title: "seats.test.ts", status: "done", statusLabel: "Passed" },
+            { id: "d", title: "Run the type check", status: "pending" },
+          ]}
+        />,
+      );
+      const words = rows(container).map((row) => part(row, "trace-status"));
+      expect(words.map((word) => word.textContent?.replace(/^,\s*/, ""))).toEqual([
+        "Needs your OK",
+        "Denied",
+        "Passed",
+        "Waiting",
+      ]);
+      for (const word of words) expect(word.querySelector("svg")).not.toBeNull();
+    });
+
+    it("takes a role around the list, which stays an ordered list of steps", async () => {
+      const { container } = renderIn(<Trace steps={running} role="status" aria-label="Progress" />);
+      const region = screen.getByRole("status", { name: "Progress" });
+      expect(region).toHaveAttribute("data-slot", "trace");
+      const list = within(region).getByRole("list", { name: "Progress" });
+      expect(list.tagName).toBe("OL");
+      expect(within(list).getAllByRole("listitem")).toHaveLength(3);
+      expect((await axe(container)).violations).toEqual([]);
     });
   },
 );

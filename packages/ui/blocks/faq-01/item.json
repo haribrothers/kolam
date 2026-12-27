@@ -1,0 +1,21 @@
+{
+  "name": "faq-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Two-column FAQ accordion",
+  "summary": "Questions that open one at a time, beside a heading and a link to support. The two columns stack on small screens.",
+  "uses": ["accordion"],
+  "meta": {
+    "category": "marketing",
+    "group": "cta-faq-footers",
+    "preview": "/preview/faq-01",
+    "thumbnail": "/thumbnails/blocks/faq-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["cta-01", "footer-02"],
+    "keywords": ["faq", "questions", "answers", "accordion", "help", "support"]
+  }
+}

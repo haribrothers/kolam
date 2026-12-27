@@ -20,7 +20,21 @@ export const pageHeadings = {
   },
   effects: {
     title: "Effects",
-    lead: "Text, background, card, carousel and feedback effects. Each one follows your theme colours and has a still form for reduced motion.",
+    lead: "Text, card and carousel effects to place on a page. Each one follows your theme colours and has a still form for reduced motion.",
+  },
+  backgrounds: {
+    title: "Backgrounds",
+    lead: (
+      <>
+        Moving patterns for heroes and sections, in your theme colours. Mark the text on top with{" "}
+        <InlineCode>data-quiet</InlineCode> and the background softens behind it, so it stays
+        readable.
+      </>
+    ),
+  },
+  interactions: {
+    title: "Interactions",
+    lead: "What your own components do when someone presses, waits or finishes: component effects and feedback. Each one follows your theme and has a still form for reduced motion.",
   },
   themes: {
     title: "Themes",

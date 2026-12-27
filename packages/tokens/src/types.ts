@@ -139,6 +139,11 @@ export interface MotionSchemeValues {
   "spring-snappy": { stiffness: number; damping: number };
   "spring-gentle": { stiffness: number; damping: number };
   "spring-bouncy": { stiffness: number; damping: number };
+  /**
+   * The moment tokens the scheme sets apart from their defaults, by name without the dashes, such
+   * as `{ "indicator-stretch": "0" }`. Standard sets none: its moments are the defaults.
+   */
+  moments?: Record<string, string>;
 }
 
 /** The five motion schemes, by name (`kolam.json` `motion.scheme`). */

@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { indexEntries } from "./components/index-model";
@@ -7,11 +7,13 @@ import { effectHref, galleryEffects, maxPlaying, startAt } from "./effects-galle
 import { isEffect, itemPageUrl, type RegistryItem } from "./registry-items";
 import { searchDocuments } from "./search-index";
 
+const uiSrc = fileURLToPath(new URL("../../../../packages/ui/src/", import.meta.url));
+
 /** An item as the ui package declares it. */
 function item(name: string): {
   name: string;
   title: string;
-  meta?: { family?: string; category?: string; keywords?: string[] };
+  meta?: { family?: string; group?: string; category?: string; keywords?: string[] };
 } {
   const file = fileURLToPath(
     new URL(`../../../../packages/ui/src/${name}/item.json`, import.meta.url),
@@ -28,6 +30,7 @@ const pages = [...galleryEffects.map((effect) => effect.name), "button", "dialog
       title: declared.title,
       category: declared.meta?.category,
       family: declared.meta?.family,
+      group: declared.meta?.group,
       keywords: [],
       primitives: ["base-ui"],
     };
@@ -49,31 +52,36 @@ const registryItem = (name: string): RegistryItem => {
 
 describe("US-MOT-11 the effects gallery", () => {
   it("has a card for each effect, named and grouped as its registry item", () => {
-    expect(galleryEffects.map((effect) => effect.name)).toEqual([
-      "pulli-field",
-      "marquee",
-      "spotlight-card",
-      "text-shimmer",
-      "number-ticker",
-      "typewriter",
-      "kolam-spinner",
-      "kolam-check",
-      "kolam-pattern",
-    ]);
+    expect(galleryEffects.map((effect) => effect.name).sort()).toEqual(
+      readdirSync(uiSrc, { withFileTypes: true })
+        .filter((entry) => entry.isDirectory() && item(entry.name).meta?.family !== undefined)
+        .map((entry) => entry.name),
+    );
     for (const effect of galleryEffects) {
       const declared = item(effect.name);
       expect(effect.title).toBe(declared.title);
       expect(effect.family).toBe(declared.meta?.family);
+      expect(effect.group).toBe(declared.meta?.group);
       expect(effect.description).toMatch(/^[A-Z].+\.$/);
     }
   });
 
-  it("opens the effect's own page at /effects/<name>, which has its install command", () => {
-    expect(effectHref("marquee")).toBe("/effects/marquee");
-    for (const effect of galleryEffects) {
-      expect(effectHref(effect.name)).toBe(`/effects/${effect.name}`);
-      expect(itemPageUrl(item(effect.name))).toBe(`/effects/${effect.name}`);
-    }
+  it("opens the item's own page, under Effects, Backgrounds or Interactions by its family", () => {
+    expect(galleryEffects.map(effectHref)).toEqual(
+      expect.arrayContaining([
+        "/backgrounds/pulli-field",
+        "/effects/marquee",
+        "/effects/glow-card",
+        "/effects/text-shimmer",
+        "/effects/number-roll",
+        "/effects/typewriter",
+        "/interactions/kolam-spinner",
+        "/interactions/kolam-check",
+        "/interactions/kolam-pattern",
+      ]),
+    );
+    for (const effect of galleryEffects)
+      expect(itemPageUrl(item(effect.name))).toBe(effectHref(effect));
     expect(itemPageUrl(item("button"))).toBe("/docs/components/button");
   });
 
@@ -91,21 +99,40 @@ describe("US-MOT-11 the effects gallery", () => {
   });
 
   it("lists the effects, not the components, in an effect page's menu, by family", () => {
-    const groups = familyNavGroups(pages);
+    const groups = familyNavGroups(pages, "effects");
     expect(groups.map((group) => group.label)).toEqual([
       "Text",
-      "Backgrounds",
       "Cards",
       "Carousels",
-      "Feedback",
+      "Scroll",
+      "Pointer",
+      "Navigation",
+      "Showpieces",
     ]);
-    expect(groups.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
+    const everywhere = (["effects", "backgrounds", "interactions"] as const).flatMap((page) =>
+      familyNavGroups(pages, page),
+    );
+    expect(everywhere.flatMap((group) => group.items.map((i) => i.name)).sort()).toEqual(
       galleryEffects.map((effect) => effect.name).sort(),
     );
     expect(groups[0]?.items.map((i) => i.title)).toEqual([
-      "Number ticker",
+      "Colour flow text",
+      "Flap board",
+      "Focus text",
+      "Kolam underline",
+      "Layered text",
+      "Number roll",
+      "Scroll text reveal",
+      "Split reveal",
+      "Text along path",
+      "Text decode",
+      "Text drop",
+      "Text ring",
       "Text shimmer",
+      "Text trace",
       "Typewriter",
+      "Variable text",
+      "Word cycle",
     ]);
   });
 

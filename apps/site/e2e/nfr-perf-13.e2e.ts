@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 
-// NFR-PERF-13: the looks showcase in the Glass look with Liquid glass, the moving highlight and an
+// NFR-PERF-13: the looks showcase in the Glass look with Glass refraction, the moving highlight and an
 // animated WebGL background on (a chrome header, an open overlay, a floating player, glass cards)
 // keeps scrolling and opening a dialog at 50 fps or more, with INP at 200 ms or under. Chromium
 // only, as refraction is. A warm-up run fills caches and compiles the page's code, then the median
@@ -148,7 +148,7 @@ async function measure(browser: Browser): Promise<Run> {
   return result;
 }
 
-test.describe("NFR-PERF-13 the looks showcase with liquid glass, specular and an animated background @perf", () => {
+test.describe("NFR-PERF-13 the looks showcase with glass refraction, specular and an animated background @perf", () => {
   test("scrolling and opening a dialog stay at 50 fps or more, with INP at 200 ms or under", async ({
     browser,
     browserName,

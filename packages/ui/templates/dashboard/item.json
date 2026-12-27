@@ -1,0 +1,25 @@
+{
+  "name": "dashboard",
+  "kind": "template",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Dashboard",
+  "summary": "An app frame with an overview, settings and pages ready to fill in.",
+  "uses": [
+    "app-links",
+    "button",
+    "dashboard-01",
+    "empty-state",
+    "icon",
+    "settings-01",
+    "sidebar-02",
+    "theme-provider"
+  ],
+  "meta": {
+    "category": "dashboards",
+    "stack": ["Next.js", "Vite", "Tailwind 4"],
+    "thumbnail": "/thumbnails/templates/dashboard.svg",
+    "updatedAt": "2026-12-23",
+    "keywords": ["dashboard", "admin", "analytics", "overview", "settings", "sidebar"]
+  }
+}

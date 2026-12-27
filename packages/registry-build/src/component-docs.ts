@@ -2,6 +2,7 @@ import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { tokens } from "@kolamui/tokens";
 import ts from "typescript";
+import { engineFiles } from "./engine-files.ts";
 import { type BuiltOnLibrary, librariesFor } from "./libraries.ts";
 import { readPackageMajors } from "./library-versions.ts";
 
@@ -45,10 +46,12 @@ export interface ComponentDoc {
   /** The component index category; items without one get a page but no index card. */
   category?: string;
   /**
-   * The effect family (text, backgrounds, cards, carousels). An item with one is an effect: its
+   * The effect family, such as `text` or `backgrounds`. An item with one is an effect: its
    * page sits with the effects, not the components.
    */
   family?: string;
+  /** For a background: its group, such as `dots-grids`. */
+  group?: string;
   /** For an effect: its tags, such as `3d` or `pointer`. */
   tags?: string[];
   /** For an effect: what it shows with reduced motion, as one sentence. */
@@ -100,7 +103,7 @@ const motionTokenNames = new Set(
   ].map((token) => `--${token.name}`),
 );
 
-const momentNames = ["enter", "exit", "press", "indicator", "expand"];
+const momentNames = ["enter", "exit", "press", "indicator", "expand", "drag", "progress", "hover"];
 
 /** The moments an item.json lists, naming each token or moment that isn't one. */
 function readMoments(
@@ -164,6 +167,7 @@ interface ItemJson {
   meta?: {
     category?: string;
     family?: string;
+    group?: string;
     tags?: string[];
     reducedMotion?: string;
     keywords?: string[];
@@ -187,7 +191,10 @@ export function exampleTitle(slug: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-/** Props every component takes that the table leaves out. */
+/**
+ * Props every component takes that the table leaves out. A `style` of a component's own, such as
+ * `"powder" | "petals"`, is in it.
+ */
 const omittedProps = new Set(["children", "className", "style", "ref", "key"]);
 
 /**
@@ -237,7 +244,7 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
     const dir = path.join(uiSrc, name);
     if (!(await stat(dir)).isDirectory()) continue;
     const item = JSON.parse(await readFile(path.join(dir, "item.json"), "utf8")) as ItemJson;
-    if (item.kind !== "component") continue;
+    if (item.kind !== "component" && item.kind !== "hook") continue;
     folders.push({ name, dir, item, files: (await readdir(dir)).sort() });
   }
 
@@ -254,8 +261,9 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
   const docs: ComponentDoc[] = [];
   for (const { name, dir, item, files } of folders) {
     const examples = await readExamples(name, dir, files, item, problems);
+    const hook = item.kind === "hook";
     const hasRadix = files.includes("radix.tsx");
-    const singleFile = files.includes(`${name}.tsx`);
+    const singleFile = hook || files.includes(`${name}.tsx`);
     const primitives: Primitive[] = hasRadix || singleFile ? ["base-ui", "radix"] : ["base-ui"];
     const summary = item.summary?.trim() ?? "";
     const accessibility = (item.accessibility ?? []).map((note) => note.trim()).filter(Boolean);
@@ -275,7 +283,10 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       keywords: item.meta?.keywords ?? [],
       primitives,
       uses: [...(item.uses ?? [])].sort(),
-      files: [`components/ui/${name}.tsx`],
+      files: [
+        hook ? `hooks/${name}.ts` : `components/ui/${name}.tsx`,
+        ...engineFiles(files, name).map((file) => `components/ui/${file}`),
+      ],
       libraries: librariesFor(
         [...(item.packages ?? []), ...Object.values(item.primitivePackages ?? {}).flat()],
         majors,
@@ -284,13 +295,14 @@ export async function readComponentDocs(uiSrc: string): Promise<ComponentDoc[]> 
       props: readProps(program, uiRoot, name, item.title, dir, files),
       examples: examples.map((example) => ({
         ...example,
-        source: exampleSource(example.raw, name, primitives.includes("radix")),
+        source: exampleSource(example.raw, name, primitives.includes("radix"), hook),
       })),
       accessibility,
       primitiveDocs: await readPrimitiveDocs(name, dir, files),
     };
     if (item.meta?.category) doc.category = item.meta.category;
     if (item.meta?.family) doc.family = item.meta.family;
+    if (item.meta?.group) doc.group = item.meta.group;
     if (item.meta?.tags) doc.tags = item.meta.tags;
     if (item.meta?.reducedMotion) doc.reducedMotion = item.meta.reducedMotion;
     if (item.meta?.demo) doc.demo = item.meta.demo;
@@ -432,9 +444,10 @@ export function exampleSource(
   raw: string,
   name: string,
   radix: boolean,
+  hook = false,
 ): ComponentExample["source"] {
   const base = raw
-    .replace(/from "\.\/?"/g, `from "@/components/ui/${name}"`)
+    .replace(/from "\.\/?"/g, `from "@/${hook ? "hooks" : "components/ui"}/${name}"`)
     .replace(/from "\.\.\/\.\.\/lib\/([a-z0-9-]+)\/[a-z0-9-]+"/g, 'from "@/lib/$1"')
     .replace(/from "\.\.\/\.\.\/demo\/icons"/g, 'from "@/components/icons"')
     .replace(/from "\.\.\/([a-z0-9-]+)"/g, 'from "@/components/ui/$1"');
@@ -527,7 +540,8 @@ function readProps(
   files: string[],
 ): ComponentProp[] {
   const checker = program.getTypeChecker();
-  const typeName = `${pascal(name)}Props`;
+  // A component's props, or a hook's options.
+  const typeNames = [`${pascal(name)}Props`, `${pascal(name)}Options`];
   const candidates = ["styles.ts", `${name}.tsx`, "base-ui.tsx"]
     .filter((file) => files.includes(file))
     .map((file) => program.getSourceFile(path.join(dir, file)))
@@ -538,7 +552,7 @@ function readProps(
     for (const statement of file.statements) {
       if (
         (ts.isInterfaceDeclaration(statement) || ts.isTypeAliasDeclaration(statement)) &&
-        statement.name.text === typeName
+        typeNames.includes(statement.name.text)
       ) {
         declaration = statement;
         break;
@@ -552,9 +566,13 @@ function readProps(
   const type = checker.getTypeAtLocation(declaration.name);
   const props: ComponentProp[] = [];
   for (const symbol of checker.getPropertiesOfType(type)) {
-    if (omittedProps.has(symbol.name)) continue;
     const member = symbol.declarations?.[0];
     if (!member) continue;
+    const ownStyle =
+      symbol.name === "style" &&
+      ts.isPropertySignature(member) &&
+      !/CSSProperties/.test(member.type?.getText() ?? "");
+    if (omittedProps.has(symbol.name) && !ownStyle) continue;
     const file = member.getSourceFile().fileName;
     if (!path.resolve(file).startsWith(uiRoot) || file.includes("node_modules")) continue;
     const typeText =
@@ -604,25 +622,45 @@ function variantDefaults(files: readonly ts.SourceFile[]): Record<string, string
   return found;
 }
 
-/** Defaults written in the component's own parameter list: `({ adaptive = "auto" })`. */
+/**
+ * Defaults written in the component's own parameter list, `({ adaptive = "auto" })`, or, for an
+ * effect with named presets, where it takes its props apart:
+ * `const { speed = "normal" } = withPreset(props, marqueePresets);`.
+ */
 function destructuredDefaults(
   files: readonly ts.SourceFile[],
   name: string,
 ): Record<string, string> {
   const component = pascal(name);
   const found: Record<string, string> = {};
-  const read = (parameter: ts.ParameterDeclaration | undefined) => {
-    if (!parameter || !ts.isObjectBindingPattern(parameter.name)) return;
-    for (const element of parameter.name.elements) {
+  const read = (parts: ts.BindingName | undefined) => {
+    if (!parts || !ts.isObjectBindingPattern(parts)) return;
+    for (const element of parts.elements) {
       if (!element.initializer) continue;
       const key = (element.propertyName ?? element.name).getText();
       found[key] = element.initializer.getText();
     }
   };
+  const readFunction = (fn: ts.FunctionDeclaration | ts.ArrowFunction | ts.FunctionExpression) => {
+    read(fn.parameters[0]?.name);
+    if (!fn.body || !ts.isBlock(fn.body)) return;
+    for (const statement of fn.body.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const { name: parts, initializer } of statement.declarationList.declarations) {
+        if (
+          initializer &&
+          ts.isCallExpression(initializer) &&
+          initializer.expression.getText() === "withPreset"
+        ) {
+          read(parts);
+        }
+      }
+    }
+  };
   for (const file of files) {
     for (const statement of file.statements) {
       if (ts.isFunctionDeclaration(statement) && statement.name?.text === component) {
-        read(statement.parameters[0]);
+        readFunction(statement);
       }
       if (ts.isVariableStatement(statement)) {
         for (const declaration of statement.declarationList.declarations) {
@@ -630,7 +668,7 @@ function destructuredDefaults(
           const init = declaration.initializer;
           const fn = ts.isCallExpression(init) ? init.arguments[0] : init;
           if (fn && (ts.isArrowFunction(fn) || ts.isFunctionExpression(fn))) {
-            read(fn.parameters[0]);
+            readFunction(fn);
           }
         }
       }

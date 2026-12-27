@@ -268,6 +268,29 @@ export const choicesAndPickers: Record<string, () => ReactNode> = {
       </span>
     </div>
   ),
+  rating: () => (
+    <div className="absolute start-6 top-14 flex flex-col gap-2">
+      <span className="font-medium text-xs">Rate this course</span>
+      <div className="flex items-center gap-1">
+        {[1, 2, 3, 4, 5].map((star) => (
+          <svg
+            key={star}
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            className={`${anim} size-6 fill-current ${
+              star <= 3
+                ? "text-warning"
+                : star === 4
+                  ? "text-muted-foreground/40 thumb-on:-translate-y-0.5 thumb-on:text-warning"
+                  : "text-muted-foreground/40"
+            }`}
+          >
+            <path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5L2.6 9.3l6.5-.9z" />
+          </svg>
+        ))}
+      </div>
+    </div>
+  ),
   switch: () => (
     <Panel className="start-4 top-5 -end-6">
       <div className="flex items-center justify-between border-border border-b px-3 py-2.5 pe-10">

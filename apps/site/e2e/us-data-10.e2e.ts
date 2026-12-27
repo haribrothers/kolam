@@ -31,7 +31,7 @@ test.describe("US-DATA-10 Explore the revenue area chart by hover and keyboard",
     await expect(headline(block)).toHaveText("$38,200");
     await expect(sublabel(block)).toHaveText("Aug 2026");
     await expect(chart.locator(".recharts-reference-line")).toHaveCount(1);
-    await page.mouse.move(box.x + box.width / 2, box.y - 200);
+    await headline(block).hover();
     await expect(headline(block)).toHaveText("$52,480");
     await expect(sublabel(block)).toHaveText("vs last year");
   });

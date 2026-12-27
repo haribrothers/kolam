@@ -6,91 +6,202 @@ import type { ComponentType } from "react";
 import { AccordionDemo } from "./accordion/accordion.demo";
 import { AlertDemo } from "./alert/alert.demo";
 import { AlertDialogDemo } from "./alert-dialog/alert-dialog.demo";
+import { ArcInputDemo } from "./arc-input/arc-input.demo";
 import { AspectRatioDemo } from "./aspect-ratio/aspect-ratio.demo";
+import { AthangudiTilesDemo } from "./athangudi-tiles/athangudi-tiles.demo";
 import { AttachmentDemo } from "./attachment/attachment.demo";
 import { AutocompleteDemo } from "./autocomplete/autocomplete.demo";
 import { AvatarDemo } from "./avatar/avatar.demo";
 import { BadgeDemo } from "./badge/badge.demo";
+import { BadgeSwingDemo } from "./badge-swing/badge-swing.demo";
 import { BarListDemo } from "./bar-list/bar-list.demo";
+import { BeamLinesDemo } from "./beam-lines/beam-lines.demo";
+import { BlockPrintDemo } from "./block-print/block-print.demo";
 import { BreadcrumbDemo } from "./breadcrumb/breadcrumb.demo";
 import { BubbleDemo } from "./bubble/bubble.demo";
 import { ButtonDemo } from "./button/button.demo";
 import { ButtonGroupDemo } from "./button-group/button-group.demo";
 import { CalendarDemo } from "./calendar/calendar.demo";
 import { CardDemo } from "./card/card.demo";
+import { CardDeckDemo } from "./card-deck/card-deck.demo";
+import { CardPeelDemo } from "./card-peel/card-peel.demo";
+import { CardShuffleDemo } from "./card-shuffle/card-shuffle.demo";
+import { CardToDialogDemo } from "./card-to-dialog/card-to-dialog.demo";
 import { CarouselDemo } from "./carousel/carousel.demo";
 import { ChartDemo } from "./chart/chart.demo";
 import { CheckboxDemo } from "./checkbox/checkbox.demo";
 import { CodeBlockDemo } from "./code-block/code-block.demo";
 import { CollapsibleDemo } from "./collapsible/collapsible.demo";
 import { ColorPickerDemo } from "./color-picker/color-picker.demo";
+import { ColourFlowTextDemo } from "./colour-flow-text/colour-flow-text.demo";
+import { ColourWashDemo } from "./colour-wash/colour-wash.demo";
 import { ComboboxDemo } from "./combobox/combobox.demo";
 import { CommandPaletteDemo } from "./command-palette/command-palette.demo";
 import { ContextMenuDemo } from "./context-menu/context-menu.demo";
+import { ContourLinesDemo } from "./contour-lines/contour-lines.demo";
 import { CopyButtonDemo } from "./copy-button/copy-button.demo";
+import { CoverRailDemo } from "./cover-rail/cover-rail.demo";
 import { DataTableDemo } from "./data-table/data-table.demo";
 import { DatePickerDemo } from "./date-picker/date-picker.demo";
 import { DateRangePickerDemo } from "./date-range-picker/date-range-picker.demo";
+import { DawnGlowDemo } from "./dawn-glow/dawn-glow.demo";
+import { DawnRaysDemo } from "./dawn-rays/dawn-rays.demo";
+import { DaySkyDemo } from "./day-sky/day-sky.demo";
+import { DepthRailDemo } from "./depth-rail/depth-rail.demo";
+import { DialDemo } from "./dial/dial.demo";
 import { DialogDemo } from "./dialog/dialog.demo";
 import { DirectionDemo } from "./direction/direction.demo";
+import { DismissEffectDemo } from "./dismiss-effect/dismiss-effect.demo";
+import { DiyaLightsDemo } from "./diya-lights/diya-lights.demo";
 import { DrawerDemo } from "./drawer/drawer.demo";
 import { DropdownMenuDemo } from "./dropdown-menu/dropdown-menu.demo";
+import { EdgeGlowDemo } from "./edge-glow/edge-glow.demo";
+import { EdgeTraceDemo } from "./edge-trace/edge-trace.demo";
+import { EmberFieldDemo } from "./ember-field/ember-field.demo";
 import { EmptyStateDemo } from "./empty-state/empty-state.demo";
+import { ExpandingRowDemo } from "./expanding-row/expanding-row.demo";
+import { FabricFlowDemo } from "./fabric-flow/fabric-flow.demo";
 import { FieldDemo } from "./field/field.demo";
 import { FileUploadDemo } from "./file-upload/file-upload.demo";
+import { FlapBoardDemo } from "./flap-board/flap-board.demo";
+import { FlipCardDemo } from "./flip-card/flip-card.demo";
+import { FluidDemo } from "./fluid/fluid.demo";
+import { FocusGridDemo } from "./focus-grid/focus-grid.demo";
+import { FocusTextDemo } from "./focus-text/focus-text.demo";
+import { FoilCardDemo } from "./foil-card/foil-card.demo";
+import { FolderOpenDemo } from "./folder-open/folder-open.demo";
+import { GlowCardDemo } from "./glow-card/glow-card.demo";
+import { GlowOrbDemo } from "./glow-orb/glow-orb.demo";
+import { GlyphFieldDemo } from "./glyph-field/glyph-field.demo";
+import { GrainDemo } from "./grain/grain.demo";
+import { HelixGalleryDemo } from "./helix-gallery/helix-gallery.demo";
+import { HideOnScrollDemo } from "./hide-on-scroll/hide-on-scroll.demo";
+import { HoldToConfirmDemo } from "./hold-to-confirm/hold-to-confirm.demo";
+import { HorizontalScrollDemo } from "./horizontal-scroll/horizontal-scroll.demo";
 import { HoverCardDemo } from "./hover-card/hover-card.demo";
 import { IconDemo } from "./icon/icon.demo";
+import { IconToggleDemo } from "./icon-toggle/icon-toggle.demo";
+import { IkatBandsDemo } from "./ikat-bands/ikat-bands.demo";
 import { IllustrationDemo } from "./illustration/illustration.demo";
+import { ImageMorphDemo } from "./image-morph/image-morph.demo";
+import { ImageRippleDemo } from "./image-ripple/image-ripple.demo";
 import { InputDemo } from "./input/input.demo";
 import { InputGroupDemo } from "./input-group/input-group.demo";
 import { InputOtpDemo } from "./input-otp/input-otp.demo";
+import { InteractiveGridDemo } from "./interactive-grid/interactive-grid.demo";
+import { IsometricCubesDemo } from "./isometric-cubes/isometric-cubes.demo";
 import { ItemDemo } from "./item/item.demo";
+import { JaliLightDemo } from "./jali-light/jali-light.demo";
 import { KbdDemo } from "./kbd/kbd.demo";
+import { Kolam3dDemo } from "./kolam-3d/kolam-3d.demo";
+import { KolamBorderDemo } from "./kolam-border/kolam-border.demo";
 import { KolamCheckDemo } from "./kolam-check/kolam-check.demo";
+import { KolamFlowDemo } from "./kolam-flow/kolam-flow.demo";
 import { KolamPatternDemo } from "./kolam-pattern/kolam-pattern.demo";
 import { KolamSpinnerDemo } from "./kolam-spinner/kolam-spinner.demo";
+import { KolamStatusDemo } from "./kolam-status/kolam-status.demo";
+import { KolamTilesDemo } from "./kolam-tiles/kolam-tiles.demo";
+import { KolamUnderlineDemo } from "./kolam-underline/kolam-underline.demo";
 import { LabelDemo } from "./label/label.demo";
+import { LampRingsDemo } from "./lamp-rings/lamp-rings.demo";
+import { LayeredTextDemo } from "./layered-text/layered-text.demo";
+import { LightCorridorDemo } from "./light-corridor/light-corridor.demo";
+import { LightPourDemo } from "./light-pour/light-pour.demo";
+import { LogoLightDemo } from "./logo-light/logo-light.demo";
+import { LoomWeaveDemo } from "./loom-weave/loom-weave.demo";
+import { MagnifyBarDemo } from "./magnify-bar/magnify-bar.demo";
 import { MarkerDemo } from "./marker/marker.demo";
 import { MarqueeDemo } from "./marquee/marquee.demo";
+import { MarqueeMenuDemo } from "./marquee-menu/marquee-menu.demo";
+import { MarqueeWallDemo } from "./marquee-wall/marquee-wall.demo";
+import { MasonryGridDemo } from "./masonry-grid/masonry-grid.demo";
+import { MenuOverlayDemo } from "./menu-overlay/menu-overlay.demo";
 import { MenubarDemo } from "./menubar/menubar.demo";
 import { MessageDemo } from "./message/message.demo";
 import { MessageScrollerDemo } from "./message-scroller/message-scroller.demo";
 import { MeterDemo } from "./meter/meter.demo";
+import { ModelStageDemo } from "./model-stage/model-stage.demo";
+import { MonsoonBoltDemo } from "./monsoon-bolt/monsoon-bolt.demo";
 import { NativeSelectDemo } from "./native-select/native-select.demo";
+import { NavPillDemo } from "./nav-pill/nav-pill.demo";
 import { NavigationMenuDemo } from "./navigation-menu/navigation-menu.demo";
 import { NumberFieldDemo } from "./number-field/number-field.demo";
-import { NumberTickerDemo } from "./number-ticker/number-ticker.demo";
+import { NumberRollDemo } from "./number-roll/number-roll.demo";
+import { OrbitDemo } from "./orbit/orbit.demo";
 import { PaginationDemo } from "./pagination/pagination.demo";
+import { ParticleMorphDemo } from "./particle-morph/particle-morph.demo";
+import { PatternDemo } from "./pattern/pattern.demo";
+import { PerspectiveGridDemo } from "./perspective-grid/perspective-grid.demo";
+import { PetalBurstDemo } from "./petal-burst/petal-burst.demo";
+import { PetalDriftDemo } from "./petal-drift/petal-drift.demo";
 import { PhoneInputDemo } from "./phone-input/phone-input.demo";
 import { PlaceholderDemo } from "./placeholder/placeholder.demo";
 import { PopoverDemo } from "./popover/popover.demo";
+import { PosterTwistDemo } from "./poster-twist/poster-twist.demo";
+import { PowderDriftDemo } from "./powder-drift/powder-drift.demo";
 import { ProgressDemo } from "./progress/progress.demo";
 import { PromptInputDemo } from "./prompt-input/prompt-input.demo";
 import { PulliFieldDemo } from "./pulli-field/pulli-field.demo";
+import { PulliGlobeDemo } from "./pulli-globe/pulli-globe.demo";
+import { PulliLoaderDemo } from "./pulli-loader/pulli-loader.demo";
+import { PulliNetworkDemo } from "./pulli-network/pulli-network.demo";
+import { PulliReliefDemo } from "./pulli-relief/pulli-relief.demo";
+import { PulliRevealDemo } from "./pulli-reveal/pulli-reveal.demo";
+import { PulliTrailDemo } from "./pulli-trail/pulli-trail.demo";
 import { QuestionnaireDemo } from "./questionnaire/questionnaire.demo";
 import { RadioGroupDemo } from "./radio-group/radio-group.demo";
+import { RainRipplesDemo } from "./rain-ripples/rain-ripples.demo";
+import { RangoliBloomDemo } from "./rangoli-bloom/rangoli-bloom.demo";
+import { RangoliMandalaDemo } from "./rangoli-mandala/rangoli-mandala.demo";
+import { RatingDemo } from "./rating/rating.demo";
 import { RecurrenceEditorDemo } from "./recurrence-editor/recurrence-editor.demo";
+import { ReliefTilesDemo } from "./relief-tiles/relief-tiles.demo";
 import { ResizableDemo } from "./resizable/resizable.demo";
+import { RingCarouselDemo } from "./ring-carousel/ring-carousel.demo";
+import { RippleLinesDemo } from "./ripple-lines/ripple-lines.demo";
+import { ScanSweepDemo } from "./scan-sweep/scan-sweep.demo";
 import { ScrollAreaDemo } from "./scroll-area/scroll-area.demo";
+import { ScrollCardsDemo } from "./scroll-cards/scroll-cards.demo";
+import { ScrollGrowDemo } from "./scroll-grow/scroll-grow.demo";
+import { ScrollProgressDemo } from "./scroll-progress/scroll-progress.demo";
+import { ScrollTextRevealDemo } from "./scroll-text-reveal/scroll-text-reveal.demo";
+import { ScrollTiltDemo } from "./scroll-tilt/scroll-tilt.demo";
+import { SecretRevealDemo } from "./secret-reveal/secret-reveal.demo";
 import { SegmentedControlDemo } from "./segmented-control/segmented-control.demo";
 import { SelectDemo } from "./select/select.demo";
+import { SendFlightDemo } from "./send-flight/send-flight.demo";
 import { SeparatorDemo } from "./separator/separator.demo";
 import { SheetDemo } from "./sheet/sheet.demo";
+import { SideHoverDemo } from "./side-hover/side-hover.demo";
 import { SidebarDemo } from "./sidebar/sidebar.demo";
+import { SikkuWeaveDemo } from "./sikku-weave/sikku-weave.demo";
 import { SkeletonDemo } from "./skeleton/skeleton.demo";
+import { SlideToConfirmDemo } from "./slide-to-confirm/slide-to-confirm.demo";
 import { SliderDemo } from "./slider/slider.demo";
 import { SortableDemo } from "./sortable/sortable.demo";
+import { SpectrumDemo } from "./spectrum/spectrum.demo";
+import { SphereGalleryDemo } from "./sphere-gallery/sphere-gallery.demo";
 import { SpinnerDemo } from "./spinner/spinner.demo";
-import { SpotlightCardDemo } from "./spotlight-card/spotlight-card.demo";
+import { SplitRevealDemo } from "./split-reveal/split-reveal.demo";
+import { StarKolamDemo } from "./star-kolam/star-kolam.demo";
+import { StarStreaksDemo } from "./star-streaks/star-streaks.demo";
 import { StatCardDemo } from "./stat-card/stat-card.demo";
 import { StepperDemo } from "./stepper/stepper.demo";
+import { StickyRevealDemo } from "./sticky-reveal/sticky-reveal.demo";
+import { SwipeActionsDemo } from "./swipe-actions/swipe-actions.demo";
 import { SwitchDemo } from "./switch/switch.demo";
 import { TableDemo } from "./table/table.demo";
 import { TabsDemo } from "./tabs/tabs.demo";
 import { TagsInputDemo } from "./tags-input/tags-input.demo";
+import { TextAlongPathDemo } from "./text-along-path/text-along-path.demo";
+import { TextDecodeDemo } from "./text-decode/text-decode.demo";
+import { TextDropDemo } from "./text-drop/text-drop.demo";
+import { TextRingDemo } from "./text-ring/text-ring.demo";
 import { TextShimmerDemo } from "./text-shimmer/text-shimmer.demo";
+import { TextTraceDemo } from "./text-trace/text-trace.demo";
 import { TextareaDemo } from "./textarea/textarea.demo";
 import { ThemeProviderDemo } from "./theme-provider/theme-provider.demo";
+import { TiltCardDemo } from "./tilt-card/tilt-card.demo";
 import { TimePickerDemo } from "./time-picker/time-picker.demo";
 import { TimeZoneSelectDemo } from "./time-zone-select/time-zone-select.demo";
 import { ToastDemo } from "./toast/toast.demo";
@@ -102,97 +213,214 @@ import { TraceDemo } from "./trace/trace.demo";
 import { TreeViewDemo } from "./tree-view/tree-view.demo";
 import { TypewriterDemo } from "./typewriter/typewriter.demo";
 import { TypographyDemo } from "./typography/typography.demo";
+import { UndoActionDemo } from "./undo-action/undo-action.demo";
+import { VariableTextDemo } from "./variable-text/variable-text.demo";
+import { WheelPickerDemo } from "./wheel-picker/wheel-picker.demo";
+import { WordCycleDemo } from "./word-cycle/word-cycle.demo";
+import { ZariBandsDemo } from "./zari-bands/zari-bands.demo";
+import { ZoomLensDemo } from "./zoom-lens/zoom-lens.demo";
 
 /** Every component demo, by registry item name. Previews and accessibility checks read this. */
 export const demos: Readonly<Record<string, ComponentType>> = {
   accordion: AccordionDemo,
   alert: AlertDemo,
   "alert-dialog": AlertDialogDemo,
+  "arc-input": ArcInputDemo,
   "aspect-ratio": AspectRatioDemo,
+  "athangudi-tiles": AthangudiTilesDemo,
   attachment: AttachmentDemo,
   autocomplete: AutocompleteDemo,
   avatar: AvatarDemo,
   badge: BadgeDemo,
+  "badge-swing": BadgeSwingDemo,
   "bar-list": BarListDemo,
+  "beam-lines": BeamLinesDemo,
+  "block-print": BlockPrintDemo,
   breadcrumb: BreadcrumbDemo,
   bubble: BubbleDemo,
   button: ButtonDemo,
   "button-group": ButtonGroupDemo,
   calendar: CalendarDemo,
   card: CardDemo,
+  "card-deck": CardDeckDemo,
+  "card-peel": CardPeelDemo,
+  "card-shuffle": CardShuffleDemo,
+  "card-to-dialog": CardToDialogDemo,
   carousel: CarouselDemo,
   chart: ChartDemo,
   checkbox: CheckboxDemo,
   "code-block": CodeBlockDemo,
   collapsible: CollapsibleDemo,
   "color-picker": ColorPickerDemo,
+  "colour-flow-text": ColourFlowTextDemo,
+  "colour-wash": ColourWashDemo,
   combobox: ComboboxDemo,
   "command-palette": CommandPaletteDemo,
   "context-menu": ContextMenuDemo,
+  "contour-lines": ContourLinesDemo,
   "copy-button": CopyButtonDemo,
+  "cover-rail": CoverRailDemo,
   "data-table": DataTableDemo,
   "date-picker": DatePickerDemo,
   "date-range-picker": DateRangePickerDemo,
+  "dawn-glow": DawnGlowDemo,
+  "dawn-rays": DawnRaysDemo,
+  "day-sky": DaySkyDemo,
+  "depth-rail": DepthRailDemo,
+  dial: DialDemo,
   dialog: DialogDemo,
   direction: DirectionDemo,
+  "dismiss-effect": DismissEffectDemo,
+  "diya-lights": DiyaLightsDemo,
   drawer: DrawerDemo,
   "dropdown-menu": DropdownMenuDemo,
+  "edge-glow": EdgeGlowDemo,
+  "edge-trace": EdgeTraceDemo,
+  "ember-field": EmberFieldDemo,
   "empty-state": EmptyStateDemo,
+  "expanding-row": ExpandingRowDemo,
+  "fabric-flow": FabricFlowDemo,
   field: FieldDemo,
   "file-upload": FileUploadDemo,
+  "flap-board": FlapBoardDemo,
+  "flip-card": FlipCardDemo,
+  fluid: FluidDemo,
+  "focus-grid": FocusGridDemo,
+  "focus-text": FocusTextDemo,
+  "foil-card": FoilCardDemo,
+  "folder-open": FolderOpenDemo,
+  "glow-card": GlowCardDemo,
+  "glow-orb": GlowOrbDemo,
+  "glyph-field": GlyphFieldDemo,
+  grain: GrainDemo,
+  "helix-gallery": HelixGalleryDemo,
+  "hide-on-scroll": HideOnScrollDemo,
+  "hold-to-confirm": HoldToConfirmDemo,
+  "horizontal-scroll": HorizontalScrollDemo,
   "hover-card": HoverCardDemo,
   icon: IconDemo,
+  "icon-toggle": IconToggleDemo,
+  "ikat-bands": IkatBandsDemo,
   illustration: IllustrationDemo,
+  "image-morph": ImageMorphDemo,
+  "image-ripple": ImageRippleDemo,
   input: InputDemo,
   "input-group": InputGroupDemo,
   "input-otp": InputOtpDemo,
+  "interactive-grid": InteractiveGridDemo,
+  "isometric-cubes": IsometricCubesDemo,
   item: ItemDemo,
+  "jali-light": JaliLightDemo,
   kbd: KbdDemo,
+  "kolam-3d": Kolam3dDemo,
+  "kolam-border": KolamBorderDemo,
   "kolam-check": KolamCheckDemo,
+  "kolam-flow": KolamFlowDemo,
   "kolam-pattern": KolamPatternDemo,
   "kolam-spinner": KolamSpinnerDemo,
+  "kolam-status": KolamStatusDemo,
+  "kolam-tiles": KolamTilesDemo,
+  "kolam-underline": KolamUnderlineDemo,
   label: LabelDemo,
+  "lamp-rings": LampRingsDemo,
+  "layered-text": LayeredTextDemo,
+  "light-corridor": LightCorridorDemo,
+  "light-pour": LightPourDemo,
+  "logo-light": LogoLightDemo,
+  "loom-weave": LoomWeaveDemo,
+  "magnify-bar": MagnifyBarDemo,
   marker: MarkerDemo,
   marquee: MarqueeDemo,
+  "marquee-menu": MarqueeMenuDemo,
+  "marquee-wall": MarqueeWallDemo,
+  "masonry-grid": MasonryGridDemo,
+  "menu-overlay": MenuOverlayDemo,
   menubar: MenubarDemo,
   message: MessageDemo,
   "message-scroller": MessageScrollerDemo,
   meter: MeterDemo,
+  "model-stage": ModelStageDemo,
+  "monsoon-bolt": MonsoonBoltDemo,
   "native-select": NativeSelectDemo,
+  "nav-pill": NavPillDemo,
   "navigation-menu": NavigationMenuDemo,
   "number-field": NumberFieldDemo,
-  "number-ticker": NumberTickerDemo,
+  "number-roll": NumberRollDemo,
+  orbit: OrbitDemo,
   pagination: PaginationDemo,
+  "particle-morph": ParticleMorphDemo,
+  pattern: PatternDemo,
+  "perspective-grid": PerspectiveGridDemo,
+  "petal-burst": PetalBurstDemo,
+  "petal-drift": PetalDriftDemo,
   "phone-input": PhoneInputDemo,
   placeholder: PlaceholderDemo,
   popover: PopoverDemo,
+  "poster-twist": PosterTwistDemo,
+  "powder-drift": PowderDriftDemo,
   progress: ProgressDemo,
   "prompt-input": PromptInputDemo,
   "pulli-field": PulliFieldDemo,
+  "pulli-globe": PulliGlobeDemo,
+  "pulli-loader": PulliLoaderDemo,
+  "pulli-network": PulliNetworkDemo,
+  "pulli-relief": PulliReliefDemo,
+  "pulli-reveal": PulliRevealDemo,
+  "pulli-trail": PulliTrailDemo,
   questionnaire: QuestionnaireDemo,
   "radio-group": RadioGroupDemo,
+  "rain-ripples": RainRipplesDemo,
+  "rangoli-bloom": RangoliBloomDemo,
+  "rangoli-mandala": RangoliMandalaDemo,
+  rating: RatingDemo,
   "recurrence-editor": RecurrenceEditorDemo,
+  "relief-tiles": ReliefTilesDemo,
   resizable: ResizableDemo,
+  "ring-carousel": RingCarouselDemo,
+  "ripple-lines": RippleLinesDemo,
+  "scan-sweep": ScanSweepDemo,
   "scroll-area": ScrollAreaDemo,
+  "scroll-cards": ScrollCardsDemo,
+  "scroll-grow": ScrollGrowDemo,
+  "scroll-progress": ScrollProgressDemo,
+  "scroll-text-reveal": ScrollTextRevealDemo,
+  "scroll-tilt": ScrollTiltDemo,
+  "secret-reveal": SecretRevealDemo,
   "segmented-control": SegmentedControlDemo,
   select: SelectDemo,
+  "send-flight": SendFlightDemo,
   separator: SeparatorDemo,
   sheet: SheetDemo,
+  "side-hover": SideHoverDemo,
   sidebar: SidebarDemo,
+  "sikku-weave": SikkuWeaveDemo,
   skeleton: SkeletonDemo,
+  "slide-to-confirm": SlideToConfirmDemo,
   slider: SliderDemo,
   sortable: SortableDemo,
+  spectrum: SpectrumDemo,
+  "sphere-gallery": SphereGalleryDemo,
   spinner: SpinnerDemo,
-  "spotlight-card": SpotlightCardDemo,
+  "split-reveal": SplitRevealDemo,
+  "star-kolam": StarKolamDemo,
+  "star-streaks": StarStreaksDemo,
   "stat-card": StatCardDemo,
   stepper: StepperDemo,
+  "sticky-reveal": StickyRevealDemo,
+  "swipe-actions": SwipeActionsDemo,
   switch: SwitchDemo,
   table: TableDemo,
   tabs: TabsDemo,
   "tags-input": TagsInputDemo,
+  "text-along-path": TextAlongPathDemo,
+  "text-decode": TextDecodeDemo,
+  "text-drop": TextDropDemo,
+  "text-ring": TextRingDemo,
   "text-shimmer": TextShimmerDemo,
+  "text-trace": TextTraceDemo,
   textarea: TextareaDemo,
   "theme-provider": ThemeProviderDemo,
+  "tilt-card": TiltCardDemo,
   "time-picker": TimePickerDemo,
   "time-zone-select": TimeZoneSelectDemo,
   toast: ToastDemo,
@@ -204,4 +432,10 @@ export const demos: Readonly<Record<string, ComponentType>> = {
   "tree-view": TreeViewDemo,
   typewriter: TypewriterDemo,
   typography: TypographyDemo,
+  "undo-action": UndoActionDemo,
+  "variable-text": VariableTextDemo,
+  "wheel-picker": WheelPickerDemo,
+  "word-cycle": WordCycleDemo,
+  "zari-bands": ZariBandsDemo,
+  "zoom-lens": ZoomLensDemo,
 };

@@ -9,7 +9,7 @@ import { readEffectMeta } from "./effect-controls.ts";
 import { writeSourceProject } from "./kolam-items.ts";
 import { addSkillItem } from "./skill-item.ts";
 import { writeThemeItems } from "./theme-items.ts";
-import { writeRegistryFolder } from "./write-output.ts";
+import { writePublicFiles, writeRegistryFolder } from "./write-output.ts";
 
 const repoRoot = fileURLToPath(new URL("../../../", import.meta.url));
 const uiSrc = path.join(repoRoot, "packages/ui/src");
@@ -58,6 +58,8 @@ try {
       strictStatus: true,
     });
     await writeRegistryFolder(build.out, result);
+    // The previews show the photos where an installed item would put them.
+    await writePublicFiles(publicDir, result.items);
     const relative = path.relative(repoRoot, build.out);
     const skipped = result.skipped.length;
     const note =

@@ -29,13 +29,15 @@
     "remark-gfm": "catalog:",
     "shiki": "catalog:",
     "tailwind-variants": "catalog:",
-    "temporal-polyfill": "catalog:"
+    "temporal-polyfill": "catalog:",
+    "three": "catalog:"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "~24.19.4",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@types/three": "catalog:",
     "tailwindcss": "catalog:",
     "typescript": "~5.9.3"
   }

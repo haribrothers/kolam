@@ -4,6 +4,7 @@ import { Radio } from "@base-ui/react/radio";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { createContext, useContext, useId } from "react";
 import {
+  popRadioDot,
   type RadioGroupItemProps,
   type RadioGroupProps,
   radioGroupStyles,
@@ -63,7 +64,7 @@ export function RadioGroupItem({
       data-slot="radio"
       className={styles.root({ className: label ? undefined : className })}
     >
-      <Radio.Indicator className={styles.indicator()} />
+      <Radio.Indicator ref={popRadioDot} className={styles.indicator()} />
     </Radio.Root>
   );
   if (!label) return control;

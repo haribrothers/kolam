@@ -1,0 +1,22 @@
+{
+  "name": "arc-input",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Arc input",
+  "summary": "A text field whose box and text follow a gentle arc, for a welcome screen or a name on a card. The caret and the selection follow the arc where you type. Under 640 px, and with reduced motion, it is a straight field.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["input"],
+  "meta": {
+    "family": "controls",
+    "tags": [],
+    "reducedMotion": "It is a straight field.",
+    "keywords": ["input", "text field", "curved", "arc", "name", "onboarding", "welcome", "form"]
+  },
+  "accessibility": [
+    "It is a real text input named by its label, so typing, selecting, copying and the keyboard all work as in any field.",
+    "The caret stays where you type and the selection shows along the arc; the curved drawing is hidden from screen readers.",
+    "Under 640 px wide, and with reduced motion, it is a plain straight field.",
+    "Its focus ring follows the arc."
+  ]
+}

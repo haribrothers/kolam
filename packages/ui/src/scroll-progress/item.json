@@ -1,0 +1,21 @@
+{
+  "name": "scroll-progress",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scroll progress",
+  "summary": "A thin line along the top or bottom that grows as people read down a page or a box of its own scrolling. It can run through a row of pulli dots that light up one by one.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "scroll",
+    "tags": [],
+    "reducedMotion": "It still follows the scroll, as it shows a position rather than moving by itself.",
+    "keywords": ["reading", "progress bar", "article", "indicator", "page position", "scroll bar"]
+  },
+  "accessibility": [
+    "It is hidden from screen readers, which tell people where they are themselves.",
+    "It takes no clicks and is not a Tab stop, so it never covers what is under it.",
+    "With reduced motion on it still follows the scroll."
+  ]
+}

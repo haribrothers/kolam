@@ -1,0 +1,41 @@
+{
+  "name": "tool-run-view",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Run details",
+  "summary": "Every step an assistant took, with each tool call's input, output and changes, and a gate that asks before it writes: \"Allow once\", \"Allow for this chat\" or \"Deny\".",
+  "uses": [
+    "ai-confirmation",
+    "ai-file-tree",
+    "ai-reasoning",
+    "ai-tool",
+    "badge",
+    "button",
+    "code-block",
+    "icon",
+    "item",
+    "spinner"
+  ],
+  "meta": {
+    "category": "ai",
+    "group": "tools",
+    "preview": "/preview/tool-run-view",
+    "thumbnail": "/thumbnails/blocks/tool-run-view.svg",
+    "breakpoints": [390, 768, 1440],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["ai-confirmation", "ai-tool", "ai-file-tree"],
+    "keywords": [
+      "ai",
+      "agent",
+      "run",
+      "steps",
+      "approval",
+      "human in the loop",
+      "tool call",
+      "diff"
+    ]
+  }
+}

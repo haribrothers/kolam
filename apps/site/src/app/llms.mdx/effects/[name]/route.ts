@@ -1,20 +1,19 @@
 import { notFound } from "next/navigation";
-import { componentMarkdown, effectPageItems } from "@/lib/llms-content";
+import { effectPageItems, libraryItemMarkdown } from "@/lib/llms-content";
 
-// `/effects/<name>.md` is rewritten here (next.config.ts). Every effect page's Markdown is built
-// ahead of time; any other name is a 404.
+// `/effects/<name>.md` is rewritten here (next.config.ts). Every effect page's Markdown is
+// built ahead of time; any other name is a 404.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
-  return (await effectPageItems()).map((item) => ({ name: item.name }));
+  return (await effectPageItems("effects")).map((item) => ({ name: item.name }));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ name: string }> }) {
-  const { name } = await params;
-  const item = (await effectPageItems()).find((effect) => effect.name === name);
-  if (!item) notFound();
-  return new Response(await componentMarkdown(item), {
+  const markdown = await libraryItemMarkdown("effects", (await params).name);
+  if (!markdown) notFound();
+  return new Response(markdown, {
     headers: { "Content-Type": "text/markdown; charset=utf-8" },
   });
 }

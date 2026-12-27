@@ -22,14 +22,15 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       "href",
       "/",
     );
-    // Staging shows Data, Animation, Styling and Graphics before phase 3 ships; Patterns, Studio
-    // and Pricing wait for their phases.
+    // Staging shows the menus before their phases ship. Blocks and Templates share the Patterns
+    // menu; Studio and Pricing wait.
     await expect(mainNav(page).getByRole("link")).toHaveText(["Docs", "Components"]);
     await expect(mainNav(page).getByRole("button")).toHaveText([
       "Data",
       "Animation",
       "Styling",
       "Graphics",
+      "Patterns",
     ]);
     const search = header(page).getByRole("button", { name: /^Search/ });
     await expect(search).toBeVisible();
@@ -100,12 +101,12 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("hides Blocks, Templates, Studio, Pricing and Open Studio until their phases ship", async ({
+  test("hides Templates, Studio, Pricing and Open Studio until their phases ship", async ({
     page,
   }) => {
     for (const path of ["/", "/docs", "/legal/terms"]) {
       await page.goto(path);
-      for (const name of ["Blocks", "Templates", "Studio", "Pricing", "Open Studio"]) {
+      for (const name of ["Templates", "Studio", "Pricing", "Open Studio"]) {
         await expect(header(page).getByRole("link", { name, exact: true })).toHaveCount(0);
       }
     }
@@ -133,6 +134,10 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       ["/motion/fade-up", "Animation"],
       ["/effects", "Animation"],
       ["/effects/marquee", "Animation"],
+      ["/backgrounds", "Animation"],
+      ["/backgrounds/pulli-field", "Animation"],
+      ["/interactions", "Animation"],
+      ["/interactions/ripple", "Animation"],
       ["/themes", "Styling"],
       ["/looks", "Styling"],
       ["/type", "Styling"],
@@ -169,8 +174,8 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await mainNav(page).getByRole("button", { name: "Animation" }).click();
     await page.getByRole("link", { name: /^Motion Presets for/ }).click();
     await expect(page).toHaveURL(/\/motion$/);
-    // The menu closes on the new page; the section tabs move to the group's other page.
-    await expect(page.getByRole("link", { name: /^Effects Text, background/ })).toHaveCount(0);
+    // The menu closes on the new page; the section tabs move to the group's other pages.
+    await expect(page.getByRole("link", { name: /^Effects Text, card/ })).toHaveCount(0);
     await page.getByRole("tab", { name: "Effects" }).click();
     await expect(page).toHaveURL(/\/effects$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Effects");

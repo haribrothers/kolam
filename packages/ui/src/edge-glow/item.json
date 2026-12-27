@@ -1,0 +1,33 @@
+{
+  "name": "edge-glow",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Edge glow",
+  "summary": "Cards whose borders light up nearest the pointer. Turn group on and one light crosses the whole grid, border to border; a click sends a ring of light out to the neighbours. The light can follow an SVG outline, and artwork in the card plays while you are on it.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card"],
+  "meta": {
+    "family": "cards",
+    "tags": ["pointer"],
+    "reducedMotion": "The light stays at the top of the card and comes on at once. Clicks send no ring and the artwork rests.",
+    "keywords": [
+      "border",
+      "edge",
+      "glow",
+      "light",
+      "grid",
+      "features",
+      "pulse",
+      "outline",
+      "svg",
+      "card"
+    ]
+  },
+  "accessibility": [
+    "The light, the ring and the artwork are decorative and hidden from screen readers.",
+    "Keyboard focus on a link or button in the card lights its border and plays its artwork, as hovering does.",
+    "In high contrast the lights are off and the card keeps its own border.",
+    "With reduced motion the light doesn't follow the pointer, and the artwork rests."
+  ]
+}

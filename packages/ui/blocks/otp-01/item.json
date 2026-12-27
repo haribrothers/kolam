@@ -1,0 +1,21 @@
+{
+  "name": "otp-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "One-time code",
+  "summary": "A form for the six-digit code in an email. Pasting fills every cell, and a timer says when a new code can be sent.",
+  "uses": ["button", "icon", "input-otp"],
+  "meta": {
+    "category": "application",
+    "group": "authentication",
+    "preview": "/preview/otp-01",
+    "thumbnail": "/thumbnails/blocks/otp-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["sign-in-01", "sign-up-01"],
+    "keywords": ["otp", "code", "verify", "email", "two-factor", "auth"]
+  }
+}

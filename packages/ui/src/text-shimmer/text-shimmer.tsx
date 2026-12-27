@@ -1,7 +1,10 @@
 "use client";
 
 import { type CSSProperties, type Ref, useRef } from "react";
-import { shareRef, useOnScreen, useStill } from "../../system/effect";
+import { useOnScreen, useStill } from "../../system/effect";
+import { withPreset } from "../../system/preset";
+import { shareRef } from "../../system/share-ref";
+import { textShimmerPresets } from "./presets";
 import {
   type TextShimmerProps,
   textShimmerKeyframes,
@@ -14,14 +17,15 @@ import {
  * text stays readable.
  * It stops off screen and in a hidden tab; with reduced motion the text is plain.
  */
-export function TextShimmer({
-  as: Element = "span",
-  speed = "normal",
-  className,
-  style,
-  ref,
-  ...props
-}: TextShimmerProps) {
+export function TextShimmer(props: TextShimmerProps) {
+  const {
+    as: Element = "span",
+    speed = "normal",
+    className,
+    style,
+    ref,
+    ...rest
+  } = withPreset(props, textShimmerPresets);
   const own = useRef<HTMLElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);
@@ -31,7 +35,7 @@ export function TextShimmer({
         {textShimmerKeyframes}
       </style>
       <Element
-        {...props}
+        {...rest}
         ref={shareRef(own, ref as Ref<HTMLElement>)}
         data-slot="text-shimmer"
         data-still={still ? "" : undefined}

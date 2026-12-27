@@ -1,0 +1,29 @@
+{
+  "name": "petal-burst",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Petal burst",
+  "summary": "A handful of petals in the chart colours and the accent bursts from a point, flutters and falls away within 1.2 seconds, once, when something succeeds.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "feedback",
+    "tags": [],
+    "reducedMotion": "Nothing moves: no petals show.",
+    "keywords": [
+      "confetti",
+      "celebrate",
+      "success",
+      "petals",
+      "flowers",
+      "burst",
+      "party",
+      "effect"
+    ]
+  },
+  "accessibility": [
+    "The petals are decoration and hidden from assistive tech (aria-hidden); announce the success yourself, such as with a toast or a live region.",
+    "A burst plays once, for 1.2 seconds, and never flashes.",
+    "With reduced motion no petals show."
+  ]
+}

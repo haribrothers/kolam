@@ -1,0 +1,22 @@
+{
+  "name": "hide-on-scroll",
+  "kind": "hook",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Hide on scroll",
+  "summary": "A hook that slides an app's header out of the way as the reader scrolls down, and brings it back the moment they scroll up. The header stays while focus or an open menu is inside it.",
+  "packages": ["@kolamui/motion"],
+  "uses": [],
+  "meta": {
+    "family": "navigation",
+    "tags": ["scroll"],
+    "reducedMotion": "The header never hides.",
+    "keywords": ["header", "app bar", "sticky", "scroll", "hide", "reveal", "toolbar", "hook"]
+  },
+  "accessibility": [
+    "The header stays shown while focus is inside it, and comes back when the Tab key reaches it.",
+    "It stays while a menu it opened is still open.",
+    "It is only moved out of view: its links stay in the page for the keyboard and screen readers.",
+    "With reduced motion the header never hides."
+  ]
+}

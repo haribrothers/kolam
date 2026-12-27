@@ -9,6 +9,7 @@ import {
   integrity,
   isKolamError,
   KolamError,
+  packageName,
   readTsconfigPaths,
   selectPackages,
   twoWayConflicts,
@@ -521,7 +522,7 @@ export async function migrateFromShadcn(
     const packages = [
       ...new Set(installed.flatMap(({ entry }) => selectPackages(entry.item, config))),
     ]
-      .filter((name) => !has(name))
+      .filter((spec) => !has(packageName(spec)))
       .sort();
 
     // Everything the run touches, backed up once before anything is written.

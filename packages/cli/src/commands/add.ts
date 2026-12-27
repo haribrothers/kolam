@@ -5,6 +5,7 @@ import { readLock, requireConfig } from "../project/config";
 import { checkStatus, resolveAll } from "../resolve";
 import { runInstall } from "../run-install";
 import { installLookItem } from "./look";
+import { alongside } from "./new-app";
 import { addSkill, skillItemName } from "./skill";
 
 export interface AddOptions {
@@ -28,7 +29,7 @@ export async function add(ctx: Context, options: AddOptions, refs: string[]): Pr
       `Using the registry at ${resolveRegistry({ url: ctx.options.registry, env: ctx.env }).baseUrl}`,
     );
   }
-  const all = await resolveAll(ctx, config, lock, refs);
+  const all = await resolveAll(ctx, config, lock, refs, { newerUses: true });
   for (const entry of all) checkStatus(ctx, config, entry);
   // A look writes the look block, not files.
   const looks = all.filter((entry) => entry.item.kind === "look");
@@ -60,6 +61,12 @@ export async function add(ctx: Context, options: AddOptions, refs: string[]): Pr
       for (const entry of resolved.filter((r) => r.requested && written.has(r))) {
         const count = plans.filter((p) => p.entry === entry).length;
         const deps = resolved.filter((r) => r.neededBy?.id === entry.source.id);
+        if (entry.item.kind === "template") {
+          const others = written.size - resolved.filter((r) => r.requested).length;
+          const own = plans.filter((p) => p.entry === entry && p.status !== "skipped").length;
+          out.ok(`${entry.source.id} — ${own} files${alongside(others)}`);
+          continue;
+        }
         const plus = deps.length
           ? `, plus ${deps.map((d) => `${d.source.id} (needed by ${entry.source.id} ${entry.item.version})`).join(", ")}`
           : "";

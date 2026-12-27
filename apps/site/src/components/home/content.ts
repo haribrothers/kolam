@@ -260,7 +260,7 @@ export const marqueeItems: readonly ShowcaseItem[] = [
   },
   {
     label: "AI chat",
-    href: "/templates/agent-chat-01/preview",
+    href: "/templates/agent-chat/preview",
     thumbnail: "ai-chat",
     kind: "Template",
     phase: 4,

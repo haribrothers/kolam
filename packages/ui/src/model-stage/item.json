@@ -1,0 +1,23 @@
+{
+  "name": "model-stage",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Model stage",
+  "summary": "A 3D model on a stage: framed whatever its size, floating over a soft shadow of its own and lit by one of four rooms drawn in code. It turns slowly, and by hand with a drag that runs on, the arrow keys or buttons.",
+  "packages": ["@kolamui/motion", "tailwind-variants", "three"],
+  "uses": ["button", "icon", "progress", "scene-3d", "stage-light"],
+  "meta": {
+    "family": "showpieces",
+    "tags": ["3d", "webgl", "drag"],
+    "reducedMotion": "Shows the model's poster, or one still picture of it, and nothing turns.",
+    "keywords": ["product", "viewer", "glb", "gltf", "turntable", "rotate", "3d model", "shop"]
+  },
+  "accessibility": [
+    "The stage is one image with the name you give it in `alt`.",
+    "Tab reaches it, where Left and Right turn the model and Up and Down tilt it. The Rotate left and Rotate right buttons do the same.",
+    "While it turns by itself a Pause button shows. It also stops off screen and in a hidden tab.",
+    "A finger that moves up or down scrolls the page, and so does the wheel. Zooming takes two fingers, Ctrl or Cmd, or the Zoom in and Zoom out buttons, and Reset view brings the first view back.",
+    "With reduced motion on, without WebGL2 and when the drawing context is lost, it shows the poster."
+  ]
+}

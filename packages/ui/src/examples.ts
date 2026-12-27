@@ -65,6 +65,8 @@ import { PromptInputCompactDemo } from "./prompt-input/prompt-input.compact.demo
 import { RadioGroupInAFormDemo } from "./radio-group/radio-group.in-a-form.demo";
 import { RadioGroupOptionCardsDemo } from "./radio-group/radio-group.option-cards.demo";
 import { RadioGroupWithDescriptionsDemo } from "./radio-group/radio-group.with-descriptions.demo";
+import { RatingReadOnlyScoresDemo } from "./rating/rating.read-only-scores.demo";
+import { RatingReviewFormDemo } from "./rating/rating.review-form.demo";
 import { SelectControlledDemo } from "./select/select.controlled.demo";
 import { SelectGroupedOptionsDemo } from "./select/select.grouped-options.demo";
 import { SelectInAFormDemo } from "./select/select.in-a-form.demo";
@@ -198,6 +200,10 @@ export const examples: Readonly<Record<string, Readonly<Record<string, Component
     "in-a-form": RadioGroupInAFormDemo,
     "option-cards": RadioGroupOptionCardsDemo,
     "with-descriptions": RadioGroupWithDescriptionsDemo,
+  },
+  rating: {
+    "read-only-scores": RatingReadOnlyScoresDemo,
+    "review-form": RatingReviewFormDemo,
   },
   select: {
     controlled: SelectControlledDemo,

@@ -11,6 +11,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+import { highlightGlide } from "../../system/glide";
 import { Icon } from "../icon";
 import {
   type SelectGroupProps,
@@ -51,6 +52,7 @@ export function Select({
   required,
   name,
   form,
+  autoComplete,
   id,
   open,
   defaultOpen,
@@ -110,6 +112,7 @@ export function Select({
         required={required}
         name={name}
         form={form}
+        autoComplete={autoComplete}
       >
         <RadixSelect.Trigger
           id={id}
@@ -138,7 +141,9 @@ export function Select({
                 "min-w-(--radix-select-trigger-width) max-w-(--radix-select-content-available-width) max-h-(--radix-select-content-available-height)",
             })}
           >
-            <RadixSelect.Viewport className={styles.list()}>{items}</RadixSelect.Viewport>
+            <RadixSelect.Viewport ref={highlightGlide} className={styles.list()}>
+              {items}
+            </RadixSelect.Viewport>
           </RadixSelect.Content>
         </RadixSelect.Portal>
       </RadixSelect.Root>

@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { shareRef } from "../../system/share-ref";
 import { type TextareaProps, textareaStyles } from "./styles";
 
 /** The counter is announced only once the value reaches this share of `maxLength`. */
@@ -31,6 +32,7 @@ export function Textarea({
   onKeyDown,
   className,
   "aria-invalid": ariaInvalid,
+  ref: outerRef,
   ...props
 }: TextareaProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
@@ -81,7 +83,7 @@ export function Textarea({
   const field = (
     <textarea
       {...props}
-      ref={ref}
+      ref={shareRef(ref, outerRef)}
       rows={minRows}
       value={value}
       defaultValue={defaultValue}

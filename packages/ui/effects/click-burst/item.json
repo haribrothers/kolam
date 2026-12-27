@@ -1,0 +1,34 @@
+{
+  "name": "click-burst",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Click burst",
+  "summary": "Eight short lines in the accent burst from where a button is pressed and fade as they fly. Install it once and every Button in your app answers a press with a small burst. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["button"],
+  "reducedMotion": "No lines burst. The button's own pressed look still shows.",
+  "browsers": "Every modern browser. It needs no WebGL and no extra packages; each line is a plain element with a CSS animation.",
+  "howItWorks": [
+    "The effect finds buttons by `[data-slot=\"button\"]`, so it adds nothing to `button.tsx` and `kolam add button` still merges with no conflict. On a press, `--click-burst-lines` (8) short lines in `--click-burst-color` (the accent) leave the press point, each along its own angle, grow and then thin and fade as they reach `--click-burst-reach` (18 px), over `--duration-base`. A key press (Enter or Space) bursts from the button's centre.",
+    "The lines are drawn over the page, so a button's corners never clip them, and each burst turns a little from the last so no two look stamped. The options are custom properties: set them on the page, or on one button to change only that one. Disabled and busy buttons never burst.",
+    "Take it out of `effects`, or unmount `ThemeProvider`, and its listeners and any lines are removed."
+  ],
+  "meta": {
+    "keywords": [
+      "spark",
+      "sparkle",
+      "burst",
+      "press",
+      "click",
+      "celebrate",
+      "button",
+      "component effect"
+    ]
+  },
+  "accessibility": [
+    "The lines are decoration: they are hidden from screen readers and never take a click.",
+    "A burst plays once per press, for 200 ms, and never flashes.",
+    "With reduced motion no lines burst."
+  ]
+}

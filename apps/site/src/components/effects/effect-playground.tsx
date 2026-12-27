@@ -1,24 +1,39 @@
 "use client";
 
-import { SegmentedControl } from "@internal/ui/components/segmented-control";
+import { useReducedMotion } from "@kolamui/motion";
+import type { EffectPreset } from "@kolamui/schema";
 import { useMemo } from "react";
+import { BackgroundDownload } from "@/components/background-download/background-download";
+import { AnimationPlayground } from "@/components/live-playground/animation-playground";
 import { CodePanel } from "@/components/live-playground/code-panel";
-import { CustomisePanel } from "@/components/live-playground/customise-panel";
-import { PlaygroundStage } from "@/components/live-playground/playground-stage";
-import { PlaygroundToolbar } from "@/components/live-playground/playground-toolbar";
 import { usePlaygroundState } from "@/components/live-playground/use-playground-state";
-import { useStageView } from "@/components/live-playground/use-stage-view";
+import { useSetupPath } from "@/components/playground-frame/expanded";
 import { reducedMotionLine } from "@/lib/effect-page";
-import { effectHints, stageSamples, withStageSample } from "@/lib/effect-samples";
+import {
+  edgeToEdge,
+  effectHints,
+  stageSamples,
+  withStageSample,
+  withVariantContent,
+} from "@/lib/effect-samples";
 import { type CodeSource, playgroundCode, shareAddress } from "@/lib/live-playground/code";
 import type { PlaygroundControl } from "@/lib/live-playground/controls";
-import { stageScopes } from "@/lib/live-playground/view";
+import { playgroundVariants, variantControls } from "@/lib/live-playground/variants";
 import { effectSamples } from "./effect-samples";
+import { useContrastHint } from "./use-contrast-hint";
 
 export interface EffectPlaygroundProps {
   name: string;
+  /** The effect's title, such as "Pulli Field". */
+  title: string;
+  /** The address of the page it is on, such as `/backgrounds/pulli-field`. */
+  path: string;
+  /** A background: it fills the stage from edge to edge. */
+  background: boolean;
   /** The effect's `meta.controls`. */
   controls: readonly PlaygroundControl[];
+  /** The effect's `meta.presets`, the first of them its defaults. */
+  presets: readonly EffectPreset[];
   /** The effect's reduced-motion form, in one sentence. */
   reducedMotion: string;
   code: CodeSource;
@@ -30,72 +45,74 @@ export interface EffectPlaygroundProps {
 const noSample: readonly PlaygroundControl[] = [];
 
 /**
- * An effect's playground: the toolbar, the live preview on the dotted stage, the Customise panel
- * built from its controls, and the code with only the changed props. The settings live in the
- * query string. An effect with a choice of sample content, such as the marquee's Logos and
- * Images, has a switch for it on the stage; the code follows it.
+ * An effect's playground: the live preview, its presets and controls on the rail's Props tab, and
+ * the code with only the changed props. A background fills the stage from edge to edge; anything else sits
+ * in the middle of it. An effect with a choice of sample content, such as the marquee's Logos and
+ * Images, has a switch for it in the bar, and the code follows it.
  */
 export function EffectPlayground({
   name,
+  title,
+  path,
+  background,
   controls,
+  presets,
   reducedMotion,
   code,
   siteUrl,
   themes,
 }: EffectPlaygroundProps) {
+  const setupPath = useSetupPath(path);
   const sample = stageSamples[name];
   const stage = useMemo(() => (sample ? [sample] : noSample), [sample]);
-  const state = usePlaygroundState(controls, stage);
-  const { view: shown, setView, replay, replayNow } = useStageView();
+  const variants = playgroundVariants[name];
+  const state = usePlaygroundState({ controls, presets, variants, stage, themes });
+  const shown = useMemo(
+    () => variantControls(variants, controls, state.applied),
+    [variants, controls, state.applied],
+  );
+  const reduced = useReducedMotion();
   const Sample = effectSamples[name];
-  const scopes = stageScopes(shown);
+  const faint = useContrastHint(name, state);
   const content = sample ? state.applied[sample.prop] : undefined;
 
   return (
-    <div
-      data-testid="effect-playground"
-      data-ready={state.ready ? "" : undefined}
-      className="overflow-hidden rounded-card border border-border"
-    >
-      <PlaygroundToolbar view={shown} themes={themes} onViewChange={setView} onReplay={replayNow} />
-      <div className="grid md:grid-cols-[minmax(0,1fr)_17rem]">
-        <PlaygroundStage
-          view={shown}
-          replay={replay}
-          className="min-w-0"
-          corner={
-            sample && sample.control === "select" ? (
-              <SegmentedControl
-                size="sm"
-                aria-label={sample.label}
-                data-testid="stage-sample"
-                value={String(content ?? sample.default)}
-                onValueChange={(next) => state.setValue(sample.prop, next)}
-                options={sample.options.map((option) => ({
-                  value: String(option.value),
-                  label: option.label,
-                }))}
+    <AnimationPlayground
+      title={title}
+      path={path}
+      attributes={{ "data-testid": "effect-playground" }}
+      state={state}
+      controls={shown}
+      themes={themes}
+      sample={sample}
+      hints={[...effectHints(name, state.applied), ...faint]}
+      note={reducedMotionLine(reducedMotion)}
+      layout={background || edgeToEdge.has(name) ? "fill" : "centre"}
+      actions={
+        background
+          ? (off) => (
+              <BackgroundDownload
+                name={name}
+                settings={state.applied}
+                reduced={reduced || state.view.reduced}
+                disabled={off}
               />
-            ) : undefined
-          }
-        >
-          {Sample ? Sample(state.applied) : null}
-        </PlaygroundStage>
-        <CustomisePanel
-          controls={controls}
-          values={state.values}
-          onChange={state.setValue}
-          onReset={state.reset}
-          hints={effectHints(name, state.applied)}
-          note={reducedMotionLine(reducedMotion)}
-          swatchScope={{ ...scopes.theme, "data-mode": scopes.mode["data-mode"] }}
-          className="border-border border-t md:border-t-0 md:border-s"
+            )
+          : undefined
+      }
+      code={
+        <CodePanel
+          code={playgroundCode(
+            withVariantContent(name, withStageSample(name, code, content), state.applied),
+            shown,
+            state.applied,
+            state.base,
+          )}
+          shareAddress={shareAddress(siteUrl, setupPath, state.query)}
         />
-      </div>
-      <CodePanel
-        code={playgroundCode(withStageSample(name, code, content), controls, state.applied)}
-        shareAddress={shareAddress(siteUrl, `/effects/${name}`, state.query)}
-      />
-    </div>
+      }
+    >
+      {Sample ? Sample(state.applied) : null}
+    </AnimationPlayground>
   );
 }

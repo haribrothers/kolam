@@ -167,3 +167,11 @@ describe.each(eachPrimitive(fieldImplementations))(
     });
   },
 );
+
+describe("US-BLK-36 what a search field needs", () => {
+  it("gives its input to the ref it is passed", () => {
+    const field = { current: null as HTMLInputElement | null };
+    render(<InputGroup ref={field} aria-label="Search" />);
+    expect(field.current).toBe(screen.getByRole("textbox", { name: "Search" }));
+  });
+});

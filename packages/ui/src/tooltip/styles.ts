@@ -1,4 +1,13 @@
-import { createElement, isValidElement, type ReactElement, type ReactNode } from "react";
+import {
+  createElement,
+  isValidElement,
+  type PointerEvent,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { tv } from "tailwind-variants";
 import { overlayEnter } from "../../system/motion";
 
@@ -19,6 +28,8 @@ export const tooltipStyles = tv({
     popup: [
       "z-(--z-tooltip) flex max-w-60 items-center gap-2 rounded-badge bg-primary px-2 py-1 font-medium text-primary-foreground text-xs",
       overlayEnter,
+      // Opened inside the warm window, it shows at once with no enter animation.
+      "data-[instant]:transition-none",
     ],
     // The keys read as quiet text on the tooltip's fill ("Search ⌘K"), not as boxed key caps.
     shortcut: [
@@ -69,4 +80,56 @@ export function triggerElement(child: ReactNode, wrapperClass: string): ReactEle
     },
     child,
   );
+}
+
+/** When a tooltip last closed, across every tooltip on the page. */
+let lastClosedAt = Number.NEGATIVE_INFINITY;
+/** How many tooltips are open now, so moving straight from one to the next is warm too. */
+let openTooltips = 0;
+
+/**
+ * A tooltip's open state with the warm window: when another tooltip closed less than
+ * --tooltip-warm-window ago (0 ms, off, by default), pointing at this trigger opens it at once,
+ * with no delay and no enter animation (`instant`). Controlled `open` still wins.
+ */
+export function useWarmTooltip(
+  open: boolean | undefined,
+  defaultOpen: boolean | undefined,
+  onOpenChange: ((open: boolean) => void) | undefined,
+) {
+  const [inner, setInner] = useState(defaultOpen ?? false);
+  const [instant, setInstant] = useState(false);
+  const shown = open ?? inner;
+  const change = (next: boolean) => {
+    if (next && !shown) openTooltips++;
+    if (!next && shown) openTooltips = Math.max(0, openTooltips - 1);
+    if (!next) {
+      lastClosedAt = performance.now();
+      setInstant(false);
+    }
+    setInner(next);
+    if (next !== shown) onOpenChange?.(next);
+  };
+  const onPointerEnter = (event: PointerEvent<HTMLElement>) => {
+    const value = getComputedStyle(event.currentTarget)
+      .getPropertyValue("--tooltip-warm-window")
+      .trim();
+    const number = Number.parseFloat(value);
+    const warmMs = value.endsWith("ms") ? number : number * 1000;
+    // Another tooltip may still be closing when the pointer reaches this one; that counts as warm.
+    const warm = openTooltips > 0 || performance.now() - lastClosedAt <= warmMs;
+    if (shown || !(warmMs > 0) || !warm) return;
+    setInstant(true);
+    change(true);
+  };
+  // A tooltip that goes away while open no longer counts as open.
+  const counted = useRef(false);
+  counted.current = shown;
+  useEffect(
+    () => () => {
+      if (counted.current) openTooltips = Math.max(0, openTooltips - 1);
+    },
+    [],
+  );
+  return { shown, instant, change, onPointerEnter };
 }

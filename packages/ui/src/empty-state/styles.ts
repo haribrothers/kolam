@@ -19,8 +19,13 @@ export interface EmptyStateProps extends Omit<ComponentProps<"div">, "title" | "
   art?: ReactNode;
   /** Why the view is empty, in a few words. */
   title: string;
-  /** What to do next, in one sentence. */
-  description?: string;
+  /**
+   * Makes the title a heading of this level, for an empty state that is the page or a section of
+   * it. Without it the title is plain text.
+   */
+  headingLevel?: 1 | 2 | 3 | 4;
+  /** What to do next, in one sentence. It can hold a link or a button. */
+  description?: ReactNode;
   /** The main action. It is the first Tab stop inside the empty state. */
   action?: ReactNode;
   /** Picks the icon: an inbox, a magnifier, a warning sign or a person. Default first-use. */

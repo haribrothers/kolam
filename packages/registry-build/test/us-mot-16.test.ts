@@ -58,7 +58,17 @@ async function sourceOf(name: string): Promise<string> {
   const files = (await readdir(folder)).filter((file) => /\.(ts|tsx)$/.test(file));
   const texts = await Promise.all(files.map((file) => readFile(path.join(folder, file), "utf8")));
   const shared = await readFile(path.join(uiRoot, "system/motion.ts"), "utf8");
-  return [...texts, shared].join("\n");
+  // The system modules a component imports are inlined into its installed files, so what they
+  // read counts as the component's own.
+  const imported = new Set(
+    texts.flatMap((text) =>
+      [...text.matchAll(/from "\.\.\/\.\.\/system\/([\w-]+)"/g)].map((match) => match[1] as string),
+    ),
+  );
+  const modules = await Promise.all(
+    [...imported].map((module) => readFile(path.join(uiRoot, `system/${module}.ts`), "utf8")),
+  );
+  return [...texts, shared, ...modules].join("\n");
 }
 
 describe("US-MOT-16 each component's docs list its moments and tokens", () => {

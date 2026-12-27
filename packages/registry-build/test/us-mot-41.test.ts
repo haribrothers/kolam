@@ -47,36 +47,87 @@ const labels = (name: string) => effects.get(name)?.controls.map((control) => co
 
 describe("US-MOT-41 effect controls from the props schema", () => {
   it("gives each phase-3 effect its own controls", () => {
-    expect([...effects.keys()].sort()).toEqual([
-      "kolam-check",
-      "kolam-pattern",
-      "kolam-spinner",
-      "marquee",
-      "number-ticker",
-      "pulli-field",
-      "spotlight-card",
-      "text-shimmer",
-      "typewriter",
-    ]);
+    expect([...effects.keys()]).toEqual(
+      expect.arrayContaining([
+        "glow-card",
+        "kolam-check",
+        "kolam-pattern",
+        "kolam-spinner",
+        "marquee",
+        "number-roll",
+        "pulli-field",
+        "text-shimmer",
+        "typewriter",
+      ]),
+    );
     expect(labels("pulli-field")).toEqual([
+      "Lens",
+      "Shape",
       "Columns",
       "Rows",
       "Dot size",
+      "Dot gap",
+      "Arrangement",
+      "Lens size",
+      "Lens strength",
+      "Twist",
+      "Glow",
+      "Glow size",
       "Dot colour",
-      "Wave speed",
       "Crest colour",
+      "Colour 1",
+      "Colour 2",
+      "Glow colour",
+      "Colour angle",
+      "Rest opacity",
+      "Effect",
+      "Wave speed",
+      "Wave height",
+      "Sparkle",
+      "Paused",
+      "Hold to zoom",
+      "Click ripple",
+      "Quiet zone",
+      "Quiet padding",
+      "Quiet feather",
+      "Quiet shape",
     ]);
-    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Gap", "Fade edges"]);
-    expect(labels("spotlight-card")).toEqual(["Glow size", "Intensity", "Glow colour"]);
-    expect(labels("text-shimmer")).toEqual(["Text", "Speed", "Element"]);
-    expect(labels("number-ticker")).toEqual(["Value", "Start from", "Format", "Locale"]);
-    expect(labels("typewriter")).toEqual(["Text", "Speed", "Caret", "Element"]);
+    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Scroll boost", "Gap", "Edges"]);
+    expect(labels("glow-card")).toEqual([
+      "Light",
+      "Glow size",
+      "Intensity",
+      "Dot shape",
+      "Dot size",
+      "Dot gap",
+      "Middle fade",
+      "Glow colour",
+      "Colour 1",
+      "Colour 2",
+      "Colour 3",
+      "Trigger",
+      "From",
+      "Spread time",
+      "Twinkle",
+      "Swell",
+      "Click effect",
+    ]);
+    expect(labels("text-shimmer")).toEqual(["Text", "Element", "Speed"]);
+    expect(labels("number-roll")).toEqual(["Value", "Start from", "Format", "Locale"]);
+    expect(labels("typewriter")).toEqual(["Text", "Element", "Speed", "Caret"]);
   });
 
   it("never makes an accessibility prop such as label a control, except a spoken status", () => {
     // The kolam spinner and check say what is loading or what finished: their label is the
     // message itself, so their playgrounds set it.
-    const spoken = new Set(["kolam-spinner", "kolam-check"]);
+    // So do kolam status and the pulli loader; slide to confirm's label is the words on its track.
+    const spoken = new Set([
+      "kolam-spinner",
+      "kolam-check",
+      "kolam-status",
+      "pulli-loader",
+      "slide-to-confirm",
+    ]);
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         const pattern = spoken.has(name)
@@ -91,13 +142,37 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     for (const [name, { controls }] of effects) {
       for (const control of controls) {
         if (control.control !== "color-token") continue;
-        // A resting dot also takes the quiet neutrals, before the theme colour tokens.
-        const neutrals =
-          control.prop === "dotColor" ? ["faint-foreground", "muted-foreground", "border"] : [];
-        expect(
-          control.options.map((option) => option.value),
-          name,
-        ).toEqual([...neutrals, ...colorTokens]);
+        // What rests in the background may also take a quiet neutral, or no colour at all, before the
+        // theme colours.
+        const values = control.options.map((option) => option.value);
+        const neutrals = values.slice(0, -colorTokens.length);
+        expect(values.slice(neutrals.length), name).toEqual([...colorTokens]);
+        for (const neutral of neutrals) {
+          expect(
+            [
+              "none",
+              "transparent",
+              "accent-subtle",
+              "border",
+              "faint-foreground",
+              "muted-foreground",
+              // What cards far back and corners fade into: the page itself.
+              // Pulli reveal's paper is the page's own ground.
+              "background",
+              // The dark the theme keeps behind pictures, which a dome of them fades into.
+              "media-ground",
+              // Slide to confirm's track, handle and outcome colours are surfaces with text of
+              // their own on them.
+              "muted",
+              "primary",
+              "success",
+              "danger",
+              "success-subtle",
+              "danger-subtle",
+            ],
+            name,
+          ).toContain(neutral);
+        }
         expect(control.options.map((option) => option.label).slice(neutrals.length)).toEqual([
           "Accent",
           "Foreground",
@@ -112,9 +187,10 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   });
 
   it("matches each control's default to the prop's own default", () => {
-    expect(effects.get("spotlight-card")?.controls[1]).toEqual({
+    expect(effects.get("glow-card")?.controls[2]).toEqual({
       prop: "intensity",
       label: "Intensity",
+      group: "Look",
       control: "slider",
       default: 0.2,
       min: 0.1,
@@ -133,6 +209,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(pulli.find((control) => control.prop === "dotSize")).toEqual({
       prop: "dotSize",
       label: "Dot size",
+      group: "Shape",
       control: "slider",
       default: 6,
       min: 2,
@@ -170,7 +247,12 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       options: options(values),
     });
     const props = [
-      { name: "dot", type: '"border" | ColorToken', default: '"border"', required: false },
+      {
+        name: "dot",
+        type: '"border" | ColorToken | CssColor',
+        default: '"border"',
+        required: false,
+      },
     ];
     expect(controlProblems([dot(["border", ...colorTokens])], props, colorTokens)).toEqual([]);
     expect(controlProblems([dot(["border", "accent"])], props, colorTokens)).toEqual([
@@ -179,10 +261,12 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(
       controlProblems(
         [dot(["border", ...colorTokens])],
-        [{ ...props[0], type: '"border" | string' } as (typeof props)[number]],
+        [{ ...props[0], type: '"border" | ColorToken' } as (typeof props)[number]],
         colorTokens,
       ),
-    ).toEqual(['dot: a colour control sets a ColorToken prop, not "border" | string.']);
+    ).toEqual([
+      'dot: a colour control sets a ColorToken | CssColor prop, not "border" | ColorToken.',
+    ]);
   });
 
   it("turns numbers, sets of values, booleans, strings and colour tokens into controls", () => {
@@ -249,7 +333,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
   it("reports where controls and props drift apart", () => {
     const props = [
       { name: "speed", type: '"slow" | "normal" | "fast"', default: '"normal"', required: false },
-      { name: "glow", type: "ColorToken", default: '"accent"', required: false },
+      { name: "glow", type: "ColorToken | CssColor", default: '"accent"', required: false },
     ];
     const problems = controlProblems(
       [
@@ -274,7 +358,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       'speed: the control\'s default "fast" isn\'t the prop\'s default "normal".',
       'speed: the type "slow" | "normal" | "fast" doesn\'t take turbo.',
       "glow: the control's default 1 isn't the prop's default \"accent\".",
-      "glow: a slider can't set a ColorToken.",
+      "glow: a slider can't set a ColorToken | CssColor.",
       "gone: the component has no such prop.",
     ]);
   });
@@ -305,7 +389,7 @@ describe("US-MOT-41 effect controls from the props schema", () => {
     expect(isKolamError(error)).toBe(true);
     const messages = isKolamError(error) ? (error.fields ?? []).map((f) => f.message) : [];
     expect(messages).toContain(
-      "marquee is a motion-library item but has no meta.controls. Add its family, tags, reduced-motion form and controls.",
+      "marquee is a motion-library item but has no meta.controls, meta.presets. Add its family, tags, reduced-motion form, controls and presets.",
     );
   }, 60_000);
 

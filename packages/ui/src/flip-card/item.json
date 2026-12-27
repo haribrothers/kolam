@@ -1,0 +1,22 @@
+{
+  "name": "flip-card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Flip card",
+  "summary": "A card with a front and a back. A click, Enter or Space turns it over in 3D, rising and shading as it goes; a drag or a flick turns it with the hand. Only the side that faces the reader is read out and reached with Tab.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d", "drag"],
+    "reducedMotion": "The sides change places with a short fade.",
+    "keywords": ["flip", "turn", "two sides", "back", "3d", "flashcard", "card", "swipe"]
+  },
+  "accessibility": [
+    "A button covers each side and turns the card with a click, Enter or Space; after the turn focus is on the other side's button, which says where it leads.",
+    "Links and buttons on a side sit above that button and work as usual. The side that faces away is out of the Tab order and isn't read out.",
+    "Dragging is an extra way to turn it. A finger that moves up or down still scrolls the page.",
+    "With reduced motion the sides change with a short fade, and dragging is off."
+  ]
+}

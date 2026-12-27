@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Motion, MotionConfig, type ReducedMotionSetting, useReducedMotion } from "./index";
 import { motionPresets } from "./presets";
@@ -71,6 +71,28 @@ describe("US-MOT-03", () => {
       </MotionConfig>,
     );
     expect(probe()).toBe("true");
+  });
+
+  it("useReducedMotion follows data-reduced-motion on the page, from the next render on", () => {
+    systemReduces(false);
+    const { rerender } = render(<Probe />);
+    expect(probe()).toBe("false");
+    const html = document.documentElement;
+    try {
+      html.setAttribute("data-reduced-motion", "always");
+      rerender(<Probe />);
+      expect(probe()).toBe("true");
+      html.removeAttribute("data-reduced-motion");
+      rerender(<Probe />);
+      expect(probe()).toBe("false");
+      // Without the attribute the system still decides.
+      cleanup();
+      systemReduces(true);
+      render(<Probe />);
+      expect(probe()).toBe("true");
+    } finally {
+      html.removeAttribute("data-reduced-motion");
+    }
   });
 
   it("MotionConfig marks its contents with data-reduced-motion and takes no space", () => {

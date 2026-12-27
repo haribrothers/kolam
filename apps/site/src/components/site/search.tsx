@@ -48,6 +48,7 @@ import {
   searchParams,
   searchPlaceholder,
 } from "../../lib/search";
+import { BlockStatusBadge } from "../blocks/block-status";
 import { FilterChips } from "../site-pages/filter-chips";
 import { IconGrid, type IconTile, packTileLimit } from "./search-icon-grid";
 import { ResultPicture } from "./search-pictures";
@@ -195,6 +196,7 @@ const scopeIcons: Record<ScopeId, KolamIconName> = {
   components: "grid",
   blocks: "grid",
   examples: "chart-bar",
+  motion: "play",
   icons: "star",
   styling: "palette",
   themes: "palette",
@@ -755,6 +757,7 @@ function ResultRow({
         </span>
         <span className="truncate text-muted-foreground text-xs">{entry.path}</span>
       </span>
+      <BlockStatusBadge status={entry.status} />
       {entry.pro ? (
         <Badge variant="outline" className="font-mono">
           Pro

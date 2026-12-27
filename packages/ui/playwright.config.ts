@@ -19,12 +19,21 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["github"], ["html", { open: "never", outputFolder: "visual-report" }]]
     : "list",
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" } },
+  // A machine without a graphics card, CI's included, draws every shader on its processor: a page of
+  // seven at once can take most of a minute there.
+  timeout: 120_000,
+  expect: {
+    timeout: 30_000,
+    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" },
+  },
   use: {
     ...devices["Desktop Chrome"],
     baseURL: `http://localhost:${port}`,
     viewport: { width: 1024, height: 768 },
     reducedMotion: "reduce",
+    // A browser keeps 16 WebGL canvases and drops the oldest ones past that. A page of states may
+    // hold more, and which of them were left would differ from run to run.
+    launchOptions: { args: ["--max-active-webgl-contexts=64"] },
   },
   webServer: {
     command: `pnpm exec vite build --config states/vite.config.ts && pnpm exec vite preview --config states/vite.config.ts --port ${port}`,

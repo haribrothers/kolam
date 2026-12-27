@@ -238,4 +238,27 @@ describe("US-CMP-23 TreeView", () => {
     expect(screen.getByText("Loading…")).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  it("shows content at a row's end, read with the name, and draws content in place of the label", async () => {
+    render(
+      <Files
+        items={[
+          { id: "a", label: "notes.md", end: <span>+12</span> },
+          { id: "b", label: "plans.ts", content: <s>plans.ts</s>, end: <span>Deleted</span> },
+          { id: "c", label: "readme.md" },
+        ]}
+      />,
+    );
+    const [notes, plans, readme] = screen.getAllByRole("treeitem");
+    expect(notes?.lastElementChild).toHaveAttribute("data-slot", "tree-view-end");
+    expect(notes?.lastElementChild).toHaveTextContent("+12");
+    expect(plans?.querySelector("s")).toHaveTextContent("plans.ts");
+    expect(plans).toHaveTextContent("plans.tsDeleted");
+    // A row without it has nothing extra.
+    expect(readme?.querySelector("[data-slot=tree-view-end]")).toBeNull();
+    // Typing still finds a row by its label, whatever it draws.
+    await userEvent.tab();
+    await userEvent.keyboard("pl");
+    expect(plans).toHaveFocus();
+  });
 });

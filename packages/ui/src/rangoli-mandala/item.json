@@ -1,0 +1,23 @@
+{
+  "name": "rangoli-mandala",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Rangoli mandala",
+  "summary": "Rings of rangoli petals in theme colours that turn slowly in alternate directions round the centre, drawn with SVG and CSS.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "kolam-originals",
+    "tags": [],
+    "reducedMotion": "The rings rest.",
+    "keywords": ["rangoli", "mandala", "petals", "flower", "rings", "festival"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the rings are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, the rings rest."
+  ]
+}

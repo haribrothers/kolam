@@ -1,0 +1,31 @@
+{
+  "name": "landing",
+  "kind": "template",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Landing page",
+  "summary": "Header, hero, product shot, features, pricing and footer for a SaaS launch.",
+  "packages": ["@kolamui/motion"],
+  "uses": [
+    "avatar",
+    "button",
+    "chart",
+    "cta-01",
+    "features-02",
+    "footer-02",
+    "hero-01",
+    "icon",
+    "navigation-menu",
+    "pricing-02",
+    "sheet",
+    "stat-card",
+    "testimonials-01"
+  ],
+  "meta": {
+    "category": "marketing",
+    "stack": ["Next.js", "Vite", "Tailwind 4"],
+    "thumbnail": "/thumbnails/templates/landing.svg",
+    "updatedAt": "2026-12-23",
+    "keywords": ["landing", "saas", "marketing", "homepage", "launch", "pricing"]
+  }
+}

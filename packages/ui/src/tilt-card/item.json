@@ -1,0 +1,23 @@
+{
+  "name": "tilt-card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Tilt card",
+  "summary": "A card that turns to face the pointer in 3D, rises a little and catches a soft white light. Layers inside it float above it, and it can have a back that a button and Enter turn to. It keeps its place on the page, so nothing beside it moves.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "card", "icon"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d", "pointer"],
+    "reducedMotion": "Still, no tilt. A card with a back changes sides with a fade.",
+    "keywords": ["tilt", "3d", "hover", "perspective", "glare", "card", "parallax", "flip"]
+  },
+  "accessibility": [
+    "The card takes keyboard focus and settles at a fixed 4° angle, with its focus ring on it. A CardTitle inside names it, or aria-label does. A linked card's link takes the focus instead.",
+    "Links and buttons inside it work as usual, and the card keeps its angle while focus is on them.",
+    "With a back, Enter on the card and the Turn over button turn it. Only the side that faces the reader is in the Tab order and read out, and the change is announced politely.",
+    "It never tilts on touch and never asks for the device's motion.",
+    "With reduced motion it lies flat. In high contrast and with reduced transparency the light is off."
+  ]
+}

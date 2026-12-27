@@ -1,0 +1,25 @@
+{
+  "name": "focus-glow",
+  "kind": "effect",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Focus glow",
+  "summary": "A soft accent glow spreads round the focus ring of whatever has keyboard focus, or four corner brackets frame it. Install it once and every control in your app glows when it is reached with the keyboard. Your component files don't change.",
+  "packages": ["@kolamui/motion"],
+  "targets": ["button", "toggle", "input", "card"],
+  "reducedMotion": "The glow still shows round the focus ring, at once and with no fade.",
+  "browsers": "Every modern browser. It needs no WebGL and no extra packages; the glow is a CSS shadow on one element over the page.",
+  "howItWorks": [
+    "The effect listens for keyboard focus anywhere on the page (`:focus-visible`), so it adds nothing to any component file and `kolam add button` still merges with no conflict. It keeps one element over the page and places it just outside the focused control's ring, which reaches `--ring-offset` plus `--ring-width` beyond the control, with the control's own corners. A soft `accent` glow at 30% spreads `--focus-glow-size` (6 px) beyond the ring and fades in over `--duration-fast`. The ring itself is the control's own and doesn't change.",
+    "Set `--focus-glow-style: brackets` and four corner brackets in the accent close in round the ring instead of the glow. Set `--focus-glow-color` for another colour. The options are custom properties: set them on the page, or on one control to change only that one. The glow follows the control as the page scrolls or resizes.",
+    "It is off in high contrast, where the 3 px ring is enough. Take it out of `effects`, or unmount `ThemeProvider`, and the glow element and its listeners are removed."
+  ],
+  "meta": {
+    "keywords": ["focus", "ring", "glow", "keyboard", "outline", "brackets", "component effect"]
+  },
+  "accessibility": [
+    "The glow adds to the focus ring and never replaces it: the ring keeps its width, colour and contrast.",
+    "It is hidden from screen readers and never takes a click.",
+    "It shows only for keyboard focus, and in high contrast it is off."
+  ]
+}

@@ -13,7 +13,7 @@ const CONFIRM_FOR = 2000;
  * clears itself after two seconds. When the clipboard is out of reach (an insecure page) or the
  * text doesn't load, `onFail` runs instead.
  */
-function useCopy(text: string | (() => Promise<string>), onFail?: () => void) {
+export function useCopy(text: string | (() => Promise<string>), onFail?: () => void) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);

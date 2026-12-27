@@ -20,19 +20,23 @@ test.describe("US-SITE-10 phone menu", () => {
       "Charts",
       "Motion",
       "Effects",
+      "Backgrounds",
+      "Interactions",
       "Themes",
       "Looks",
       "Type",
       "Icons",
       "Illustrations",
       "Avatars",
+      "Blocks",
+      "Templates",
     ]);
-    // Staging shows Data, Animation, Styling and Graphics; Patterns waits for its phase.
     await expect(nav.getByRole("heading", { level: 2 })).toHaveText([
       "Data",
       "Animation",
       "Styling",
       "Graphics",
+      "Patterns",
     ]);
     await expect(nav.getByRole("list", { name: "Graphics" }).getByRole("link")).toHaveText([
       "Icons",
@@ -48,6 +52,8 @@ test.describe("US-SITE-10 phone menu", () => {
       ["Charts", "/data/charts"],
       ["Motion", "/motion"],
       ["Effects", "/effects"],
+      ["Backgrounds", "/backgrounds"],
+      ["Interactions", "/interactions"],
       ["Looks", "/looks"],
       ["Type", "/type"],
       ["Avatars", "/avatars"],

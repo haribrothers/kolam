@@ -68,20 +68,25 @@ export async function kolam(
       `@echo off\r\necho ${manager} %*>> "${log}"\r\nexit /b ${options.installExit ?? 0}\r\n`,
     );
   }
+  const env: Record<string, string | undefined> = {
+    CI: "1",
+    NO_COLOR: "1",
+    PATH: `${fake}${path.delimiter}${process.env.PATH}`,
+    ...options.env,
+  };
+  // Windows treats names that differ only in case as one and may keep the outer one, so leave it out.
+  const set = new Set(Object.keys(env).map((name) => name.toLowerCase()));
+  const outer = Object.entries(process.env).filter(([name]) => !set.has(name.toLowerCase()));
   const result = await execa("node", [bin, ...args], {
     cwd: options.cwd,
     reject: false,
-    env: {
-      CI: "1",
-      NO_COLOR: "1",
-      PATH: `${fake}${path.delimiter}${process.env.PATH}`,
-      ...options.env,
-    },
-    extendEnv: true,
+    env: { ...Object.fromEntries(outer), ...env },
+    extendEnv: false,
   });
   const installs = (await readFile(log, "utf8"))
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    // Windows echoes the quotes round a version, which npm itself never sees.
+    .map((line) => line.trim().replaceAll('"', ""))
     .filter(Boolean);
   return {
     exitCode: result.exitCode ?? 1,
@@ -125,6 +130,13 @@ export interface TestItem {
   /** Source path under registry/ → content. The first is the main file. */
   files: Record<string, string>;
   radixFiles?: Record<string, string>;
+  /** For a template: each framework's files by folder, as `{ app: { "page.tsx": … } }`. */
+  next?: { app: Record<string, string> };
+  vite?: {
+    pages: Record<string, string>;
+    routes: string;
+    components?: Record<string, string>;
+  };
   target?: string;
   meta?: Record<string, unknown>;
 }
@@ -139,6 +151,40 @@ export interface TestRegistry {
   tamper(name: string, change: (item: Record<string, unknown>) => void): void;
 }
 
+/** A template's framework files as the registry build writes them: globs with a target each. */
+function templateVariants({ name, next, vite }: TestItem) {
+  const root = `registry/templates/${name}`;
+  const sources: Record<string, string> = {};
+  const put = (folder: string, files: Record<string, string>) => {
+    for (const [file, content] of Object.entries(files)) {
+      sources[`${root}/${folder}/${file}`] = content;
+    }
+  };
+  if (next) put("next/app", next.app);
+  if (vite) {
+    put("vite/pages", vite.pages);
+    if (vite.components) put("vite/components", vite.components);
+    put("vite", { "routes.tsx": vite.routes });
+  }
+  const manifest = {
+    ...(next ? { next: { files: [{ path: `${root}/next/app/**/*`, target: "app" }] } } : {}),
+    ...(vite
+      ? {
+          vite: {
+            files: [
+              { path: `${root}/vite/pages/**/*`, target: "pages" },
+              { path: `${root}/vite/routes.tsx`, target: "routes" },
+              ...(vite.components
+                ? [{ path: `${root}/vite/components/**/*`, target: "components" }]
+                : []),
+            ],
+          },
+        }
+      : {}),
+  };
+  return { sources, manifest };
+}
+
 /** Builds items with the real registry build and serves them over HTTP, optionally behind a token. */
 export async function registry(
   items: TestItem[],
@@ -148,7 +194,9 @@ export async function registry(
   const out = await tempDir("kolam-registry-out-");
   const manifestItems = [];
   for (const item of items) {
-    for (const [file, content] of Object.entries({ ...item.files, ...item.radixFiles })) {
+    const variants = templateVariants(item);
+    const sources = { ...item.files, ...item.radixFiles, ...variants.sources };
+    for (const [file, content] of Object.entries(sources)) {
       await mkdir(path.dirname(path.join(root, file)), { recursive: true });
       await writeFile(path.join(root, file), content);
     }
@@ -172,6 +220,7 @@ export async function registry(
       files: Object.keys(item.files).map((file) =>
         item.target ? { path: file, target: item.target } : file,
       ),
+      ...(item.next || item.vite ? { variants: variants.manifest } : {}),
       ...(item.radixFiles ? { variants: { radix: { files: Object.keys(item.radixFiles) } } } : {}),
     });
   }

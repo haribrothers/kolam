@@ -1,2 +1,7 @@
 export { PromptInput } from "./prompt-input";
-export type { PromptInputModel, PromptInputProps } from "./styles";
+export type {
+  PromptInputCommand,
+  PromptInputMention,
+  PromptInputModel,
+  PromptInputProps,
+} from "./styles";

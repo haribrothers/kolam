@@ -1,10 +1,15 @@
-import { effectFamilyLabel, effectFamilyTitles } from "../effects-gallery.ts";
+import {
+  type LibraryPageId,
+  libraryFamilyId,
+  libraryPageOf,
+  libraryPages,
+} from "../motion-library.ts";
 import { componentCategories } from "../registry-items.ts";
 
 /**
  * How component and effect pages are told apart and listed in a page's menu. Effects are the
- * components with a family (`meta.family`); their pages sit at `/effects/<name>`, out of the
- * component index and the component menu.
+ * components with a family (`meta.family`); their pages sit under Effects, Backgrounds or
+ * Interactions, out of the component index and the component menu.
  */
 
 interface NavPage {
@@ -12,6 +17,7 @@ interface NavPage {
   title: string;
   category?: string | undefined;
   family?: string | undefined;
+  group?: string | undefined;
 }
 
 /** Pages under group headings, for a page's menu. */
@@ -42,22 +48,18 @@ export function categoryNavGroups(pages: readonly NavPage[]): PageNavGroups {
     .filter((group) => group.items.length > 0);
 }
 
-/** The effect pages, grouped by family in the gallery's order, each group by title. */
-export function familyNavGroups(pages: readonly NavPage[]): PageNavGroups {
-  const effects = pages.filter(isEffectPage).sort(byTitle);
-  const order = Object.keys(effectFamilyTitles);
-  const rank = (family: string) => {
-    const index = order.indexOf(family);
-    return index === -1 ? order.length : index;
-  };
-  const families = [...new Set(effects.map((page) => page.family as string))].sort(
-    (a, b) => rank(a) - rank(b) || a.localeCompare(b),
-  );
-  return families.map((family) => ({
-    id: family,
-    label: effectFamilyLabel(family),
-    items: effects
-      .filter((page) => page.family === family)
-      .map(({ name, title }) => ({ name, title })),
-  }));
+/** One library page's items, grouped as the page groups them, each group by title. */
+export function familyNavGroups(pages: readonly NavPage[], page: LibraryPageId): PageNavGroups {
+  const items = pages
+    .filter((item) => isEffectPage(item) && libraryPageOf(item.family).id === page)
+    .sort(byTitle);
+  return libraryPages[page].families
+    .map(({ id, label }) => ({
+      id,
+      label,
+      items: items
+        .filter((item) => libraryFamilyId(item) === id)
+        .map(({ name, title }) => ({ name, title })),
+    }))
+    .filter((group) => group.items.length > 0);
 }

@@ -1,0 +1,30 @@
+{
+  "name": "marquee-wall",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Marquee wall",
+  "summary": "A leaning wall of pictures that drifts past on the diagonal, each column at its own pace, or flies toward you row by row. The tile under the pointer lifts out in full colour while the others dim, and the edges fade into the page.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["3d", "pointer"],
+    "reducedMotion": "The wall stands still, leaning as it was, and doesn't follow the pointer.",
+    "keywords": [
+      "photo wall",
+      "tilted grid",
+      "scrolling images",
+      "isometric",
+      "portfolio",
+      "hero",
+      "3d gallery"
+    ]
+  },
+  "accessibility": [
+    "It is a group named by label. Each picture is read once; the copies that close the loop are hidden from screen readers and can't take focus.",
+    "A picture with an href is a link named by its alt text. When it takes keyboard focus the wall moves it into view, stops and lifts it.",
+    "It eases to a stop under the pointer and with focus inside, and a Pause button always shows while it can move.",
+    "It stops off screen and in a hidden tab. With reduced motion on it stands still."
+  ]
+}

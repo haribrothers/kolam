@@ -1,0 +1,23 @@
+{
+  "name": "isometric-cubes",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Isometric cubes",
+  "summary": "A field of blocks or flat tiles seen from a corner that rise and fall in slow waves and can ripple under the pointer, made with CSS transforms.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "dots-grids",
+    "tags": [],
+    "reducedMotion": "The blocks hold still, and ignore the pointer.",
+    "keywords": ["isometric", "cubes", "blocks", "tiles", "3d", "pointer"]
+  },
+  "accessibility": [
+    "It is decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the blocks are softened behind it until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "It stops while it is off screen or the tab is hidden.",
+    "With reduced motion on, the blocks hold still and ignore the pointer."
+  ]
+}

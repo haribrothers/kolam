@@ -4,6 +4,7 @@ import { useDirection } from "@base-ui/react/direction-provider";
 import { Menu } from "@base-ui/react/menu";
 import { Menubar as BaseMenubar } from "@base-ui/react/menubar";
 import { useRef } from "react";
+import { highlightGlide } from "../../system/glide";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import { type MenubarProps, menubarStyles } from "./styles";
 
@@ -65,6 +66,7 @@ function MenubarPopup({ onFocus, onBlur, ...props }: React.ComponentProps<typeof
   const left = useRef(false);
   return (
     <Menu.Popup
+      ref={highlightGlide}
       {...props}
       onFocus={(event) => {
         left.current = false;

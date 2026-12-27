@@ -24,7 +24,8 @@
   ],
   "moments": {
     "enter": ["--toast-enter-y", "--duration-slow", "--ease-standard"],
-    "exit": ["--duration-fast", "--ease-exit"]
+    "exit": ["--duration-fast", "--ease-exit"],
+    "progress": ["--toast-timer-size"]
   },
   "tokens": [
     "--button-weight",

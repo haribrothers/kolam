@@ -42,12 +42,17 @@ describe("US-MOT-17 component effects on the site", () => {
     );
   });
 
-  it("lists ripple, then liquid glass and specular, none of them marked soon", () => {
+  it("lists ripple, then glass refraction and specular, then the newer effects, none of them marked soon", () => {
     const cards = componentEffectCards(docs);
     expect(cards.map((card) => [card.name, card.soon])).toEqual([
       ["ripple", false],
-      ["liquid-glass", false],
+      ["glass-refraction", false],
       ["specular", false],
+      ["magnetic", false],
+      ["shine", false],
+      ["focus-glow", false],
+      ["click-burst", false],
+      ["edge-blur", false],
     ]);
     expect(soonComponentEffects).toEqual([]);
     expect(cards[0]).toMatchObject({
@@ -66,15 +71,25 @@ describe("US-MOT-17 component effects on the site", () => {
     const ripple = docs.find((doc) => doc.name === "ripple") as (typeof docs)[number];
     const glow = { ...ripple, name: "glow", title: "Glow" };
     const cards = componentEffectCards([glow, ...docs]);
-    expect(cards.map((card) => card.name)).toEqual(["ripple", "liquid-glass", "specular", "glow"]);
-    expect(cards[3]?.description).toBe(
+    expect(cards.map((card) => card.name)).toEqual([
+      "ripple",
+      "glass-refraction",
+      "specular",
+      "magnetic",
+      "shine",
+      "focus-glow",
+      "click-burst",
+      "edge-blur",
+      "glow",
+    ]);
+    expect(cards[8]?.description).toBe(
       "Ink spreads from where you press a button, in the button's own text colour.",
     );
-    expect(cards[3]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
+    expect(cards[8]?.reducedMotion).toBe("Reduced motion: no ripple plays.");
   });
 
   it("counts only the effects that are out as effects", () => {
-    expect(componentEffectCount(componentEffectCards(docs))).toBe("3 effects");
+    expect(componentEffectCount(componentEffectCards(docs))).toBe("8 effects");
     expect(componentEffectCount([{ soon: false }, { soon: true }])).toBe("1 effect · 1 soon");
     expect(componentEffectCount([{ soon: true }])).toBe("0 effects · 1 soon");
   });
@@ -86,8 +101,13 @@ describe("US-MOT-17 component effects on the site", () => {
         label: "Component effects",
         items: [
           { name: "ripple", title: "Ripple" },
-          { name: "liquid-glass", title: "Liquid glass" },
+          { name: "glass-refraction", title: "Glass refraction" },
           { name: "specular", title: "Specular" },
+          { name: "magnetic", title: "Magnetic" },
+          { name: "shine", title: "Shine" },
+          { name: "focus-glow", title: "Focus glow" },
+          { name: "click-burst", title: "Click burst" },
+          { name: "edge-blur", title: "Edge blur" },
         ],
       },
     ]);
@@ -145,15 +165,15 @@ describe("US-MOT-17 component effects on the site", () => {
     ]);
   });
 
-  it("finds ripple in search at /effects/ripple where effect pages are built", () => {
+  it("finds ripple in search at /interactions/ripple where effect pages are built", () => {
     expect(effectItems([rippleItem]).map((item) => item.name)).toEqual(["ripple"]);
-    expect(itemPageUrl(rippleItem)).toBe("/effects/ripple");
+    expect(itemPageUrl(rippleItem)).toBe("/interactions/ripple");
     const staging = searchDocuments({ docs: [], items: [rippleItem], environment: "staging" });
     expect(staging).toEqual([
       expect.objectContaining({
-        url: "/effects/ripple",
+        url: "/interactions/ripple",
         title: "Ripple",
-        path: "Effects / Component effects",
+        path: "Interactions / Component effects",
         aliases: ["ripple", "press", "ink"],
       }),
     ]);

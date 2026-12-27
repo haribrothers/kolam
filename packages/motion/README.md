@@ -120,6 +120,44 @@ A `MotionList` with `exit` inside a `MotionPresence` does the same for each chil
 
 Outside a `MotionPresence` nothing waits for an exit, so the element leaves at once; in development a warning says so. `MotionPresence` comes from its own entry, `@kolamui/motion/presence`, so apps that never animate an exit don't carry it.
 
+## Move things to their new places
+
+```tsx
+import { MotionLayout } from "@kolamui/motion/layout";
+
+<MotionLayout as="ul">
+  {tasks.map((task) => (
+    <li key={task.id}>{task.name}</li>
+  ))}
+</MotionLayout>;
+```
+
+When the children of a `MotionLayout` change order, they slide to their new places on `--spring-gentle` instead of jumping.
+
+With an `id` it joins two elements, such as the image on a card and the image in its dialog. When the second one comes onto the page, the first moves and resizes into it; when it goes, or its dialog starts to close, it moves back. If the first is no longer on the page, the dialog leaves as it does by itself.
+
+```tsx
+<MotionLayout id="post-42">
+  <img src={post.image} alt={post.alt} />
+</MotionLayout>;
+```
+
+Give each pair an id of its own: one used by more elements logs a warning in development. Moves use transforms alone, Motion loads only for them, and with reduced motion everything is in place at once. The `card-to-dialog` effect (`npx kolamui add card-to-dialog`) is a whole card and dialog joined this way.
+
+## Move with the scroll
+
+```tsx
+import { Parallax } from "@kolamui/motion/scroll";
+
+<Parallax speed={0.5}>
+  <img src="/hills.webp" alt="Hills at dawn" />
+</Parallax>;
+```
+
+`Parallax` moves a layer slower than the page: at `speed` 0.5 it moves half as fast as the scroll, at 0 it stands still in the view, and below 0 it goes the other way (−1 to 1). It is in its own place in the middle of the view. Only `transform` changes. With reduced motion it rests, and so it does on touch screens under 640 px wide.
+
+`playOnScroll(track, moves)`, from the same entry, ties your own keyframes to how far an element has gone through the view; the scroll effects (`scroll-grow`, `scroll-cards`, `scroll-tilt` and others) are built on it. It runs on the browser's scroll timeline, and on a scroll listener with the same result where there is none.
+
 ## Play on scroll
 
 ```tsx
@@ -136,14 +174,14 @@ Content waits hidden only once the page has hydrated, so server-rendered pages, 
 
 ```tsx
 const ref = useRef<HTMLSpanElement>(null);
-const shown = useNumberTicker(installs, ref);
+const shown = useNumberRoll(installs, ref);
 
 <span ref={ref} className="tabular-nums">
   {Math.round(shown)}
 </span>;
 ```
 
-`useNumberTicker` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-ticker` effect (`npx kolamui add number-ticker`) uses it and has screen readers hear only the final number.
+`useNumberRoll` returns the number to show while a value changes: it rolls from the number on show to the new value over `--duration-tick` (600 ms) with `--ease-standard`, read from the element. `from` sets the number shown first, and `paused` holds it where it is (off screen, say) until it can roll on. With reduced motion it jumps straight to the new value. The `number-roll` effect (`npx kolamui add number-roll`) uses it and has screen readers hear only the final number.
 
 ## Page changes
 
@@ -183,6 +221,26 @@ export default function Layout() {
 ```
 
 The wipe uses the View Transitions API, which holds the old page on screen until the new one is ready. In a browser without it, the panel covers the new page as it arrives and slides away. Only a plain click on a link to another page of the same site plays it: a click with a modifier key, a link that opens a new tab or downloads, and a jump within the page are left alone. A page that takes longer than 3 seconds to show skips the wipe, so it never adds to a wait. Without `routeKey`, the wipe watches the address after a link is followed instead.
+
+`KolamWipe` is one style of `PageTransition`, which wraps a layout in the same way:
+
+```tsx
+import { PageTransition } from "@kolamui/motion/transition";
+
+<PageTransition style="slide" routeKey={path}>
+  {children}
+</PageTransition>;
+```
+
+| `style`          | The page change                                                           |
+| ---------------- | ------------------------------------------------------------------------- |
+| `fade` (default) | The old page fades out and the new one fades in.                          |
+| `slide`          | The new page slides in over the old one, in the direction the page reads. |
+| `wipe`           | A slanted edge uncovers the new page.                                     |
+| `iris`           | The new page opens in a circle from the link that was followed.           |
+| `kolam`          | The panel with the kolam line, the same as `KolamWipe`.                   |
+
+Every style takes `--duration-page` and is a `--duration-fast` fade with reduced motion. In a browser without view transitions the pages switch with nothing in between, except `kolam`, whose panel slides off the new page. Links play the transition; the back button and a route changed from code show the new page at once.
 
 ## Make your own preset
 
@@ -229,7 +287,7 @@ import { ripple } from "@/lib/effects/ripple";
 
 `ThemeProvider` installs each effect once, keeps it running across re-renders, and cleans it up when it leaves `effects` or the provider unmounts. Nothing runs on the server.
 
-Two more are made for the Glass look and draw nothing in any other look, in high contrast or with reduced transparency. `npx kolamui add liquid-glass` bends the backdrop at the edge of glass dialogs, Select popups, `data-chrome` headers and `data-float` toolbars, like the rim of a lens; it runs in Chromium browsers, and Safari and Firefox keep frosted glass. `npx kolamui add specular` puts a soft white light on glass layers and cards that follows the pointer, and rests at the top-left edge with reduced motion.
+Two more are made for the Glass look and draw nothing in any other look, in high contrast or with reduced transparency. `npx kolamui add glass-refraction` bends the backdrop at the edge of glass dialogs, Select popups, `data-chrome` headers and `data-float` toolbars, like the rim of a lens; it runs in Chromium browsers, and Safari and Firefox keep frosted glass. `npx kolamui add specular` puts a soft white light on glass layers and cards that follows the pointer, and rests at the top-left edge with reduced motion.
 
 Make your own with `defineEffect()`. `install` starts the effect and returns the function that stops it; find components by their `data-slot`, and listen on the document so components added later are covered too:
 

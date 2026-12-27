@@ -2,6 +2,7 @@
 
 import { ContextMenu as BaseContextMenu } from "@base-ui/react/context-menu";
 import { useDirection } from "@base-ui/react/direction-provider";
+import { highlightGlide } from "../../system/glide";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import { type ContextMenuProps, contextMenuStyles, openFromKeyboard } from "./styles";
 
@@ -42,6 +43,7 @@ export function ContextMenu({
           <BaseContextMenu.Popup
             dir={direction}
             data-slot="context-menu-popup"
+            ref={highlightGlide}
             className={menu.popup({ class: "max-h-(--available-height)" })}
           >
             <MenuKindContext value="context">

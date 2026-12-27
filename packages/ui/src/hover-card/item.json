@@ -16,6 +16,7 @@
   },
   "accessibility": [
     "It opens 600 ms after the link is pointed at or focused, and closes 300 ms after the pointer or focus leaves.",
+    "A trigger without an href is a button in the text: it takes focus, and a tap, Enter or Space opens the card at once.",
     "Focus stays on the link when the card opens.",
     "Esc closes it.",
     "With reduced motion on, it fades in without sliding."

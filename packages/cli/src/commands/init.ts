@@ -1,7 +1,12 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { aliasToDirectory, integrity, KolamError } from "@kolamui/registry";
-import { type AiTool, aiTool, iconLibrary, type KolamJson } from "@kolamui/schema";
+import {
+  aliasToDirectory,
+  integrity,
+  KolamError,
+  unsupportedTemplateProject,
+} from "@kolamui/registry";
+import { type AiTool, aiTool, iconLibrary, type KolamJson, type KolamLock } from "@kolamui/schema";
 import {
   builtInLook,
   builtInLookIds,
@@ -33,14 +38,25 @@ import {
 import { aiTools, defaultAiTools } from "../ai-tools/tools";
 import type { Context } from "../context";
 import { iconPackPackages } from "../icons/settings";
-import { readLock, writeLock } from "../project/config";
-import { assertSupported, detectProject, type ProjectInfo } from "../project/detect";
+import { parseConfig, readLock, writeLock } from "../project/config";
+import { assertSupported, detectProject, findLockfile, type ProjectInfo } from "../project/detect";
 import { parseFontSpec } from "../project/font-spec";
 import { unknownFontNote } from "../project/fonts";
 import { fontLookup } from "../project/google-fonts";
-import { addCommand, installPackages } from "../project/package-manager";
+import { addCommand, installPackages, runningPackageManager } from "../project/package-manager";
 import { askAll, type Step } from "../prompts";
+import { checkStatus } from "../resolve";
+import { runInstall } from "../run-install";
+import type { StarterFramework } from "../starters";
 import { withLookBlock } from "./look";
+import {
+  askFramework,
+  createApp,
+  dropPackages,
+  isEmptyFolder,
+  resolveTemplate,
+  templateReport,
+} from "./new-app";
 import { skillItemName } from "./skill";
 
 export interface InitOptions {
@@ -59,6 +75,8 @@ export interface InitOptions {
   /** Comma-separated tool ids; `false` is --no-ai. */
   ai?: string | boolean;
   template?: string;
+  /** The starter of a new app: next or vite. */
+  framework?: string;
 }
 
 type FileStatus = "new" | "edited" | "kept";
@@ -256,7 +274,8 @@ interface Answers {
   otherFonts: boolean;
   icons: string;
   layout: "flat" | "inset";
-  ai: AiTool[] | false;
+  /** Undefined for a starter that keeps its own setting. */
+  ai: AiTool[] | false | undefined;
 }
 
 /** Answers from flags, then from prompts (interactive) or defaults (--yes). */
@@ -378,41 +397,52 @@ function printChecks(ctx: Context, project: ProjectInfo): void {
   }
 }
 
-/** `kolam init`: checks the project, asks a few questions, writes the setup files. */
-export async function init(ctx: Context, options: InitOptions): Promise<unknown> {
-  const { out, cwd } = ctx;
-  if (!out.json) out.line(`kolam ${ctx.version}`);
+/** Everything init decided to do, before any of it is written. */
+export interface Setup {
+  /** kolam.json as it will be. */
+  config: Record<string, unknown>;
+  files: PlannedFile[];
+  /** The agent skill's files, for kolam.lock; undefined without AI tools. */
+  skill?: Record<string, string>;
+  /** npm packages the project doesn't have yet. */
+  packages: string[];
+  /** MCP setup for tools whose config Kolam can't write. */
+  snippets: { tool: string; where: string; snippet: string }[];
+  /** Notes on fonts Kolam has no package for. */
+  unknownFonts: string[];
+  /** Font packages the project has that only its theme block before this used. */
+  unusedFonts: string[];
+}
 
-  if (await exists(path.join(cwd, "kolam.json"))) {
-    throw new KolamError(
-      "E_ALREADY_SET_UP",
-      options.template
-        ? `This project is already set up. Run kolam add ${options.template} to add a template.`
-        : "kolam.json already exists. Run kolam doctor to check your setup.",
-    );
-  }
+/** The CSS without its theme block and the line break after it. */
+function withoutThemeBlock(css: string): string {
+  const block = findThemeBlock(css);
+  if (!block) return css;
+  return css.slice(0, block.start) + css.slice(block.end).replace(/^\r?\n/, "");
+}
 
-  const project = await detectProject(cwd);
-  if (options.template && project.framework && !project.framework.templates) {
-    throw new KolamError(
-      "E_UNSUPPORTED_SETUP",
-      "Templates need Next.js (App Router) or Vite + React Router. React Router framework mode isn’t supported.",
-    );
-  }
-  assertSupported(project);
-  if (!out.json) printChecks(ctx, project);
-  if (!project.css) {
-    throw new KolamError(
-      "E_VALIDATION",
-      "Couldn't find the CSS file that imports Tailwind. Run init in your app's folder with --cwd, or create kolam.json with tailwind.css set to that file.",
-    );
-  }
-  const cssPath = project.css;
-
+/** The flags that aren't questions. */
+function readSettings(options: InitOptions) {
   const density = options.density ? oneOf("density", options.density, densities) : undefined;
   const radius = options.radius ? oneOf("radius", options.radius, radii) : undefined;
   const motion = options.motion ? oneOf("motion", options.motion, motionSchemes) : undefined;
-  const answers = await answer(ctx, options);
+  return { density, radius, motion, iconsGiven: Boolean(options.icons) };
+}
+
+/**
+ * Works out every file init writes, from the project as it is and the answers. Writes nothing.
+ * For a starter, whose settings are in place, it works out what the answers change.
+ */
+async function planSetup(
+  ctx: Context,
+  project: ProjectInfo & { css: string },
+  answers: Answers,
+  settings: ReturnType<typeof readSettings>,
+  { starter = false } = {},
+): Promise<Setup> {
+  const { out, cwd } = ctx;
+  const { density, radius, motion, iconsGiven } = settings;
+  const cssPath = project.css;
   // Flat is the default look: it adds nothing to kolam.json or the CSS.
   const look = answers.look === "flat" ? undefined : answers.look;
   const alias = aliases(project);
@@ -441,7 +471,9 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     rsc: project.rsc,
     tailwind: { css: cssPath },
     aliases: { ...alias.extra, ui: alias.ui, lib: alias.lib },
-    ai: answers.ai === false ? false : { tools: answers.ai },
+    ...(answers.ai === undefined
+      ? {}
+      : { ai: answers.ai === false ? false : { tools: answers.ai } }),
   };
 
   const files: PlannedFile[] = [
@@ -454,7 +486,9 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   ];
 
   // The theme block goes right after Tailwind's import.
-  const css = await readFile(path.join(cwd, cssPath), "utf8");
+  const written = await readFile(path.join(cwd, cssPath), "utf8");
+  // A starter's own theme block makes way for the one these settings give.
+  const css = starter ? withoutThemeBlock(written) : written;
   // The look block, if any, goes right after the theme block.
   const lookData = look && look !== "flat" ? builtInLook(tokens, look) : undefined;
   if (findThemeBlock(css) && lookData) {
@@ -523,7 +557,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
   const fonts = themeFonts((custom ?? themeFile(answers.theme)).seed, fontLookup);
   // --icons <pack> sets the project up as `kolam icons use <pack>` does: the pack comes installed.
   const iconPack =
-    options.icons && answers.icons !== "custom"
+    iconsGiven && answers.icons !== "custom"
       ? iconPackPackages({ iconLibrary: answers.icons as KolamJson["iconLibrary"] })
       : [];
   const missing = [
@@ -539,7 +573,7 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
 
   const snippets: { tool: string; where: string; snippet: string }[] = [];
   const skillHashes: Record<string, string> = {};
-  if (answers.ai !== false) {
+  if (answers.ai) {
     const input = {
       css: cssPath,
       ui: alias.ui,
@@ -618,24 +652,44 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
     }
   }
 
-  for (const file of files) {
+  return {
+    config,
+    files,
+    ...(answers.ai ? { skill: skillHashes } : {}),
+    packages: missing,
+    snippets,
+    unusedFonts: starter
+      ? themeFonts(themeFile("kolam").seed, fontLookup)
+          .packages.map((font) => font.package)
+          .filter((name) => !fonts.packages.some((font) => font.package === name))
+      : [],
+    unknownFonts: fonts.unknown.map((family) => unknownFontNote(themeId, family, cssPath)),
+  };
+}
+
+/** Records the agent skill like an installed item, so kolam update skill can merge later. */
+function lockSkill(ctx: Context, lock: KolamLock, setup: Setup): void {
+  if (!setup.skill) return;
+  lock.items[skillItemName] = {
+    version: ctx.version,
+    registry: "kolam",
+    status: "stable",
+    files: setup.skill,
+  };
+}
+
+async function writeSetup(cwd: string, setup: Setup): Promise<void> {
+  for (const file of setup.files) {
     if (file.content === undefined) continue;
     const target = path.join(cwd, file.path);
     await mkdir(path.dirname(target), { recursive: true });
     await writeFile(target, file.content);
   }
-  if (answers.ai !== false) {
-    // The skill is recorded like an installed item, so kolam update skill can merge later.
-    const lock = await readLock(cwd);
-    lock.items[skillItemName] = {
-      version: ctx.version,
-      registry: "kolam",
-      status: "stable",
-      files: skillHashes,
-    };
-    await writeLock(cwd, lock);
-  }
+}
 
+/** The table of files, the snippets to paste and the fonts to load by hand. */
+function printSetup(ctx: Context, { files, snippets, unknownFonts }: Setup): void {
+  const { out } = ctx;
   const listed = files.filter((f) => !f.hidden);
   if (!out.json) {
     const width = Math.max(...listed.map((f) => f.path.length)) + 2;
@@ -656,22 +710,195 @@ export async function init(ctx: Context, options: InitOptions): Promise<unknown>
       out.line();
     }
   }
-  for (const family of fonts.unknown) out.warn(unknownFontNote(themeId, family, cssPath));
+  for (const note of unknownFonts) out.warn(note);
+}
 
-  const installed = await installPackages(cwd, project.packageManager, missing);
+function printOtherFonts(ctx: Context, answers: Answers): void {
+  if (!answers.otherFonts || ctx.out.json) return;
+  ctx.out.line(
+    `Keeping the Kolam fonts. Pick others on ${typePage}, then run npx kolamui theme set font=<heading>/<body>/<code>.`,
+  );
+}
+
+const listedFiles = (setup: Setup) =>
+  setup.files.filter((f) => !f.hidden).map((f) => ({ path: f.path, status: f.status }));
+
+/** `kolam init`: checks the project, asks a few questions, writes the setup files. */
+export async function init(ctx: Context, options: InitOptions): Promise<unknown> {
+  const { out, cwd } = ctx;
+  if (!out.json) out.line(`kolam ${ctx.version}`);
+
+  if (await exists(path.join(cwd, "kolam.json"))) {
+    throw new KolamError(
+      "E_ALREADY_SET_UP",
+      options.template
+        ? `This project is already set up. Run kolam add ${options.template} to add a template.`
+        : "kolam.json already exists. Run kolam doctor to check your setup.",
+    );
+  }
+  if (options.framework && !options.template) {
+    throw new KolamError(
+      "E_VALIDATION",
+      "--framework picks the starter of a new app, so it goes with --template.",
+      { fields: [{ path: "framework", message: "Pass --template too." }] },
+    );
+  }
+  if (options.framework) oneOf("framework", options.framework, ["next", "vite"]);
+  if (options.template && (await isEmptyFolder(cwd))) {
+    return newApp(ctx, options, options.template);
+  }
+
+  const project = options.template
+    ? await detectTemplateProject(cwd, options.template, options.framework)
+    : await detectProject(cwd);
+  assertSupported(project);
+  if (!out.json) printChecks(ctx, project);
+  if (!project.css) {
+    throw new KolamError(
+      "E_VALIDATION",
+      "Couldn't find the CSS file that imports Tailwind. Run init in your app's folder with --cwd, or create kolam.json with tailwind.css set to that file.",
+    );
+  }
+  const found = { ...project, css: project.css };
+  const settings = readSettings(options);
+  if (options.template) return initWithTemplate(ctx, options, options.template, found, settings);
+
+  const answers = await answer(ctx, options);
+  printOtherFonts(ctx, answers);
+  const setup = await planSetup(ctx, found, answers, settings);
+  await writeSetup(cwd, setup);
+  if (setup.skill) {
+    const lock = await readLock(cwd);
+    lockSkill(ctx, lock, setup);
+    await writeLock(cwd, lock);
+  }
+  printSetup(ctx, setup);
+
+  const installed = await installPackages(cwd, project.packageManager, setup.packages);
   if (!installed) {
     throw new KolamError(
       "E_VALIDATION",
-      `Installing dependencies failed. Your files are written; run: ${addCommand(project.packageManager, missing).join(" ")}`,
+      `Installing dependencies failed. Your files are written; run: ${addCommand(project.packageManager, setup.packages).join(" ")}`,
     );
   }
   if (!out.json) out.line("Done. Add your first component: npx kolamui add button");
 
   return {
     framework: project.framework?.id ?? null,
-    files: listed.map((f) => ({ path: f.path, status: f.status })),
-    config,
-    packages: missing,
-    ...(snippets.length > 0 ? { mcpSnippets: snippets } : {}),
+    files: listedFiles(setup),
+    config: setup.config,
+    packages: setup.packages,
+    ...(setup.snippets.length > 0 ? { mcpSnippets: setup.snippets } : {}),
   };
+}
+
+/**
+ * The project a template goes into, or why it can't: a folder with something else in it, React
+ * Router's framework mode, or an app of the other framework than the one asked for.
+ */
+async function detectTemplateProject(
+  cwd: string,
+  template: string,
+  framework: string | undefined,
+): Promise<ProjectInfo> {
+  const pkg = await readFile(path.join(cwd, "package.json"), "utf8")
+    .then((text) => JSON.parse(text) as { dependencies?: object; devDependencies?: object })
+    .catch(() => null);
+  if (!pkg || !("react" in { ...pkg.devDependencies, ...pkg.dependencies })) {
+    throw new KolamError(
+      "E_UNSUPPORTED_SETUP",
+      `No React project here. Run kolam init -t ${template} in an empty folder to start a new app.`,
+    );
+  }
+  const project = await detectProject(cwd);
+  if (!project.framework?.templates) throw unsupportedTemplateProject();
+  if (framework && framework !== project.framework.id) {
+    throw new KolamError(
+      "E_VALIDATION",
+      `This is a ${project.framework.id === "next" ? "Next.js" : "Vite"} project. --framework is only for a new app, in an empty folder.`,
+      { fields: [{ path: "framework", message: "Leave it out in a project." }] },
+    );
+  }
+  return project;
+}
+
+/**
+ * `kolam init -t` in a project without kolam.json: init and `kolam add <template>` as one run that
+ * writes everything or nothing.
+ */
+async function initWithTemplate(
+  ctx: Context,
+  options: InitOptions,
+  template: string,
+  project: ProjectInfo & { css: string },
+  settings: ReturnType<typeof readSettings>,
+): Promise<unknown> {
+  const { out, cwd } = ctx;
+  const resolved = await resolveTemplate(ctx, template, project.css);
+  const answers = await answer(ctx, options);
+  printOtherFonts(ctx, answers);
+  const setup = await planSetup(ctx, project, answers, settings);
+  const config = parseConfig(setup.config);
+  for (const entry of resolved) checkStatus(ctx, config, entry);
+  const lock = await readLock(cwd);
+  // A project without a lockfile goes on with the package manager that started this run.
+  const manager = (await findLockfile(cwd)) ?? runningPackageManager(ctx.env) ?? "npm";
+
+  const installed = (await runInstall(ctx, config, lock, resolved, {
+    packageManager: manager,
+    setup: {
+      files: setup.files.flatMap((file) => (file.content === undefined ? [] : [file.path])),
+      write: async () => {
+        lockSkill(ctx, lock, setup);
+        await writeSetup(cwd, setup);
+        printSetup(ctx, setup);
+      },
+      packages: setup.packages,
+      onConflict: (files) =>
+        new KolamError(
+          "E_MERGE_UNRESOLVED",
+          `${files.join(", ")} ${files.length === 1 ? "is" : "are"} already here and different, so nothing was written. Run kolam init, then kolam add ${template} to choose what to keep.`,
+        ),
+    },
+    report: templateReport(ctx, resolved),
+  })) as Record<string, unknown>;
+  if (!out.json) out.line(`Done. Run ${manager} run dev to open your app.`);
+  return {
+    framework: project.framework?.id ?? null,
+    template,
+    files: listedFiles(setup),
+    config: setup.config,
+    ...installed,
+    ...(setup.snippets.length > 0 ? { mcpSnippets: setup.snippets } : {}),
+  };
+}
+
+/** `kolam init -t` in an empty folder: the starter, the flags given, and the template on top. */
+async function newApp(ctx: Context, options: InitOptions, template: string): Promise<unknown> {
+  // Every flag is read before the first question, so a typing mistake asks nothing.
+  const settings = readSettings(options);
+  const starter = { ...ctx, options: { ...ctx.options, yes: true } };
+  const answers = await answer(starter, options);
+  if (parseAi(options.ai) === undefined) answers.ai = undefined;
+  const resolved = await resolveTemplate(ctx, template, "src/index.css");
+  const framework =
+    (options.framework as StarterFramework | undefined) ??
+    (ctx.interactive && !ctx.options.yes ? await askFramework() : "next");
+  return createApp(ctx, {
+    template,
+    framework,
+    resolved,
+    setUp: async (staged) => {
+      const project = await detectProject(staged.cwd);
+      const css = project.css as string;
+      const setup = await planSetup(staged, { ...project, css }, answers, settings, {
+        starter: true,
+      });
+      await dropPackages(staged.cwd, setup.unusedFonts);
+      await writeSetup(staged.cwd, setup);
+      const lock = await readLock(staged.cwd);
+      lockSkill(staged, lock, setup);
+      return { setup, lock, config: parseConfig(setup.config) };
+    },
+  });
 }

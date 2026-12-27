@@ -43,6 +43,12 @@ const rules: { kind: AnyRawValue["kind"]; pattern: RegExp }[] = [
   { kind: "duration", pattern: /\b(?:duration|delay)-\d+\b/g },
   { kind: "duration", pattern: /\b(?:duration|delay)-\[[^\]]*m?s\]/g },
   { kind: "duration", pattern: /(?<![\w-])\d+(?:\.\d+)?ms\b/g },
+  // Seconds, where an animation or transition is written: `animation: turn 3s`, `[animation:turn_3s]`.
+  {
+    kind: "duration",
+    pattern:
+      /(?<=\b(?:animation|transition)(?:-?(?:duration|delay))?["']?\s*:[^;}\n]{0,160}?)(?<![a-z\d.-])(?!0*\.?0*s)\d*\.?\d+s(?![a-z\d])/gi,
+  },
 ];
 
 /** Fixed px heights and sizes, such as h-[38px]; a control or size token belongs there. */

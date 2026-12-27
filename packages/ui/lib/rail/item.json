@@ -1,0 +1,9 @@
+{
+  "name": "rail",
+  "kind": "lib",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Rail",
+  "summary": "How a row or a ring of cards is moved: dragged, thrown, scrolled sideways, stepped with keys and buttons, or left to move by itself, always landing on a card.",
+  "packages": ["@kolamui/motion"]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "ai-agent-routing",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Agent routing",
+  "summary": "Which agent took a request and each hand-off after: every stop with its status and time, why it was handed on, how sure the router was, and what came back.",
+  "uses": ["ai-subagent", "badge", "collapsible", "icon", "spinner", "trace"],
+  "meta": {
+    "category": "ai",
+    "group": "thinking",
+    "preview": "/preview/ai-agent-routing",
+    "thumbnail": "/thumbnails/blocks/ai-agent-routing.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-subagent", "ai-plan", "ai-task"],
+    "keywords": ["ai", "agents", "routing", "handoff", "multi-agent", "orchestration"]
+  }
+}

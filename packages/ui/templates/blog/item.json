@@ -1,0 +1,29 @@
+{
+  "name": "blog",
+  "kind": "template",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Personal blog",
+  "summary": "Posts in MDX with kolam covers, topics and a newsletter form.",
+  "packages": ["@mdx-js/mdx", "@mdx-js/rollup", "remark-frontmatter", "remark-mdx-frontmatter"],
+  "uses": [
+    "app-links",
+    "avatar",
+    "button",
+    "card",
+    "field",
+    "icon",
+    "input",
+    "item",
+    "toggle-group",
+    "typography"
+  ],
+  "meta": {
+    "category": "content",
+    "stack": ["Next.js", "Vite", "Tailwind 4"],
+    "thumbnail": "/thumbnails/templates/blog.svg",
+    "updatedAt": "2026-12-23",
+    "keywords": ["blog", "portfolio", "writing", "posts", "mdx", "newsletter"],
+    "vitePlugins": ["mdx-posts"]
+  }
+}

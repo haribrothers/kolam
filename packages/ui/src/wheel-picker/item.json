@@ -1,0 +1,31 @@
+{
+  "name": "wheel-picker",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Wheel picker",
+  "summary": "A wheel of options that turns in 3D and snaps to the nearest one, highlighted in the middle. Scroll it, drag it or flick it, or use the arrow keys, Page Up and Page Down, Home and End, or type a letter. Put three side by side for a time.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "controls",
+    "tags": ["3d", "pointer"],
+    "reducedMotion": "The wheel jumps to its new option, with no spin or settle.",
+    "keywords": [
+      "picker",
+      "drum",
+      "spinner",
+      "select",
+      "time picker",
+      "date picker",
+      "scroll wheel",
+      "ios picker",
+      "listbox"
+    ]
+  },
+  "accessibility": [
+    "It is a listbox named by its label, with the chosen option selected; focus stays on the listbox and the chosen option is its active descendant.",
+    "Up and Down move one option, Page Up and Page Down five, Home and End go to the ends, and typing a letter jumps to the next option that starts with it.",
+    "Dragging and flicking have the keyboard as their alternative, and a click on a row picks it.",
+    "On a touch screen each row is at least 44 px tall."
+  ]
+}

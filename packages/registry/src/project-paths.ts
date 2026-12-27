@@ -1,23 +1,86 @@
-import { readFile } from "node:fs/promises";
+import { readFile, realpath } from "node:fs/promises";
+import { createRequire } from "node:module";
 import path from "node:path";
 
-/** `compilerOptions.paths` from the project's tsconfig.json, or {} when there is none. */
-export async function readTsconfigPaths(projectDir: string): Promise<Record<string, string[]>> {
+interface Tsconfig {
+  extends?: string | string[];
+  compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
+  references?: { path: string }[];
+}
+
+async function readTsconfig(file: string): Promise<Tsconfig | null> {
   let text: string;
   try {
-    text = await readFile(path.join(projectDir, "tsconfig.json"), "utf8");
+    text = await readFile(file, "utf8");
   } catch {
-    return {};
+    return null;
   }
-  const config = JSON.parse(stripJsonComments(text)) as {
-    compilerOptions?: { baseUrl?: string; paths?: Record<string, string[]> };
-  };
-  const baseUrl = config.compilerOptions?.baseUrl ?? ".";
-  const paths: Record<string, string[]> = {};
-  for (const [pattern, targets] of Object.entries(config.compilerOptions?.paths ?? {})) {
-    paths[pattern] = targets.map((target) => path.posix.join(baseUrl, target));
+  return JSON.parse(stripJsonComments(text)) as Tsconfig;
+}
+
+/**
+ * `compilerOptions.paths` from the project's tsconfig.json, or {} when there is none. The config it
+ * `extends` counts when it has no paths itself, as TypeScript reads them. A Vite app's
+ * tsconfig.json often only points to others (`references`): the first of those with paths counts.
+ */
+export async function readTsconfigPaths(folder: string): Promise<Record<string, string[]>> {
+  // A config found in a package has its real path, so the project is compared by its own.
+  const projectDir = await realpath(folder).catch(() => folder);
+  const root = path.join(projectDir, "tsconfig.json");
+  const own = await pathsOf(projectDir, root);
+  if (own) return own;
+  for (const reference of (await readTsconfig(root))?.references ?? []) {
+    const target = path.resolve(projectDir, reference.path);
+    const file = target.endsWith(".json") ? target : path.join(target, "tsconfig.json");
+    const paths = await pathsOf(projectDir, file);
+    if (paths) return paths;
   }
-  return paths;
+  return {};
+}
+
+/** A config's paths from the project folder, its own or those of the configs it extends. */
+async function pathsOf(
+  projectDir: string,
+  file: string,
+  seen: readonly string[] = [],
+): Promise<Record<string, string[]> | undefined> {
+  if (seen.includes(file)) return undefined;
+  const config = await readTsconfig(file);
+  if (!config) return undefined;
+  const { baseUrl, paths } = config.compilerOptions ?? {};
+  if (paths && Object.keys(paths).length > 0) {
+    // The paths start at the config they are written in.
+    const base = path.resolve(path.dirname(file), baseUrl ?? ".");
+    const fromProject = (target: string) =>
+      path.relative(projectDir, path.resolve(base, target)).split(path.sep).join("/");
+    return Object.fromEntries(
+      Object.entries(paths).map(([pattern, targets]) => [pattern, targets.map(fromProject)]),
+    );
+  }
+  // The last config in the list wins, as it does for TypeScript.
+  for (const parent of [config.extends ?? []].flat().reverse()) {
+    const found = extendedFile(file, parent);
+    const inherited = found && (await pathsOf(projectDir, found, [...seen, file]));
+    if (inherited) return inherited;
+  }
+  return undefined;
+}
+
+/** The file an `extends` leads to: beside the config, or in an npm package. */
+function extendedFile(from: string, parent: string): string | undefined {
+  if (/^\.{0,2}\//.test(parent)) {
+    const file = path.resolve(path.dirname(from), parent);
+    return file.endsWith(".json") ? file : `${file}.json`;
+  }
+  const { resolve } = createRequire(from);
+  // A name without an ending could lead to the package's code, so its configs are tried by name.
+  const names = parent.endsWith(".json") ? [parent] : [`${parent}.json`, `${parent}/tsconfig.json`];
+  for (const name of names) {
+    try {
+      return resolve(name);
+    } catch {}
+  }
+  return undefined;
 }
 
 /**

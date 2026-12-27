@@ -31,6 +31,18 @@ describe("US-CMP-35 CI runs the token and accessibility checks", () => {
   it("runs the cross-component system checks with the end-to-end tests", () => {
     expect(job("e2e")).toContain("pnpm test:e2e");
   });
+
+  it("shares out the tests that draw and the others, and leaves out no part of either", () => {
+    const e2e = job("e2e");
+    const drawn = e2e.match(/shard: \[(.*)\]/)?.[1]?.split(", ") ?? [];
+    const other = [...e2e.matchAll(/tests: other, shard: (\S+)/g)].map(([, shard]) => shard);
+    for (const shards of [drawn, other]) {
+      expect(shards.length).toBeGreaterThan(0);
+      expect(shards).toEqual(shards.map((_, i) => `${i + 1}/${shards.length}`));
+    }
+    // Turborepo hides a variable it isn't told about, and every machine would run every test.
+    expect(JSON.parse(read("turbo.json")).tasks["test:e2e"].env).toContain("E2E_TESTS");
+  });
 });
 
 describe("US-CMP-36 CI fails a pull request on a visual diff and links the diff", () => {

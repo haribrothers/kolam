@@ -1,6 +1,7 @@
-import { createContext, type ReactNode } from "react";
+import { createContext, type ReactNode, useEffect, useRef } from "react";
 import { tv } from "tailwind-variants";
 import { focusRing, overlayRadius, overlaySurface } from "../../system/control";
+import { addIndicatorCss, edgesWithin, placeIndicator } from "../../system/indicator";
 
 export const navigationMenuStyles = tv({
   slots: {
@@ -15,6 +16,15 @@ export const navigationMenuStyles = tv({
       "aria-[current=page]:text-foreground data-active:text-foreground data-current:text-foreground",
       "pointer-coarse:min-h-touch-min",
       focusRing,
+    ],
+    // An underline under the open trigger, or the current item, that slides between them by its
+    // two edges with the indicator tokens. It is --nav-indicator-size thick; 0 shows none.
+    indicator: [
+      "pointer-events-none absolute -translate-y-full rounded-full bg-[var(--nav-indicator,var(--foreground))] max-sm:hidden",
+      "h-[var(--nav-indicator-size,0px)] opacity-0 transition-opacity duration-(--duration-fast) ease-standard data-[ready]:opacity-100",
+      "[inset-inline-start:calc(var(--indicator-start)+var(--indicator-squash-now)*var(--indicator-squash-start,0))] [inset-inline-end:calc(var(--indicator-end)+var(--indicator-squash-now)*var(--indicator-squash-end,0))]",
+      "data-[animate]:motion-safe:[transition-property:opacity,--indicator-start,--indicator-end] data-[animate]:motion-safe:[transition-duration:var(--duration-fast),var(--indicator-start-time,var(--indicator-duration,var(--duration-base))),var(--indicator-end-time,var(--indicator-duration,var(--duration-base)))] data-[animate]:motion-safe:[transition-delay:0s,var(--indicator-start-delay,0s),var(--indicator-end-delay,0s)] data-[animate]:motion-safe:[transition-timing-function:var(--ease-standard),var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard))),var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))]",
+      "data-[moving]:motion-safe:[animation:kolam-indicator-squash_var(--duration-fast)_var(--ease-standard)_var(--indicator-duration,var(--duration-base))]",
     ],
     positioner: "z-(--z-dropdown) outline-none",
     popup: [
@@ -101,3 +111,86 @@ export interface NavigationMenuLinkProps {
 
 /** Whether links render in the desktop panel or in the phone sheet, which has no primitive. */
 export const NavigationMenuPlace = createContext<"bar" | "sheet">("bar");
+
+/** The row's triggers and plain links, in order: what the underline can sit under. */
+function rowItems(root: HTMLElement): HTMLElement[] {
+  return [
+    ...root.querySelectorAll<HTMLElement>(
+      '[data-slot="navigation-menu-trigger"], [data-slot="navigation-menu-row-link"]',
+    ),
+  ];
+}
+
+/** The item the underline sits under: the open trigger, else the current item, else none. */
+function underlined(items: HTMLElement[]): HTMLElement | undefined {
+  const open = items.find(
+    (item) => item.hasAttribute("data-popup-open") || item.getAttribute("data-state") === "open",
+  );
+  return (
+    open ??
+    items.find((item) => item.hasAttribute("data-current") || item.hasAttribute("aria-current"))
+  );
+}
+
+/**
+ * Moves the underline under the open trigger or the current item as they change, by its two
+ * edges with the indicator tokens and stretch. It fades when no item is open or current, and
+ * jumps with reduced motion.
+ */
+export function useNavIndicator() {
+  const rootRef = useRef<HTMLElement>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const root = rootRef.current;
+    const indicator = indicatorRef.current;
+    if (!root || !indicator || typeof MutationObserver === "undefined") return;
+    addIndicatorCss();
+    let last: HTMLElement | undefined;
+    const place = (moved: boolean) => {
+      const items = rowItems(root);
+      const target = underlined(items);
+      if (!target || target.offsetWidth === 0) {
+        indicator.removeAttribute("data-ready");
+        last = undefined;
+        return;
+      }
+      const frame = root.getBoundingClientRect();
+      const box = target.getBoundingClientRect();
+      const rtl = getComputedStyle(root).direction === "rtl";
+      // The underline spans the label, inside the trigger's own padding.
+      const pad = Number.parseFloat(getComputedStyle(target).paddingInlineStart) || 0;
+      const edges = edgesWithin(frame, box, rtl);
+      const from = last;
+      last = target;
+      const direction =
+        moved && from && from !== target
+          ? items.indexOf(target) > items.indexOf(from)
+            ? "forward"
+            : "backward"
+          : null;
+      if (!from) indicator.removeAttribute("data-ready");
+      indicator.style.top = `${box.bottom - frame.top}px`;
+      placeIndicator(
+        indicator,
+        root,
+        { start: edges.start + pad, end: edges.end + pad },
+        direction,
+      );
+    };
+    place(false);
+    const observer = new MutationObserver(() => place(true));
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ["data-popup-open", "data-state", "data-current", "aria-current"],
+      subtree: true,
+    });
+    const resize =
+      typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => place(false));
+    resize?.observe(root);
+    return () => {
+      observer.disconnect();
+      resize?.disconnect();
+    };
+  }, []);
+  return { rootRef, indicatorRef };
+}

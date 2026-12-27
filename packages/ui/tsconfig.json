@@ -8,6 +8,7 @@
     "src",
     "lib",
     "blocks",
+    "templates",
     "effects",
     "system",
     "states",

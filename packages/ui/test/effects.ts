@@ -11,19 +11,22 @@ export function systemReduces(reduce: boolean) {
 }
 
 type Callback = (entries: Partial<IntersectionObserverEntry>[]) => void;
-const watchers = new Map<Element, Callback>();
+/** Everything that watches an element: an effect may ask for any part of it and for most of it. */
+const watchers = new Map<Element, Set<Callback>>();
+const tell = (element: Element, entry: Partial<IntersectionObserverEntry>) => {
+  for (const callback of [...(watchers.get(element) ?? [])]) callback([entry]);
+};
 
 class FakeIntersectionObserver {
   constructor(private readonly callback: Callback) {}
   observe(element: Element) {
-    watchers.set(element, this.callback);
+    watchers.set(element, (watchers.get(element) ?? new Set()).add(this.callback));
   }
   unobserve(element: Element) {
-    watchers.delete(element);
+    watchers.get(element)?.delete(this.callback);
   }
   disconnect() {
-    for (const [element, callback] of watchers)
-      if (callback === this.callback) watchers.delete(element);
+    for (const callbacks of watchers.values()) callbacks.delete(this.callback);
   }
 }
 
@@ -41,10 +44,10 @@ globalThis.IntersectionObserver = FakeIntersectionObserver as never;
  */
 export const observeScreen = {
   show(element: Element, ratio = 1) {
-    watchers.get(element)?.([{ isIntersecting: true, intersectionRatio: ratio, target: element }]);
+    tell(element, { isIntersecting: true, intersectionRatio: ratio, target: element });
   },
   hide(element: Element) {
-    watchers.get(element)?.([{ isIntersecting: false, intersectionRatio: 0, target: element }]);
+    tell(element, { isIntersecting: false, intersectionRatio: 0, target: element });
   },
   hideTab() {
     hidden = true;

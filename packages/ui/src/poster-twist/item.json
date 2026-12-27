@@ -1,0 +1,33 @@
+{
+  "name": "poster-twist",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Poster twist",
+  "summary": "Posters in a column that loops, each winding like a wrung cloth as it comes in, lying flat and sharp in the middle and winding the other way as it leaves. It moves with the page's scroll, a drag or a flick, the buttons and the Up and Down keys. Drawn with WebGL2 over the real images.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background", "button", "icon"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["webgl", "drag"],
+    "reducedMotion": "The posters lie flat in a column and the buttons move between them.",
+    "keywords": [
+      "poster",
+      "column",
+      "carousel",
+      "twist",
+      "scroll",
+      "gallery",
+      "loop",
+      "3d",
+      "webgl"
+    ]
+  },
+  "accessibility": [
+    "The column is a named carousel that Tab reaches; the Up and Down keys and the Previous and Next buttons move it a poster at a time, and Enter picks the poster in the middle.",
+    "When the poster in the middle changes, its place and its alt text are announced politely, such as \"2 of 6: A tram on a hill street\". The copies that close the loop are hidden from screen readers.",
+    "The wheel scrolls the page as usual; the column moves with it and never holds it.",
+    "With speed set it drifts by itself, with a button to pause it, and it stops while it is off screen.",
+    "With reduced motion on, or without WebGL2, the posters lie flat and the buttons move between them."
+  ]
+}

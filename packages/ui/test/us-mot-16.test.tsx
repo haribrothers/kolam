@@ -64,8 +64,13 @@ describe("US-MOT-16 motion moments in the components", () => {
     expect(thumb).toContain(
       "motion-safe:group-active/switch:[scale:var(--switch-thumb-stretch,1)_1]",
     );
-    expect(segmentedControlStyles().indicator()).toContain(
-      "data-[animate]:motion-safe:duration-[var(--indicator-duration,var(--duration-base))]",
+    // The highlight's edges each take a share of --indicator-duration and move with --indicator-ease.
+    const highlight = segmentedControlStyles().indicator();
+    expect(highlight).toContain(
+      "var(--indicator-start-time,var(--indicator-duration,var(--duration-base)))",
+    );
+    expect(highlight).toContain(
+      "var(--indicator-ease-now,var(--indicator-ease,var(--ease-standard)))",
     );
   });
 

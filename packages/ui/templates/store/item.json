@@ -1,0 +1,27 @@
+{
+  "name": "store",
+  "kind": "template",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Storefront",
+  "summary": "Shop, product page, cart, checkout and order status.",
+  "uses": [
+    "app-links",
+    "button",
+    "checkout-01",
+    "empty-state",
+    "icon",
+    "mitti-store",
+    "order-confirmation-01",
+    "product-detail-01",
+    "skeleton",
+    "storefront-01"
+  ],
+  "meta": {
+    "category": "commerce",
+    "stack": ["Next.js", "Vite", "Tailwind 4"],
+    "thumbnail": "/thumbnails/templates/store.svg",
+    "updatedAt": "2026-12-23",
+    "keywords": ["shop", "store", "ecommerce", "products", "cart", "checkout", "orders"]
+  }
+}

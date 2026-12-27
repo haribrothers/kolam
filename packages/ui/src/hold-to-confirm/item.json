@@ -1,0 +1,31 @@
+{
+  "name": "hold-to-confirm",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Hold to confirm",
+  "summary": "A button that confirms only when it is held: a fill grows across it while the pointer, Enter or Space is held, and the action runs when it completes. Let go early and it empties.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button"],
+  "meta": {
+    "family": "feedback",
+    "tags": [],
+    "reducedMotion": "It still fills, because the fill shows how long is left to hold.",
+    "keywords": [
+      "hold",
+      "press and hold",
+      "long press",
+      "confirm",
+      "archive",
+      "delete",
+      "safety",
+      "effect"
+    ]
+  },
+  "accessibility": [
+    "It is a button with its own name and the description \"Press and hold to confirm.\"",
+    "Holding Enter or Space fills it as holding the pointer does; a single click or key press does nothing.",
+    "The fill shows progress, so it moves with reduced motion too (data-motion-essential).",
+    "It never replaces the confirmation dialog or re-authentication a destructive action needs."
+  ]
+}

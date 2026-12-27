@@ -1,0 +1,31 @@
+{
+  "name": "dial",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Dial",
+  "summary": "A round knob to turn for a value such as volume: drag it round or use the arrow keys, and a readout shows the value. With trail on, an arc in the accent fills behind the knob.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "meta": {
+    "family": "controls",
+    "tags": ["pointer"],
+    "reducedMotion": "The knob jumps to its new value, with no spring.",
+    "keywords": [
+      "knob",
+      "rotary",
+      "dial",
+      "volume",
+      "slider",
+      "range",
+      "gain",
+      "settings",
+      "control"
+    ]
+  },
+  "accessibility": [
+    "It is a slider named by its label, with aria-valuenow, aria-valuemin, aria-valuemax and the readout as aria-valuetext.",
+    "Up and Right raise it by a step, Down and Left lower it, Page Up and Page Down move ten steps, and Home and End go to the ends; in right-to-left pages Left raises it.",
+    "Dragging round has the keyboard as its alternative.",
+    "On a touch screen the knob is at least 44 px across."
+  ]
+}

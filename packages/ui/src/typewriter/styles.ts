@@ -26,6 +26,11 @@ export const typewriterSpeeds: Record<NonNullable<TypewriterProps["speed"]>, num
 };
 
 export interface TypewriterProps extends Omit<ComponentProps<"span">, "children"> {
+  /**
+   * Ready-made settings by name. Any prop set beside it wins over the preset's own.
+   * @default "letter"
+   */
+  preset?: "letter" | "slow-hand" | "telegram";
   /** The text it types, one character per --duration-fast. Screen readers get all of it at once. */
   text: string;
   /** The element it renders: a span by default, or a heading or paragraph. */

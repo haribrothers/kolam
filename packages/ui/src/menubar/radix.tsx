@@ -1,6 +1,7 @@
 "use client";
 
 import { Menubar as RadixMenubar } from "radix-ui";
+import { highlightGlide } from "../../system/glide";
 import { dropdownMenuStyles, MenuContainerContext, MenuKindContext } from "../dropdown-menu";
 import { type MenubarProps, menubarStyles } from "./styles";
 
@@ -34,6 +35,7 @@ export function Menubar({
           <RadixMenubar.Portal container={container ?? undefined}>
             <RadixMenubar.Content
               data-slot="menubar-popup"
+              ref={highlightGlide}
               align="start"
               sideOffset={4}
               collisionPadding={8}

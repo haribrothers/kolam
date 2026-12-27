@@ -11,6 +11,7 @@ import {
 } from "./components/coverage.ts";
 import { registryItemDocs } from "./generated-data.ts";
 import { llmsFull, llmsIndex, markdownUrl, pageMarkdown } from "./llms.ts";
+import { type LibraryPageId, libraryPageOf } from "./motion-library.ts";
 import { showsMotionPages } from "./motion-pages.ts";
 import {
   exitUsageJsx,
@@ -124,7 +125,8 @@ export const coveragePage = { title: "shadcn/ui coverage", url: coverageUrl };
 
 /**
  * The components with a generated page: those without a content page of their own at
- * `/docs/components/<name>`. Effects are left out: their pages are at `/effects/<name>`.
+ * `/docs/components/<name>`. Effects are left out: they have pages of
+ * their own.
  */
 export async function componentPageItems(): Promise<RegistryItem[]> {
   const contentUrls = new Set(docsPagesInOrder().map((page) => page.url));
@@ -134,15 +136,24 @@ export async function componentPageItems(): Promise<RegistryItem[]> {
 }
 
 /**
- * The effects and component effects with a page at `/effects/<name>`: none where this build
- * leaves those pages out.
+ * The motion-library items with a page of their own, or those of one library page: none where
+ * this build leaves those pages out.
  */
-export async function effectPageItems(): Promise<RegistryItem[]> {
+export async function effectPageItems(page?: LibraryPageId): Promise<RegistryItem[]> {
   if (!showsMotionPages(siteEnvironment, phaseContext)) return [];
   const items = await registryItems();
-  return [...componentItems(items).filter(isEffect), ...effectItems(items)].sort((a, b) =>
-    a.title.localeCompare(b.title),
-  );
+  return [...componentItems(items).filter(isEffect), ...effectItems(items)]
+    .filter((item) => !page || libraryPageOf(String(item.meta?.family)).id === page)
+    .sort((a, b) => a.title.localeCompare(b.title));
+}
+
+/** A library page's Markdown copy of one item (`/backgrounds/<name>.md`), or undefined. */
+export async function libraryItemMarkdown(
+  page: LibraryPageId,
+  name: string,
+): Promise<string | undefined> {
+  const item = (await effectPageItems(page)).find((entry) => entry.name === name);
+  return item && componentMarkdown(item);
 }
 
 /** A table cell's text, with no pipe to end the cell early. */

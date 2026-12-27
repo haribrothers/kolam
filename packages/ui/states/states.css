@@ -58,6 +58,7 @@
 @source "../src";
 @source "../system";
 @source "../blocks";
+@source "../lib";
 @source "../demo";
 @source ".";
 

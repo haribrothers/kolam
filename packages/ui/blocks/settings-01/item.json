@@ -1,0 +1,29 @@
+{
+  "name": "settings-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Appearance settings",
+  "summary": "A settings page with its own sidebar: light, dark or system theme, an accent colour, density and reduced motion, each applied to the whole app at once and kept on the device.",
+  "uses": ["icon", "radio-group", "separator", "sidebar", "switch", "theme-provider"],
+  "meta": {
+    "category": "application",
+    "group": "dashboard-shells",
+    "preview": "/preview/settings-01",
+    "thumbnail": "/thumbnails/blocks/settings-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["sidebar-02", "dashboard-01", "onboarding-02"],
+    "keywords": [
+      "settings",
+      "appearance",
+      "theme",
+      "dark mode",
+      "accent",
+      "density",
+      "reduced motion"
+    ]
+  }
+}

@@ -1,8 +1,9 @@
 import { type ControlValues, changedControls, type PlaygroundControl } from "./controls.ts";
+import { type PresetBase, presetParam } from "./presets.ts";
 
 /**
  * The code a playground shows and copies: an import and one JSX element with the props the reader
- * changed. Props left at their defaults are never written.
+ * changed. Props left at their defaults, or at the named preset's values, are never written.
  */
 
 /** What the element looks like apart from its controls. */
@@ -17,11 +18,13 @@ export interface CodeSource {
   fixed?: readonly string[];
   /** Lines inside the element, such as sample content. A `children` control replaces them. */
   children?: string;
+  /** For a hook: its name, and the component that calls it, with `options` where its call goes. */
+  hook?: { name: string; component: string };
   /** Controls written even at their default, because the prop has no default of its own. */
   alwaysWrite?: readonly string[];
 }
 
-/** The name of a component from its item name: "spotlight-card" is "SpotlightCard". */
+/** The name of a component from its item name: "glow-card" is "GlowCard". */
 export function componentName(name: string): string {
   return name
     .split("-")
@@ -47,18 +50,35 @@ const indent = (lines: string, by = "  ") =>
     .map((line) => (line ? `${by}${line}` : line))
     .join("\n");
 
-/** The import line, any declarations the element uses, and the JSX for a setup. */
+/**
+ * The import line, any declarations the element uses, and the JSX for a setup. `base` is the
+ * preset it started from: its name is written, unless it is the first, with only the props that
+ * differ from it.
+ */
 export function playgroundCode(
   source: CodeSource,
   controls: readonly PlaygroundControl[],
   values: ControlValues,
+  base?: PresetBase,
 ): string {
   const always = new Set(source.alwaysWrite ?? []);
-  const changed = new Set(changedControls(controls, values).map((control) => control.prop));
+  const changed = new Set(
+    changedControls(controls, values, base?.values).map((control) => control.prop),
+  );
   const written = controls.filter(
     (control) =>
       control.prop !== "children" && (changed.has(control.prop) || always.has(control.prop)),
   );
+  if (source.hook) {
+    const options = [
+      ...(base?.name ? [`${presetParam}: ${JSON.stringify(base.name)}`] : []),
+      ...written.map(
+        ({ prop, default: fallback }) => `${prop}: ${JSON.stringify(values[prop] ?? fallback)}`,
+      ),
+    ].join(", ");
+    const call = `${source.hook.name}(${options ? `{ ${options} }` : ""})`;
+    return `import { ${source.hook.name} } from "${source.importFrom}"\n\n${source.hook.component.replace("options", call)}`;
+  }
   const childrenControl = controls.find((control) => control.prop === "children");
   const children =
     childrenControl !== undefined
@@ -66,6 +86,7 @@ export function playgroundCode(
       : source.children;
   const props = [
     ...(source.fixed ?? []),
+    ...(base?.name ? [jsxProp(presetParam, base.name)] : []),
     ...written.map((control) => jsxProp(control.prop, values[control.prop] ?? control.default)),
   ];
   const opening = props.length > 0 ? `${source.element} ${props.join(" ")}` : source.element;
@@ -83,9 +104,14 @@ export function playgroundCode(
 
 /**
  * The comment under the code: where to share this setup, the page's address with only the
- * changed controls in its query string. A preset's code says "values", since it writes CSS too.
+ * changed controls in its query string. A preset's code says "values", since it writes CSS too;
+ * code that no control changes says only where to share it.
  */
-export function shareComment(address: string, written: "props" | "values" = "props"): string {
+export function shareComment(
+  address: string,
+  written: "props" | "values" | "nothing" = "props",
+): string {
+  if (written === "nothing") return `// Share this setup: ${address}`;
   return `// Only changed ${written} are written. Share this setup: ${address}`;
 }
 

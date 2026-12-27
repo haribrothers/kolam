@@ -109,7 +109,7 @@ describe("US-MOT-09 the pulli field's hint", () => {
     expect(effectHints("pulli-field", { dotColor: "faint-foreground", crest: "accent" })).toEqual(
       [],
     );
-    expect(effectHints("spotlight-card", { dotColor: "accent", crest: "accent" })).toEqual([]);
+    expect(effectHints("glow-card", { dotColor: "accent", crest: "accent" })).toEqual([]);
   });
 });
 

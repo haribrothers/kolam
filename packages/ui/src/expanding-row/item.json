@@ -1,0 +1,31 @@
+{
+  "name": "expanding-row",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Expanding row",
+  "summary": "A row of picture panels where one is wide and the others wait as slim strips with an upright label. The one you point at, focus or tap widens; its picture slides against the edge and its caption follows. On a phone the panels stand one above another.",
+  "packages": ["tailwind-variants", "@kolamui/motion"],
+  "uses": [],
+  "meta": {
+    "family": "carousels",
+    "tags": ["pointer"],
+    "reducedMotion": "The panel widens and its caption shows at once, with no animation.",
+    "keywords": [
+      "panels",
+      "strips",
+      "expand on hover",
+      "image row",
+      "portfolio",
+      "destinations",
+      "gallery"
+    ]
+  },
+  "accessibility": [
+    "The panels are a named list. Each has a button named by its title that says whether the panel is expanded.",
+    "Tab goes from panel to panel, and each widens as it takes focus. A tap or a click widens it too.",
+    "A panel with an href shows a link in its caption while it is wide, next in the Tab order.",
+    "The caption of a slim panel is hidden from screen readers until the panel widens.",
+    "With reduced motion on, panels widen at once."
+  ]
+}

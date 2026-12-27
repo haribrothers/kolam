@@ -1,0 +1,33 @@
+{
+  "name": "depth-rail",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Depth rail",
+  "summary": "Cards that stand one behind another along a rail into the distance, each further one smaller, dimmer and softer. On the next card the front one leaves past you and the rest step forward. It can be dragged and thrown, and it has buttons, dots, arrow keys and autoplay.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "icon", "rail"],
+  "meta": {
+    "family": "carousels",
+    "tags": ["3d", "drag"],
+    "reducedMotion": "The cards lie in a flat row, change with a short fade and never move by themselves.",
+    "keywords": [
+      "perspective",
+      "3d slider",
+      "receding cards",
+      "z axis",
+      "testimonials",
+      "photos",
+      "queue"
+    ]
+  },
+  "accessibility": [
+    "It is a named carousel. Tab reaches the cards, where Left and Right move by one and Home and End go to the first and last card. The Previous and Next buttons and the dots do the same.",
+    "Each card is a group named by its place, such as \"3 of 8\", in the order of the list however far back it stands.",
+    "The dot of the card in front is marked as the current one.",
+    "When someone moves the rail, the card that comes to the front is announced politely, such as \"3 of 8: A tram on a hill street\". While it moves by itself it stays quiet.",
+    "With autoplay on, a Pause button always shows. It also waits under the pointer, with keyboard focus inside, off screen and in a hidden tab.",
+    "Dragging is an extra way to move it. A finger that moves up or down still scrolls the page.",
+    "With reduced motion on, the cards lie in a flat row, change with a short fade and never move by themselves."
+  ]
+}

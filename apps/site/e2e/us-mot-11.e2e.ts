@@ -1,6 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, type Page, test } from "@playwright/test";
-import { galleryEffects } from "../src/lib/effects-gallery";
+import {
+  effectHref,
+  galleryEffects as everyEffect,
+  galleryEffectsOn,
+} from "../src/lib/effects-gallery";
+import { libraryPages } from "../src/lib/motion-library";
+
+/** The cards of the Effects page. Backgrounds and Interactions have theirs on their own pages. */
+const galleryEffects = galleryEffectsOn("effects");
 
 async function open(page: Page) {
   await page.goto("/effects");
@@ -9,6 +17,8 @@ async function open(page: Page) {
 }
 
 const card = (page: Page, name: string) => page.locator(`[data-effect="${name}"]`);
+/** The card's link, which covers all of it. The scene's own links are out of reach. */
+const cardLink = (page: Page, name: string) => card(page, name).getByRole("link");
 const previews = (page: Page) => page.locator("[data-slot=effect-preview]");
 
 /** Animations under the locator that run and would be seen moving (not one-frame fades). */
@@ -33,12 +43,18 @@ const stillScenes = (page: Page) =>
       return scenes
         .filter((scene) => {
           const effects = names.flatMap((name) => [
-            ...scene.querySelectorAll(`[data-slot="${name}"]`),
+            ...scene.querySelectorAll(`[data-slot="${name}"], [data-card="${name}"]`),
           ]);
+          // Text that would look like any headline once it has played is held part way through.
+          const stopped = (effect: Element) => {
+            const moves = effect.getAnimations({ subtree: true });
+            return moves.length > 0 && moves.every((move) => move.playState === "paused");
+          };
           // Essential motion (the spinner) keeps going with reduced motion, so the poster pauses it.
           const held = (effect: Element) =>
             effect.hasAttribute("data-still") ||
-            (effect.hasAttribute("data-motion-essential") && effect.closest("[data-poster]"));
+            (effect.hasAttribute("data-motion-essential") && effect.closest("[data-poster]")) ||
+            stopped(effect);
           return effects.length > 0 && effects.every(held);
         })
         .map((scene) => scene.dataset.scene);
@@ -84,23 +100,20 @@ function previewColours(page: Page) {
     const style = (selector: string) => getComputedStyle(at(selector));
     return {
       actual: {
-        pulliDot: style('[data-effect="pulli-field"] [data-slot=pulli-field] span').backgroundColor,
         marqueeLogo: style('[data-effect="marquee"] [data-slot=marquee] [data-slot=wordmark]')
           .color,
-        spotlight: style('[data-effect="spotlight-card"] [data-slot=spotlight-card]')
-          .backgroundColor,
+        glow: style('[data-effect="glow-card"] [data-slot=glow-card]').backgroundColor,
         // At its poster the headline is plain text, without the sheen.
         shimmer: style('[data-effect="text-shimmer"] [data-slot=text-shimmer]').color,
-        ticker: style('[data-effect="number-ticker"] [data-slot=number-ticker]').color,
+        roll: style('[data-effect="number-roll"] [data-slot=number-roll]').color,
         caret: style('[data-effect="typewriter"] [data-slot=typewriter] [aria-hidden] > span')
           .backgroundColor,
       },
       tokens: {
-        pulliDot: probe("--faint-foreground"),
         marqueeLogo: probe("--muted-foreground"),
-        spotlight: probe("--surface"),
+        glow: probe("--surface"),
         shimmer: probe("--foreground"),
-        ticker: probe("--foreground"),
+        roll: probe("--foreground"),
         caret: probe("--accent"),
       },
     };
@@ -127,7 +140,10 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     }
     await expect(card(page, "marquee")).toContainText("Trusted by");
     await expect(
-      card(page, "marquee").locator("[data-slot=marquee] > div").first().getByText("Saffron Cafe"),
+      card(page, "marquee")
+        .locator("[data-slot=marquee] > div > div")
+        .first()
+        .getByText("Saffron Cafe"),
     ).toBeVisible();
     await expect(card(page, "marquee")).toContainText("Indigo Labs");
     await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toContainText("npx");
@@ -142,7 +158,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       page.getByRole("link", { name: "Looking for presets? See all 22 →" }),
     ).toHaveAttribute("href", "/motion");
     // A card is one link; its preview never takes focus.
-    await expect(page.locator("[data-slot=effect-preview] [tabindex='0']")).toHaveCount(0);
+    await expect(
+      page.locator("[data-slot=effect-preview]:not([inert]) [tabindex='0']"),
+    ).toHaveCount(0);
   });
 
   test("a card opens the effect's own page with its install command", async ({ page }) => {
@@ -150,9 +168,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await open(page);
     for (const effect of galleryEffects) {
       // The whole card is the link.
-      await expect(card(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
+      await expect(cardLink(page, effect.name)).toHaveAttribute("href", `/effects/${effect.name}`);
     }
-    await page.getByRole("link", { name: /Marquee/ }).click();
+    await card(page, "marquee").click();
     await expect(page).toHaveURL(/\/effects\/marquee$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Marquee");
     await expect(page.locator("main")).toContainText("npx kolamui add marquee");
@@ -202,14 +220,20 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         "/effects",
       );
       // Each family opens to its effects; the page's own family starts open.
-      for (const family of ["Text", "Backgrounds", "Cards", "Carousels", "Feedback"]) {
-        const group = menu.getByRole("button", { name: family });
-        if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
+      const shown = libraryPages.effects.families.filter(({ id }) =>
+        galleryEffects.some(({ family }) => family === id),
+      );
+      for (const { label } of shown) {
+        const group = menu.getByRole("button", { name: label });
+        await expect(async () => {
+          if ((await group.getAttribute("aria-expanded")) === "false") await group.click();
+          await expect(group).toHaveAttribute("aria-expanded", "true", { timeout: 500 });
+        }).toPass();
       }
       const links = menu.getByRole("link").filter({ hasNotText: "All effects" });
       await expect(links).toHaveCount(galleryEffects.length);
       for (const effect of galleryEffects) {
-        await expect(menu.getByRole("link", { name: effect.title })).toHaveAttribute(
+        await expect(menu.getByRole("link", { name: effect.title, exact: true })).toHaveAttribute(
           "href",
           `/effects/${effect.name}`,
         );
@@ -223,18 +247,18 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     });
 
     test("is no longer served under the components", async ({ request }) => {
-      for (const effect of galleryEffects) {
+      for (const effect of everyEffect) {
         expect((await request.get(`/docs/components/${effect.name}`)).status(), effect.name).toBe(
           404,
         );
-        expect((await request.get(`/effects/${effect.name}`)).status(), effect.name).toBe(200);
+        expect((await request.get(effectHref(effect))).status(), effect.name).toBe(200);
       }
       expect((await request.get("/effects/no-such-effect")).status()).toBe(404);
     });
 
     test("stays out of the component index and the component menu", async ({ page }) => {
       await page.goto("/docs/components");
-      for (const effect of galleryEffects) {
+      for (const effect of everyEffect) {
         await expect(
           page.locator(`[data-testid=component-card][data-name="${effect.name}"]`),
         ).toHaveCount(0);
@@ -242,7 +266,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       await page.goto("/docs/components/button");
       const menu = page.getByRole("navigation", { name: "Components" });
       await expect(menu.getByRole("link", { name: "Button", exact: true })).toBeVisible();
-      for (const effect of galleryEffects) {
+      for (const effect of everyEffect) {
         await expect(menu.getByRole("link", { name: effect.title, exact: true })).toHaveCount(0);
       }
       await expect(page.locator(`a[href^="/effects/"]`)).toHaveCount(0);
@@ -272,9 +296,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
       );
     }
     await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
-    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
+    await expect.poll(() => stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
     await expect.poll(() => moving(page.locator("main"))).toBe(0);
-    await expect(card(page, "number-ticker").locator("[data-slot=number-ticker]")).toContainText(
+    await expect(card(page, "number-roll").locator("[data-slot=number-roll]")).toContainText(
       "1,284",
     );
     await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toContainText(
@@ -299,12 +323,12 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await expect(marquee.locator("[data-slot=marquee]")).toHaveAttribute("data-still", "");
     await expect.poll(() => moving(marquee)).toBe(0);
 
-    const pulli = card(page, "pulli-field");
-    await pulli.hover();
-    await expect.poll(() => moving(pulli)).toBeGreaterThan(0);
+    const typewriter = card(page, "typewriter");
+    await typewriter.hover();
+    await expect.poll(() => moving(typewriter)).toBeGreaterThan(0);
     const shimmer = card(page, "text-shimmer");
     await shimmer.hover();
-    await expect(pulli).not.toHaveAttribute("data-playing");
+    await expect(typewriter).not.toHaveAttribute("data-playing");
     await expect.poll(() => moving(shimmer)).toBeGreaterThan(0);
   });
 
@@ -312,28 +336,29 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
     const first = card(page, galleryEffects[0]?.name as string);
+    const firstLink = first.getByRole("link");
     // Tab through the page to the first card.
     for (let press = 0; press < 40; press++) {
       await page.keyboard.press("Tab");
-      if (await first.evaluate((element) => element === document.activeElement)) break;
+      if (await firstLink.evaluate((element) => element === document.activeElement)) break;
     }
-    await expect(first).toBeFocused();
+    await expect(firstLink).toBeFocused();
     await expect(first).toHaveAttribute("data-playing", "");
     await expect.poll(() => moving(first)).toBeGreaterThan(0);
 
     await page.keyboard.press("Tab");
     const second = card(page, galleryEffects[1]?.name as string);
-    await expect(second).toBeFocused();
+    await expect(second.getByRole("link")).toBeFocused();
     await expect(second).toHaveAttribute("data-playing", "");
     await expect(first).not.toHaveAttribute("data-playing");
-    await expect(first.locator("[data-slot=pulli-field]")).toHaveAttribute("data-still", "");
+    await expect(first.locator("[data-slot=marquee]")).toHaveAttribute("data-still", "");
   });
 
   test("stops a scene once it leaves the screen", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await open(page);
     const marquee = card(page, "marquee");
-    await marquee.focus();
+    await marquee.getByRole("link").focus();
     await expect.poll(() => moving(marquee)).toBeGreaterThan(0);
     await page.evaluate(() => {
       document.querySelector("main")?.style.setProperty("padding-bottom", "400vh");
@@ -349,14 +374,13 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await page.setViewportSize({ width: 1440, height: 1600 });
     await page.emulateMedia({ colorScheme: "light" });
     await open(page);
-    // The pulli dots flash accent as the wave passes, so each reading waits for them at rest.
     const light = await previewColours(page);
     await expect.poll(async () => (await previewColours(page)).actual).toEqual(light.tokens);
     await page.emulateMedia({ colorScheme: "dark" });
     await expect.poll(async () => (await previewColours(page)).tokens).not.toEqual(light.tokens);
     const dark = await previewColours(page);
     await expect.poll(async () => (await previewColours(page)).actual).toEqual(dark.tokens);
-    expect(dark.tokens.ticker).not.toBe(light.tokens.ticker);
+    expect(dark.tokens.roll).not.toBe(light.tokens.roll);
   });
 
   test("holds every scene at its poster with reduced motion, even hovered or focused", async ({
@@ -367,7 +391,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     await open(page);
     await page.waitForLoadState("networkidle");
     await card(page, "marquee").hover();
-    await card(page, "pulli-field").focus();
+    await cardLink(page, "text-shimmer").focus();
     await page.waitForTimeout(300);
     await expect(page.locator("[data-effect][data-playing]")).toHaveCount(0);
     await expect.poll(() => moving(page.locator("main"))).toBe(0);
@@ -377,9 +401,9 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     );
     await expect(card(page, "typewriter").locator("[data-slot=typewriter]")).toContainText("npx");
     await expect(
-      card(page, "number-ticker").locator("[data-slot=number-ticker] > [aria-hidden]"),
+      card(page, "number-roll").locator("[data-slot=number-roll] > [aria-hidden]"),
     ).toHaveText("1,284");
-    expect(await stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
+    await expect.poll(() => stillScenes(page)).toEqual(galleryEffects.map((effect) => effect.name));
   });
 
   test.describe("on a phone", () => {
@@ -390,7 +414,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
     }) => {
       await open(page);
       expect(await columns(page)).toBe(1);
-      const preview = card(page, "spotlight-card").locator("[data-slot=effect-preview]");
+      const preview = card(page, "glow-card").locator("[data-slot=effect-preview]");
       /** Scrolls so that `share` of the preview shows at the bottom of the screen. */
       const reveal = (share: number) =>
         preview.evaluate((element, share) => {
@@ -399,21 +423,21 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
           window.scrollTo(0, top - window.innerHeight + box.height * share);
         }, share);
       await reveal(0.3);
-      await expect(card(page, "spotlight-card")).not.toHaveAttribute("data-playing");
-      await expect(preview.locator("[data-slot=spotlight-card]").first()).toHaveAttribute(
+      await expect(card(page, "glow-card")).not.toHaveAttribute("data-playing");
+      await expect(preview.locator("[data-slot=glow-card]").first()).toHaveAttribute(
         "data-still",
         "",
       );
       await reveal(0.7);
-      await expect(card(page, "spotlight-card")).toHaveAttribute("data-playing", "");
-      await expect(preview.locator("[data-slot=spotlight-card]").first()).not.toHaveAttribute(
+      await expect(card(page, "glow-card")).toHaveAttribute("data-playing", "");
+      await expect(preview.locator("[data-slot=glow-card]").first()).not.toHaveAttribute(
         "data-still",
       );
       // One pass, then it holds its poster though it still shows.
-      await expect(card(page, "spotlight-card")).not.toHaveAttribute("data-playing", {
+      await expect(card(page, "glow-card")).not.toHaveAttribute("data-playing", {
         timeout: 6000,
       });
-      await expect(preview.locator("[data-slot=spotlight-card]").first()).toHaveAttribute(
+      await expect(preview.locator("[data-slot=glow-card]").first()).toHaveAttribute(
         "data-still",
         "",
       );
@@ -427,7 +451,7 @@ test.describe("US-MOT-11 Browse effects in the gallery", () => {
         if (look === "high-contrast") await highContrast(page);
         await page.emulateMedia({ colorScheme: look === "dark" ? "dark" : "light" });
         await open(page);
-        await card(page, "marquee").focus();
+        await cardLink(page, "marquee").focus();
         const results = await new AxeBuilder({ page }).analyze();
         expect(results.violations).toEqual([]);
       });

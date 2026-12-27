@@ -2,6 +2,7 @@
 
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { type ReactNode, useMemo, useState } from "react";
+import { highlightGlide } from "../../system/glide";
 import { Icon } from "../icon";
 import { type ComboboxItem, type ComboboxProps, comboboxStyles } from "./styles";
 
@@ -169,7 +170,7 @@ export function Combobox({
                 <ResultCount />
               </BaseCombobox.Status>
               <BaseCombobox.Empty className={styles.empty()}>{message}</BaseCombobox.Empty>
-              <BaseCombobox.List className={styles.list()}>
+              <BaseCombobox.List ref={highlightGlide} className={styles.list()}>
                 {(item: ComboboxItem) => (
                   <BaseCombobox.Item
                     key={item.value}

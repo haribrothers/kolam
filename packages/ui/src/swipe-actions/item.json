@@ -1,0 +1,21 @@
+{
+  "name": "swipe-actions",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Swipe actions",
+  "summary": "A list row with actions behind it: swipe it toward the start edge on a touch screen to show them, and it springs open or back. The same actions are always in the row's More actions menu.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["button", "dropdown-menu", "icon"],
+  "meta": {
+    "family": "feedback",
+    "tags": ["touch"],
+    "reducedMotion": "The row moves under the finger, then jumps open or closed with no spring.",
+    "keywords": ["swipe", "list row", "gesture", "slide", "archive", "delete", "mobile", "effect"]
+  },
+  "accessibility": [
+    "Every action is in the row's More actions menu button, so the keyboard, a mouse and screen readers reach them without a swipe.",
+    "The actions behind the row are out of the tab order and hidden from screen readers until a swipe shows them; Escape closes them again.",
+    "Destructive actions use `danger` and come last, and a swipe alone never runs one: a tap on the action does."
+  ]
+}

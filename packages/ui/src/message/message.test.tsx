@@ -462,6 +462,49 @@ describe.each(eachPrimitive({ "base-ui": Message, radix: Message }))(
       expect(screen.getByTestId("steps")).toBeInTheDocument();
     });
 
+    it("keeps the actions in view with showActions, and in reach of touch and keyboard without it", async () => {
+      const actions = (container: HTMLElement) =>
+        container.querySelector("[data-slot=message-actions]") as HTMLElement;
+      const always = renderIn(<Message role="assistant" content="Done." showActions="always" />);
+      expect(actions(always.container)).toHaveClass("opacity-100");
+      expect(actions(always.container)).not.toHaveClass("opacity-0");
+      always.unmount();
+      const hover = renderIn(<Message role="assistant" content="Done." />);
+      expect(actions(hover.container)).toHaveClass(
+        "opacity-0",
+        "focus-within:opacity-100",
+        "pointer-coarse:opacity-100",
+        "[@media(hover:none)]:opacity-100",
+      );
+      await userEvent.tab();
+      expect(screen.getByRole("button", { name: "Copy reply" })).toHaveFocus();
+    });
+
+    it("adds Bad reply beside Good reply with feedback both, and one releases the other", async () => {
+      const onFeedback = vi.fn();
+      renderIn(
+        <Message
+          role="assistant"
+          content="Done."
+          feedback="both"
+          onFeedback={onFeedback}
+          onRetry={() => {}}
+        />,
+      );
+      expect(
+        screen.getAllByRole("button").map((button) => button.getAttribute("aria-label")),
+      ).toEqual(["Copy reply", "Good reply", "Bad reply", "Try again"]);
+      const good = screen.getByRole("button", { name: "Good reply" });
+      const bad = screen.getByRole("button", { name: "Bad reply" });
+      await userEvent.click(good);
+      expect(good).toHaveAttribute("aria-pressed", "true");
+      await userEvent.click(bad);
+      expect(bad).toHaveAttribute("aria-pressed", "true");
+      expect(good).toHaveAttribute("aria-pressed", "false");
+      await userEvent.click(bad);
+      expect(onFeedback.mock.calls).toEqual([["good"], ["bad"], [null]]);
+    });
+
     it("has no axe violations on the demo and the states sheet", async () => {
       const demo = renderIn(<MessageDemo />);
       await parsed(demo.container);

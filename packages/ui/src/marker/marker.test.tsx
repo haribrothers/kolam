@@ -193,6 +193,25 @@ describe.each(eachPrimitive({ "base-ui": Marker, radix: Marker }))(
       expect(container.querySelectorAll("[role=status][data-slot=marker]")).toHaveLength(1);
     });
 
+    it("puts a separator's action beside it on the same row, where assistive tech can reach it", async () => {
+      const onRestore = vi.fn();
+      const { container } = renderIn(
+        <Marker
+          variant="separator"
+          label="Checkpoint · before 3 files changed"
+          action={<Button onClick={onRestore}>Restore</Button>}
+        />,
+      );
+      const line = screen.getByRole("separator", { name: "Checkpoint · before 3 files changed" });
+      const button = screen.getByRole("button", { name: "Restore" });
+      expect(root(container)).toContainElement(line);
+      expect(root(container)).toContainElement(button);
+      expect(line).not.toContainElement(button);
+      await userEvent.click(button);
+      expect(onRestore).toHaveBeenCalledOnce();
+      expect((await axe(container)).violations).toEqual([]);
+    });
+
     it("has no axe violations on the demos and the states sheet", async () => {
       for (const ui of [
         <MarkerDemo key="d" />,

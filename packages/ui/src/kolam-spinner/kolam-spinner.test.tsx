@@ -87,7 +87,7 @@ describe("US-MOT-12 KolamSpinner", () => {
     const { rerender } = render(<KolamSpinner delay={0} />);
     expect(spinner().style.getPropertyValue("--k-line")).toBe("var(--accent)");
     rerender(<KolamSpinner delay={0} color="chart-2" />);
-    expect(spinner().style.getPropertyValue("--k-line")).toBe("var(--chart-2)");
+    expect(spinner().style.getPropertyValue("--k-line")).toBe("var(--chart-2, var(--accent))");
     expect(run().getAttribute("class")).toContain("stroke-(--k-line)");
   });
 

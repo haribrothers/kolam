@@ -1,0 +1,22 @@
+{
+  "name": "side-hover",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Side hover",
+  "summary": "An image card whose caption slides in from the side your pointer comes from and leaves by the side it goes out of, while the image gives way a little. Keyboard focus fades it in, and on a touch screen it is always there.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card"],
+  "meta": {
+    "family": "cards",
+    "tags": ["pointer"],
+    "reducedMotion": "The caption comes and goes at once, and the image stays where it is.",
+    "keywords": ["hover", "direction", "side", "caption", "image", "overlay", "gallery", "card"]
+  },
+  "accessibility": [
+    "The caption is always read out and its links are always in the Tab order; focus on the card or in the caption fades it in.",
+    "On a touch screen the caption is always shown, as a finger can't hover.",
+    "The words sit on a dark ground, so they stay readable on any picture.",
+    "With reduced motion the caption comes and goes at once."
+  ]
+}

@@ -7,6 +7,7 @@ export {
   installCommand,
   itemControls,
   itemDocs,
+  itemPresets,
   itemResult,
   metadataOnlyResult,
   qualifiedName,
@@ -113,11 +114,22 @@ export {
   resolveRegistry,
   scopedRegistry,
 } from "./registry-config";
+export {
+  contentFolder,
+  readTemplateProject,
+  routesFile,
+  type TemplateProject,
+  templateFolder,
+  templateRoutes,
+  templateVitePlugins,
+  unsupportedTemplateProject,
+} from "./template";
 export { type UseCandidate, useCandidates } from "./uses";
 export {
   fallsBackToBaseUi,
   installedPrimitives,
   type PlannedFile,
+  packageName,
   planItemFiles,
   planItemFilesWith,
   rewriteImports,

@@ -19,12 +19,12 @@ function pick<T extends string>(
     : fallback;
 }
 
-const glassEffects = ["liquid-glass", "specular"] as const;
+const glassEffects = ["glass-refraction", "specular"] as const;
 
 /**
  * One small screen of components drawn in a look, for the looks' checks:
  * `?look=<look id>`, `?mode=light|dark`, `?theme=high-contrast`, `?transparency=reduce`,
- * `?radius=none` and `?effects=liquid-glass,specular`, which runs those component effects and adds
+ * `?radius=none` and `?effects=glass-refraction,specular`, which runs those component effects and adds
  * a button that opens a dialog.
  */
 export default async function LooksSamplePage({ searchParams }: { searchParams: Promise<Search> }) {

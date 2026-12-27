@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
 
 async function open(page: Page, name: string) {
   await page.goto(`/preview/${name}`);
@@ -94,11 +95,9 @@ test.describe("US-MOT-09", () => {
       .toEqual(["kolam-marquee:paused", "kolam-marquee:paused"]);
   });
 
-  test("spotlight-card's glow follows the pointer, and stays centred on touch", async ({
-    page,
-  }) => {
-    await open(page, "spotlight-card");
-    const card = page.locator("[data-slot=spotlight-card]");
+  test("glow-card's glow follows the pointer, and stays centred on touch", async ({ page }) => {
+    await open(page, "glow-card");
+    const card = page.locator("[data-slot=glow-card]");
     const box = await card.boundingBox();
     if (!box) throw new Error("no card");
     await page.mouse.move(box.x + 40, box.y + 30);
@@ -151,15 +150,15 @@ test.describe("US-MOT-09", () => {
     expect([...colours].sort()).toEqual([foreground, muted].sort());
   });
 
-  test("number-ticker rolls to the new value in 600 ms and says only the final number", async ({
+  test("number-roll rolls to the new value in 600 ms and says only the final number", async ({
     page,
   }) => {
-    await open(page, "number-ticker");
-    const ticker = page.getByTestId("installs");
-    const shown = ticker.locator("[aria-hidden=true]");
-    const live = ticker.locator("[aria-live=polite]");
+    await open(page, "number-roll");
+    const roll = page.getByTestId("installs");
+    const shown = roll.locator("[aria-hidden=true]");
+    const live = roll.locator("[aria-live=polite]");
     await expect(shown).toHaveText("1,284");
-    await expect(ticker).toHaveCSS("font-variant-numeric", "tabular-nums");
+    await expect(roll).toHaveCSS("font-variant-numeric", "tabular-nums");
     const seen = new Set<string>();
     await page.getByRole("button", { name: "Add 12 installs" }).click();
     await expect(live).toHaveText("1,296");
@@ -171,7 +170,7 @@ test.describe("US-MOT-09", () => {
     await expect(shown).toHaveText("1,296");
     // Digits between the two values went past on screen.
     expect([...seen].some((text) => text !== "1,284" && text !== "1,296")).toBe(true);
-    expect(await ticker.ariaSnapshot()).toBe("- text: 1,296");
+    expect(await roll.ariaSnapshot()).toBe("- text: 1,296");
   });
 
   test("typewriter types one character at a time with a caret; the full text is its name from the start", async ({
@@ -208,7 +207,7 @@ test.describe("US-MOT-09", () => {
           .locator("[aria-hidden=true]"),
       ).toHaveText("Build it once. Theme it forever.");
 
-      await open(page, "number-ticker");
+      await open(page, "number-roll");
       await page.getByRole("button", { name: "Add 12 installs" }).click();
       await expect(page.getByTestId("installs").locator("[aria-hidden=true]")).toHaveText("1,296", {
         timeout: 50,
@@ -219,7 +218,9 @@ test.describe("US-MOT-09", () => {
   test.describe("the props their playgrounds tune", () => {
     /** Opens an effect's page with some props set through its query string. */
     async function tuned(page: Page, name: string, query: string) {
-      await page.goto(`/effects/${name}${query}`);
+      const effect = galleryEffects.find((entry) => entry.name === name);
+      if (!effect) throw new Error(`${name} has no page`);
+      await page.goto(`${effectHref(effect)}${query}`);
       await expect(page.locator("[data-testid=effect-playground][data-ready]")).toBeVisible();
       return page.getByTestId("playground-stage").locator(`[data-slot=${name}]`);
     }
@@ -257,18 +258,21 @@ test.describe("US-MOT-09", () => {
       expect(keyframes).toContain(crest);
     });
 
-    test("marquee: gap spaces the items and fadeEdges masks both edges", async ({ page }) => {
+    test("marquee: gap spaces the items and the fade edges mask both ends", async ({ page }) => {
       const gap = (locator: Locator) =>
         locator
-          .locator("> div")
+          .locator("> div > div")
           .first()
           .evaluate((track) => getComputedStyle(track).columnGap);
       const medium = await gap(await tuned(page, "marquee", ""));
-      const wide = await tuned(page, "marquee", "?gap=lg&fadeEdges=true");
+      const wide = await tuned(page, "marquee", "?gap=lg&edges=fade");
       expect(Number.parseFloat(await gap(wide))).toBeGreaterThan(Number.parseFloat(medium));
-      expect(await wide.evaluate((element) => getComputedStyle(element).maskImage)).toContain(
-        "linear-gradient",
-      );
+      expect(
+        await wide
+          .locator("> div")
+          .first()
+          .evaluate((element) => getComputedStyle(element).maskImage),
+      ).toContain("linear-gradient");
     });
 
     test("text-shimmer: speed shortens the sweep", async ({ page }) => {
@@ -279,9 +283,9 @@ test.describe("US-MOT-09", () => {
       await expect.poll(() => duration(fast)).toBeCloseTo(base * 0.5, 0);
     });
 
-    test('number-ticker: format "compact" shortens the number', async ({ page }) => {
-      const ticker = await tuned(page, "number-ticker", "?value=9500&format=compact");
-      await expect(ticker.locator("[aria-hidden=true]")).toHaveText("9.5K");
+    test('number-roll: format "compact" shortens the number', async ({ page }) => {
+      const roll = await tuned(page, "number-roll", "?value=9500&format=compact");
+      await expect(roll.locator("[aria-hidden=true]")).toHaveText("9.5K");
     });
 
     test("typewriter: caret off leaves the caret out", async ({ page }) => {

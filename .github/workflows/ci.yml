@@ -85,6 +85,31 @@ jobs:
       # Fails when a published package changed without a changeset.
       - run: pnpm changeset status --since=origin/${{ github.base_ref }}
 
+  motion-release:
+    name: Motion release
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          install: "false"
+      # A motion item that leaves internal needs a record of the testing people did. The
+      # description is read now, not from the event, so an edit counts when the job runs again.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          BASE: origin/${{ github.base_ref }}
+        run: |
+          PR_BODY="$(gh pr view "$PR" --json body --jq .body)"
+          export PR_BODY
+          node scripts/checks/check-motion-release.mjs "$BASE"
+
   unit:
     name: Unit and component tests
     runs-on: ubuntu-latest
@@ -108,19 +133,24 @@ jobs:
       - run: pnpm check:format
 
   a11y:
-    name: Accessibility
+    name: Accessibility (${{ matrix.shard }} of 2)
     needs: changes
     if: needs.changes.outputs.ui == 'true' || github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # Every test runs once, split over machines so the whole set ends sooner.
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
-      - run: pnpm check:a11y
+      - run: pnpm check:a11y -- --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: a11y-report
+          name: a11y-report-${{ matrix.shard }}
           path: apps/site/playwright-report
           retention-days: 7
 
@@ -157,18 +187,32 @@ jobs:
           echo "### Visual diff" >> "$GITHUB_STEP_SUMMARY"
           echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
+  # What draws is slow on a machine without a graphics card, so those tests are shared out by
+  # themselves: Playwright deals tests out by number, not by how long they take.
   e2e:
-    name: End-to-end
+    name: End-to-end (${{ matrix.tests }} ${{ matrix.shard }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        tests: [drawn]
+        shard: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
+        include:
+          - { tests: other, shard: 1/4 }
+          - { tests: other, shard: 2/4 }
+          - { tests: other, shard: 3/4 }
+          - { tests: other, shard: 4/4 }
+    env:
+      E2E_TESTS: ${{ matrix.tests }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
-      - run: pnpm test:e2e
+      - run: pnpm test:e2e -- --shard=${{ matrix.shard }}
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-report
+          name: e2e-report-${{ matrix.tests }}-${{ strategy.job-index }}
           path: apps/site/playwright-report
           retention-days: 7
 
@@ -250,6 +294,7 @@ jobs:
         lint,
         typecheck,
         changeset,
+        motion-release,
         unit,
         registry,
         a11y,

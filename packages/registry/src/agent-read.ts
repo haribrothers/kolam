@@ -1,6 +1,8 @@
 import {
   type EffectControl,
+  type EffectPreset,
   effectControl,
+  effectPreset,
   type RegistryIndexEntry,
   type RegistryItem,
 } from "@kolamui/schema";
@@ -124,6 +126,8 @@ export interface ItemResult {
   accessibility: string | null;
   /** The controls of a motion-library item's playground (`meta.controls`); null for others. */
   controls: EffectControl[] | null;
+  /** Its named presets (`meta.presets`), the first of them its defaults; null for others. */
+  presets: EffectPreset[] | null;
   install: string;
 }
 
@@ -155,6 +159,7 @@ export function itemResult(item: RegistryItem, placement: ItemPlacement): ItemRe
     usage: usageExample(item, placement.docs),
     accessibility: accessibilityNotes(item, placement.docs),
     controls: itemControls(item.meta),
+    presets: itemPresets(item.meta),
     install: installCommand(placement.id),
   };
 }
@@ -181,6 +186,7 @@ export function metadataOnlyResult(entry: RegistryIndexEntry, registry: string):
     usage: null,
     accessibility: null,
     controls: itemControls(entry.meta),
+    presets: itemPresets(entry.meta),
     install: installCommand(id),
   };
 }
@@ -254,6 +260,18 @@ export function itemControls(
   if (!Array.isArray(list)) return null;
   return list.flatMap((control) => {
     const parsed = effectControl.safeParse(control);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** The named presets an item declares in `meta.presets`, read as `itemControls` reads controls. */
+export function itemPresets(
+  meta: Readonly<Record<string, unknown>> | undefined,
+): EffectPreset[] | null {
+  const list = meta?.presets;
+  if (!Array.isArray(list)) return null;
+  return list.flatMap((preset) => {
+    const parsed = effectPreset.safeParse(preset);
     return parsed.success ? [parsed.data] : [];
   });
 }

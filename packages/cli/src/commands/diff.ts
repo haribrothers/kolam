@@ -189,6 +189,10 @@ export async function diff(ctx: Context, options: DiffOptions, names: string[]):
             else out.ok(`${hunk.label}: ${outcome}`);
           }
         }
+        if (plan.status === "skipped") {
+          if (!out.json) out.warn(`${file}: you edited this page, so it is kept unless you say so`);
+          continue;
+        }
         if (!plan.hunks && plan.status !== "unchanged" && !out.json) {
           out.ok(
             plan.yours

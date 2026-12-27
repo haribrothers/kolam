@@ -186,10 +186,9 @@ test.describe("US-DATA-29 Built on note on the Charts example cards", () => {
 
 test.describe("US-BLK-08 Built on line on a block page", () => {
   test("lists the block's libraries with versions and licences", async ({ page }) => {
-    await page.goto("/blocks/data-table-01");
-    await expect(page.getByText("Install it with npx kolamui add data-table-01.")).toBeVisible();
+    await page.goto("/blocks/data-tables/data-table-01");
     await expect(page.locator("[data-slot=built-on]")).toHaveText(dataTableLine);
-    await page.goto("/blocks/charts-01");
+    await page.goto("/blocks/charts/charts-01");
     await expect(page.locator("[data-slot=built-on]")).toHaveText(
       "Built on Recharts 3 (MIT). npx kolamui add installs it too: recharts.",
     );

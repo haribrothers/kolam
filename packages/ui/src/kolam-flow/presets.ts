@@ -1,0 +1,121 @@
+import type { KolamFlowProps } from "./styles";
+
+/**
+ * Ready-made settings by name, for the `preset` prop and the playground's Preset select. The first
+ * is the defaults; each other one lists only what it changes.
+ */
+export const kolamFlowPresets = {
+  "river-of-lines": {},
+  "moonlit-tide": {
+    color: "chart-3",
+    color2: "chart-2",
+    color3: "transparent",
+    count: 130,
+    lineWidth: 0.75,
+    folds: 3.4,
+    gap: 0.6,
+    height: 1.3,
+    angle: 18,
+    split: 0.6,
+    glow: 0.6,
+    pointerEffect: "part",
+  },
+  "tied-knot": {
+    style: "pinched",
+    count: 6,
+    lineWidth: 1.5,
+    angle: 0,
+    glow: 0.6,
+    speed: 1,
+    color: "accent",
+    color2: "chart-5",
+    color3: "chart-3",
+    color4: "chart-2",
+  },
+  "seven-strings": {
+    style: "pinched",
+    count: 7,
+    crossings: 3,
+    lineWidth: 1,
+    angle: -24,
+    mirror: false,
+    spread: 0.7,
+    pulses: 3,
+    color: "chart-4",
+    color2: "accent",
+    color3: "transparent",
+  },
+  coir: {
+    style: "fibres",
+    angle: -15,
+    lineWidth: 1.5,
+    color: "chart-2",
+    color2: "accent",
+    color3: "chart-4",
+    pointerEffect: "focus",
+  },
+  "pollu-drift": {
+    style: "fibres",
+    fibre: "dashes",
+    layers: 4,
+    fibresEach: 40,
+    twist: 1.6,
+    angle: 24,
+    color: "chart-3",
+    color2: "chart-5",
+    color3: "transparent",
+    blendColors: "along",
+    pointerEffect: "part",
+  },
+  "silver-filigree": {
+    style: "flux",
+    lineWidth: 6,
+    color: "chart-3",
+    color2: "chart-5",
+    color3: "accent",
+  },
+  quicksilver: {
+    style: "flux",
+    lineWidth: 8,
+    scale: 1.05,
+    turbulence: 0.7,
+    edgeWidth: 1.2,
+    glow: 0.25,
+    color: "chart-2",
+    color2: "transparent",
+    color3: "transparent",
+    flowTo: "right",
+  },
+  "jasmine-braid": {
+    style: "twists",
+    count: 3,
+    lineWidth: 2,
+    angle: -22,
+    color: "chart-4",
+    color2: "accent",
+    color3: "chart-5",
+  },
+  "temple-rope": {
+    style: "twists",
+    count: 1,
+    lineWidth: 3,
+    spread: 1.8,
+    twist: 0.6,
+    angle: 12,
+    color: "chart-2",
+    color2: "chart-3",
+    color3: "chart-4",
+  },
+} as const satisfies Record<NonNullable<KolamFlowProps["preset"]>, Partial<KolamFlowProps>>;
+
+/** The preset made for each style, which the style takes when no preset is named. */
+export const kolamFlowHomes = {
+  lines: "river-of-lines",
+  pinched: "tied-knot",
+  fibres: "coir",
+  flux: "silver-filigree",
+  twists: "jasmine-braid",
+} as const satisfies Record<
+  NonNullable<KolamFlowProps["style"]>,
+  NonNullable<KolamFlowProps["preset"]>
+>;

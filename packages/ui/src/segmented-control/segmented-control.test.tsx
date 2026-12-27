@@ -104,12 +104,11 @@ describe.each(eachPrimitive(implementations))(
       const indicator = container.querySelector("[data-slot=segmented-control-indicator]");
       expect(indicator).toHaveAttribute("aria-hidden", "true");
       // Only motion-safe: with reduced motion there is no transition, so it jumps.
-      expect(indicator?.className).toMatch(
-        /data-\[animate\]:motion-safe:duration-\[var\(--indicator-duration,var\(--duration-base\)\)\]/,
+      // It moves by its two edges, each over its share of --indicator-duration.
+      expect(indicator?.className).toContain(
+        "data-[animate]:motion-safe:[transition-property:--indicator-start,--indicator-end]",
       );
-      expect(indicator?.className).toMatch(
-        /data-\[animate\]:motion-safe:transition-\[translate,width\]/,
-      );
+      expect(indicator?.className).toContain("var(--indicator-duration,var(--duration-base))");
       expect(indicator?.className).not.toMatch(/(^|\s)(data-\[animate\]:)?transition-/);
     });
 

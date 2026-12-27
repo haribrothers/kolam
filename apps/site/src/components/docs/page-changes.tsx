@@ -63,27 +63,34 @@ function MiniPage({ page }: { page: Page }) {
   );
 }
 
+/** The kolam line round its five dots, as the wipe's panel carries it. */
+export function WipeMark() {
+  const lotus = kolamPatterns.lotus;
+  return (
+    <svg viewBox={kolamViewBox} aria-hidden="true" className="size-14 overflow-visible">
+      {lotus.dots.map(([x, y]) => (
+        <circle key={`${x} ${y}`} cx={x} cy={y} r={1.2} className="fill-background" />
+      ))}
+      <path
+        d={lotus.line}
+        className="fill-none stroke-accent"
+        strokeWidth={1.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 /** The panel the wipe slides across: the kolam line on the foreground colour. */
 function Panel() {
-  const lotus = kolamPatterns.lotus;
   return (
     <span
       aria-hidden="true"
       data-testid="wipe-panel"
       className="absolute inset-0 flex translate-x-[101%] items-center justify-center bg-foreground group-data-playing/wipe:animate-[docs-wipe-pass_var(--duration-page)_var(--ease-in-out)_both] motion-reduce:hidden"
     >
-      <svg viewBox={kolamViewBox} aria-hidden="true" className="size-14 overflow-visible">
-        {lotus.dots.map(([x, y]) => (
-          <circle key={`${x} ${y}`} cx={x} cy={y} r={1.2} className="fill-background" />
-        ))}
-        <path
-          d={lotus.line}
-          className="fill-none stroke-accent"
-          strokeWidth={1.6}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
+      <WipeMark />
     </span>
   );
 }

@@ -1,0 +1,35 @@
+{
+  "name": "foil-card",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Foil card",
+  "summary": "A collectible card with a foil finish: zari stripes, kolams or peacock feathers shimmer through its print as it tilts, a light follows the pointer and the frame sparkles. It comes as a profile, a picture or an entry pass, in foil, mirror or glitter.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["avatar", "badge", "button", "card", "icon"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d", "pointer", "canvas"],
+    "reducedMotion": "The card lies flat with still foil. A video in the mirror holds its first frame.",
+    "keywords": [
+      "foil",
+      "zari",
+      "gold",
+      "tilt",
+      "shine",
+      "glitter",
+      "mirror",
+      "collectible",
+      "badge",
+      "pass",
+      "profile",
+      "3d"
+    ]
+  },
+  "accessibility": [
+    "The card takes focus, settles at a fixed 4° and shows a ring that tilts with it. The arrow keys tilt it further and Escape brings it back.",
+    "Enter on the card, or its Turn over button, shows the back. Only the side that faces the reader is read out and in the Tab order.",
+    "Links and buttons on the card work as usual, and its words always sit on an opaque ground.",
+    "On touch and with reduced motion it lies flat with still foil. In high contrast and with reduced transparency the foil is off."
+  ]
+}

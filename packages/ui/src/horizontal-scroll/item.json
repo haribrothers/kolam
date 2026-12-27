@@ -1,0 +1,22 @@
+{
+  "name": "horizontal-scroll",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Horizontal scroll",
+  "summary": "A pinned row of panels that moves sideways as the page scrolls down, with a thin line showing how far along it is. It ends exactly at its last panel, and arrow keys move it from panel to panel.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "scroll",
+    "tags": [],
+    "reducedMotion": "The panels are a plain list, one under another, and nothing pins or moves sideways.",
+    "keywords": ["sideways", "pinned", "panels", "timeline", "case studies", "row", "storytelling"]
+  },
+  "accessibility": [
+    "The row is a named region and a Tab stop. Left and Right move it by one panel, Home and End to its ends.",
+    "When focus goes to something in a panel out of view, the row moves to that panel.",
+    "The panels are a list and read in order; the line under them is hidden from screen readers.",
+    "With reduced motion on, it is a plain vertical list."
+  ]
+}

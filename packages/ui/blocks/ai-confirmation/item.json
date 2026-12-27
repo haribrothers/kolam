@@ -1,0 +1,21 @@
+{
+  "name": "ai-confirmation",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Confirmation",
+  "summary": "Asks before a tool sends, pays, deletes or writes: what it will do, what can't be undone, and \"Allow once\", \"Allow for this chat\" or \"Deny\".",
+  "uses": ["button", "card", "icon"],
+  "meta": {
+    "category": "ai",
+    "group": "tools",
+    "preview": "/preview/ai-confirmation",
+    "thumbnail": "/thumbnails/blocks/ai-confirmation.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-tool", "ai-file-tree", "ai-chat"],
+    "keywords": ["ai", "approval", "confirm", "human in the loop", "tool call", "permission"]
+  }
+}

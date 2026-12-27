@@ -5,10 +5,10 @@ import { componentEffectScenes } from "@/components/effects/scenes/component-eff
 
 /**
  * A glass effect's own gallery scene, small: the real effect runs while the preview is on screen,
- * so liquid glass bends the stripes at the pill's rim (in Chromium) and the light follows the
+ * so glass refraction bends the stripes at the pill's rim (in Chromium) and the light follows the
  * pointer over the card. Off screen, it stops.
  */
-export function GlassEffectPreview({ name }: { name: "liquid-glass" | "specular" }) {
+export function GlassEffectPreview({ name }: { name: "glass-refraction" | "specular" }) {
   const preview = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {

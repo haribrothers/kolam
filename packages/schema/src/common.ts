@@ -103,6 +103,14 @@ export type ItemStatus = z.infer<typeof itemStatus>;
 export const aliasKey = z.enum(["components", "ui", "lib", "hooks", "public"]);
 export type AliasKey = z.infer<typeof aliasKey>;
 
+/**
+ * Where a template's own route files go: `app`, the project's App Router folder; `pages`,
+ * `src/pages` of a Vite app; `routes`, the route objects that are added to `src/routes.tsx`; and
+ * `content`, a `content` folder at the top of the project for what people write, such as posts.
+ */
+export const templateTarget = z.enum(["app", "pages", "routes", "content"]);
+export type TemplateTarget = z.infer<typeof templateTarget>;
+
 /** A reference to another item: a bare name in the same registry or `@scope/name`. */
 export const itemReference = z
   .string()

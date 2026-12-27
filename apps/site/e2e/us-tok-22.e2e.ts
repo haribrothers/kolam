@@ -180,7 +180,7 @@ test.describe("US-TOK-22 looks showcase", () => {
     }
   });
 
-  test("Liquid turns on liquid glass and specular in Chromium", async ({ page }) => {
+  test("Liquid turns on glass refraction and specular in Chromium", async ({ page }) => {
     const showcase = await openLooksShowcase(page);
     await showcase.radio("Glass material", "Liquid").click();
     const chrome = showcase.stage.locator("header[data-chrome]");
@@ -497,11 +497,11 @@ test.describe("US-TOK-22 looks showcase", () => {
 test.describe("US-TOK-22 Looks docs page", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("shows liquid glass and the moving highlight live, the light following the pointer", async ({
+  test("shows glass refraction and the moving highlight live, the light following the pointer", async ({
     page,
   }) => {
     await page.goto("/docs/looks");
-    const liquid = page.locator("[data-glass-effect-preview=liquid-glass]");
+    const liquid = page.locator("[data-glass-effect-preview=glass-refraction]");
     const highlight = page.locator("[data-glass-effect-preview=specular]");
     await highlight.scrollIntoViewIfNeeded();
     await expect(liquid).toHaveAttribute("data-playing", "");
@@ -543,8 +543,8 @@ test.describe("US-TOK-22 Looks docs page", () => {
     for (const attribute of ["data-chrome", "data-float", "data-backdrop"]) {
       await expect(main.getByText(attribute, { exact: true }).first()).toBeVisible();
     }
-    await expect(main.locator('a[href="/effects/liquid-glass"]')).toBeVisible();
-    await expect(main.locator('a[href="/effects/specular"]')).toBeVisible();
+    await expect(main.locator('a[href="/interactions/glass-refraction"]')).toBeVisible();
+    await expect(main.locator('a[href="/interactions/specular"]')).toBeVisible();
     // The Looks page at the top and at the end.
     const looks = main.locator('a[href="/looks"]');
     expect(await looks.count()).toBeGreaterThanOrEqual(3);

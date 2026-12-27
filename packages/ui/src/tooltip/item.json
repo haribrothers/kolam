@@ -23,7 +23,13 @@
     "With reduced motion on, it fades in with no slide."
   ],
   "moments": {
-    "enter": ["--overlay-enter-scale", "--overlay-enter-y", "--duration-base", "--ease-enter"],
+    "enter": [
+      "--overlay-enter-scale",
+      "--overlay-enter-y",
+      "--duration-base",
+      "--ease-enter",
+      "--tooltip-warm-window"
+    ],
     "exit": ["--duration-base"]
   },
   "examples": ["toolbar-shortcuts", "disabled-button"]

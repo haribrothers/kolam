@@ -17,6 +17,7 @@
     "A block that scrolls sideways takes keyboard focus, so the arrow keys can scroll it; wrap wraps lines instead.",
     "Tabs move with the arrow keys, and Copy copies the shown tab.",
     "Diff lines keep their + and − signs and terminal lines their ✔ ! ✖ markers, so colour is never the only cue.",
+    "Code keeps its left-to-right direction inside a right-to-left page; the header follows the page.",
     "Line numbers are hidden from screen readers; \"Show N more lines\" reports its state with aria-expanded."
   ],
   "tokens": [

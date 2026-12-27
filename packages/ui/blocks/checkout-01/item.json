@@ -1,0 +1,49 @@
+{
+  "name": "checkout-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "One-page checkout",
+  "summary": "A checkout on one page: the address, delivery and payment beside a live order summary with a coupon. It checks each field and hands you the order, and never collects or keeps card data.",
+  "uses": [
+    "alert",
+    "badge",
+    "button",
+    "empty-state",
+    "field",
+    "icon",
+    "input",
+    "input-group",
+    "item",
+    "mitti-store",
+    "phone-input",
+    "radio-group",
+    "segmented-control",
+    "select",
+    "separator",
+    "skeleton",
+    "stepper",
+    "toast"
+  ],
+  "meta": {
+    "category": "ecommerce",
+    "group": "checkout",
+    "preview": "/preview/checkout-01",
+    "thumbnail": "/thumbnails/blocks/checkout-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-23",
+    "related": ["order-confirmation-01", "product-detail-01", "storefront-01"],
+    "keywords": [
+      "checkout",
+      "payment",
+      "address",
+      "delivery",
+      "coupon",
+      "order summary",
+      "upi",
+      "shop"
+    ]
+  }
+}

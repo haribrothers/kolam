@@ -117,4 +117,22 @@ describe("US-CMP-26 EmptyState", () => {
     );
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  it("makes the title a heading only when given a level, and takes a button in its description", () => {
+    const { rerender } = render(<EmptyState title="No invoices yet" />);
+    expect(screen.queryByRole("heading")).toBeNull();
+    rerender(
+      <EmptyState
+        title="This page wandered off"
+        headingLevel={1}
+        description={
+          <>
+            Start from <button type="button">home</button>.
+          </>
+        }
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("This page wandered off");
+    expect(screen.getByRole("button", { name: "home" })).toBeVisible();
+  });
 });

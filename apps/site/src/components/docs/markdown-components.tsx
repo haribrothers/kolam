@@ -227,8 +227,8 @@ function Column({ children }: { children: ReactNode }) {
 function GlassEffects() {
   asMarkdown();
   return [
-    "- [Liquid refraction](/effects/liquid-glass): the backdrop bends near the edges of dialogs, popups, `data-chrome` and `data-float` layers, like the rim of a lens. Needs a Chromium browser; Safari and Firefox keep frosted glass. `npx kolamui add liquid-glass`; `--glass-refraction: 48; --glass-liquid-blur: 3px;`",
-    "- [Moving highlight](/effects/specular): a soft white light follows the pointer over glass layers and cards. With reduced motion it stays still at the top-left edge. `npx kolamui add specular`; `--specular-intensity: 20%; --specular-size: 180px;`",
+    "- [Liquid refraction](/interactions/glass-refraction): the backdrop bends near the edges of dialogs, popups, `data-chrome` and `data-float` layers, like the rim of a lens. Needs a Chromium browser; Safari and Firefox keep frosted glass. `npx kolamui add glass-refraction`; `--glass-refraction: 48; --glass-liquid-blur: 3px;`",
+    "- [Moving highlight](/interactions/specular): a soft white light follows the pointer over glass layers and cards. With reduced motion it stays still at the top-left edge. `npx kolamui add specular`; `--specular-intensity: 20%; --specular-size: 180px;`",
     "",
     "",
   ].join("\n");

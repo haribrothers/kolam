@@ -2,7 +2,7 @@ import { motionSchemeDeclarations, motionSchemes, tokens } from "@kolamui/tokens
 import { afterEach, describe, expect, it } from "vitest";
 import { readCubicBezier, readSeconds, readSpring } from "./javascript";
 
-// The JavaScript presets (pop, flip, the presence exit springs, the ticker) read their springs,
+// The JavaScript presets (pop, flip, the presence exit springs, the number roll) read their springs,
 // durations and easings from the motion tokens on the element, so a motion scheme applies to
 // them with no change in the package: a scheme's values on the element, or on the page, are the
 // ones they play with.

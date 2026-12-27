@@ -1,0 +1,21 @@
+{
+  "name": "scroll-cards",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Scroll cards",
+  "summary": "Cards that pin one over another as the page scrolls. Each one that is covered settles back into the pile, smaller and a little dimmer, the last holds for a moment, and then the whole pile scrolls away together.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": [],
+  "meta": {
+    "family": "scroll",
+    "tags": [],
+    "reducedMotion": "The cards are a plain list, one under another, and nothing pins.",
+    "keywords": ["pile", "pinned", "sticky", "deck", "overlap", "features", "storytelling"]
+  },
+  "accessibility": [
+    "The cards are a list and read in order; pinning changes nothing for a screen reader.",
+    "When focus goes to something in a card that others cover, the page scrolls back to that card.",
+    "With reduced motion on, it is a plain vertical list."
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "testimonials-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Quote cards with logo row",
+  "summary": "Customer quotes on cards, each with stars, a face and a role, over a row of customer names. The cards stack on phones and the names wrap.",
+  "uses": ["avatar", "card", "icon"],
+  "meta": {
+    "category": "marketing",
+    "group": "pricing",
+    "preview": "/preview/testimonials-01",
+    "thumbnail": "/thumbnails/blocks/testimonials-01.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["pricing-02"],
+    "keywords": ["testimonials", "quotes", "reviews", "social proof", "stars", "logos"]
+  }
+}

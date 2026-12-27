@@ -5,34 +5,11 @@ import { SidebarGroup, SidebarItem } from "@internal/ui/components/sidebar";
 import { useEffect, useRef, useState } from "react";
 import { SearchIcon } from "@/components/site/icons";
 
-/** Which pages a menu lists: the components or the effects. */
-export type NavSection = "components" | "effects";
-
-const sectionCopy: Record<
-  NavSection,
-  { label: string; all: string; index: string; base: string; filter: string; noun: string }
-> = {
-  components: {
-    label: "Components",
-    all: "All components",
-    index: "/docs/components",
-    base: "/docs/components",
-    filter: "Filter components",
-    noun: "components",
-  },
-  effects: {
-    label: "Effects",
-    all: "All effects",
-    index: "/effects",
-    base: "/effects",
-    filter: "Filter effects",
-    noun: "effects",
-  },
-};
+const index = "/docs/components";
 
 export interface ComponentNavProps {
-  /** The components, grouped by index category, or the effects, grouped by family. */
-  section: NavSection;
+  section: "components";
+  /** The components, grouped by index category. */
   groups: { id: string; label: string; items: { name: string; title: string }[] }[];
   current: string;
   /** Called after a link is chosen, such as to close the sheet the menu sits in. */
@@ -40,13 +17,12 @@ export interface ComponentNavProps {
 }
 
 /**
- * A component or effect page's menu: every page of its section, grouped, with a filter at the top.
+ * A component page's menu: every component, grouped, with a filter at the top.
  * The current page is marked and scrolled into view, so moving to any other is one click.
  */
-export function ComponentNav({ section, groups, current, onNavigate }: ComponentNavProps) {
+export function ComponentNav({ groups, current, onNavigate }: ComponentNavProps) {
   const [query, setQuery] = useState("");
   const nav = useRef<HTMLElement>(null);
-  const copy = sectionCopy[section];
 
   useEffect(() => {
     nav.current
@@ -65,19 +41,19 @@ export function ComponentNav({ section, groups, current, onNavigate }: Component
     .filter((group) => group.items.length > 0);
 
   return (
-    <nav ref={nav} aria-label={copy.label} className="flex flex-col gap-4">
+    <nav ref={nav} aria-label="Components" className="flex flex-col gap-4">
       <Input
         type="search"
         size="sm"
-        aria-label={copy.filter}
-        placeholder={copy.filter}
+        aria-label="Filter components"
+        placeholder="Filter components"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         start={<SearchIcon />}
       />
       <ul>
-        <SidebarItem href={copy.index} className="text-accent-text" onClick={onNavigate}>
-          {copy.all}
+        <SidebarItem href={index} className="text-accent-text" onClick={onNavigate}>
+          All components
         </SidebarItem>
       </ul>
       {shown.map((group) => (
@@ -88,7 +64,7 @@ export function ComponentNav({ section, groups, current, onNavigate }: Component
           {group.items.map((item) => (
             <SidebarItem
               key={item.name}
-              href={`${copy.base}/${item.name}`}
+              href={`${index}/${item.name}`}
               active={item.name === current}
               onClick={onNavigate}
             >
@@ -98,9 +74,7 @@ export function ComponentNav({ section, groups, current, onNavigate }: Component
         </SidebarGroup>
       ))}
       {shown.length === 0 ? (
-        <p className="px-2 text-muted-foreground text-sm">
-          No {copy.noun} match "{query.trim()}".
-        </p>
+        <p className="px-2 text-muted-foreground text-sm">No components match "{query.trim()}".</p>
       ) : null}
     </nav>
   );

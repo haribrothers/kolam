@@ -14,6 +14,8 @@ import { DocsSidebar, type DocsSidebarProps } from "@/components/docs/docs-sideb
 import { EffectNav } from "@/components/effects/effect-nav";
 import { PresetNav } from "@/components/motion/preset-nav";
 import { MenuIcon } from "@/components/site/icons";
+import type { PageNavGroups } from "@/lib/components/catalog";
+import type { LibraryPageId } from "@/lib/motion-library";
 import type { PresetNavGroup } from "@/lib/preset-page";
 import { ComponentNav, type ComponentNavProps } from "./component-nav";
 
@@ -24,11 +26,18 @@ interface PresetMenu {
   current: string;
 }
 
+/** The menu of an effect's, background's or interaction's page: its section's items by family. */
+interface LibraryMenu {
+  section: LibraryPageId;
+  groups: PageNavGroups;
+  current: string;
+}
+
 /** The width from which the component menu sits beside the page instead of in this sheet. */
 const wideQuery = "(min-width: 1024px)";
 
 /**
- * Below 1024 px a component, effect or preset page's menu opens from this button as a sheet from the left:
+ * Below 1024 px a component, motion-library or preset page's menu opens from this button as a sheet from the left:
  * the section's pages and its "All" link, then the rest of the docs.
  */
 export function ComponentMenu({
@@ -36,7 +45,7 @@ export function ComponentMenu({
   tree,
   releases,
 }: {
-  nav: ComponentNavProps | PresetMenu;
+  nav: ComponentNavProps | PresetMenu | LibraryMenu;
   tree: DocsSidebarProps["tree"];
   releases: DocsSidebarProps["releases"];
 }) {
@@ -68,14 +77,10 @@ export function ComponentMenu({
               current={nav.current}
               onNavigate={() => setOpen(false)}
             />
-          ) : nav.section === "effects" ? (
-            <EffectNav
-              groups={nav.groups}
-              current={nav.current}
-              onNavigate={() => setOpen(false)}
-            />
-          ) : (
+          ) : nav.section === "components" ? (
             <ComponentNav {...nav} onNavigate={() => setOpen(false)} />
+          ) : (
+            <EffectNav {...nav} onNavigate={() => setOpen(false)} />
           )}
           <DocsSidebar tree={tree} releases={releases} onNavigate={() => setOpen(false)} />
         </SheetBody>

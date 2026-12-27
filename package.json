@@ -23,7 +23,7 @@
     "registry:build": "node packages/registry-build/bin/registry-build.mjs",
     "skill:eval": "node skills/kolam/evals/run.mjs",
     "changeset": "changeset",
-    "version-packages": "changeset version && biome format --write --no-errors-on-unmatched .",
+    "version-packages": "changeset version && node scripts/templates/set-version.mjs && biome format --write --no-errors-on-unmatched .",
     "release": "node scripts/release/release.mjs"
   },
   "devDependencies": {

@@ -11,6 +11,7 @@ import {
   useRef,
 } from "react";
 import {
+  popRadioDot,
   type RadioGroupItemProps,
   type RadioGroupProps,
   radioGroupStyles,
@@ -102,7 +103,7 @@ export function RadioGroupItem({
       data-slot="radio"
       className={styles.root({ className: label ? undefined : className })}
     >
-      <RadixRadioGroup.Indicator className={styles.indicator()} />
+      <RadixRadioGroup.Indicator ref={popRadioDot} className={styles.indicator()} />
     </RadixRadioGroup.Item>
   );
   if (!label) return control;

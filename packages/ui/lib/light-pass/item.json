@@ -1,0 +1,9 @@
+{
+  "name": "light-pass",
+  "kind": "lib",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Light pass",
+  "summary": "Finishes a background drawn with WebGL2: adds real light spilling from its bright parts, brightness, grain, edge fade, the entrance and the quiet zone, follows the pointer and clicks, and starts at a size the graphics card can keep up with.",
+  "uses": ["background"]
+}

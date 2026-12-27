@@ -23,7 +23,7 @@ const pages = [
 
 // Pages whose previews keep moving, so axe runs over them in their own tests; here they are
 // checked for holding still under reduced motion and for touch targets.
-const livePages = ["/effects"];
+const livePages = ["/effects", "/backgrounds", "/interactions"];
 
 /** Hydrated, and nothing still fading or sliding: axe reads colours as they end up. */
 async function settled(page: Page) {
@@ -83,17 +83,19 @@ test("the pages hold still under reduced motion", async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForLoadState("networkidle");
-    const moving = await page.evaluate(
-      () =>
-        document
-          .getAnimations()
-          .filter((animation) => animation.playState === "running")
-          .filter((animation) => {
-            const timing = animation.effect?.getComputedTiming();
-            return Number(timing?.duration ?? 0) > 100 || timing?.iterations === Infinity;
-          }).length,
-    );
-    expect(moving, path).toBe(0);
+    // A short fade as the page opens may still be on its way out.
+    const moving = () =>
+      page.evaluate(
+        () =>
+          document
+            .getAnimations()
+            .filter((animation) => animation.playState === "running")
+            .filter((animation) => {
+              const timing = animation.effect?.getComputedTiming();
+              return Number(timing?.duration ?? 0) > 100 || timing?.iterations === Infinity;
+            }).length,
+      );
+    await expect.poll(moving, { message: path }).toBe(0);
   }
 });
 

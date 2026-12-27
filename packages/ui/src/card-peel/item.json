@@ -1,0 +1,22 @@
+{
+  "name": "card-peel",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Card peel",
+  "summary": "A card whose corner curls back in 3D to show what lies under it. As a sticker, it is cut out of an image with a pale edge and peels from the side your pointer comes from; let people grab it and it swings from their hand, flies when thrown and settles in its box.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d", "drag", "pointer"],
+    "reducedMotion": "It is peeled or flat at once. A sticker still follows the hand, and is put down without swinging or flying.",
+    "keywords": ["peel", "corner", "curl", "sticker", "offer", "coupon", "fold", "drag", "throw"]
+  },
+  "accessibility": [
+    "A Peel button on the corner works with Enter and Space and says whether it is pressed; focus on it peels the corner too.",
+    "What lies under the corner is read out and can be reached only while the corner is up.",
+    "A sticker is one button. With grab on, the arrow keys move it 16 px at a time, and 48 px with Shift.",
+    "High contrast turns the shading off. With reduced motion nothing curls, swings or flies."
+  ]
+}

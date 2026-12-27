@@ -272,12 +272,15 @@ export function switchTheme(sandbox: Sandbox, theme: string, themeCss: string): 
   return { ...sandbox, theme, files };
 }
 
+/** `three@^0.188.0` is `three`: the playground has its own list of versions. */
+export const packageName = (spec: string): string => spec.replace(/(?<=.)@.*$/, "");
+
 /** The npm packages the sandbox's items need: every variant's packages plus the chosen primitive's. */
 export function itemPackages(items: readonly PlaygroundItem[], primitives: Primitives): string[] {
   const packages = new Set<string>();
   for (const item of items) {
-    for (const name of item.packages ?? []) packages.add(name);
-    for (const name of item.primitivePackages?.[primitives] ?? []) packages.add(name);
+    for (const spec of [...(item.packages ?? []), ...(item.primitivePackages?.[primitives] ?? [])])
+      packages.add(packageName(spec));
   }
   return [...packages].sort();
 }

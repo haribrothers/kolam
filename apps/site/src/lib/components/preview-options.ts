@@ -18,3 +18,11 @@ export const previewThemes: readonly PreviewTheme[] = tokens.themes.builtIn
 export const scopedPreviewThemes: readonly string[] = previewThemes
   .map((theme) => theme.id)
   .filter((id) => id !== "kolam" && id !== "high-contrast");
+
+/**
+ * The Theme select's themes on an animation page: the free built-in ones. High contrast is a mode
+ * of its own there.
+ */
+export const playgroundThemes: readonly { id: string; name: string }[] = previewThemes
+  .filter((theme) => theme.id !== "high-contrast")
+  .map(({ id, name }) => ({ id, name }));

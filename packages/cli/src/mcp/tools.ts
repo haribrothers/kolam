@@ -283,6 +283,8 @@ function fileLines(plans: FilePlan[], written: Set<Resolved>): string[] {
       lines.push(`+ ${plan.path}`);
     } else if (plan.status === "unchanged") {
       lines.push(`= ${plan.path} (unchanged)`);
+    } else if (plan.status === "skipped") {
+      lines.push(`= ${plan.path} (already exists, not replaced)`);
     } else if (plan.status === "kept") {
       lines.push(`= ${plan.path} (kept your version)`);
     } else {
@@ -310,7 +312,7 @@ export async function addTool(
   const { config } = await requireConfig(ctx.cwd);
   const lock = await readLock(ctx.cwd);
   for (const ref of input.items) checkSource(ref, config);
-  const resolved = await resolveAll(ctx, config, lock, input.items);
+  const resolved = await resolveAll(ctx, config, lock, input.items, { newerUses: true });
   for (const entry of resolved) checkStatus(ctx, config, entry);
   const kept = alreadyInstalled(resolved, lock).map((id) => `= ${id} (already installed)`);
 

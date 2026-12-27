@@ -1,0 +1,22 @@
+{
+  "name": "folder-open",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Folder open",
+  "summary": "A folder that opens to show its papers. On hover, focus or a click its front leans out and up to five papers fan out above it, or float up and hang in a row. Choose one with a click, or with the arrow keys and Enter.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["card"],
+  "meta": {
+    "family": "cards",
+    "tags": ["3d"],
+    "reducedMotion": "The folder is open or closed at once, and its papers hang still.",
+    "keywords": ["papers", "files", "documents", "collection", "fan", "open", "3d"]
+  },
+  "accessibility": [
+    "The folder is a button that says whether it is open. It opens on focus, and Enter or a click keeps it open.",
+    "The arrow keys, Home and End move between the papers, Enter chooses one, and Escape closes the folder and goes back to it.",
+    "The papers are read out and can be reached only while the folder is open.",
+    "With reduced motion everything is in its place at once."
+  ]
+}

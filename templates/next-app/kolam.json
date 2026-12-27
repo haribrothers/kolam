@@ -1,20 +1,16 @@
 {
+  "$schema": "https://kolamui.com/schema.json",
+  "kolam": "0.1.0",
   "style": "flat",
   "primitives": "base-ui",
+  "theme": "kolam",
+  "iconLibrary": "lucide",
   "rsc": true,
   "tailwind": {
-    "css": "src/app/globals.css",
-    "prefix": ""
+    "css": "src/app/globals.css"
   },
-  "theme": "kolam",
-  "radius": "md",
-  "density": "default",
-  "iconLibrary": "lucide",
   "aliases": {
-    "components": "@/components",
     "ui": "@/components/ui",
-    "lib": "@/lib",
-    "hooks": "@/hooks",
-    "public": "public"
+    "lib": "@/lib"
   }
 }

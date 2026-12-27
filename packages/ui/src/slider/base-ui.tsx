@@ -2,7 +2,14 @@
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useState } from "react";
-import { formatValue, largeStepOf, percentOf, type SliderProps, sliderStyles } from "./styles";
+import {
+  formatValue,
+  largeStepOf,
+  percentOf,
+  type SliderProps,
+  sliderMoments,
+  sliderStyles,
+} from "./styles";
 
 const rangeLabels = ["Minimum", "Maximum"];
 
@@ -53,7 +60,7 @@ export function Slider({
       data-slot="slider"
       className={styles.root({ className })}
     >
-      <BaseSlider.Control className={styles.control()}>
+      <BaseSlider.Control ref={sliderMoments} className={styles.control()}>
         <BaseSlider.Track className={styles.track()}>
           <BaseSlider.Indicator className={styles.range()} />
           {values.map((thumbValue, index) => (
@@ -61,6 +68,7 @@ export function Slider({
               // Thumbs are positional: index 0 is the start of the range.
               key={index}
               index={index}
+              data-slot="slider-thumb"
               aria-label={range ? (thumbLabels?.[index] ?? rangeLabels[index]) : ariaLabel}
               className={styles.thumb()}
             >

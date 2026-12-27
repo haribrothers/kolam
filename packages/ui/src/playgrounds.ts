@@ -103,6 +103,7 @@ import {
 } from "./prompt-input/prompt-input.playground";
 import { QuestionnairePlayground } from "./questionnaire/questionnaire.playground";
 import { RadioGroupPlayground } from "./radio-group/radio-group.playground";
+import { defaults as RatingDefaults, RatingPlayground } from "./rating/rating.playground";
 import { RecurrenceEditorPlayground } from "./recurrence-editor/recurrence-editor.playground";
 import {
   defaults as ResizableDefaults,
@@ -204,6 +205,7 @@ export const playgrounds: Readonly<
   "prompt-input": { Playground: PromptInputPlayground, defaults: PromptInputDefaults },
   questionnaire: { Playground: QuestionnairePlayground, defaults: {} },
   "radio-group": { Playground: RadioGroupPlayground, defaults: {} },
+  rating: { Playground: RatingPlayground, defaults: RatingDefaults },
   "recurrence-editor": { Playground: RecurrenceEditorPlayground, defaults: {} },
   resizable: { Playground: ResizablePlayground, defaults: ResizableDefaults },
   "scroll-area": { Playground: ScrollAreaPlayground, defaults: {} },

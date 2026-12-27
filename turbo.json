@@ -15,7 +15,8 @@
         "public/r-staging/**",
         "public/playground/**",
         "public/type-fonts/**",
-        "public/gallery-code/**"
+        "public/gallery-code/**",
+        "public/images/**"
       ]
     },
     "typecheck": {
@@ -27,7 +28,7 @@
     },
     "test:e2e": {
       "dependsOn": ["build", "^build"],
-      "env": ["KOLAM_REGISTRY_TOKEN"],
+      "env": ["KOLAM_REGISTRY_TOKEN", "E2E_TESTS"],
       "outputs": ["test-results/**", "playwright-report/**"]
     },
     "test:perf": {

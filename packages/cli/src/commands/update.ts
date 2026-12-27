@@ -53,11 +53,12 @@ export async function update(
 
   return runInstall(ctx, config, lock, resolved, {
     ...options,
+    keepRoutes: true,
     report: (plans, written) => {
       if (out.json) return;
       const shown = new Set<Resolved>();
       for (const plan of plans) {
-        if (!written.has(plan.entry) || plan.status === "unchanged") continue;
+        if (!written.has(plan.entry) || ["unchanged", "skipped"].includes(plan.status)) continue;
         const file = plan.path.split("/").pop();
         out.ok(`Updated ${file} to ${plan.entry.item.version}.${keptNote(plan)}`);
         shown.add(plan.entry);

@@ -1,0 +1,21 @@
+{
+  "name": "ai-test-results",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Test results",
+  "summary": "A test run: \"24 passed\" and \"1 failed\" with a split bar, the failure open with its diff, then each file that passed with its time.",
+  "uses": ["badge", "code-block", "icon", "trace"],
+  "meta": {
+    "category": "ai",
+    "group": "tools",
+    "preview": "/preview/ai-test-results",
+    "thumbnail": "/thumbnails/blocks/ai-test-results.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-terminal", "ai-stack-trace", "ai-file-tree"],
+    "keywords": ["ai", "tests", "test results", "ci", "diff", "coding agent"]
+  }
+}

@@ -16,6 +16,9 @@ export const badgeStyles = tv({
     ],
   },
   variants: {
+    // In a row with other things a badge keeps its width; with truncate it gives way to them, and
+    // its label ends with an ellipsis.
+    truncate: { true: { root: "min-w-0 shrink", label: "min-w-0" } },
     variant: {
       default: { root: "bg-primary text-primary-foreground" },
       secondary: { root: "bg-muted text-foreground" },
@@ -48,6 +51,8 @@ export interface BadgeProps extends Omit<ComponentProps<"span">, "children"> {
   size?: "sm" | "md";
   /** A small dot before the label, in the badge's colour ("Live", "Paused"). */
   dot?: boolean;
+  /** Lets a long label, such as a file path, shrink to the room there is and end with an ellipsis. The whole label shows on hover. */
+  truncate?: boolean;
   /** Shows a remove button named "Remove <label>" that calls this. */
   onRemove?: () => void;
   /** One or two words. A status badge always says its status in words, not only in colour. */

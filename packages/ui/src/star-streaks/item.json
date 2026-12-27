@@ -1,0 +1,23 @@
+{
+  "name": "star-streaks",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Star streaks",
+  "summary": "Thin streaks of light crossing the sky behind a hero, one here and one there at random intervals. Set how many, how steep, how long and in which theme colours, and mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["background"],
+  "meta": {
+    "family": "backgrounds",
+    "group": "light-colour",
+    "tags": ["particles"],
+    "reducedMotion": "Every streak is held somewhere along its way, and none of them fly.",
+    "keywords": ["background", "meteor", "shooting star", "rain", "night sky", "hero", "css"]
+  },
+  "accessibility": [
+    "The streaks are decorative and hidden from screen readers; the content on top reads as usual.",
+    "Add data-quiet to the text on top: the streaks behind it are softened until the text has 4.5:1 contrast. With quietZone=\"off\" the text is unprotected, so check it yourself.",
+    "The streaks stop while the sky is off screen or the tab is hidden.",
+    "With reduced motion on, every streak is held still."
+  ]
+}

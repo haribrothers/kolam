@@ -1,0 +1,21 @@
+{
+  "name": "ai-stack-trace",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Stack trace",
+  "summary": "An error in words first, then the app's own frames with the first one tinted, the node_modules frames folded, \"Copy trace\" and a way to ask for a fix.",
+  "uses": ["button", "code-block", "collapsible", "copy-button", "icon"],
+  "meta": {
+    "category": "ai",
+    "group": "tools",
+    "preview": "/preview/ai-stack-trace",
+    "thumbnail": "/thumbnails/blocks/ai-stack-trace.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-terminal", "ai-test-results"],
+    "keywords": ["ai", "stack trace", "error", "exception", "debug", "coding agent"]
+  }
+}

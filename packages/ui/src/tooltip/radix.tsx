@@ -2,7 +2,13 @@
 
 import { Tooltip as RadixTooltip } from "radix-ui";
 import { Kbd } from "../kbd";
-import { shortcutKeys, type TooltipProps, tooltipStyles, triggerElement } from "./styles";
+import {
+  shortcutKeys,
+  type TooltipProps,
+  tooltipStyles,
+  triggerElement,
+  useWarmTooltip,
+} from "./styles";
 
 const styles = tooltipStyles();
 
@@ -22,15 +28,21 @@ export function Tooltip({
   className,
   children,
 }: TooltipProps) {
+  const warm = useWarmTooltip(open, defaultOpen, onOpenChange);
   return (
     <RadixTooltip.Provider delayDuration={delay}>
-      <RadixTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange}>
-        <RadixTooltip.Trigger data-slot="tooltip-trigger" asChild>
+      <RadixTooltip.Root open={warm.shown} onOpenChange={warm.change}>
+        <RadixTooltip.Trigger
+          data-slot="tooltip-trigger"
+          asChild
+          onPointerEnter={warm.onPointerEnter}
+        >
           {triggerElement(children, styles.wrapper())}
         </RadixTooltip.Trigger>
         <RadixTooltip.Portal container={container ?? undefined}>
           <RadixTooltip.Content
             data-slot="tooltip"
+            data-instant={warm.instant ? "" : undefined}
             side={side}
             sideOffset={6}
             collisionPadding={8}

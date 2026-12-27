@@ -81,6 +81,8 @@ const pageAliases: Readonly<Record<string, readonly string[]>> = {
   "/data/charts": ["graphs", "dashboard"],
   "/motion": ["animation", "presets"],
   "/effects": ["animation"],
+  "/backgrounds": ["hero", "patterns"],
+  "/interactions": ["hover", "press", "loading"],
   "/themes": ["colours", "colors", "palette"],
   "/looks": ["styles", "surfaces"],
   "/type": ["fonts", "typography"],

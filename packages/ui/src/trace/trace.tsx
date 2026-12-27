@@ -1,6 +1,6 @@
 "use client";
 
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { shimmerKeyframes } from "../../system/shimmer";
 import { CodeBlock } from "../code-block";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible";
@@ -23,19 +23,35 @@ const SkippedIcon = () => <Icon name="minus" />;
 /** The tile's icon when a step brings none: a tool. */
 const StepIcon = () => <Icon name="wrench" />;
 
+/** A step that ends sooner than this never shows a spinner. */
+const SPINNER_AFTER = 300;
+
+/**
+ * The spinner keeps its place from the start and shows after a moment. A timer does the waiting,
+ * not a transition, so it waits just as long with reduced motion.
+ */
+function RunningIcon() {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setLate(true), SPINNER_AFTER);
+    return () => clearTimeout(timer);
+  }, []);
+  return (
+    <Spinner
+      size="sm"
+      delay={0}
+      label=""
+      role={undefined}
+      aria-hidden="true"
+      className={late ? "text-inherit" : "invisible text-inherit"}
+    />
+  );
+}
+
 function StatusIcon({ status }: { status: TraceStep["status"] }) {
   switch (status) {
     case "running":
-      return (
-        <Spinner
-          size="sm"
-          delay={0}
-          label=""
-          role={undefined}
-          aria-hidden="true"
-          className="text-inherit"
-        />
-      );
+      return <RunningIcon />;
     case "done":
       return <CheckIcon />;
     case "failed":
@@ -70,21 +86,22 @@ function StepRow({ step, variant, open, toggle }: Omit<StepsProps, "steps"> & { 
           <span data-slot="trace-description" className={styles.description()}>
             {/* A separator for assistive technology, which reads the row as one line. */}
             <span className="sr-only">, </span>
-            {description}
+            <bdi>{description}</bdi>
           </span>
         ) : null}
       </span>
       {step.duration ? (
         <span data-slot="trace-duration" className={styles.duration()}>
           <span className="sr-only">, </span>
-          {step.duration}
+          {/* Set apart, so a right-to-left row doesn't turn "0.4 s" into "s 0.4". */}
+          <bdi>{step.duration}</bdi>
         </span>
       ) : null}
       <span data-slot="trace-status" data-status={step.status} className={styles.status()}>
         <StatusIcon status={step.status} />
         <span className={styles.word()}>
           <span className="sr-only">, </span>
-          {statusWord[step.status]}
+          {step.statusLabel ?? statusWord[step.status]}
         </span>
       </span>
     </>
@@ -161,6 +178,7 @@ export function Trace({
   variant = "default",
   open,
   onOpenChange,
+  role,
   "aria-label": ariaLabel = "Steps",
   className,
 }: TraceProps & { children?: ReactNode; className?: string }) {
@@ -174,21 +192,38 @@ export function Trace({
     onOpenChange?.(ids);
   };
   const styles = traceStyles({ variant });
+  const rows = steps.map((step) => (
+    <StepRow key={step.id} step={step} variant={variant} open={shown} toggle={toggle} />
+  ));
   return (
     <>
       <style href="kolam-shimmer" precedence="kolam">
         {shimmerKeyframes}
       </style>
-      <ol
-        data-slot="trace"
-        data-variant={variant}
-        aria-label={ariaLabel}
-        className={styles.root({ className })}
-      >
-        {steps.map((step) => (
-          <StepRow key={step.id} step={step} variant={variant} open={shown} toggle={toggle} />
-        ))}
-      </ol>
+      {role ? (
+        // The role goes around the list, since a list with another role stops being one.
+        // biome-ignore lint/a11y/useAriaPropsSupportedByRole: the roles a trace takes can be named
+        <div
+          role={role}
+          data-slot="trace"
+          data-variant={variant}
+          aria-label={ariaLabel}
+          className={styles.root({ className })}
+        >
+          <ol aria-label={ariaLabel} className={styles.nested()}>
+            {rows}
+          </ol>
+        </div>
+      ) : (
+        <ol
+          data-slot="trace"
+          data-variant={variant}
+          aria-label={ariaLabel}
+          className={styles.root({ className })}
+        >
+          {rows}
+        </ol>
+      )}
     </>
   );
 }

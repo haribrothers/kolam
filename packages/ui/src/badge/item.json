@@ -15,6 +15,7 @@
     "Status colours always come with a word, so the meaning never relies on colour alone.",
     "The dot is decorative and hidden from screen readers.",
     "It isn't focusable unless it is removable.",
+    "With truncate, a label too long for its row ends with an ellipsis; assistive technology still reads all of it, and it shows whole on hover.",
     "The remove button is named \"Remove\" plus the badge's text, and Enter or Space removes it."
   ],
   "examples": ["status-in-a-list", "notification-counts", "removable-filters"]

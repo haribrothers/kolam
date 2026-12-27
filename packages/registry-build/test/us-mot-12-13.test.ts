@@ -47,11 +47,12 @@ describe("US-MOT-12 / US-MOT-13 / US-MOT-43 the kolam line-art effects in the re
     },
   );
 
-  it("gives the spinner Size (24, 40, 64), Label and Colour", () => {
+  it("gives the spinner Size (24, 40, 64), Colour and Label", () => {
     expect(controls("kolam-spinner")).toEqual([
       {
         prop: "size",
         label: "Size",
+        group: "Look",
         control: "select",
         default: 40,
         options: [
@@ -60,13 +61,21 @@ describe("US-MOT-12 / US-MOT-13 / US-MOT-43 the kolam line-art effects in the re
           { value: 64, label: "64 px" },
         ],
       },
-      { prop: "label", label: "Label", control: "text", default: "Loading", max: 40 },
       {
         prop: "color",
         label: "Colour",
+        group: "Look",
         control: "color-token",
         default: "accent",
         options: colorTokens.map((value) => ({ value, label: expect.any(String) })),
+      },
+      {
+        prop: "label",
+        label: "Label",
+        group: "Text",
+        control: "text",
+        default: "Loading",
+        max: 40,
       },
     ]);
   });
@@ -79,11 +88,12 @@ describe("US-MOT-12 / US-MOT-13 / US-MOT-43 the kolam line-art effects in the re
     expect(controls("kolam-check")[1]).toMatchObject({ control: "text", default: "Done" });
   });
 
-  it("gives the pattern Pattern, Animate, Unfinished and Line colour", () => {
+  it("gives the pattern Pattern, Unfinished, Line colour and Animate", () => {
     expect(controls("kolam-pattern")).toEqual([
       {
         prop: "name",
         label: "Pattern",
+        group: "Look",
         control: "select",
         default: "lotus",
         options: [
@@ -92,14 +102,27 @@ describe("US-MOT-12 / US-MOT-13 / US-MOT-43 the kolam line-art effects in the re
           { value: "wave", label: "Wave" },
         ],
       },
-      { prop: "animate", label: "Animate", control: "toggle", default: false },
-      { prop: "unfinished", label: "Unfinished", control: "toggle", default: false },
+      {
+        prop: "unfinished",
+        label: "Unfinished",
+        group: "Look",
+        control: "toggle",
+        default: false,
+      },
       {
         prop: "lineColor",
         label: "Line colour",
+        group: "Colour",
         control: "color-token",
         default: "accent",
         options: colorTokens.map((value) => ({ value, label: expect.any(String) })),
+      },
+      {
+        prop: "animate",
+        label: "Animate",
+        group: "Movement",
+        control: "toggle",
+        default: false,
       },
     ]);
   });

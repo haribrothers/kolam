@@ -1,0 +1,32 @@
+{
+  "name": "secret-reveal",
+  "kind": "component",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Secret reveal",
+  "summary": "A masked secret such as an API key: Show reveals it one character at a time, start to end, within 600 ms; Hide masks it again; Copy copies the whole value and says Copied for 2 seconds. It masks itself again when the page is hidden.",
+  "packages": ["@kolamui/motion", "tailwind-variants"],
+  "uses": ["copy-button", "icon"],
+  "meta": {
+    "family": "controls",
+    "tags": [],
+    "reducedMotion": "Show reveals the whole key at once.",
+    "keywords": [
+      "api key",
+      "secret",
+      "token",
+      "password",
+      "reveal",
+      "mask",
+      "copy",
+      "developer",
+      "credentials"
+    ]
+  },
+  "accessibility": [
+    "Show and Hide is one button that says which it will do and is pressed while the key shows; Copy is its own button that says Copied.",
+    "While masked, screen readers hear the label and that the key is hidden, never the mask characters; once shown, the key reads as text and can be selected.",
+    "The value is in the page only while it shows: it is never logged or stored, and it masks itself again when the page is hidden.",
+    "With reduced motion the whole key shows at once."
+  ]
+}

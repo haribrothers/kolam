@@ -2,30 +2,32 @@
 
 import { GroupedNav } from "@/components/components-docs/grouped-nav";
 import type { PageNavGroups } from "@/lib/components/catalog";
+import { type LibraryPageId, libraryPages } from "@/lib/motion-library";
 
 export interface EffectNavProps {
-  /** The effects, grouped by family. */
+  /** The library page whose items the menu lists. */
+  section: LibraryPageId;
+  /** Its items, grouped by family. */
   groups: PageNavGroups;
-  /** The effect whose page this is. */
+  /** The item whose page this is. */
   current: string;
   /** Called after a link is chosen, such as to close the sheet the menu sits in. */
   onNavigate?: () => void;
 }
 
-const links = [{ label: "All effects", href: "/effects" }];
-
 /**
- * An effect page's menu, under "EFFECTS": each family as a group that opens and closes, the
- * current effect's family open, then "All effects".
+ * The menu beside an effect's, background's or interaction's page: each family of its section as
+ * a group that opens and closes, the current item's family open, then "All effects".
  */
-export function EffectNav({ groups, current, onNavigate }: EffectNavProps) {
+export function EffectNav({ section, groups, current, onNavigate }: EffectNavProps) {
+  const { title, href, many } = libraryPages[section];
   return (
     <GroupedNav
-      label="Effects"
+      label={title}
       groups={groups}
-      base="/effects"
+      base={href}
       current={current}
-      links={links}
+      links={[{ label: `All ${many}`, href }]}
       onNavigate={onNavigate}
     />
   );

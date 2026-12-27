@@ -15,10 +15,24 @@ const defaults = {
   "check-draw-duration": "var(--duration-fast)",
   "switch-thumb-stretch": "1",
   "otp-enter-scale": "1",
+  "indicator-stretch": "0.4",
+  "indicator-lead": "0.35",
+  "indicator-squash": "1px",
+  "nav-indicator-size": "2px",
+  "highlight-glide-duration": "var(--duration-fast)",
+  "radio-pop-scale": "0.4",
+  "slider-overdrag": "0px",
+  "slider-wake-opacity": "0",
+  "toast-timer-size": "2px",
+  "scrub-step-distance": "4px",
+  "tooltip-warm-window": "600ms",
+  "branch-trace-duration": "0ms",
+  "meter-wave": "0px",
+  "avatar-spread": "0px",
 };
 
 describe("US-MOT-16 motion moment tokens", () => {
-  it("has the 13 moments with their defaults and a usage note each", () => {
+  it("has the 27 moments with their defaults and a usage note each", () => {
     const moments = tokens.motion.moments.tokens;
     expect(Object.fromEntries(moments.map((t) => [t.name, t.value]))).toEqual(defaults);
     for (const moment of moments) expect(moment.usage, moment.name).toBeTruthy();

@@ -1,0 +1,21 @@
+{
+  "name": "ai-plan",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Plan",
+  "summary": "What the agent means to do and how far it has got: \"2 of 5\", a bar, and each step with a check, spinner or number and a word.",
+  "uses": ["button", "icon", "progress", "spinner"],
+  "meta": {
+    "category": "ai",
+    "group": "thinking",
+    "preview": "/preview/ai-plan",
+    "thumbnail": "/thumbnails/blocks/ai-plan.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-21",
+    "related": ["ai-queue", "ai-task", "ai-subagent"],
+    "keywords": ["ai", "plan", "agent", "steps", "progress", "todo"]
+  }
+}

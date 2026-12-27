@@ -6,7 +6,11 @@
       "inputs": [
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/skills/kolam/SKILL.md",
-        "$TURBO_ROOT$/skills/kolam/references/**"
+        "$TURBO_ROOT$/skills/kolam/references/**",
+        "$TURBO_ROOT$/templates/**",
+        "!$TURBO_ROOT$/templates/*/node_modules/**",
+        "!$TURBO_ROOT$/templates/*/.next/**",
+        "!$TURBO_ROOT$/templates/*/dist/**"
       ]
     }
   }

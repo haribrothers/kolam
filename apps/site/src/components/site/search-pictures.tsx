@@ -83,7 +83,7 @@ const glassWash = {
 };
 
 /**
- * A result's picture: a letter square for components, blocks and docs; the header icon for a
+ * A result's picture: a letter square for components, blocks, motion and docs; the header icon for a
  * page; a chart-type or table mark for an example; the glyph for an icon; a split light and dark
  * tile with the accent dot for a theme; a tiny card in the look for a look; "Aa" in the font for a
  * font, and in the heading font for a pairing. A font loads, from the site itself, only once its

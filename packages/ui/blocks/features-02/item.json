@@ -1,0 +1,21 @@
+{
+  "name": "features-02",
+  "kind": "block",
+  "version": "0.1.0",
+  "status": "internal",
+  "title": "Icon features with stats",
+  "summary": "Icon features in columns of three over a row of headline numbers that count up when they come into view. Features stack on phones, and the numbers form a 2 × 2 grid.",
+  "uses": ["icon", "number-roll"],
+  "meta": {
+    "category": "marketing",
+    "group": "features",
+    "preview": "/preview/features-02",
+    "thumbnail": "/thumbnails/blocks/features-02.svg",
+    "breakpoints": [390, 768, 1280],
+    "darkMode": true,
+    "rtl": true,
+    "updatedAt": "2026-12-19",
+    "related": ["hero-01"],
+    "keywords": ["features", "icons", "stats", "numbers", "count up", "landing page"]
+  }
+}
