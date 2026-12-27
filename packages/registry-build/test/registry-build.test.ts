@@ -599,3 +599,47 @@ describe("US-DATA-31 chart example items", () => {
     );
   });
 });
+
+describe("installed files stay as a formatter would leave them", () => {
+  it("puts other folders' files before the file's own", () => {
+    expect(
+      tidyImports(
+        'import { a } from "./sample-data";\nimport { b } from "../ai-tool/ai-tool";\n\na(b);\n',
+      ),
+    ).toBe(
+      'import { b } from "../ai-tool/ai-tool";\nimport { a } from "./sample-data";\n\na(b);\n',
+    );
+  });
+
+  it("keeps a single name on its line however long the path makes it", () => {
+    const statement = `import { OrderPage } from "@/components/blocks/${"order-".repeat(14)}page";`;
+    expect(statement.length).toBeGreaterThan(100);
+    expect(tidyImports(`${statement}\n\nOrderPage();\n`)).toBe(`${statement}\n\nOrderPage();\n`);
+  });
+
+  it("leaves one blank line where an import after a comment goes", () => {
+    const source =
+      '// What it is for.\n\nimport { a } from "./a";\n\ninterface Body {\n  a: typeof a;\n}\n';
+    expect(tidyImports(source)).not.toContain("\n\n\n");
+  });
+
+  it("rejoins a first line that fits once its export is gone, and leaves one that doesn't", () => {
+    const fits = `/${"a".repeat(80)}/u`;
+    const long = `/${"b".repeat(90)}/u`;
+    const system = {
+      text: [
+        `export const joined =\n  ${fits};`,
+        `export const apart =\n  ${long};`,
+        "export const spaceOf = (\n  letters: readonly string[],\n  measure: (text: string) => number,\n): number[] =>\n  letters.map(measure);",
+      ].join("\n\n"),
+    };
+    const source =
+      'import { apart, joined, spaceOf } from "../../system/text";\n\nuse(apart, joined, spaceOf);\n';
+    const inlined = inlineSystem(source, system);
+    expect(inlined).toContain(`const joined = ${fits};`);
+    expect(inlined).toContain(`const apart =\n  ${long};`);
+    expect(inlined).toContain(
+      "const spaceOf = (letters: readonly string[], measure: (text: string) => number): number[] =>\n  letters.map(measure);",
+    );
+  });
+});

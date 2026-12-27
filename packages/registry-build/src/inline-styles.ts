@@ -41,9 +41,33 @@ function declarations(body: string): Map<string, string> {
     let to = n + 1 < starts.length ? (starts[n + 1] as { line: number }).line : lines.length;
     while (to > start.line + 1 && (lines[to - 1]?.trim() === "" || isComment(lines[to - 1]))) to--;
     const code = lines.slice(from, to).join("\n");
-    found.set(start.name, start.type ? code : code.replace(/^export\s+/m, ""));
+    found.set(start.name, start.type ? code : withoutExport(code));
   });
   return found;
+}
+
+/**
+ * A constant without its `export`. The word can be what pushed its first line past the line width, so
+ * a value on a line of its own, or a function's parameters, go back on the first line if they now fit.
+ */
+function withoutExport(code: string): string {
+  const fits = (joined: string, original: string) =>
+    joined.length <= lineWidth ? joined : original;
+  return code
+    .replace(/^export\s+/m, "")
+    .replace(/^(const \w+ =)\n {2}(\S.*;)$/m, (all, name: string, value: string) =>
+      fits(`${name} ${value}`, all),
+    )
+    .replace(
+      /^(const \w+ = \()\n((?: {2}\S.*,\n)+)(\).*=>.*)$/m,
+      (all, start: string, parameters: string, end: string) => {
+        const list = parameters
+          .trim()
+          .replace(/,$/, "")
+          .replace(/,\n\s*/g, ", ");
+        return fits(`${start}${list}${end}`, all);
+      },
+    );
 }
 
 /** Code without its comments, whose words can be the same as a declaration's name. */
@@ -380,10 +404,13 @@ export function mergeImports(statements: string[]): string[] {
 /** Installed files keep the line width formatters use (Biome and Prettier as Kolam sets them). */
 const lineWidth = 100;
 
-/** One import on a line, or one name a line once it would pass the line width, as formatters do. */
+/**
+ * One import on a line, or one name a line once it would pass the line width, as formatters do. They
+ * keep a single name on its line however long that is.
+ */
 function importStatement(keyword: string, specifiers: string[], source: string): string {
   const oneLine = `${keyword} { ${specifiers.join(", ")} } from ${source};`;
-  if (oneLine.length <= lineWidth) return oneLine;
+  if (specifiers.length === 1 || oneLine.length <= lineWidth) return oneLine;
   return `${keyword} {\n${specifiers.map((s) => `  ${s},`).join("\n")}\n} from ${source};`;
 }
 
@@ -431,10 +458,11 @@ const escaped = (name: string) => name.replaceAll("$", "\\$");
 /** Named imports in that order, `type` left out of the comparison, by the name they bind. */
 const bySpecifier = (a: string, b: string) => naturalCompare(sortName(a), sortName(b));
 
-/** Packages first, then `@/` aliases, then relative paths, as import sorters order them. */
+/** Packages, then `@/` aliases, then other folders, then the file's own, as import sorters order them. */
 function importGroup(source: string): number {
   if (source.startsWith("@/")) return 1;
-  if (source.startsWith(".")) return 2;
+  if (source.startsWith("..")) return 2;
+  if (source.startsWith(".")) return 3;
   return 0;
 }
 
@@ -534,5 +562,6 @@ function splitImports(source: string): { imports: string[]; body: string } {
     body += between;
     at += between.length;
   }
-  return { imports, body: body + source.slice(at) };
+  // Taking an import from between two blank lines leaves both; formatters keep one.
+  return { imports, body: body.replace(/\n{3,}/g, "\n\n") + source.slice(at) };
 }
