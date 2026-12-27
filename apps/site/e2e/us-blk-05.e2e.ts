@@ -200,7 +200,10 @@ test.describe("US-BLK-05 Show a category page of live block frames", () => {
     expect(await gridOf(frames)).toEqual({ columns: 3, rows: 2 });
     for (const frame of await frames.all()) {
       await frame.scrollIntoViewIfNeeded();
-      await expect(frame.locator("[data-slot=block-preview]")).toHaveAttribute("data-sized", "");
+      // Each is a page of its own, which takes a slow machine a while to load.
+      await expect(frame.locator("[data-slot=block-preview]")).toHaveAttribute("data-sized", "", {
+        timeout: 30_000,
+      });
     }
     const heights = await frames.evaluateAll((all) => [
       ...new Set(all.map((el) => Math.round(el.getBoundingClientRect().height))),

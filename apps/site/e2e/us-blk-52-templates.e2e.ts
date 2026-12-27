@@ -22,6 +22,16 @@ const columns = (page: Page) =>
     (all) => new Set(all.map((el) => Math.round(el.getBoundingClientRect().left))).size,
   );
 
+/**
+ * The page sends a gallery of its own first, which looks the same, and swaps in the one that reads the
+ * address as it starts. A test that keeps hold of a place on the page waits for that one.
+ */
+const started = (page: Page) =>
+  page.waitForFunction(() => {
+    const button = document.querySelector("[data-template] button");
+    return Object.keys(button ?? {}).some((key) => key.startsWith("__reactProps"));
+  });
+
 test.describe("US-BLK-52 Browse and filter templates", () => {
   test("has the title, the lead with its command in mono, and a drawn card a template", async ({
     page,
@@ -116,6 +126,7 @@ test.describe("US-BLK-53 Copy a template's init command and preview it", () => {
   test("keeps the button's size while it reads Copied", async ({ page, context }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/templates");
+    await started(page);
     const button = card(page, "store").getByRole("button", {
       name: "Copy npx kolamui init -t store",
     });
@@ -167,6 +178,7 @@ test.describe("US-BLK-57 Start from a starter template on GitHub", () => {
       await route.fulfill({ json: { behind: ["next-app"] } });
     });
     await page.goto("/templates?category=starters");
+    await started(page);
     const link = card(page, "next-app").getByRole("link", { name: /^Use on GitHub/ });
     await expect(link).toHaveAttribute("href", "https://github.com/haribrothers/kolam-next-app");
     const before = await link.boundingBox();
