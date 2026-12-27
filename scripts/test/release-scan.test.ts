@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { mentionsForbidden, readAllowedNames, scanDirectory } from "../release/scan.mjs";
+import { isStray, mentionsForbidden, readAllowedNames, scanDirectory } from "../release/scan.mjs";
 
 const pattern = "Acme|Secret-Notes|[Ss]igned-[Oo]ff-[Bb]y";
 const dirs: string[] = [];
@@ -39,6 +39,28 @@ describe("release tarball scan", () => {
     await writeFile(path.join(dir, "package/dist/bin.js"), 'label: "Acme Tool"');
     await writeFile(path.join(dir, "package/README.md"), "Signed-off-by: someone");
     expect(await scanDirectory(dir, pattern, ["Acme Tool"])).toEqual(["package/README.md"]);
+  });
+
+  it("keeps source, tests and maps out, but lets the starter projects have their source", () => {
+    for (const file of [
+      "package/src/index.ts",
+      "package/dist/src/index.js",
+      "package/dist/bin.js.map",
+      "package/dist/add.test.js",
+      "package/dist/starters/src/index.ts",
+      "package/dist/starters/next-app/src/app/page.test.tsx",
+      "package/dist/starters/next-app/src/test/setup.ts",
+      "package/dist/starters/next-app/packages/ui/src/index.ts",
+      "other/dist/starters/next-app/src/app/page.tsx",
+    ])
+      expect(isStray(file), file).toBe(true);
+    for (const file of [
+      "package/dist/bin.js",
+      "package/dist/starters/next-app/package.json",
+      "package/dist/starters/next-app/src/app/page.tsx",
+      "package/dist/starters/vite-app/src/main.tsx",
+    ])
+      expect(isStray(file), file).toBe(false);
   });
 
   it("the product names file lists only exact strings, with no patterns", async () => {
