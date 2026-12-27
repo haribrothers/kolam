@@ -19,7 +19,12 @@ export default defineConfig({
   reporter: process.env.CI
     ? [["github"], ["html", { open: "never", outputFolder: "visual-report" }]]
     : "list",
-  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled" } },
+  // A machine without a graphics card, CI's included, draws every shader on its processor: a page of
+  // seven at once can take most of a minute there.
+  timeout: 120_000,
+  expect: {
+    toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: "disabled", timeout: 30_000 },
+  },
   use: {
     ...devices["Desktop Chrome"],
     baseURL: `http://localhost:${port}`,
