@@ -31,6 +31,9 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     viewport: { width: 1024, height: 768 },
     reducedMotion: "reduce",
+    // A browser keeps 16 WebGL canvases and drops the oldest ones past that. A page of states may
+    // hold more, and which of them were left would differ from run to run.
+    launchOptions: { args: ["--max-active-webgl-contexts=64"] },
   },
   webServer: {
     command: `pnpm exec vite build --config states/vite.config.ts && pnpm exec vite preview --config states/vite.config.ts --port ${port}`,
