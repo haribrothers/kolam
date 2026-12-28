@@ -3,6 +3,7 @@
 import { Children, type KeyboardEvent, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { moveCard, placeNow } from "../../system/card-moves";
 import { useOnScreen, useStill } from "../../system/effect";
+import { useHeld } from "../../system/entrance";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { readSpringToken, springCurve, tokenEase, tokenMs } from "../../system/spring-curve";
@@ -47,6 +48,8 @@ export function CardShuffle(props: CardShuffleProps) {
   const boxes = useRef<(HTMLDivElement | null)[]>([]);
   const still = useStill(own);
   const onScreen = useOnScreen(own, 0.3);
+  // A card on its way when the stack goes out of sight stops there, and goes on when it is back.
+  useHeld(own, !useOnScreen(own));
   const styles = cardShuffleStyles();
   const [asked, setFront] = useState(0);
   const front = count ? asked % count : 0;

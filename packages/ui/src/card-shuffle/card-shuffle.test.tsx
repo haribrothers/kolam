@@ -62,6 +62,18 @@ describe("US-MOT-30 CardShuffle", () => {
     expect(front()).toBe("Spiti");
   });
 
+  it("stops a card on its way in a hidden tab, and lets it go on after", () => {
+    show();
+    const move = { playState: "running", pause: vi.fn(), play: vi.fn() };
+    move.pause.mockImplementation(() => (move.playState = "paused"));
+    stack().getAnimations = () => [move as unknown as Animation];
+    act(() => observeScreen.hideTab());
+    expect(move.pause).toHaveBeenCalledOnce();
+    expect(move.play).not.toHaveBeenCalled();
+    act(() => observeScreen.showTab());
+    expect(move.play).toHaveBeenCalledOnce();
+  });
+
   it("has a pause button", () => {
     show();
     fireEvent.click(button("Pause"));
