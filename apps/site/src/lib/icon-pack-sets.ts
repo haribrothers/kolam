@@ -18,15 +18,22 @@ export interface PackSet {
 
 type PackModule = Record<string, unknown>;
 
-/** Each pack's whole set, loaded only once the reader picks that pack. */
-const loaders: Record<BuiltInIconPackId, () => Promise<PackModule>> = {
-  lucide: () => import("lucide-react") as Promise<PackModule>,
-  phosphor: () => import("@phosphor-icons/react") as Promise<PackModule>,
-  tabler: () => import("@tabler/icons-react") as Promise<PackModule>,
-  heroicons: () => import("@heroicons/react/24/outline") as Promise<PackModule>,
-  remix: () => import("@remixicon/react") as Promise<PackModule>,
-  hugeicons: () => import("@hugeicons/core-free-icons") as Promise<PackModule>,
-};
+/**
+ * Each pack's whole set, loaded only once the reader picks that pack, so only ever in a browser.
+ * Next.js sets NEXT_RUNTIME in the server's build alone, which leaves the packs out of it: together
+ * they are a third of its size, and the time the site takes to start on Cloudflare grows with that.
+ */
+const loaders: Partial<Record<BuiltInIconPackId, () => Promise<PackModule>>> =
+  process.env.NEXT_RUNTIME === "nodejs"
+    ? {}
+    : {
+        lucide: () => import("lucide-react") as Promise<PackModule>,
+        phosphor: () => import("@phosphor-icons/react") as Promise<PackModule>,
+        tabler: () => import("@tabler/icons-react") as Promise<PackModule>,
+        heroicons: () => import("@heroicons/react/24/outline") as Promise<PackModule>,
+        remix: () => import("@remixicon/react") as Promise<PackModule>,
+        hugeicons: () => import("@hugeicons/core-free-icons") as Promise<PackModule>,
+      };
 
 /** The pack's drawings by export name, before aliases are folded together. */
 function candidates(pack: BuiltInIconPackId, module: PackModule): [string, unknown][] {
@@ -93,9 +100,11 @@ const loaded = new Map<BuiltInIconPackId, Promise<PackSet>>();
 
 /** Loads a pack's whole set once; later calls get the same set. A failed load can be tried again. */
 export function loadPackSet(pack: BuiltInIconPackId): Promise<PackSet> {
+  const load = loaders[pack];
+  if (!load) return Promise.reject(new Error("Icon packs load only in a browser."));
   let set = loaded.get(pack);
   if (!set) {
-    set = loaders[pack]().then((module) => packSetFrom(pack, module));
+    set = load().then((module) => packSetFrom(pack, module));
     set.catch(() => loaded.delete(pack));
     loaded.set(pack, set);
   }
