@@ -180,13 +180,15 @@ export const createSpring = gridPainter(
           state[own + 3] = d;
           const light = state[own + 4] ?? 0;
           const grown = 1 + look.swell * light;
-          const going = Math.min(1.5, Math.hypot(c, d) * 0.06) * look.stretch;
+          // One that has all but stopped faces nowhere, or its last trace of speed would turn it for ever.
+          const pace = Math.hypot(c, d);
+          const going = Math.min(1.5, Math.max(0, pace - 0.05) * 0.06) * look.stretch;
           const far = Math.hypot(x - (midX ?? 0), y - (midY ?? 0)) * lattice.cell;
           const shown = open < 1 ? Math.min(1, Math.max(0, (open * 1.5 - far) * 4)) : 1;
-          const along = dots || look.cell === "line" ? Math.atan2(d, c) : 0;
+          const along = pace > 0.05 && (dots || look.cell === "line") ? Math.atan2(d, c) : 0;
           const turned =
             look.cell === "line"
-              ? wrapped(along) * Math.min(1, light * 1.5)
+              ? wrapped(along) * Math.min(1, light * 1.5, pace - 0.05)
               : dots
                 ? along
                 : (a - b) * 0.5;
