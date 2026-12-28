@@ -55,6 +55,9 @@ describe("US-CMP-35 CI runs the token and accessibility checks", () => {
       "if: needs.changes.outputs.drawn != 'false' || github.event_name != 'pull_request'",
     );
     expect(job("e2e")).not.toContain("if: needs");
+    // The other packages' tests are run once, by the job that always runs.
+    expect(job("e2e")).not.toContain("--filter=@internal/site ");
+    expect(job("e2e-drawn")).toContain("test:e2e --filter=@internal/site --");
     expect(job("changes")).toContain("node scripts/checks/drawn-tests.mjs");
   });
 });
