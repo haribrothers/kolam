@@ -19,6 +19,9 @@
     { "name": "MCP_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
   ],
   "observability": { "enabled": true },
+  // Cloudflare refuses source maps over 60 MiB, and this one only leads back to the file the site's
+  // build has already bundled, not to the source.
+  "upload_source_maps": false,
   // The public site, deployed with `pnpm deploy:production` from the public preview (W2). It
   // inherits the settings above except its name, route and rate limiter, and has no
   // KOLAM_REGISTRY_TOKEN, so the staging registry stays closed.
