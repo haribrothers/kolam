@@ -62,6 +62,23 @@ describe("US-MOT-30 CardShuffle", () => {
     expect(front()).toBe("Spiti");
   });
 
+  it("moves and fades a card in one animation, so neither runs ahead of the other", () => {
+    const animate = vi.fn((_steps: Keyframe[], _options: KeyframeAnimationOptions) => ({}));
+    Object.defineProperty(Element.prototype, "animate", { configurable: true, value: animate });
+    try {
+      show();
+      animate.mockClear();
+      fireEvent.click(button("Next card"));
+      const fades = animate.mock.calls.filter(([steps]) =>
+        steps.some(({ opacity }) => opacity !== undefined),
+      );
+      expect(fades).toHaveLength(1);
+      expect(fades[0]?.[0].filter(({ transform }) => transform !== undefined)).toHaveLength(4);
+    } finally {
+      Reflect.deleteProperty(Element.prototype, "animate");
+    }
+  });
+
   it("stops a card on its way in a hidden tab, and lets it go on after", () => {
     show();
     const move = { playState: "running", pause: vi.fn(), play: vi.fn() };

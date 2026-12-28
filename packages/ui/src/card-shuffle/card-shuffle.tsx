@@ -74,38 +74,31 @@ export function CardShuffle(props: CardShuffleProps) {
     const drop = at(0, box.offsetHeight * 0.86, 40, -lean, -22);
     const under = at(last * stepX, box.offsetHeight * 0.3, -last * depthStep, -lean, 12);
     const [leave, settle] = [tokenEase(box, "--ease-in-out"), tokenEase(box, "--ease-enter")];
+    // One animation, so on a slow device the fade can't run ahead of the move and show the card
+    // hanging on its way. The card is solid until it has all but cleared the others, so their words
+    // are never read through it.
     const steps: Keyframe[] = toBack
       ? [
           { transform: from, zIndex: count + 1, easing: leave },
+          { opacity: 1, offset: 0.3 },
+          { opacity: 0, offset: 0.44 },
           { transform: drop, zIndex: count + 1, offset: 0.46 },
           { transform: under, zIndex: 0, offset: 0.461, easing: settle },
+          { opacity: 0, offset: 0.5 },
+          { opacity: 1, offset: 0.7 },
           { transform: to, zIndex: 0 },
         ]
       : [
           { transform: from, zIndex: 0, easing: leave },
+          { opacity: 1, offset: 0.16 },
+          { opacity: 0, offset: 0.36 },
           { transform: under, zIndex: 0, offset: 0.4 },
           { transform: drop, zIndex: count + 1, offset: 0.401, easing: settle },
+          { opacity: 0, offset: 0.41 },
+          { opacity: 1, offset: 0.52 },
           { transform: to, zIndex: count + 1 },
         ];
-    const duration = tokenMs(box, "--duration-page", 640) * 1.4;
-    box.animate(steps, { duration });
-    // It is solid until it has all but cleared the cards, so their words are never read through it.
-    box.animate(
-      toBack
-        ? [
-            { opacity: 1, offset: 0.3 },
-            { opacity: 0, offset: 0.44 },
-            { opacity: 0, offset: 0.5 },
-            { opacity: 1, offset: 0.7 },
-          ]
-        : [
-            { opacity: 1, offset: 0.16 },
-            { opacity: 0, offset: 0.36 },
-            { opacity: 0, offset: 0.41 },
-            { opacity: 1, offset: 0.52 },
-          ],
-      { duration },
-    );
+    box.animate(steps, { duration: tokenMs(box, "--duration-page", 640) * 1.4 });
   };
 
   useLayoutEffect(() => {
