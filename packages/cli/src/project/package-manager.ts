@@ -1,10 +1,25 @@
 import { type StdioOptions, spawn } from "node:child_process";
+import { cliVersion } from "../version";
 import type { PackageManager } from "./detect";
 
+/**
+ * A canary CLI installs Kolam's own packages from the same canary. Without a version, npm would
+ * give the last stable release, which can lack what the newest items import. Every public package
+ * is published with each canary, so that version is always there.
+ */
+export function matchCanary(packages: string[], version = cliVersion()): string[] {
+  if (!version.startsWith("0.0.0-canary-")) return packages;
+  return packages.map((name) => (/^@kolamui\/[^@]+$/.test(name) ? `${name}@${version}` : name));
+}
+
 /** The command that adds packages with this manager, as the user would type it. */
-export function addCommand(manager: PackageManager, packages: string[]): string[] {
+export function addCommand(
+  manager: PackageManager,
+  packages: string[],
+  version?: string,
+): string[] {
   const verb = manager === "npm" ? "install" : "add";
-  return [manager, verb, ...packages];
+  return [manager, verb, ...matchCanary(packages, version)];
 }
 
 /**
