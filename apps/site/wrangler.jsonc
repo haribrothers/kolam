@@ -1,7 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kolam-site-staging",
-  "main": "worker.ts",
+  // The two files scripts/bundle-worker.ts makes: a small one Cloudflare reads at the start, and the
+  // site, which that loads on the first request. They are uploaded as they are.
+  "main": ".open-next/start/worker.js",
+  "no_bundle": true,
+  "rules": [{ "type": "ESModule", "globs": ["**/*.js"] }],
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {

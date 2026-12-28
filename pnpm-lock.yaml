@@ -675,6 +675,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.3)
+      esbuild:
+        specifier: ~0.28.2
+        version: 0.28.2
       execa:
         specifier: ~10.2.1
         version: 10.2.1
