@@ -1,13 +1,13 @@
 import { defineConfig, devices } from "@playwright/test";
+import { drawnTests as drawn } from "../../scripts/checks/drawn-tests.mjs";
 
 const port = Number(process.env.SITE_PORT ?? 3100);
 // SITE_URL runs the tests against a deployed site (such as staging) instead of a local server.
 const siteUrl = process.env.SITE_URL?.replace(/\/$/, "");
 export const stagingToken = process.env.E2E_REGISTRY_TOKEN ?? "e2e-staging-token";
 
-// The motion library's tests that draw, and are slow without a graphics card. E2E_TESTS runs only
-// these ("drawn") or only the others ("other"), so CI can share each out by itself.
-const drawn = /us-mot-(28|4[1-6]|5\d|7\d)\b.*\.e2e\.ts$/;
+// E2E_TESTS runs only the motion library's tests that draw ("drawn"), which are slow without a
+// graphics card, or only the others ("other"), so CI can share each out by itself.
 const every = /.*\.e2e\.ts/;
 const which = process.env.E2E_TESTS;
 

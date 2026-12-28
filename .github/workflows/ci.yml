@@ -29,8 +29,11 @@ jobs:
       cli: ${{ steps.filter.outputs.cli }}
       templates: ${{ steps.filter.outputs.templates }}
       site: ${{ steps.filter.outputs.site }}
+      drawn: ${{ steps.drawn.outputs.drawn }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: dorny/paths-filter@v4
         id: filter
         with:
@@ -53,6 +56,16 @@ jobs:
               - 'packages/cli/**'
             site:
               - 'apps/site/**'
+      # Whether anything that moves may have changed.
+      - uses: ./.github/actions/setup
+        if: github.event_name == 'pull_request'
+        with:
+          install: "false"
+      - id: drawn
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+        run: node scripts/checks/drawn-tests.mjs "$BASE" >> "$GITHUB_OUTPUT"
 
   lint:
     name: Lint
@@ -187,23 +200,15 @@ jobs:
           echo "### Visual diff" >> "$GITHUB_STEP_SUMMARY"
           echo "Screenshots differ from the baselines. [Download the diffs]($DIFFS_URL)." >> "$GITHUB_STEP_SUMMARY"
 
-  # What draws is slow on a machine without a graphics card, so those tests are shared out by
-  # themselves: Playwright deals tests out by number, not by how long they take.
   e2e:
-    name: End-to-end (${{ matrix.tests }} ${{ matrix.shard }})
+    name: End-to-end (other ${{ matrix.shard }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        tests: [drawn]
-        shard: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
-        include:
-          - { tests: other, shard: 1/4 }
-          - { tests: other, shard: 2/4 }
-          - { tests: other, shard: 3/4 }
-          - { tests: other, shard: 4/4 }
+        shard: [1/4, 2/4, 3/4, 4/4]
     env:
-      E2E_TESTS: ${{ matrix.tests }}
+      E2E_TESTS: other
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -212,7 +217,33 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-report-${{ matrix.tests }}-${{ strategy.job-index }}
+          name: e2e-report-other-${{ strategy.job-index }}
+          path: apps/site/playwright-report
+          retention-days: 7
+
+  # What draws is slow on a machine without a graphics card, so those tests are shared out by
+  # themselves: Playwright deals tests out by number, not by how long they take. A pull request
+  # that changes nothing that moves leaves them out (scripts/checks/drawn-tests.mjs); main never does.
+  e2e-drawn:
+    name: End-to-end (drawn ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.drawn != 'false' || github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1/10, 2/10, 3/10, 4/10, 5/10, 6/10, 7/10, 8/10, 9/10, 10/10]
+    env:
+      E2E_TESTS: drawn
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @internal/site exec playwright install --with-deps chromium
+      - run: pnpm test:e2e -- --shard=${{ matrix.shard }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-report-drawn-${{ strategy.job-index }}
           path: apps/site/playwright-report
           retention-days: 7
 
@@ -300,6 +331,7 @@ jobs:
         a11y,
         visual,
         e2e,
+        e2e-drawn,
         build,
         cli,
         templates,

@@ -33,15 +33,29 @@ describe("US-CMP-35 CI runs the token and accessibility checks", () => {
   });
 
   it("shares out the tests that draw and the others, and leaves out no part of either", () => {
-    const e2e = job("e2e");
-    const drawn = e2e.match(/shard: \[(.*)\]/)?.[1]?.split(", ") ?? [];
-    const other = [...e2e.matchAll(/tests: other, shard: (\S+)/g)].map(([, shard]) => shard);
-    for (const shards of [drawn, other]) {
+    for (const [name, tests] of [
+      ["e2e", "other"],
+      ["e2e-drawn", "drawn"],
+    ] as const) {
+      const shards =
+        job(name)
+          .match(/shard: \[(.*)\]/)?.[1]
+          ?.split(", ") ?? [];
       expect(shards.length).toBeGreaterThan(0);
       expect(shards).toEqual(shards.map((_, i) => `${i + 1}/${shards.length}`));
+      expect(job(name)).toContain(`E2E_TESTS: ${tests}`);
+      expect(job("check")).toMatch(new RegExp(`^ +${name},$`, "m"));
     }
     // Turborepo hides a variable it isn't told about, and every machine would run every test.
     expect(JSON.parse(read("turbo.json")).tasks["test:e2e"].env).toContain("E2E_TESTS");
+  });
+
+  it("leaves out the tests that draw only on a pull request that moves nothing", () => {
+    expect(job("e2e-drawn")).toContain(
+      "if: needs.changes.outputs.drawn != 'false' || github.event_name != 'pull_request'",
+    );
+    expect(job("e2e")).not.toContain("if: needs");
+    expect(job("changes")).toContain("node scripts/checks/drawn-tests.mjs");
   });
 });
 
