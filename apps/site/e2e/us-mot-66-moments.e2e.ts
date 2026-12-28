@@ -88,14 +88,16 @@ test.describe("US-MOT-66 the eleven component moments", () => {
     await page.keyboard.press("ArrowDown");
     const glide = page.locator("[data-slot=highlight-glide]");
     await expect(glide).toHaveCount(1);
+    // Noted as it starts: on a busy computer the glide can be over before the test looks.
+    const glided = await glide.evaluateHandle((el) => {
+      const properties: string[] = [];
+      el.addEventListener("transitionrun", (event) =>
+        properties.push((event as TransitionEvent).propertyName),
+      );
+      return properties;
+    });
     await page.keyboard.press("ArrowDown");
-    const moving = await glide.evaluate((el) =>
-      el
-        .getAnimations()
-        .map((a) => String((a as CSSTransition).transitionProperty))
-        .join(" "),
-    );
-    expect(moving).toMatch(/translate/);
+    await expect.poll(() => glided.jsonValue()).toContain("translate");
   });
 
   test("--radio-pop-scale grows the chosen radio's dot from that scale", async ({ page }) => {
