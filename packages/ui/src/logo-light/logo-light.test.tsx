@@ -61,6 +61,8 @@ const show = async (props: Partial<LogoLightProps> = {}) => {
   const page = render(<LogoLight svg={mark} label="Banyan House" {...props} />);
   act(() => observeScreen.show(logo()));
   await waitFor(() => expect(logo()).toHaveAttribute("data-drawn"));
+  // It is marked as drawn a moment before its clock starts, and the pointer moves nothing till then.
+  await waitFor(() => expect(frames.waiting()).toBeGreaterThan(0));
   return page;
 };
 const drew = (...names: string[]) => calls.filter(({ name }) => names.includes(name)).length;
