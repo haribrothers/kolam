@@ -56,7 +56,9 @@ test.describe("US-CLI-49 Connect an agent to the hosted MCP endpoint", () => {
     });
     expect(body.result.isError).toBeFalsy();
     const found = body.result.structuredContent as { items: { name: string }[]; total: number };
-    expect(found.total).toBe(found.items.length);
+    expect(found.items.length).toBeGreaterThan(0);
+    // The best matches come first, and the total counts the rest.
+    expect(found.total).toBeGreaterThanOrEqual(found.items.length);
     // Nothing outside the public index is ever returned, the staging registry included.
     for (const item of found.items) expect(names).toContain(item.name);
   });

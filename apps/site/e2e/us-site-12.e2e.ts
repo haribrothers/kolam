@@ -65,7 +65,7 @@ test.describe("US-SITE-12 Follow the installation guide for my framework", () =>
 
   test("shows the Radix callout", async ({ page }) => {
     await page.goto("/docs/installation");
-    await expect(page.locator("[data-slot=alert]")).toHaveText(
+    await expect(page.locator("article [data-slot=alert]")).toHaveText(
       'Using Radix already? Choose Radix at the Primitives prompt, or set "primitives": "radix" in kolam.json. Components without a Radix version fall back to Base UI and the CLI tells you which.',
     );
   });

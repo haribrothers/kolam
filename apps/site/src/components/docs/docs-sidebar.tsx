@@ -16,6 +16,10 @@ export interface DocsSidebarProps {
 
 const label = (name: unknown) => (typeof name === "string" ? name : String(name ?? ""));
 
+/** An item whose name can run to a second line, so the Preview label never cuts it short. */
+const wrappingItem = "h-auto min-h-8 py-1.5";
+const itemLabel = (name: unknown) => <span className="whitespace-normal">{label(name)}</span>;
+
 /** The docs sidebar: groups in page tree order, the current page marked. */
 export function DocsSidebar({ tree, releases, onNavigate }: DocsSidebarProps) {
   const pathname = usePathname() ?? "";
@@ -32,9 +36,9 @@ export function DocsSidebar({ tree, releases, onNavigate }: DocsSidebarProps) {
           active={pathname === node.url}
           badge={badge(node.url)}
           onClick={onNavigate}
-          className={node.$ref === undefined ? "text-accent-text" : undefined}
+          className={`${wrappingItem} ${node.$ref === undefined ? "text-accent-text" : ""}`}
         >
-          {label(node.name)}
+          {itemLabel(node.name)}
         </SidebarItem>
       );
     }
@@ -46,6 +50,7 @@ export function DocsSidebar({ tree, releases, onNavigate }: DocsSidebarProps) {
         active={node.index ? pathname === node.index.url : false}
         badge={badge(node.index?.url)}
         onClick={onNavigate}
+        className={wrappingItem}
         subItems={
           pages.length > 0
             ? pages.map((child) => (
@@ -61,7 +66,7 @@ export function DocsSidebar({ tree, releases, onNavigate }: DocsSidebarProps) {
             : undefined
         }
       >
-        {label(node.name)}
+        {itemLabel(node.name)}
       </SidebarItem>
     );
   };

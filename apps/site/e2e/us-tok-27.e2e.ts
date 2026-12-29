@@ -9,12 +9,13 @@ test.describe("US-TOK-27 read the typography docs", () => {
   test("sits after Looks in the sidebar and explains the roles and the scale", async ({ page }) => {
     await page.goto("/docs/typography");
     await expect(page.getByRole("heading", { level: 1, name: "Typography" })).toBeVisible();
-    const links = await page
+    const names = await page
       .getByRole("navigation", { name: "Docs" })
       .getByRole("group")
       .first()
       .getByRole("link")
       .allTextContents();
+    const links = names.map((name) => name.replace(/\s*Preview$/, ""));
     expect(links.indexOf("Typography")).toBe(links.indexOf("Looks") + 1);
     const article = page.locator("article");
     await expect(article.getByRole("heading", { level: 2 })).toHaveText([

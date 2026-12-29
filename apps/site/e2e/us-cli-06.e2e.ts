@@ -206,6 +206,7 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
       ["--layout inset", "Use the inset layout style"],
       ["--font fraunces/inter/jetbrains-mono", "Skip the fonts prompt"],
       ["--no-ai", "Skip AGENTS.md and .mcp.json"],
+      ["--template <name>", "Start from a template"],
     ];
     await expect(rows).toHaveCount(expected.length);
     for (const [i, [flag, skips]] of expected.entries()) {
@@ -216,10 +217,8 @@ test.describe("US-CLI-06 Try init on the CLI docs page", () => {
         `npx kolamui@latest init ${flag}`,
       ]);
     }
-    await expect(flags).not.toContainText("--template");
     await expect(flags).not.toContainText("--theme");
     // The rail carries no later-phase flag either.
-    await expect(rail(page)).not.toContainText("--template");
     await expect(rail(page)).not.toContainText("<link>");
     const note = page.getByText(
       "Already set up? init stops and points you to kolam doctor instead of overwriting anything.",

@@ -216,9 +216,11 @@
     animation-name: home-step-3;
   }
 
-  /* A marquee row moves one copy of its cards per lap; `--laps` is the lap in loop cycles. */
+  /* A marquee row moves one of its `--copies` of the cards per lap; `--laps` is a full row's lap in
+     loop cycles, and `--lap-share` how much of a full row it holds. */
   .home-marquee {
-    animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5)) linear infinite;
+    animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5) * var(--lap-share, 1))
+      linear infinite;
   }
   .home-marquee[data-direction="end"] {
     animation-direction: reverse;
@@ -568,6 +570,6 @@
     transform: translateX(0);
   }
   to {
-    transform: translateX(-50%);
+    transform: translateX(calc(-100% / var(--copies, 2)));
   }
 }

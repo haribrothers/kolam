@@ -307,7 +307,13 @@ export const marqueeItems: readonly ShowcaseItem[] = [
     kind: "Template",
     phase: 11,
   },
-  { label: "Bento", href: "/blocks/bento", thumbnail: "bento", kind: "Block", phase: 4 },
+  {
+    label: "Features",
+    href: "/blocks/features/features-02",
+    thumbnail: "bento",
+    kind: "Block",
+    phase: 4,
+  },
 ];
 
 /** The marquee's two rows: the shipped cards split in half, the first row taking the extra one. */
@@ -321,5 +327,5 @@ export function marqueeRows(context?: PhaseContext): [ShowcaseItem[], ShowcaseIt
 export const blocksSection = {
   eyebrow: "Blocks · templates",
   title: "Start from a whole app.",
-  lead: "Dashboards, mail, chat, calendars and stores, built from the same pieces. Add one with a command and it's yours to change.",
+  lead: "Dashboards, stores, blogs, landing pages and chat, built from the same pieces. Add one with a command and it's yours to change.",
 } as const;

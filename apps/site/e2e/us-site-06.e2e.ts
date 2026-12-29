@@ -12,10 +12,22 @@ const track = (page: Page, index: number) => row(page, index).locator("[data-slo
 test.describe("US-SITE-06 blocks marquee", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("hides the Blocks · templates section until phase 4 ships", async ({ page }) => {
+  test("shows only the cards whose pages exist, and fills a wide screen with them", async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize({ width: 2560, height: 1200 });
     await page.goto("/");
-    await expect(section(page)).toHaveCount(0);
-    await expect(page.getByText("Start from a whole app.")).toHaveCount(0);
+    const cards = section(page).locator("[data-slot=marquee-card]:not([tabindex])");
+    await expect(cards).toHaveCount(6);
+    for (const href of await cards.evaluateAll((all) => all.map((a) => a.getAttribute("href")))) {
+      expect((await request.get(href as string)).status(), href as string).toBe(200);
+    }
+    // At the end of a lap the last copy still reaches the far edge.
+    await holdAt(track(page, 0), 30_000 - 0.001);
+    expect(await track(page, 0).evaluate((el) => el.getBoundingClientRect().right)).toBeGreaterThan(
+      2560,
+    );
   });
 
   test("shows the title, Browse all blocks and the labelled cards", async ({ page }) => {
@@ -42,7 +54,7 @@ test.describe("US-SITE-06 blocks marquee", () => {
       "Workflows",
       "Forms",
       "CRM",
-      "Bento",
+      "Features",
     ]);
     // "New" is drawn on the Marketing card's picture.
     await expect(cards.first().locator("[aria-hidden=true]")).toContainText("New");
@@ -52,7 +64,7 @@ test.describe("US-SITE-06 blocks marquee", () => {
     ).toHaveCount(1);
     await expect(cards.locator("[data-slot=card-kind]").first()).toHaveText("Template");
     await expect(section(page)).toContainText(
-      "Dashboards, mail, chat, calendars and stores, built from the same pieces. Add one with a command and it's yours to change.",
+      "Dashboards, stores, blogs, landing pages and chat, built from the same pieces. Add one with a command and it's yours to change.",
     );
     // Each card is 280 px wide with a 160 px drawing of its kind of screen.
     await expect(cards.first().locator("[data-slot=thumbnail]")).toHaveAttribute(

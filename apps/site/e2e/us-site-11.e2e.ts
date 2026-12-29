@@ -30,9 +30,11 @@ test.describe("US-SITE-11 docs shell", () => {
     test("lists the pages of each group in sidebar order, and All components", async ({ page }) => {
       await page.goto("/docs");
       const getting = sidebar(page).getByRole("group").first();
-      await expect(getting.getByRole("link").first()).toHaveText("Introduction");
+      await expect(getting.getByRole("link").first()).toHaveText(/^Introduction/);
       // Pages follow meta.json's order, so a page added later keeps its planned place.
-      const links = await getting.getByRole("link").allTextContents();
+      const links = (await getting.getByRole("link").allTextContents()).map((text) =>
+        text.replace(/\s*Preview$/, ""),
+      );
       expect(links.slice(0, 2)).toEqual(["Introduction", "Installation"]);
       if (links.includes("Theming and tokens")) {
         expect(links.indexOf("Theming and tokens")).toBeGreaterThan(1);

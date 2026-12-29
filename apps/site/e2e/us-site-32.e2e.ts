@@ -46,12 +46,12 @@ test.describe("US-SITE-32 Preview badges and unreleased pages", () => {
     await expect(card("badge").getByText("Preview", { exact: true })).toHaveCount(0);
   });
 
-  test("lists internal themes on staging and badges only the preview ones", async ({ page }) => {
-    // Every built-in theme is internal today, so staging lists them without a badge.
+  test("badges the themes that are a preview, and no others", async ({ page }) => {
+    // Every built-in theme is a preview until Kolam UI 1.0.
     await page.goto("/themes");
     await expect(page.getByTestId("theme-card")).toHaveCount(6);
     await expect(page.getByTestId("theme-card").getByText("Preview", { exact: true })).toHaveCount(
-      0,
+      6,
     );
     // A theme at preview carries the badge next to its modes.
     await page.goto("/system/themes-states");
