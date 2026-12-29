@@ -2,7 +2,7 @@
   "name": "depth-rail",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Depth rail",
   "summary": "Cards that stand one behind another along a rail into the distance, each further one smaller, dimmer and softer. On the next card the front one leaves past you and the rest step forward. It can be dragged and thrown, and it has buttons, dots, arrow keys and autoplay.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

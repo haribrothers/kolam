@@ -2,7 +2,7 @@
   "name": "ripple-lines",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Ripple lines",
   "summary": "Fine lines of light in two modes: a field of slanted lines that a bright band swells and the pointer bends, or crossing ribbons that pinch and fan out. Drawn with WebGL2, with only the mode shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

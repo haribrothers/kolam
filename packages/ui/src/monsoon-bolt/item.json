@@ -2,7 +2,7 @@
   "name": "monsoon-bolt",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Monsoon bolt",
   "summary": "One jagged, forking bolt of white-hot light with a smoky glow, on an empty ground. It crawls slowly, bends toward the pointer and brings another bolt down where you click, and it never flashes. Drawn with WebGL2.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

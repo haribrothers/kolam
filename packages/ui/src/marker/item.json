@@ -2,7 +2,7 @@
   "name": "marker",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Marker",
   "summary": "A quiet line in a thread: what is happening now, a short note, or a labelled break such as a day or new messages.",
   "packages": ["tailwind-variants"],

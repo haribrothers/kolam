@@ -2,7 +2,7 @@
   "name": "logo-light",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Logo light",
   "summary": "A logo or a few words that draw themselves on, then answer the pointer. The line can also be a neon tube or a live current, and the shape can be poured metal, soft jelly, or a crisp mark that melts in one place.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

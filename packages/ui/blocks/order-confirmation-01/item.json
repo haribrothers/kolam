@@ -2,7 +2,7 @@
   "name": "order-confirmation-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Order confirmation",
   "summary": "The page after paying: a thank you by name, a tracker with the day it arrives, the address and payment, what was bought and the points earned.",
   "uses": ["alert", "button", "card", "item", "kolam-check", "mitti-store", "separator", "stepper"],

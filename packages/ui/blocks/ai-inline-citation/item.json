@@ -2,7 +2,7 @@
   "name": "ai-inline-citation",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Inline citation",
   "summary": "A numbered citation inside a sentence: a button named \"Source 1\" that shows the site, title and quoted line in a hover card.",
   "uses": ["hover-card", "icon"],

@@ -2,7 +2,7 @@
   "name": "ring-carousel",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Ring carousel",
   "summary": "Pictures on a ring in 3D: a drum, a garland, a wheel or a courtyard seen from inside. It drifts or steps by itself, turns with a drag and runs on when it is thrown, and always lands with a card in front. Buttons, the arrow keys and a click on a card turn it too.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

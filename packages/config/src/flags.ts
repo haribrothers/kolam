@@ -79,15 +79,21 @@ export type Phase = (typeof phases)[number];
  * The one place that says which phases have shipped: every phase up to and including this one.
  * Raise it in the change that ships the next phase.
  */
-export const shippedPhase: Phase = 1;
+export const shippedPhase: Phase = 4;
 
-/** The wave that makes each phase public. */
+/**
+ * Whether Kolam UI 1.0 is out. Until then everything public is a preview, and the site says so next
+ * to its logo. Turn it on in the change that releases 1.0.
+ */
+export const stableReleased: boolean = false;
+
+/** The wave that makes each phase public. W3 is the stable release, which adds no phase. */
 export const phaseWaves: Readonly<Record<Phase, Wave>> = {
   0: "W1",
   1: "W1",
   2: "W2",
   3: "W2",
-  4: "W3",
+  4: "W2",
   5: "W4",
   6: "W4",
   7: "W5",
@@ -124,10 +130,6 @@ export const phaseFlags = {
   },
   blocks: { phase: 4, description: "Blocks in the site header, footer, 404 page and search" },
   templates: { phase: 4, description: "Templates in the site header" },
-  stableRelease: {
-    phase: 4,
-    description: "Kolam UI 1.0: the Preview chip next to the logo goes away",
-  },
   studio: { phase: 5, description: "Studio and Open Studio links in the site header and footer" },
   waitlist: { phase: 5, description: "The Studio waitlist section of the privacy policy" },
   pricing: {

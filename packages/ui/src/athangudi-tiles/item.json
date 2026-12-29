@@ -2,7 +2,7 @@
   "name": "athangudi-tiles",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Athangudi tiles",
   "summary": "Patterned cement tiles laid one at a time from a corner until the floor is complete, drawn on a canvas.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

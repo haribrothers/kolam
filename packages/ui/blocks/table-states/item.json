@@ -2,7 +2,7 @@
   "name": "table-states",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Loading, error and empty",
   "summary": "The same table loading with skeleton rows, failed with Try again, and empty with a next step.",
   "packages": ["@tanstack/react-table"],

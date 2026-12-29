@@ -2,7 +2,7 @@
   "name": "empty-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "No items yet",
   "summary": "An empty view with a kolam that has only been started, what belongs there, and two ways to begin.",
   "uses": ["button", "empty-state", "kolam-pattern"],

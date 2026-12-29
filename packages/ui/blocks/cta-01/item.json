@@ -2,7 +2,7 @@
   "name": "cta-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Dark call-to-action band",
   "summary": "A closing band with one line, two buttons and a kolam drawn on its dots. It is dark in light and dark mode, and the text and buttons stack on phones.",
   "uses": ["button"],

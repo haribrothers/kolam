@@ -2,7 +2,7 @@
   "name": "ai-model-selector",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Model selector",
   "summary": "A menu of the app's models, each with a line on what it is for, and how hard it thinks: Quick, Balanced or Thorough.",
   "uses": ["button", "dropdown-menu", "icon", "segmented-control"],

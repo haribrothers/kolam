@@ -2,7 +2,7 @@
   "name": "pulli-globe",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Pulli globe",
   "summary": "A globe whose land is drawn in even pulli dots. It turns slowly, arcs rise from point to point one after another, and a point shows its name when it is pointed at. It turns with a drag, the arrow keys and two buttons.",
   "packages": ["@kolamui/motion", "tailwind-variants", "three"],

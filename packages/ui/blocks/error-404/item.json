@@ -2,7 +2,7 @@
   "name": "error-404",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Page not found",
   "summary": "A 404 page with a kolam loop for the zero, a way home and a search over the docs. Its file works as app/not-found.tsx as it is.",
   "uses": ["button", "command-palette", "empty-state"],

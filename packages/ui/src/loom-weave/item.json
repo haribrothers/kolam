@@ -2,7 +2,7 @@
   "name": "loom-weave",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Loom weave",
   "summary": "Threads in theme colours that weave over and under each other row by row into a length of cloth, drawn on a canvas.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

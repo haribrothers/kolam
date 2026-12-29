@@ -2,7 +2,7 @@
   "name": "click-burst",
   "kind": "effect",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Click burst",
   "summary": "Eight short lines in the accent burst from where a button is pressed and fade as they fly. Install it once and every Button in your app answers a press with a small burst. Your component files don't change.",
   "packages": ["@kolamui/motion"],

@@ -2,7 +2,7 @@
   "name": "petal-burst",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Petal burst",
   "summary": "A handful of petals in the chart colours and the accent bursts from a point, flutters and falls away within 1.2 seconds, once, when something succeeds.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

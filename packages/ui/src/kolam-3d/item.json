@@ -2,7 +2,7 @@
   "name": "kolam-3d",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Kolam in 3D",
   "summary": "A kolam line as one unbroken ribbon with real thickness, in rice flour, brass or glaze. It draws itself over its pulli dots, passes over and under itself at every crossing, then turns slowly.",
   "packages": ["@kolamui/motion", "tailwind-variants", "three"],

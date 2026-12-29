@@ -2,7 +2,7 @@
   "name": "diya-lights",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Diya lights",
   "summary": "A row or a scatter of small clay lamps whose flames glow softly and sway, drawn with CSS.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

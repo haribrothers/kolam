@@ -2,7 +2,7 @@
   "name": "perspective-grid",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Perspective grid",
   "summary": "A grid in true perspective: a floor that runs to a glowing horizon, or a long, dark room with a frame of light that scans to its far wall. Drawn with WebGL2, with only the shape shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

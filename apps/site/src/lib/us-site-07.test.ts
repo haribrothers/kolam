@@ -258,9 +258,10 @@ describe("US-SITE-07 site header and theme toggle", () => {
     expect(link(nav, "Illustrations")?.href).toBe("/illustrations");
     expect(link(nav, "Avatars")?.href).toBe("/avatars");
   });
-  it("shows the Preview chip until Kolam UI 1.0 ships with phase 4", () => {
-    expect(showsPreviewChip({ shippedPhase: 1 })).toBe(true);
-    expect(showsPreviewChip({ shippedPhase: 4 })).toBe(false);
+  it("shows the Preview chip until Kolam UI 1.0 is out", () => {
+    expect(showsPreviewChip()).toBe(true);
+    expect(showsPreviewChip(false)).toBe(true);
+    expect(showsPreviewChip(true)).toBe(false);
   });
 
   it("applies a stored light or dark choice before the page paints", () => {

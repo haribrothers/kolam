@@ -2,7 +2,7 @@
   "name": "flip-card",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Flip card",
   "summary": "A card with a front and a back. A click, Enter or Space turns it over in 3D, rising and shading as it goes; a drag or a flick turns it with the hand. Only the side that faces the reader is read out and reached with Tab.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

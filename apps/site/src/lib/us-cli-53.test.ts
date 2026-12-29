@@ -88,7 +88,10 @@ describe("US-CLI-53", () => {
   });
 
   it("leaves out flags of phases that haven't shipped", () => {
-    const model = cliReferenceModel(definitions, { environment: "production" });
+    const model = cliReferenceModel(definitions, {
+      environment: "production",
+      phaseContext: { shippedPhase: 3 },
+    });
     expect(names(model)).not.toContain("kolam publish");
     const init = model.sections[0]?.commands.find((entry) => entry.name === "kolam init");
     expect(init?.flags.map((flag) => flag.flag).join(" ")).toContain("--primitives");

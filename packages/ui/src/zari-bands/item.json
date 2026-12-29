@@ -2,7 +2,7 @@
   "name": "zari-bands",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Zari bands",
   "summary": "Wide glossy bands, side by side like strips of zari cloth, that ripple and catch the light. Drawn with WebGL2.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

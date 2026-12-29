@@ -2,7 +2,7 @@
   "name": "recurrence-editor",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Recurrence editor",
   "summary": "Builds a repeat rule like \"every weekday\" or \"the last Monday of each month\" and writes it as an iCalendar RRULE, with a plain sentence and the next three dates.",
   "uses": [

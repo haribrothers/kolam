@@ -2,7 +2,7 @@
   "name": "particle-morph",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Particle morph",
   "summary": "Thousands of dots that gather into your logo or a short word, stream from one shape to the next, part around the pointer and burst where you click.",
   "packages": ["@kolamui/motion", "tailwind-variants", "three"],

@@ -2,7 +2,7 @@
   "name": "word-cycle",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Word cycle",
   "summary": "One word in a headline that changes every few seconds: the old one leaves upward, the next rises from below and the line makes room for it on a spring.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

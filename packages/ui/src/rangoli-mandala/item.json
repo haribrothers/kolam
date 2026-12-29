@@ -2,7 +2,7 @@
   "name": "rangoli-mandala",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Rangoli mandala",
   "summary": "Rings of rangoli petals in theme colours that turn slowly in alternate directions round the centre, drawn with SVG and CSS.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

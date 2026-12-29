@@ -2,7 +2,7 @@
   "name": "edge-blur",
   "kind": "effect",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Edge blur",
   "summary": "An edge of a scroll area with more content past it fades and blurs progressively, and clears as the reader reaches that end. Install it once and every ScrollArea in your app shows there is more to see. Your component files don't change.",
   "packages": ["@kolamui/motion"],

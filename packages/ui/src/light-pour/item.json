@@ -2,7 +2,7 @@
   "name": "light-pour",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Light pour",
   "summary": "An upright, white-hot beam that lands on a card, flares along its top edge and pours over both corners as fading sheets of light, with fine streaks, glittering specks and lit smoke. It follows the card when it moves or changes size. Drawn with WebGL2.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

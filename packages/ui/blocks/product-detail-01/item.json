@@ -2,7 +2,7 @@
   "name": "product-detail-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Product page",
   "summary": "A product with its photos in a rail or a carousel, its price, colours and quantity, two ways to buy, the day it arrives and the details.",
   "uses": [

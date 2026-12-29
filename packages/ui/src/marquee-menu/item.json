@@ -2,7 +2,7 @@
   "name": "marquee-menu",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Marquee menu",
   "summary": "Big rows of links that answer with a running strip of their own words and picture. It slides in from the side the pointer came from, and stretches like liquid from row to row.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

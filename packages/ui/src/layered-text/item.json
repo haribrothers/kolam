@@ -2,7 +2,7 @@
   "name": "layered-text",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Layered text",
   "summary": "A word built from stacked layers in depth that lean toward the pointer, so it looks cut from a solid block.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

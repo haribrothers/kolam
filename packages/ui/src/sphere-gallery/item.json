@@ -2,7 +2,7 @@
   "name": "sphere-gallery",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Sphere gallery",
   "summary": "Pictures on the inside of a dome that fills its box: drag or use the arrow keys to look around, and open one out of its own tile. Its menu mode is a ball of tiles that settles with one link large in front, its title and text at each side.",
   "packages": ["@kolamui/motion", "tailwind-variants", "three"],

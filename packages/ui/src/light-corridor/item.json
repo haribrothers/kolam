@@ -2,7 +2,7 @@
   "name": "light-corridor",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Light corridor",
   "summary": "Light in depth in four styles: a tube of fine fibres with pulses racing along them, a spiral of thin glowing arms, rain that curves toward you like inside a dome, and the light trails of a night road winding to the horizon. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

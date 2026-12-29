@@ -22,7 +22,7 @@ export function themeItem(theme: ThemeFile): RegistryItem {
     version: "0.1.0",
     title: theme.name,
     summary: `The ${theme.name} theme.`,
-    status: "internal",
+    status: "preview",
     files: [],
     modes: theme.modes,
     seed: theme.seed,

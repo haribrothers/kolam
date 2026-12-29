@@ -2,7 +2,7 @@
   "name": "petal-drift",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Petal drift",
   "summary": "Marigold and jasmine petals that drift down and turn as they fall behind the content, drawn on a canvas.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

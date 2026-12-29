@@ -2,7 +2,7 @@
   "name": "shine",
   "kind": "effect",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Shine",
   "summary": "A sheen of light passes across a primary button once when it is hovered or gets keyboard focus. Install it once and every primary Button in your app catches the light. Your component files don't change.",
   "packages": ["@kolamui/motion"],

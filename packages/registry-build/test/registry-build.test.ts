@@ -385,7 +385,7 @@ describe("Kolam registry build", () => {
       kind: "lib",
       version: expect.any(String),
       title: "Recurrence",
-      status: "internal",
+      status: "preview",
       summary: expect.any(String),
       packages: ["temporal-polyfill@^1"],
       files: ["registry/lib/recurrence.ts"],
@@ -448,7 +448,7 @@ describe("skill item", () => {
     );
     const staging = await buildRegistry(manifest, { root: out, staging: true });
     const skill = staging.items.find((item) => item.name === "skill");
-    expect(skill).toMatchObject({ kind: "skill", version, status: "internal" });
+    expect(skill).toMatchObject({ kind: "skill", version, status: "preview" });
     const paths = skill?.files.map((file) => file.path) ?? [];
     expect(paths).toContain("SKILL.md");
     expect(paths).toContain("references/cli.md");

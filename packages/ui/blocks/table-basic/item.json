@@ -2,7 +2,7 @@
   "name": "table-basic",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Basic table",
   "summary": "Columns, a sort on MRR and pages. The starting point for every other example.",
   "packages": ["@tanstack/react-table"],

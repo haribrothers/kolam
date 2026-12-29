@@ -2,7 +2,7 @@
   "name": "kolam-tiles",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Kolam tiles",
   "summary": "A floor of small kolam tiles that redraw in waves behind the content, under the pointer and in a ripple from a click, loaded when first shown.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

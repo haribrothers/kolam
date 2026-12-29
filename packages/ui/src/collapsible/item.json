@@ -2,7 +2,7 @@
   "name": "collapsible",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Collapsible",
   "summary": "One section that shows and hides behind a trigger whose aria-expanded follows the open state.",
   "uses": ["icon"],

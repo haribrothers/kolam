@@ -2,7 +2,7 @@
   "name": "select",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Select",
   "summary": "Picks one option from a list in a popup, with groups and descriptions. Opens as a bottom drawer on phones.",
   "uses": ["icon"],

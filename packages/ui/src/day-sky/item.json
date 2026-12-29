@@ -2,7 +2,7 @@
   "name": "day-sky",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Day sky",
   "summary": "A sky that moves from dawn to day to dusk in theme colours, on a loop or by the visitor's own clock, drawn with CSS.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

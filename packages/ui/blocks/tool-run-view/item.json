@@ -2,7 +2,7 @@
   "name": "tool-run-view",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Run details",
   "summary": "Every step an assistant took, with each tool call's input, output and changes, and a gate that asks before it writes: \"Allow once\", \"Allow for this chat\" or \"Deny\".",
   "uses": [

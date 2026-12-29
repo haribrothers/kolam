@@ -2,7 +2,7 @@
   "name": "ai-context",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Context meter",
   "summary": "How full the conversation is: a ring with \"62%\" that opens the context window's tokens, a bar, what fills it and what happens near the limit.",
   "uses": ["icon", "meter", "popover", "progress"],

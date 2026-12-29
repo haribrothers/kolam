@@ -2,7 +2,7 @@
   "name": "arc-input",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Arc input",
   "summary": "A text field whose box and text follow a gentle arc, for a welcome screen or a name on a card. The caret and the selection follow the arc where you type. Under 640 px, and with reduced motion, it is a straight field.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

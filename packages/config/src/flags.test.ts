@@ -53,10 +53,10 @@ describe("feature flags", () => {
 });
 
 describe("phase flags", () => {
-  it("says phase 1 has shipped and phase 2 is still being built", () => {
-    expect(shippedPhase).toBe(1);
-    expect(hasPhaseShipped(1)).toBe(true);
-    expect(hasPhaseShipped(2)).toBe(false);
+  it("says phase 4 has shipped and phase 5 is still to come", () => {
+    expect(shippedPhase).toBe(4);
+    expect(hasPhaseShipped(4)).toBe(true);
+    expect(hasPhaseShipped(5)).toBe(false);
   });
 
   it("turns a control on once its phase ships, and not before", () => {

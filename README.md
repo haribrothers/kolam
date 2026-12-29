@@ -30,6 +30,7 @@ The [installation guide](https://kolamui.com/docs/installation) covers each fram
 - **Components** for forms, overlays, navigation, data and chat, built on Base UI or Radix.
 - **Tables and charts** that follow your theme.
 - **Motion**: backgrounds, text effects, cards and carousels. Every one holds still for people who ask their device for less movement.
+- **Blocks and templates**: whole sections, such as sign-in, pricing and chat, and complete starting apps.
 - **Themes** made of design tokens, in light, dark and high contrast.
 - **Icons** from the pack you choose. One command changes them all.
 

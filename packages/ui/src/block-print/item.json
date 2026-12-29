@@ -2,7 +2,7 @@
   "name": "block-print",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Block print",
   "summary": "Hand-block motifs that stamp in row by row with a slight press and uneven ink, and stay printed, drawn on a canvas.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
