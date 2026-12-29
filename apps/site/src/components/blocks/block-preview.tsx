@@ -124,26 +124,31 @@ export function BlockPreview({
       {height === undefined && !failed ? (
         <Skeleton shape="rect" className="absolute inset-0 h-full rounded-none" />
       ) : null}
-      <iframe
-        ref={frame}
-        src={src}
-        title={`${title} preview`}
-        sandbox={sandbox}
-        loading="lazy"
-        hidden={failed}
-        onLoad={() => {
-          clearTimeout(timer.current);
-          if (!src || heard.current) return;
-          timer.current = setTimeout(() => setFailed(true), READY_WITHIN);
-        }}
-        className="block w-full origin-top-left border-0 transition-[width,transform] duration-(--duration-slow) ease-standard motion-reduce:transition-none"
-        style={{
-          width: fit?.width,
-          height: height ?? "100%",
-          transform: scale < 1 ? `scale(${scale})` : undefined,
-          opacity: height === undefined ? 0 : undefined,
-        }}
-      />
+      {/* Firefox crashes the tab when a sandboxed frame moves to another address, even from none, so
+          the frame starts at its address and a new address gets a new frame. */}
+      {src ? (
+        <iframe
+          key={src}
+          ref={frame}
+          src={src}
+          title={`${title} preview`}
+          sandbox={sandbox}
+          loading="lazy"
+          hidden={failed}
+          onLoad={() => {
+            clearTimeout(timer.current);
+            if (heard.current) return;
+            timer.current = setTimeout(() => setFailed(true), READY_WITHIN);
+          }}
+          className="block w-full origin-top-left border-0 transition-[width,transform] duration-(--duration-slow) ease-standard motion-reduce:transition-none"
+          style={{
+            width: fit?.width,
+            height: height ?? "100%",
+            transform: scale < 1 ? `scale(${scale})` : undefined,
+            opacity: height === undefined ? 0 : undefined,
+          }}
+        />
+      ) : null}
     </div>
   );
 }
