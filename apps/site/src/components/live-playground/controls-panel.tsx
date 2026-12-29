@@ -30,6 +30,8 @@ import {
 const segmentedUpTo = 3;
 /** The longest label a segment has room for in the panel, in characters; past it, a select. */
 const segmentLabelUpTo = 14;
+/** The room all the labels of a choice have together, in characters. */
+const segmentLabelsUpTo = 27;
 
 type ControlOf<K extends PlaygroundControl["control"]> = Extract<PlaygroundControl, { control: K }>;
 
@@ -290,7 +292,9 @@ export function Control({
         control.appearance === "segmented" ||
         (control.appearance !== "select" &&
           control.options.length <= segmentedUpTo &&
-          control.options.every((option) => option.label.length <= segmentLabelUpTo))
+          control.options.every((option) => option.label.length <= segmentLabelUpTo) &&
+          control.options.reduce((sum, option) => sum + option.label.length, 0) <=
+            segmentLabelsUpTo)
       ) {
         return (
           <Row
