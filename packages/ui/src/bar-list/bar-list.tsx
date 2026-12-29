@@ -1,6 +1,7 @@
 "use client";
 
 import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { useDeviceLocale } from "../../system/locale";
 import { type BarListProps, barListStyles } from "./styles";
 
 const styles = barListStyles();
@@ -21,11 +22,12 @@ export function barWidths(values: number[]): number[] {
  */
 export function BarList({
   data,
-  formatValue = (value) => value.toLocaleString(),
+  formatValue,
   colors = "series",
   className,
   ...props
 }: BarListProps) {
+  const locale = useDeviceLocale();
   const root = useRef<HTMLUListElement>(null);
   const [solid, setSolid] = useState(false);
   useEffect(() => {
@@ -49,7 +51,9 @@ export function BarList({
           <li key={item.name} className={styles.item()}>
             <div className={styles.row()}>
               <span>{item.name}</span>
-              <span className={styles.value()}>{formatValue(item.value)}</span>
+              <span className={styles.value()}>
+                {formatValue?.(item.value) ?? item.value.toLocaleString(locale)}
+              </span>
             </div>
             <div aria-hidden="true" className={styles.track()}>
               <div data-slot="bar-list-bar" className={styles.bar()} style={fill} />

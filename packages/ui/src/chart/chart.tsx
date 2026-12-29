@@ -36,6 +36,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useDeviceLocale } from "../../system/locale";
 import {
   Table,
   TableBody,
@@ -63,6 +64,13 @@ export const chartColor = (slot: number) =>
   slot >= 1 && slot <= 5 ? `var(--chart-${slot})` : "var(--chart-other)";
 
 const plain = (value: number) => value.toLocaleString();
+const plainOnServer = (value: number) => value.toLocaleString("en-US");
+
+/** The chart's own way of writing values, or the visitor's locale when it has none. */
+function useValueFormat(given?: (value: number) => string) {
+  const locale = useDeviceLocale();
+  return given ?? (locale ? plainOnServer : plain);
+}
 
 /** The keys that move the mark on a chart that has focus. */
 const markKeys = ["ArrowLeft", "ArrowRight", "Home", "End"];
@@ -322,7 +330,7 @@ export function Chart({
   hidden = [],
   title,
   description,
-  formatValue = plain,
+  formatValue: givenFormat,
   formatAxis,
   formatIndex = (value) => String(value),
   ticks = "all",
@@ -347,6 +355,7 @@ export function Chart({
   view = "chart",
   className,
 }: ChartProps) {
+  const formatValue = useValueFormat(givenFormat);
   useDescriptionWarning(description);
   const id = useId().replace(/:/g, "");
   const root = useRef<HTMLDivElement>(null);
@@ -776,7 +785,7 @@ export function DonutChart({
   description,
   total,
   totalLabel,
-  formatValue = plain,
+  formatValue: givenFormat,
   valueLabel = "Count",
   legendValues = false,
   variant = "donut",
@@ -789,6 +798,7 @@ export function DonutChart({
   view = "chart",
   className,
 }: DonutChartProps) {
+  const formatValue = useValueFormat(givenFormat);
   const folded = foldOther(data);
   const sum = folded.reduce((acc, datum) => acc + datum.value, 0) || 1;
   const segments = folded.map((datum, i) => ({
@@ -998,7 +1008,7 @@ export function RadarChart({
   series,
   title,
   description,
-  formatValue = plain,
+  formatValue: givenFormat,
   gridType = "polygon",
   dots,
   max,
@@ -1006,6 +1016,7 @@ export function RadarChart({
   view = "chart",
   className,
 }: RadarChartProps) {
+  const formatValue = useValueFormat(givenFormat);
   useDescriptionWarning(description);
   const root = useRef<HTMLDivElement>(null);
   const { seen, animate, duration } = useChartMotion(root);
@@ -1160,13 +1171,14 @@ export function RadialChart({
   max = 100,
   title,
   description,
-  formatValue = plain,
+  formatValue: givenFormat,
   total,
   totalLabel,
   legend,
   view = "chart",
   className,
 }: RadialChartProps) {
+  const formatValue = useValueFormat(givenFormat);
   useDescriptionWarning(description);
   const root = useRef<HTMLDivElement>(null);
   const { seen, animate, duration } = useChartMotion(root);
