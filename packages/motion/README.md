@@ -2,7 +2,7 @@
 
 Kolam's motion: presets built on the motion tokens, the `Motion` and `MotionList` wrappers and one reduced-motion rule, so your own UI moves with the same timing as Kolam components.
 
-> Kolam is in private alpha. Nothing is released yet; only canary builds are published.
+> Kolam is in public preview. Until 1.0, a minor release may change how something works; see the [changelog](https://kolamui.com/changelog).
 
 ## Install
 

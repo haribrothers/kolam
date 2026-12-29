@@ -1,6 +1,6 @@
 # Contributing to Kolam
 
-Kolam is in private alpha. Pull requests from outside the project are closed until the public preview; this guide is for the people building it.
+Thank you for helping. Kolam is in public preview: bug reports and small fixes are welcome as they are. For anything larger, open an issue first so we can agree on it before you build it.
 
 ## Set up
 

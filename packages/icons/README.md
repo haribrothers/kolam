@@ -2,7 +2,7 @@
 
 One set of icon names for every pack. Kolam components ask for icons by name, and the project's pack draws them: Lucide by default, or Phosphor, Tabler, Heroicons, Remix Icon, Hugeicons or your own SVGs. Colours always come from `currentColor`.
 
-> Kolam is in private alpha. Nothing is released yet; only canary builds are published.
+> Kolam is in public preview. Until 1.0, a minor release may change how something works; see the [changelog](https://kolamui.com/changelog).
 
 ## Install
 
