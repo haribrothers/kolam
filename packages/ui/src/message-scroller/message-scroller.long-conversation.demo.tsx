@@ -35,16 +35,20 @@ const words = (
   .repeat(4)
   .split(" ");
 
-/** The earlier turns render once; streaming only re-renders the reply. */
-const History = memo(function History({ turns }: { turns: typeof history }) {
-  return turns.map((turn) => (
+/** One earlier turn. It never changes, so sending a message only renders the new one. */
+const Turn = memo(function Turn({ turn }: { turn: (typeof history)[number] }) {
+  return (
     <Message
-      key={turn.id}
       role={turn.role}
       name={turn.role === "assistant" ? "Acme Assistant" : undefined}
       content={turn.content}
     />
-  ));
+  );
+});
+
+/** The earlier turns render once; streaming only re-renders the reply. */
+const History = memo(function History({ turns }: { turns: typeof history }) {
+  return turns.map((turn) => <Turn key={turn.id} turn={turn} />);
 });
 
 export function MessageScrollerLongConversationDemo() {
