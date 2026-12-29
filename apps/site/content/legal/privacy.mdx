@@ -4,22 +4,63 @@ description: What the Kolam site and the kolam CLI collect, and what they don't.
 updated: "[DATE]"
 ---
 
-This policy covers the Kolam website and the `kolam` command-line tool. It is run by
-[PLACEHOLDER: the legal name and address of the operator]. Questions go to
-[PLACEHOLDER: privacy contact email].
+This policy covers the Kolam website and the `kolam` command-line tool. They are run by
+[PLACEHOLDER: the legal name and address of the operator], who decides how the data below is used.
+Questions go to [PLACEHOLDER: privacy contact email].
+
+## In short
+
+- You can use the site and the CLI without an account, and we don't ask for your name or email.
+- The site has no analytics, no tracking scripts, no advertising and no third-party cookies.
+- The CLI reports nothing about how you use it unless you turn telemetry on.
+- We don't sell personal data.
 
 ## The website
 
-The site has no analytics, no tracking scripts, no advertising and no third-party cookies. Fonts,
-scripts and styles are served from this site, so your browser doesn't contact anyone else to show
-a page.
+Fonts, scripts and styles are served from this site, so your browser doesn't contact anyone else to
+show a page. There is one exception, and it is off until you turn it on: Google Fonts previews,
+described below. The site's search runs in your browser, so what you search for isn't sent to us.
 
-Your choice of light or dark mode is kept in your browser's local storage under
-`kolam-site-theme`. It never leaves your device.
+### Request logs
 
-The site is hosted on Cloudflare, which processes the technical data every web request carries,
-such as your IP address and browser, to deliver pages and to protect the site from abuse.
-[PLACEHOLDER: how long the hosting provider keeps request logs.]
+The site is hosted on Cloudflare, which handles the technical data every web request carries: your
+IP address, your browser's name and version, the address you asked for and the time. It is used to
+deliver pages, find faults and protect the site from abuse. The request logs we can read are kept
+for up to 7 days and then deleted. Cloudflare processes this data for us, and may do so outside your
+country. Its [privacy policy](https://www.cloudflare.com/privacypolicy/) says how.
+
+### AI tools
+
+AI tools can read the public registry through the address `/mcp`. To keep that fair, we count calls
+from each IP address for a minute at a time and refuse more than 60. The count is used for nothing
+else.
+
+### Google Fonts previews
+
+The [Type page](/type) has a switch called "Browse all Google Fonts". It is off each time you open
+the page. While it is on, your browser fetches each font you see from Google, so Google receives your
+IP address and the page you are on. Turn the switch off to stop.
+[Google's privacy policy](https://policies.google.com/privacy) covers what it does with that data.
+
+## What your browser keeps
+
+The site remembers a few choices in your browser. Apart from the cookie below, they are
+never sent to us, and they go when you clear the site's data.
+
+| Name                    | What it remembers                                        |
+| ----------------------- | -------------------------------------------------------- |
+| `kolam-site-theme`      | light or dark mode                                       |
+| `kolam-docs-preview`    | the theme, look and other settings of component previews |
+| `kolam-docs-framework`  | the framework you chose in the docs                      |
+| `kolam-docs-mcp-client` | the AI tool you chose in the docs                        |
+| `kolam-icons-pack`      | the icon pack you chose                                  |
+| `kolam-search-recent`   | your recent searches                                     |
+
+A few more settings last only until you close the tab, such as the fill style on the charts page.
+Some live examples also save their own state, such as hidden table columns, or whether a sidebar is
+open. The sidebar uses a cookie from this site called `kolam-sidebar-state`, which your browser sends
+back to us so the example opens the way you left it. It holds only the word "expanded" or
+"collapsed".
 
 <WhenShipped phase={5}>
 
@@ -30,26 +71,48 @@ you an invite. We use it only for that, and delete it when you ask or when the w
 
 ## The kolam CLI
 
+### Downloads
+
+When you add or update items, the CLI asks our registry for them by name, as a browser asks for a
+page, and the section on request logs applies. It also installs packages from the npm registry your
+project uses, and reads from GitHub when you install from a GitHub repository. Those services have
+their own privacy policies. The CLI never uploads your project's source.
+
+### Telemetry
+
 Telemetry is off until you turn it on with `kolam telemetry on`. When it is on, each command sends
 one event after it ends with exactly these fields:
 
-| Field         | What it is                                                 |
-| ------------- | ---------------------------------------------------------- |
-| `command`     | the command's name, such as `add`                          |
-| `cliVersion`  | the version of the CLI                                     |
-| `durationMs`  | how long the command took, in milliseconds                 |
-| `exitCode`    | the code the command exited with                           |
-| `anonymousId` | a random id created when you turned telemetry on           |
+| Field         | What it is                                       |
+| ------------- | ------------------------------------------------ |
+| `command`     | the command's name, such as `add`                |
+| `cliVersion`  | the version of the CLI                           |
+| `durationMs`  | how long the command took, in milliseconds       |
+| `exitCode`    | the code the command exited with                 |
+| `anonymousId` | a random id created when you turned telemetry on |
 
-The CLI never sends file paths, item names, file content, your git remote or the values in
-`kolam.json`, and it never uploads your project's source. Setting `DO_NOT_TRACK=1` or
-`KOLAM_TELEMETRY=0` turns telemetry off for that shell. `kolam telemetry off` deletes the
-anonymous id. Raw events are kept for 30 days; after that only totals remain.
+An event never holds file paths, item names, file content, your git remote or the values in
+`kolam.json`. We don't store these events yet: the service that will receive them isn't running. We
+will update this page, and say how long events are kept, before that changes.
 
-`kolam theme pull` reports which theme a project uses only when you opt in with `--report` or
-`reportThemeUsage` in `kolam.json`.
+`kolam telemetry off` turns telemetry off and deletes the random id. Setting `DO_NOT_TRACK=1` or
+`KOLAM_TELEMETRY=0` turns it off for that shell.
+
+## Why we may use this data
+
+[PLACEHOLDER: confirm this section for the law that applies.] Request logs and the limit on AI tools
+rest on our legitimate interest in running a site that works and is safe. Google Fonts previews and
+telemetry rest on your consent, which you give by turning them on and can take back by turning them
+off.
 
 ## Your rights
 
-You can ask what we hold about you, have it corrected or deleted, and complain to your data
-protection authority. [PLACEHOLDER: the authority and the legal basis for each use above.]
+Depending on where you live, you can ask what we hold about you, ask for a copy, have it corrected
+or deleted, and object to how it is used. Write to the address at the top of this page. We may need
+details such as your IP address and the time of a visit to find anything, because we don't know who
+our visitors are. You can also complain to your data protection authority.
+[PLACEHOLDER: the name of the operator's own authority, if there is one.]
+
+## Changes
+
+When this policy changes, we update this page and the date at the top.
