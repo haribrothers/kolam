@@ -23,9 +23,14 @@ export interface PreviewOptions {
   mode: "light" | "dark";
 }
 
-/** A package at the version the site's catalog names, without the range sign. */
+/** The one version of a package the site's catalog names, without the range sign. */
+function exactVersion(name: string, versions: Readonly<Record<string, string>>) {
+  return versions[name]?.replace(/^[~^]/, "");
+}
+
+/** A package at the version the site's catalog names. */
 function pinned(name: string, versions: Readonly<Record<string, string>>): string {
-  const version = versions[name]?.replace(/^[~^]/, "");
+  const version = exactVersion(name, versions);
   return version ? `${name}@${version}` : name;
 }
 
@@ -112,8 +117,10 @@ export function previewFiles(sandbox: Sandbox, options: PreviewOptions): Bundler
     files[`/${file}`] = { code };
   }
   const packages = ["react", "react-dom", ...itemPackages(options.items, sandbox.primitives)];
+  // Exact versions, as a range would take in a package's next release the day it comes out, before
+  // anything here was tried with it.
   const dependencies = Object.fromEntries(
-    [...new Set(packages)].map((name) => [name, options.versions[name] ?? "latest"]),
+    [...new Set(packages)].map((name) => [name, exactVersion(name, options.versions) ?? "latest"]),
   );
   files[`${previewFolder}/index.tsx`] = { code: entry };
   files[`${previewFolder}/settings.ts`] = {

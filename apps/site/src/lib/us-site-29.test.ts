@@ -97,10 +97,10 @@ describe("US-SITE-29 Edit code and see a live preview in the playground", () => 
     const pkg = JSON.parse(files["/package.json"]?.code ?? "");
     expect(pkg.main).toBe("/kolam-preview/index.tsx");
     expect(pkg.dependencies).toMatchObject({
-      react: "^19.2.0",
-      "react-dom": "^19.2.0",
-      "@base-ui/react": "^1.0.0",
-      "class-variance-authority": "^0.7.1",
+      react: "19.2.0",
+      "react-dom": "19.2.0",
+      "@base-ui/react": "1.0.0",
+      "class-variance-authority": "0.7.1",
     });
     expect(JSON.parse(files["/tsconfig.json"]?.code ?? "").compilerOptions.paths).toEqual({
       "@/*": ["./*"],
