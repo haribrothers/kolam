@@ -115,6 +115,28 @@ describe("US-MOT-38 ZoomLens", () => {
     expect(shown()).toBe(true);
   });
 
+  it("bends its rim with a filter, except in Safari, which would show an empty lens", async () => {
+    const canvas = HTMLCanvasElement.prototype;
+    vi.spyOn(canvas, "toDataURL").mockReturnValue("data:image/png;base64,");
+    vi.spyOn(canvas, "getContext").mockReturnValue({
+      createImageData: (width: number, height: number) => ({
+        data: new Uint8ClampedArray(width * height * 4),
+      }),
+      putImageData: () => undefined,
+    } as unknown as CanvasRenderingContext2D & ImageBitmapRenderingContext);
+    const vendor = vi.spyOn(navigator, "vendor", "get").mockReturnValue("Google Inc.");
+    const glass = { style: "glass", children: <p>Thrown by hand</p> } as const;
+    const { unmount } = render(<ZoomLens {...glass} />);
+    act(() => observeScreen.show(root()));
+    await waitFor(() => expect(lens().querySelector("filter")).not.toBeNull());
+    unmount();
+    vendor.mockReturnValue("Apple Computer, Inc.");
+    show(glass);
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(lens().querySelector("filter")).toBeNull();
+    expect(seen().by).toBe(2);
+  });
+
   it("shows on press and hold, above the finger, and leaves a swipe to the page", async () => {
     vi.useFakeTimers();
     show();

@@ -178,7 +178,7 @@ export function ZoomLens(props: ZoomLensProps) {
   // The rim's map is drawn once for each shape of lens, when it is first needed.
   const needed = onScreen && (asked || isGlass);
   useEffect(() => {
-    if (!needed) return;
+    if (!needed || misplacesFilters()) return;
     let gone = false;
     import("./zoom-lens.engine").then(({ drawLensMap }) => {
       if (gone || typeof drawLensMap !== "function") return;
@@ -454,6 +454,12 @@ export function ZoomLens(props: ZoomLensProps) {
     </div>
   );
 }
+
+/**
+ * Safari, and every browser on an iPhone, lays an SVG filter over the whole enlarged copy instead of
+ * the part in the lens, so the lens comes out empty. There it enlarges without bending its rim.
+ */
+const misplacesFilters = () => navigator.vendor.startsWith("Apple");
 
 const white = (share: number) =>
   `color-mix(in oklab, white ${(share * 100).toFixed(1)}%, transparent)`;
