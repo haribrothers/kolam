@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { bodyRows, mrrHeader, names, openTable } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-01 Install the data table with sorting and pages", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

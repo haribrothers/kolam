@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/powder-drift/controls";
 import { controlsByStyle, controlsWith } from "../../../packages/ui/src/powder-drift/looks";
 import { powderDriftPresets } from "../../../packages/ui/src/powder-drift/presets";
@@ -7,6 +6,7 @@ import { libraryViewport } from "./support/library-rules";
 import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 /** Each style and the preset it starts from in the playground. */
 const homes = {

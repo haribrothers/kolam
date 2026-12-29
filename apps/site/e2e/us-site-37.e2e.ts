@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openSearch, searchDialog, searchField } from "./support/search";
+import { expect, type Page, test } from "./support/test";
 
 const kolamTiles = (page: Page) =>
   searchDialog(page).getByRole("listbox", { name: "Works in every pack" }).getByRole("option");

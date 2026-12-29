@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
 import { captureInitOutputs } from "../scripts/init-output";
 import { initRun } from "../src/lib/init-run";
+import { expect, type Page, test } from "./support/test";
 
 const demo = (page: Page) => page.getByRole("application", { name: "kolam init demo" });
 const rail = (page: Page) => page.getByRole("list", { name: "kolam init steps" });

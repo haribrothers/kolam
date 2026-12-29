@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { isDark, openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-24 Split sign-in form", () => {
   test("puts the dark brand panel beside the form from 1024 px and hides it below", async ({

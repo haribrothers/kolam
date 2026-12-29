@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 /** A box-shadow that draws nothing: none, or only transparent zero shadows. */
 const noShadow = /^(none|(rgba\(0, 0, 0, 0\) 0px 0px 0px 0px( inset)?(, )?)+)$/;

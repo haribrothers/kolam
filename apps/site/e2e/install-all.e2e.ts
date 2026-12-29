@@ -4,9 +4,9 @@ import { fileURLToPath } from "node:url";
 import { copyFixture, type FixtureName } from "@internal/testing/fixtures";
 import { fetchItem, resolveRegistry, writeItemFiles } from "@kolamui/registry";
 import { kolamJson } from "@kolamui/schema";
-import { expect, test } from "@playwright/test";
 import { execa } from "execa";
 import { stagingToken } from "../playwright.config";
+import { expect, test } from "./support/test";
 
 // Every component and block in the staging registry installs into both fixture apps with both
 // primitives, and the apps still type-check: what `kolam build` calls "both primitives compile".

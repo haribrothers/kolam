@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import type { z } from "zod";
 import { controls } from "../../../packages/ui/src/relief-tiles/controls";
 import { reliefTilesPresets } from "../../../packages/ui/src/relief-tiles/presets";
@@ -14,6 +13,7 @@ import { passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 const address = "/backgrounds/relief-tiles/playground";
 const named = Object.keys(reliefTilesPresets).map((name) => ({

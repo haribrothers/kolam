@@ -1,7 +1,7 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, dragBy, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, type Locator, test } from "./support/test";
 
 /** Orbit, marquee wall, expanding row and masonry grid: pointers, focus, layout and the dialog. */
 

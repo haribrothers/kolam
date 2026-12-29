@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-AIC-08 Review a tool call's input, output and changes", () => {
   test("stands input and output side by side on a wide page, and under each other on a phone", async ({

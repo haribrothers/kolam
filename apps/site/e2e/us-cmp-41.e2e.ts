@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-CMP-41 Read a component page", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

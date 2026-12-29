@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe and touch targets over the block gallery's pages, and over each block on its own in every

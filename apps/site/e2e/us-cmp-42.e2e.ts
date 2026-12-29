@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const preview = (page: Page) => page.getByTestId("component-preview");
 const frame = (page: Page) => page.frameLocator('[data-testid="component-preview"]');

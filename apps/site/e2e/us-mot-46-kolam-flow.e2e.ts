@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/kolam-flow/controls";
 import { controlsByStyle } from "../../../packages/ui/src/kolam-flow/looks";
 import { kolamFlowHomes, kolamFlowPresets } from "../../../packages/ui/src/kolam-flow/presets";
 import { passes } from "./support/page-clock";
 import { apart, lightness, patches } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, test } from "./support/test";
 
 testShaderStyles({
   item: "kolam-flow",

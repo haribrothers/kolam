@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Locator, test } from "@playwright/test";
 import { gridOf, openBlock } from "./support/block-preview";
+import { expect, type Locator, test } from "./support/test";
 
 const revenue = (block: Locator) => block.locator("[data-slot=stat-card-value]").first();
 const heights = (found: Locator) =>

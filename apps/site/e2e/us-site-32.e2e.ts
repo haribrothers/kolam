@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // These run against the staging build, which includes internal pages. What a production build
 // leaves out is covered by the unit tests of the build check and the page filter.

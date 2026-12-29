@@ -3,9 +3,9 @@ import path from "node:path";
 import { copyFixture, type FixtureName } from "@internal/testing/fixtures";
 import { fetchItem, resolveRegistry, writeItemFiles } from "@kolamui/registry";
 import { kolamJson } from "@kolamui/schema";
-import { expect, test } from "@playwright/test";
 import { execa } from "execa";
 import { stagingToken } from "../playwright.config";
+import { expect, test } from "./support/test";
 
 // A placeholder component builds into a registry item, is served by the staging registry and
 // installs into both fixture apps.

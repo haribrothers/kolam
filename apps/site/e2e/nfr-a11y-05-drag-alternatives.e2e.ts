@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 // Every drag interaction has a keyboard path and a button alternative: something a single click
 // or tap does without dragging. One row per drag in the core components.

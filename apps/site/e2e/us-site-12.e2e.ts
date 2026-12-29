@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { captureInitOutputs } from "../scripts/init-output";
+import { expect, test } from "./support/test";
 
 test.describe("US-SITE-12 Follow the installation guide for my framework", () => {
   test.use({ viewport: { width: 1280, height: 900 } });

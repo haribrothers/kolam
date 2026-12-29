@@ -1,7 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const address = "/effects/image-morph/playground";
 /** Each transition with its presets, its own first. */

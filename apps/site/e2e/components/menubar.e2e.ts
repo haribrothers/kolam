@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { emulatePlatform } from "../support/platform";
+import { expect, type Page, test } from "../support/test";
 
 const trigger = (page: Page, name: string) =>
   page.getByRole("menubar", { name: "Editor" }).getByRole("menuitem", { name, exact: true });

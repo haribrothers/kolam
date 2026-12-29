@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Axe over ripple's page (its playground at rest, in the stage's other mode, and with ink on a
 // button) and over the effects gallery with its "Component effects" section, in light and dark,

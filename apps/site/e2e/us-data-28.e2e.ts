@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openTables, preview } from "./support/tables-gallery";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-28 Group rows and edit cells in the data table", () => {
   test.use({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });

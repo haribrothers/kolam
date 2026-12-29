@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 test.describe("US-CMP-25 Skeleton", () => {
   test('keeps the region aria-busy="true" until the content arrives', async ({ page }) => {

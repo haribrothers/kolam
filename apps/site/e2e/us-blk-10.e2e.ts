@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-10 Copy a block's install command", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });

@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, test } from "./support/test";
 
 test.describe("US-AIC-37 Show commands, errors, test runs and changed files", () => {
   test("streams a long run, drawing only its last lines and following the end", async ({

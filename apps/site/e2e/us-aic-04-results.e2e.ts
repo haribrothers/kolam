@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-AIC-04 Offer result cards, follow-up suggestions and checkpoints", () => {
   test("opens the result from anywhere on its card", async ({ page, context }) => {

@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { backgroundAlpha, openLooksSample, pageGround } from "./looks-sample";
+import { expect, type Page, test } from "./support/test";
 
 /** Glass's see-through surfaces are solid: no alpha, no blur and no colourful page. */
 async function expectSolidGlass(page: Page, sample: Awaited<ReturnType<typeof openLooksSample>>) {

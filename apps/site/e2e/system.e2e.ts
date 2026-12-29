@@ -7,8 +7,8 @@ import {
   invalidField,
   touchTarget,
 } from "@internal/ui/system/control";
-import { expect, test } from "@playwright/test";
 import { showPage, style } from "./support/kolam-css";
+import { expect, test } from "./support/test";
 
 const controls = `
   <button id="sm" class="${controlHeight.sm} ${touchTarget} ${focusRing}">sm</button>

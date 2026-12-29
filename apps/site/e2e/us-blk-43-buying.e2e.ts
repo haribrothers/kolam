@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-43 Choosing and buying", () => {
   test("carries the cart over to the checkout with Buy now", async ({ page }) => {

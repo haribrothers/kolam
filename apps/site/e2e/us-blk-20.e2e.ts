@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { gridOf, openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-20 Testimonial cards with a logo row", () => {
   test("stacks the cards and wraps the logos under 1024 px", async ({ page }) => {

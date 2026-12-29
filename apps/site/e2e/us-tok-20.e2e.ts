@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { alphaOf, backgroundAlpha, customProperty, openLooksSample } from "./looks-sample";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** `--chrome-alpha` on an element, as a number of percent. */
 async function chromeAlpha(locator: Locator): Promise<number> {

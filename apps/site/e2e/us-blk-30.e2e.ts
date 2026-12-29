@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const panel = (page: Page | Locator) => page.locator("[data-slot=sidebar]");
 const width = (found: Locator) => found.evaluate((el) => el.getBoundingClientRect().width);

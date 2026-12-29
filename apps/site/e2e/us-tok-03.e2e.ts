@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { tokens } from "@kolamui/tokens";
-import { expect, test } from "@playwright/test";
 import { tokenReference } from "../src/lib/token-reference";
+import { expect, test } from "./support/test";
 
 test.describe("US-TOK-03 Look up any token on the reference page", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

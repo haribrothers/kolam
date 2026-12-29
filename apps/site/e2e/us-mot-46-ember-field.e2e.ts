@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/ember-field/controls";
 import { controlsByStyle, screenControls } from "../../../packages/ui/src/ember-field/looks";
 import { emberFieldHomes, emberFieldPresets } from "../../../packages/ui/src/ember-field/presets";
 import { passes } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, test } from "./support/test";
 
 testShaderStyles({
   item: "ember-field",

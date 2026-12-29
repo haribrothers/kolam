@@ -1,5 +1,5 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const url = "/blocks/hero-sections/hero-02";
 const source = (name: string, file: string) =>

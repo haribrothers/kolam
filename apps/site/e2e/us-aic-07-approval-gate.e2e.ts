@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, type Locator, test } from "./support/test";
 
 const step = (view: Locator, name: string) =>
   view.getByRole("region", { name: "Steps" }).getByRole("button", { name: new RegExp(`^${name}`) });

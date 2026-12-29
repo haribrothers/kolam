@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 test.describe("US-CMP-26 EmptyState", () => {
   test.beforeEach(async ({ page }) => {

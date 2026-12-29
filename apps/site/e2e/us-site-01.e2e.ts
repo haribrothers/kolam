@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { hydrated as ready } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 const command = "npx kolamui@latest init";
 const hero = (page: Page) => page.locator("section[aria-labelledby=home-title]");
@@ -125,7 +125,7 @@ test.describe("US-SITE-01 hero install command", () => {
     page,
   }) => {
     await page.route("**/_next/static/**/*.js", (route) => route.abort());
-    await page.goto("/");
+    await page.goto("/", { waitUntil: "load" });
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toHaveText("The UI kit you copy, theme and own.");
     await expect(hero(page)).toContainText("One command to add, one file to own.");

@@ -1,8 +1,8 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { countDraws, drawsInFrames, sceneReady, setTabHidden, withoutWebGL } from "./support/scene";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, type Locator, test } from "./support/test";
 
 /** The pulli globe: its slow turn, the hand, its points and what stops it. */
 

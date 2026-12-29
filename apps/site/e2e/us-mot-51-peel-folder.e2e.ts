@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Card peel and folder open on their pages: hover, taps, the sticker in the hand, the papers. */
 

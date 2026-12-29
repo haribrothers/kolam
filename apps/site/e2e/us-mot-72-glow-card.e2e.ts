@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { z } from "zod";
 import { controls } from "../../../packages/ui/src/glow-card/controls";
 import { controlsByLight } from "../../../packages/ui/src/glow-card/looks";
@@ -8,6 +7,7 @@ import { libraryViewport } from "./support/library-rules";
 import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const address = "/effects/glow-card/playground";
 const dotted = Object.entries(glowCardPresets)

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { cliReference } from "./support/cli-reference";
+import { expect, test } from "./support/test";
 
 const reference = cliReference();
 

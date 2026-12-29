@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
 import { pagePaths } from "./items";
+import { expect, test } from "./support/test";
 
 test.describe("US-CMP-43 Build every component page from one template", () => {
   test("gives every component a page and every one with a category an index card", async ({

@@ -1,4 +1,4 @@
-import { type Page, test } from "@playwright/test";
+import { type Page, test } from "./test";
 
 /**
  * A page's own clock, for the tests that look at what a canvas draws.

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-AIC-03 Send messages with context, tools and a model picker", () => {
   test("grows with its text to 8 lines, then scrolls", async ({ page }) => {

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, test } from "../support/test";
 
 test.describe("US-CMP-05 Textarea", () => {
   test.beforeEach(async ({ page }) => {

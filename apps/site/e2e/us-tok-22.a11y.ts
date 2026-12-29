@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { openLooksShowcase, showcaseLooks } from "./looks-showcase";
+import { expect, test } from "./support/test";
 
 // US-TOK-22: the looks showcase has no axe violations in every look, in light, dark and high
 // contrast, on the default background.

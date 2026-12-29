@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { type Browser, expect, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "./support/test";
 
 // NFR-PERF-13: the looks showcase in the Glass look with Glass refraction, the moving highlight and an
 // animated WebGL background on (a chrome header, an open overlay, a floating player, glass cards)

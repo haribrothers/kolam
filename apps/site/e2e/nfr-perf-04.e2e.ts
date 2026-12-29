@@ -1,6 +1,6 @@
 import { gzipSync } from "node:zlib";
-import { expect, type Page, test } from "@playwright/test";
 import { openSearch, searchDialog, searchField } from "./support/search";
+import { expect, type Page, test } from "./support/test";
 
 /** How much the CPU is slowed for the timed typing, as on the CI runner. */
 const cpuSlowdown = 4;

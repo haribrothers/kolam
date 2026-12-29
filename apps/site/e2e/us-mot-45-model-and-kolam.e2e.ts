@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { expectChanged, expectDrawn, expectSameAgain, stillPicture } from "./support/drawn-stage";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, dragBy, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, test } from "./support/test";
 
 /** The model stage and the kolam in 3D: turning by hand, by keys and by button, zoom and scroll. */
 

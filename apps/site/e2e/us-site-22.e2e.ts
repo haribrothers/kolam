@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The changelog has no releases until the first public one, so the entries are checked on the
 // states sheet, which renders the same page with sample releases.

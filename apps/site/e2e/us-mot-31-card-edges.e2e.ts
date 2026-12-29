@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Edge trace, edge glow, focus grid and side hover on their pages. */
 

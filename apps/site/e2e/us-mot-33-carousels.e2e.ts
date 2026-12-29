@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, dragBy, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, type Page, test } from "./support/test";
 
 /** The ring, the cover rail and the depth rail: hands, keys, buttons, autoplay and dialogs. */
 

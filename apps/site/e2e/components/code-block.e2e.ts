@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 test.describe("US-CMP-51 CodeBlock", () => {
   test.beforeEach(async ({ context }) => {

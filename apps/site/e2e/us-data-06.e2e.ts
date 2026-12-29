@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { openTable } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-06 Show loading and error states in the table", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the site shell: header, footer, docs shell, legal pages and the 404 page, in light and

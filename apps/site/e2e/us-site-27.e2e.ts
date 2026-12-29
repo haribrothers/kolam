@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // No site has been approved yet, so the showcase itself is empty. The grid is checked on the
 // states sheet, which renders the same page with six sample sites.

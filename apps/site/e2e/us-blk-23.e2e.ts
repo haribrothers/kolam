@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { gridOf, openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-23 Footer with a newsletter form", () => {
   test("makes the link columns 2 × 2 under the newsletter below 768 px", async ({ page }) => {

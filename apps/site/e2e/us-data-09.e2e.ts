@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openCharts } from "./support/data-blocks";
+import { expect, type Locator, test } from "./support/test";
 
 const card = (block: Locator, label: string) =>
   block

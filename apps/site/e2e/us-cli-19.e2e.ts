@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const tree = (page: Page) => page.locator("[data-starter-tree]");
 const files = async (page: Page) =>

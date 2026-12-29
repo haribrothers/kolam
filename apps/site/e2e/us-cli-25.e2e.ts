@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 const steps = [
   "1 · List your items in kolam-registry.json",

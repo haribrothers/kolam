@@ -1,9 +1,9 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/lamp-rings/controls";
 import { controlsByStyle } from "../../../packages/ui/src/lamp-rings/looks";
 import { lampRingsHomes, lampRingsPresets } from "../../../packages/ui/src/lamp-rings/presets";
 import { apart, everyFrame, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 testShaderStyles({
   story: "US-MOT-70",

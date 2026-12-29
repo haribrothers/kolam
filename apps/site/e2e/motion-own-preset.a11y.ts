@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // Axe over the Motion page's "Make your own preset" section, after its tile has played, in light
 // and dark.

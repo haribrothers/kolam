@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { contrastOf, gridOf, isDark, openBlock } from "./support/block-preview";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const html = (page: Page) => page.locator("html");
 const card = (block: Locator, name: string) =>

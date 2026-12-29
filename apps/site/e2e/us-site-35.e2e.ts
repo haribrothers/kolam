@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { groupNames, searchDialog, searchFor } from "./support/search";
+import { expect, test } from "./support/test";
 
 const group = (page: import("@playwright/test").Page, name: string) =>
   searchDialog(page).getByRole("listbox").getByRole("group", { name, exact: true });

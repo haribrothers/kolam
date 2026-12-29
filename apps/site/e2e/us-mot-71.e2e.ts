@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import { openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import {
   flashes,
@@ -21,6 +20,7 @@ import {
   speedOf,
 } from "./support/patches";
 import { textContrast } from "./support/quiet";
+import { expect, test } from "./support/test";
 
 const playground = "/backgrounds/pulli-relief/playground";
 const presets = [

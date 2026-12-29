@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, test } from "../support/test";
 
 test.describe("US-CMP-08 NativeSelect", () => {
   test("is 32, 38 and 44 px tall at sm, md and lg", async ({ page }) => {

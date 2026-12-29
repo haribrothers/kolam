@@ -1,10 +1,10 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/glow-orb/controls";
 import { controlsByStyle } from "../../../packages/ui/src/glow-orb/looks";
 import { glowOrbHomes, glowOrbPresets } from "../../../packages/ui/src/glow-orb/presets";
 import { passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 testShaderStyles({
   item: "glow-orb",

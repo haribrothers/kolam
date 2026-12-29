@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/colour-wash/controls";
 import { controlsByStyle } from "../../../packages/ui/src/colour-wash/looks";
 import { colourWashHomes, colourWashPresets } from "../../../packages/ui/src/colour-wash/presets";
@@ -6,6 +5,7 @@ import { openAnimation, showRail } from "./support/animation-playground";
 import { lookAfter, passes } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const ofGooey = ["stickiness", "stretch", "wobble", "outline", "lineWidth", "ringCount"];
 

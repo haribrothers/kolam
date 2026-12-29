@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { onPhone, openTemplate, sideways } from "./support/template-preview";
+import { expect, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 test.describe("US-BLK-48 Landing page", () => {

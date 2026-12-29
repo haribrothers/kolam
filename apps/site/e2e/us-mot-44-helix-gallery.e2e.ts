@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { setTabHidden } from "./support/scene";
 import { speedWhilePlaying } from "./support/speed";
@@ -9,6 +8,7 @@ import {
   scrollStageUntil,
   stageScroll,
 } from "./support/stage-scroll";
+import { expect, type Locator, test } from "./support/test";
 
 /** The helix gallery: its climb, the hand, the scroll, focus and what stops it. */
 

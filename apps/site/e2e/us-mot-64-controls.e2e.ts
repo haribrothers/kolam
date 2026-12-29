@@ -1,10 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   expectCode,
   openAnimation,
   showRail,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** The Controls family on its pages: wheel picker, dial, secret reveal and arc input. */
 

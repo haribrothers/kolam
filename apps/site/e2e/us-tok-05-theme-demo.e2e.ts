@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The tiles in the order the showcase draws them.
 const themes = ["kolam", "kolam dark", "turmeric", "peacock", "indigo", "high-contrast"];

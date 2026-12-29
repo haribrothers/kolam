@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 /** The colour a CSS variable resolves to, as the browser reports a background. */
 const tokenColour = (page: Page, token: string) =>

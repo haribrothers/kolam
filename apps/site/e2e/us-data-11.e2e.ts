@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openCharts } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-11 Show KPI sparklines, a donut and a ranked bar list", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });

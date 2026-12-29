@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "../support/test";
 
 const carousel = (page: Page, name: string) => page.getByRole("region", { name });
 const viewport = (region: Locator) => region.locator("[data-slot=carousel-viewport]");

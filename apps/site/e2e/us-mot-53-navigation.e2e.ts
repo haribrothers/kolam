@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** The navigation effects on their pages: where things are, what has focus and what fits. */
 

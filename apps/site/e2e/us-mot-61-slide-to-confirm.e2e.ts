@@ -1,10 +1,10 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   expectCode,
   openAnimation,
   pickPreset,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Slide to confirm on its page: the drag, the keys, the presets, the sling and reduced motion. */
 

@@ -1,11 +1,11 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   effectHref,
   galleryEffects as everyEffect,
   galleryEffectsOn,
 } from "../src/lib/effects-gallery";
 import { libraryPages } from "../src/lib/motion-library";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** The cards of the Effects page. Backgrounds and Interactions have theirs on their own pages. */
 const galleryEffects = galleryEffectsOn("effects");

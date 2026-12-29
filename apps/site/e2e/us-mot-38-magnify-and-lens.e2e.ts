@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** The bar of icons that grow near the pointer, and the lens over a photo or a page. */
 

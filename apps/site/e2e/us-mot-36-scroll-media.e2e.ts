@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import {
   boxOf,
@@ -8,6 +7,7 @@ import {
   stageScroll,
   withoutTimelines,
 } from "./support/stage-scroll";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Scroll grow and scroll tilt, scrolled in a preview. */
 

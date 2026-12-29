@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-AIC-31 Write prompts with files, a model choice and context use", () => {
   for (const dir of ["ltr", "rtl"] as const) {

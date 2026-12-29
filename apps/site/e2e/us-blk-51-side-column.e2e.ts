@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openTemplate } from "./support/template-preview";
+import { expect, type Page, test } from "./support/test";
 
 const side = (page: Page) => page.getByRole("complementary", { name: "About Meera Iyer" });
 

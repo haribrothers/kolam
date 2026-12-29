@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { hydrated, setTabHidden } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 const section = (page: Page) => page.locator("section[aria-labelledby=pieces-title]");
 const grid = (page: Page) => page.locator("[data-slot=components-bento]");

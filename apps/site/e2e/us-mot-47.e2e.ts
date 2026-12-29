@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { movedLibraryPages } from "../src/lib/motion-library";
 import { pickStyle } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const stage = (page: Page) => page.getByTestId("playground-stage");
 const panel = (page: Page) => page.getByTestId("customise-panel");

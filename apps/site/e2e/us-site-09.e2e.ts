@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-SITE-09 homepage on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 } });

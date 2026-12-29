@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import { starterApp } from "../src/lib/playground/sandbox";
 import {
   editor,
@@ -12,6 +11,7 @@ import {
   treeItem,
 } from "./support/playground";
 import { bundlerOrigin } from "./support/sandpack";
+import { expect, test } from "./support/test";
 
 const app = (heading: string, body = "") => `import { Button } from "@/components/ui/button"
 

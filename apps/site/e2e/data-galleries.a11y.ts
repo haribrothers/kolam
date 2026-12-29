@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { example, livePreview, openTables, preview } from "./support/tables-gallery";
+import { expect, type Page, test } from "./support/test";
 
 // Axe over the Tables gallery in light and dark, at desktop and phone widths, with a card's Code
 // view, a column menu, an open detail panel and a cell editor showing.

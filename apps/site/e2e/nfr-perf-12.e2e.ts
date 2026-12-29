@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // Interaction to next paint on the message scroller under load: 500 messages while a reply
 // streams in at 50 tokens a second, measured with web-vitals while the person scrolls and types.

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openLooksSample, pseudoStyle } from "./looks-sample";
+import { expect, test } from "./support/test";
 
 test.describe("US-TOK-18 Enterprise-sharp", () => {
   test("buttons use the regular weight", async ({ page }) => {

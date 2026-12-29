@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 // The device is in Kolkata and the clock is fixed, so offsets and "detected" are known.
 test.use({ timezoneId: "Asia/Kolkata", locale: "en-US" });

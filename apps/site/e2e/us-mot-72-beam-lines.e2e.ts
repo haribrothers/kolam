@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { onStage } from "./support/patches";
+import { expect, test } from "./support/test";
 
 test.describe("US-MOT-72 beam-lines: an effect that connects elements", () => {
   test("is on /effects/beam-lines in the Showpieces family, with no Download", async ({ page }) => {

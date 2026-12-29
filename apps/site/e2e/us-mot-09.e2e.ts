@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 async function open(page: Page, name: string) {
   await page.goto(`/preview/${name}`);

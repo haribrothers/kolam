@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import { componentNames } from "./items";
 import {
   componentSystem,
@@ -14,6 +13,7 @@ import {
   openQuiet,
   openStates,
 } from "./support/system-checks";
+import { expect, type Page, test } from "./support/test";
 
 const names = await componentNames();
 const sized = Object.entries(componentSystem).flatMap(([item, row]) =>

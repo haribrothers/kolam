@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 const tasks = (page: Page) => page.getByRole("list", { name: "Tasks" });
 const item = (page: Page, name: string) => tasks(page).getByRole("button", { name, exact: true });

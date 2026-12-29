@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 /** The visible tooltip (Radix also keeps a hidden copy for screen readers). */
 const tooltip = (page: Page) => page.locator("[data-slot=tooltip]");

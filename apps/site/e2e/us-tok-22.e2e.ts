@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openLooksShowcase, showcaseLooks } from "./looks-showcase";
+import { expect, test } from "./support/test";
 
 const popups = [
   ["Dialog", "dialog-content"],

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const grid = (page: Page) => page.getByTestId("icon-grid");
 const tile = (page: Page, name: string) => grid(page).locator(`[data-icon-tile="${name}"]`);

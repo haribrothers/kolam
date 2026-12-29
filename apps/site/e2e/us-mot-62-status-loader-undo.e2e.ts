@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import {
   expectCode,
   openAnimation,
@@ -6,6 +5,7 @@ import {
   toggleReducedMotion,
 } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Kolam status, the pulli loader and undo with a countdown, on their pages. */
 

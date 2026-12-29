@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-29 Getting-started checklist", () => {
   test("puts the tip beside the checklist, and below it under 1024 px", async ({ page }) => {

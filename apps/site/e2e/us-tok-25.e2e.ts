@@ -1,5 +1,5 @@
-import { expect, type Page, type Request, test } from "@playwright/test";
 import { headerLinks, headerNav } from "../src/lib/site-nav";
+import { expect, type Page, type Request, test } from "./support/test";
 
 // Browse mode on the Type page: off on every visit, previews from Google only while it is on,
 // a picked family installs from Fontsource. No other route ever asks Google for a font.

@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import type { z } from "zod";
 import { expectCode, openAnimation, showRail } from "./animation-playground";
 import {
@@ -12,6 +11,7 @@ import {
 import { lookAfter, unhurried } from "./page-clock";
 import { apart, apartWhereLit, drawing, onStage, patches, settled, speedOf } from "./patches";
 import { textContrast } from "./quiet";
+import { expect, type Page, test } from "./test";
 
 /** The browser tests every shader background with several styles passes, one set for each item. */
 export interface ShaderStyles {

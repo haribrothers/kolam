@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, type Page, test } from "./support/test";
 
 /** Waits for entrances to finish, leaving the loops that never end. */
 const settled = (page: Page) =>

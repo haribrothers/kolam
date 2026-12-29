@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const set = (page: Page, name: string, value: string) =>
   page

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-37 Error pages", () => {
   test("error-404 opens the search dialog, and stands in the middle of the window", async ({

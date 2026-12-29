@@ -1,6 +1,6 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, test } from "./support/test";
 
 const viewport = (chat: Locator) => chat.locator("[data-slot=message-scroller-viewport]");
 const gapBelow = (chat: Locator) =>

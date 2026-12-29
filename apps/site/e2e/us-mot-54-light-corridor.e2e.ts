@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/light-corridor/controls";
 import { controlsByStyle } from "../../../packages/ui/src/light-corridor/looks";
 import {
@@ -8,6 +7,7 @@ import {
 import { lookAfter, passes } from "./support/page-clock";
 import { apart, everyFrame, jumps, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 testShaderStyles({
   story: "US-MOT-54",

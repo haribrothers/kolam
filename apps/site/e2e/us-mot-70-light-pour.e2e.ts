@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { z } from "zod";
 import { controls } from "../../../packages/ui/src/light-pour/controls";
 import { lightPourPresets } from "../../../packages/ui/src/light-pour/presets";
@@ -21,6 +20,7 @@ import {
   settled,
   speedOf,
 } from "./support/patches";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const address = "/backgrounds/light-pour/playground";
 const named = Object.keys(lightPourPresets).map((name) => ({

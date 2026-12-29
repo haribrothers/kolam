@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { gridOf, openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 const bar = "[data-slot=storefront-cart-bar]";
 

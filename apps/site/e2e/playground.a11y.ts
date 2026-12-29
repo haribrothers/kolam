@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { openPlayground, previewShows } from "./support/playground";
+import { expect, type Page, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the playground in light and dark, at desktop and phone widths: the starter running,

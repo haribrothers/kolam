@@ -1,7 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { motionPresets } from "@kolamui/motion";
 import { tokens } from "@kolamui/tokens";
-import { expect, type Page, test } from "@playwright/test";
 import { easePath } from "../src/lib/live-playground/controls";
 import { easeCurve } from "../src/lib/preset-page";
 import {
@@ -11,6 +10,7 @@ import {
   showRail,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 const open = openAnimation;
 

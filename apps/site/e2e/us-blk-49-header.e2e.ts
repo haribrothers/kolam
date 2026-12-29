@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { onPhone, openTemplate } from "./support/template-preview";
+import { expect, type Page, test } from "./support/test";
 
 const header = (page: Page) => page.getByRole("banner");
 const sections = [

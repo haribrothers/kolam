@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openCharts } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-13 Theme charts with the chart tokens", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });

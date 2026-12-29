@@ -4,9 +4,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyFixture } from "@internal/testing/fixtures";
 import { themeFile } from "@kolamui/tokens";
-import { expect, test } from "@playwright/test";
 import { execa } from "execa";
 import { compileProjectCss, serveDocument, style } from "./support/kolam-css";
+import { expect, test } from "./support/test";
 
 const bin = fileURLToPath(new URL("../../../packages/cli/dist/bin.js", import.meta.url));
 

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const titles = ["Empty inbox", "No results", "Success", "Not found", "Offline", "Welcome"];
 const names = ["empty-inbox", "no-results", "success", "not-found", "offline", "welcome"];

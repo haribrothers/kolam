@@ -1,4 +1,3 @@
-import { expect, type Frame, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import {
   flashes,
@@ -11,6 +10,7 @@ import {
 import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
+import { expect, type Frame, type Locator, type Page, test } from "./support/test";
 
 const address = "/backgrounds/fabric-flow/playground";
 /** Each style with its presets, its own first. */

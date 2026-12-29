@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** The header that gets out of the way, and the page transition on real route changes. */
 

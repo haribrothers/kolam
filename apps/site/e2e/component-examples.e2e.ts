@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { componentExamples, exampleTitle } from "./support/component-examples";
+import { expect, type Page, test } from "./support/test";
 
 /** Opens one example in the preview route and collects what the page logs as an error. */
 async function openExample(page: Page, name: string, slug: string): Promise<string[]> {

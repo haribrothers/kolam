@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { expectCode } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /**
  * The kolam spinner, check and pattern: their pages and playgrounds, their gallery cards and

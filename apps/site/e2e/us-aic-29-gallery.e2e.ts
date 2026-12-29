@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
+import { expect, type Page, test } from "./support/test";
 
 const groups = {
   conversation: [

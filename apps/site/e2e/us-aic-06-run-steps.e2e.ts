@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, test } from "./support/test";
 
 const steps = (view: Locator) => view.getByRole("region", { name: "Steps" });
 const step = (view: Locator, name: string) =>

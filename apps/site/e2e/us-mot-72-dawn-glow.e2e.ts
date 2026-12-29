@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/dawn-glow/controls";
 import { controlsByShape } from "../../../packages/ui/src/dawn-glow/looks";
 import { dawnGlowHomes, dawnGlowPresets } from "../../../packages/ui/src/dawn-glow/presets";
@@ -8,6 +7,7 @@ import { passes } from "./support/page-clock";
 import { apart, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 const { bands: _, ...homes } = dawnGlowHomes;
 const isBands = (preset: object) => "shape" in preset && preset.shape === "bands";

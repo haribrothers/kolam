@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const pay = (block: Locator) => block.getByRole("button", { name: /^Pay/ });
 const wide = (page: Page) =>

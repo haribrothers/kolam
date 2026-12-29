@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import type { z } from "zod";
 import { controls } from "../../../packages/ui/src/pulli-field/controls";
 import { controlsByLens } from "../../../packages/ui/src/pulli-field/looks";
@@ -9,6 +8,7 @@ import { lookAfter, passes } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, speedOf } from "./support/patches";
 import { textContrast } from "./support/quiet";
 import { openAlone } from "./support/shader-styles";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const address = "/backgrounds/pulli-field/playground";
 const lenses = ["magnify", "pinch"] as const;

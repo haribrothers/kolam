@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The gallery before pricing is public is the real page. Paid themes, their chip and the Dark chip
 // are checked on the states sheet, which renders the gallery with every phase shipped and sample
