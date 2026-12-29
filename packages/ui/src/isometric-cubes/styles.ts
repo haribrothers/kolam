@@ -10,8 +10,9 @@ export const isometricCubesStyles = tv({
   slots: {
     root: "group/isometric-cubes relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
+    // Safari leaves out part of what hangs outside a moving box that has no size, so a row has a little.
     row: [
-      "absolute size-0 animate-[kolam-cubes-rise_calc(var(--duration-ambient)*var(--k-every))_var(--ease-in-out)_infinite_alternate] [animation-delay:calc(var(--duration-ambient)*var(--k-ahead)*-1)]",
+      "absolute size-px animate-[kolam-cubes-rise_calc(var(--duration-ambient)*var(--k-every))_var(--ease-in-out)_infinite_alternate] [animation-delay:calc(var(--duration-ambient)*var(--k-ahead)*-1)]",
       "group-data-paused/isometric-cubes:[animation-play-state:paused] group-data-still/isometric-cubes:animate-none motion-reduce:animate-none",
     ],
     cube: "absolute top-(--k-y) left-(--k-x) w-(--k-size)",
