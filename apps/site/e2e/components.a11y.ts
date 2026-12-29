@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { componentNames } from "./items";
 import { arrived } from "./support/arrived";
+import { expect, test } from "./support/test";
 
 // Axe over every component demo in light, dark and high contrast, with both primitives.
 const looks = [

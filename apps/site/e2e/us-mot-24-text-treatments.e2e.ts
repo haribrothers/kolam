@@ -1,7 +1,7 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, playgroundFrame } from "./support/animation-playground";
 import { apart, onStage, patches } from "./support/patches";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Page, test } from "./support/test";
 
 async function open(page: Page, name: string, query = "") {
   await openAnimation(page, `/effects/${name}/playground?${query}`);

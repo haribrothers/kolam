@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 /** Records when the button in the element with this test id is clicked and when a spinner appears. */
 const watchForSpinner = (page: Page, testId: string) =>

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const sheet = "/system/themes-states";
 const card = (page: Page, id: string) =>

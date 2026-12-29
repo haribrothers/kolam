@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The Type page: pick a named pairing, shuffle with locks, undo, copy the commands, and keep the
 // setup in the address. Every curated font comes from the site itself, loaded when first shown.

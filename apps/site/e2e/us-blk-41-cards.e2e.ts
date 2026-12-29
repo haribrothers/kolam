@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 const mug = "[data-product=kolam-mug-indigo]";
 

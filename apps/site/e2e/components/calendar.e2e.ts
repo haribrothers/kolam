@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 // Today is Thursday 12 November 2026.
 const today = new Date(2026, 10, 12, 10);

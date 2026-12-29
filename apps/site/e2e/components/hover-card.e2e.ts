@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 /**
  * Records, in page time, when the pointer or focus reaches and leaves the "@asha" link and when

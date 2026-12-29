@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 async function card(page: Page, name: string) {
   await page.goto(`/data/charts#${name}`);

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 for (const primitives of ["base-ui", "radix"]) {
   test.describe(`US-CMP-06 Switch (${primitives})`, () => {

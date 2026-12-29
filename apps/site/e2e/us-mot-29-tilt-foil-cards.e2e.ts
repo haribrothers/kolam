@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Tilt card and foil card on their pages: the tilt, the layout box, focus, touch and still foil. */
 

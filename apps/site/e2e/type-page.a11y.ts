@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Axe over the Type page in light and dark, in each sample language and with browse mode on, at
 // desktop and phone widths, and over the typography docs.

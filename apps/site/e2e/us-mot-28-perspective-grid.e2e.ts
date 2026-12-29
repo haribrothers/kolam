@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/perspective-grid/controls";
 import { controlsByShape, scanControls } from "../../../packages/ui/src/perspective-grid/looks";
 import {
@@ -8,6 +7,7 @@ import {
 import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Page, test } from "./support/test";
 
 testShaderStyles({
   story: "US-MOT-28",

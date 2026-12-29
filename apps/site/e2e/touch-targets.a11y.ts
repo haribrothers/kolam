@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { componentNames } from "./items";
 import { arrived } from "./support/arrived";
+import { expect, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // On phone layouts and under a coarse pointer every interactive element of every component demo

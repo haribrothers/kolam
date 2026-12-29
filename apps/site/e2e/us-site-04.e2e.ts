@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { hydrated, setTabHidden, styleOf } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 // The band is held back until phase 5, so its behaviour is tested on the staging-only preview of
 // the homepage with every phase shipped.

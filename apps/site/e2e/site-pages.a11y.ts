@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the changelog, the roadmap, the themes gallery, the showcase, the motion preset gallery,

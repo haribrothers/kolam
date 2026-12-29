@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "../support/test";
 
 const summary = (page: import("@playwright/test").Page, name: string) =>
   page.getByRole("group", { name }).locator("[data-slot=recurrence-editor-summary]");

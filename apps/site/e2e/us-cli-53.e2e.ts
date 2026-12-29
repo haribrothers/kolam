@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { commandId, heldBack } from "../src/lib/cli-reference";
 import { cliReference } from "./support/cli-reference";
+import { expect, test } from "./support/test";
 
 const reference = cliReference();
 // A command of a later phase isn't in today's CLI; if it appears early, the page leaves it out.

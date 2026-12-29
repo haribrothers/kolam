@@ -1,5 +1,4 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import {
   onCode,
   openAnimation,
@@ -11,6 +10,7 @@ import {
   showView,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** One page of each kind: a preset, effects, a background, a moment and a component effect. */
 const pages = [

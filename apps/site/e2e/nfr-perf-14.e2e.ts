@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { libraryItems } from "./support/library-rules";
+import { expect, test } from "./support/test";
 
 // NFR-PERF-14 for US-MOT-43: every motion-library item's preview runs at 50 fps or more for five
 // seconds, with no long task over 50 ms, on a processor slowed four times. One item at a time, as

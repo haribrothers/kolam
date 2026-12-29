@@ -1,7 +1,7 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
 import { fingerUp } from "./support/stage-scroll";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Flip card, card deck and card shuffle on their pages: drags, flicks, keys, autoplay, scrolling. */
 

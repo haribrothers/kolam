@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Components follow data-reduced-motion, which MotionConfig writes, as well as the system setting:
 // "always" reduces motion whatever the system says, "never" ignores the system setting, and

@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openTable } from "./support/data-blocks";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 async function openFilters(page: Page, block: Locator) {
   await block.getByRole("button", { name: /^Filters/ }).click();

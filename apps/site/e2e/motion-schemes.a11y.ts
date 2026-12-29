@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // Axe over the Motion page's schemes and moments, after a scheme has played, in light and dark.
 

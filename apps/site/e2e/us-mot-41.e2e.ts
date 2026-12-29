@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import { fetchItem, itemResult, resolveRegistry } from "@kolamui/registry";
-import { expect, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
 import type { PlaygroundControl } from "../src/lib/live-playground/controls";
@@ -19,6 +18,7 @@ import {
 } from "./support/animation-playground";
 import { arrived } from "./support/arrived";
 import { pauseMovement } from "./support/pause-movement";
+import { expect, type Page, test } from "./support/test";
 
 /** Each phase-3 effect's controls, in the order its Customise panel lists them. */
 const controlLabels: Record<string, string[]> = {

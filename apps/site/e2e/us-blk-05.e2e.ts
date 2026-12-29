@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { gridOf } from "./support/block-preview";
+import { expect, type Page, test } from "./support/test";
 
 const frameOf = (page: Page, name: string) => page.locator(`[data-block="${name}"]`);
 const live = (page: Page, name: string) => frameOf(page, name).frameLocator("iframe");

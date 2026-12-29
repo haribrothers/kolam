@@ -1,5 +1,5 @@
-import { type BrowserContext, expect, type Page, type Request, test } from "@playwright/test";
 import { editor, openPlayground, previewShows, replaceCode } from "./support/playground";
+import { type BrowserContext, expect, type Page, type Request, test } from "./support/test";
 
 const app = (heading: string, extra = "") => `export default function App() {
   return <h1 className="p-6">${heading}</h1>

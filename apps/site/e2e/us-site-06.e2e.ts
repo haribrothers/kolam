@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { holdAt, hydrated, loopOf, styleOf } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 // The marquee is held back until phase 4, so its behaviour is tested on the staging-only preview
 // of the homepage with every phase shipped.

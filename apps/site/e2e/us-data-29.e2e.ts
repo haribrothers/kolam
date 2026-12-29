@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const cards = (page: Page) => page.locator("[data-slot=chart-example]");
 const area = (card: Locator) => card.locator(".recharts-area-area").first();

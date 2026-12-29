@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
 import { onCode, openAnimation, pickPreset } from "./support/animation-playground";
 import { textContrast } from "./support/quiet";
+import { expect, type Page, test } from "./support/test";
 
 const field = (page: Page) =>
   page.getByTestId("playground-stage").locator("[data-slot=pulli-field]");

@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { onPhone, openTemplate, sideways } from "./support/template-preview";
+import { expect, type Page, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 const rows = (page: Page) =>

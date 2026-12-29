@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** Card to dialog on its page: the shared move there and back, focus, and reduced motion. */
 

@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, toggleReducedMotion } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Download background" });
 const format = (page: Page, name: string) => dialog(page).getByRole("radio", { name, exact: true });

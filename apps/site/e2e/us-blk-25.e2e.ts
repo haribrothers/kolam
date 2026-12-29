@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { contrastOf, openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-25 Sign-up form with password strength", () => {
   test("fills the meter as people type, and keeps its label readable in both modes", async ({

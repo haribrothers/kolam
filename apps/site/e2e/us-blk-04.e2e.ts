@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // The tested build is staging's, whose registry holds the internal items too.
 test.describe("US-BLK-04 Hide blocks of kits that have not shipped", () => {

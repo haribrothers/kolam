@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 const form = "https://github.com/haribrothers/kolam/issues/new?template=showcase.yml";
 

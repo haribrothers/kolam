@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Motion moments are tokens a project sets in its own CSS: how a dialog enters, how far a button
 // sinks when pressed, how a switch thumb stretches. The defaults keep today's motion; a value set

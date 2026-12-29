@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 const files = (page: Page) => page.getByRole("tree", { name: "Files" });
 const row = (page: Page, name: string) => files(page).getByRole("treeitem", { name, exact: true });

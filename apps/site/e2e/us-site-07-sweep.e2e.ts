@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { headerLinks, headerNav } from "../src/lib/site-nav";
 import { layoutFaults, openSettled, sweepWidths } from "./support/layout-sweep";
+import { expect, test } from "./support/test";
 
 // Every top-level site page at a phone, tablet, small laptop and desktop width: the page never
 // scrolls sideways, no text or control is cut off, and sections line up with the page width.

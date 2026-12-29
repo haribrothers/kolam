@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, test } from "../support/test";
 
 /** Presses the pointer at a fraction of an element's box. */
 async function pointAt(locator: Locator, x: number, y: number) {

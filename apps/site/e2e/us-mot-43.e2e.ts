@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   activity,
   drawn,
@@ -12,6 +11,7 @@ import {
   setHidden,
 } from "./support/library-rules";
 import { textContrast } from "./support/quiet";
+import { expect, type Page, test } from "./support/test";
 
 // The motion library's rules, run over every item in the registry: a new item is covered without a
 // test of its own. Items share a page, six at a time, and the rules that watch over time watch all

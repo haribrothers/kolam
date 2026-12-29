@@ -1,8 +1,8 @@
 import { ThemeScript } from "@internal/ui/components/theme-provider";
-import { expect, test } from "@playwright/test";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { showPage, style, tokenValue } from "./support/kolam-css";
+import { expect, test } from "./support/test";
 
 const hex = (rgb: string) => rgb.toUpperCase();
 

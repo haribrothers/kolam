@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { emulatePlatform } from "./support/platform";
+import { expect, type Page, test } from "./support/test";
 
 const repository = "https://github.com/haribrothers/kolam";
 
@@ -204,7 +204,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
     await page.goto("/docs");
     await page.evaluate(() => localStorage.setItem("kolam-site-theme", "dark"));
     await withoutAppScripts(page);
-    await page.goto("/docs");
+    await page.goto("/docs", { waitUntil: "load" });
     await expect(page.locator("html")).toHaveAttribute("data-mode", "dark");
     const background = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
     expect(background).toBe("rgb(15, 15, 17)");
@@ -217,7 +217,7 @@ test.describe("US-SITE-07 site header and theme toggle", () => {
       ["light", "rgb(255, 255, 255)"],
     ] as const) {
       await page.emulateMedia({ colorScheme: scheme });
-      await page.goto("/docs");
+      await page.goto("/docs", { waitUntil: "load" });
       await expect(page.locator("html")).not.toHaveAttribute("data-mode", /.+/);
       expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
         colour,

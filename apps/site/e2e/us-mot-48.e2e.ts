@@ -1,5 +1,4 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { effectHref, galleryEffects } from "../src/lib/effects-gallery";
 import {
   expectCode,
@@ -9,6 +8,8 @@ import {
   showRail,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { groupsOf } from "./support/library-rules";
+import { expect, type Page, test } from "./support/test";
 
 const panel = (page: Page) => page.getByTestId("customise-panel");
 const stage = (page: Page) => page.getByTestId("playground-stage");
@@ -28,18 +29,22 @@ async function customColour(page: Page, label: string, hex: string) {
 test.describe("US-MOT-48 Start from a named preset and grouped controls in any playground", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("every item opens on its first preset, with its controls under headings", async ({
-    page,
-  }) => {
-    for (const effect of galleryEffects) {
-      await openAnimation(page, effectHref(effect));
-      await expect(preset(page), effect.name).not.toHaveText("Custom");
-      expect(query(page).size, effect.name).toBe(0);
-      await expect(panel(page).getByRole("heading", { level: 3 }).first()).toBeVisible();
-      await preset(page).click();
-      await expect(page.getByRole("option").nth(1), effect.name).toBeVisible();
-      await page.keyboard.press("Escape");
-    }
+  for (const group of groupsOf(galleryEffects, 20)) {
+    const names = `${group[0]?.name} to ${group.at(-1)?.name}`;
+    test(`every item opens on its first preset: ${names}`, async ({ page }) => {
+      for (const effect of group) {
+        await openAnimation(page, effectHref(effect));
+        await expect(preset(page), effect.name).not.toHaveText("Custom");
+        expect(query(page).size, effect.name).toBe(0);
+        await expect(panel(page).getByRole("heading", { level: 3 }).first()).toBeVisible();
+        await preset(page).click();
+        await expect(page.getByRole("option").nth(1), effect.name).toBeVisible();
+        await page.keyboard.press("Escape");
+      }
+    });
+  }
+
+  test("an item's controls stand under headings that fold", async ({ page }) => {
     await openAnimation(page, "/backgrounds/pulli-field");
     await expect(preset(page)).toHaveText("Courtyard");
     await expect(panel(page).getByRole("heading", { level: 3 })).toHaveText([

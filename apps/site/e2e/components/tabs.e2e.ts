@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 const tablist = (page: Page, name: string) => page.getByRole("tablist", { name });
 

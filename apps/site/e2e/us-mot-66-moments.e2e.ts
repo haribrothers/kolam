@@ -1,5 +1,5 @@
 import { tokens } from "@kolamui/tokens";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 // Eleven more core components read motion moments from tokens. The Interactions page demos each
 // with the real component and its own value set, so these tests drive those demos and check what

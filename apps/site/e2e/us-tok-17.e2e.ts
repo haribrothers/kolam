@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { customProperty, openLooksSample, pseudoStyle } from "./looks-sample";
+import { expect, test } from "./support/test";
 
 test.describe("US-TOK-17 Material-style", () => {
   test("buttons are pills with an 8% hover and 10% press state layer", async ({ page }) => {

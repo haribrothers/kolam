@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { componentExamples } from "./support/component-examples";
+import { expect, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe over the component index, component pages and an effect page (/effects/<name>, with its

@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-SITE-23 Follow releases by RSS", () => {
   test.use({ viewport: { width: 1280, height: 900 } });

@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { apart, drawing, onStage, patches, speedOf } from "./support/patches";
+import { expect, type Page, test } from "./support/test";
 
 const address = "/effects/poster-twist/playground";
 const presets = ["cinema-hall", "temple-scroll", "kite-festival"] as const;

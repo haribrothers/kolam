@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 const line = "[data-slot=kolam-pattern] path:last-of-type";
 const animation = (el: Element) => getComputedStyle(el).animationName;

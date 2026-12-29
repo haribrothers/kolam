@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openTables, preview } from "./support/tables-gallery";
+import { expect, type Locator, test } from "./support/test";
 
 const left = (cell: Locator) => cell.evaluate((element) => element.getBoundingClientRect().left);
 

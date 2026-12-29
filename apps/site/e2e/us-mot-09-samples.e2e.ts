@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import { expectCode, onCode } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 async function open(page: Page, path: string) {
   await page.goto(path);

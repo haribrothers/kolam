@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 import { measureTouchTargets } from "./support/touch-targets";
 
 // Axe and touch targets over the homepage with every phase shipped (the staging-only preview),

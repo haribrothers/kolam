@@ -1,6 +1,6 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openLooksSample } from "./looks-sample";
 import { expectCode, toggleReducedMotion } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const playground = (page: Page) => page.getByTestId("effect-playground");
 const scene = (page: Page) => page.getByTestId("glass-scene");

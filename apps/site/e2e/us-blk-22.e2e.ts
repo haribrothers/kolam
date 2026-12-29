@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-22 Two-column FAQ accordion", () => {
   test("stands in two columns, stacks under 1024 px, and opens one answer over the base duration", async ({

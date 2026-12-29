@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 for (const [timezoneId, times] of [
   ["Asia/Kolkata", "Sunday, 6 Dec, from 1:00 to 2:00 AM IST"],

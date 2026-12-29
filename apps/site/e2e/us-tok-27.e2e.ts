@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // The typography docs: the font roles, the type scale, changing fonts, self-hosting and Indian
 // scripts, after Looks in the sidebar, and as Markdown.

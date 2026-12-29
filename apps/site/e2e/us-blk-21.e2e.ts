@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { contrastOf, openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-21 Dark call-to-action band", () => {
   test("puts the buttons beside the text, over the line art, and stacks under 768 px", async ({

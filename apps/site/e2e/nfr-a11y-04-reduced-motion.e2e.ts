@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { componentNames } from "./items";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 // With prefers-reduced-motion, movement becomes a fade or nothing: no transform, translate, scale
 // or rotate animation or transition may run on any component demo while it loads or while it is

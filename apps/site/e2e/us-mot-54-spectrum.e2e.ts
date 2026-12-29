@@ -1,10 +1,10 @@
-import { expect, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/spectrum/controls";
 import { controlsByStyle } from "../../../packages/ui/src/spectrum/looks";
 import { spectrumHomes, spectrumPresets } from "../../../packages/ui/src/spectrum/presets";
 import { lookAfter } from "./support/page-clock";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, test } from "./support/test";
 
 testShaderStyles({
   story: "US-MOT-54",

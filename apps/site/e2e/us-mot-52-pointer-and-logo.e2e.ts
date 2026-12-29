@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** An image that comes out of dots, a trail behind the pointer, and a logo drawn in light. */
 

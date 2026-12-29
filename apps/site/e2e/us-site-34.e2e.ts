@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-SITE-34 terms, privacy policy and licence", () => {
   test.use({ viewport: { width: 1280, height: 800 } });

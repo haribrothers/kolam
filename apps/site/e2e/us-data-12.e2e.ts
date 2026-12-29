@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openCharts, xTicks } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-12 Switch the date range for every chart", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });

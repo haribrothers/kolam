@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { motionPresets } from "@kolamui/motion";
 import { tokens } from "@kolamui/tokens";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { galleryPresets } from "../src/lib/motion-gallery";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const presets = galleryPresets(motionPresets, tokens);
 

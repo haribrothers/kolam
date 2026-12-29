@@ -1,5 +1,5 @@
 import { motionPresetFiles } from "@kolamui/registry";
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 async function open(page: Page) {
   await page.goto("/docs/motion");

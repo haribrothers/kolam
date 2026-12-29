@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 const toasts = (page: Page) => page.locator("[data-slot=toaster] [data-slot=toast]");
 const toastTitled = (page: Page, title: string) =>

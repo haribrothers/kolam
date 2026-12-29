@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 // A panel that is closing turns round from where it is when it is opened again: its opacity
 // carries on from the value it had reached, with no jump back to hidden or to fully shown.

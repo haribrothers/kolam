@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "./test";
 
 /**
  * The floating label checks every form control's default example shares (US-CMP-04, D-204): the

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { docsRoutes, layoutFaults, openSettled, shard, sweepWidths } from "./support/layout-sweep";
+import { expect, test } from "./support/test";
 
 // Every docs route at a phone, tablet, small laptop and desktop width: the page never scrolls
 // sideways, no text or control is cut off, and every block stays inside the content column.

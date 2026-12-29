@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-27 Reset-password form", () => {
   test("says a link is on its way and keeps the focus on Resend link", async ({ page }) => {

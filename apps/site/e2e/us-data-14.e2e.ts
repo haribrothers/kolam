@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
 import { openCharts } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-14 Give every chart a text alternative and a table view", () => {
   test.use({ viewport: { width: 1440, height: 1000 }, reducedMotion: "reduce" });

@@ -1,10 +1,10 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   expectCode,
   openAnimation,
   showRail,
   toggleReducedMotion,
 } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** Icon toggle, send flight and dismiss effect, on their pages. */
 

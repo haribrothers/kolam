@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, test } from "../support/test";
 
 /** The indicator's colour, and the colour the given token resolves to. */
 const colours = (indicator: Locator, token: string) =>

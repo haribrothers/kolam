@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const dialogOf = (page: Page) => page.getByRole("dialog", { name: "Search Kolam" });
 

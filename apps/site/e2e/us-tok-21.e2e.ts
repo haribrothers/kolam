@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { alphaOf, backgroundAlpha, openLooksSample } from "./looks-sample";
+import { expect, type Locator, test } from "./support/test";
 
 /** The relative luminance of an element's text colour, 0 for black to 1 for white. */
 function textLuminance(locator: Locator): Promise<number> {

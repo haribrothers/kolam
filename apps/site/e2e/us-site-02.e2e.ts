@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   holdAt,
   hydrated,
@@ -7,6 +6,7 @@ import {
   setTabHidden,
   styleOf,
 } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 const hero = (page: Page) => page.locator("section[aria-labelledby=home-title]");
 const ground = (page: Page) => hero(page).locator("[data-slot=hero-ground]");
@@ -247,7 +247,7 @@ test.describe("US-SITE-02 hero background and the kolam name band", () => {
     expect(lcp).toBe("h1");
     const scripted = await page.context().newPage();
     await scripted.route("**/_next/static/**/*.js", (route) => route.abort());
-    await scripted.goto("/");
+    await scripted.goto("/", { waitUntil: "load" });
     await expect(scripted.locator(".home-hero-grid")).toBeVisible();
     expect(
       await loopOf(scripted.locator("[data-slot=pulli] circle:visible").first()),

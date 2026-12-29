@@ -1,6 +1,6 @@
-import { expect, test } from "@playwright/test";
 import { openBlock } from "./support/block-preview";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, test } from "./support/test";
 
 /**
  * Records what the page's polite live regions say, in order: a region's text counts each time it

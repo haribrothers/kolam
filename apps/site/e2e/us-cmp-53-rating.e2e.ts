@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Rating is a radio group of stars: the pointer previews a score and lifts the star under it 2 px
 // toward the pointer, a click picks it, the arrow keys step it, and read-only it is a picture.

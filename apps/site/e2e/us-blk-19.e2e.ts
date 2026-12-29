@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { contrastOf, gridOf, isDark, openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-19 Pricing tiers with a billing toggle", () => {
   test("lines the buttons up at the foot of three cards, and stacks them under 1024 px", async ({

@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { onCode, openAnimation, showView } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const open = openAnimation;
 

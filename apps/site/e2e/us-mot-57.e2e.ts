@@ -1,8 +1,8 @@
-import { expect, type Frame, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import { flashes, libraryViewport, openTogether, setHidden } from "./support/library-rules";
 import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { textContrast } from "./support/quiet";
+import { expect, type Frame, type Locator, type Page, test } from "./support/test";
 
 const playground = "/backgrounds/fluid/playground";
 const looks = ["ether", "molten", "chrome", "ferro", "heat", "rangoli"] as const;

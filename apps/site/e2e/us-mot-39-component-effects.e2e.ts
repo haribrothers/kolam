@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, showRail, toggleReducedMotion } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Magnetic, shine, focus glow, click burst and edge blur on their pages. */
 

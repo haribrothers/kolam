@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   editor,
   editorText,
@@ -9,6 +8,7 @@ import {
   replaceCode,
   treeItem,
 } from "./support/playground";
+import { expect, type Page, test } from "./support/test";
 
 /** The preview's primary button colour, which the theme sets. */
 async function buttonColour(page: Page): Promise<string> {

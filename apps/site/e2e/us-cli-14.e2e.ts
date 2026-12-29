@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const example = (page: Page) => page.getByRole("list", { name: "Example kolam.json" });
 const card = (page: Page) => page.locator('[aria-label$=" option"]');

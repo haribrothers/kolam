@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const open = async (page: Page, query = "") => {
   await page.goto(`/preview/hero-01${query}`);

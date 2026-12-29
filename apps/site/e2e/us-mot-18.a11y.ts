@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // Axe over the glass refraction and specular pages (their scene with each effect on, both on, and
 // with reduced motion) in light and dark, at desktop and phone widths.

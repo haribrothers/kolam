@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 for (const primitives of ["base-ui", "radix"]) {
   test.describe(`Field (${primitives})`, () => {

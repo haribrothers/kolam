@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-SITE-13 Get every docs page as Markdown and llms.txt", () => {
   test.use({ viewport: { width: 1280, height: 900 } });

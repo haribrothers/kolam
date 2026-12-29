@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { copyFixture, type FixtureName } from "@internal/testing/fixtures";
-import { expect, test } from "@playwright/test";
 import { execa } from "execa";
+import { expect, test } from "./support/test";
 
 const bin = fileURLToPath(new URL("../../../packages/cli/dist/bin.js", import.meta.url));
 

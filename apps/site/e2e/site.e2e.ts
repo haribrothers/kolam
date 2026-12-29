@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test("an unknown preview is a 404", async ({ request }) => {
   const response = await request.get("/preview/not-a-component");

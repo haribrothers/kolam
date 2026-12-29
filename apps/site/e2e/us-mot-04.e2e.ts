@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { motionPresets } from "@kolamui/motion";
 import { tokens } from "@kolamui/tokens";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { motionTokenRows } from "../src/lib/motion-docs";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 async function open(page: Page) {
   await page.goto("/docs/motion");

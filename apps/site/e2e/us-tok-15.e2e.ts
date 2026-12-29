@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { backgroundAlpha, openLooksSample, pageGround } from "./looks-sample";
+import { expect, test } from "./support/test";
 
 test.describe("US-TOK-15 Glass", () => {
   test("overlays are see-through and blurred, with the 2xl radius", async ({ page }) => {

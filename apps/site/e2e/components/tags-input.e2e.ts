@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, type Page, test } from "../support/test";
 
 const tags = (page: Page, field: string) =>
   page

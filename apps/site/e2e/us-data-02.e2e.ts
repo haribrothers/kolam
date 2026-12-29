@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { bodyRows, names, openTable } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-02 Filter rows by text and by facets", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

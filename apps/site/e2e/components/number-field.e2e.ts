@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, test } from "../support/test";
 
 // Number field is Base UI only: with Radix chosen, the Base UI file serves both.
 for (const primitives of ["base-ui", "radix"]) {

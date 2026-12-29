@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "../support/test";
 
 /** Whether an element animates its changes: a transition with some property and duration. */
 const animates = (locator: Locator) =>

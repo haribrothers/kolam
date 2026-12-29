@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const url = "/blocks/hero-sections/hero-02";
 const stage = (page: Page) => page.locator("[data-slot=block-stage]");

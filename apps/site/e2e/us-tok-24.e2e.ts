@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The Type page's stage: the specimen, the 14-row type scale and the real screens, all in the
 // picked fonts through the three variables on the stage, while the site around keeps Geist.

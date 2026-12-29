@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { searchDialog, searchField } from "./support/search";
+import { expect, type Page, test } from "./support/test";
 
 const card = (page: Page, id: string) =>
   page.locator(`[data-testid=theme-card][data-theme-id="${id}"]`);

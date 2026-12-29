@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { stagingToken } from "../playwright.config";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const dataTableLine =
   "Built on TanStack Table 8 (MIT) and TanStack Virtual 3 (MIT). npx kolamui add installs them too: @tanstack/react-table, @tanstack/react-virtual.";

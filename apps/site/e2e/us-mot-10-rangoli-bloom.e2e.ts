@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, toggleReducedMotion } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Page, test } from "./support/test";
 
 /** Rangoli bloom on its page: rings of petals that open round a point once, then hold. */
 

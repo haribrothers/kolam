@@ -1,5 +1,5 @@
-import { expect, type Page, test } from "@playwright/test";
 import { cliReference } from "./support/cli-reference";
+import { expect, type Page, test } from "./support/test";
 
 const reference = cliReference();
 const tabs = (page: Page) => page.getByRole("tablist", { name: "Agent tool" });

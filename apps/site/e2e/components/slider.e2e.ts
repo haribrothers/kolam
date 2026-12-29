@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, test } from "../support/test";
 
 /** The thumb element that holds a slider (Base UI nests the range input inside it). */
 const thumbOf = (slider: Locator) =>

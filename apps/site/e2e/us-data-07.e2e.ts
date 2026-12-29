@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openTable } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-07 Switch between cards and a table on phones", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });

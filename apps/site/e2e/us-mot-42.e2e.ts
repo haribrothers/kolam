@@ -1,10 +1,10 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { componentEffectCards } from "../src/lib/component-effects";
 import { galleryEffectsOn } from "../src/lib/effects-gallery";
 import { type LibraryPageId, libraryFamilyId, libraryPages } from "../src/lib/motion-library";
 import { libraryItems } from "./support/library-rules";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** The component effects this build lists have cards of their own on Interactions. */
 const componentEffects = componentEffectCards(

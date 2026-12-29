@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openLooksSample } from "./looks-sample";
+import { expect, test } from "./support/test";
 
 const ink = "rgb(24, 24, 27)";
 // The ink as a pattern, for the end of a shadow list.

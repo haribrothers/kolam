@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-CLI-20 Learn the five rules on Build on Kolam", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/ripple-lines/controls";
 import { controlsByMode } from "../../../packages/ui/src/ripple-lines/looks";
 import {
@@ -7,6 +6,7 @@ import {
 } from "../../../packages/ui/src/ripple-lines/presets";
 import { apart, lightness, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Page, test } from "./support/test";
 
 testShaderStyles({
   story: "US-MOT-28",

@@ -1,4 +1,3 @@
-import { expect, type Frame, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, openAnimation, pickPreset, showRail } from "./support/animation-playground";
 import {
   flashes,
@@ -10,6 +9,7 @@ import {
 } from "./support/library-rules";
 import { lookAfter, passes, unhurried } from "./support/page-clock";
 import { textContrast } from "./support/quiet";
+import { expect, type Frame, type Locator, type Page, test } from "./support/test";
 
 const address = (item: string) => `/backgrounds/${item}/playground`;
 const views = ["landscape", "map"] as const;

@@ -1,8 +1,8 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { expect, type Page, test } from "@playwright/test";
 import { inlineScripts, type PagePolicies } from "../src/lib/content-security-policy";
 import { openPlayground, previewShows } from "./support/playground";
+import { expect, type Page, test } from "./support/test";
 
 // Every page the build prerendered, as the Worker's policy lists them, plus the pages Next.js
 // renders on request.

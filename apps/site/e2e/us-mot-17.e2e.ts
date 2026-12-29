@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { expectCode, pickStyle, toggleReducedMotion } from "./support/animation-playground";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 const playground = (page: Page) => page.getByTestId("effect-playground");
 const stage = (page: Page) => page.getByTestId("playground-stage");

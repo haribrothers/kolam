@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, type Locator, test } from "../support/test";
 
 const tokenColour = (input: Locator, token: string) =>
   input.evaluate((_el, name) => {

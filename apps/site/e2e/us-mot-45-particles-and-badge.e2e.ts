@@ -1,8 +1,8 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { expectChanged, expectDrawn, pictureOf, stillPicture } from "./support/drawn-stage";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, dragBy, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, type Locator, test } from "./support/test";
 
 /** The particle morph and the badge swing: pointers, keys, scrolling and their still forms. */
 

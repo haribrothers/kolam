@@ -1,5 +1,5 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { example, openTables } from "./support/tables-gallery";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 // The data galleries serve each card as a static preview (or a placeholder of its size) and make
 // it live only near the window, so the pages stay light and interactive quickly. These checks

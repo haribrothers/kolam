@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { example, livePreview, openTables } from "./support/tables-gallery";
+import { expect, test } from "./support/test";
 
 const order = [
   "table-basic",

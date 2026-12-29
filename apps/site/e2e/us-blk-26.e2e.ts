@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-26 One-time code form", () => {
   test("fills every cell from a paste and moves on to Verify", async ({ page, context }) => {

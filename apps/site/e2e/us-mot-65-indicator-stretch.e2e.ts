@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The Tabs and SegmentedControl indicator stretches toward the new choice: its leading edge sets
 // off first and lands first, the trailing edge follows, and both land together at the end of

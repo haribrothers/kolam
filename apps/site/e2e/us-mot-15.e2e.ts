@@ -1,5 +1,5 @@
 import { motionSchemes, tokens } from "@kolamui/tokens";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 // The Motion docs list the five motion schemes from the token data. Play opens the real dialog
 // in the stage beside the table with that scheme's tokens set on the stage, so it opens with the

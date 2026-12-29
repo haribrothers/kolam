@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { gridOf, openBlock } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-18 Icon features with a stats row", () => {
   test("stacks the features and makes the stats 2 × 2 under 768 px", async ({ page }) => {

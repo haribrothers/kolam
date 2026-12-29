@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "../support/test";
 
 /** The field as it reads on screen: "09 : 30 AM" or "09 : 30". */
 async function shown(page: Page, label: string): Promise<string> {

@@ -1,4 +1,4 @@
-import { expect, type Locator, test } from "@playwright/test";
+import { expect, type Locator, test } from "../support/test";
 
 const rect = (locator: Locator) =>
   locator.evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);

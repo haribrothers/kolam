@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
 import {
@@ -9,6 +8,7 @@ import {
   stageScroll,
   withoutTimelines,
 } from "./support/stage-scroll";
+import { expect, type Page, test } from "./support/test";
 
 /** The progress line, sticky reveal, scroll cards and horizontal scroll, scrolled in a preview. */
 

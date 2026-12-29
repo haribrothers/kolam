@@ -1,4 +1,3 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/monsoon-bolt/controls";
 import { monsoonBoltPresets } from "../../../packages/ui/src/monsoon-bolt/presets";
 import { flashes, libraryViewport, openTogether } from "./support/library-rules";
@@ -14,6 +13,7 @@ import {
   settled,
 } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, test } from "./support/test";
 
 const item = "monsoon-bolt";
 

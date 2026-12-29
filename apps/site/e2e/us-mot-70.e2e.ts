@@ -1,4 +1,3 @@
-import { expect, test } from "@playwright/test";
 import { openAnimation, pickPreset } from "./support/animation-playground";
 import { flashes, libraryViewport, openTogether, setHidden } from "./support/library-rules";
 import {
@@ -12,6 +11,7 @@ import {
   speedOf,
 } from "./support/patches";
 import { textContrast } from "./support/quiet";
+import { expect, test } from "./support/test";
 
 const playground = "/backgrounds/zari-bands/playground";
 const presets = ["temple-silk", "wedding-zari", "satin", "copper", "moonlit"] as const;

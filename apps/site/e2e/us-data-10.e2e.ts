@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { openCharts, ticks, xTicks } from "./support/data-blocks";
+import { expect, type Locator, test } from "./support/test";
 
 const revenueChart = (block: Locator) => block.getByRole("img", { name: /^Revenue by month/ });
 const headline = (block: Locator) =>

@@ -1,6 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
 import { openAnimation, toggleReducedMotion } from "./support/animation-playground";
 import { speedWhilePlaying } from "./support/speed";
+import { expect, type Page, test } from "./support/test";
 
 /** Petal burst, hold to confirm and swipe actions on their pages. */
 

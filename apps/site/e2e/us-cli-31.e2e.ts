@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 test.describe("US-CLI-31 Point non-MCP tools to Markdown docs", () => {
   test.use({ viewport: { width: 1280, height: 900 } });

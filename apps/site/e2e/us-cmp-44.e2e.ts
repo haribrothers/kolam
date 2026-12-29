@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 const customise = (page: Page) => page.getByTestId("customise-button");
 const sheet = (page: Page) => page.getByRole("dialog", { name: "Customise" });

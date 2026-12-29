@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, test } from "./support/test";
 
 /** Every card scrolled past once so its chart has drawn, then back to the top, held still. */
 async function drawn(page: Page) {

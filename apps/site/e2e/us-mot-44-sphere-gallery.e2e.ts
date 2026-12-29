@@ -1,8 +1,8 @@
-import { expect, test } from "@playwright/test";
 import { openAnimation } from "./support/animation-playground";
 import { countDraws, drawsInFrames, sceneReady, setTabHidden, withoutWebGL } from "./support/scene";
 import { speedWhilePlaying } from "./support/speed";
 import { boxOf, dragBy, expectFingerScrollsPage, inStage } from "./support/stage-scroll";
+import { expect, test } from "./support/test";
 
 /** The sphere gallery: looking round the dome, the dialog, and the ball that lands on a link. */
 

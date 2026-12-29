@@ -1,4 +1,4 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "../support/test";
 
 const scrollTop = (page: Page) =>
   page.getByTestId("releases").evaluate((el) => (el as HTMLElement).scrollTop);

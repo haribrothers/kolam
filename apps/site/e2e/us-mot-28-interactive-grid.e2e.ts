@@ -1,4 +1,3 @@
-import { expect, type Locator, type Page, test } from "@playwright/test";
 import { controls } from "../../../packages/ui/src/interactive-grid/controls";
 import { controlsByCell, controlsByEffect } from "../../../packages/ui/src/interactive-grid/looks";
 import {
@@ -9,6 +8,7 @@ import { groupsOf, libraryViewport, openTogether, perPage } from "./support/libr
 import { lookAfter } from "./support/page-clock";
 import { apart, drawing, lightness, onStage, patches, settled } from "./support/patches";
 import { openAlone, testShaderStyles } from "./support/shader-styles";
+import { expect, type Locator, type Page, test } from "./support/test";
 
 /** Each effect's own cell, and the controls that show only with another one. */
 const cells = { light: "square", ripple: "square", turn: "line", spring: "dot" };

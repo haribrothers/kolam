@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { floatingLabelTests, leave } from "../support/floating-label";
+import { expect, test } from "../support/test";
 
 // Combobox is Base UI only; with Radix picked, the preview renders the same Base UI file.
 for (const primitives of ["base-ui", "radix"] as const) {

@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openSearch, searchField } from "./support/search";
+import { expect, test } from "./support/test";
 
 const chips = (dialog: import("@playwright/test").Locator) =>
   dialog.getByRole("group", { name: "Search in" }).getByRole("button");

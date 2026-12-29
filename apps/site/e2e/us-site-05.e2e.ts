@@ -1,4 +1,3 @@
-import { expect, type Page, test } from "@playwright/test";
 import {
   holdAt,
   hydrated,
@@ -7,6 +6,7 @@ import {
   setTabHidden,
   styleOf,
 } from "./support/home-motion";
+import { expect, type Page, test } from "./support/test";
 
 const section = (page: Page) => page.locator("section[aria-labelledby=why-title]");
 const cell = (page: Page, id: string) => section(page).locator(`[data-cell=${id}]`);

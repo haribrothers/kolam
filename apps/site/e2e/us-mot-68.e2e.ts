@@ -1,5 +1,4 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, type Page, test } from "@playwright/test";
 import {
   expectCode,
   onCode,
@@ -8,6 +7,7 @@ import {
   pickStyle,
   showRail,
 } from "./support/animation-playground";
+import { expect, type Page, test } from "./support/test";
 
 /** One item of each kind, with a setting that its address holds. */
 const items = [

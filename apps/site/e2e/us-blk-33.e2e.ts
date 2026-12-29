@@ -1,5 +1,5 @@
-import { expect, type Locator, test } from "@playwright/test";
 import { gridOf, openBlock, place } from "./support/block-preview";
+import { expect, type Locator, test } from "./support/test";
 
 const lines = (block: Locator) => block.locator("[data-slot=chart] path.recharts-area-curve");
 const cssOf = (found: Locator, name: string) =>

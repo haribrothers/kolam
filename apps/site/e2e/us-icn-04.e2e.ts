@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./support/test";
 
 const choices = [
   ["Lucide (default)", "Clean 2 px strokes. Matches Kolam’s look out of the box."],

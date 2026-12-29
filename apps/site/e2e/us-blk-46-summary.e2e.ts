@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openBlock, place } from "./support/block-preview";
+import { expect, test } from "./support/test";
 
 test.describe("US-BLK-46 Order summary", () => {
   test("keeps the summary in view while a long form scrolls on a desktop", async ({ page }) => {

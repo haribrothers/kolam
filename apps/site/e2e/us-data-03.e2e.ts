@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
 import { openTable } from "./support/data-blocks";
+import { expect, test } from "./support/test";
 
 test.describe("US-DATA-03 Select rows and act on them together", () => {
   test.use({ viewport: { width: 1440, height: 900 } });

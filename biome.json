@@ -65,6 +65,23 @@
   },
   "overrides": [
     {
+      "includes": ["apps/site/e2e/**/*.e2e.ts", "apps/site/e2e/**/*.a11y.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@playwright/test": "Import from support/test: its pages wait until they answer."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": ["scripts/**", "skills/**/evals/**"],
       "linter": {
         "rules": {
