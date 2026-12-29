@@ -38,6 +38,12 @@ export async function ready(page: Page): Promise<void> {
         observer.observe(document.documentElement);
       });
     await frame();
+    // A new task, as an observer made while another reports has to wait, which Safari calls an error.
+    await new Promise((resolve) => {
+      const { port1, port2 } = new MessageChannel();
+      port1.onmessage = resolve;
+      port2.postMessage(null);
+    });
     await frame();
   });
 }
