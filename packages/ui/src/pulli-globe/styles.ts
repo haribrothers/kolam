@@ -5,7 +5,7 @@ import type { ColorToken, CssColor } from "../../system/color";
 export const pulliGlobeStyles = tv({
   slots: {
     root: "relative isolate flex h-140 w-full flex-col items-center gap-4",
-    stage: "relative min-h-48 w-full flex-1 overflow-hidden",
+    stage: "relative min-h-48 w-full flex-1 select-none overflow-hidden",
     // The 3D drawing, and the still picture that stands in for it.
     layer: "absolute inset-0",
     still: "absolute inset-0 size-full",

@@ -7,7 +7,7 @@ export const glowCardStyles = tv({
     root: "group/glow relative isolate overflow-hidden rounded-card border border-border bg-surface",
     layer:
       "pointer-events-none absolute inset-0 -z-10 transition-opacity duration-(--duration-slow) ease-standard",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
   },
   variants: {
     light: {

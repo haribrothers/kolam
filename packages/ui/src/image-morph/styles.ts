@@ -17,7 +17,7 @@ export const imageMorphStyles = tv({
       "min-w-0 max-w-[48%] flex-1 text-balance font-bold leading-none tracking-tight [font-size:calc(var(--morph-title)*clamp(2rem,7cqw,6rem))]",
     picture: "aspect-square h-(--morph-picture) w-auto rounded-card object-cover",
     layer: "pointer-events-none absolute inset-0 z-1",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     scrim: "pointer-events-none absolute inset-0 z-1 bg-linear-to-t from-background to-transparent",
     caption:
       "pointer-events-none absolute inset-x-0 bottom-0 z-1 p-4 pe-40 font-semibold text-foreground text-lg",

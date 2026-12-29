@@ -24,7 +24,7 @@ export const pulliFieldStyles = tv({
       "grid-cols-[repeat(var(--k-columns),minmax(0,1fr))] grid-rows-[repeat(var(--k-rows),minmax(0,1fr))]",
     ],
     layer: "pointer-events-none absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     still: "absolute inset-0",
     dot: [
       "block bg-[color:var(--k-dot,var(--faint-foreground))] opacity-(--k-quiet,1)",

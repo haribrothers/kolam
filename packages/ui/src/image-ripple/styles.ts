@@ -11,7 +11,7 @@ export const imageRippleStyles = tv({
       "block size-full object-cover [[data-ripple-style=turbulence][data-rippling]>&]:opacity-0",
     text: "flex size-full items-center justify-center whitespace-nowrap text-center font-bold text-7xl tracking-tight group-data-[rippling]/ripple:opacity-0",
     layer: "pointer-events-none absolute inset-0",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
   },
 });
 

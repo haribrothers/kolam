@@ -6,7 +6,7 @@ export const starKolamStyles = tv({
   slots: {
     root: "relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
   },
 });
 

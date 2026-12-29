@@ -9,7 +9,7 @@ export const pulliRevealStyles = tv({
     // The image the reveal ends on. Without a drawing it takes the first one's place at once.
     swap: "absolute inset-0 block size-full object-cover data-[waiting]:opacity-0",
     canvas:
-      "pointer-events-none absolute inset-0 block size-full opacity-0 transition-opacity duration-(--duration-slow) ease-(--ease-standard) data-[drawn]:opacity-100 motion-reduce:transition-none",
+      "select-none pointer-events-none absolute inset-0 block size-full opacity-0 transition-opacity duration-(--duration-slow) ease-(--ease-standard) data-[drawn]:opacity-100 motion-reduce:transition-none",
     chip: "pointer-events-none absolute start-3 bottom-3 flex items-center gap-2 rounded-badge bg-background px-2.5 py-1 font-medium text-foreground text-xs opacity-0 transition-opacity duration-(--duration-slow) ease-(--ease-standard) data-[shown]:opacity-100",
     light:
       "size-1.5 rounded-full bg-muted-foreground transition-colors duration-(--duration-slow) data-[stage=ready]:bg-success data-[stage=rendering]:bg-accent",

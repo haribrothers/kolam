@@ -6,7 +6,7 @@ export const zariBandsStyles = tv({
   slots: {
     root: "relative isolate overflow-hidden",
     layer: "pointer-events-none! absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     fallback: "absolute inset-0 overflow-hidden [container-type:size]",
     cloth: "absolute top-1/2 left-1/2 flex w-[150cqmax] flex-col",
     band: "w-full shrink-0",
