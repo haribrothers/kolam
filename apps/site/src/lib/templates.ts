@@ -67,6 +67,12 @@ const starter = (
   };
 };
 
+/**
+ * Whether the gallery lists the starters. They stay out of the public preview: turn this on once
+ * their repositories on GitHub hold the current release.
+ */
+export const startersShown: boolean = false;
+
 /** The starters, by their folder in the repository's `templates/`. */
 export const starterCards: readonly StarterCard[] = [
   starter(
@@ -98,11 +104,14 @@ const place = (category: TemplateCategory) =>
   templateCategories.findIndex((entry) => entry.id === category);
 
 /**
- * The gallery's cards: the starters, then the templates of the registry this build serves by
- * category and name. The public registry holds no internal items, so production lists only
- * templates that install.
+ * The gallery's cards: the starters once they are shown, then the templates of the registry this
+ * build serves by category and name. The public registry holds no internal items, so production
+ * lists only templates that install.
  */
-export function galleryTemplates(items: readonly RegistryItem[]): TemplatesCard[] {
+export function galleryTemplates(
+  items: readonly RegistryItem[],
+  starters: boolean = startersShown,
+): TemplatesCard[] {
   const templates = templateItems(items).map((item): TemplateCard => {
     const category = templateCategories.find((entry) => entry.id === item.meta?.category)?.id;
     if (!category || category === "starters") {
@@ -123,7 +132,7 @@ export function galleryTemplates(items: readonly RegistryItem[]): TemplatesCard[
   templates.sort(
     (a, b) => place(a.category) - place(b.category) || a.title.localeCompare(b.title, "en"),
   );
-  return [...starterCards, ...templates];
+  return starters ? [...starterCards, ...templates] : templates;
 }
 
 /** "All" and each category that has a card. */

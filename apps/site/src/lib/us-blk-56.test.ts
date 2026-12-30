@@ -33,14 +33,7 @@ const ids = (items: RegistryItem[]) => galleryTemplates(items).map((card) => car
 
 describe("US-BLK-52 Browse and filter templates", () => {
   it("lists the templates of the registry by category, and nothing of another kind", () => {
-    expect(ids(production)).toEqual([
-      "next-app",
-      "vite-app",
-      "dashboard",
-      "store",
-      "agent-chat",
-      "landing",
-    ]);
+    expect(ids(production)).toEqual(["dashboard", "store", "agent-chat", "landing"]);
   });
 
   it("shows one category's templates, and reads the category from the address", () => {
@@ -70,7 +63,6 @@ describe("US-BLK-56 Hide templates whose kits have not shipped", () => {
   it("has a chip only for a category with a template", () => {
     expect(templateChips(galleryTemplates(production)).map((chip) => chip.label)).toEqual([
       "All",
-      "Starters",
       "Dashboards",
       "Commerce",
       "Communication",
@@ -86,16 +78,20 @@ describe("US-BLK-56 Hide templates whose kits have not shipped", () => {
   });
 
   it("leaves out a deprecated template", () => {
-    expect(ids([item("old", "content", { status: "deprecated" })])).toEqual([
-      "next-app",
-      "vite-app",
-    ]);
+    expect(ids([item("old", "content", { status: "deprecated" })])).toEqual([]);
   });
 });
 
 describe("US-BLK-57 Start from a starter template on GitHub", () => {
+  it("keeps the starters out of the gallery and its chips until they are turned on", () => {
+    expect(filterTemplates(galleryTemplates(production), "starters")).toEqual([]);
+    expect(templateChips(galleryTemplates(production, true)).map((chip) => chip.label)).toContain(
+      "Starters",
+    );
+  });
+
   it("puts the two starters first, with their clone commands and repositories", () => {
-    const starters = filterTemplates(galleryTemplates(production), "starters");
+    const starters = filterTemplates(galleryTemplates(production, true), "starters");
     expect(starters.map((card) => card.title)).toEqual([
       "Starter · Next.js",
       "Starter · Vite + React Router",

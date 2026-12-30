@@ -36,10 +36,11 @@ function useFilter(): [TemplateFilter, (filter: TemplateFilter) => void] {
   ];
 }
 
-/** The starters whose repository still has the release before this one. */
-function useStartersBehind(): readonly string[] {
+/** The starters whose repository still has the release before this one. Asks only when one is listed. */
+function useStartersBehind(listed: boolean): readonly string[] {
   const [behind, setBehind] = useState<readonly string[]>([]);
   useEffect(() => {
+    if (!listed) return;
     const leaving = new AbortController();
     fetch("/templates/starters.json", { signal: leaving.signal })
       .then((response) => response.json())
@@ -47,7 +48,7 @@ function useStartersBehind(): readonly string[] {
       // Without an answer there is nothing to say.
       .catch(() => {});
     return () => leaving.abort();
-  }, []);
+  }, [listed]);
   return behind;
 }
 
@@ -119,10 +120,11 @@ function Gallery({
 
 function GalleryFromUrl({ cards }: { cards: readonly TemplatesCard[] }) {
   const [filter, change] = useFilter();
-  return <Gallery cards={cards} filter={filter} onChange={change} behind={useStartersBehind()} />;
+  const behind = useStartersBehind(cards.some((card) => card.kind === "starter"));
+  return <Gallery cards={cards} filter={filter} onChange={change} behind={behind} />;
 }
 
-/** The starters and templates as cards, narrowed to one category by the chips above them. */
+/** The gallery's cards, narrowed to one category by the chips above them. */
 export function TemplatesBrowser({ cards }: { cards: readonly TemplatesCard[] }) {
   return (
     <Suspense fallback={<Gallery cards={cards} filter="all" />}>
