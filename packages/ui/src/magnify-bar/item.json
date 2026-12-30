@@ -1,7 +1,7 @@
 {
   "name": "magnify-bar",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Magnify bar",
   "summary": "A bar of icons that grow toward the pointer while their neighbours make room, with labels, badges and a hop when one starts something. Items without icons become a list of links whose rows slide out as you near them.",

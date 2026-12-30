@@ -1,7 +1,7 @@
 {
   "name": "chart-area-default",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Area chart",
   "summary": "Monthly recurring revenue as an area chart with the latest month marked, a takeaway and its period, and a table view. Ships with fictional sample data.",

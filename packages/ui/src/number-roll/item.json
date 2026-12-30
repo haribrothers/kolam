@@ -1,7 +1,7 @@
 {
   "name": "number-roll",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Number roll",
   "summary": "A number whose digits roll to each new value over 600 ms, in tabular figures, and announce the final value once. It jumps straight to the value with reduced motion.",

@@ -1,0 +1,26 @@
+{
+  "name": "ai-queue",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "To-do queue",
+  "summary": "The agent's to-do list: what is left with the one in hand in medium weight, then the done items folded and struck through.",
+  "status": "preview",
+  "uses": [
+    "checkbox",
+    "collapsible"
+  ],
+  "files": [
+    {
+      "path": "ai-queue.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useId } from \"react\";\nimport { Checkbox } from \"@/components/ui/checkbox\";\nimport { Collapsible, CollapsibleContent, CollapsibleTrigger } from \"@/components/ui/collapsible\";\nimport { type QueueItem, queueSample } from \"./sample-data\";\n\nexport type { QueueItem } from \"./sample-data\";\n\nexport interface AiQueueProps {\n  items?: QueueItem[];\n  /** The item being worked on now, in medium weight. */\n  currentId?: string;\n  /** Lets the person tick items; without it the boxes are read only. */\n  onToggle?: (id: string, done: boolean) => void;\n  className?: string;\n}\n\n/**\n * The agent's to-do list: what is left, with the one in hand in medium weight, then what is done,\n * folded and struck through. Without `onToggle` every box is read only.\n */\nexport function AiQueue({\n  items = queueSample.items,\n  currentId = items === queueSample.items ? queueSample.currentId : undefined,\n  onToggle,\n  className,\n}: AiQueueProps) {\n  const headingId = useId();\n  const open = items.filter((item) => !item.done);\n  const done = items.filter((item) => item.done);\n  const row = (item: QueueItem) => (\n    <li key={item.id} className=\"flex min-h-8 items-center\">\n      <Checkbox\n        checked={item.done}\n        onCheckedChange={onToggle ? (next) => onToggle(item.id, next) : undefined}\n        aria-readonly={onToggle ? undefined : true}\n        aria-current={item.id === currentId ? \"step\" : undefined}\n        label={\n          <span\n            className={\n              item.done\n                ? \"text-muted-foreground line-through decoration-muted-foreground\"\n                : item.id === currentId\n                  ? \"font-medium text-foreground\"\n                  : \"text-foreground\"\n            }\n          >\n            {item.title}\n          </span>\n        }\n        className={onToggle ? undefined : \"[&_button]:cursor-default\"}\n      />\n    </li>\n  );\n  return (\n    <section\n      data-slot=\"ai-queue\"\n      aria-labelledby={headingId}\n      className={`flex min-w-0 flex-col gap-2 rounded-card border border-border bg-surface p-4 ${className ?? \"\"}`}\n    >\n      <header className=\"flex items-baseline justify-between gap-3\">\n        <h2 id={headingId} className=\"font-semibold text-foreground text-sm\">\n          To do\n        </h2>\n        <span className=\"text-muted-foreground text-xs tabular-nums\">\n          <bdi>{open.length} left</bdi>\n        </span>\n      </header>\n      {open.length > 0 ? (\n        <ul aria-label=\"Left to do\" className=\"flex flex-col\">\n          {open.map(row)}\n        </ul>\n      ) : (\n        <p className=\"py-1 text-muted-foreground text-sm\">Nothing left to do.</p>\n      )}\n      {done.length > 0 ? (\n        <Collapsible className=\"border-border border-t pt-2\">\n          <CollapsibleTrigger className=\"-ms-1.5 min-h-7 w-fit justify-start gap-1.5 px-1.5 font-normal text-muted-foreground text-xs hover:text-foreground\">\n            Done · {done.length}\n          </CollapsibleTrigger>\n          <CollapsibleContent>\n            <ul aria-label=\"Done\" className=\"flex flex-col\">\n              {done.map(row)}\n            </ul>\n          </CollapsibleContent>\n        </Collapsible>\n      ) : null}\n    </section>\n  );\n}\n",
+      "sha256": "sha256-+n1eCD890mAxWqbv3BjNdo2wXfEI6raRCqVAOTFvdB4="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface QueueItem {\n  id: string;\n  title: string;\n  done: boolean;\n}\n\n/** What the block shows for each prop it doesn't get. */\nexport const queueSample = {\n  items: [\n    { id: \"q1\", title: \"Read the seat pricing spec\", done: true },\n    { id: \"q2\", title: \"Add seats to the plan schema\", done: true },\n    { id: \"q3\", title: \"Update checkout to charge per seat\", done: false },\n    { id: \"q4\", title: \"Prorate seats added mid-month\", done: false },\n    { id: \"q5\", title: \"Write tests for yearly billing\", done: false },\n  ] satisfies QueueItem[],\n  currentId: \"q3\",\n};\n",
+      "sha256": "sha256-YgHmZDqNXyAM70+pEHhux3j1FTgtgP/bhPJDla3IJdw="
+    }
+  ]
+}

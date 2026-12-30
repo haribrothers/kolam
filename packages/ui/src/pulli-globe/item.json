@@ -1,7 +1,7 @@
 {
   "name": "pulli-globe",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli globe",
   "summary": "A globe whose land is drawn in even pulli dots. It turns slowly, arcs rise from point to point one after another, and a point shows its name when it is pointed at. It turns with a drag, the arrow keys and two buttons.",

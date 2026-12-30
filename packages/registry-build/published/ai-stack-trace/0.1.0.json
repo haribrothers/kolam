@@ -1,0 +1,29 @@
+{
+  "name": "ai-stack-trace",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Stack trace",
+  "summary": "An error in words first, then the app's own frames with the first one tinted, the node_modules frames folded, \"Copy trace\" and a way to ask for a fix.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "code-block",
+    "collapsible",
+    "copy-button",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "ai-stack-trace.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Button } from \"@/components/ui/button\";\nimport { CodeBlock } from \"@/components/ui/code-block\";\nimport { Collapsible, CollapsibleContent, CollapsibleTrigger } from \"@/components/ui/collapsible\";\nimport { CopyButton } from \"@/components/ui/copy-button\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { type StackFrame, stackTraceSample } from \"./sample-data\";\n\nexport type { StackFrame } from \"./sample-data\";\n\nexport interface AiStackTraceProps {\n  /** The error as it was thrown, such as \"TypeError: Cannot read properties of undefined\". */\n  error?: string;\n  frames?: StackFrame[];\n  /** Shows \"Ask the assistant to fix it\". */\n  onAskFix?: () => void;\n  className?: string;\n}\n\nconst frameLine = (frame: StackFrame) =>\n  `at ${frame.fn} (${frame.file}:${frame.line}:${frame.column})`;\n\n/**\n * An error the agent hit, in words first, then where: the app's own frames in a code block with\n * the first one tinted, and the frames from node_modules and the runtime folded under one line.\n */\nexport function AiStackTrace({\n  error = stackTraceSample.error,\n  frames = stackTraceSample.frames,\n  onAskFix,\n  className,\n}: AiStackTraceProps) {\n  const own = frames.filter((frame) => frame.own);\n  const other = frames.filter((frame) => !frame.own);\n  const where = own[0]?.fn;\n  const trace = [error, ...frames.map((frame) => `    ${frameLine(frame)}`)].join(\"\\n\");\n  return (\n    <section\n      data-slot=\"ai-stack-trace\"\n      aria-label=\"Error\"\n      className={`flex min-w-0 flex-col gap-3 rounded-card border border-border bg-surface p-4 ${className ?? \"\"}`}\n    >\n      <header className=\"flex items-start gap-2.5\">\n        <Icon name=\"alert-circle\" className=\"mt-0.5 shrink-0 text-danger-text\" />\n        <div className=\"flex min-w-0 flex-col gap-0.5\">\n          <h2 className=\"break-words font-medium font-mono text-danger-text text-sm leading-snug\">\n            {error}\n          </h2>\n          <p className=\"text-muted-foreground text-xs\">\n            <bdi>\n              {where ? `In ${where} · ` : \"\"}\n              {own.length} of {frames.length} frames from your code\n            </bdi>\n          </p>\n        </div>\n      </header>\n      {own.length > 0 ? (\n        <CodeBlock\n          code={own.map(frameLine).join(\"\\n\")}\n          size=\"sm\"\n          highlight={[1]}\n          collapseAfter={false}\n        />\n      ) : null}\n      {other.length > 0 ? (\n        <Collapsible>\n          <CollapsibleTrigger className=\"-ms-1.5 min-h-7 w-fit justify-start gap-1.5 px-1.5 font-normal text-muted-foreground text-xs hover:text-foreground\">\n            <bdi>\n              {other.length} more {other.length === 1 ? \"frame\" : \"frames\"} in node_modules\n            </bdi>\n          </CollapsibleTrigger>\n          <CollapsibleContent>\n            <CodeBlock code={other.map(frameLine).join(\"\\n\")} size=\"sm\" collapseAfter={false} />\n          </CollapsibleContent>\n        </Collapsible>\n      ) : null}\n      <div className=\"flex flex-wrap gap-2\">\n        <CopyButton value={trace} label=\"Copy trace\" size=\"sm\" />\n        {onAskFix ? (\n          <Button\n            variant=\"outline\"\n            size=\"sm\"\n            startIcon={<Icon name=\"sparkles\" />}\n            onClick={onAskFix}\n          >\n            Ask the assistant to fix it\n          </Button>\n        ) : null}\n      </div>\n    </section>\n  );\n}\n",
+      "sha256": "sha256-ryZ/7uyTUQ5Yur4O701kVteRZCvL51VBjTBz/pDpuMg="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface StackFrame {\n  /** The function, such as \"createInvoice\". */\n  fn: string;\n  file: string;\n  line: number;\n  column: number;\n  /** True for the app's own code; false for node_modules and the runtime. */\n  own: boolean;\n}\n\n/** What the block shows for each prop it doesn't get. */\nexport const stackTraceSample = {\n  error: \"TypeError: Cannot read properties of undefined (reading 'seats')\",\n  frames: [\n    { fn: \"create_invoice\", file: \"src/billing/invoice.ts\", line: 42, column: 31, own: true },\n    { fn: \"chargeCheckout\", file: \"src/billing/checkout.ts\", line: 18, column: 9, own: true },\n    {\n      fn: \"Layer.handle\",\n      file: \"node_modules/router/lib/layer.js\",\n      line: 152,\n      column: 17,\n      own: false,\n    },\n    { fn: \"next\", file: \"node_modules/router/lib/route.js\", line: 157, column: 13, own: false },\n    {\n      fn: \"Route.dispatch\",\n      file: \"node_modules/router/lib/route.js\",\n      line: 117,\n      column: 3,\n      own: false,\n    },\n    { fn: \"handle\", file: \"node_modules/router/index.js\", line: 435, column: 11, own: false },\n    { fn: \"trimPrefix\", file: \"node_modules/router/index.js\", line: 328, column: 13, own: false },\n    {\n      fn: \"processParams\",\n      file: \"node_modules/router/index.js\",\n      line: 582,\n      column: 12,\n      own: false,\n    },\n    {\n      fn: \"process.processTicksAndRejections\",\n      file: \"node:internal/process/task_queues\",\n      line: 95,\n      column: 5,\n      own: false,\n    },\n  ] satisfies StackFrame[],\n};\n",
+      "sha256": "sha256-WD6ieZv0slO0gc6Zr57AyDxvw9D8gg+DcFXfZNxuVUc="
+    }
+  ]
+}

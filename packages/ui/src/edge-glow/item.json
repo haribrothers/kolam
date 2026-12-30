@@ -1,7 +1,7 @@
 {
   "name": "edge-glow",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Edge glow",
   "summary": "Cards whose borders light up nearest the pointer. Turn group on and one light crosses the whole grid, border to border; a click sends a ring of light out to the neighbours. The light can follow an SVG outline, and artwork in the card plays while you are on it.",

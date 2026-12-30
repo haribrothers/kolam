@@ -1,0 +1,27 @@
+{
+  "name": "ai-checkpoint",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Checkpoint",
+  "summary": "A point in the thread to go back to, with \"Restore\" that asks first and says which files go back and which messages stay.",
+  "status": "preview",
+  "uses": [
+    "alert-dialog",
+    "icon",
+    "marker"
+  ],
+  "files": [
+    {
+      "path": "ai-checkpoint.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport {\n  AlertDialog,\n  AlertDialogAction,\n  AlertDialogCancel,\n  AlertDialogContent,\n  AlertDialogDescription,\n  AlertDialogFooter,\n  AlertDialogHeader,\n  AlertDialogTitle,\n  AlertDialogTrigger,\n} from \"@/components/ui/alert-dialog\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { Marker } from \"@/components/ui/marker\";\nimport { checkpointSample } from \"./sample-data\";\n\nexport interface AiCheckpointProps {\n  id?: string;\n  /** What the checkpoint is before, such as \"before 3 files changed\". */\n  label?: string;\n  /** What restoring changes, shown in the dialog that asks first. */\n  description?: string;\n  /** Called with the id once the person confirms. Without it there is no \"Restore\". */\n  onRestore?: (id: string) => void;\n  className?: string;\n}\n\n/**\n * A point in the thread to go back to: a \"Checkpoint\" line with a flag and \"Restore\", which asks\n * first and says what restoring changes. Cancel closes the dialog and focus goes back to \"Restore\".\n */\nexport function AiCheckpoint({\n  id = checkpointSample.id,\n  label = checkpointSample.label,\n  description = checkpointSample.description,\n  onRestore,\n  className,\n}: AiCheckpointProps) {\n  const restore = onRestore ? (\n    <AlertDialog onConfirm={() => onRestore(id)}>\n      <AlertDialogTrigger\n        variant=\"ghost\"\n        size=\"sm\"\n        className=\"h-7 shrink-0 gap-1.5 px-2 text-muted-foreground text-xs hover:text-foreground\"\n      >\n        <Icon name=\"rotate-ccw\" size=\"sm\" />\n        Restore\n      </AlertDialogTrigger>\n      <AlertDialogContent>\n        <AlertDialogHeader>\n          <AlertDialogTitle>Restore this checkpoint?</AlertDialogTitle>\n          <AlertDialogDescription>{description}</AlertDialogDescription>\n        </AlertDialogHeader>\n        <AlertDialogFooter>\n          <AlertDialogCancel />\n          <AlertDialogAction>Restore files</AlertDialogAction>\n        </AlertDialogFooter>\n      </AlertDialogContent>\n    </AlertDialog>\n  ) : undefined;\n  return (\n    <div data-slot=\"ai-checkpoint\" className={`min-w-0 ${className ?? \"\"}`}>\n      <Marker\n        variant=\"separator\"\n        icon={<Icon name=\"flag\" />}\n        label={`Checkpoint · ${label}`}\n        action={restore}\n      />\n    </div>\n  );\n}\n",
+      "sha256": "sha256-qDCR5EAS9c7rjcBgLSzBaWRUWlwGXW67Ka2E2p3JJsA="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\n/** What the block shows for each prop it doesn't get. */\nexport const checkpointSample = {\n  id: \"cp-before-pricing\",\n  label: \"before 3 files changed\",\n  description:\n    \"pricing.tsx, plans.ts and copy.json go back to how they were. The 4 messages after it are kept.\",\n};\n",
+      "sha256": "sha256-Evs/8IImA6zKmPpRTslpIHQ8RQt1v1lfkXvyAqRGDe0="
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "ember-field",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Ember field",
   "summary": "Glowing colour behind the content in four styles: two broad neon ribbons that wind through each other, wet paint in one whirl, blocky shapes on an old curved screen, and slow glowing pools. Any of them can go on the old screen. Drawn with WebGL2, with only the style shown loaded.",

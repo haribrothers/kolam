@@ -1,7 +1,7 @@
 {
   "name": "text-decode",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text decode",
   "summary": "Text whose letters pass through other glyphs and land one after another: cycling, rolling, turning, fading, shifting in bands or tuning in from strips of static, with eight ready-made looks.",

@@ -1,7 +1,7 @@
 {
   "name": "table-inline-editing",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Inline editing",
   "summary": "Double-click or press Enter on a cell to edit it in place. Text, number and select cells; changes wait in a save bar until you save.",

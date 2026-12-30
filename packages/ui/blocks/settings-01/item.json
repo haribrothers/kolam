@@ -1,7 +1,7 @@
 {
   "name": "settings-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Appearance settings",
   "summary": "A settings page with its own sidebar: light, dark or system theme, an accent colour, density and reduced motion, each applied to the whole app at once and kept on the device.",

@@ -1,0 +1,29 @@
+{
+  "name": "chart-radial-progress",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Radial progress chart",
+  "summary": "Seats used against the plan's limit as a ring filled to its share on a muted track, with the share and the count in the centre. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-radial-progress.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { RadialChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { seatsUsed } from \"./data\";\n\nconst count = new Intl.NumberFormat(\"en-US\");\n\n/** Seats used against the plan's limit as a ring with the share in the centre. */\nexport function ChartRadialProgress({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Radial · progress</CardTitle>\n        <CardDescription>Seats used against the plan's limit.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Radial · progress\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <RadialChart\n          data={seatsUsed}\n          title=\"Seats used\"\n          description=\"Seats used: 180 of 250, 72%\"\n          totalLabel=\"180 of 250 seats\"\n          formatValue={(value) => count.format(value)}\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          70 seats left on Business <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">Workspace: Lumen</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-7ereSQY9NBgdC55Kc8sVyTuT5RCGdwIgtc7v2JS9OEc="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Seats used against the plan's limit. */\nexport const seatsUsed = [{ name: \"Seats used\", value: 180, max: 250 }];\n",
+      "sha256": "sha256-xgHlqQzWsVdbTVf64h1qabNyngfVL0Y0s1Jmo9/v3ps="
+    }
+  ]
+}

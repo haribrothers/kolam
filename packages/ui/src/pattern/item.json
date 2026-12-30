@@ -1,7 +1,7 @@
 {
   "name": "pattern",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pattern",
   "summary": "A still pattern behind a hero or a section: staggered pulli dots, dots in rows, a grid, the loops of a kolam or hexagons, in a faint theme colour. Fade it out at the edges, and mark your text to keep it readable.",

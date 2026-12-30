@@ -1,7 +1,7 @@
 {
   "name": "zari-bands",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Zari bands",
   "summary": "Wide glossy bands, side by side like strips of zari cloth, that ripple and catch the light. Drawn with WebGL2.",

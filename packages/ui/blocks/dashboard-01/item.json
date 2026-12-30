@@ -1,7 +1,7 @@
 {
   "name": "dashboard-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Overview dashboard",
   "summary": "An overview page with a range kept in the address: four numbers with their change, revenue against the period before, revenue by plan, top customers, recent activity and a CSV export.",

@@ -1,7 +1,7 @@
 {
   "name": "pulli-relief",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli relief",
   "summary": "A dense field of pulli dots, slats or other marks that grow and shrink to show light on draped cloth, a sea, a pond, clouds or a wall of sound. Drawn with WebGL2.",

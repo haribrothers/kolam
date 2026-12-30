@@ -1,7 +1,7 @@
 {
   "name": "chart-stat-sparkline",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Stat card with a sparkline",
   "summary": "A number-first KPI card: monthly recurring revenue, its change on last month in a pill and an eight-month sparkline, with a table view. Ships with fictional sample data.",

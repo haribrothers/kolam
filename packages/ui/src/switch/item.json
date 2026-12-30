@@ -1,7 +1,7 @@
 {
   "name": "switch",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Switch",
   "summary": "Turns a setting on or off right away, with no save step. Two sizes, with an optional description.",

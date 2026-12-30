@@ -1,7 +1,7 @@
 {
   "name": "pulli-loader",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli loader",
   "summary": "A row or a grid of kolam pulli dots that brighten from the faint text colour to the accent in a wave while work runs. It waits 300 ms before it appears and says \"Loading\" to screen readers.",

@@ -1,0 +1,23 @@
+{
+  "name": "typography",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Typography",
+  "summary": "Styles headings, body text, lists, quotes and inline code. The prose variant keeps long text under 72 characters a line.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "files": [
+    {
+      "path": "typography.tsx",
+      "target": "ui",
+      "content": "import type { ComponentProps } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\n/**\n * Styles the plain elements inside it: h1 36, h2 28, h3 22, h4 18, body 15 on a 1.6 line height,\n * small 13, quotes on a thin rule, lists and inline code. The `lead` and `small` classes from the\n * tokens still apply to a paragraph; `muted` quietens any element. Selectors sit in :where() so\n * a class on an element always wins.\n */\nexport const typographyStyles = tv({\n  base: [\n    \"font-sans text-[0.9375rem] text-foreground leading-[1.6]\",\n    \"[&_:where(h1)]:font-semibold [&_:where(h1)]:text-[2.25rem] [&_:where(h1)]:leading-[1.1] [&_:where(h1)]:tracking-[-0.025em]\",\n    \"[&_:where(h2)]:font-semibold [&_:where(h2)]:text-[1.75rem] [&_:where(h2)]:leading-[1.2] [&_:where(h2)]:tracking-[-0.02em]\",\n    \"[&_:where(h3)]:font-semibold [&_:where(h3)]:text-[1.375rem] [&_:where(h3)]:leading-[1.3] [&_:where(h3)]:tracking-[-0.015em]\",\n    \"[&_:where(h4)]:font-semibold [&_:where(h4)]:text-[1.125rem] [&_:where(h4)]:leading-[1.4]\",\n    \"[&_:where(.lead)]:text-muted-foreground [&_:where(.muted)]:text-muted-foreground\",\n    \"[&_:where(small)]:text-[0.8125rem] [&_:where(small)]:leading-[1.45]\",\n    \"[&_:where(a)]:text-accent-text [&_:where(a)]:underline [&_:where(a)]:underline-offset-4 [&_:where(a:hover)]:no-underline\",\n    \"[&_:where(a)]:rounded-badge [&_:where(a)]:outline-none [&_:where(a:focus-visible)]:shadow-focus-ring\",\n    \"[&_:where(blockquote)]:border-border [&_:where(blockquote)]:border-s-[length:var(--typography-blockquote-border-width,2px)] [&_:where(blockquote)]:ps-3 [&_:where(blockquote)]:text-muted-foreground\",\n    \"[&_:where(ul)]:list-disc [&_:where(ol)]:list-decimal [&_:where(ul,ol)]:ps-5 [&_:where(li+li)]:mt-1\",\n    \"[&_:where(:not(pre)>code)]:rounded-badge [&_:where(:not(pre)>code)]:bg-muted [&_:where(:not(pre)>code)]:px-1 [&_:where(:not(pre)>code)]:py-0.5 [&_:where(:not(pre)>code)]:font-mono [&_:where(:not(pre)>code)]:text-[0.8125rem]\",\n  ],\n  variants: {\n    variant: {\n      default: \"[&>:where(*+*)]:mt-3\",\n      // Long text: more room around headings, and lines that stay under 72 characters.\n      prose: [\n        \"max-w-[46ch]\",\n        \"[&>:where(*+*)]:mt-4 [&>:where(*+h1,*+h2)]:mt-10 [&>:where(*+h3,*+h4)]:mt-8 [&>:where(h1,h2,h3,h4)+*]:mt-3\",\n      ],\n    },\n  },\n  defaultVariants: { variant: \"default\" },\n});\n\nexport interface TypographyProps extends ComponentProps<\"div\"> {\n  /** `prose` is for long text: more space around headings and lines under 72 characters. */\n  variant?: \"default\" | \"prose\";\n}\n\n/**\n * Styles headings, body text, lists, quotes and inline code written as plain elements inside it\n * (h1–h4, p, ul, ol, blockquote, code, a, small).\n */\nexport function Typography({ variant, className, ...props }: TypographyProps) {\n  return (\n    <div\n      {...props}\n      data-slot=\"typography\"\n      data-variant={variant ?? \"default\"}\n      className={typographyStyles({ variant, className })}\n    />\n  );\n}\n",
+      "sha256": "sha256-EN0caJcsPF47pM6D7LfB9SJEm3l5PD/ehpwva9k+5XI="
+    }
+  ]
+}

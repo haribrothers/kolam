@@ -1,7 +1,7 @@
 {
   "name": "message",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Message",
   "summary": "One turn in a conversation: who said it, what they said in Markdown, and what can be done with it.",

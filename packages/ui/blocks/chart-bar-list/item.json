@@ -1,7 +1,7 @@
 {
   "name": "chart-bar-list",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Bar list card",
   "summary": "Traffic sources ranked as a bar list whose longest bar fills the row, with a takeaway, its period and a table view. Ships with fictional sample data.",

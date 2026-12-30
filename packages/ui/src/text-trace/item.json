@@ -1,7 +1,7 @@
 {
   "name": "text-trace",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text trace",
   "summary": "A headline whose letters are drawn as outlines and then fill, with a solid line or a dashed one that marks its corners, or letters that open into outlines near the pointer.",

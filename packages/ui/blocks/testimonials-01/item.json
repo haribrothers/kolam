@@ -1,7 +1,7 @@
 {
   "name": "testimonials-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Quote cards with logo row",
   "summary": "Customer quotes on cards, each with stars, a face and a role, over a row of customer names. The cards stack on phones and the names wrap.",

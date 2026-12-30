@@ -1,7 +1,7 @@
 {
   "name": "sortable",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sortable",
   "summary": "A list people reorder by dragging or with the keyboard, as a list, row or grid. Each pick-up and move is announced.",

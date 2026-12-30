@@ -1,0 +1,30 @@
+{
+  "name": "chart-radar-grid",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Radar chart grid styles",
+  "summary": "One radar chart with a switch for its grid (polygon, circle, dots or none) and a dot on each value, with a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon",
+    "segmented-control"
+  ],
+  "files": [
+    {
+      "path": "chart-radar-grid.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { RadarChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { SegmentedControl } from \"@/components/ui/segmented-control\";\nimport { featureUse, type Grid, grids } from \"./data\";\n\n/** One radar on a grid you pick: polygon, circle, dots or none, with a dot on each value. */\nexport function ChartRadarGrid({ className }: { className?: string }) {\n  const [grid, setGrid] = useState<Grid>(\"circle\");\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Radar · grid styles</CardTitle>\n        <CardDescription>The same chart on a circle grid, with dots on each value.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Radar · grid styles\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent className=\"items-center\">\n        <RadarChart\n          data={featureUse}\n          index=\"area\"\n          series={[{ key: \"workspaces\", label: \"Workspaces\", color: 2 }]}\n          gridType={grid}\n          dots\n          max={100}\n          title=\"Feature use on Team\"\n          description=\"Feature use by area on Team, as a share of workspaces: Dashboards 70%, Reports 58%, API 66%, Exports 40%, Alerts 52%, Integrations 61%\"\n          formatValue={(value) => `${value}%`}\n          view={table ? \"table\" : \"chart\"}\n        />\n        {table ? null : (\n          <SegmentedControl\n            aria-label=\"Grid\"\n            size=\"sm\"\n            options={grids.map((option) => ({ value: option.value, label: option.label }))}\n            value={grid}\n            onValueChange={(value) => setGrid(value as Grid)}\n          />\n        )}\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Grid: polygon, circle, dots or none <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">A prop, gridType</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-VVvpxib1dwg72K+n/JpNtN4E+rGdHdFs6YLqoYs1Gqk="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** The share of Team workspaces that used each area in June 2026, in percent. */\nexport const featureUse = [\n  { area: \"Dashboards\", workspaces: 70 },\n  { area: \"Reports\", workspaces: 58 },\n  { area: \"API\", workspaces: 66 },\n  { area: \"Exports\", workspaces: 40 },\n  { area: \"Alerts\", workspaces: 52 },\n  { area: \"Integrations\", workspaces: 61 },\n];\n\n/** The grids the card can switch between. */\nexport const grids = [\n  { value: \"polygon\", label: \"Polygon\" },\n  { value: \"circle\", label: \"Circle\" },\n  { value: \"dots\", label: \"Dots\" },\n  { value: \"none\", label: \"None\" },\n] as const;\n\nexport type Grid = (typeof grids)[number][\"value\"];\n",
+      "sha256": "sha256-14ogpYOFTC5Y00KX/7wuq1Y4Lzb+b9b/B/Mcepr/C48="
+    }
+  ]
+}

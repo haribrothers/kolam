@@ -1,7 +1,7 @@
 {
   "name": "scroll-text-reveal",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll text reveal",
   "summary": "A paragraph whose words brighten in reading order as the reader scrolls it through the page, and dim again on the way back. Words can also lift and sharpen as they brighten.",

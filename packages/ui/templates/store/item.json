@@ -1,7 +1,7 @@
 {
   "name": "store",
   "kind": "template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Storefront",
   "summary": "Shop, product page, cart, checkout and order status.",

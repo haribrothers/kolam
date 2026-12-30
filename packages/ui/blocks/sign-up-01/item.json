@@ -1,7 +1,7 @@
 {
   "name": "sign-up-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sign up with password strength",
   "summary": "A sign-up form that rates the password as people type, with four bars, one per rule, and the strength in words.",

@@ -1,7 +1,7 @@
 {
   "name": "sikku-weave",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sikku weave",
   "summary": "A sikku kolam drawn in one unbroken line around a grid of dots, which draws, trails or weaves itself behind the content, loaded when first shown.",

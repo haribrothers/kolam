@@ -1,0 +1,23 @@
+{
+  "name": "bar-list",
+  "kind": "component",
+  "version": "0.1.0",
+  "title": "Bar list",
+  "summary": "A ranked list of bars, such as traffic sources: each row's name and value over a bar drawn to scale, the longest filling the full width, in the chart colours from a tint to the full colour.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "files": [
+    {
+      "path": "bar-list.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport {\n  type ComponentProps,\n  type CSSProperties,\n  useEffect,\n  useRef,\n  useState,\n  useSyncExternalStore,\n} from \"react\";\nimport { tv } from \"tailwind-variants\";\n\nconst noSubscription = () => () => {};\n\n/**\n * The locale for a number: the browser's own (undefined, which is what `Intl` takes for it), and\n * `en-US` while rendering on the server and in the first render in the browser. Without it a server\n * writes 371,580 where a visitor's browser writes 3,71,580, and React draws the page again.\n */\nconst useDeviceLocale = (): string | undefined =>\n  useSyncExternalStore(\n    noSubscription,\n    () => undefined,\n    () => \"en-US\",\n  );\n\nexport const barListStyles = tv({\n  slots: {\n    root: \"flex w-full flex-col gap-3\",\n    item: \"flex flex-col gap-1.5\",\n    row: \"flex items-baseline justify-between gap-3 text-foreground text-sm\",\n    value: \"font-mono text-muted-foreground text-xs tabular-nums\",\n    track: \"h-2 w-full overflow-hidden rounded-full bg-muted\",\n    bar: \"h-full rounded-full transition-[width] duration-(--duration-base) ease-standard motion-reduce:transition-none\",\n  },\n});\n\nexport interface BarListItem {\n  name: string;\n  value: number;\n}\n\nexport interface BarListProps extends Omit<ComponentProps<\"ul\">, \"children\"> {\n  /** The rows, largest first. The largest fills the full width; the rest are drawn to scale. */\n  data: BarListItem[];\n  /** Formats a row's value, such as \"48%\". */\n  formatValue?: (value: number) => string;\n  /** Colours each row in turn from `--chart-1` (`series`), or every row `--chart-1` (`single`). */\n  colors?: \"series\" | \"single\";\n}\n\nconst styles = barListStyles();\n\n/** The colour of row `i`: `--chart-1` to `--chart-5` in turn, then `--chart-other`. */\nconst rowColor = (i: number) => (i < 5 ? `var(--chart-${i + 1})` : \"var(--chart-other)\");\n\n/** Each bar's share of the longest one, in percent: the longest is 100. */\nexport function barWidths(values: number[]): number[] {\n  const max = Math.max(0, ...values);\n  return values.map((value) => (max > 0 ? (Math.max(0, value) / max) * 100 : 0));\n}\n\n/**\n * A ranked list of bars, such as traffic sources: each row's name and value over a bar drawn to\n * scale, the longest filling the full width. Bars go from a tint to the full series colour, or a\n * flat colour when the theme's `--chart-fill-style` is `solid`.\n */\nexport function BarList({\n  data,\n  formatValue,\n  colors = \"series\",\n  className,\n  ...props\n}: BarListProps) {\n  const locale = useDeviceLocale();\n  const root = useRef<HTMLUListElement>(null);\n  const [solid, setSolid] = useState(false);\n  useEffect(() => {\n    const node = root.current;\n    if (node) {\n      setSolid(getComputedStyle(node).getPropertyValue(\"--chart-fill-style\").trim() === \"solid\");\n    }\n  });\n  const widths = barWidths(data.map((item) => item.value));\n  return (\n    <ul ref={root} data-slot=\"bar-list\" className={styles.root({ className })} {...props}>\n      {data.map((item, i) => {\n        const color = colors === \"single\" ? rowColor(0) : rowColor(i);\n        const fill: CSSProperties = {\n          width: `${widths[i]}%`,\n          background: solid\n            ? color\n            : `linear-gradient(to right, color-mix(in oklch, ${color} 30%, transparent), ${color})`,\n        };\n        return (\n          <li key={item.name} className={styles.item()}>\n            <div className={styles.row()}>\n              <span>{item.name}</span>\n              <span className={styles.value()}>\n                {formatValue?.(item.value) ?? item.value.toLocaleString(locale)}\n              </span>\n            </div>\n            <div aria-hidden=\"true\" className={styles.track()}>\n              <div data-slot=\"bar-list-bar\" className={styles.bar()} style={fill} />\n            </div>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n",
+      "sha256": "sha256-Pa6bVLWv7IDf4TyGYJuF1pcdZQXuoFq7APGRMZO5REw="
+    }
+  ]
+}

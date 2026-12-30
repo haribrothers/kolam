@@ -1,7 +1,7 @@
 {
   "name": "popover",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Popover",
   "summary": "A small non-modal panel anchored to a trigger, for quick settings or details. Flips to stay on screen.",

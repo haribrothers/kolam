@@ -1,7 +1,7 @@
 {
   "name": "ai-terminal",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Terminal",
   "summary": "A command the agent ran, its output streaming with a caret on the last line, and \"Running · 0:08\" with \"Stop\" while it runs.",

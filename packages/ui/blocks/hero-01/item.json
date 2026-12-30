@@ -1,7 +1,7 @@
 {
   "name": "hero-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Centered hero with kolam dot grid",
   "summary": "A centred hero with a navigation bar, an announcement, two actions and a row of customer names. A kolam line traces once over a dot grid behind the headline, and the links move into a sheet on phones.",

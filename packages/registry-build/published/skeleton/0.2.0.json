@@ -1,0 +1,23 @@
+{
+  "name": "skeleton",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Skeleton",
+  "summary": "Grey shapes in place of loading content, inside a region that stays aria-busy until the content arrives. The shimmer stops with reduced motion.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "files": [
+    {
+      "path": "skeleton.tsx",
+      "target": "ui",
+      "content": "import type { ComponentProps, ReactNode } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\n/** The sheen that sweeps across a skeleton. Added to the document once. */\nexport const shimmerKeyframes =\n  \"@keyframes kolam-shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}\";\n\nexport const skeletonStyles = tv({\n  slots: {\n    root: [\n      \"relative block max-w-full overflow-hidden bg-skeleton\",\n      // One sweep per --duration-loop; with reduced motion the sheen is gone and the shape stays.\n      \"after:absolute after:inset-0 after:bg-linear-to-r after:from-transparent after:via-surface/60 after:to-transparent after:content-['']\",\n      \"after:animate-[kolam-shimmer_var(--duration-loop)_linear_infinite] motion-reduce:after:hidden motion-reduce:after:animate-none\",\n    ],\n    lines: \"flex w-full flex-col gap-2\",\n  },\n  variants: {\n    shape: {\n      text: { root: \"h-3 w-full rounded-xs\" },\n      circle: { root: \"size-10 shrink-0 rounded-full\" },\n      rect: { root: \"h-24 w-full rounded-control\" },\n    },\n  },\n  defaultVariants: { shape: \"text\" },\n});\n\nexport interface SkeletonProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** The width of the content it replaces: a number is px, a string any CSS length. */\n  width?: number | string;\n  /** The height of the content it replaces: a number is px, a string any CSS length. */\n  height?: number | string;\n  /** text: a line; circle: an avatar; rect: an image or a card. */\n  shape?: \"text\" | \"circle\" | \"rect\";\n  /** Several text lines, the last one shorter, like a paragraph. */\n  lines?: number;\n  children?: ReactNode;\n}\n\nexport interface SkeletonRegionProps extends ComponentProps<\"div\"> {\n  /** While true the region is aria-busy and announces `label`; set it false once content arrives. */\n  loading?: boolean;\n  /** What is loading, for screen readers. Default \"Loading\". */\n  label?: string;\n}\n\n/** A number is px; anything else is used as written. */\nexport const cssLength = (value: number | string | undefined) =>\n  typeof value === \"number\" ? `${value}px` : value;\n\n/**\n * A grey shape in place of content that is still loading. Screen readers skip it; put the\n * skeletons in a `SkeletonRegion` so the area reads as busy until the content arrives.\n */\nexport function Skeleton({\n  width,\n  height,\n  shape,\n  lines,\n  className,\n  style,\n  children,\n  ...props\n}: SkeletonProps) {\n  const styles = skeletonStyles({ shape });\n  const size = { width: cssLength(width), height: cssLength(height), ...style };\n  const keyframes = (\n    <style href=\"kolam-shimmer\" precedence=\"kolam\">\n      {shimmerKeyframes}\n    </style>\n  );\n  if (lines && lines > 1) {\n    return (\n      <span\n        data-slot=\"skeleton\"\n        aria-hidden=\"true\"\n        className={styles.lines({ className })}\n        style={{ width: size.width, ...style }}\n        {...props}\n      >\n        {keyframes}\n        {Array.from({ length: lines }, (_, index) => (\n          <span\n            key={index}\n            className={styles.root()}\n            style={{ height: size.height, width: index === lines - 1 ? \"60%\" : undefined }}\n          />\n        ))}\n      </span>\n    );\n  }\n  return (\n    <span\n      data-slot=\"skeleton\"\n      aria-hidden=\"true\"\n      className={styles.root({ className })}\n      style={size}\n      {...props}\n    >\n      {keyframes}\n      {children}\n    </span>\n  );\n}\n\n/**\n * The area that skeletons stand in for. While `loading` it is aria-busy, so screen readers wait\n * for the content, and it says `label` once; then it shows its children as they are.\n */\nexport function SkeletonRegion({\n  loading = true,\n  label = \"Loading\",\n  className,\n  children,\n  ...props\n}: SkeletonRegionProps) {\n  return (\n    <div\n      data-slot=\"skeleton-region\"\n      aria-busy={loading}\n      aria-live=\"polite\"\n      className={className}\n      {...props}\n    >\n      {loading ? <span className=\"sr-only\">{label}</span> : null}\n      {children}\n    </div>\n  );\n}\n",
+      "sha256": "sha256-W7HF2oWREmxGgNSQ0IK2SrR2OVjthZlctdDaI2fUTa4="
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "chart-donut-default",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Donut chart",
   "summary": "Customers by plan as a donut with gaps and round ends between segments, named in a legend under it, with a takeaway and a table view. Ships with fictional sample data.",

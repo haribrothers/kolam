@@ -1,0 +1,28 @@
+{
+  "name": "ai-task",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Task",
+  "summary": "The work in hand: a spinner, the shimmering title and its time, then each step with the files it changed and their line counts.",
+  "status": "preview",
+  "uses": [
+    "badge",
+    "icon",
+    "marker",
+    "trace"
+  ],
+  "files": [
+    {
+      "path": "ai-task.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Badge } from \"@/components/ui/badge\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { Marker } from \"@/components/ui/marker\";\nimport { Trace, type TraceStep } from \"@/components/ui/trace\";\nimport { type TaskStep, taskSample } from \"./sample-data\";\n\nexport type { TaskStep } from \"./sample-data\";\n\nexport interface AiTaskProps {\n  /** What the agent is doing, such as \"Updating the checkout\". */\n  title?: string;\n  /** How long it has run, such as \"0:42\". */\n  elapsed?: string;\n  /** While true the title shimmers beside a spinner; done, it shows a check. */\n  running?: boolean;\n  steps?: TaskStep[];\n  className?: string;\n}\n\n/** \"checkout.ts +12 −3\" as a chip whose counts read \"12 lines added, 3 removed\". */\nfunction FileChip({ file }: { file: string }) {\n  const found = /^(.*?)\\s+\\+(\\d+)\\s+[−-](\\d+)$/.exec(file);\n  if (!found) {\n    return (\n      <Badge variant=\"outline\" className=\"font-mono font-normal\">\n        {file}\n      </Badge>\n    );\n  }\n  const [, name, added, removed] = found;\n  return (\n    <Badge variant=\"outline\" className=\"font-mono font-normal\">\n      <span className=\"inline-flex items-center gap-1.5\">\n        <span className=\"text-foreground\">{name}</span>\n        <span className=\"text-success-text\">\n          <bdi aria-hidden=\"true\" dir=\"ltr\">\n            +{added}\n          </bdi>\n          <span className=\"sr-only\">, {added} lines added</span>\n        </span>\n        <span className=\"text-danger-text\">\n          <bdi aria-hidden=\"true\" dir=\"ltr\">\n            −{removed}\n          </bdi>\n          <span className=\"sr-only\">, {removed} removed</span>\n        </span>\n      </span>\n    </Badge>\n  );\n}\n\n/**\n * The work in hand: a spinner and the shimmering title with the time it has taken, then its steps,\n * with the files each changed. The title row is a status, so a new title is announced.\n */\nexport function AiTask({\n  title = taskSample.title,\n  elapsed = taskSample.elapsed,\n  running = taskSample.running,\n  steps = taskSample.steps,\n  className,\n}: AiTaskProps) {\n  const traced: TraceStep[] = steps.map((step, index) => ({\n    id: `${index}`,\n    title: step.title,\n    status: step.status === \"done\" ? \"done\" : running ? \"running\" : \"pending\",\n    icon: <Icon name={step.files?.length ? \"file\" : step.status === \"done\" ? \"check\" : \"pencil\"} />,\n    description: step.files?.length ? (\n      <span className=\"mt-1 flex flex-wrap gap-1.5\">\n        {step.files.map((file) => (\n          <FileChip key={file} file={file} />\n        ))}\n      </span>\n    ) : undefined,\n  }));\n  return (\n    <section\n      data-slot=\"ai-task\"\n      data-running={running ? \"\" : undefined}\n      aria-label={title}\n      className={`flex min-w-0 flex-col gap-2 ${className ?? \"\"}`}\n    >\n      <div className=\"flex items-center gap-3 px-1\">\n        <Marker\n          variant=\"status\"\n          state={running ? \"running\" : \"done\"}\n          label={title}\n          className=\"min-w-0 flex-1 justify-start font-medium text-foreground text-sm\"\n        />\n        <time dir=\"auto\" className=\"shrink-0 text-muted-foreground text-xs tabular-nums\">\n          <span className=\"sr-only\">Running for </span>\n          {elapsed}\n        </time>\n      </div>\n      <Trace steps={traced} aria-label={`Steps of ${title}`} />\n    </section>\n  );\n}\n",
+      "sha256": "sha256-aCt+QRcQzb0YAfthf0+pHn6wsBPbaC3qJq7v5G8Bg2E="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface TaskStep {\n  title: string;\n  status: \"done\" | \"current\";\n  /** Files the step changed, such as \"checkout.ts +12 −3\". */\n  files?: string[];\n}\n\n/** What the block shows for each prop it doesn't get. */\nexport const taskSample = {\n  title: \"Updating the checkout\",\n  elapsed: \"0:42\",\n  running: true,\n  steps: [\n    { title: \"Read checkout.ts and plans.ts\", status: \"done\" },\n    {\n      title: \"Changed the price to price × seats\",\n      status: \"done\",\n      files: [\"checkout.ts +12 −3\"],\n    },\n    { title: \"Updating the order summary\", status: \"current\" },\n  ] satisfies TaskStep[],\n};\n",
+      "sha256": "sha256-hIZ6gwH6Yvuf+eyk7ItxIzMFmFlgKMKd/aHX+qW7m1o="
+    }
+  ]
+}

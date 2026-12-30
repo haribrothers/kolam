@@ -1,7 +1,7 @@
 {
   "name": "card",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Card",
   "summary": "Groups related content and actions in a bordered box. Flat or inset follows the layout style; with a link the whole card is one Tab stop.",

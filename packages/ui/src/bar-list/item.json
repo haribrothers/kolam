@@ -1,7 +1,7 @@
 {
   "name": "bar-list",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Bar list",
   "summary": "A ranked list of bars, such as traffic sources: each row's name and value over a bar drawn to scale, the longest filling the full width, in the chart colours from a tint to the full colour.",

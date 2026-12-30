@@ -1,0 +1,29 @@
+{
+  "name": "chart-line-step",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Step line chart",
+  "summary": "Open incidents at the end of each month as a step line that holds each count until it changes, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-line-step.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { incidents } from \"./data\";\n\n/** Open incidents at the end of each month as a step line. */\nexport function ChartLineStep({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Line · step</CardTitle>\n        <CardDescription>Open incidents at the end of each month.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Line · step\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"line\"\n          data={incidents}\n          index=\"month\"\n          series={[{ key: \"open\", label: \"Open incidents\", color: 5 }]}\n          curve=\"step\"\n          title=\"Open incidents\"\n          description=\"Open incidents at the end of each month, January to June 2026, highest 5 in March, lowest 2 in April and May\"\n          domain={[0, 6]}\n          yTicks={[0, 2, 4, 6]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-56\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Two more than in May <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">Status page, June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-yIZD9fTO557CZn1ipU5cPPLjftWGg5T932c8aqlxv4A="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Open incidents at the end of each month, January to June 2026. */\nexport const incidents = [\n  { month: \"Jan\", open: 3 },\n  { month: \"Feb\", open: 3 },\n  { month: \"Mar\", open: 5 },\n  { month: \"Apr\", open: 2 },\n  { month: \"May\", open: 2 },\n  { month: \"Jun\", open: 4 },\n];\n",
+      "sha256": "sha256-ZzNuGwQDjShbYul7giIIoWBJcTS3uSeY9WCK1ToG3fk="
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "chart-bar-negative",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Bar chart with negative values",
   "summary": "Net MRR change by month as bars that drop below a zero line in a second colour for months that lost revenue, with a takeaway and a table view. Ships with fictional sample data.",

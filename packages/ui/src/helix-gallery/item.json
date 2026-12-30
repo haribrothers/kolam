@@ -1,7 +1,7 @@
 {
   "name": "helix-gallery",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Helix gallery",
   "summary": "Pictures that climb a spiral seen from the front: the nearest is the largest and sharpest, the others pass behind it, and the top and the bottom fade and blur away. It moves by itself, with a drag, with the page's scroll or all three ways, in CSS 3D.",

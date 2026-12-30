@@ -1,7 +1,7 @@
 {
   "name": "ai-suggestion",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Suggestions",
   "summary": "Ways to start: pill chips that wrap, cards with a line each, or the rest of a sentence after the caret that Tab accepts.",

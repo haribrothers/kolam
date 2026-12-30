@@ -1,7 +1,7 @@
 {
   "name": "text-along-path",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text along path",
   "summary": "Text that follows a kolam curve or any path you draw, still or moving along it, on a coloured band if you like, and thrown along by hand.",

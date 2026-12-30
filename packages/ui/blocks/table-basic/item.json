@@ -1,7 +1,7 @@
 {
   "name": "table-basic",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Basic table",
   "summary": "Columns, a sort on MRR and pages. The starting point for every other example.",

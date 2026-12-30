@@ -1,7 +1,7 @@
 {
   "name": "specular",
   "kind": "effect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Specular",
   "summary": "A soft light follows the pointer over glass, the way light catches a pane. Install it once and every glass dialog, popup, header, floating toolbar and card in the Glass look catches it. Your component files don't change.",

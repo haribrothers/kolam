@@ -1,7 +1,7 @@
 {
   "name": "ai-sources",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sources",
   "summary": "The sources a reply used, folded to \"Used 4 sources\". Open, each row shows its number, site, title and domain, and links to it.",

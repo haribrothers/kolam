@@ -1,7 +1,7 @@
 {
   "name": "diya-lights",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Diya lights",
   "summary": "A row or a scatter of small clay lamps whose flames glow softly and sway, drawn with CSS.",

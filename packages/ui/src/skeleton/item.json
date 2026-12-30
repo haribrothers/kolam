@@ -1,7 +1,7 @@
 {
   "name": "skeleton",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Skeleton",
   "summary": "Grey shapes in place of loading content, inside a region that stays aria-busy until the content arrives. The shimmer stops with reduced motion.",

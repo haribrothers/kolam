@@ -1,7 +1,7 @@
 {
   "name": "magnetic",
   "kind": "effect",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Magnetic",
   "summary": "Buttons and toggles drift a few pixels toward the pointer as it comes near, then spring back when it leaves. Install it once and every Button in your app answers the pointer. Your component files don't change.",

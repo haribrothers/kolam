@@ -1,7 +1,7 @@
 {
   "name": "scroll-cards",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll cards",
   "summary": "Cards that pin one over another as the page scrolls. Each one that is covered settles back into the pile, smaller and a little dimmer, the last holds for a moment, and then the whole pile scrolls away together.",

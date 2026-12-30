@@ -1,7 +1,7 @@
 {
   "name": "footer-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Footer with newsletter and link columns",
   "summary": "A page footer with a newsletter form, four columns of links and a bottom row with the service's status. The columns form a 2 × 2 grid on phones.",

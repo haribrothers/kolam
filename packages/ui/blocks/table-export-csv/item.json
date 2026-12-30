@@ -1,7 +1,7 @@
 {
   "name": "table-export-csv",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "CSV export",
   "summary": "Download the rows you see, filtered and sorted, as a CSV file that opens cleanly in a spreadsheet.",

@@ -1,7 +1,7 @@
 {
   "name": "folder-open",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Folder open",
   "summary": "A folder that opens to show its papers. On hover, focus or a click its front leans out and up to five papers fan out above it, or float up and hang in a row. Choose one with a click, or with the arrow keys and Enter.",

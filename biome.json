@@ -13,6 +13,7 @@
       "!**/.react-router",
       "!**/public/r",
       "!**/public/r-staging",
+      "!packages/registry-build/published",
       "!**/*.snap.css",
       "!packages/tokens/google-fonts.json",
       "!.changeset/*.md"

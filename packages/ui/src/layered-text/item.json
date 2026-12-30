@@ -1,7 +1,7 @@
 {
   "name": "layered-text",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Layered text",
   "summary": "A word built from stacked layers in depth that lean toward the pointer, so it looks cut from a solid block.",

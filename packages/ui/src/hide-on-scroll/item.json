@@ -1,7 +1,7 @@
 {
   "name": "hide-on-scroll",
   "kind": "hook",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Hide on scroll",
   "summary": "A hook that slides an app's header out of the way as the reader scrolls down, and brings it back the moment they scroll up. The header stays while focus or an open menu is inside it.",

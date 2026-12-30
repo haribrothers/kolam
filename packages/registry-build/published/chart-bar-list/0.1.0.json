@@ -1,0 +1,30 @@
+{
+  "name": "chart-bar-list",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Bar list card",
+  "summary": "Traffic sources ranked as a bar list whose longest bar fills the row, with a takeaway, its period and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "bar-list",
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-bar-list.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { BarList } from \"@/components/ui/bar-list\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { ChartTable } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { trafficSources } from \"./data\";\n\n/** Traffic sources ranked as a bar list: the longest bar fills the row, the rest to scale. */\nexport function ChartBarList({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Bar list</CardTitle>\n        <CardDescription>Traffic sources, ranked. The longest bar fills the row.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Bar list\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        {table ? (\n          <ChartTable\n            title=\"Traffic sources\"\n            columns={[\"Source\", \"Share\"]}\n            rows={trafficSources.map((source) => [source.name, `${source.value}%`])}\n          />\n        ) : (\n          <BarList\n            aria-label=\"Traffic sources\"\n            data={trafficSources}\n            formatValue={(value) => `${value}%`}\n            colors=\"single\"\n          />\n        )}\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Organic up 4 points <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">Last 30 days</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-g3QZceibBtDtgTgwaX8iO4OJnFpNeuoctQPhDZG6KeE="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the card. Replace them with your own.\n\n/** The share of visits from each traffic source over the last 30 days, in percent, largest first. */\nexport const trafficSources = [\n  { name: \"Organic search\", value: 48 },\n  { name: \"Direct\", value: 27 },\n  { name: \"Referral\", value: 16 },\n  { name: \"Social\", value: 9 },\n  { name: \"Email\", value: 6 },\n];\n",
+      "sha256": "sha256-+GV1wK3EqLkaCGGr6bbRisb6U7QKcI6PZKt7/WV99ig="
+    }
+  ]
+}

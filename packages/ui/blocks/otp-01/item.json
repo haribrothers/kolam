@@ -1,7 +1,7 @@
 {
   "name": "otp-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "One-time code",
   "summary": "A form for the six-digit code in an email. Pasting fills every cell, and a timer says when a new code can be sent.",

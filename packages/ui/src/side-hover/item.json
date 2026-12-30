@@ -1,7 +1,7 @@
 {
   "name": "side-hover",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Side hover",
   "summary": "An image card whose caption slides in from the side your pointer comes from and leaves by the side it goes out of, while the image gives way a little. Keyboard focus fades it in, and on a touch screen it is always there.",

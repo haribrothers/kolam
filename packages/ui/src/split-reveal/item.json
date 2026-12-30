@@ -1,7 +1,7 @@
 {
   "name": "split-reveal",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Split reveal",
   "summary": "A headline that arrives word by word, letter by letter or line by line: rising, sharpening from a blur, folding down, or with two fading echoes in the theme's colours.",

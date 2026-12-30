@@ -1,7 +1,7 @@
 {
   "name": "particle-morph",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Particle morph",
   "summary": "Thousands of dots that gather into your logo or a short word, stream from one shape to the next, part around the pointer and burst where you click.",

@@ -1,0 +1,29 @@
+{
+  "name": "chart-radar-multiple",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Radar chart with two series",
+  "summary": "Feature use by plan as two shapes on one radar grid, each in its own chart colour with a legend; hovering or focusing a measure shows both values. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-radar-multiple.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { RadarChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { featureUseByPlan } from \"./data\";\n\n/** Feature use on Pro and Business as two shapes on one radar grid. */\nexport function ChartRadarMultiple({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Radar · multiple</CardTitle>\n        <CardDescription>Pro beside Business. Two shapes on one grid.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Radar · multiple\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <RadarChart\n          data={featureUseByPlan}\n          index=\"area\"\n          series={[\n            { key: \"pro\", label: \"Pro\" },\n            { key: \"business\", label: \"Business\", color: 3 },\n          ]}\n          title=\"Feature use, Pro and Business\"\n          description=\"Feature use by area on Pro and Business: Business is higher in every area, most of all the API at 72% against 30%\"\n          formatValue={(value) => `${value}%`}\n          max={100}\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Business uses the API 2.4× more <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-BSmuube2xmtbosIo7oR//rfhPmv/F8BrLDqdj2GSGaU="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** The share of workspaces on each plan that used each area, in percent. */\nexport const featureUseByPlan = [\n  { area: \"Dashboards\", pro: 78, business: 88 },\n  { area: \"Reports\", pro: 52, business: 81 },\n  { area: \"API\", pro: 30, business: 72 },\n  { area: \"Exports\", pro: 49, business: 70 },\n  { area: \"Alerts\", pro: 28, business: 61 },\n  { area: \"Integrations\", pro: 35, business: 79 },\n];\n",
+      "sha256": "sha256-4Dn2GOvBYYhNmUHMOZn+iBtQVjv+trGD6+106Sx/1nY="
+    }
+  ]
+}

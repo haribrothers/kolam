@@ -1,7 +1,7 @@
 {
   "name": "card-deck",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Card deck",
   "summary": "Cards in a pile, or fanned like a hand. Drag or swipe the front one and it flies off and goes to the back; the Next and Previous buttons and the arrow keys do the same. The cards spring in one after another when the deck comes into view.",

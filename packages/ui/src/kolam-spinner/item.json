@@ -1,7 +1,7 @@
 {
   "name": "kolam-spinner",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Kolam spinner",
   "summary": "A kolam loop that traces round its pulli dots while something loads. It waits 300 ms before it appears, says \"Loading\" to screen readers and keeps turning, slower, with reduced motion.",

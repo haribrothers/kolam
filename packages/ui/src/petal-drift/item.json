@@ -1,7 +1,7 @@
 {
   "name": "petal-drift",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Petal drift",
   "summary": "Marigold and jasmine petals that drift down and turn as they fall behind the content, drawn on a canvas.",

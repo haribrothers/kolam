@@ -1,7 +1,7 @@
 {
   "name": "toggle",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Toggle",
   "summary": "A button that stays on or off, like Bold in a text toolbar.",

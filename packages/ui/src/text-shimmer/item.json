@@ -1,7 +1,7 @@
 {
   "name": "text-shimmer",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text shimmer",
   "summary": "A sheen that sweeps across a headline while the text stays readable at 4.5:1. The text is plain off screen, in a hidden tab and with reduced motion.",

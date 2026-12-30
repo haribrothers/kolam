@@ -1,7 +1,7 @@
 {
   "name": "drawer",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Drawer",
   "summary": "A panel that slides up from the bottom, sized to its content or to snap points. Drag the handle down to close it.",

@@ -1,7 +1,7 @@
 {
   "name": "faq-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Two-column FAQ accordion",
   "summary": "Questions that open one at a time, beside a heading and a link to support. The two columns stack on small screens.",

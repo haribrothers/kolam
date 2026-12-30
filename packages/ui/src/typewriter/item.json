@@ -1,7 +1,7 @@
 {
   "name": "typewriter",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Typewriter",
   "summary": "Types a line one character at a time with a blinking caret, while screen readers get the full text from the start. With reduced motion the full text shows at once.",

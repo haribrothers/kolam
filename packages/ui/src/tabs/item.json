@@ -1,7 +1,7 @@
 {
   "name": "tabs",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Tabs",
   "summary": "Switches between sections of one page. Underline, pill and vertical, with counts and a scrolling list on phones.",

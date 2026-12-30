@@ -1,7 +1,7 @@
 {
   "name": "ikat-bands",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Ikat bands",
   "summary": "Bands of ikat with soft, blurred edges that shift slowly sideways in theme colours, drawn on a canvas.",

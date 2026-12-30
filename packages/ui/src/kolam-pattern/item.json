@@ -1,7 +1,7 @@
 {
   "name": "kolam-pattern",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Kolam pattern",
   "summary": "Lotus, sikku and wave kolam patterns on their pulli dots, drawn as one line in your accent colour. They trace once, or stop a quarter of the way for an empty state.",

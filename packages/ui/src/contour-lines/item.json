@@ -1,7 +1,7 @@
 {
   "name": "contour-lines",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Contour lines",
   "summary": "Land drawn only in glowing contour lines: hills that recede to a horizon, or the same land from straight above as a map. It drifts and changes shape, and rises under the pointer. Drawn with WebGL2, with only the view shown loaded.",

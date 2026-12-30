@@ -1,0 +1,20 @@
+{
+  "name": "aspect-ratio",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Aspect ratio",
+  "summary": "Keeps media or embeds at a fixed shape as their width changes, with the CSS aspect-ratio property.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "files": [
+    {
+      "path": "aspect-ratio.tsx",
+      "target": "ui",
+      "content": "import type { ComponentProps } from \"react\";\n\nexport interface AspectRatioProps extends ComponentProps<\"div\"> {\n  /** Width divided by height, such as `16 / 9`. Defaults to a square. */\n  ratio?: number;\n}\n\n/**\n * Keeps one child (an image, video or embed) at a fixed shape as its width changes, with the CSS\n * aspect-ratio property. The child fills the box.\n */\nexport function AspectRatio({ ratio = 1, className, style, children, ...props }: AspectRatioProps) {\n  return (\n    <div\n      {...props}\n      data-slot=\"aspect-ratio\"\n      style={{ ...style, aspectRatio: String(ratio) }}\n      className={[\n        \"relative w-full overflow-hidden *:size-full [&>img]:object-cover [&>video]:object-cover\",\n        className,\n      ]\n        .filter(Boolean)\n        .join(\" \")}\n    >\n      {children}\n    </div>\n  );\n}\n",
+      "sha256": "sha256-BkBxX6JfecttduOyrR4OBaCYjjBp45TAMGU1xLyFguE="
+    }
+  ]
+}

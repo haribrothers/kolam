@@ -1,7 +1,7 @@
 {
   "name": "empty-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "No search results",
   "summary": "A search that found nothing: removable filter chips, a likely spelling to search for instead, and a button that clears the filters.",

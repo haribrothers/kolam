@@ -1,0 +1,29 @@
+{
+  "name": "chart-bar-horizontal",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Horizontal bar chart",
+  "summary": "Customers by country as horizontal bars, longest first, each with its value at the end, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-bar-horizontal.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { customersByCountry } from \"./data\";\n\nconst count = new Intl.NumberFormat(\"en-US\");\n\n/** Customers by country as horizontal bars, longest first, each labelled with its value. */\nexport function ChartBarHorizontal({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Bar · horizontal</CardTitle>\n        <CardDescription>Customers by country, longest first.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Bar · horizontal\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"bar\"\n          orientation=\"horizontal\"\n          data={customersByCountry}\n          index=\"country\"\n          series={[{ key: \"customers\", label: \"Customers\", color: 2 }]}\n          valueLabels\n          title=\"Customers by country\"\n          description=\"Customers by country: India 412, United States 318, Germany 142, United Kingdom 121, Brazil 88, Japan 64\"\n          formatValue={(value) => count.format(value)}\n          barCategoryGap=\"28%\"\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-56\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          1,145 customers in six countries <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">As of 12 June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-ZLYWXT/okP6s6R2TewO2pPzL06N/QhwuQgRHmk/ts30="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Customers in the six largest countries, as of 12 June 2026. */\nexport const customersByCountry = [\n  { country: \"India\", customers: 412 },\n  { country: \"United States\", customers: 318 },\n  { country: \"Germany\", customers: 142 },\n  { country: \"United Kingdom\", customers: 121 },\n  { country: \"Brazil\", customers: 88 },\n  { country: \"Japan\", customers: 64 },\n];\n",
+      "sha256": "sha256-bVDCOMTbjM0Ry2/nHi+iIgF933fva1aI4pXcMmui5qE="
+    }
+  ]
+}

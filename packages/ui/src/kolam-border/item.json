@@ -1,7 +1,7 @@
 {
   "name": "kolam-border",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Kolam border",
   "summary": "A threshold kolam that draws itself along a section's edge when it comes into view, and stays, drawn with SVG and CSS.",

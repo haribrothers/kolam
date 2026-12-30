@@ -1,7 +1,7 @@
 {
   "name": "ai-chat",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Chat",
   "summary": "A whole conversation: the title and \"New chat\", the thread with replies, citations and actions, follow-up chips and the prompt, in a 760 px column.",

@@ -1,7 +1,7 @@
 {
   "name": "sticky-reveal",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sticky reveal",
   "summary": "Steps that scroll past a pinned picture. The picture changes to match the step in the middle of the view, by a fade, a slide or a wipe, and that step stands out while the others wait. On a small screen each step has its own picture above it.",

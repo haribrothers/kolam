@@ -1,7 +1,7 @@
 {
   "name": "cover-rail",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Cover rail",
   "summary": "Pictures on a rail with one facing you in the middle and the others angled away beside it, overlapping like records on a shelf. It follows a drag with a soft lag, runs on when it is thrown and lands on a picture. It can bend into an arc, ripple as it passes and open the middle picture in a dialog.",

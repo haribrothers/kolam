@@ -1,7 +1,7 @@
 {
   "name": "typography",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Typography",
   "summary": "Styles headings, body text, lists, quotes and inline code. The prose variant keeps long text under 72 characters a line.",

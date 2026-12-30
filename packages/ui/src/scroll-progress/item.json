@@ -1,7 +1,7 @@
 {
   "name": "scroll-progress",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll progress",
   "summary": "A thin line along the top or bottom that grows as people read down a page or a box of its own scrolling. It can run through a row of pulli dots that light up one by one.",

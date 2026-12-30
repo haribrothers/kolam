@@ -1,7 +1,7 @@
 {
   "name": "ai-task",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Task",
   "summary": "The work in hand: a spinner, the shimmering title and its time, then each step with the files it changed and their line counts.",

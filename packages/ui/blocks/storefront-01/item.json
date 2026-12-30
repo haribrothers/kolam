@@ -1,7 +1,7 @@
 {
   "name": "storefront-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Mitti storefront",
   "summary": "A shop's front page: an offer, category filters, search and sorting kept in the address, a photo grid with saving and quick add, and on phones a cart bar and a tab bar. The cart stays on the device.",

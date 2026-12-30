@@ -1,7 +1,7 @@
 {
   "name": "chart-line-step",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Step line chart",
   "summary": "Open incidents at the end of each month as a step line that holds each count until it changes, with a takeaway and a table view. Ships with fictional sample data.",

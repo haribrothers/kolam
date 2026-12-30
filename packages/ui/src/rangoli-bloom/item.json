@@ -1,7 +1,7 @@
 {
   "name": "rangoli-bloom",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Rangoli bloom",
   "summary": "Rings of petals in the accent and chart colours open outward round a point once, like a rangoli drawn in a breath, when something succeeds. It stays on its last frame until it is reset or blooms again.",

@@ -1,7 +1,7 @@
 {
   "name": "pulli-field",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli field",
   "summary": "A kolam dot grid behind a hero or a section, with waves rippling out from the centre in your accent colour. Or put it under a lens: a fine field of dots that spread, swell and light up round the pointer, or are drawn in by it. The lens is drawn with WebGL2 and loads only when used. Mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",

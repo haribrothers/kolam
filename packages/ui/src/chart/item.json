@@ -1,7 +1,7 @@
 {
   "name": "chart",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Chart",
   "summary": "Number-first charts on Recharts: area, line and bar charts (stacked, stepped, horizontal, labelled or negative), a donut or pie, a radar, a radial progress ring or half ring and a sparkline, coloured from the chart tokens, with keyboard exploration, a text alternative naming the highest and lowest values, and a table view of the same data.",

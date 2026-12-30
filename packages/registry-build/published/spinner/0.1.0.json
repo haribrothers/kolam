@@ -1,0 +1,23 @@
+{
+  "name": "spinner",
+  "kind": "component",
+  "version": "0.1.0",
+  "title": "Spinner",
+  "summary": "Shows that something is loading for a short, unknown time. Waits 300 ms before it appears and keeps a label for screen readers.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "files": [
+    {
+      "path": "spinner.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport { type ComponentProps, useEffect, useState } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\n/** One turn of the spinner. Added to the document once, however many spinners render. */\nexport const spinKeyframes = \"@keyframes kolam-spin{to{transform:rotate(1turn)}}\";\n\nexport const spinnerStyles = tv({\n  slots: {\n    root: \"inline-flex items-center gap-2 align-middle text-muted-foreground\",\n    // A turn takes about a second; with reduced motion it keeps turning, three times slower, so\n    // \"working\" still shows.\n    icon: [\n      \"shrink-0 animate-[kolam-spin_calc(var(--duration-slower)*2)_linear_infinite]\",\n      \"motion-reduce:animate-[kolam-spin_calc(var(--duration-slower)*6)_linear_infinite]\",\n    ],\n    label: \"text-sm\",\n  },\n  variants: {\n    size: {\n      sm: { icon: \"size-3.5\" },\n      md: { icon: \"size-4.5\" },\n      lg: { icon: \"size-6\" },\n    },\n  },\n  defaultVariants: { size: \"md\" },\n});\n\nexport interface SpinnerProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** sm 14 px, md 18 px, lg 24 px. */\n  size?: \"sm\" | \"md\" | \"lg\";\n  /** What is loading, for screen readers (\"Loading members…\"). Default \"Loading\". */\n  label?: string;\n  /** Show the label next to the spinner; otherwise it is visually hidden. */\n  showLabel?: boolean;\n  /** Milliseconds before the spinner appears, so fast loads never flash it. Default 300. */\n  delay?: number;\n}\n\n/** How long a spinner waits before it appears. */\nexport const SPINNER_DELAY = 300;\n\n/**\n * Shows that something is loading for an unknown, short time. It waits `delay` ms (300 by\n * default) before it appears, so a load that ends sooner never shows it.\n */\nexport function Spinner({\n  size,\n  label = \"Loading\",\n  showLabel = false,\n  delay = SPINNER_DELAY,\n  className,\n  ...props\n}: SpinnerProps) {\n  const [shown, setShown] = useState(delay <= 0);\n\n  useEffect(() => {\n    if (delay <= 0) {\n      setShown(true);\n      return;\n    }\n    const timer = setTimeout(() => setShown(true), delay);\n    return () => clearTimeout(timer);\n  }, [delay]);\n\n  if (!shown) return null;\n  const styles = spinnerStyles({ size });\n  return (\n    <span role=\"status\" data-slot=\"spinner\" className={styles.root({ className })} {...props}>\n      <style href=\"kolam-spin\" precedence=\"kolam\">\n        {spinKeyframes}\n      </style>\n      <svg\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        aria-hidden=\"true\"\n        data-motion-essential=\"\"\n        className={styles.icon()}\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"9\" stroke=\"currentColor\" strokeOpacity=\"0.25\" strokeWidth=\"3\" />\n        <path\n          d=\"M21 12a9 9 0 0 0-9-9\"\n          stroke=\"currentColor\"\n          strokeWidth=\"3\"\n          strokeLinecap=\"round\"\n        />\n      </svg>\n      <span className={showLabel ? styles.label() : \"sr-only\"}>{label}</span>\n    </span>\n  );\n}\n",
+      "sha256": "sha256-BlIBAzB9uOzFlcEP1SuGcsETjqdBDoHDcW4evWtSx8I="
+    }
+  ]
+}

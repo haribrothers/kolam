@@ -1,7 +1,7 @@
 {
   "name": "ai-agent-routing",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Agent routing",
   "summary": "Which agent took a request and each hand-off after: every stop with its status and time, why it was handed on, how sure the router was, and what came back.",

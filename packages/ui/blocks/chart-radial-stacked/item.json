@@ -1,7 +1,7 @@
 {
   "name": "chart-radial-stacked",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Stacked half radial chart",
   "summary": "This month's sign-ups split by plan, stacked along a half ring with the total in the centre and each plan's share in a legend. Ships with fictional sample data.",

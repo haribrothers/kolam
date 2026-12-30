@@ -1,0 +1,29 @@
+{
+  "name": "chart-area-stacked",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Stacked area chart",
+  "summary": "New and expansion MRR as stacked areas that add up to each month's total, with a legend, a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-area-stacked.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { newAndExpansion } from \"./data\";\n\nconst money = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n  maximumFractionDigits: 0,\n});\n\n/** New and expansion MRR as stacked areas that add up to the month's total. */\nexport function ChartAreaStacked({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Area · stacked</CardTitle>\n        <CardDescription>New and expansion MRR, stacked to the total.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Area · stacked\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"area\"\n          data={newAndExpansion}\n          index=\"month\"\n          series={[\n            { key: \"new\", label: \"New\", color: 1 },\n            { key: \"expansion\", label: \"Expansion\", color: 3 },\n          ]}\n          stacked\n          legend\n          title=\"New and expansion MRR\"\n          description=\"New and expansion MRR stacked by month, January to June 2026, the total rising from $8,300 to $13,920\"\n          formatValue={(value) => money.format(value)}\n          formatAxis={(value) => `$${value / 1000}k`}\n          domain={[0, 15000]}\n          yTicks={[0, 5000, 10000, 15000]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-64\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Up 18.0% on May <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-MoDUc4AiJ9YHVP5fEUaJsuKyoHm+F6cWXkOGS8pRt4I="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** New and expansion MRR, in dollars, January to June 2026. */\nexport const newAndExpansion = [\n  { month: \"Jan\", new: 6100, expansion: 2200 },\n  { month: \"Feb\", new: 6800, expansion: 2600 },\n  { month: \"Mar\", new: 5900, expansion: 3100 },\n  { month: \"Apr\", new: 7400, expansion: 2900 },\n  { month: \"May\", new: 8200, expansion: 3600 },\n  { month: \"Jun\", new: 9800, expansion: 4120 },\n];\n",
+      "sha256": "sha256-CFhrARVgCztyl8rHodrRZjUVpeRUSM3uBcQe6VgLGcc="
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "direction",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Direction",
+  "summary": "Sets left-to-right or right-to-left for everything inside it, so spacing mirrors and arrow keys follow the reading direction.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "primitivePackages": {
+    "base-ui": [
+      "@base-ui/react@^1"
+    ],
+    "radix": [
+      "radix-ui@^1"
+    ]
+  },
+  "files": [
+    {
+      "path": "direction.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport { DirectionProvider } from \"@base-ui/react/direction-provider\";\nimport type { ComponentProps } from \"react\";\n\n/**\n * Sets the reading direction for everything inside: the `dir` attribute mirrors spacing and\n * alignment through logical properties (ms, me, ps, pe, start, end), and the primitive's\n * direction provider makes arrow keys in sliders, tabs and menus follow the reading direction.\n * The wrapper adds no box of its own unless it is given classes.\n */\nexport const directionClass = \"contents\";\n\nexport interface DirectionProps extends ComponentProps<\"div\"> {\n  /** `rtl` for Arabic, Hebrew, Persian and Urdu; `ltr` otherwise. */\n  dir: \"ltr\" | \"rtl\";\n}\n\n/** Sets left-to-right or right-to-left for everything inside it. */\nexport function Direction({ dir, className, children, ...props }: DirectionProps) {\n  return (\n    <DirectionProvider direction={dir}>\n      <div {...props} dir={dir} data-slot=\"direction\" className={className ?? directionClass}>\n        {children}\n      </div>\n    </DirectionProvider>\n  );\n}\n",
+      "sha256": "sha256-ZMYiD8Dah2u+ds6ef9S+noax3atEUIFZeIEH+kfCEOo="
+    }
+  ],
+  "variants": {
+    "radix": {
+      "files": [
+        {
+          "path": "direction.tsx",
+          "target": "ui",
+          "content": "\"use client\";\nimport { Direction as RadixDirection } from \"radix-ui\";\nimport type { ComponentProps } from \"react\";\n\n/**\n * Sets the reading direction for everything inside: the `dir` attribute mirrors spacing and\n * alignment through logical properties (ms, me, ps, pe, start, end), and the primitive's\n * direction provider makes arrow keys in sliders, tabs and menus follow the reading direction.\n * The wrapper adds no box of its own unless it is given classes.\n */\nexport const directionClass = \"contents\";\n\nexport interface DirectionProps extends ComponentProps<\"div\"> {\n  /** `rtl` for Arabic, Hebrew, Persian and Urdu; `ltr` otherwise. */\n  dir: \"ltr\" | \"rtl\";\n}\n\n/** Sets left-to-right or right-to-left for everything inside it. */\nexport function Direction({ dir, className, children, ...props }: DirectionProps) {\n  return (\n    <RadixDirection.Provider dir={dir}>\n      <div {...props} dir={dir} data-slot=\"direction\" className={className ?? directionClass}>\n        {children}\n      </div>\n    </RadixDirection.Provider>\n  );\n}\n",
+          "sha256": "sha256-5u3UremRUdkyTuChhlMrsPBo6VBzAQBtL+EwSez53MA="
+        }
+      ]
+    }
+  }
+}

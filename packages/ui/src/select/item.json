@@ -1,7 +1,7 @@
 {
   "name": "select",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Select",
   "summary": "Picks one option from a list in a popup, with groups and descriptions. Opens as a bottom drawer on phones.",

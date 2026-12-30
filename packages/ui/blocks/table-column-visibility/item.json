@@ -1,7 +1,7 @@
 {
   "name": "table-column-visibility",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Show and hide columns",
   "summary": "A View menu to show or hide each column, remembered between visits.",

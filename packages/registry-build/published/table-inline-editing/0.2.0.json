@@ -1,0 +1,30 @@
+{
+  "name": "table-inline-editing",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Inline editing",
+  "summary": "Double-click or press Enter on a cell to edit it in place. Text, number and select cells; changes wait in a save bar until you save.",
+  "status": "preview",
+  "packages": [
+    "@tanstack/react-table@^8"
+  ],
+  "uses": [
+    "badge",
+    "data-table",
+    "kbd"
+  ],
+  "files": [
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional plan prices in India. Replace them with your own records.\n\nexport type PlanStatus = \"Live\" | \"Draft\";\n\nexport interface PlanPrice {\n  id: string;\n  name: string;\n  /** Rupees a month. */\n  monthly: number;\n  /** Rupees a year. */\n  yearly: number;\n  seats: number;\n  status: PlanStatus;\n  /** Who changed it last, and when. */\n  edited: string;\n}\n\nexport const planPrices: PlanPrice[] = [\n  { id: \"free\", name: \"Free\", monthly: 0, yearly: 0, seats: 1, status: \"Live\", edited: \"Locked\" },\n  {\n    id: \"pro\",\n    name: \"Pro\",\n    monthly: 1499,\n    yearly: 14990,\n    seats: 5,\n    status: \"Live\",\n    edited: \"Anjali, 2 Jun\",\n  },\n  {\n    id: \"team\",\n    name: \"Team\",\n    monthly: 4999,\n    yearly: 49990,\n    seats: 20,\n    status: \"Live\",\n    edited: \"Anjali, 2 Jun\",\n  },\n  {\n    id: \"business\",\n    name: \"Business\",\n    monthly: 12999,\n    yearly: 129990,\n    seats: 100,\n    status: \"Draft\",\n    edited: \"Hannah, 3 Jun\",\n  },\n];\n",
+      "sha256": "sha256-Gewjru8hfpJGqhD4EK+rDvWhCOqdUfQHu0NoEFxKxMQ="
+    },
+    {
+      "path": "table-inline-editing.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { type ColumnDef, getCoreRowModel, useReactTable } from \"@tanstack/react-table\";\nimport { useState } from \"react\";\nimport { Badge } from \"@/components/ui/badge\";\nimport { DataTable, type DataTableCellChange } from \"@/components/ui/data-table\";\nimport { Kbd } from \"@/components/ui/kbd\";\nimport { type PlanPrice, planPrices } from \"./data\";\n\nconst rupees = new Intl.NumberFormat(\"en-IN\", {\n  style: \"currency\",\n  currency: \"INR\",\n  maximumFractionDigits: 0,\n});\n\nconst columns: ColumnDef<PlanPrice>[] = [\n  { accessorKey: \"name\", header: \"Plan\", meta: { title: \"Plan\", editor: \"text\" } },\n  {\n    accessorKey: \"monthly\",\n    header: \"Monthly\",\n    cell: ({ getValue }) => rupees.format(getValue<number>()),\n    meta: { title: \"Monthly\", numeric: true, editor: \"number\" },\n  },\n  {\n    accessorKey: \"yearly\",\n    header: \"Yearly\",\n    cell: ({ getValue }) => rupees.format(getValue<number>()),\n    meta: { title: \"Yearly\", numeric: true, editor: \"number\" },\n  },\n  {\n    accessorKey: \"seats\",\n    header: \"Seats included\",\n    meta: { title: \"Seats included\", numeric: true, editor: \"number\" },\n  },\n  {\n    accessorKey: \"status\",\n    header: \"Status\",\n    cell: ({ getValue }) => (\n      <Badge variant={getValue<string>() === \"Live\" ? \"success\" : \"secondary\"} size=\"sm\">\n        {getValue<string>()}\n      </Badge>\n    ),\n    meta: {\n      title: \"Status\",\n      editor: \"select\",\n      options: [\n        { value: \"Live\", label: \"Live\" },\n        { value: \"Draft\", label: \"Draft\" },\n      ],\n    },\n  },\n  {\n    accessorKey: \"edited\",\n    header: \"Last edited\",\n    cell: ({ getValue }) => <span className=\"text-muted-foreground\">{getValue<string>()}</span>,\n    meta: { title: \"Last edited\" },\n  },\n];\n\n/** Applies saved changes to the rows they belong to, marking each changed row as edited now. */\nfunction apply(plans: PlanPrice[], changes: DataTableCellChange<PlanPrice>[]): PlanPrice[] {\n  return plans.map((plan) => {\n    const next = { ...plan };\n    for (const change of changes) {\n      if (change.rowId === plan.id) {\n        Object.assign(next, { [change.columnId]: change.value, edited: \"You, just now\" });\n      }\n    }\n    return next;\n  });\n}\n\n/**\n * Plan prices you change in place: double-click or press Enter on a cell, then Enter to keep\n * the value, Esc to drop it or Tab to move on. Changes wait in a save bar until you save them.\n */\nexport function TableInlineEditing() {\n  const [plans, setPlans] = useState(planPrices);\n  const [notice, setNotice] = useState(\"\");\n  const table = useReactTable({\n    data: plans,\n    columns,\n    getRowId: (plan) => plan.id,\n    getCoreRowModel: getCoreRowModel(),\n  });\n  return (\n    <div className=\"overflow-hidden rounded-card border border-border bg-surface\">\n      <div className=\"flex flex-wrap items-center gap-x-4 gap-y-2 border-border border-b p-3 text-muted-foreground text-sm\">\n        <span className=\"inline-flex items-center gap-1.5\">\n          <Kbd keys={[\"Enter\"]} /> edit or keep\n        </span>\n        <span className=\"inline-flex items-center gap-1.5\">\n          <Kbd keys={[\"Esc\"]} /> cancel\n        </span>\n        <span className=\"inline-flex items-center gap-1.5\">\n          <Kbd keys={[\"Tab\"]} /> next cell\n        </span>\n        <span role=\"status\" className=\"ms-auto\">\n          {notice}\n        </span>\n      </div>\n      <DataTable\n        table={table}\n        caption=\"Plan prices\"\n        rowLabel={(plan) => plan.name}\n        onCellsSave={(changes) => {\n          setPlans((current) => apply(current, changes));\n          setNotice(changes.length === 1 ? \"Saved 1 change\" : `Saved ${changes.length} changes`);\n        }}\n      />\n    </div>\n  );\n}\n",
+      "sha256": "sha256-H9Be0F3nxjmzThFSQzuCm7DBM1EvQ2QSpsUeHf4Raq4="
+    }
+  ]
+}

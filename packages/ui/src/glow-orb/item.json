@@ -1,7 +1,7 @@
 {
   "name": "glow-orb",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Glow orb",
   "summary": "An orb of light for an assistant or a hero, in five styles: a drop that holds a cloud, one ring of light, a dark ball of dust with a crackling rim, a ribbon of light in clear glass and thin rings lit in turn. It rests, listens, thinks and speaks, follows how loud the voice is, and works from 64 px to a full background. Drawn with WebGL2, with only the style shown loaded.",

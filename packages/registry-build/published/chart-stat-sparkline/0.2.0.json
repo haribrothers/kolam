@@ -1,0 +1,29 @@
+{
+  "name": "chart-stat-sparkline",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Stat card with a sparkline",
+  "summary": "A number-first KPI card: monthly recurring revenue, its change on last month in a pill and an eight-month sparkline, with a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "chart",
+    "dropdown-menu",
+    "icon",
+    "stat-card"
+  ],
+  "files": [
+    {
+      "path": "chart-stat-sparkline.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport { ChartTable, Sparkline } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { StatCard } from \"@/components/ui/stat-card\";\nimport { mrrChange, mrrTrend } from \"./data\";\n\nconst money = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n  maximumFractionDigits: 0,\n});\n\n/** A number first: monthly recurring revenue, its change on last month and an eight-month trend. */\nexport function ChartStatSparkline({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <StatCard\n      className={className}\n      label=\"Monthly recurring revenue\"\n      value={mrrTrend.at(-1) ?? 0}\n      format={(value) => money.format(Math.round(value))}\n      delta={mrrChange}\n      deltaText={`${mrrChange}%`}\n      deltaLabel=\"vs last month\"\n      action={\n        <ViewMenu\n          name=\"Monthly recurring revenue\"\n          table={table}\n          onToggle={() => setTable(!table)}\n        />\n      }\n    >\n      {table ? (\n        <ChartTable\n          title=\"Monthly recurring revenue, last eight months\"\n          columns={[\"Months ago\", \"MRR\"]}\n          rows={mrrTrend.map((value, i) => [String(mrrTrend.length - 1 - i), money.format(value)])}\n        />\n      ) : (\n        <Sparkline data={mrrTrend} label=\"Monthly recurring revenue trending up\" className=\"h-16\" />\n      )}\n    </StatCard>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-aY9/SGhgiSEqzWvUYlldXqi/r0cEbDLLNp8q4b9SnMM="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the card. Replace them with your own.\n\n/** Monthly recurring revenue, in dollars, at the end of each of the last eight months. */\nexport const mrrTrend = [38200, 40100, 39000, 41800, 44600, 43900, 47200, 52480];\n\n/** The change on the month before, in percent. */\nexport const mrrChange = 11.2;\n",
+      "sha256": "sha256-rkhd0xmjalwEoLjjEdUK7WqP26yUYuQP+U+RULr/flE="
+    }
+  ]
+}

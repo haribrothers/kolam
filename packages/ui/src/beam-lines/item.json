@@ -1,7 +1,7 @@
 {
   "name": "beam-lines",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Beam lines",
   "summary": "Light running along lines between two elements, such as your product and the tools it connects to. Pass pairs of refs: the lines follow their ends as they move. Pick soft light, a thin laser or jumping arcs. It rests off screen, in a hidden tab and with reduced motion.",

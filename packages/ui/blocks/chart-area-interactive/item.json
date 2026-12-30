@@ -1,7 +1,7 @@
 {
   "name": "chart-area-interactive",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Interactive area chart",
   "summary": "Site visitors by source as stacked areas over 90 days, with a range picker (last 3 months, 30 days or 7 days), a tooltip for the day under the pointer or keyboard, a legend and a table view. Ships with fictional sample data.",

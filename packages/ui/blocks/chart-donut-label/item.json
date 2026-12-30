@@ -1,7 +1,7 @@
 {
   "name": "chart-donut-label",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Labelled donut chart",
   "summary": "Traffic sources as a donut with each segment's name and share written beside it, with a takeaway and a table view. Ships with fictional sample data.",

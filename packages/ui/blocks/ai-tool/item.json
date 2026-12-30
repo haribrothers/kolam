@@ -1,7 +1,7 @@
 {
   "name": "ai-tool",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Tool call",
   "summary": "One tool call as a step: its name, time and status in words, which change in place as it runs, opening to its input and output as code.",

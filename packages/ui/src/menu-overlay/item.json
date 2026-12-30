@@ -1,7 +1,7 @@
 {
   "name": "menu-overlay",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Menu overlay",
   "summary": "A header whose Menu button opens a full-screen menu: big links that rise out of their own line behind sweeping panels of colour, round tiles that pop in, or the header itself springing open into cards.",

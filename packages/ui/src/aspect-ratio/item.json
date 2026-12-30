@@ -1,7 +1,7 @@
 {
   "name": "aspect-ratio",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Aspect ratio",
   "summary": "Keeps media or embeds at a fixed shape as their width changes, with the CSS aspect-ratio property.",
