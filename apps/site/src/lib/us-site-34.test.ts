@@ -82,6 +82,9 @@ describe("US-SITE-34 terms, privacy policy and licence", () => {
       expect(privacy).toContain(`\`${field}\``);
     }
     expect(privacy).toContain("The site has no analytics");
+    // The playground's frame sets these; no other page has another company's cookies.
+    expect(privacy).not.toContain("no third-party cookies");
+    for (const cookie of ["__cf_bm", "cf_clearance"]) expect(privacy).toContain(cookie);
     // The outside services the security policy lets a page contact.
     for (const service of ["CodeSandbox", "jsDelivr", "StackBlitz", "Google Fonts"]) {
       expect(privacy).toContain(service);
