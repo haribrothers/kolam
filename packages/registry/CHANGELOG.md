@@ -1,5 +1,33 @@
 # @kolamui/registry
 
+## 0.2.0
+
+### Minor Changes
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`b5c0db3`](https://github.com/haribrothers/kolam/commit/b5c0db3749db039ee55df8f7b29c031e180af7f2) Thanks [@haribrothers](https://github.com/haribrothers)! - `kolam init -t <template>` starts a working app. In an empty folder it asks for the framework (or takes `--framework next|vite`), copies the starter that ships with the CLI, applies the flags you give and puts the template on top. In a project without `kolam.json` it runs init and adds the template as one step. A run that fails leaves the folder as it was.
+
+  `kolam add <template>` adds a template to a project. Pages that are already there are kept unless you say so (`--yes --prefer registry` replaces them, with a backup), and a Vite project gets the template's routes in `src/routes.tsx` without touching the rest of the file.
+
+  Import aliases are also found when `tsconfig.json` only points to other configs, as in new Vite apps.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`c944442`](https://github.com/haribrothers/kolam/commit/c94444220cc50c4b313eb40425b3c148a03c0d7f) Thanks [@haribrothers](https://github.com/haribrothers)! - Three motion items take their Kolam names: `glow-card`, `number-roll` and `glass-refraction`. `@kolamui/motion` exports the number hook as `useNumberRoll`, with `NumberRollOptions`. Motion-library items can now be in the families `navigation`, `showpieces` and `controls`, and a background says which group it belongs to in `meta.group`: `dots-grids`, `light-colour`, `shaders` or `kolam-originals`. `kolam build` and `kolam check` fail a background without one. `kolam add marquee` brings `edges` ("none", "fade", "blur" or "glass") in place of `fadeEdges`, and `scrollBoost`. `kolam add pulli-field` brings more dot shapes, a stipple effect, a click ripple and a quiet zone that keeps text marked `data-quiet` readable.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`34defad`](https://github.com/haribrothers/kolam/commit/34defadae471031b678b0ce98046fd13b9dd561e) Thanks [@haribrothers](https://github.com/haribrothers)! - `kolam build` and `kolam check` hold motion-library items to more rules. Every control in `meta.controls` needs a `group`. A background needs controls for its quiet zone (`quietZone`, `quietPadding`, `quietFeather` and `quietShape`) and `meta.drawsMoments: true`, which says it can draw any moment at any size. An item that installs `three` must load it with `import("three")`. Durations written in seconds in an animation or a transition count as raw values, as milliseconds do, and so do shadows in component effects.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`f78086e`](https://github.com/haribrothers/kolam/commit/f78086ef33b5af0051324374971094390e7930d3) Thanks [@haribrothers](https://github.com/haribrothers)! - Motion-library items have named presets. `kolam add marquee` brings `preset="slow-train"`, and any prop you set wins over the preset. Their colour props take any CSS colour as well as a theme colour token. In a registry, `meta.presets` lists an item's presets, the first of them its defaults, and each control in `meta.controls` can say which `group` it sits in. `kolam build` fails an item with controls but no presets, and `kolam_get_item` returns both.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`d25606d`](https://github.com/haribrothers/kolam/commit/d25606dbf5df8440225325916ea2c7cd34671e94) Thanks [@haribrothers](https://github.com/haribrothers)! - An item can name the version of an npm package it is built for, such as `recharts@^3`. `kolam add` installs that version when your project doesn't have the package yet, instead of whatever is newest that day, and leaves a version you already have alone.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`f0c9c43`](https://github.com/haribrothers/kolam/commit/f0c9c4367ce0d5660a1f6266b93a59556cb86257) Thanks [@haribrothers](https://github.com/haribrothers)! - `kolam add pulli-field` brings `lens`: `magnify` spreads, swells and lights a fine field of dots round the pointer and `pinch` draws them in, with four arrangements, a two-colour run, a glow, a twist and press and hold to look closer; `none`, the default, keeps the rippling grid. `kolam add glow-card` brings `light="pulli"`: tiny twinkling dots that open over the card in a wave on hover, keyboard focus or a click, behind its text. Both draw with WebGL2, load it only when used and show a still version without it. `beam-lines` is now an effect, at `/effects/beam-lines`, and its old address redirects there.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`aa049c3`](https://github.com/haribrothers/kolam/commit/aa049c391f784a8bfc7f29b5ffe4aec16d850582) Thanks [@haribrothers](https://github.com/haribrothers)! - Registries can ship templates: whole apps with pages for Next.js (App Router) and for Vite with React Router. An item of kind `template` lists what both frameworks share in `files`, and each framework's own files in `variants.next` and `variants.vite`, with the new targets `app`, `pages` and `routes`. `planItemFiles` puts them in the right folders for the project and refuses React Router's framework mode; `templateRoutes` returns a template's route objects. A template's `content` files, such as posts in MDX, go to `content/` at the top of the project, and `templateVitePlugins` returns the Vite plugins that read them.
+
+### Patch Changes
+
+- [#37](https://github.com/haribrothers/kolam/pull/37) [`3d40117`](https://github.com/haribrothers/kolam/commit/3d40117b2617857d0659878ad13cd5daa14b95d5) Thanks [@haribrothers](https://github.com/haribrothers)! - The READMEs say that Kolam is in public preview, how to start and where the docs are.
+- Updated dependencies [[`c944442`](https://github.com/haribrothers/kolam/commit/c94444220cc50c4b313eb40425b3c148a03c0d7f), [`34defad`](https://github.com/haribrothers/kolam/commit/34defadae471031b678b0ce98046fd13b9dd561e), [`f78086e`](https://github.com/haribrothers/kolam/commit/f78086ef33b5af0051324374971094390e7930d3), [`3d40117`](https://github.com/haribrothers/kolam/commit/3d40117b2617857d0659878ad13cd5daa14b95d5), [`aa049c3`](https://github.com/haribrothers/kolam/commit/aa049c391f784a8bfc7f29b5ffe4aec16d850582)]:
+  - @kolamui/schema@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes

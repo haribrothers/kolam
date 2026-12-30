@@ -1,5 +1,23 @@
 # @kolamui/motion
 
+## 0.2.0
+
+### Minor Changes
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`f7c7f6d`](https://github.com/haribrothers/kolam/commit/f7c7f6d0a2e905930276f5feb975563ae1011176) Thanks [@haribrothers](https://github.com/haribrothers)! - `MotionLayout` from `@kolamui/motion/layout` moves things to their new places instead of letting them jump. Children that change order slide there, and an element with an `id` moves and resizes into another one with the same id, such as a card's image into its dialog's, and back when that goes. It runs on `--spring-gentle` with transforms alone, loads Motion only once it is needed, and moves nothing with reduced motion.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`c944442`](https://github.com/haribrothers/kolam/commit/c94444220cc50c4b313eb40425b3c148a03c0d7f) Thanks [@haribrothers](https://github.com/haribrothers)! - Three motion items take their Kolam names: `glow-card`, `number-roll` and `glass-refraction`. `@kolamui/motion` exports the number hook as `useNumberRoll`, with `NumberRollOptions`. Motion-library items can now be in the families `navigation`, `showpieces` and `controls`, and a background says which group it belongs to in `meta.group`: `dots-grids`, `light-colour`, `shaders` or `kolam-originals`. `kolam build` and `kolam check` fail a background without one. `kolam add marquee` brings `edges` ("none", "fade", "blur" or "glass") in place of `fadeEdges`, and `scrollBoost`. `kolam add pulli-field` brings more dot shapes, a stipple effect, a click ripple and a quiet zone that keeps text marked `data-quiet` readable.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`28de8f0`](https://github.com/haribrothers/kolam/commit/28de8f0b5078e2be63375ec0b46a7108b79355cd) Thanks [@haribrothers](https://github.com/haribrothers)! - `Parallax` from `@kolamui/motion/scroll` moves a layer slower than the page as it scrolls: `speed` 0.5 is half the scroll speed, 0 stands still in the view and below 0 it goes the other way. The same entry has `playOnScroll`, which ties any keyframes to how far an element has gone through the view, and `playWithScroller`, which ties them to how far a box or the page has scrolled. Both run on the browser's scroll timelines, and on a scroll listener with the same result where there are none. `Parallax` changes `transform` alone, and rests with reduced motion and on touch screens under 640 px wide.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`989808a`](https://github.com/haribrothers/kolam/commit/989808a6aa0e958fc8121a9c53aaa300213864d4) Thanks [@haribrothers](https://github.com/haribrothers)! - `PageTransition` from `@kolamui/motion/transition` changes pages in one of five styles: `fade`, `slide` in the direction the page reads, `wipe` with a slanted edge, `iris` opening from the link that was followed, and `kolam`, the panel with the kolam line. It plays through the View Transitions API, becomes a short fade with reduced motion, and skips itself when a page takes longer than 3 seconds. `KolamWipe` stays as the same thing as `style="kolam"`.
+
+### Patch Changes
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`cf0a228`](https://github.com/haribrothers/kolam/commit/cf0a228ca4f86055f82ecb6d36e72762d82fb8e0) Thanks [@haribrothers](https://github.com/haribrothers)! - `data-reduced-motion="always"` on `<html>` now reduces motion for `useReducedMotion` and every wrapper too, not only for CSS, so one setting in your app turns motion off everywhere. It applies to whatever moves after it changes, and without it the system setting still decides.
+
+- [#37](https://github.com/haribrothers/kolam/pull/37) [`3d40117`](https://github.com/haribrothers/kolam/commit/3d40117b2617857d0659878ad13cd5daa14b95d5) Thanks [@haribrothers](https://github.com/haribrothers)! - The READMEs say that Kolam is in public preview, how to start and where the docs are.
+
 ## 0.1.0
 
 ### Minor Changes

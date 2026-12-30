@@ -1,6 +1,6 @@
 {
   "$schema": "https://kolamui.com/schema.json",
-  "kolam": "0.1.0",
+  "kolam": "0.2.0",
   "style": "flat",
   "primitives": "base-ui",
   "theme": "kolam",
