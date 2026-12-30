@@ -45,9 +45,8 @@ const wideCards = 9;
 
 /**
  * One row of cards. With motion allowed it scrolls continuously and pauses while hovered or
- * focused; the copies that fill the screen and
- * make the loop seamless are hidden from assistive technology. With reduced
- * motion the row stands still and scrolls sideways by hand.
+ * focused; the copies that fill the screen and make the loop seamless are hidden from assistive
+ * technology. With reduced motion the row stands still and scrolls sideways by hand.
  */
 function MarqueeRow({ items, direction }: { items: ShowcaseItem[]; direction: "start" | "end" }) {
   if (items.length === 0) return null;
