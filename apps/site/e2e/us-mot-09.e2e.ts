@@ -285,6 +285,8 @@ test.describe("US-MOT-09", () => {
 
     test('number-roll: format "compact" shortens the number', async ({ page }) => {
       const roll = await tuned(page, "number-roll", "?value=9500&format=compact");
+      // It counts once it is seen.
+      await roll.scrollIntoViewIfNeeded();
       await expect(roll.locator("[aria-hidden=true]")).toHaveText("9.5K");
     });
 
