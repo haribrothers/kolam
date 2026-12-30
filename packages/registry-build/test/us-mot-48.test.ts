@@ -46,6 +46,11 @@ describe("US-MOT-48 named presets and grouped controls from the source", () => {
         label: "Market day",
         values: { speed: "fast", scrollBoost: true, gap: "sm", edges: "blur" },
       },
+      {
+        name: "river-bend",
+        label: "River bend",
+        values: { edges: "bend", gap: "sm", drag: true },
+      },
     ]);
   });
 

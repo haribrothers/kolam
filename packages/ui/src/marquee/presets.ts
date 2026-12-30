@@ -8,4 +8,5 @@ export const marqueePresets = {
   procession: {},
   "slow-train": { speed: "slow", gap: "lg", edges: "fade" },
   "market-day": { speed: "fast", scrollBoost: true, gap: "sm", edges: "blur" },
+  "river-bend": { edges: "bend", gap: "sm", drag: true },
 } as const satisfies Record<NonNullable<MarqueeProps["preset"]>, Partial<MarqueeProps>>;

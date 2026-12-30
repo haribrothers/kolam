@@ -202,6 +202,62 @@ test.describe("US-MOT-47 Marquee", () => {
     await expect.poll(() => rates(marquee)).toEqual([1, 1]);
   });
 
+  const at = (marquee: Locator) =>
+    marquee.evaluate(
+      (element) =>
+        new DOMMatrix(getComputedStyle(element.querySelector("[data-track]") as Element).transform)
+          .e,
+    );
+
+  test("bend draws the photos over the real ones, and only then shows its controls", async ({
+    page,
+  }) => {
+    await open(page, "/effects/marquee");
+    const slider = panel(page).getByRole("slider", { name: "Bend" });
+    await expect(slider).toHaveCount(0);
+    await panel(page).getByRole("combobox", { name: "Edges" }).click();
+    await page.getByRole("option", { name: "Bend" }).click();
+    await expect(slider).toBeVisible();
+    await expect(page.getByRole("radiogroup", { name: "Sample content" })).toHaveCount(0);
+    const marquee = stage(page).locator("[data-slot=marquee]");
+    // Picking an option can scroll the page past the stage, where the strip rests undrawn.
+    await marquee.scrollIntoViewIfNeeded();
+    await expect(marquee).toHaveAttribute("data-drawn", "");
+    const drawing = marquee.locator("canvas");
+    await expect(drawing).toBeVisible();
+    // The drawing reaches above and below the row, where the ends bend to.
+    const [row, sheet] = [await marquee.boundingBox(), await drawing.boundingBox()];
+    expect(sheet?.height).toBeGreaterThan((row?.height ?? 0) * 1.5);
+    await expect(marquee.getByRole("img", { name: "Mountains at dawn" })).toHaveCount(1);
+  });
+
+  test("drag takes the strip along, and it glides on when it is flung", async ({ page }) => {
+    await open(page, "/effects/marquee?preset=river-bend");
+    const marquee = stage(page).locator("[data-slot=marquee]");
+    await expect(marquee).toHaveAttribute("data-drawn", "");
+    const box = await marquee.boundingBox();
+    if (!box) throw new Error("no marquee");
+    const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+    await page.mouse.move(x, y);
+    // It rests under the pointer.
+    await expect
+      .poll(() =>
+        marquee
+          .locator("[data-track]")
+          .evaluate((track) => getComputedStyle(track).animationPlayState),
+      )
+      .toBe("paused");
+    const before = await at(marquee);
+    await page.mouse.down();
+    await page.mouse.move(x - 60, y, { steps: 4 });
+    expect(await at(marquee)).toBeCloseTo(before - 60, 0);
+    await page.mouse.up();
+    await marquee.focus();
+    const held = await at(marquee);
+    await page.keyboard.press("ArrowLeft");
+    await expect.poll(() => at(marquee)).toBeLessThan(held - 40);
+  });
+
   test("ignores the scroll with reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/effects/marquee?scrollBoost=true");

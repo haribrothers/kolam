@@ -39,7 +39,7 @@ const controlLabels: Record<string, string[]> = {
     "Quiet feather",
     "Quiet shape",
   ],
-  marquee: ["Speed", "Reverse", "Scroll boost", "Gap", "Edges"],
+  marquee: ["Speed", "Reverse", "Scroll boost", "Drag", "Gap", "Edges"],
   "glow-card": ["Light", "Glow size", "Intensity", "Glow colour"],
   "text-shimmer": ["Text", "Element", "Speed"],
   "number-roll": ["Value", "Start from", "Format", "Locale"],
@@ -51,6 +51,18 @@ const controlLabels: Record<string, string[]> = {
 
 /** Every control an item is served with, whether the playground shows it at the start or not. */
 const servedLabels: Record<string, string[]> = {
+  marquee: [
+    "Speed",
+    "Reverse",
+    "Scroll boost",
+    "Drag",
+    "Gap",
+    "Edges",
+    "Bend",
+    "Shape",
+    "Reach",
+    "Colour fringe",
+  ],
   "pulli-field": [
     "Lens",
     "Shape",

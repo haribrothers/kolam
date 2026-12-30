@@ -326,6 +326,20 @@ export function effectCodeSource(
   };
 }
 
+/**
+ * The sample content on an effect's stage, and whether it can be switched. A marquee whose ends bend
+ * shows photos whatever is chosen, as its made-up logos are text and only images bend.
+ */
+export function stageContent(
+  name: string,
+  values: ControlValues,
+): { sample?: PlaygroundControl; content?: unknown } {
+  const sample = stageSamples[name];
+  if (!sample) return {};
+  if (name === "marquee" && values.edges === "bend") return { content: "images" };
+  return { sample, content: values[sample.prop] };
+}
+
 /** The code source with the stage's sample content in it: the marquee's logos or images. */
 export function withStageSample(name: string, source: CodeSource, sample: unknown): CodeSource {
   if (name !== "marquee") return source;
