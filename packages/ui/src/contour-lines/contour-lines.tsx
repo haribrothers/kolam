@@ -71,7 +71,7 @@ function ContourDrawing({ box, look, quiet, onScreen, still, paused }: DrawingPr
           viewBox="0 0 100 60"
           preserveAspectRatio="none"
           fill="var(--background)"
-          className={styles.fallback()}
+          className={styles.canvas()}
           style={{ opacity: look.opacity }}
         >
           {contourPaths(look).map(({ d, high, strong }) => (

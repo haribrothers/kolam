@@ -64,12 +64,11 @@ export const chartColor = (slot: number) =>
   slot >= 1 && slot <= 5 ? `var(--chart-${slot})` : "var(--chart-other)";
 
 const plain = (value: number) => value.toLocaleString();
-const plainOnServer = (value: number) => value.toLocaleString("en-US");
 
 /** The chart's own way of writing values, or the visitor's locale when it has none. */
 function useValueFormat(given?: (value: number) => string) {
   const locale = useDeviceLocale();
-  return given ?? (locale ? plainOnServer : plain);
+  return given ?? ((value: number) => value.toLocaleString(locale));
 }
 
 /** The keys that move the mark on a chart that has focus. */
@@ -126,12 +125,11 @@ function useDescriptionWarning(description: string | undefined) {
 }
 
 /** A duration token in milliseconds, such as `--duration-slow`, read where the chart sits. */
-function readDuration(element: HTMLElement | null, token: string, fallback: number): number {
-  if (!element) return fallback;
-  const raw = getComputedStyle(element).getPropertyValue(token).trim();
+function readDuration(element: HTMLElement, token: string, fallback: number): number {
+  const raw = getComputedStyle(element).getPropertyValue(token);
   const value = Number.parseFloat(raw);
   if (Number.isNaN(value)) return fallback;
-  return raw.endsWith("ms") ? value : value * 1000;
+  return raw.includes("ms") ? value : value * 1000;
 }
 
 /** Whether reduced motion is on: the system setting, or `data-reduced-motion` on an ancestor. */
@@ -529,26 +527,18 @@ export function Chart({
   );
   const gradients = (
     <defs>
-      {shown.map((s) =>
-        bars ? (
-          horizontal ? (
-            <linearGradient key={s.key} id={s.gradient}>
-              <stop stopColor={s.color} stopOpacity={0.15} />
-              <stop offset="100%" stopColor={s.color} stopOpacity={1} />
-            </linearGradient>
-          ) : (
-            <linearGradient key={s.key} id={s.gradient} x2="0" y2="1">
-              <stop stopColor={s.color} stopOpacity={1} />
-              <stop offset="100%" stopColor={s.color} stopOpacity={0.15} />
-            </linearGradient>
-          )
-        ) : (
-          <linearGradient key={s.key} id={s.gradient} x2="0" y2="1">
-            <stop stopColor={s.color} stopOpacity={0.28} />
-            <stop offset="100%" stopColor={s.color} stopOpacity={0} />
-          </linearGradient>
-        ),
-      )}
+      {/* Bars fade towards the baseline, which lies at the left when they are horizontal. */}
+      {shown.map((s) => (
+        <linearGradient
+          key={s.key}
+          id={s.gradient}
+          x2={horizontal ? undefined : "0"}
+          y2={horizontal ? undefined : "1"}
+        >
+          <stop stopColor={s.color} stopOpacity={horizontal ? 0.15 : bars ? 1 : 0.28} />
+          <stop offset="100%" stopColor={s.color} stopOpacity={horizontal ? 1 : bars ? 0.15 : 0} />
+        </linearGradient>
+      ))}
     </defs>
   );
   const marked = bars ? [] : shown;
@@ -1178,7 +1168,8 @@ export function RadialChart({
   view = "chart",
   className,
 }: RadialChartProps) {
-  const formatValue = useValueFormat(givenFormat);
+  const plainValue = useValueFormat();
+  const formatValue = givenFormat ?? plainValue;
   useDescriptionWarning(description);
   const root = useRef<HTMLDivElement>(null);
   const { seen, animate, duration } = useChartMotion(root);
@@ -1233,7 +1224,8 @@ export function RadialChart({
       ? "opacity-(--opacity-placeholder-bar) transition-opacity"
       : "transition-opacity";
   const motion = { isAnimationActive: animate, animationDuration: duration, animationBegin: 0 };
-  const centreValue = total ?? (single ? percent(parts[0]?.share ?? 0) : half ? plain(sum) : "");
+  const centreValue =
+    total ?? (single ? percent(parts[0]?.share ?? 0) : half ? plainValue(sum) : "");
   const marked = active === null ? undefined : parts[active];
 
   let plot: ReactNode = null;
@@ -1308,8 +1300,6 @@ export function RadialChart({
     );
   }
 
-  const items = parts.map((p) => ({ key: p.key, color: p.color, name: p.name, share: p.share }));
-
   return (
     <div
       data-slot="radial-chart"
@@ -1372,7 +1362,7 @@ export function RadialChart({
       </div>
       {legendAt === "side" ? (
         <ul aria-label={`${title}, goals`} className="flex min-w-36 flex-col gap-1 text-sm">
-          {items.map((item) => (
+          {parts.map((item) => (
             <li key={item.key} className="flex min-h-7 items-center gap-2 text-foreground">
               <span
                 aria-hidden="true"
@@ -1388,7 +1378,7 @@ export function RadialChart({
       {legendAt === "bottom" ? (
         <NamesLegend
           label={`${title}, parts`}
-          items={items.map((item) => ({
+          items={parts.map((item) => ({
             key: item.key,
             label: `${item.name} ${percent(item.share)}`,
             color: item.color,

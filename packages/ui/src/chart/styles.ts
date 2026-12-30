@@ -13,7 +13,7 @@ export const chartStyles = tv({
     tooltipValue: "font-medium font-mono tabular-nums whitespace-nowrap",
     table: "w-full",
     donut: "flex flex-wrap items-center gap-8",
-    donutPlot: "relative size-44 shrink-0",
+    donutPlot: "relative shrink-0",
     donutCentre:
       "pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center",
     donutTotal: "h3 font-semibold text-foreground tabular-nums",
@@ -35,10 +35,7 @@ export const chartStyles = tv({
     sparkline: "h-14 w-full",
     valueLabel: "fill-foreground font-medium text-xs tabular-nums",
     polar: "flex w-full min-w-0 flex-col gap-3",
-    polarPlot: "relative mx-auto w-full",
     polarTooltip: "pointer-events-none absolute end-0 top-0 z-10",
-    polarTick: "fill-muted-foreground text-xs",
-    radialRow: "flex flex-wrap items-center justify-center gap-6",
   },
   variants: {
     size: {

@@ -6,8 +6,8 @@ export const contourLinesStyles = tv({
   slots: {
     root: "relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
+    // The canvas, or the still picture in its place.
     canvas: "block size-full select-none",
-    fallback: "absolute inset-0 size-full",
   },
 });
 
