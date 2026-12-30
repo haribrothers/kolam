@@ -21,7 +21,7 @@ describe("US-MOT-24 ColourFlowText", () => {
     for (const colour of ["--k-c1", "--k-c2", "--k-c3"]) expect(flow).toContain(`var(${colour})`);
     expect(flow).toContain("in oklch");
     expect(className).toContain(
-      "animation-duration:calc(var(--duration-ambient)*var(--k-speed,1))",
+      "animation-duration:calc(var(--duration-ambient,calc(var(--duration-trace)*10))*var(--k-speed,1))",
     );
     expect(style.getPropertyValue("--k-speed")).toBe("1");
     expect(className).toContain("bg-clip-text");

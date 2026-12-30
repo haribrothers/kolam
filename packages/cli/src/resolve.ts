@@ -10,6 +10,7 @@ import {
   parseGithubRegistry,
   parseGithubSource,
   type RegistryConfig,
+  registryIndexUrl,
   resolveRegistry,
   scopedRegistry,
   useCandidates,
@@ -18,6 +19,8 @@ import type { KolamJson, KolamLock, LockedItem, RegistryItem } from "@kolamui/sc
 import semver from "semver";
 import type { Context } from "./context";
 import type { Resolved, Source } from "./install";
+import { nearestName } from "./nearest-name";
+import { fetchIndex } from "./registry-index";
 
 /** The header that ties every registry request of one run together. */
 export function runHeaders(ctx: Pick<Context, "runId">): Record<string, string> {
@@ -132,6 +135,27 @@ export async function loadItem(
   });
 }
 
+/** Fetches an item someone named; a name the registry doesn't have gets its nearest one. */
+async function loadNamed(ctx: Context, source: Source): Promise<RegistryItem> {
+  try {
+    return await loadItem(ctx, source);
+  } catch (error) {
+    if (!isKolamError(error) || error.code !== "E_NOT_FOUND" || !source.config) throw error;
+    if (/^https?:/.test(source.registry)) throw error;
+    const { config } = source;
+    const result = await fetchIndex(ctx, {
+      name: source.registry,
+      url: registryIndexUrl(config),
+      config,
+    });
+    const names = result.ok ? result.index.items.map((item) => item.name) : [];
+    const near = nearestName(source.name, names);
+    if (!near) throw error;
+    const id = source.registry === "kolam" ? near : `${source.registry}/${near}`;
+    throw new KolamError("E_NOT_FOUND", `${error.message} Did you mean ${id}?`);
+  }
+}
+
 /** A fetch that prints each request URL and its timing under --verbose, never header values. */
 export function verboseFetch(ctx: Context): typeof fetch {
   return async (input, init) => {
@@ -222,7 +246,7 @@ export async function resolveAll(
     seen.add(source.id);
     // An item named on the command line counts as asked for, even when another one uses it.
     const isRequested = requested || asked.has(source.id);
-    const item = loaded ?? (await loadItem(ctx, source));
+    const item = loaded ?? (await (isRequested ? loadNamed : loadItem)(ctx, source));
     const resolved: Resolved = {
       source,
       item,

@@ -7,6 +7,7 @@ import type { Context } from "../context";
 import { configFile, parseConfig, readLock } from "../project/config";
 import { fetchIndex, registriesOf } from "../registry-index";
 import { skillItemName } from "./skill";
+import { withNewThemeSettings } from "./theme";
 
 export interface DoctorOptions {
   fix?: boolean;
@@ -124,6 +125,12 @@ export async function doctor(ctx: Context, options: DoctorOptions): Promise<unkn
     if (!findThemeBlock(css) && !config.theme.startsWith("local:")) {
       out.warn(
         `The theme block is missing from ${config.tailwind.css}. Put it back with npx kolamui theme add ${config.theme}`,
+      );
+    }
+    const { added } = withNewThemeSettings(css, raw);
+    if (added.length > 0) {
+      out.warn(
+        `The theme block in ${config.tailwind.css} lacks ${added.length} newer theme ${added.length === 1 ? "setting" : "settings"}. Add ${added.length === 1 ? "it" : "them"} with npx kolamui update; your edits stay.`,
       );
     }
   } catch {

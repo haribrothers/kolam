@@ -54,7 +54,7 @@ export const colourFlowTextStyles = tv({
     "forced-colors:bg-none! forced-colors:text-[CanvasText]! print:bg-none! print:text-foreground!",
     // Selected words get a colour of their own, or they would vanish into the selection.
     "selection:text-foreground",
-    "[animation-duration:calc(var(--duration-ambient)*var(--k-speed,1))] [animation-iteration-count:infinite] [animation-timing-function:linear]",
+    "[animation-duration:calc(var(--duration-ambient,calc(var(--duration-trace)*10))*var(--k-speed,1))] [animation-iteration-count:infinite] [animation-timing-function:linear]",
     "data-paused:[animation-play-state:paused]",
     "data-still:animate-none motion-reduce:animate-none",
   ],

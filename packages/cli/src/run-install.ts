@@ -386,7 +386,9 @@ export async function runInstall(
     committed = await commitInstall(ctx, lock, plans, configFor, {
       modified: [
         ...(options.extraModified ?? []),
-        ...(imports.length > 0 ? [config.tailwind.css] : []),
+        ...(imports.length > 0 && !options.extraModified?.includes(config.tailwind.css)
+          ? [config.tailwind.css]
+          : []),
         ...pathsOf("merged"),
       ],
       created: pathsOf("written"),
