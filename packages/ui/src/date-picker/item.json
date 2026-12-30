@@ -1,7 +1,7 @@
 {
   "name": "date-picker",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Date picker",
   "summary": "A date field people type into in their own format, with a calendar in a popover and optional quick picks.",

@@ -1,0 +1,29 @@
+{
+  "name": "chart-area-gradient",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Gradient area chart",
+  "summary": "Weekly active users as an area whose fill fades from the line to the axis, or a flat tint when the theme's fill style is solid. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-area-gradient.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { activeUsers } from \"./data\";\n\nconst count = new Intl.NumberFormat(\"en-US\");\n\n/** Weekly active users as an area whose fill fades to the axis. */\nexport function ChartAreaGradient({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Area · gradient</CardTitle>\n        <CardDescription>Weekly active users, with the fill fading to the axis.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Area · gradient\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"area\"\n          data={activeUsers}\n          index=\"month\"\n          series={[{ key: \"users\", label: \"Weekly active users\", color: 2 }]}\n          title=\"Weekly active users\"\n          description=\"Weekly active users by month, January to June 2026, rising from 3,100 to 5,620\"\n          formatValue={(value) => count.format(value)}\n          formatAxis={(value) => `${value / 1000}k`}\n          domain={[0, 6000]}\n          yTicks={[0, 2000, 4000, 6000]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-56\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          5,620 a week in June, up 820 <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-qF4RGnyxXlRxrcDco0xpNmfkAOFpfMC5UGF4Dx8rNyQ="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Average weekly active users by month, January to June 2026. */\nexport const activeUsers = [\n  { month: \"Jan\", users: 3100 },\n  { month: \"Feb\", users: 3600 },\n  { month: \"Mar\", users: 3400 },\n  { month: \"Apr\", users: 4200 },\n  { month: \"May\", users: 4800 },\n  { month: \"Jun\", users: 5620 },\n];\n",
+      "sha256": "sha256-Lzy/7CJ2tTMt7lKueQUxolKc/b3RkCktraQmpPTI0OI="
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "slide-to-confirm",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Slide to confirm",
   "summary": "A control for a deliberate action: drag the handle to the end of its track, or pull it back and let go like a sling. Kolam's spinner shows while the action runs, then the kolam check draws with the done label, or the error label shows and the handle comes back.",

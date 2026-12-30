@@ -1,7 +1,7 @@
 {
   "name": "message-scroller",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Message scroller",
   "summary": "Keeps a conversation in place: follows a streaming reply at the newest message, holds the reader's place when they scroll up, and loads older messages without a jump.",

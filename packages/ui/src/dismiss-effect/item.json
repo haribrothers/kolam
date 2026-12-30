@@ -1,7 +1,7 @@
 {
   "name": "dismiss-effect",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Dismiss effect",
   "summary": "Wrap a card and its Dismiss button: when the button is pressed the card shreds into strips that fall away, balls up like paper or tears in two, then the gap closes and onDismissed runs. It is always started by a button.",

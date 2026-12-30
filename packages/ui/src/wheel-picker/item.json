@@ -1,7 +1,7 @@
 {
   "name": "wheel-picker",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Wheel picker",
   "summary": "A wheel of options that turns in 3D and snaps to the nearest one, highlighted in the middle. Scroll it, drag it or flick it, or use the arrow keys, Page Up and Page Down, Home and End, or type a letter. Put three side by side for a time.",

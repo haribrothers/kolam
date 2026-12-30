@@ -64,7 +64,7 @@ describe("US-BLK-11 Install a free block with kolam add", () => {
     const { dir, add } = await started();
     expect((await add("hero-02")).exitCode).toBe(0);
     const { items } = await readJson(path.join(dir, "kolam.lock"));
-    expect(items["hero-02"].version).toBe("0.1.0");
+    expect(items["hero-02"].version).toBe("0.2.0");
     const files = items["hero-02"].files as Record<string, unknown>;
     expect(Object.keys(files).sort()).toEqual([`${block}/hero-02.tsx`, `${block}/sample-data.ts`]);
     for (const [file, recorded] of Object.entries(files)) {

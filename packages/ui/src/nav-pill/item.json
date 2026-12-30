@@ -1,7 +1,7 @@
 {
   "name": "nav-pill",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Nav pill",
   "summary": "Links for a site header with a pill that slides to the one you point at and back to the page you are on, turning the label it passes light as it goes. It can fill each link from below or flow between links like a liquid, and it folds into a Menu button when the links don't fit.",

@@ -1,7 +1,7 @@
 {
   "name": "data-table",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Data table",
   "summary": "Records on TanStack Table drawn with the Table component: headings that sort, a select column, facet filter chips with counts, a View menu that hides columns and remembers them, columns pinned to either side with a menu on each heading, rows that open a detail panel or their sub-rows, rows grouped by a column with totals, cells edited in place with a save bar, loading, error and empty states, and virtual rows for long lists.",

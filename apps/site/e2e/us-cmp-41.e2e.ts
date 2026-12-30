@@ -189,6 +189,6 @@ test.describe("US-CMP-41 Read a component page", () => {
 
   test("lists the item's versions in the changelog", async ({ page }) => {
     await page.goto("/docs/components/dialog");
-    await expect(page.getByRole("region", { name: "Changelog" })).toContainText("0.1.0");
+    await expect(page.getByRole("region", { name: "Changelog" })).toContainText("0.2.0");
   });
 });

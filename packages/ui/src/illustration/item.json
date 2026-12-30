@@ -1,7 +1,7 @@
 {
   "name": "illustration",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Illustration",
   "summary": "Six spot illustrations for empty, error and success states, drawn in kolam line style in your theme's foreground, accent and faint colours. Show your own art with src, or a folder of SVGs with kolam illustrations add-pack.",

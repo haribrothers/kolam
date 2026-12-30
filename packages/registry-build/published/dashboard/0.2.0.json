@@ -1,0 +1,162 @@
+{
+  "name": "dashboard",
+  "kind": "template",
+  "version": "0.2.0",
+  "title": "Dashboard",
+  "summary": "An app frame with an overview, settings and pages ready to fill in.",
+  "status": "preview",
+  "uses": [
+    "app-links",
+    "button",
+    "dashboard-01",
+    "empty-state",
+    "icon",
+    "settings-01",
+    "sidebar-02",
+    "theme-provider"
+  ],
+  "files": [
+    {
+      "path": "app-shell.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport type { ReactNode } from \"react\";\nimport { Sidebar02 } from \"@/components/blocks/sidebar-02/sidebar-02\";\nimport { useApp } from \"./dashboard-app\";\nimport { account, appNav, brand, withAddresses } from \"./navigation\";\n\n/** The app's frame: the main sidebar, and a page beside it. */\nexport function AppShell({\n  currentPath,\n  children,\n}: {\n  /** The page being shown, such as `/reports`, so its link is marked. */\n  currentPath: string;\n  children: ReactNode;\n}) {\n  const { address, sidebarOpen } = useApp();\n  return (\n    <Sidebar02\n      brand={{ ...brand, href: address(brand.href) }}\n      groups={withAddresses(appNav, address)}\n      account={account}\n      currentPath={address(currentPath)}\n      defaultOpen={sidebarOpen}\n    >\n      <main className=\"min-w-0 flex-1\">{children}</main>\n    </Sidebar02>\n  );\n}\n",
+      "sha256": "sha256-8GFHfTUMZQPUVu2PWSppzHVFqsyncHcW59BXD1zPzAk="
+    },
+    {
+      "path": "dashboard-app.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { createContext, type ReactNode, useContext, useMemo } from \"react\";\nimport { AccentStyles } from \"@/components/blocks/settings-01/accents\";\nimport { useAppearance } from \"@/components/blocks/settings-01/use-appearance\";\nimport { ThemeProvider } from \"@/components/ui/theme-provider\";\nimport { AppLinks } from \"@/lib/app-links\";\n\ninterface App {\n  /** The full address of a page of the app, such as `/customers`. */\n  address: (path: string) => string;\n  /** Whether the sidebar starts expanded, when the server knows from its cookie. */\n  sidebarOpen: boolean | undefined;\n}\n\nconst AppContext = createContext<App | null>(null);\n\n/** The app's addresses and how its sidebar starts. Use it inside `DashboardApp`. */\nexport function useApp(): App {\n  const app = useContext(AppContext);\n  if (!app) throw new Error(\"useApp must be used inside DashboardApp.\");\n  return app;\n}\n\nexport interface DashboardAppProps {\n  /** Your router's way to open a page. */\n  navigate: (path: string) => void;\n  /** Where the app is served from, when that isn't the top of its address: `/admin`. */\n  base?: string;\n  /** Whether the sidebar starts expanded, as its cookie says. */\n  sidebarOpen?: boolean;\n  children?: ReactNode;\n}\n\n/**\n * What every page of the app sits in: links that your router follows, and the mode, accent,\n * density and motion this device chose on the Appearance page.\n */\nexport function DashboardApp({ navigate, base = \"\", sidebarOpen, children }: DashboardAppProps) {\n  useAppearance();\n  const app = useMemo<App>(() => {\n    const root = base.replace(/\\/$/, \"\");\n    return { address: (path) => (path === \"/\" ? root || \"/\" : `${root}${path}`), sidebarOpen };\n  }, [base, sidebarOpen]);\n  return (\n    <AppContext value={app}>\n      <ThemeProvider>\n        <AccentStyles />\n        <AppLinks navigate={navigate} base={base}>\n          {children}\n        </AppLinks>\n      </ThemeProvider>\n    </AppContext>\n  );\n}\n",
+      "sha256": "sha256-vSHEDluYTd8UpW3rz6vZAEzOGI1SbkEk9XZho1R4o3k="
+    },
+    {
+      "path": "missing-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { AppShell } from \"./app-shell\";\nimport { useApp } from \"./dashboard-app\";\n\n/** The app's page for an address with nothing behind it. */\nexport function MissingPage() {\n  const { address } = useApp();\n  return (\n    <AppShell currentPath=\"\">\n      <div className=\"flex min-h-[70svh] items-center justify-center p-4 sm:p-6\">\n        <EmptyState\n          headingLevel={1}\n          icon={<Icon name=\"search\" />}\n          title=\"We can’t find that page\"\n          description=\"It may have moved, or its address has a typo.\"\n          action={<Button render={<a href={address(\"/\")} />}>Go to the overview</Button>}\n        />\n      </div>\n    </AppShell>\n  );\n}\n",
+      "sha256": "sha256-cVcGWurR8bv76jGbkZdUa3ElDX07QW0H4DCvxaihzgo="
+    },
+    {
+      "path": "navigation.ts",
+      "target": "components",
+      "content": "import type { SettingsLink, SettingsLinkGroup } from \"@/components/blocks/settings-01/sample-data\";\nimport type {\n  SidebarAccount,\n  SidebarBrand,\n  SidebarLink,\n  SidebarLinkGroup,\n} from \"@/components/blocks/sidebar-02/sample-data\";\n\n// The app's pages and who is signed in, for a fictional product. Change them here; both sidebars\n// read them.\n\nexport const brand: SidebarBrand = { name: \"Lumen\", note: \"Production\", href: \"/\" };\n\nexport const account: SidebarAccount = { name: \"Ana Ribeiro\", role: \"Admin\" };\n\n/** The pages that wait for you to build them. */\nconst upcoming: SidebarLink[] = [\n  { label: \"Reports\", href: \"/reports\", icon: \"chart-bar\" },\n  { label: \"Customers\", href: \"/customers\", icon: \"user\" },\n  { label: \"Revenue\", href: \"/revenue\", icon: \"credit-card\" },\n  { label: \"Invoices\", href: \"/invoices\", icon: \"file\" },\n];\n\nexport const appNav: SidebarLinkGroup[] = [\n  {\n    items: [\n      { label: \"Overview\", href: \"/\", icon: \"home\" },\n      ...upcoming,\n      { label: \"Settings\", href: \"/settings/appearance\", icon: \"settings\" },\n    ],\n  },\n];\n\n/** The settings sidebar. Add a page's link here and its content to the settings route. */\nexport const settingsNav: SettingsLinkGroup[] = [\n  {\n    group: \"Account\",\n    items: [\n      { label: \"Profile\", href: \"/settings/profile\", icon: \"user\" },\n      { label: \"Notifications\", href: \"/settings/notifications\", icon: \"bell\" },\n      { label: \"Appearance\", href: \"/settings/appearance\", icon: \"palette\" },\n      { label: \"Security\", href: \"/settings/security\", icon: \"lock\" },\n    ],\n  },\n];\n\n/** The last part of an address: \"profile\" of `/settings/profile`. */\nconst slugOf = ({ href }: { href: string }) => href.slice(href.lastIndexOf(\"/\") + 1);\n\n/** The addresses under `/` that show a page to fill in, such as \"reports\". */\nexport const upcomingSlugs: string[] = upcoming.map(slugOf);\n\n/** The page of the app an address such as \"reports\" names, if it is one to fill in. */\nexport const findUpcoming = (slug: string | undefined): SidebarLink | undefined =>\n  upcoming.find((page) => slugOf(page) === slug);\n\nconst settingsPages: SettingsLink[] = settingsNav.flatMap((group) => group.items);\n\n/** The addresses under `/settings/`, such as \"profile\". */\nexport const settingsSlugs: string[] = settingsPages.map(slugOf);\n\n/** The settings page an address such as \"profile\" names. */\nexport const findSettingsPage = (slug: string | undefined): SettingsLink | undefined =>\n  settingsPages.find((page) => slugOf(page) === slug);\n\n/** The same groups with each link's full address, for an app that isn't at the top of its site. */\nexport const withAddresses = <Group extends { items: { href: string }[] }>(\n  groups: readonly Group[],\n  address: (path: string) => string,\n): Group[] =>\n  groups.map((group) => ({\n    ...group,\n    items: group.items.map((item) => ({ ...item, href: address(item.href) })),\n  }));\n",
+      "sha256": "sha256-Zv+x4E1EHEDfgy4ZoXlbKfOezRH9EKYDTuCA3tRnWZQ="
+    },
+    {
+      "path": "overview-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Dashboard01 } from \"@/components/blocks/dashboard-01/dashboard-01\";\nimport { lumen } from \"@/components/blocks/dashboard-01/sample-data\";\nimport { AppShell } from \"./app-shell\";\nimport { useApp } from \"./dashboard-app\";\n\n/** The overview at `/`. Its numbers are a sample: give it your own in their place. */\nexport function OverviewPage() {\n  const { address } = useApp();\n  return (\n    <AppShell currentPath=\"/\">\n      <Dashboard01 {...lumen} customersHref={address(\"/customers\")} />\n    </AppShell>\n  );\n}\n",
+      "sha256": "sha256-uycCxjA72S2lMZMdMaIsGxgMz8qy+2EC6gttCJsyajY="
+    },
+    {
+      "path": "page-to-fill.tsx",
+      "target": "components",
+      "content": "import { Icon, type IconName } from \"@/components/ui/icon\";\n\n/** A page that is still to be built: its name, and a place for what goes on it. */\nexport function PageToFill({ title, text, icon }: { title: string; text: string; icon: IconName }) {\n  return (\n    <>\n      <h1 className=\"h3\">{title}</h1>\n      <div className=\"mt-5 flex min-h-72 flex-col items-center justify-center gap-3 rounded-card border border-input border-dashed px-6 py-12 text-center\">\n        <span\n          aria-hidden=\"true\"\n          className=\"flex size-10 items-center justify-center rounded-control bg-muted text-muted-foreground\"\n        >\n          <Icon name={icon} />\n        </span>\n        <p className=\"text-muted-foreground text-sm\">{text}</p>\n      </div>\n    </>\n  );\n}\n",
+      "sha256": "sha256-naeXGmjdPMVOg5AmQngq9yEaNXA8GJg1V/0ajvg204c="
+    },
+    {
+      "path": "settings-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Appearance, Settings01 } from \"@/components/blocks/settings-01/settings-01\";\nimport { useApp } from \"./dashboard-app\";\nimport { brand, findSettingsPage, settingsNav, withAddresses } from \"./navigation\";\nimport { PageToFill } from \"./page-to-fill\";\n\n/**\n * The settings pages under `/settings/`. Appearance is ready; the others show their name and wait\n * for their settings.\n */\nexport function SettingsPage({ page }: { page: string }) {\n  const { address } = useApp();\n  const link = findSettingsPage(page);\n  if (!link) return null;\n  return (\n    <Settings01\n      product={brand.name}\n      backHref={address(brand.href)}\n      nav={withAddresses(settingsNav, address)}\n      currentPath={address(link.href)}\n    >\n      <main>\n        {page === \"appearance\" ? (\n          <Appearance product={brand.name} />\n        ) : (\n          <PageToFill\n            title={link.label}\n            icon={link.icon ?? \"settings\"}\n            text=\"Add this page’s settings here.\"\n          />\n        )}\n      </main>\n    </Settings01>\n  );\n}\n",
+      "sha256": "sha256-ui/h+KU4ZX+aZumKIN/YaUtBhC7NDSzGE0fxRgeY714="
+    },
+    {
+      "path": "upcoming-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { AppShell } from \"./app-shell\";\nimport { findUpcoming } from \"./navigation\";\nimport { PageToFill } from \"./page-to-fill\";\n\n/** One of the sidebar's pages without content yet, such as `/reports`. */\nexport function UpcomingPage({ page }: { page: string }) {\n  const link = findUpcoming(page);\n  if (!link) return null;\n  return (\n    <AppShell currentPath={link.href}>\n      <div className=\"p-4 sm:p-6\">\n        <PageToFill title={link.label} icon={link.icon} text=\"Add this page’s content here.\" />\n      </div>\n    </AppShell>\n  );\n}\n",
+      "sha256": "sha256-x6qM+exb8WNYSD/PMZQW4hT+0IeIeKg6U6/T0khjj7I="
+    }
+  ],
+  "variants": {
+    "next": {
+      "files": [
+        {
+          "path": "[page]/not-found.tsx",
+          "target": "app",
+          "content": "import { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { MissingPage } from \"@/components/templates/dashboard/missing-page\";\n\nexport default function NotFound() {\n  return (\n    <DashboardShell>\n      <MissingPage />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-hS1ccCOhJmx0LDTOgzk+jgfkKVqZazdHQcNTxxtAVFU="
+        },
+        {
+          "path": "[page]/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { notFound } from \"next/navigation\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { findUpcoming } from \"@/components/templates/dashboard/navigation\";\nimport { readSidebarOpen } from \"@/components/templates/dashboard/sidebar-state\";\nimport { UpcomingPage } from \"@/components/templates/dashboard/upcoming-page\";\n\ninterface Props {\n  params: Promise<{ page: string }>;\n}\n\nexport async function generateMetadata({ params }: Props): Promise<Metadata> {\n  const link = findUpcoming((await params).page);\n  return link ? { title: `${link.label} · Lumen` } : {};\n}\n\n/** The sidebar's pages that wait for content. Give one a folder of its own once you build it. */\nexport default async function Page({ params }: Props) {\n  const { page } = await params;\n  if (!findUpcoming(page)) notFound();\n  return (\n    <DashboardShell sidebarOpen={await readSidebarOpen()}>\n      <UpcomingPage page={page} />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-rVZ8Mt/h9iOf5t5IUk8n7MYTf2p4GU96ylbIOCfaMss="
+        },
+        {
+          "path": "page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { OverviewPage } from \"@/components/templates/dashboard/overview-page\";\nimport { readSidebarOpen } from \"@/components/templates/dashboard/sidebar-state\";\n\nexport const metadata: Metadata = {\n  title: \"Overview · Lumen\",\n  description: \"Revenue, customers and what happened lately.\",\n};\n\nexport default async function Page() {\n  return (\n    <DashboardShell sidebarOpen={await readSidebarOpen()}>\n      <OverviewPage />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-jcG6UzXrxm15qz/og6qGuk6XmSLOP08zr7s0TTpRLiM="
+        },
+        {
+          "path": "settings/[page]/not-found.tsx",
+          "target": "app",
+          "content": "import { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { MissingPage } from \"@/components/templates/dashboard/missing-page\";\n\nexport default function NotFound() {\n  return (\n    <DashboardShell>\n      <MissingPage />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-hS1ccCOhJmx0LDTOgzk+jgfkKVqZazdHQcNTxxtAVFU="
+        },
+        {
+          "path": "settings/[page]/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { notFound } from \"next/navigation\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { findSettingsPage, settingsSlugs } from \"@/components/templates/dashboard/navigation\";\nimport { SettingsPage } from \"@/components/templates/dashboard/settings-page\";\n\ninterface Props {\n  params: Promise<{ page: string }>;\n}\n\n// Appearance has a folder of its own.\nexport const generateStaticParams = () =>\n  settingsSlugs.filter((page) => page !== \"appearance\").map((page) => ({ page }));\n\nexport async function generateMetadata({ params }: Props): Promise<Metadata> {\n  const link = findSettingsPage((await params).page);\n  return link ? { title: `${link.label} · Lumen` } : {};\n}\n\nexport default async function Page({ params }: Props) {\n  const { page } = await params;\n  if (!findSettingsPage(page)) notFound();\n  return (\n    <DashboardShell>\n      <SettingsPage page={page} />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-kstZzHxHDkLQcw2xb1v1IbeeiQBsGp/NRKcjPqWVRX0="
+        },
+        {
+          "path": "settings/appearance/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { SettingsPage } from \"@/components/templates/dashboard/settings-page\";\n\nexport const metadata: Metadata = { title: \"Appearance · Lumen\" };\n\nexport default function Page() {\n  return (\n    <DashboardShell>\n      <SettingsPage page=\"appearance\" />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-LMH48TPKewX0ioY6/53BUBfQNEt1gfCiOlP4aTNue8I="
+        },
+        {
+          "path": "dashboard-shell.tsx",
+          "target": "components",
+          "content": "\"use client\";\nimport { useRouter, useServerInsertedHTML } from \"next/navigation\";\nimport { type ReactNode, useRef } from \"react\";\nimport {\n  AppearanceScript,\n  defaultStorageKey,\n} from \"@/components/blocks/settings-01/use-appearance\";\nimport { DashboardApp } from \"@/components/templates/dashboard/dashboard-app\";\nimport { ThemeScript } from \"@/components/ui/theme-provider\";\n\n/**\n * Hands the app's links to Next.js, and applies the look this device chose before the first paint.\n * That changes `<html>` before React reads it, so `app/layout.tsx` says it expects so:\n * `<html lang=\"en\" suppressHydrationWarning>`.\n */\nexport function DashboardShell({\n  sidebarOpen,\n  children,\n}: {\n  /** What the sidebar's cookie says, so the first paint is already right. */\n  sidebarOpen?: boolean;\n  children: ReactNode;\n}) {\n  const router = useRouter();\n  const sent = useRef(false);\n  // Only a page the server sends needs the scripts, and once is enough.\n  useServerInsertedHTML(() => {\n    if (sent.current) return null;\n    sent.current = true;\n    return (\n      <>\n        <ThemeScript accentStorageKey={`${defaultStorageKey}-accent`} />\n        <AppearanceScript />\n      </>\n    );\n  });\n  return (\n    <DashboardApp navigate={router.push} sidebarOpen={sidebarOpen}>\n      {children}\n    </DashboardApp>\n  );\n}\n",
+          "sha256": "sha256-PxvcfhOdLvarRQPcRRjw6VdZ+iy+jUnRzcK8snOiI/E="
+        },
+        {
+          "path": "sidebar-state.ts",
+          "target": "components",
+          "content": "import { cookies } from \"next/headers\";\n\n/** Whether the sidebar was left expanded on this device, from the cookie it keeps. */\nexport async function readSidebarOpen(): Promise<boolean> {\n  return (await cookies()).get(\"kolam-sidebar-state\")?.value !== \"collapsed\";\n}\n",
+          "sha256": "sha256-Q7GUkp0qjaMpdNa/F44CUQm1iomCkl8M8hArtK3iNO0="
+        }
+      ]
+    },
+    "vite": {
+      "files": [
+        {
+          "path": "dashboard/appearance.tsx",
+          "target": "pages",
+          "content": "import { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { SettingsPage } from \"@/components/templates/dashboard/settings-page\";\n\nexport default function DashboardAppearance() {\n  return (\n    <DashboardShell title=\"Appearance\">\n      <SettingsPage page=\"appearance\" />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-v8dhhGOWcQuoAukCzOoAPy4STxlKRL2T866m5o7QHJ8="
+        },
+        {
+          "path": "dashboard/overview.tsx",
+          "target": "pages",
+          "content": "import { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { OverviewPage } from \"@/components/templates/dashboard/overview-page\";\n\nexport default function DashboardOverview() {\n  return (\n    <DashboardShell title=\"Overview\">\n      <OverviewPage />\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-r4BWJzFE8aXtQSNbmSqFfDdclY+75C7ut01XZIwBsh0="
+        },
+        {
+          "path": "dashboard/settings.tsx",
+          "target": "pages",
+          "content": "import { useParams } from \"react-router\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { MissingPage } from \"@/components/templates/dashboard/missing-page\";\nimport { findSettingsPage } from \"@/components/templates/dashboard/navigation\";\nimport { SettingsPage } from \"@/components/templates/dashboard/settings-page\";\n\nexport default function DashboardSettings() {\n  const { page = \"\" } = useParams();\n  const link = findSettingsPage(page);\n  return (\n    <DashboardShell title={link?.label ?? \"Not found\"}>\n      {link ? <SettingsPage page={page} /> : <MissingPage />}\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-KuGaKTC8znbekYHc1D7aVli9mmN9Lz8EeSr2vN7LLgA="
+        },
+        {
+          "path": "dashboard/upcoming.tsx",
+          "target": "pages",
+          "content": "import { useParams } from \"react-router\";\nimport { DashboardShell } from \"@/components/templates/dashboard/dashboard-shell\";\nimport { MissingPage } from \"@/components/templates/dashboard/missing-page\";\nimport { findUpcoming } from \"@/components/templates/dashboard/navigation\";\nimport { UpcomingPage } from \"@/components/templates/dashboard/upcoming-page\";\n\n/** The sidebar's pages that wait for content. Give one a route of its own once you build it. */\nexport default function DashboardUpcoming() {\n  const { page = \"\" } = useParams();\n  const link = findUpcoming(page);\n  return (\n    <DashboardShell title={link?.label ?? \"Not found\"}>\n      {link ? <UpcomingPage page={page} /> : <MissingPage />}\n    </DashboardShell>\n  );\n}\n",
+          "sha256": "sha256-jfubLXvC8cqUs1O9xW6h2+68VNTIBriNJAXZQwGcTL0="
+        },
+        {
+          "path": "dashboard-shell.tsx",
+          "target": "components",
+          "content": "\"use client\";\nimport { type ReactNode, useEffect } from \"react\";\nimport { useHref, useLocation, useNavigate, useNavigationType } from \"react-router\";\nimport { DashboardApp } from \"@/components/templates/dashboard/dashboard-app\";\n\n/** Hands the app's links to React Router, and names the page. */\nexport function DashboardShell({ title, children }: { title: string; children: ReactNode }) {\n  const navigate = useNavigate();\n  const base = useHref(\"/\");\n  const { pathname } = useLocation();\n  const how = useNavigationType();\n  // A new page starts at its top; going back leaves the scroll to the browser.\n  useEffect(() => {\n    if (how !== \"POP\") window.scrollTo(0, 0);\n  }, [pathname]);\n  return (\n    <DashboardApp navigate={navigate} base={base}>\n      <title>{`${title} · Lumen`}</title>\n      {children}\n    </DashboardApp>\n  );\n}\n",
+          "sha256": "sha256-aDnCpQ5pLKbhML1ZWV/pktXLAGYw33VWX0oYiAyTU+E="
+        },
+        {
+          "path": "routes.tsx",
+          "target": "routes",
+          "content": "import type { RouteObject } from \"react-router\";\nimport DashboardAppearance from \"./pages/dashboard/appearance\";\nimport DashboardOverview from \"./pages/dashboard/overview\";\nimport DashboardSettings from \"./pages/dashboard/settings\";\nimport DashboardUpcoming from \"./pages/dashboard/upcoming\";\n\nexport const routes: RouteObject[] = [\n  { path: \"/\", Component: DashboardOverview },\n  { path: \"/settings/appearance\", Component: DashboardAppearance },\n  { path: \"/settings/:page\", Component: DashboardSettings },\n  { path: \"/:page\", Component: DashboardUpcoming },\n];\n",
+          "sha256": "sha256-LxZEHcG7as18dZKAePm3qS8Uz5aK9f4tUb8XJAk/hkU="
+        }
+      ]
+    }
+  }
+}

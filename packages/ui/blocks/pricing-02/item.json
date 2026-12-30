@@ -1,7 +1,7 @@
 {
   "name": "pricing-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Three tiers with billing toggle",
   "summary": "Pricing plans beside each other with a switch between monthly and yearly prices. One plan can be the highlighted, dark one, and the plans stack on phones.",

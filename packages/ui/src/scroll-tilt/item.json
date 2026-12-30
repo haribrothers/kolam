@@ -1,7 +1,7 @@
 {
   "name": "scroll-tilt",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll tilt",
   "summary": "A panel, such as a product screenshot, that lies back as it scrolls into view and stands upright by the time it reaches the middle.",

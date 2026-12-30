@@ -1,0 +1,33 @@
+{
+  "name": "ai-sources",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Sources",
+  "summary": "The sources a reply used, folded to \"Used 4 sources\". Open, each row shows its number, site, title and domain, and links to it.",
+  "status": "preview",
+  "uses": [
+    "collapsible",
+    "icon",
+    "item"
+  ],
+  "files": [
+    {
+      "path": "ai-sources.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Collapsible, CollapsibleContent, CollapsibleTrigger } from \"@/components/ui/collapsible\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from \"@/components/ui/item\";\nimport { sourcesSample } from \"./sample-data\";\nimport { domainOf, SiteTile, type Source, webUrl } from \"./site\";\n\nexport type { Source } from \"./site\";\n\nexport interface AiSourcesProps {\n  /** The sources, numbered from 1 in this order, as the reply's citations number them. */\n  sources?: Source[];\n  /** The folded line. Default \"Used 4 sources\". */\n  label?: string;\n  defaultOpen?: boolean;\n  className?: string;\n}\n\n/** \"Used 1 source\", \"Used 4 sources\". */\nexport const usedSources = (count: number) => `Used ${count} ${count === 1 ? \"source\" : \"sources\"}`;\n\n/**\n * The sources a reply drew on, folded to one line. Open, each is a row with its number, site, title\n * and domain; a row is a link only for an http or https address, and opens in a new tab.\n */\nexport function AiSources({\n  sources = sourcesSample,\n  label,\n  defaultOpen = false,\n  className,\n}: AiSourcesProps) {\n  if (sources.length === 0) return null;\n  return (\n    <div data-slot=\"ai-sources\" className={`min-w-0 ${className ?? \"\"}`}>\n      <Collapsible defaultOpen={defaultOpen}>\n        <CollapsibleTrigger className=\"-ms-1.5 min-h-7 w-fit justify-start gap-1.5 px-1.5 font-normal text-muted-foreground hover:text-foreground [&_[data-slot=icon]]:size-3.5\">\n          <Icon name=\"link\" size=\"sm\" />\n          {label ?? usedSources(sources.length)}\n        </CollapsibleTrigger>\n        <CollapsibleContent>\n          <ol aria-label=\"Sources\" className=\"flex flex-col gap-1\">\n            {sources.map((source, index) => {\n              const url = webUrl(source.url);\n              const row = (\n                <>\n                  <ItemMedia className=\"gap-2\">\n                    <span className=\"w-4 text-end font-mono text-muted-foreground text-xs tabular-nums\">\n                      {index + 1}\n                    </span>\n                    <SiteTile url={source.url} />\n                  </ItemMedia>\n                  <ItemContent>\n                    <ItemTitle className=\"font-normal\">{source.title}</ItemTitle>\n                    <ItemDescription className=\"font-mono\">{domainOf(source.url)}</ItemDescription>\n                  </ItemContent>\n                </>\n              );\n              return (\n                <li key={source.id} className=\"flex\">\n                  {url ? (\n                    <Item\n                      variant=\"outline\"\n                      size=\"sm\"\n                      className=\"min-h-0 gap-2 border-transparent px-2 py-1.5 pointer-coarse:min-h-touch-min\"\n                      render={<a href={url.href} target=\"_blank\" rel=\"noopener noreferrer\" />}\n                    >\n                      {row}\n                    </Item>\n                  ) : (\n                    <Item\n                      variant=\"outline\"\n                      size=\"sm\"\n                      className=\"min-h-0 gap-2 border-transparent px-2 py-1.5\"\n                    >\n                      {row}\n                    </Item>\n                  )}\n                </li>\n              );\n            })}\n          </ol>\n        </CollapsibleContent>\n      </Collapsible>\n    </div>\n  );\n}\n",
+      "sha256": "sha256-QCe3s6zhpf75sjX52t6tMCYwI23pnd0vYgbQZGCfzFI="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "import type { Source } from \"./site\";\n\n// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\n/** What the block shows for each prop it doesn't get. */\nexport const sourcesSample: Source[] = [\n  { id: \"pricing\", title: \"Plans and pricing\", url: \"https://acme.dev/pricing\" },\n  {\n    id: \"billing-faq\",\n    title: \"Billing FAQ · Adding seats\",\n    url: \"https://acme.dev/billing-faq\",\n    excerpt:\n      \"Seats you add partway through a month are billed for the days left in it, on your next invoice.\",\n  },\n  { id: \"changelog\", title: \"Changelog · Yearly billing\", url: \"https://docs.acme.dev/changelog\" },\n  {\n    id: \"survey\",\n    title: \"Pricing page survey, November\",\n    url: \"https://research.northwind.io/pricing-survey\",\n  },\n];\n",
+      "sha256": "sha256-OzDfg1iwoaV+yHQ1adH8/r8cd8eTT36VlioQ63WjuCo="
+    },
+    {
+      "path": "site.tsx",
+      "target": "components",
+      "content": "// The site helpers, shared by this block's files. The inline citation has the same, so either\n// block installs on its own.\nexport interface Source {\n  id: string;\n  title: string;\n  url: string;\n  /** A line quoted from the source. */\n  excerpt?: string;\n}\n\n/** The URL when it is an http or https link, otherwise null: nothing else becomes a link. */\nexport function webUrl(url: string): URL | null {\n  try {\n    const parsed = new URL(url);\n    return parsed.protocol === \"http:\" || parsed.protocol === \"https:\" ? parsed : null;\n  } catch {\n    return null;\n  }\n}\n\n/** \"acme.dev/pricing\": the host without \"www.\" and the first part of the path. */\nexport function domainOf(url: string): string {\n  const parsed = webUrl(url);\n  if (!parsed) return url.replace(/^[a-z][a-z0-9+.-]*:(\\/\\/)?/i, \"\").split(/[/?#]/)[0] ?? url;\n  const host = parsed.hostname.replace(/^www\\./, \"\");\n  const first = parsed.pathname.split(\"/\").find(Boolean);\n  return first ? `${host}/${first}` : host;\n}\n\n/** The tile that stands for a site: its first letter, in capitals. */\nexport function SiteTile({ url, size = \"md\" }: { url: string; size?: \"sm\" | \"md\" }) {\n  const letter = domainOf(url).charAt(0).toUpperCase() || \"?\";\n  return (\n    <span\n      aria-hidden=\"true\"\n      className={`flex shrink-0 items-center justify-center rounded-badge border border-border bg-surface font-medium font-mono text-muted-foreground ${size === \"sm\" ? \"size-5 text-[0.625rem]\" : \"size-6 text-xs\"}`}\n    >\n      {letter}\n    </span>\n  );\n}\n",
+      "sha256": "sha256-/M3ONY/Y/5iQg6+QxP0DbiXbd/F+Bxr9/p305q3sH/E="
+    }
+  ]
+}

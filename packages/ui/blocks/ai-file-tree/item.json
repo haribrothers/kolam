@@ -1,7 +1,7 @@
 {
   "name": "ai-file-tree",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Changed files",
   "summary": "The files a change touched as a tree you move through with the keys: line counts and A, M or D on each, deleted files struck through.",

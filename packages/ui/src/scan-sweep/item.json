@@ -1,7 +1,7 @@
 {
   "name": "scan-sweep",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scan sweep",
   "summary": "A scan behind the content in two styles: a finely drawn dial whose arm, or rings of sonar, find contacts and speckle, flat or laid back like a floor, and a field of waving lines that a travelling scan lights one after another. Drawn with WebGL2, with only the style shown loaded.",

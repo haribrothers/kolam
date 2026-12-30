@@ -1,7 +1,7 @@
 {
   "name": "tilt-card",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Tilt card",
   "summary": "A card that turns to face the pointer in 3D, rises a little and catches a soft white light. Layers inside it float above it, and it can have a back that a button and Enter turn to. It keeps its place on the page, so nothing beside it moves.",

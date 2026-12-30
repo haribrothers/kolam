@@ -1,7 +1,7 @@
 {
   "name": "ai-test-results",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Test results",
   "summary": "A test run: \"24 passed\" and \"1 failed\" with a split bar, the failure open with its diff, then each file that passed with its time.",

@@ -1,7 +1,7 @@
 {
   "name": "icon-toggle",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Icon toggle",
   "summary": "A like, follow, star or save button: turned on, its outline icon fills in the accent with a small spring pop and a ring of dots bursts round it. It is a real toggle whose pressed state screen readers hear.",

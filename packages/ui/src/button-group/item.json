@@ -1,7 +1,7 @@
 {
   "name": "button-group",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Button group",
   "summary": "Related actions joined into one control, or a main action with a menu.",

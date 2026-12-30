@@ -1,0 +1,26 @@
+{
+  "name": "ai-tool",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Tool call",
+  "summary": "One tool call as a step: its name, time and status in words, which change in place as it runs, opening to its input and output as code.",
+  "status": "preview",
+  "uses": [
+    "icon",
+    "trace"
+  ],
+  "files": [
+    {
+      "path": "ai-tool.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useEffect, useRef, useState } from \"react\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { Trace, type TraceStep } from \"@/components/ui/trace\";\nimport { type ToolCallStatus, toolSample } from \"./sample-data\";\n\nexport type { ToolCallStatus } from \"./sample-data\";\n\n/** \"0.9 s\", \"12 s\", \"1 min 4 s\". */\nexport function seconds(durationMs: number | undefined): string | undefined {\n  if (durationMs === undefined) return undefined;\n  if (durationMs < 10_000) return `${(durationMs / 1000).toFixed(1)} s`;\n  const whole = Math.round(durationMs / 1000);\n  if (whole < 60) return `${whole} s`;\n  return `${Math.floor(whole / 60)} min ${whole % 60} s`;\n}\n\n/**\n * How a tool call shows as a step. A call that waits for an OK looks like a waiting step and a\n * denied one like a skipped step, but each says so in its own words.\n */\nexport function toolStep(status: ToolCallStatus): Pick<TraceStep, \"status\" | \"statusLabel\"> {\n  switch (status) {\n    case \"running\":\n      return { status: \"running\" };\n    case \"succeeded\":\n      return { status: \"done\" };\n    case \"failed\":\n      return { status: \"failed\" };\n    case \"denied\":\n      return { status: \"skipped\", statusLabel: \"Denied\" };\n    case \"awaiting-approval\":\n      return { status: \"pending\", statusLabel: \"Needs your OK\" };\n    default:\n      return { status: \"pending\" };\n  }\n}\n\n/** The words read when a call's status changes. */\nconst spoken: Record<ToolCallStatus, string> = {\n  pending: \"waiting\",\n  running: \"running\",\n  \"awaiting-approval\": \"needs your OK\",\n  succeeded: \"done\",\n  failed: \"failed\",\n  denied: \"denied\",\n};\n\nexport interface AiToolProps {\n  /** The tool's name, such as \"create_invoice\". */\n  name?: string;\n  status?: ToolCallStatus;\n  durationMs?: number;\n  /** What the tool was given, shown as JSON. */\n  input?: unknown;\n  /** What it returned: JSON shows in a code block, other text as it is. */\n  output?: unknown;\n  /** Shows the input and output at first. */\n  defaultOpen?: boolean;\n  className?: string;\n}\n\n/**\n * One tool call as a single step: its name, \"Tool call\", how long it took and its status in words,\n * which change in the same row as the call goes on. It opens to its input and output, each in a\n * code block. Each change of status is announced politely.\n */\nexport function AiTool({\n  name = toolSample.name,\n  status = toolSample.status,\n  durationMs = toolSample.durationMs,\n  input = toolSample.input,\n  output = toolSample.output,\n  defaultOpen = true,\n  className,\n}: AiToolProps) {\n  const [open, setOpen] = useState<string[]>(defaultOpen ? [\"call\"] : []);\n  const [announced, setAnnounced] = useState(\"\");\n  const last = useRef(status);\n  useEffect(() => {\n    if (last.current !== status) setAnnounced(`${name} ${spoken[status]}`);\n    last.current = status;\n  }, [name, status]);\n  const finished = status === \"succeeded\" || status === \"failed\";\n  const step: TraceStep = {\n    id: \"call\",\n    title: <span className=\"font-mono\">{name}</span>,\n    ...toolStep(status),\n    description: \"Tool call\",\n    icon: <Icon name=\"wrench\" />,\n    duration: finished ? seconds(durationMs) : undefined,\n    input,\n    output: finished ? output : undefined,\n  };\n  return (\n    <div data-slot=\"ai-tool\" data-status={status} className={`min-w-0 ${className ?? \"\"}`}>\n      <Trace steps={[step]} open={open} onOpenChange={setOpen} aria-label={`Tool call ${name}`} />\n      <span role=\"status\" className=\"sr-only\">\n        {announced}\n      </span>\n    </div>\n  );\n}\n",
+      "sha256": "sha256-nz63VtypiT0ZOBvh7bv7i1tF55FE3Ggiqgi3momSZz8="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\n/** Where a tool call is: the words shown are \"Waiting\", \"Running\", \"Done\", \"Failed\" and \"Denied\". */\nexport type ToolCallStatus =\n  | \"pending\"\n  | \"running\"\n  | \"awaiting-approval\"\n  | \"succeeded\"\n  | \"failed\"\n  | \"denied\";\n\n/** What the block shows for each prop it doesn't get. */\nexport const toolSample = {\n  name: \"create_invoice\",\n  status: \"succeeded\" as ToolCallStatus,\n  durationMs: 900,\n  input: { customer: \"Saffron Cafe\", seats: 12 },\n  output: { id: \"INV-0042\", status: \"draft\" },\n};\n",
+      "sha256": "sha256-VO7tzvgUS9Yche691SL+dnyDht+2TDYQ1ToqYJ0+U74="
+    }
+  ]
+}

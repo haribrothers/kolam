@@ -1,7 +1,7 @@
 {
   "name": "pulli-reveal",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli reveal",
   "summary": "An image printed in pulli dots that swell under the pointer until they join into the photo. It also comes from a fine dither, springing squares, a blur, or the stages of a picture being made, and can give way to a second image.",

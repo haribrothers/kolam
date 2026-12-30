@@ -1,7 +1,7 @@
 {
   "name": "blog",
   "kind": "template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Personal blog",
   "summary": "Posts in MDX with kolam covers, topics and a newsletter form.",

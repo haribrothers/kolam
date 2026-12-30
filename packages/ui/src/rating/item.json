@@ -1,7 +1,7 @@
 {
   "name": "rating",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Rating",
   "summary": "A score out of five stars, or any number, with halves if you like. Previews as the pointer moves and works with the arrow keys.",

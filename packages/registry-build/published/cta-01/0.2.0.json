@@ -1,0 +1,25 @@
+{
+  "name": "cta-01",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Dark call-to-action band",
+  "summary": "A closing band with one line, two buttons and a kolam drawn on its dots. It is dark in light and dark mode, and the text and buttons stack on phones.",
+  "status": "preview",
+  "uses": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "cta-01.tsx",
+      "target": "components",
+      "content": "import { Button } from \"@/components/ui/button\";\nimport { type CtaLink, lumen } from \"./sample-data\";\n\nexport interface Cta01Props {\n  /** The one thing to say. Without it the band shows its sample content. */\n  title?: string;\n  /** A quieter line under the title. */\n  subtitle?: string;\n  /** The button that stands out. */\n  primaryAction?: CtaLink;\n  /** A quieter button beside it. */\n  secondaryAction?: CtaLink;\n  className?: string;\n}\n\n/**\n * A dark band that closes a page with one next step, over a kolam drawn on its dots. It is dark in\n * light and dark mode alike. Under 768 px the text and buttons stack and the drawing goes. On its\n * own it shows sample content; give it a `title` and it shows only what you pass.\n */\nexport function Cta01({ className, ...props }: Cta01Props) {\n  const { title, subtitle, primaryAction, secondaryAction } =\n    props.title === undefined ? { ...lumen, ...props, title: lumen.title } : props;\n  return (\n    <section\n      data-slot=\"cta-01\"\n      className={`bg-background px-4 py-12 sm:px-6 lg:py-16 ${className ?? \"\"}`}\n    >\n      <div\n        data-mode=\"dark\"\n        data-slot=\"cta-01-band\"\n        className=\"relative isolate mx-auto flex max-w-page flex-col gap-6 overflow-hidden rounded-xl border border-border bg-surface px-6 py-8 text-foreground md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:py-12\"\n      >\n        <LineArt />\n        <div className=\"min-w-0\">\n          <h2 className=\"h2 text-balance\">{title}</h2>\n          {subtitle ? <p className=\"mt-2 text-base text-muted-foreground\">{subtitle}</p> : null}\n        </div>\n        {primaryAction || secondaryAction ? (\n          <div className=\"flex shrink-0 flex-wrap gap-3 max-sm:flex-col\">\n            {primaryAction ? (\n              <Button\n                size=\"lg\"\n                // The accent colours, so this is the one button of its kind on the page.\n                className=\"[--primary-foreground:var(--accent-foreground)] [--primary-hover:var(--accent-hover)] [--primary:var(--accent)]\"\n                render={<a href={primaryAction.href} />}\n              >\n                {primaryAction.label}\n              </Button>\n            ) : null}\n            {secondaryAction ? (\n              <Button size=\"lg\" variant=\"outline\" render={<a href={secondaryAction.href} />}>\n                {secondaryAction.label}\n              </Button>\n            ) : null}\n          </div>\n        ) : null}\n      </div>\n    </section>\n  );\n}\n\n/** A kolam on its pulli dots, behind the buttons. Decoration, hidden from screen readers. */\nfunction LineArt() {\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-slot=\"cta-01-kolam\"\n      // The gap between dots; the line is sized from it, so it runs between them.\n      className=\"pointer-events-none absolute inset-y-0 end-0 -z-10 w-96 overflow-hidden [--pulli:1.25rem] max-md:hidden\"\n    >\n      <div className=\"absolute inset-0 bg-[radial-gradient(circle,var(--input)_1px,transparent_1.5px)] bg-center bg-size-[var(--pulli)_var(--pulli)]\" />\n      <svg\n        viewBox=\"0 0 32 32\"\n        aria-hidden=\"true\"\n        focusable={false}\n        className=\"absolute top-1/2 left-1/2 size-[calc(var(--pulli)*13)] -translate-1/2\"\n      >\n        <path\n          d=\"M16 3Q29 3 29 16Q29 29 16 29Q3 29 3 16Q3 3 16 3Q16 16 29 16Q16 16 16 29Q16 16 3 16Q16 16 16 3\"\n          strokeWidth=\"0.15\"\n          className=\"fill-none stroke-accent/60\"\n        />\n      </svg>\n    </div>\n  );\n}\n",
+      "sha256": "sha256-3Lv8/D/fkapFnSl/T95oQKBXTXRT55h99pOOF79njC0="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface CtaLink {\n  label: string;\n  href: string;\n}\n\n/** What the band says when it gets no `title` of its own. */\nexport const lumen = {\n  title: \"Your first dashboard is ten minutes away\",\n  subtitle: \"Free for up to 3 dashboards. No credit card.\",\n  primaryAction: { label: \"Start free\", href: \"#start\" } as CtaLink,\n  secondaryAction: { label: \"Talk to sales\", href: \"#sales\" } as CtaLink,\n};\n",
+      "sha256": "sha256-eWUMqAkVt9dYi2mkiK45UDeDZ8V/y4OPuBBCoF+KDps="
+    }
+  ]
+}

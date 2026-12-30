@@ -1,7 +1,7 @@
 {
   "name": "avatar",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Avatar",
   "summary": "A person or team as a photo, initials or an icon, with a status dot, and AvatarGroup for overlapping avatars with a \"+N\" count.",

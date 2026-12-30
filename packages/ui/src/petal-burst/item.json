@@ -1,7 +1,7 @@
 {
   "name": "petal-burst",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Petal burst",
   "summary": "A handful of petals in the chart colours and the accent bursts from a point, flutters and falls away within 1.2 seconds, once, when something succeeds.",

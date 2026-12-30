@@ -1,7 +1,7 @@
 {
   "name": "label",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Label",
   "summary": "Names a control; clicking it focuses the control. Marks required or optional fields.",

@@ -1,7 +1,7 @@
 {
   "name": "scroll-area",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll area",
   "summary": "A scrolling box with thin, themed scrollbars and fading edges. The viewport takes keyboard focus when it scrolls.",

@@ -1,7 +1,7 @@
 {
   "name": "focus-text",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Focus text",
   "summary": "A line of text where sharp focus moves from word to word while the others stay softly blurred, once or in a loop, with optional corner brackets that glide along with it.",

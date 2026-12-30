@@ -1,7 +1,7 @@
 {
   "name": "chart-area-gradient",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Gradient area chart",
   "summary": "Weekly active users as an area whose fill fades from the line to the axis, or a flat tint when the theme's fill style is solid. Ships with fictional sample data.",

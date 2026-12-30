@@ -1,7 +1,7 @@
 {
   "name": "isometric-cubes",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Isometric cubes",
   "summary": "A field of blocks or flat tiles seen from a corner that rise and fall in slow waves and can ripple under the pointer, made with CSS transforms.",

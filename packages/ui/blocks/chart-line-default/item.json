@@ -1,7 +1,7 @@
 {
   "name": "chart-line-default",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Line chart",
   "summary": "The monthly churn rate as a 2 px line on a dashed grid, with a takeaway and a table view. Ships with fictional sample data.",

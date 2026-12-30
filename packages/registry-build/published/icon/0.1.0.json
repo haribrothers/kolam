@@ -1,0 +1,23 @@
+{
+  "name": "icon",
+  "kind": "component",
+  "version": "0.1.0",
+  "title": "Icon",
+  "summary": "A symbol by Kolam name, drawn by the pack kolam.json names (Lucide by default), with Lucide for any name the pack lacks. Switch packs with kolam icons use and every icon changes.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "@kolamui/icons"
+  ],
+  "files": [
+    {
+      "path": "icon.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport { createIcon, type IconMap, type IconProps as PackIconProps } from \"@kolamui/icons\";\nimport { lucide as pack } from \"@kolamui/icons/lucide\";\n\nexport type { IconName, KolamIconName } from \"@kolamui/icons\";\n\n/**\n * This project's icon settings, from kolam.json: the pack (`iconLibrary`), its style or weight\n * (`iconStyle`) and names drawn with another name's drawing (`iconMap`). `kolam icons use`\n * rewrites these lines, so components never import a pack themselves.\n */\nconst iconStyle: string | undefined = undefined;\nconst iconMap: IconMap = {};\n\nexport interface IconProps extends Omit<PackIconProps, \"name\" | \"size\" | \"label\" | \"strokeWidth\"> {\n  /** A Kolam name, such as `calendar` (all of them are in `@kolamui/icons/names.json`). A name the pack lacks is drawn by Lucide. */\n  name: PackIconProps[\"name\"];\n  /** sm 14 px, md 16 px, lg 20 px, or a number of px. */\n  size?: \"sm\" | \"md\" | \"lg\" | number;\n  /** The line width of stroke packs, from 1 to 3. Filled drawings ignore it. */\n  strokeWidth?: number;\n  /** Names the icon for assistive tech. Without it the icon is decoration and hidden. */\n  label?: string;\n}\n\nconst ProjectIcon = createIcon({ pack, iconStyle, map: iconMap });\n\n/**\n * An icon by Kolam name, drawn by the project's pack: `<Icon name=\"calendar\" />`. 16 px by\n * default (`size` sm 14, lg 20 or a number), in `currentColor`. Without `label` it is decoration\n * and hidden from assistive tech; with one it is an image of that name. A name the pack lacks is\n * drawn by Lucide.\n */\nexport function Icon({ size = \"md\", strokeWidth = 2, ...props }: IconProps) {\n  return <ProjectIcon size={size} strokeWidth={strokeWidth} {...props} />;\n}\n",
+      "sha256": "sha256-bFqvzOuWiDxFXPUqxbReNjpmQe2NDkmcpj+4icyC9z8="
+    }
+  ]
+}

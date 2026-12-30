@@ -1,7 +1,7 @@
 {
   "name": "table-facets",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Facet filters",
   "summary": "Status and Plan filters with a count beside each value, chips for what is picked, and Reset.",

@@ -1,0 +1,28 @@
+{
+  "name": "ai-context",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Context meter",
+  "summary": "How full the conversation is: a ring with \"62%\" that opens the context window's tokens, a bar, what fills it and what happens near the limit.",
+  "status": "preview",
+  "uses": [
+    "icon",
+    "meter",
+    "popover",
+    "progress"
+  ],
+  "files": [
+    {
+      "path": "ai-context.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport type { ReactNode } from \"react\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { Meter } from \"@/components/ui/meter\";\nimport { Popover, PopoverContent, PopoverTrigger } from \"@/components/ui/popover\";\nimport { Progress } from \"@/components/ui/progress\";\nimport { type ContextPart, contextSample } from \"./sample-data\";\n\nexport type { ContextPart } from \"./sample-data\";\n\nexport interface AiContextProps {\n  /** Tokens in the conversation so far. */\n  used?: number;\n  /** Tokens the model can hold. */\n  total?: number;\n  /** What the used tokens are made of, such as messages, files and tool results. */\n  breakdown?: ContextPart[];\n  /** A line under the split, such as what happens when it fills up. */\n  note?: ReactNode;\n  /** Names the ring from the share used, 0 to 100. Default \"62% of context used\". */\n  label?: (share: number) => string;\n  className?: string;\n}\n\n/** \"124k\", \"1.2M\", \"900\". */\nexport function tokenCount(tokens: number): string {\n  if (tokens >= 1_000_000) return `${Number((tokens / 1_000_000).toFixed(1))}M`;\n  if (tokens >= 1000) return `${Math.round(tokens / 1000)}k`;\n  return `${tokens}`;\n}\n\n/** From here the ring and bar turn to the warning colour, as the meter's \"Nearly full\" does. */\nconst HIGH = 0.8;\n\n/**\n * How full the conversation is: a ring with the share used, which opens the context window's\n * numbers, a bar, what fills it and a note.\n */\nexport function AiContext({\n  used = contextSample.used,\n  total = contextSample.total,\n  breakdown = contextSample.breakdown,\n  note = contextSample.note,\n  label = (share) => `${share}% of context used`,\n  className,\n}: AiContextProps) {\n  const share = total > 0 ? Math.min(100, Math.round((used / total) * 100)) : 0;\n  const tone =\n    share >= 100\n      ? \"[&_circle:last-child]:stroke-danger\"\n      : share >= HIGH * 100\n        ? \"[&_circle:last-child]:stroke-warning\"\n        : \"[&_circle:last-child]:stroke-success\";\n  return (\n    <Popover side=\"top\" align=\"end\">\n      <PopoverTrigger\n        variant=\"ghost\"\n        size=\"sm\"\n        aria-label={label(share)}\n        data-slot=\"ai-context\"\n        className={`h-7 gap-1.5 px-1.5 font-normal text-muted-foreground text-xs tabular-nums hover:text-foreground ${className ?? \"\"}`}\n      >\n        <Progress\n          variant=\"circular\"\n          size=\"sm\"\n          value={share}\n          aria-hidden=\"true\"\n          className={`[&_svg]:size-4 ${tone}`}\n        />\n        <span aria-hidden=\"true\">{share}%</span>\n      </PopoverTrigger>\n      <PopoverContent aria-label=\"Context window\" className=\"flex w-72 flex-col gap-3\">\n        <Meter\n          value={used}\n          max={total}\n          high={total * HIGH}\n          label=\"Context window\"\n          valueText={`${tokenCount(used)} of ${tokenCount(total)} tokens`}\n          levelText={{ high: \"Nearly full\", full: \"Full\" }}\n          className=\"[&_[data-slot=meter-message]]:hidden\"\n        />\n        {breakdown.length > 0 ? (\n          <dl className=\"flex flex-col gap-1.5 text-sm\">\n            {breakdown.map((part) => (\n              <div key={part.label} className=\"flex items-center justify-between gap-3\">\n                <dt className=\"text-muted-foreground\">{part.label}</dt>\n                <dd className=\"text-foreground tabular-nums\">{tokenCount(part.tokens)}</dd>\n              </div>\n            ))}\n          </dl>\n        ) : null}\n        {note ? (\n          <p className=\"flex items-start gap-2 border-border border-t pt-3 text-warning-text text-xs leading-relaxed\">\n            <Icon name=\"alert-triangle\" size=\"sm\" className=\"mt-px shrink-0\" />\n            <span>{note}</span>\n          </p>\n        ) : null}\n      </PopoverContent>\n    </Popover>\n  );\n}\n",
+      "sha256": "sha256-4PMle2FsbxOYO5MtZ64E/ZXCff3iVF+svnx/ZYoG1/o="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface ContextPart {\n  label: string;\n  tokens: number;\n}\n\n/** What the block shows for each prop it doesn't get. */\nexport const contextSample = {\n  used: 124_000,\n  total: 200_000,\n  breakdown: [\n    { label: \"Messages\", tokens: 71_000 },\n    { label: \"Files\", tokens: 38_000 },\n    { label: \"Tool results\", tokens: 15_000 },\n  ] satisfies ContextPart[],\n  note: \"Over 80%, earlier messages are summarised to make room.\",\n};\n",
+      "sha256": "sha256-1CSUGXiawFkV1THBKr9nfWTEumS5MCnNnETf2/4kQEs="
+    }
+  ]
+}

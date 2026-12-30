@@ -1,7 +1,7 @@
 {
   "name": "send-flight",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Send flight",
   "summary": "A Send button that folds into a paper plane and flies off when the message goes, then comes back showing \"Sent\". If sending fails, the plane drops and the button offers \"Retry\".",

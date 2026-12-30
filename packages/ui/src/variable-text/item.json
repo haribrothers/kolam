@@ -1,7 +1,7 @@
 {
   "name": "variable-text",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Variable text",
   "summary": "A headline in a variable font whose letters grow heavier as the pointer comes near or presses, or as the page scrolls, and can fill the width of its container.",

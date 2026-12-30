@@ -1,7 +1,7 @@
 {
   "name": "masonry-grid",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Masonry grid",
   "summary": "Pictures of every height packed into even columns. They rise in as they come into view, spring to their new places when a filter or the width changes, and each one grows into a dialog with Previous, Next and Close, then shrinks back to its place.",

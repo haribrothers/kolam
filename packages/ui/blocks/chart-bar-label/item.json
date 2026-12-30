@@ -1,7 +1,7 @@
 {
   "name": "chart-bar-label",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Labelled bar chart",
   "summary": "Support tickets by weekday as bars with each value written above its bar and no y-axis, with a takeaway and a table view. Ships with fictional sample data.",

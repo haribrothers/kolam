@@ -1,7 +1,7 @@
 {
   "name": "scroll-grow",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Scroll grow",
   "summary": "A picture or video in a rounded card that pins and grows to the full width as the page scrolls, while what is in it eases back so it never looks stretched. A title over it parts or fades on the way, and the full picture holds for a moment.",

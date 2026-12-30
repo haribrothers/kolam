@@ -1,7 +1,7 @@
 {
   "name": "combobox",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Combobox",
   "summary": "A select you can type into to filter. Single, multiple with chips, or creatable.",

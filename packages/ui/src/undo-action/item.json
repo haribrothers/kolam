@@ -1,7 +1,7 @@
 {
   "name": "undo-action",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Undo action",
   "summary": "Offers a way back after an action such as \"Theme deleted\": an Undo button whose ring empties over 5 seconds. Undo calls onUndo; when the ring is empty it calls onExpire and leaves. It waits while the pointer is over it or focus is inside it.",

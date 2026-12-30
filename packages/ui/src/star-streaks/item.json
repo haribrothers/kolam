@@ -1,7 +1,7 @@
 {
   "name": "star-streaks",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Star streaks",
   "summary": "Thin streaks of light crossing the sky behind a hero, one here and one there at random intervals. Set how many, how steep, how long and in which theme colours, and mark your text to keep it readable. It rests off screen, in a hidden tab and with reduced motion.",

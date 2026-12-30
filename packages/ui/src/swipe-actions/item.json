@@ -1,7 +1,7 @@
 {
   "name": "swipe-actions",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Swipe actions",
   "summary": "A list row with actions behind it: swipe it toward the start edge on a touch screen to show them, and it springs open or back. The same actions are always in the row's More actions menu.",

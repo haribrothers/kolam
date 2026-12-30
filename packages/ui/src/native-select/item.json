@@ -1,7 +1,7 @@
 {
   "name": "native-select",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Native select",
   "summary": "The browser's own select, styled to match. Works without JavaScript; best for long, plain lists.",

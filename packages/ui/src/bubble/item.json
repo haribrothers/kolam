@@ -1,7 +1,7 @@
 {
   "name": "bubble",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Bubble",
   "summary": "The surface a message sits on, with sent and received styles, grouping, reactions and long text that folds.",

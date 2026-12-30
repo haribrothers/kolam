@@ -1,7 +1,7 @@
 {
   "name": "secret-reveal",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Secret reveal",
   "summary": "A masked secret such as an API key: Show reveals it one character at a time, start to end, within 600 ms; Hide masks it again; Copy copies the whole value and says Copied for 2 seconds. It masks itself again when the page is hidden.",

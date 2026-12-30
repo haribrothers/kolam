@@ -1,7 +1,7 @@
 {
   "name": "rain-ripples",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Rain ripples",
   "summary": "Raindrops that land on still water behind the content and spread rings that fade, with one more wherever you click, drawn on a canvas.",

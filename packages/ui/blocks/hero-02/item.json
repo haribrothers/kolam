@@ -1,7 +1,7 @@
 {
   "name": "hero-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Split hero with product shot",
   "summary": "A two-column hero with a product shot. It stacks on phones, and the screenshot drops below the call to action.",

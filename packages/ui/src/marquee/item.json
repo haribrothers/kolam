@@ -1,7 +1,7 @@
 {
   "name": "marquee",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Marquee",
   "summary": "Items that scroll past in an endless loop, such as customer logos, with hard, faded, blurred or glass ends, or, for images, ends that bend as if under a thick lens. It can be dragged and flung. It pauses under the pointer and while focus is inside, and stops on a still frame with reduced motion.",

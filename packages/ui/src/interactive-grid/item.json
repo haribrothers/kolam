@@ -1,7 +1,7 @@
 {
   "name": "interactive-grid",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Interactive grid",
   "summary": "A grid of squares, dots, strokes, shapes or solid cubes that answers the pointer in four ways: its cells light up, its lines ripple like a net on water, its cells turn, or they are pushed along and spring back. Drawn with WebGL2, with only the effect shown loaded.",

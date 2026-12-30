@@ -1,7 +1,7 @@
 {
   "name": "kolam-check",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Kolam check",
   "summary": "A kolam loop that traces in 480 ms, then a check mark drawn inside it in the success colour, when a task is done. Its label is announced once.",

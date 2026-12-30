@@ -1,0 +1,29 @@
+{
+  "name": "chart-bar-negative",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Bar chart with negative values",
+  "summary": "Net MRR change by month as bars that drop below a zero line in a second colour for months that lost revenue, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-bar-negative.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { netChange } from \"./data\";\n\nconst money = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n  maximumFractionDigits: 0,\n});\n\n/** Net MRR change by month; months that lost revenue drop below zero in a second colour. */\nexport function ChartBarNegative({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Bar · negative</CardTitle>\n        <CardDescription>Net MRR change. Months that lost revenue drop below zero.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Bar · negative\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"bar\"\n          data={netChange}\n          index=\"month\"\n          series={[{ key: \"net\", label: \"Net MRR change\", color: 2 }]}\n          negativeColor={1}\n          title=\"Net MRR change\"\n          description=\"Net MRR change by month, January to June 2026: gains in four months, losses of $1,400 in March and $600 in May\"\n          formatValue={(value) => money.format(value)}\n          formatAxis={(value) =>\n            value === 0 ? \"0\" : `${value > 0 ? \"+\" : \"−\"}${Math.abs(value) / 1000}k`\n          }\n          barCategoryGap=\"24%\"\n          domain={[-3000, 6000]}\n          yTicks={[-3000, 0, 3000, 6000]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-60\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          +$13.3k net over six months <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-gvJFygpZ/PkgHB0J5z0TVQ7MnuGd+aHx+enmtRakCjY="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Net MRR change by month, in dollars, January to June 2026. */\nexport const netChange = [\n  { month: \"Jan\", net: 4200 },\n  { month: \"Feb\", net: 3100 },\n  { month: \"Mar\", net: -1400 },\n  { month: \"Apr\", net: 2800 },\n  { month: \"May\", net: -600 },\n  { month: \"Jun\", net: 5200 },\n];\n",
+      "sha256": "sha256-JoSoeJDu8aOYM4UgM1kl7fwK8AGXUT9HschRYplH9zU="
+    }
+  ]
+}

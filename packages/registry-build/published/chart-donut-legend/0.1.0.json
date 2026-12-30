@@ -1,0 +1,29 @@
+{
+  "name": "chart-donut-legend",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Donut chart with a value legend",
+  "summary": "Payments in India by method as a donut beside a legend that lists each method's share; hovering or focusing a row picks out its segment. Ships with fictional sample data in rupees.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-donut-legend.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { DonutChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { paymentsByMethod } from \"./data\";\n\nconst rupees = new Intl.NumberFormat(\"en-IN\", {\n  style: \"currency\",\n  currency: \"INR\",\n  maximumFractionDigits: 0,\n});\n\n/** Payments in India by method as a donut beside a legend with each share. */\nexport function ChartDonutLegend({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Donut · legend</CardTitle>\n        <CardDescription>Payments in India by method, with a value legend.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Donut · legend\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <DonutChart\n          data={paymentsByMethod}\n          title=\"Payments by method\"\n          description=\"Payments in India by method: UPI 58%, Cards 27%, Net banking 11%, Wallets 4%\"\n          formatValue={(value) => rupees.format(value)}\n          showTitle={false}\n          className=\"justify-center gap-6\"\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          ₹18.4 lakh collected <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">June 2026, India only</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-EbK/NumuXbvAZnZqW5HFIavqty2Jv7n96LPkMlex5xk="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Payments collected in India by method, in rupees, June 2026. */\nexport const paymentsByMethod = [\n  { name: \"UPI\", value: 1067200 },\n  { name: \"Cards\", value: 496800 },\n  { name: \"Net banking\", value: 202400 },\n  { name: \"Wallets\", value: 73600 },\n];\n",
+      "sha256": "sha256-8cT3tpYBs1CeXcQdOV/VaqRR5fGLVqnbLhPbsE6fkIM="
+    }
+  ]
+}

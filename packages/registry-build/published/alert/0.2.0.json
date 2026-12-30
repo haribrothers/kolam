@@ -1,0 +1,26 @@
+{
+  "name": "alert",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Alert",
+  "summary": "A message in the page with an icon, title, description and optional action. Static unless urgent, which sets role=\"alert\".",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "uses": [
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "alert.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport type { ComponentProps, ReactElement, ReactNode } from \"react\";\nimport { tv } from \"tailwind-variants\";\nimport { Icon } from \"@/components/ui/icon\";\n\n/**\n * Keyboard focus on buttons, tabs, cards and triggers: a 2 px gap, then the ring. The ring wins\n * over any shadow the control shows when checked, selected or invalid.\n */\nconst focusRing =\n  \"outline-none focus-visible:shadow-focus-ring focus-visible:aria-checked:shadow-focus-ring focus-visible:aria-selected:shadow-focus-ring focus-visible:aria-invalid:shadow-focus-ring\";\n\nexport const alertStyles = tv({\n  slots: {\n    root: \"relative flex w-full items-start gap-3 rounded-control px-4 py-3 text-foreground text-sm\",\n    icon: \"mt-0.5 flex size-icon-md shrink-0 [&_svg]:size-full\",\n    body: \"flex min-w-0 flex-1 flex-col gap-0.5\",\n    title: \"font-medium\",\n    description: \"text-foreground\",\n    action: \"mt-2 flex flex-wrap items-center gap-2\",\n    dismiss: [\n      \"-me-1 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-badge text-muted-foreground\",\n      \"transition-colors duration-(--duration-fast) ease-standard hover:bg-hover hover:text-foreground\",\n      \"pointer-coarse:size-touch-min [&_svg]:size-icon-sm\",\n      focusRing,\n    ],\n  },\n  variants: {\n    variant: {\n      info: { root: \"bg-info-subtle\", icon: \"text-info-text\", title: \"text-info-text\" },\n      accent: { root: \"bg-accent-subtle\", icon: \"text-accent-text\", title: \"text-accent-text\" },\n      success: {\n        root: \"bg-success-subtle\",\n        icon: \"text-success-text\",\n        title: \"text-success-text\",\n      },\n      warning: {\n        root: \"bg-warning-subtle\",\n        icon: \"text-warning-text\",\n        title: \"text-warning-text\",\n      },\n      danger: { root: \"bg-danger-subtle\", icon: \"text-danger-text\", title: \"text-danger-text\" },\n    },\n  },\n  defaultVariants: { variant: \"info\" },\n});\n\nexport interface AlertProps extends Omit<ComponentProps<\"div\">, \"title\" | \"children\" | \"role\"> {\n  variant?: \"info\" | \"accent\" | \"success\" | \"warning\" | \"danger\";\n  /**\n   * Sets role=\"alert\" so screen readers interrupt with it. Only for something new and urgent;\n   * a static note has no role.\n   */\n  urgent?: boolean;\n  /** The headline, such as \"Payment failed\". */\n  title?: ReactNode;\n  /** A button or link under the description, such as \"Manage seats\". It is a normal Tab stop. */\n  action?: ReactNode;\n  /** Shows a Dismiss button that calls this. */\n  onDismiss?: () => void;\n  /** The description: what happened and what to do next. */\n  children?: ReactNode;\n}\n\nconst icons: Record<NonNullable<AlertProps[\"variant\"]>, ReactElement> = {\n  info: <Icon name=\"info\" />,\n  accent: <Icon name=\"sparkles\" />,\n  success: <Icon name=\"circle-check\" />,\n  warning: <Icon name=\"alert-triangle\" />,\n  danger: <Icon name=\"circle-x\" />,\n};\n\n/**\n * A message in the page about something that needs attention: an icon, a title, a description\n * and an optional action. It is static (no role) unless `urgent`.\n */\nexport function Alert({\n  variant = \"info\",\n  urgent = false,\n  title,\n  action,\n  onDismiss,\n  className,\n  children,\n  ...props\n}: AlertProps) {\n  const styles = alertStyles({ variant });\n  return (\n    <div\n      data-slot=\"alert\"\n      data-variant={variant}\n      role={urgent ? \"alert\" : undefined}\n      className={styles.root({ className })}\n      {...props}\n    >\n      <span data-slot=\"alert-icon\" className={styles.icon()}>\n        {icons[variant]}\n      </span>\n      <div className={styles.body()}>\n        {title ? (\n          <div data-slot=\"alert-title\" className={styles.title()}>\n            {title}\n          </div>\n        ) : null}\n        {children ? (\n          <div data-slot=\"alert-description\" className={styles.description()}>\n            {children}\n          </div>\n        ) : null}\n        {action ? <div className={styles.action()}>{action}</div> : null}\n      </div>\n      {onDismiss ? (\n        <button\n          type=\"button\"\n          data-slot=\"alert-dismiss\"\n          aria-label=\"Dismiss\"\n          className={styles.dismiss()}\n          onClick={onDismiss}\n        >\n          <Icon name=\"x\" />\n        </button>\n      ) : null}\n    </div>\n  );\n}\n",
+      "sha256": "sha256-ifLh3NdeV00DwmDd4P+xe8NXoqAvWFhcgu3hfBo3FeU="
+    }
+  ]
+}

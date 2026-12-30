@@ -1,7 +1,7 @@
 {
   "name": "chart-line-multiple",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Multiple line chart",
   "summary": "MRR by plan as three lines on one axis in the first three chart colours, with a legend, a takeaway and a table view. Ships with fictional sample data.",

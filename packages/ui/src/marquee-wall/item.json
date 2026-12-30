@@ -1,7 +1,7 @@
 {
   "name": "marquee-wall",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Marquee wall",
   "summary": "A leaning wall of pictures that drifts past on the diagonal, each column at its own pace, or flies toward you row by row. The tile under the pointer lifts out in full colour while the others dim, and the edges fade into the page.",

@@ -1,0 +1,29 @@
+{
+  "name": "table-sub-rows",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Sub-rows",
+  "summary": "Organisations with their teams nested under them, each level a step further in, with Expand all and Collapse all.",
+  "status": "preview",
+  "packages": [
+    "@tanstack/react-table@^8"
+  ],
+  "uses": [
+    "avatar",
+    "data-table"
+  ],
+  "files": [
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional organisations, their teams and the teams' squads. Replace them with your own records.\n\nexport interface Workspace {\n  id: string;\n  name: string;\n  /** Who leads it. */\n  lead: string;\n  seats: number;\n  /** Monthly spend in US dollars. */\n  spend: number;\n  teams?: Workspace[];\n}\n\nexport const workspaces: Workspace[] = [\n  {\n    id: \"asterlabs\",\n    name: \"Aster Labs\",\n    lead: \"Meera Iyer\",\n    seats: 64,\n    spend: 4810,\n    teams: [\n      {\n        id: \"asterlabs-product\",\n        name: \"Product\",\n        lead: \"Rahul Mehta\",\n        seats: 34,\n        spend: 2560,\n        teams: [\n          { id: \"asterlabs-web\", name: \"Web\", lead: \"Ananya Rao\", seats: 18, spend: 1350 },\n          {\n            id: \"asterlabs-mobile\",\n            name: \"Mobile\",\n            lead: \"Kenji Watanabe\",\n            seats: 16,\n            spend: 1210,\n          },\n        ],\n      },\n      { id: \"asterlabs-design\", name: \"Design\", lead: \"Kavya Subramanian\", seats: 12, spend: 900 },\n      { id: \"asterlabs-support\", name: \"Support\", lead: \"Amara Okafor\", seats: 18, spend: 1350 },\n    ],\n  },\n  {\n    id: \"nordwerk\",\n    name: \"Nordwerk\",\n    lead: \"Hannah Becker\",\n    seats: 48,\n    spend: 3600,\n    teams: [\n      {\n        id: \"nordwerk-engineering\",\n        name: \"Engineering\",\n        lead: \"Jonas Weber\",\n        seats: 30,\n        spend: 2250,\n      },\n      { id: \"nordwerk-sales\", name: \"Sales\", lead: \"Chloe Dubois\", seats: 18, spend: 1350 },\n    ],\n  },\n  {\n    id: \"ledgerly\",\n    name: \"Ledgerly\",\n    lead: \"Arjun Shah\",\n    seats: 24,\n    spend: 1920,\n    teams: [\n      { id: \"ledgerly-finance\", name: \"Finance\", lead: \"Priya Nair\", seats: 14, spend: 1120 },\n      { id: \"ledgerly-ops\", name: \"Operations\", lead: \"Diego Fernández\", seats: 10, spend: 800 },\n    ],\n  },\n  { id: \"tidepool\", name: \"Tidepool\", lead: \"Priya Nair\", seats: 16, spend: 1280 },\n];\n",
+      "sha256": "sha256-ZXJKPmSuCmew4G+Lhv/dD5PpHtChSjKJu2OUL4nve5Q="
+    },
+    {
+      "path": "table-sub-rows.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport {\n  type ColumnDef,\n  type ExpandedState,\n  getCoreRowModel,\n  getExpandedRowModel,\n  useReactTable,\n} from \"@tanstack/react-table\";\nimport { useState } from \"react\";\nimport { Avatar } from \"@/components/ui/avatar\";\nimport { DataTable, DataTableExpandAll, DataTableRowExpand } from \"@/components/ui/data-table\";\nimport { type Workspace, workspaces } from \"./data\";\n\nconst money = new Intl.NumberFormat(\"en-US\", {\n  style: \"currency\",\n  currency: \"USD\",\n  maximumFractionDigits: 0,\n});\n\nconst columns: ColumnDef<Workspace>[] = [\n  {\n    accessorKey: \"name\",\n    header: \"Workspace\",\n    cell: ({ row }) => (\n      <span className=\"flex items-center gap-2\">\n        <DataTableRowExpand row={row} label={`Show teams in ${row.original.name}`} />\n        <span className={row.depth === 0 ? \"font-medium\" : undefined}>{row.original.name}</span>\n        {row.subRows.length > 0 ? (\n          <span className=\"text-muted-foreground text-xs\">\n            {row.subRows.length} {row.subRows.length === 1 ? \"team\" : \"teams\"}\n          </span>\n        ) : null}\n      </span>\n    ),\n    meta: { title: \"Workspace\" },\n  },\n  {\n    accessorKey: \"lead\",\n    header: \"Lead\",\n    cell: ({ row }) => (\n      <span className=\"flex items-center gap-2\">\n        <Avatar name={row.original.lead} size=\"sm\" />\n        {row.original.lead}\n      </span>\n    ),\n    meta: { title: \"Lead\" },\n  },\n  { accessorKey: \"seats\", header: \"Seats\", meta: { title: \"Seats\", numeric: true } },\n  {\n    accessorKey: \"spend\",\n    header: \"Monthly spend\",\n    cell: ({ row }) => money.format(row.original.spend),\n    meta: { title: \"Monthly spend\", numeric: true },\n  },\n];\n\n/** Organisations with their teams under them, each a step further in; teams open to squads. */\nexport function TableSubRows() {\n  const [expanded, setExpanded] = useState<ExpandedState>({ asterlabs: true });\n  const table = useReactTable({\n    data: workspaces,\n    columns,\n    state: { expanded },\n    onExpandedChange: setExpanded,\n    getSubRows: (workspace) => workspace.teams,\n    getRowId: (workspace) => workspace.id,\n    getCoreRowModel: getCoreRowModel(),\n    getExpandedRowModel: getExpandedRowModel(),\n  });\n  return (\n    <div className=\"overflow-hidden rounded-card border border-border bg-surface\">\n      <div className=\"flex flex-wrap items-center justify-between gap-3 border-border border-b p-3\">\n        <p className=\"text-muted-foreground text-sm\">\n          {workspaces.length} organisations with their teams\n        </p>\n        <DataTableExpandAll table={table} />\n      </div>\n      <DataTable table={table} caption=\"Workspaces\" />\n    </div>\n  );\n}\n",
+      "sha256": "sha256-66knenyanEd6LxNtLm2Ye5qAZZiG2wmNPWeFrAyzSjA="
+    }
+  ]
+}

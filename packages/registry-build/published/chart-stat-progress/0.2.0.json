@@ -1,0 +1,29 @@
+{
+  "name": "chart-stat-progress",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Stat card with a progress bar",
+  "summary": "A number-first KPI card: ad spend so far against the quarter's budget in rupees, a bar split by channel and a legend with each channel's spend, with a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "chart",
+    "dropdown-menu",
+    "icon",
+    "stat-card"
+  ],
+  "files": [
+    {
+      "path": "chart-stat-progress.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport { ChartTable, chartColor } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { StatCard } from \"@/components/ui/stat-card\";\nimport { budget, spend } from \"./data\";\n\nconst rupees = new Intl.NumberFormat(\"en-IN\", {\n  style: \"currency\",\n  currency: \"INR\",\n  maximumFractionDigits: 0,\n});\nconst shortRupees = new Intl.NumberFormat(\"en-IN\", {\n  style: \"currency\",\n  currency: \"INR\",\n  notation: \"compact\",\n  maximumFractionDigits: 1,\n});\n\n/**\n * A number first: ad spend so far against the quarter's budget, with a bar split by channel\n * and a legend naming each channel's spend.\n */\nexport function ChartStatProgress({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  const spent = spend.reduce((sum, channel) => sum + channel.value, 0);\n  const share = (value: number) => (value / budget) * 100;\n  return (\n    <StatCard\n      className={className}\n      label=\"Ad spend this quarter\"\n      value={spent}\n      format={(value) => rupees.format(Math.round(value))}\n      deltaLabel={`of ${rupees.format(budget)} budget · ${Math.round(share(spent))}%`}\n      action={\n        <ViewMenu name=\"Ad spend this quarter\" table={table} onToggle={() => setTable(!table)} />\n      }\n    >\n      {table ? (\n        <ChartTable\n          title=\"Ad spend by channel\"\n          columns={[\"Channel\", \"Spent\", \"Share of budget\"]}\n          rows={spend.map((channel) => [\n            channel.name,\n            rupees.format(channel.value),\n            `${Math.round(share(channel.value))}%`,\n          ])}\n        />\n      ) : (\n        <div className=\"flex flex-col gap-3\">\n          <div\n            role=\"img\"\n            aria-label={`Spent ${Math.round(share(spent))}% of the budget: ${spend\n              .map((channel) => `${channel.name} ${Math.round(share(channel.value))}%`)\n              .join(\", \")}`}\n            className=\"flex h-2 gap-0.5 overflow-hidden rounded-full bg-muted\"\n          >\n            {spend.map((channel, i) => (\n              <span\n                key={channel.name}\n                className=\"h-full\"\n                style={{ width: `${share(channel.value)}%`, background: chartColor(i + 1) }}\n              />\n            ))}\n          </div>\n          <ul className=\"flex flex-wrap gap-x-4 gap-y-1 text-muted-foreground text-xs\">\n            {spend.map((channel, i) => (\n              <li key={channel.name} className=\"flex items-center gap-1.5\">\n                <span\n                  aria-hidden=\"true\"\n                  className=\"size-2 rounded-full\"\n                  style={{ background: chartColor(i + 1) }}\n                />\n                {channel.name} {shortRupees.format(channel.value)}\n              </li>\n            ))}\n          </ul>\n        </div>\n      )}\n    </StatCard>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-sV9F8aldC220u0yT2ZkW6+0XSrEpLbFyyQC1Y6TnTC8="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the card. Replace them with your own.\n\n/** This quarter's ad budget, in rupees. */\nexport const budget = 500000;\n\n/** What each channel has spent of it so far, in rupees. */\nexport const spend = [\n  { name: \"Search\", value: 190000 },\n  { name: \"Social\", value: 94000 },\n  { name: \"Video\", value: 40000 },\n];\n",
+      "sha256": "sha256-/Omyy0GHg0X6bWCK/FiH8/CrPNXW0Wa2EP9sE/ExvzQ="
+    }
+  ]
+}

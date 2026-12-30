@@ -1,0 +1,29 @@
+{
+  "name": "chart-bar-stacked",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Stacked bar chart",
+  "summary": "Sign-ups by plan as stacked bars, rounded only at the top of each stack, with a legend, a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-bar-stacked.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { signupsByPlan } from \"./data\";\n\nconst count = new Intl.NumberFormat(\"en-US\");\n\n/** Sign-ups by plan as stacked bars, rounded at the top of each stack. */\nexport function ChartBarStacked({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Bar · stacked</CardTitle>\n        <CardDescription>Sign-ups by plan, stacked.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Bar · stacked\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"bar\"\n          data={signupsByPlan}\n          index=\"month\"\n          series={[\n            { key: \"free\", label: \"Free\" },\n            { key: \"pro\", label: \"Pro\" },\n            { key: \"team\", label: \"Team\" },\n          ]}\n          stacked\n          legend\n          title=\"Sign-ups by plan\"\n          description=\"Sign-ups by plan per month, January to June 2026, the total rising from 412 to 688\"\n          formatValue={(value) => count.format(value)}\n          barCategoryGap=\"24%\"\n          domain={[0, 800]}\n          yTicks={[0, 200, 400, 600, 800]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-64\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Team sign-ups up 21.6% <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-IK9bKpT3FOjNSsN3y7Uwwks0GeTR54H/gCQHPUNacXg="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Sign-ups by plan per month, January to June 2026. */\nexport const signupsByPlan = [\n  { month: \"Jan\", free: 260, pro: 110, team: 42 },\n  { month: \"Feb\", free: 300, pro: 120, team: 48 },\n  { month: \"Mar\", free: 240, pro: 108, team: 42 },\n  { month: \"Apr\", free: 320, pro: 140, team: 61 },\n  { month: \"May\", free: 360, pro: 170, team: 74 },\n  { month: \"Jun\", free: 402, pro: 196, team: 90 },\n];\n",
+      "sha256": "sha256-Gb9C39HFjHbMwDMtSF1rEwOGgd21DjXpEAsQ5gWG4Cg="
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
   "name": "poster-twist",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Poster twist",
   "summary": "Posters in a column that loops, each winding like a wrung cloth as it comes in, lying flat and sharp in the middle and winding the other way as it leaves. It moves with the page's scroll, a drag or a flick, the buttons and the Up and Down keys. Drawn with WebGL2 over the real images.",

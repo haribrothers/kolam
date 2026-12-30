@@ -1,7 +1,7 @@
 {
   "name": "radio-group",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Radio group",
   "summary": "Picks exactly one option from a short list. Vertical, horizontal and card layouts; arrow keys move and select.",

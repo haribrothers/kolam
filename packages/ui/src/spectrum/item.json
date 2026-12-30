@@ -1,7 +1,7 @@
 {
   "name": "spectrum",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Spectrum",
   "summary": "Light split into colour behind the content, in five styles: one huge, soft pyramid of light, a burst of rays seen from inside, a wall of bevelled mirror tiles, ribbons of glass splinters at several depths, and a beam that a turning prism opens into a fan. Drawn with WebGL2, with only the style shown loaded.",

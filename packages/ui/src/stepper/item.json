@@ -1,7 +1,7 @@
 {
   "name": "stepper",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Stepper",
   "summary": "Shows progress through a multi-step task, horizontal or vertical, with error steps and clickable completed steps.",

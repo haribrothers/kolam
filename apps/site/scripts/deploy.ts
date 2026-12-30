@@ -27,6 +27,8 @@ const run = (args: string[]) =>
 
 run(["run", "build"]);
 if (target === "production") {
+  // Every version the site is about to serve must be kept, so later updates can merge with it.
+  run(["--workspace-root", "run", "registry:versions", "check-recorded"]);
   await rm(path.join(site, ".open-next/assets/r-staging"), { recursive: true, force: true });
 }
 run([

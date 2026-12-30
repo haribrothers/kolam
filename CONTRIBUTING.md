@@ -48,6 +48,13 @@ Packages never import from `apps/`, nothing imports `packages/blocks`, and the C
 - Add a changeset (`pnpm changeset`) with every user-visible change to a published package; CI fails a pull request without one.
 - Every merge to `main` publishes a canary (`npx kolamui@canary`). Stable releases happen when the "Version packages" pull request is merged. Only the release workflow publishes; nobody publishes by hand.
 
+## Item versions
+
+Each registry item has a `version` in its `item.json`. `kolam diff` and `kolam update` compare it with the version a project installed, so an item that changes needs a new one, or people are never offered the change. CI fails when an item differs from the copy kept in `packages/registry-build/published`.
+
+- After changing items, run `pnpm registry:build` and `pnpm registry:versions bump`: every changed item that still has a published version gets its next patch version. Write a new minor version yourself for a new feature.
+- Before a site release, run `pnpm registry:versions record` and commit the files. The site keeps serving every recorded version, because updates merge people's own edits against the version they installed. The production deploy stops if one is missing.
+
 ## Staging registry
 
 Internal items are served only by the password-protected staging registry. Point a project at it with:

@@ -1,7 +1,7 @@
 {
   "name": "agent-chat",
   "kind": "template",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Agent chat",
   "summary": "Past chats, streamed replies and one function to connect your model.",

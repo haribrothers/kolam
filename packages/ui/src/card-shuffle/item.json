@@ -1,7 +1,7 @@
 {
   "name": "card-shuffle",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Card shuffle",
   "summary": "Cards standing one behind the other that change places by themselves. Every few seconds the front card dips and drops back in 3D, and the next one steps forward on a spring. It waits while you hover or focus it, and has a pause button.",

@@ -1,7 +1,7 @@
 {
   "name": "table-sub-rows",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sub-rows",
   "summary": "Organisations with their teams nested under them, each level a step further in, with Expand all and Collapse all.",

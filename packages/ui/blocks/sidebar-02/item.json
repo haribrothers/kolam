@@ -1,7 +1,7 @@
 {
   "name": "sidebar-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Collapsible sidebar",
   "summary": "An app's frame with a sidebar that collapses to icons, by its button or Cmd/Ctrl + B, and stays that way after a reload. Under 640 px it opens as a sheet.",

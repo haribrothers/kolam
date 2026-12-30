@@ -1,7 +1,7 @@
 {
   "name": "grain",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Grain",
   "summary": "A fine film grain over a colour or a gradient, under your content. It takes the edge off smooth gradients, follows your theme's colours and never catches the pointer.",

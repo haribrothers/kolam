@@ -1,7 +1,7 @@
 {
   "name": "card-peel",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Card peel",
   "summary": "A card whose corner curls back in 3D to show what lies under it. As a sticker, it is cut out of an image with a pale edge and peels from the side your pointer comes from; let people grab it and it swings from their hand, flies when thrown and settles in its box.",

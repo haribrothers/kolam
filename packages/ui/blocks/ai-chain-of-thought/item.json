@@ -1,7 +1,7 @@
 {
   "name": "ai-chain-of-thought",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Chain of thought",
   "summary": "What the assistant checked, folded to one line: open, the steps run down a line with the sources each looked at, then the answer.",

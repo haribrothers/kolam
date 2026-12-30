@@ -1,7 +1,7 @@
 {
   "name": "chart-area-stacked",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Stacked area chart",
   "summary": "New and expansion MRR as stacked areas that add up to each month's total, with a legend, a takeaway and a table view. Ships with fictional sample data.",

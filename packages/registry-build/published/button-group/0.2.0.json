@@ -1,0 +1,28 @@
+{
+  "name": "button-group",
+  "kind": "component",
+  "version": "0.2.0",
+  "title": "Button group",
+  "summary": "Related actions joined into one control, or a main action with a menu.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "uses": [
+    "button",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "button-group.tsx",
+      "target": "ui",
+      "content": "\"use client\";\nimport type { ComponentProps, ReactNode } from \"react\";\nimport { tv } from \"tailwind-variants\";\nimport { Button } from \"@/components/ui/button\";\nimport { DropdownMenu } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\n\nexport const buttonGroupStyles = tv({\n  base: \"inline-flex w-fit items-stretch [&>*]:relative [&>*:focus-visible]:z-10 [&>[data-state-focus]]:z-10\",\n  variants: {\n    orientation: {\n      horizontal: \"flex-row\",\n      vertical: \"flex-col\",\n    },\n    attached: {\n      true: \"\",\n      false: \"gap-2\",\n    },\n  },\n  compoundVariants: [\n    {\n      orientation: \"horizontal\",\n      attached: true,\n      class: [\n        \"[&>*]:rounded-none\",\n        \"[&>*:first-child]:rounded-s-[var(--button-radius,var(--radius-control))]\",\n        \"[&>*:last-child]:rounded-e-[var(--button-radius,var(--radius-control))]\",\n        \"[&>*:not(:first-child)]:-ms-px\",\n        \"[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider,inset_1px_0_0_color-mix(in_oklab,currentColor_25%,transparent))]\",\n        // The divider sits on the start edge of each button after the first.\n        \"rtl:[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider-rtl,inset_-1px_0_0_color-mix(in_oklab,currentColor_25%,transparent))]\",\n      ],\n    },\n    {\n      orientation: \"vertical\",\n      attached: true,\n      class: [\n        \"[&>*]:rounded-none\",\n        \"[&>*:first-child]:rounded-t-[var(--button-radius,var(--radius-control))]\",\n        \"[&>*:last-child]:rounded-b-[var(--button-radius,var(--radius-control))]\",\n        \"[&>*:not(:first-child)]:-mt-px\",\n        \"[&>*+*:not([class*=border]):not(:focus-visible)]:shadow-[shadow:var(--button-group-divider-vertical,inset_0_1px_0_color-mix(in_oklab,currentColor_25%,transparent))]\",\n      ],\n    },\n  ],\n  defaultVariants: { orientation: \"horizontal\", attached: false },\n});\n\nexport interface ButtonGroupProps extends Omit<ComponentProps<\"div\">, \"role\"> {\n  orientation?: \"horizontal\" | \"vertical\";\n  /** Joins the buttons into one control: square inner corners, shared borders. */\n  attached?: boolean;\n  /** Names the group for assistive technology, such as \"Message actions\". */\n  \"aria-label\": string;\n}\n\nexport interface ButtonGroupMenuProps {\n  /** Names the menu button, such as \"More publish options\". */\n  label: string;\n  /** The look of the menu button; match the action beside it. */\n  variant?: \"default\" | \"secondary\" | \"outline\" | \"ghost\" | \"destructive\";\n  /** How the menu lines up with the group. */\n  align?: \"start\" | \"center\" | \"end\";\n  /** Opens the menu at first, such as in a picture of the open state. */\n  defaultOpen?: boolean;\n  /** Where the menu renders. Defaults to the end of the document body. */\n  container?: HTMLElement | null;\n  /** The menu's items: the same items a dropdown menu takes. */\n  children: ReactNode;\n}\n\n/** Related buttons joined into one control, or a main action with a menu. */\nexport function ButtonGroup({ orientation, attached, className, ...props }: ButtonGroupProps) {\n  return (\n    // A div with role=\"group\" is the pattern for a set of buttons; a fieldset is for form fields.\n    // biome-ignore lint/a11y/useSemanticElements: see above\n    <div\n      role=\"group\"\n      data-slot=\"button-group\"\n      data-orientation={orientation ?? \"horizontal\"}\n      className={buttonGroupStyles({ orientation, attached, className })}\n      {...props}\n    />\n  );\n}\n\n/**\n * The menu half of a split button: a chevron button that opens a menu of related actions. Enter,\n * Space or Down on it opens the menu with focus on the first item.\n */\nexport function ButtonGroupMenu({\n  label,\n  variant,\n  align = \"end\",\n  defaultOpen,\n  container,\n  children,\n}: ButtonGroupMenuProps) {\n  return (\n    <DropdownMenu\n      align={align}\n      defaultOpen={defaultOpen}\n      container={container}\n      trigger={\n        <Button variant={variant} size=\"icon\" aria-label={label}>\n          <ChevronDownIcon />\n        </Button>\n      }\n    >\n      {children}\n    </DropdownMenu>\n  );\n}\n\nfunction ChevronDownIcon() {\n  return <Icon name=\"chevron-down\" />;\n}\n",
+      "sha256": "sha256-Sq04/jgAi9v6p5dy1DgA7b//AB9eFZQ9fkcH5Fb3q7U="
+    }
+  ]
+}

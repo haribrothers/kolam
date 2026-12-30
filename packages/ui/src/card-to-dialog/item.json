@@ -1,7 +1,7 @@
 {
   "name": "card-to-dialog",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Card to dialog",
   "summary": "A card that grows into a dialog with its details on a gentle spring, and back into its place when the dialog closes, so people never lose where they were.",

@@ -1,7 +1,7 @@
 {
   "name": "text-drop",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text drop",
   "summary": "Letters that fall into place, bounce and settle, and with grab can be picked up, thrown round their box and sent home again.",

@@ -1,7 +1,7 @@
 {
   "name": "questionnaire",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Questionnaire",
   "summary": "Asks a few questions one at a time: single choice, multiple choice or free text, each skippable.",

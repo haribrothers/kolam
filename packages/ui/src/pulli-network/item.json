@@ -1,7 +1,7 @@
 {
   "name": "pulli-network",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pulli network",
   "summary": "Pulli dots that drift slowly and join with curved kolam strokes where they come close, gathering toward the pointer, drawn on a canvas.",

@@ -1,7 +1,7 @@
 {
   "name": "prompt-input",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Prompt input",
   "summary": "Where people write to an assistant, with files, a tools menu, a model menu and send or stop.",

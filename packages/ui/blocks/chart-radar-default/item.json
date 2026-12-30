@@ -1,7 +1,7 @@
 {
   "name": "chart-radar-default",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Radar chart",
   "summary": "Feature use across six areas as one shape on a polygon grid with the measure names around it; hovering or focusing a measure shows its value. Ships with fictional sample data.",

@@ -1,0 +1,152 @@
+{
+  "name": "store",
+  "kind": "template",
+  "version": "0.2.0",
+  "title": "Storefront",
+  "summary": "Shop, product page, cart, checkout and order status.",
+  "status": "preview",
+  "uses": [
+    "app-links",
+    "button",
+    "checkout-01",
+    "empty-state",
+    "icon",
+    "mitti-store",
+    "order-confirmation-01",
+    "product-detail-01",
+    "skeleton",
+    "storefront-01"
+  ],
+  "files": [
+    {
+      "path": "catalog.ts",
+      "target": "components",
+      "content": "import {\n  type ProductDetails,\n  type ProductSection,\n  sampleProduct,\n} from \"@/components/blocks/product-detail-01/sample-data\";\nimport { mugGlazes, productById, productCategories, products } from \"@/lib/mitti-store/products\";\n\nconst shipping: ProductSection = {\n  id: \"shipping\",\n  title: \"Shipping and returns\",\n  text: \"Free standard shipping on orders over ₹2,000. Send it back unused within 7 days for a full refund.\",\n};\n\n/** What each product's page says beyond its card. */\nconst stories: Record<\n  string,\n  { shelf: string; description: string; care: string; makers: string }\n> = {\n  \"terracotta-planter-medium\": {\n    shelf: \"Planters\",\n    description:\n      \"Coiled by hand from river clay and fired in a wood kiln. It breathes, so roots stay cool through an Indian summer.\",\n    care: \"22 cm tall, 24 cm wide, with a drainage hole. A pale bloom on the outside is the clay breathing. Wipe it off, or let it stay.\",\n    makers:\n      \"Potters in Molela, Rajasthan, who dig, clean and rest the clay for a month before it is shaped.\",\n  },\n  \"block-print-table-runner\": {\n    shelf: \"Table linen\",\n    description:\n      \"Handloom cotton printed one block at a time with plant dyes. The small shifts between repeats are the printer’s hand.\",\n    care: \"180 by 35 cm, cotton. Wash cold with like colours and dry in the shade. The first wash may run a little.\",\n    makers: \"A printing family in Bagru, Rajasthan, using teak blocks their grandparents carved.\",\n  },\n  \"stoneware-bowl-set-of-4\": {\n    shelf: \"Bowls\",\n    description:\n      \"Four everyday bowls in a speckled glaze, deep enough for dal and wide enough for a salad. They stack.\",\n    care: \"15 cm wide, 600 ml each. Microwave and dishwasher safe. The bare ring on the foot can mark soft wood.\",\n    makers: \"A studio of six in Puducherry, firing twice a month.\",\n  },\n  \"clay-diya-pair\": {\n    shelf: \"Lamps\",\n    description:\n      \"Two wide-lipped lamps that hold enough oil for an evening. Light them on the step, or float petals round them.\",\n    care: \"9 cm wide. Soak in water for an hour before the first use so the clay drinks less oil. Never leave a flame alone.\",\n    makers: \"Potters in Kumbharwada, Mumbai, who make them from August to Diwali.\",\n  },\n  \"handwoven-throw-teal\": {\n    shelf: \"Throws\",\n    description:\n      \"A soft striped throw woven on a pit loom, light enough for a fan and warm enough for the hills.\",\n    care: \"150 by 125 cm, cotton and wool. Hand wash cold, dry flat. Steam it, or press it under a cloth.\",\n    makers: \"Weavers in Kullu, Himachal Pradesh. One throw is two days at the loom.\",\n  },\n  \"brass-lota-vase\": {\n    shelf: \"Vases\",\n    description:\n      \"The water pot of every grandmother’s kitchen, spun a little taller to hold stems. It will darken into its own colour.\",\n    care: \"20 cm tall, brass. Holds water. Rub with tamarind or lemon and salt to bring the shine back.\",\n    makers: \"Metalsmiths in Moradabad, Uttar Pradesh, who beat, turn and polish each one.\",\n  },\n  \"neem-wood-serving-board\": {\n    shelf: \"Boards\",\n    description:\n      \"One piece of neem, sanded smooth and oiled. Rotis, cheese or a small forest of chillies.\",\n    care: \"38 by 20 cm. Wash by hand and dry it standing. A little coconut oil once a month keeps it from cracking.\",\n    makers: \"Carpenters in Saharanpur, Uttar Pradesh, working with trees felled by storms.\",\n  },\n};\n\n/** A product's page, by the id in its address; undefined when the shop has none with that id. */\nexport function productDetails(id: string): ProductDetails | undefined {\n  // The mug has one page for all of its glazes.\n  if (id === sampleProduct.id || mugGlazes.some((glaze) => glaze.id === id)) return sampleProduct;\n  const product = productById(id);\n  const story = stories[id];\n  if (!product || !story) return undefined;\n  const { name, price, rating, reviews, category, photo } = product;\n  const shelf = productCategories.find((entry) => entry.id === category)?.label ?? \"Shop\";\n  return {\n    id,\n    name,\n    price,\n    rating,\n    reviews,\n    description: story.description,\n    path: [{ label: shelf, category }, { label: story.shelf }],\n    photos: [{ label: \"Front\", src: photo, thumbnail: photo }],\n    glazes: [],\n    sections: [\n      { id: \"size\", title: \"Size and care\", text: story.care },\n      { id: \"makers\", title: \"Made by\", text: story.makers },\n      shipping,\n    ],\n  };\n}\n\n/** The ids of every product with a page. */\nexport const productIds = products.map(({ id }) => id);\n",
+      "sha256": "sha256-2bi7y3k9HNJZTqW7xIb2CTu7rRe8+8UE3J34ey5CVcg="
+    },
+    {
+      "path": "checkout-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Checkout01 } from \"@/components/blocks/checkout-01/checkout-01\";\nimport { placeOrder } from \"./orders\";\nimport { useStore } from \"./store-app\";\n\n/** The checkout. Paying makes a sample order and opens it. */\nexport function CheckoutPage() {\n  const { hrefs, open } = useStore();\n  return (\n    <main>\n      <Checkout01\n        {...hrefs}\n        initialItems={[]}\n        // Send the order to your server and take the payment here.\n        onPay={(order) => open(`/orders/${placeOrder(order).id}`)}\n      />\n    </main>\n  );\n}\n",
+      "sha256": "sha256-7+3baDhJ3XXA7Mrm2CDFIRig+uEjhV2xCYdWH9qUPio="
+    },
+    {
+      "path": "home-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Storefront01 } from \"@/components/blocks/storefront-01/storefront-01\";\nimport { useStore } from \"./store-app\";\n\n/** The shop's front page. */\nexport function HomePage() {\n  const { hrefs, productHref } = useStore();\n  const { checkoutHref, ...links } = hrefs;\n  return (\n    <main>\n      <Storefront01 {...links} cartHref={checkoutHref} productHref={productHref} />\n    </main>\n  );\n}\n",
+      "sha256": "sha256-NeiUEGS9bexNOV/5dePGEOI39ZsX9TjLGbRfaWy50Mo="
+    },
+    {
+      "path": "missing-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { MittiCartProvider } from \"@/lib/mitti-store/cart\";\nimport { MittiHeader, mittiLinks } from \"@/lib/mitti-store/mitti-header\";\nimport { useStore } from \"./store-app\";\n\n/** The shop's page for an address with nothing behind it. */\nexport function MissingPage({ title, description }: { title: string; description: string }) {\n  const { shopHref, journalHref, accountHref, checkoutHref } = useStore().hrefs;\n  return (\n    <MittiCartProvider>\n      <main className=\"flex min-h-svh flex-col bg-background text-foreground\">\n        <MittiHeader\n          homeHref={shopHref}\n          links={mittiLinks(shopHref, journalHref)}\n          searchHref={shopHref}\n          accountHref={accountHref}\n          cartHref={checkoutHref}\n        />\n        <div className=\"flex flex-1 items-center justify-center px-4 py-16\">\n          <EmptyState\n            headingLevel={1}\n            icon={<Icon name=\"search\" />}\n            title={title}\n            description={description}\n            action={<Button render={<a href={shopHref} />}>Browse the shop</Button>}\n          />\n        </div>\n      </main>\n    </MittiCartProvider>\n  );\n}\n",
+      "sha256": "sha256-28Nia7815ml74ki30AmxXuHR6ULkOa6TAJcfn8TYDFo="
+    },
+    {
+      "path": "order-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useEffect, useLayoutEffect, useState } from \"react\";\nimport type { ConfirmedOrder } from \"@/components/blocks/order-confirmation-01/order\";\nimport { OrderConfirmation01 } from \"@/components/blocks/order-confirmation-01/order-confirmation-01\";\nimport { sampleOrder } from \"@/components/blocks/order-confirmation-01/sample-data\";\nimport { Skeleton, SkeletonRegion } from \"@/components/ui/skeleton\";\nimport { MissingPage } from \"./missing-page\";\nimport { findOrder } from \"./orders\";\nimport { useStore } from \"./store-app\";\n\nconst useIsomorphicLayoutEffect = typeof window === \"undefined\" ? useEffect : useLayoutEffect;\n\n/** One order, by the id in its address. */\nexport function OrderPage({ id }: { id: string }) {\n  const { hrefs } = useStore();\n  // The sample order is known on the server too; one placed here is read from this tab.\n  const sample = id === sampleOrder.id;\n  const [placed, setPlaced] = useState<ConfirmedOrder | null>();\n  useIsomorphicLayoutEffect(() => setPlaced(findOrder(id) ?? null), [id]);\n  const order = sample ? sampleOrder : placed;\n  if (order === null) {\n    return (\n      <MissingPage\n        title=\"We can’t find that order\"\n        description=\"Check the number in your receipt.\"\n      />\n    );\n  }\n  if (!order) {\n    return (\n      <main className=\"min-h-svh bg-background p-4 sm:p-10\">\n        <SkeletonRegion label=\"Loading your order\" className=\"flex flex-col gap-4\">\n          <Skeleton className=\"h-16\" />\n          <Skeleton className=\"h-40\" />\n          <Skeleton className=\"h-40\" />\n        </SkeletonRegion>\n      </main>\n    );\n  }\n  return (\n    <main>\n      {/* What was just bought leaves the cart; looking at the sample order leaves it alone. */}\n      <OrderConfirmation01 key={id} {...hrefs} order={order} clearCart={!sample} />\n    </main>\n  );\n}\n",
+      "sha256": "sha256-hEjPC5b6BVJETMBBY+P5mip78JPA1jGVRA7E31puZ6s="
+    },
+    {
+      "path": "orders.ts",
+      "target": "components",
+      "content": "import type { CheckoutOrder } from \"@/components/blocks/checkout-01/order\";\nimport { sampleDelivery } from \"@/components/blocks/checkout-01/sample-data\";\nimport type { ConfirmedOrder } from \"@/components/blocks/order-confirmation-01/order\";\nimport { sampleOrder } from \"@/components/blocks/order-confirmation-01/sample-data\";\n\n/**\n * Orders placed in this sample. They live in the tab and go when it closes: a real shop keeps them\n * on its server, and `findOrder` asks it.\n */\nconst key = (id: string) => `store-order-${id}`;\n\n/** Turns what the checkout hands over into an order, with the sample's fixed days. */\nexport function placeOrder(order: CheckoutOrder): ConfirmedOrder {\n  const arrival =\n    sampleDelivery.find(({ id }) => id === order.delivery)?.date ?? sampleOrder.arrival;\n  const placed: ConfirmedOrder = {\n    ...order,\n    id: `MTI-${10_000 + Math.floor(Math.random() * 90_000)}`,\n    date: sampleOrder.date,\n    paidAt: sampleOrder.paidAt,\n    arrival,\n    steps: [\n      { label: \"Order placed\", when: \"Today, 10:42 AM\" },\n      { label: \"Packed\", when: order.delivery === \"express\" ? \"Later today\" : \"By tomorrow\" },\n      { label: \"Shipped\", when: order.delivery === \"express\" ? \"Tonight\" : \"Expected Tue\" },\n      { label: \"Delivered\", when: arrival },\n    ],\n    currentStep: 1,\n  };\n  try {\n    window.sessionStorage.setItem(key(placed.id), JSON.stringify(placed));\n  } catch {\n    // Without storage the order page says it can't find it.\n  }\n  return placed;\n}\n\n/** An order placed in this tab. */\nexport function findOrder(id: string): ConfirmedOrder | undefined {\n  try {\n    const stored = window.sessionStorage.getItem(key(id));\n    return stored ? (JSON.parse(stored) as ConfirmedOrder) : undefined;\n  } catch {\n    return undefined;\n  }\n}\n",
+      "sha256": "sha256-ESmR5leuCmY61S0eQSsbi/rkYlC9uw6S8s/ITYQR4EU="
+    },
+    {
+      "path": "product-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { ProductDetail01 } from \"@/components/blocks/product-detail-01/product-detail-01\";\nimport { productDetails } from \"./catalog\";\nimport { MissingPage } from \"./missing-page\";\nimport { useStore } from \"./store-app\";\n\n/** One product, by the id in its address. */\nexport function ProductPage({ id }: { id: string }) {\n  const { hrefs, open } = useStore();\n  const product = productDetails(id);\n  if (!product) return <MissingProduct />;\n  return (\n    <main>\n      {/* The key starts each product's page afresh: its first photo, one of it. */}\n      <ProductDetail01 key={id} {...hrefs} product={product} onCheckout={() => open(\"/checkout\")} />\n    </main>\n  );\n}\n\nexport function MissingProduct() {\n  return (\n    <MissingPage\n      title=\"We don’t have that product\"\n      description=\"It may have sold out. The shop has plenty more.\"\n    />\n  );\n}\n",
+      "sha256": "sha256-mamqmRq6IHmzEVngVolgoDGKmN8B3cwRIZS70c9XvAA="
+    },
+    {
+      "path": "store-app.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { createContext, type ReactNode, useContext, useMemo } from \"react\";\nimport { sampleOrder } from \"@/components/blocks/order-confirmation-01/sample-data\";\nimport { AppLinks } from \"@/lib/app-links\";\n\ninterface Store {\n  /** Opens a page of the shop, such as `/checkout`. */\n  open: (path: string) => void;\n  /** The addresses the shop's blocks link to. */\n  hrefs: {\n    shopHref: string;\n    checkoutHref: string;\n    accountHref: string;\n    journalHref: string;\n  };\n  /** A product's address, with `{id}` where its id goes. */\n  productHref: string;\n}\n\nconst StoreContext = createContext<Store | null>(null);\n\n/** The shop's addresses and how to open them. Use it inside `StoreApp`. */\nexport function useStore(): Store {\n  const store = useContext(StoreContext);\n  if (!store) throw new Error(\"useStore must be used inside StoreApp.\");\n  return store;\n}\n\nexport interface StoreAppProps {\n  /** Your router's way to open a page. */\n  navigate: (path: string) => void;\n  /** Where the app is served from, when that isn't the top of its address: `/shop`. */\n  base?: string;\n  children?: ReactNode;\n}\n\n/** What every page of the shop sits in: its addresses, and links that your router follows. */\nexport function StoreApp({ navigate, base = \"\", children }: StoreAppProps) {\n  const store = useMemo<Store>(() => {\n    const root = base.replace(/\\/$/, \"\");\n    return {\n      open: navigate,\n      hrefs: {\n        shopHref: root || \"/\",\n        checkoutHref: `${root}/checkout`,\n        // There are no accounts yet, so this leads to the latest order.\n        accountHref: `${root}/orders/${sampleOrder.id}`,\n        // Give it an address once the shop has a journal: the link shows then.\n        journalHref: \"\",\n      },\n      productHref: `${root}/products/{id}`,\n    };\n  }, [navigate, base]);\n  return (\n    <StoreContext value={store}>\n      <AppLinks navigate={navigate} base={base}>\n        {children}\n      </AppLinks>\n    </StoreContext>\n  );\n}\n",
+      "sha256": "sha256-uENGtVoMsc5NbUjjGPr+GoW1Gf4vxVZVWrlwVrQjEiA="
+    }
+  ],
+  "variants": {
+    "next": {
+      "files": [
+        {
+          "path": "checkout/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { CheckoutPage } from \"@/components/templates/store/checkout-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport const metadata: Metadata = { title: \"Checkout · Mitti\" };\n\nexport default function Page() {\n  return (\n    <StoreShell>\n      <CheckoutPage />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-YAOWu09aaIBueRwWH3jqXUV10Zg/sWXJ+UBqn4CB8ys="
+        },
+        {
+          "path": "orders/[id]/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { OrderPage } from \"@/components/templates/store/order-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\ninterface Props {\n  params: Promise<{ id: string }>;\n}\n\nexport async function generateMetadata({ params }: Props): Promise<Metadata> {\n  // An order is one person's, so search engines leave it out.\n  return { title: `Order ${(await params).id} · Mitti`, robots: { index: false } };\n}\n\nexport default async function Page({ params }: Props) {\n  const { id } = await params;\n  return (\n    <StoreShell>\n      <OrderPage id={id} />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-sBZwC2qbRLNhXCOAdjfzTZAOwfdCqN7nItQ4UKSNb6U="
+        },
+        {
+          "path": "page.tsx",
+          "target": "app",
+          "content": "import type { Metadata, Viewport } from \"next\";\nimport { HomePage } from \"@/components/templates/store/home-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport const metadata: Metadata = {\n  title: \"Mitti · Handmade for the home\",\n  description: \"Mugs, textiles, lamps and planters from small workshops across India.\",\n};\n\n// The phone's cart and tab bars sit above the home indicator.\nexport const viewport: Viewport = { viewportFit: \"cover\" };\n\nexport default function Page() {\n  return (\n    <StoreShell>\n      <HomePage />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-b8wDtxj+jGcM6AB9bULvnZNKq64+HEo3f9MCodibBP8="
+        },
+        {
+          "path": "products/[slug]/not-found.tsx",
+          "target": "app",
+          "content": "import { MissingProduct } from \"@/components/templates/store/product-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport default function NotFound() {\n  return (\n    <StoreShell>\n      <MissingProduct />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-oWUlHILjqRqi9ZVT2V41Oq/9Qwzm1zjCGhmSadBzM54="
+        },
+        {
+          "path": "products/[slug]/page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { notFound } from \"next/navigation\";\nimport { productDetails, productIds } from \"@/components/templates/store/catalog\";\nimport { ProductPage } from \"@/components/templates/store/product-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\ninterface Props {\n  params: Promise<{ slug: string }>;\n}\n\nexport const generateStaticParams = () => productIds.map((slug) => ({ slug }));\n\nexport async function generateMetadata({ params }: Props): Promise<Metadata> {\n  const product = productDetails((await params).slug);\n  return product ? { title: `${product.name} · Mitti`, description: product.description } : {};\n}\n\nexport default async function Page({ params }: Props) {\n  const { slug } = await params;\n  if (!productDetails(slug)) notFound();\n  return (\n    <StoreShell>\n      <ProductPage id={slug} />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-eb6ffdEqFX9vhA8aau7dC3S+RsqU//4K/zpRMAwJRU8="
+        },
+        {
+          "path": "store-shell.tsx",
+          "target": "components",
+          "content": "\"use client\";\nimport { useRouter } from \"next/navigation\";\nimport type { ReactNode } from \"react\";\nimport { StoreApp } from \"@/components/templates/store/store-app\";\n\n/** Hands the shop's links to Next.js. */\nexport function StoreShell({ children }: { children: ReactNode }) {\n  const router = useRouter();\n  return <StoreApp navigate={router.push}>{children}</StoreApp>;\n}\n",
+          "sha256": "sha256-ctdUSAnHx17QGyTALZbvOkyXXUNeIrg60yd9DG5iJEY="
+        }
+      ]
+    },
+    "vite": {
+      "files": [
+        {
+          "path": "store/checkout.tsx",
+          "target": "pages",
+          "content": "import { CheckoutPage } from \"@/components/templates/store/checkout-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport default function StoreCheckout() {\n  return (\n    <StoreShell title=\"Checkout · Mitti\">\n      <CheckoutPage />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-SMeiVhEZz4o7p1g3/JxzCuXeYtngvc/OSBE249IWfbw="
+        },
+        {
+          "path": "store/home.tsx",
+          "target": "pages",
+          "content": "import { HomePage } from \"@/components/templates/store/home-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport default function StoreHome() {\n  return (\n    <StoreShell title=\"Mitti · Handmade for the home\">\n      <HomePage />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-Mq2Fwf1y7H+YmIa8dir/ub0WfPU6GFW/cgXTB1a3nRU="
+        },
+        {
+          "path": "store/order.tsx",
+          "target": "pages",
+          "content": "import { useParams } from \"react-router\";\nimport { OrderPage } from \"@/components/templates/store/order-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport default function StoreOrder() {\n  const { id = \"\" } = useParams();\n  return (\n    <StoreShell title={`Order ${id} · Mitti`}>\n      <OrderPage id={id} />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-v0FM7GKyQ/+5Xgb1CXOLRaUkmCXfRCJTAMBmAC/PKUo="
+        },
+        {
+          "path": "store/product.tsx",
+          "target": "pages",
+          "content": "import { useParams } from \"react-router\";\nimport { productDetails } from \"@/components/templates/store/catalog\";\nimport { ProductPage } from \"@/components/templates/store/product-page\";\nimport { StoreShell } from \"@/components/templates/store/store-shell\";\n\nexport default function StoreProduct() {\n  const { slug = \"\" } = useParams();\n  return (\n    <StoreShell title={`${productDetails(slug)?.name ?? \"Not found\"} · Mitti`}>\n      <ProductPage id={slug} />\n    </StoreShell>\n  );\n}\n",
+          "sha256": "sha256-SDsFeVC0QD21IzuNvwmtmleS/TbDkgvhSTmLGycgZW4="
+        },
+        {
+          "path": "store-shell.tsx",
+          "target": "components",
+          "content": "\"use client\";\nimport { type ReactNode, useEffect } from \"react\";\nimport { useHref, useLocation, useNavigate, useNavigationType } from \"react-router\";\nimport { StoreApp } from \"@/components/templates/store/store-app\";\n\n/** Hands the shop's links to React Router, and names the page. */\nexport function StoreShell({ title, children }: { title: string; children: ReactNode }) {\n  const navigate = useNavigate();\n  const base = useHref(\"/\");\n  const { pathname } = useLocation();\n  const how = useNavigationType();\n  // A new page starts at its top; going back leaves the scroll to the browser.\n  useEffect(() => {\n    if (how !== \"POP\") window.scrollTo(0, 0);\n  }, [pathname]);\n  return (\n    <StoreApp navigate={navigate} base={base}>\n      <title>{title}</title>\n      {children}\n    </StoreApp>\n  );\n}\n",
+          "sha256": "sha256-bmIwHiE3o0s3J9WKcZL76oLGpkOqcwMcQz4Ys4l8MtE="
+        },
+        {
+          "path": "routes.tsx",
+          "target": "routes",
+          "content": "import type { RouteObject } from \"react-router\";\nimport StoreCheckout from \"./pages/store/checkout\";\nimport StoreHome from \"./pages/store/home\";\nimport StoreOrder from \"./pages/store/order\";\nimport StoreProduct from \"./pages/store/product\";\n\nexport const routes: RouteObject[] = [\n  { path: \"/\", Component: StoreHome },\n  { path: \"/products/:slug\", Component: StoreProduct },\n  { path: \"/checkout\", Component: StoreCheckout },\n  { path: \"/orders/:id\", Component: StoreOrder },\n];\n",
+          "sha256": "sha256-7+Ltdq/LiTomG9651rBcTBDjAJGNpm+9IY4JviXk2rk="
+        }
+      ]
+    }
+  }
+}

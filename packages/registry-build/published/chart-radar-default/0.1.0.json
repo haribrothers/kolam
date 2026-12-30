@@ -1,0 +1,29 @@
+{
+  "name": "chart-radar-default",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Radar chart",
+  "summary": "Feature use across six areas as one shape on a polygon grid with the measure names around it; hovering or focusing a measure shows its value. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-radar-default.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { RadarChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { featureUse } from \"./data\";\n\n/** Feature use across six areas as one shape on a polygon grid. */\nexport function ChartRadarDefault({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Radar</CardTitle>\n        <CardDescription>Feature use across six areas, as a share of workspaces.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Radar\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <RadarChart\n          data={featureUse}\n          index=\"area\"\n          series={[{ key: \"workspaces\", label: \"Workspaces\" }]}\n          title=\"Feature use by area\"\n          description=\"Feature use by area, as a share of workspaces: Dashboards 82%, Reports 64%, API 45%, Exports 58%, Alerts 37%, Integrations 52%\"\n          formatValue={(value) => `${value}%`}\n          max={100}\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Alerts are the least used <Icon name=\"arrow-down\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">Active workspaces, June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-UuWg8YTWkbQE9iX2JL6DBXlcwWruXzwwgoxF4HAjAX8="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** The share of active workspaces that used each area in June 2026, in percent. */\nexport const featureUse = [\n  { area: \"Dashboards\", workspaces: 82 },\n  { area: \"Reports\", workspaces: 64 },\n  { area: \"API\", workspaces: 45 },\n  { area: \"Exports\", workspaces: 58 },\n  { area: \"Alerts\", workspaces: 37 },\n  { area: \"Integrations\", workspaces: 52 },\n];\n",
+      "sha256": "sha256-fqaqobQuVUdGG5Fg2pehQAeD8FJbnSSjpAv9QwDhWAo="
+    }
+  ]
+}

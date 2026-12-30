@@ -1,0 +1,29 @@
+{
+  "name": "chart-line-dots",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Line chart with dots and labels",
+  "summary": "Net promoter score as a line with a dot and its value on every month and no y-axis, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-line-dots.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { nps } from \"./data\";\n\n/** Net promoter score as a line with every month marked and labelled. */\nexport function ChartLineDots({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Line · dots and labels</CardTitle>\n        <CardDescription>Net promoter score, each month marked and labelled.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Line · dots and labels\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"line\"\n          data={nps}\n          index=\"month\"\n          series={[{ key: \"nps\", label: \"Net promoter score\", color: 2 }]}\n          dots\n          valueLabels\n          yAxis={false}\n          title=\"Net promoter score\"\n          description=\"Net promoter score by month, January to June 2026, rising from 41 to 52\"\n          domain={[30, 60]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-56\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Up 11 points this half <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-MY9hfmdMcpejnQWFNSY8Jbi9Cb6Xjv8s44ZYD6OigAo="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Net promoter score by month, January to June 2026. */\nexport const nps = [\n  { month: \"Jan\", nps: 41 },\n  { month: \"Feb\", nps: 44 },\n  { month: \"Mar\", nps: 43 },\n  { month: \"Apr\", nps: 47 },\n  { month: \"May\", nps: 49 },\n  { month: \"Jun\", nps: 52 },\n];\n",
+      "sha256": "sha256-KkgiUYAjDbKN6nOFwvu6yhdnkZ3KDi7VMMj640EH2zw="
+    }
+  ]
+}

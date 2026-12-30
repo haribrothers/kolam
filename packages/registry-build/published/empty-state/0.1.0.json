@@ -1,0 +1,26 @@
+{
+  "name": "empty-state",
+  "kind": "component",
+  "version": "0.1.0",
+  "title": "Empty state",
+  "summary": "What a view shows when it is empty: an icon, why it is empty, what to do next and the main action, which is the first Tab stop.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "uses": [
+    "button"
+  ],
+  "files": [
+    {
+      "path": "empty-state.tsx",
+      "target": "ui",
+      "content": "import type { ComponentProps, ReactElement, ReactNode } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\nexport const emptyStateStyles = tv({\n  slots: {\n    root: \"mx-auto flex w-full max-w-90 flex-col items-center px-4 py-8 text-center\",\n    icon: \"mb-3 flex size-10 items-center justify-center rounded-control bg-muted text-muted-foreground [&_svg]:size-icon-lg\",\n    art: \"mb-4 flex max-w-full items-center justify-center [&>[data-slot=illustration]]:size-30\",\n    title: \"font-semibold text-base text-foreground\",\n    description: \"mt-1 text-muted-foreground text-sm\",\n    actions: \"mt-4 flex flex-wrap items-center justify-center gap-2\",\n  },\n});\n\nexport interface EmptyStateProps extends Omit<ComponentProps<\"div\">, \"title\" | \"children\"> {\n  /** Replaces the variant's icon. */\n  icon?: ReactNode;\n  /** A larger picture in place of the icon, such as an illustration. */\n  art?: ReactNode;\n  /** Why the view is empty, in a few words. */\n  title: string;\n  /**\n   * Makes the title a heading of this level, for an empty state that is the page or a section of\n   * it. Without it the title is plain text.\n   */\n  headingLevel?: 1 | 2 | 3 | 4;\n  /** What to do next, in one sentence. It can hold a link or a button. */\n  description?: ReactNode;\n  /** The main action. It is the first Tab stop inside the empty state. */\n  action?: ReactNode;\n  /** Picks the icon: an inbox, a magnifier, a warning sign or a person. Default first-use. */\n  variant?: \"first-use\" | \"no-results\" | \"error\" | \"no-access\";\n  /** Secondary actions, after the main one. */\n  children?: ReactNode;\n}\n\nconst styles = emptyStateStyles();\nconst stroke = {\n  fill: \"none\",\n  stroke: \"currentColor\",\n  strokeWidth: 2,\n  strokeLinecap: \"round\",\n  strokeLinejoin: \"round\",\n  viewBox: \"0 0 24 24\",\n} as const;\n\nconst icons: Record<NonNullable<EmptyStateProps[\"variant\"]>, ReactElement> = {\n  \"first-use\": (\n    <svg {...stroke} aria-hidden=\"true\">\n      <path d=\"M3 13l2.5-7.5A2 2 0 0 1 7.4 4h9.2a2 2 0 0 1 1.9 1.5L21 13v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />\n      <path d=\"M3 13h5l1.5 2.5h5L16 13h5\" />\n    </svg>\n  ),\n  \"no-results\": (\n    <svg {...stroke} aria-hidden=\"true\">\n      <circle cx=\"11\" cy=\"11\" r=\"7\" />\n      <path d=\"M20 20l-4-4\" />\n    </svg>\n  ),\n  error: (\n    <svg {...stroke} aria-hidden=\"true\">\n      <path d=\"M10.3 4.2L2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z\" />\n      <path d=\"M12 10v4M12 17h.01\" />\n    </svg>\n  ),\n  \"no-access\": (\n    <svg {...stroke} aria-hidden=\"true\">\n      <circle cx=\"12\" cy=\"8\" r=\"4\" />\n      <path d=\"M4 21a8 8 0 0 1 16 0\" />\n    </svg>\n  ),\n};\n\n/**\n * What a view shows when it has nothing in it: why it is empty and what to do next, centred, at\n * most 360 px wide. The main action comes before any other control, so it is the first Tab stop.\n */\nexport function EmptyState({\n  icon,\n  art,\n  title,\n  headingLevel,\n  description,\n  action,\n  variant = \"first-use\",\n  className,\n  children,\n  ...props\n}: EmptyStateProps) {\n  const Title = headingLevel ? (`h${headingLevel}` as const) : \"p\";\n  return (\n    <div\n      data-slot=\"empty-state\"\n      data-variant={variant}\n      className={styles.root({ className })}\n      {...props}\n    >\n      {art ? (\n        <div data-slot=\"empty-state-art\" className={styles.art()}>\n          {art}\n        </div>\n      ) : (\n        <div data-slot=\"empty-state-icon\" aria-hidden=\"true\" className={styles.icon()}>\n          {icon ?? icons[variant]}\n        </div>\n      )}\n      <Title data-slot=\"empty-state-title\" className={styles.title()}>\n        {title}\n      </Title>\n      {description ? (\n        <p data-slot=\"empty-state-description\" className={styles.description()}>\n          {description}\n        </p>\n      ) : null}\n      {action || children ? (\n        <div data-slot=\"empty-state-actions\" className={styles.actions()}>\n          {action}\n          {children}\n        </div>\n      ) : null}\n    </div>\n  );\n}\n",
+      "sha256": "sha256-epbpc8l20MymLiNmp6eR7rMbmhUPdqFaQmoKLbnyF4Q="
+    }
+  ]
+}

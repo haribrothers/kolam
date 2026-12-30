@@ -1,7 +1,7 @@
 {
   "name": "phone-input",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Phone input",
   "summary": "A country select and a number field that formats as you type and stores E.164.",

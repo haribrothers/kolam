@@ -1,7 +1,7 @@
 {
   "name": "calendar",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Calendar",
   "summary": "A month grid for picking a day, a range or several days, one or two months at a time. Weeks start on the locale's first day.",

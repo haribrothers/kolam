@@ -1,7 +1,7 @@
 {
   "name": "dialog",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Dialog",
   "summary": "A window over the page that asks for the person’s attention. On phones it opens as a drawer from the bottom.",

@@ -1,0 +1,29 @@
+{
+  "name": "chart-radial-multiple",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Radial chart with several rings",
+  "summary": "Three quarterly goals as one ring each, outermost first, with a legend naming each goal and its percentage. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-radial-multiple.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { RadialChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { goals } from \"./data\";\n\n/** Three goals as one ring each, outermost first, with a legend. */\nexport function ChartRadialMultiple({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Radial · multiple rings</CardTitle>\n        <CardDescription>Three goals, one ring each, read against the legend.</CardDescription>\n        <CardAction>\n          <ViewMenu\n            name=\"Radial · multiple rings\"\n            table={table}\n            onToggle={() => setTable(!table)}\n          />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <RadialChart\n          data={goals}\n          title=\"Q2 goals\"\n          description=\"Progress toward Q2 goals: Activation 86%, Retention 64%, Expansion 41%\"\n          formatValue={(value) => `${value}%`}\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Expansion is behind plan <Icon name=\"arrow-down\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">Q2 2026 goals</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-4qOdd3wDFkX8gXEhXC230uZs5bRUltCY3SDgjqqt0dQ="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Progress toward each Q2 2026 goal, in percent. */\nexport const goals = [\n  { name: \"Activation\", value: 86 },\n  { name: \"Retention\", value: 64 },\n  { name: \"Expansion\", value: 41 },\n];\n",
+      "sha256": "sha256-ihMR3L5QhpNjIYOtIuaqECRLNLE0MN/sB4zSEU3lhJ0="
+    }
+  ]
+}

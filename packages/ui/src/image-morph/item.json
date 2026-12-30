@@ -1,7 +1,7 @@
 {
   "name": "image-morph",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Image morph",
   "summary": "A slideshow whose images melt, wipe, ripple or whirl into each other, or bend behind a tall edge of glass the hand drags, by its buttons, the arrow keys or a swipe. Drawn with WebGL2 over the real slides, with only the transition shown loaded.",

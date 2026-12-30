@@ -1,3 +1,5 @@
 # Text files check out with LF on every system, as they are committed, so Windows checkouts match
 # what the tools and tests write and compare.
 * text=auto eol=lf
+# Copies of what was published, kept as they were.
+packages/registry-build/published/** linguist-generated -diff

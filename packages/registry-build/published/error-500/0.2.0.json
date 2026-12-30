@@ -1,0 +1,27 @@
+{
+  "name": "error-500",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Server error with retry",
+  "summary": "A server error with an ID to copy for support, a retry that waits for its answer, and a link that says how the service is doing.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "copy-button",
+    "empty-state"
+  ],
+  "files": [
+    {
+      "path": "error-500.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport { CopyButton } from \"@/components/ui/copy-button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\nimport { lumen, type ServiceStatus } from \"./sample-data\";\n\nexport interface Error500Props {\n  title?: string;\n  description?: string;\n  /** What to send to support. Without it the block shows its sample content. */\n  errorId?: string;\n  /** Tries again. The button waits with a spinner until its promise settles. */\n  onRetry?: () => void | Promise<void>;\n  /** How the service is doing, on the link to its status page. */\n  status?: ServiceStatus;\n  /** The status page. Without it there is no link. */\n  statusHref?: string;\n  className?: string;\n}\n\nconst dots: Record<ServiceStatus, string> = {\n  operational: \"bg-success\",\n  degraded: \"bg-warning\",\n  down: \"bg-danger\",\n};\n\n/**\n * A server error: what happened, an ID for support, a retry that waits for its answer and the\n * service's status. On its own it shows sample content; give it an `errorId` and it shows only what\n * you pass. It is as tall as the window, or as `--page-height` when you set it around the block.\n */\nexport function Error500({\n  title = \"Something went wrong on our side\",\n  description = \"Your data is safe. Try again in a minute. If it keeps happening, send us the error ID.\",\n  onRetry = () => window.location.reload(),\n  className,\n  ...props\n}: Error500Props) {\n  const { errorId, status, statusHref } =\n    props.errorId === undefined ? { ...lumen, ...props, errorId: lumen.errorId } : props;\n  const [retrying, setRetrying] = useState(false);\n  const retry = async () => {\n    setRetrying(true);\n    try {\n      await onRetry();\n    } catch {\n      // It failed again, which is what the page says already.\n    } finally {\n      setRetrying(false);\n    }\n  };\n  return (\n    <div\n      data-slot=\"error-500\"\n      className={`flex min-h-(--page-height,100svh) items-center justify-center bg-background p-4 text-foreground ${className ?? \"\"}`}\n    >\n      <EmptyState\n        variant=\"error\"\n        title={title}\n        headingLevel={1}\n        description={description}\n        className=\"px-0! [&_[data-slot=empty-state-description]]:leading-6 [&_[data-slot=empty-state-icon]]:size-13 [&_[data-slot=empty-state-icon]]:bg-danger-subtle [&_[data-slot=empty-state-icon]]:text-danger-text [&_[data-slot=empty-state-title]]:text-lg\"\n      >\n        <div className=\"flex basis-full justify-center pb-1\">\n          <div className=\"flex items-center gap-1 rounded-control bg-muted py-0.5 ps-2.5 pe-0.5\">\n            <code className=\"select-all font-mono text-xs\">{errorId}</code>\n            <CopyButton value={errorId ?? \"\"} label=\"Copy\" size=\"sm\" variant=\"inline\" />\n          </div>\n        </div>\n        <Button loading={retrying} onClick={retry}>\n          Try again\n        </Button>\n        {status && statusHref ? (\n          <Button\n            variant=\"outline\"\n            startIcon={\n              <span\n                data-slot=\"status-dot\"\n                aria-hidden=\"true\"\n                className={`size-2 rounded-full ${dots[status]}`}\n              />\n            }\n            render={<a href={statusHref} />}\n          >\n            Status: {status}\n          </Button>\n        ) : null}\n      </EmptyState>\n    </div>\n  );\n}\n",
+      "sha256": "sha256-yxN1udKudmw6icQKFoPvaK3/PqEcc/F7c+yTNWfSsEo="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "export type ServiceStatus = \"operational\" | \"degraded\" | \"down\";\n\n/** What the block shows when it gets no `errorId` of its own. */\nexport const lumen = {\n  errorId: \"err_7f2c19a4\",\n  status: \"degraded\" as ServiceStatus,\n  statusHref: \"/status\",\n};\n",
+      "sha256": "sha256-A6KJDJl0sfsZhDqOc4TqlQsYSYW4mU+99k09CJaY0Rs="
+    }
+  ]
+}

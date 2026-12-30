@@ -1,7 +1,7 @@
 {
   "name": "time-zone-select",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Time zone select",
   "summary": "Finds a time zone by city, country or offset, with the device's zone first and offsets for today's date. The value is an IANA zone.",

@@ -1,7 +1,7 @@
 {
   "name": "glyph-field",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Glyph field",
   "summary": "A field of glyphs in five styles: lit shapes on an old curved screen, one glow printed in glyphs, a deep cloud of lit glyphs, rows of changing letters and a quiet field. The glyphs can gather to spell a word. Drawn with WebGL2, with only the style shown loaded.",

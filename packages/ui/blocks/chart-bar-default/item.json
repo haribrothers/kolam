@@ -1,7 +1,7 @@
 {
   "name": "chart-bar-default",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Bar chart",
   "summary": "Sign-ups per month as bars with rounded tops on a dashed grid, with a takeaway and a table view. Ships with fictional sample data.",

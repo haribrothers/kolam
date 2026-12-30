@@ -1,7 +1,7 @@
 {
   "name": "onboarding-02",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Getting-started checklist",
   "summary": "A checklist card with a progress ring, the steps left and how long they take, beside a tip. Each open step has a link that starts it.",

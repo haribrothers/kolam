@@ -1,7 +1,7 @@
 {
   "name": "date-range-picker",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Date range picker",
   "summary": "A start and end date, typed or picked on two months side by side, with presets, a day or night count and a longest allowed range.",

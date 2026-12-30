@@ -1,0 +1,29 @@
+{
+  "name": "chart-line-default",
+  "kind": "block",
+  "version": "0.2.0",
+  "title": "Line chart",
+  "summary": "The monthly churn rate as a 2 px line on a dashed grid, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-line-default.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { Chart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { churn } from \"./data\";\n\n/** The monthly churn rate as a line. */\nexport function ChartLineDefault({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Line</CardTitle>\n        <CardDescription>Monthly churn rate.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Line\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <Chart\n          type=\"line\"\n          data={churn}\n          index=\"month\"\n          series={[{ key: \"churn\", label: \"Churn\" }]}\n          title=\"Monthly churn rate\"\n          description=\"Monthly churn rate, January to June 2026, falling from 2.6% to 2.1%\"\n          formatValue={(value) => `${value}%`}\n          domain={[1.5, 3]}\n          yTicks={[1.5, 2, 2.5, 3]}\n          view={table ? \"table\" : \"chart\"}\n          className={table ? undefined : \"h-56\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Down 0.5 pts since January <Icon name=\"arrow-down\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">January – June 2026</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-hGaoXT1uJvaH+gJa1oYfNwW72aUMDHDd7a4gO1dUL+4="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Monthly churn rate, in percent, January to June 2026. */\nexport const churn = [\n  { month: \"Jan\", churn: 2.6 },\n  { month: \"Feb\", churn: 2.4 },\n  { month: \"Mar\", churn: 2.5 },\n  { month: \"Apr\", churn: 2.2 },\n  { month: \"May\", churn: 2.1 },\n  { month: \"Jun\", churn: 2.1 },\n];\n",
+      "sha256": "sha256-yhnkOHJ53ZaUYjnZ1IBUuFTAJTWh9FcieItO0mV+fTY="
+    }
+  ]
+}

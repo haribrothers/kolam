@@ -1,7 +1,7 @@
 {
   "name": "checkout-01",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "One-page checkout",
   "summary": "A checkout on one page: the address, delivery and payment beside a live order summary with a coupon. It checks each field and hands you the order, and never collects or keeps card data.",

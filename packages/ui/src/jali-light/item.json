@@ -1,7 +1,7 @@
 {
   "name": "jali-light",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Jali light",
   "summary": "Light that falls through a carved stone screen, its pattern drifting slowly as if the sun were moving, drawn on a canvas.",

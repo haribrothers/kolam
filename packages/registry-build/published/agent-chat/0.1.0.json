@@ -1,0 +1,53 @@
+{
+  "name": "agent-chat",
+  "kind": "template",
+  "version": "0.1.0",
+  "title": "Agent chat",
+  "summary": "Past chats, streamed replies and one function to connect your model.",
+  "status": "preview",
+  "uses": [
+    "agent-chat-01"
+  ],
+  "files": [
+    {
+      "path": "assistant.ts",
+      "target": "components",
+      "content": "const sampleReply =\n  \"This is a sample reply, so nothing was sent anywhere. Connect your model in `assistant.ts`: `reply` gets the question and yields the answer a piece at a time, and the chat streams it as it comes.\";\n\nconst pause = (ms: number) =>\n  new Promise<void>((resolve) => {\n    setTimeout(resolve, ms);\n  });\n\n/**\n * Answers a question a piece at a time. Replace the sample with a call to your own server, which\n * keeps your model's key, and stop it with `signal` when the person presses Stop.\n */\nexport async function* reply(_question: string, signal: AbortSignal): AsyncGenerator<string> {\n  await pause(400);\n  for (const word of sampleReply.split(/(?<=\\s)/)) {\n    if (signal.aborted) return;\n    yield word;\n    await pause(25);\n  }\n}\n",
+      "sha256": "sha256-5nKOA5MOrPw4bL1aKeRgSHlBZzviYPdg0gB5xW8EPW0="
+    },
+    {
+      "path": "chat-page.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useEffect, useRef, useState } from \"react\";\nimport {\n  AgentChat01,\n  type ChatMessage,\n  type ChatStatus,\n  type ChatSummary,\n} from \"@/components/blocks/agent-chat-01/agent-chat-01\";\nimport { agentChatSample } from \"@/components/blocks/agent-chat-01/sample-data\";\nimport { reply } from \"./assistant\";\n\nconst text = (id: string, role: ChatMessage[\"role\"], words: string): ChatMessage => ({\n  id,\n  role,\n  parts: words ? [{ type: \"text\", text: words }] : [],\n});\n\n/** A chat's title until you give it a better one: how its first message starts. */\nconst titleOf = (words: string) => (words.length > 40 ? `${words.slice(0, 40).trimEnd()}…` : words);\n\n/** The app's one page. It keeps the chats in memory: load and save them where your data lives. */\nexport function ChatPage() {\n  const [chats, setChats] = useState<ChatSummary[]>(agentChatSample.chats);\n  const [chatId, setChatId] = useState<string>(agentChatSample.chatId);\n  const [threads, setThreads] = useState<Record<string, ChatMessage[]>>({\n    [agentChatSample.chatId]: agentChatSample.messages,\n  });\n  const [status, setStatus] = useState<ChatStatus>(\"ready\");\n  const running = useRef<AbortController | null>(null);\n  const count = useRef(0);\n  useEffect(() => () => running.current?.abort(), []);\n\n  const messages = threads[chatId] ?? [];\n  const stop = () => {\n    running.current?.abort();\n    running.current = null;\n    setStatus(\"ready\");\n  };\n  const open = (id: string) => {\n    stop();\n    setChatId(id);\n  };\n\n  const ask = async (question: string, before: ChatMessage[]) => {\n    running.current?.abort();\n    const run = new AbortController();\n    running.current = run;\n    const id = String(++count.current);\n    let chat = chatId;\n    if (!chats.some((entry) => entry.id === chat)) {\n      chat = `chat-${id}`;\n      setChats([{ id: chat, title: titleOf(question), period: \"today\" }, ...chats]);\n      setChatId(chat);\n    }\n    const show = (words: string) =>\n      setThreads((all) => ({\n        ...all,\n        [chat]: [\n          ...before,\n          text(`${id}-question`, \"user\", question),\n          text(`${id}-answer`, \"assistant\", words),\n        ],\n      }));\n    show(\"\");\n    setStatus(\"streaming\");\n    try {\n      let words = \"\";\n      for await (const piece of reply(question, run.signal)) {\n        if (run.signal.aborted) return;\n        words += piece;\n        show(words);\n      }\n      if (!run.signal.aborted) setStatus(\"ready\");\n    } catch {\n      if (!run.signal.aborted) setStatus(\"error\");\n    }\n  };\n\n  return (\n    <main>\n      <h1 className=\"sr-only\">Assistant</h1>\n      <AgentChat01\n        chats={chats}\n        chatId={chatId}\n        messages={messages}\n        status={status}\n        suggestions={messages === agentChatSample.messages ? agentChatSample.suggestions : []}\n        onSelectChat={open}\n        onNewChat={() => open(\"new\")}\n        onSend={({ text: question }) => void ask(question, messages)}\n        onStop={stop}\n        onRetry={() => {\n          const asked = messages.at(-2)?.parts[0];\n          if (asked?.type === \"text\") void ask(asked.text, messages.slice(0, -2));\n        }}\n      />\n    </main>\n  );\n}\n",
+      "sha256": "sha256-ZOWo0mm8YJA+AHYkGSxpWvA8na/CaYe5KV1OP7IKMyE="
+    }
+  ],
+  "variants": {
+    "next": {
+      "files": [
+        {
+          "path": "page.tsx",
+          "target": "app",
+          "content": "import type { Metadata } from \"next\";\nimport { ChatPage } from \"@/components/templates/agent-chat/chat-page\";\n\nexport const metadata: Metadata = {\n  title: \"Assistant\",\n  description: \"Ask, follow each step and pick up past chats.\",\n};\n\nexport default function Page() {\n  return <ChatPage />;\n}\n",
+          "sha256": "sha256-VjkXweMru7Tr2yy1OOYS4HsGLKx7yOq4WQlyh6cg11E="
+        }
+      ]
+    },
+    "vite": {
+      "files": [
+        {
+          "path": "agent-chat/home.tsx",
+          "target": "pages",
+          "content": "import { ChatPage } from \"@/components/templates/agent-chat/chat-page\";\n\nexport default function AgentChatHome() {\n  return (\n    <>\n      <title>Assistant</title>\n      <ChatPage />\n    </>\n  );\n}\n",
+          "sha256": "sha256-uCjL6zHc8jM+Qbx+dQC4hU6/ilZYdnQ3s2Ru/HV/K4s="
+        },
+        {
+          "path": "routes.tsx",
+          "target": "routes",
+          "content": "import type { RouteObject } from \"react-router\";\nimport AgentChatHome from \"./pages/agent-chat/home\";\n\nexport const routes: RouteObject[] = [{ path: \"/\", Component: AgentChatHome }];\n",
+          "sha256": "sha256-bwzXXq25699jYBAWwBGJ3Sd6j81x/QwQdWU9kJ3pXAI="
+        }
+      ]
+    }
+  }
+}

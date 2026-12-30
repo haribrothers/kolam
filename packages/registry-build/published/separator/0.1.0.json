@@ -1,0 +1,43 @@
+{
+  "name": "separator",
+  "kind": "component",
+  "version": "0.1.0",
+  "title": "Separator",
+  "summary": "A 1 px line that divides content, horizontal or vertical, with an optional label. Decorative unless it divides menu groups or toolbars.",
+  "status": "preview",
+  "primitives": [
+    "base-ui",
+    "radix"
+  ],
+  "packages": [
+    "tailwind-variants@^4"
+  ],
+  "primitivePackages": {
+    "base-ui": [
+      "@base-ui/react@^1"
+    ],
+    "radix": [
+      "radix-ui@^1"
+    ]
+  },
+  "files": [
+    {
+      "path": "separator.tsx",
+      "target": "ui",
+      "content": "import { Separator as BaseSeparator } from \"@base-ui/react/separator\";\nimport type { ComponentProps } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\n/** A 1 px border-coloured line; with a label, two lines either side of quiet text. */\nexport const separatorStyles = tv({\n  slots: {\n    root: [\n      \"shrink-0 bg-border\",\n      \"data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full\",\n      \"data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch\",\n    ],\n    labelled: \"flex w-full items-center gap-3 text-muted-foreground text-xs\",\n    line: \"h-px min-w-4 flex-1 bg-border\",\n    label: \"shrink-0\",\n  },\n});\n\nexport interface SeparatorProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  orientation?: \"horizontal\" | \"vertical\";\n  /**\n   * Decorative by default, so assistive tech skips it. Set `false` when it divides menu groups\n   * or toolbars, to give it `role=\"separator\"`.\n   */\n  decorative?: boolean;\n  /** Short text in the middle of a horizontal line, such as \"or continue with\". */\n  label?: string;\n}\n\nconst styles = separatorStyles();\n\n/** A line that divides content. Decorative by default; `decorative={false}` makes it a separator. */\nexport function Separator({\n  orientation = \"horizontal\",\n  decorative = true,\n  label,\n  className,\n  ...props\n}: SeparatorProps) {\n  if (label) {\n    const lines = (\n      <>\n        <span aria-hidden=\"true\" className={styles.line()} />\n        <span className={styles.label()}>{label}</span>\n        <span aria-hidden=\"true\" className={styles.line()} />\n      </>\n    );\n    return decorative ? (\n      <div\n        {...props}\n        role=\"none\"\n        data-slot=\"separator\"\n        data-orientation=\"horizontal\"\n        className={styles.labelled({ className })}\n      >\n        {lines}\n      </div>\n    ) : (\n      <BaseSeparator\n        {...props}\n        aria-label={label}\n        data-slot=\"separator\"\n        orientation=\"horizontal\"\n        className={styles.labelled({ className })}\n      >\n        {lines}\n      </BaseSeparator>\n    );\n  }\n  return decorative ? (\n    <div\n      {...props}\n      role=\"none\"\n      data-slot=\"separator\"\n      data-orientation={orientation}\n      className={styles.root({ className })}\n    />\n  ) : (\n    <BaseSeparator\n      {...props}\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={styles.root({ className })}\n    />\n  );\n}\n",
+      "sha256": "sha256-f1ffNGixc+z+gmPN2rsMfHYd40Ct96iL4ZeV98sTLF0="
+    }
+  ],
+  "variants": {
+    "radix": {
+      "files": [
+        {
+          "path": "separator.tsx",
+          "target": "ui",
+          "content": "import { Separator as RadixSeparator } from \"radix-ui\";\nimport type { ComponentProps } from \"react\";\nimport { tv } from \"tailwind-variants\";\n\n/** A 1 px border-coloured line; with a label, two lines either side of quiet text. */\nexport const separatorStyles = tv({\n  slots: {\n    root: [\n      \"shrink-0 bg-border\",\n      \"data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full\",\n      \"data-[orientation=vertical]:w-px data-[orientation=vertical]:self-stretch\",\n    ],\n    labelled: \"flex w-full items-center gap-3 text-muted-foreground text-xs\",\n    line: \"h-px min-w-4 flex-1 bg-border\",\n    label: \"shrink-0\",\n  },\n});\n\nexport interface SeparatorProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  orientation?: \"horizontal\" | \"vertical\";\n  /**\n   * Decorative by default, so assistive tech skips it. Set `false` when it divides menu groups\n   * or toolbars, to give it `role=\"separator\"`.\n   */\n  decorative?: boolean;\n  /** Short text in the middle of a horizontal line, such as \"or continue with\". */\n  label?: string;\n}\n\nconst styles = separatorStyles();\n\n/** A line that divides content. Decorative by default; `decorative={false}` makes it a separator. */\nexport function Separator({\n  orientation = \"horizontal\",\n  decorative = true,\n  label,\n  className,\n  ...props\n}: SeparatorProps) {\n  if (label) {\n    return (\n      <RadixSeparator.Root\n        {...props}\n        decorative={decorative}\n        aria-label={decorative ? undefined : label}\n        data-slot=\"separator\"\n        orientation=\"horizontal\"\n        className={styles.labelled({ className })}\n      >\n        <span aria-hidden=\"true\" className={styles.line()} />\n        <span className={styles.label()}>{label}</span>\n        <span aria-hidden=\"true\" className={styles.line()} />\n      </RadixSeparator.Root>\n    );\n  }\n  return (\n    <RadixSeparator.Root\n      {...props}\n      decorative={decorative}\n      data-slot=\"separator\"\n      orientation={orientation}\n      className={styles.root({ className })}\n    />\n  );\n}\n",
+          "sha256": "sha256-QS3028+KL0x0UL7ikZsFQJKpTQcGiJoqoIFwpuMH6x0="
+        }
+      ]
+    }
+  }
+}

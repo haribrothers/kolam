@@ -1,7 +1,7 @@
 {
   "name": "pagination",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Pagination",
   "summary": "Moves between pages of results, numbered or compact, with real links that work without JavaScript and an optional page size picker.",

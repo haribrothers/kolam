@@ -1,0 +1,27 @@
+{
+  "name": "empty-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "No items yet",
+  "summary": "An empty view with a kolam that has only been started, what belongs there, and two ways to begin.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "empty-state",
+    "kolam-pattern"
+  ],
+  "files": [
+    {
+      "path": "empty-01.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { Button } from \"@/components/ui/button\";\nimport { EmptyState } from \"@/components/ui/empty-state\";\nimport { KolamPattern } from \"@/components/ui/kolam-pattern\";\nimport { lumen } from \"./sample-data\";\n\nexport interface Empty01Props {\n  /** What there is none of yet. Without it the block shows its sample content. */\n  title?: string;\n  /** What the missing thing is for, and how to start. */\n  description?: string;\n  /** The main button's label, and what it does. */\n  action?: string;\n  onAction?: () => void;\n  /** The second button's label, and what it does. */\n  secondaryAction?: string;\n  onSecondaryAction?: () => void;\n  /** The title's heading level, to fit the page around it. */\n  headingLevel?: 1 | 2 | 3 | 4;\n  className?: string;\n}\n\n/**\n * A view with no items yet: a kolam that has only been started, what belongs here and two ways to\n * begin. The line draws itself once, and stands still with reduced motion. On its own it shows\n * sample content; give it a `title` and it shows only what you pass.\n */\nexport function Empty01({\n  className,\n  headingLevel = 2,\n  onAction,\n  onSecondaryAction,\n  ...props\n}: Empty01Props) {\n  const { title, description, action, secondaryAction } =\n    props.title === undefined ? { ...lumen, ...props, title: lumen.title } : props;\n  return (\n    <div\n      data-slot=\"empty-01\"\n      className={`flex min-h-100 items-center justify-center bg-background p-4 text-foreground ${className ?? \"\"}`}\n    >\n      <EmptyState\n        art={<KolamPattern unfinished animate className=\"size-24\" />}\n        title={title ?? lumen.title}\n        headingLevel={headingLevel}\n        description={description}\n        action={action ? <Button onClick={onAction}>{action}</Button> : undefined}\n        className=\"px-0! [&_[data-slot=empty-state-description]]:leading-6 [&_[data-slot=empty-state-title]]:text-lg\"\n      >\n        {secondaryAction ? (\n          <Button variant=\"outline\" onClick={onSecondaryAction}>\n            {secondaryAction}\n          </Button>\n        ) : null}\n      </EmptyState>\n    </div>\n  );\n}\n",
+      "sha256": "sha256-oSi6IQDWyIKsErAl3qR8dB8E0YjvIcymciDIugI8rpE="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "/** What the block shows when it gets no `title` of its own. */\nexport const lumen = {\n  title: \"No dashboards yet\",\n  description:\n    \"Dashboards pull your key numbers into one place. Start from a template or build your own.\",\n  action: \"Create dashboard\",\n  secondaryAction: \"Browse templates\",\n};\n",
+      "sha256": "sha256-3bV2s6Jdgjy76mIF6Rqszl+jLf3TDNyM21dwYrnJMI4="
+    }
+  ]
+}

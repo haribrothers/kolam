@@ -1,7 +1,7 @@
 {
   "name": "text-ring",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text ring",
   "summary": "A line of text set evenly around a circle that turns slowly, with room for a mark in the middle, for seals and badges.",

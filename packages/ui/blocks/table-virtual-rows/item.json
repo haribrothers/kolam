@@ -1,7 +1,7 @@
 {
   "name": "table-virtual-rows",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "10,000 rows",
   "summary": "Ten thousand customers in one scrolling list. Only the rows in view render, so sorting and scrolling stay quick.",

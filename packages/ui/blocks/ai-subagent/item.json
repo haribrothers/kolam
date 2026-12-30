@@ -1,7 +1,7 @@
 {
   "name": "ai-subagent",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Subagent",
   "summary": "Work handed to another agent: its name and task, \"Done · 6.1 s\", its steps as a trace that folds away, and the result it came back with.",

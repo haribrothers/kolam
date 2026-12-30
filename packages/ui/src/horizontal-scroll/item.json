@@ -1,7 +1,7 @@
 {
   "name": "horizontal-scroll",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Horizontal scroll",
   "summary": "A pinned row of panels that moves sideways as the page scrolls down, with a thin line showing how far along it is. It ends exactly at its last panel, and arrow keys move it from panel to panel.",

@@ -1,7 +1,7 @@
 {
   "name": "kolam-underline",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Kolam underline",
   "summary": "A word underlined by one looping kolam line that draws itself around a row of dots, or circled by a line that loops at each corner.",

@@ -1,0 +1,29 @@
+{
+  "name": "chart-pie-default",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Pie chart",
+  "summary": "Seats by team size as a full pie with no hole, named in a legend under it, with a takeaway and a table view. Ships with fictional sample data.",
+  "status": "preview",
+  "uses": [
+    "button",
+    "card",
+    "chart",
+    "dropdown-menu",
+    "icon"
+  ],
+  "files": [
+    {
+      "path": "chart-pie-default.tsx",
+      "target": "components",
+      "content": "\"use client\";\nimport { useState } from \"react\";\nimport { Button } from \"@/components/ui/button\";\nimport {\n  Card,\n  CardAction,\n  CardContent,\n  CardDescription,\n  CardFooter,\n  CardHeader,\n  CardTitle,\n} from \"@/components/ui/card\";\nimport { DonutChart } from \"@/components/ui/chart\";\nimport { DropdownMenu, DropdownMenuItem } from \"@/components/ui/dropdown-menu\";\nimport { Icon } from \"@/components/ui/icon\";\nimport { seatsByTeamSize } from \"./data\";\n\nconst count = new Intl.NumberFormat(\"en-US\");\n\n/** Seats by team size as a full pie. */\nexport function ChartPieDefault({ className }: { className?: string }) {\n  const [table, setTable] = useState(false);\n  return (\n    <Card className={className}>\n      <CardHeader>\n        {/* biome-ignore lint/a11y/useHeadingContent: the title text fills the heading */}\n        <CardTitle render={<h3 />}>Pie</CardTitle>\n        <CardDescription>Seats by team size. A full pie, no hole.</CardDescription>\n        <CardAction>\n          <ViewMenu name=\"Pie\" table={table} onToggle={() => setTable(!table)} />\n        </CardAction>\n      </CardHeader>\n      <CardContent>\n        <DonutChart\n          variant=\"pie\"\n          data={seatsByTeamSize}\n          title=\"Seats by team size\"\n          description=\"Seats by team size: 1 to 5, 38%; 6 to 20, 34%; 21 to 100, 19%; over 100, 9%\"\n          formatValue={(value) => `${count.format(value)} seats`}\n          legend=\"bottom\"\n          size=\"lg\"\n          view={table ? \"table\" : \"chart\"}\n        />\n      </CardContent>\n      <CardFooter className=\"mt-auto flex-col items-start gap-0.5\">\n        <p className=\"flex items-center gap-1.5 font-medium\">\n          Most teams have under 20 seats <Icon name=\"arrow-up\" size=\"sm\" />\n        </p>\n        <p className=\"text-muted-foreground\">All paid workspaces</p>\n      </CardFooter>\n    </Card>\n  );\n}\n\n/** The card's \"⋯\" menu: show the numbers as a table, or back as a chart. */\nfunction ViewMenu({\n  name,\n  table,\n  onToggle,\n}: {\n  name: string;\n  table: boolean;\n  onToggle: () => void;\n}) {\n  // Base UI menus call onClick and Radix menus onSelect; passing both works with either.\n  const choose = { onClick: onToggle, onSelect: onToggle };\n  return (\n    <DropdownMenu\n      align=\"end\"\n      trigger={\n        <Button variant=\"ghost\" size=\"icon\" aria-label={`${name} options`}>\n          <Icon name=\"more-horizontal\" />\n        </Button>\n      }\n    >\n      <DropdownMenuItem {...choose}>{table ? \"Show as chart\" : \"Show as table\"}</DropdownMenuItem>\n    </DropdownMenu>\n  );\n}\n",
+      "sha256": "sha256-9/oPTOjTEuPaPKN4AK/0ukggb/LwH6EHcZHblLj6JaA="
+    },
+    {
+      "path": "data.ts",
+      "target": "components",
+      "content": "// Fictional numbers for the chart. Replace them with your own.\n\n/** Paid seats by team size, across all paid workspaces. */\nexport const seatsByTeamSize = [\n  { name: \"1–5\", value: 3420 },\n  { name: \"6–20\", value: 3060 },\n  { name: \"21–100\", value: 1710 },\n  { name: \"100+\", value: 810 },\n];\n",
+      "sha256": "sha256-O+vQSNY3oRaGYr/8jk4+5+LjZvWNKH4M6xd7UW2vPog="
+    }
+  ]
+}

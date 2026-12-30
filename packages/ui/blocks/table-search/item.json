@@ -1,7 +1,7 @@
 {
   "name": "table-search",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Text filter",
   "summary": "A search field that narrows the rows by name or email as you type, with a no-results state and a way back.",

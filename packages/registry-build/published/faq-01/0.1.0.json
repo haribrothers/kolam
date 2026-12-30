@@ -1,0 +1,25 @@
+{
+  "name": "faq-01",
+  "kind": "block",
+  "version": "0.1.0",
+  "title": "Two-column FAQ accordion",
+  "summary": "Questions that open one at a time, beside a heading and a link to support. The two columns stack on small screens.",
+  "status": "preview",
+  "uses": [
+    "accordion"
+  ],
+  "files": [
+    {
+      "path": "faq-01.tsx",
+      "target": "components",
+      "content": "import {\n  Accordion,\n  AccordionContent,\n  AccordionItem,\n  AccordionTrigger,\n} from \"@/components/ui/accordion\";\nimport { lumen, type Question, type Support } from \"./sample-data\";\n\nexport interface Faq01Props {\n  /** The questions with their answers. The first is open; with none, nothing shows. Without the prop the block shows its sample content. */\n  items?: Question[];\n  /** The heading beside the questions. */\n  title?: string;\n  /** A sentence under the heading with a link to support in it. */\n  support?: Support;\n  className?: string;\n}\n\n/**\n * Questions that open one at a time, beside a heading and a way to ask something else. Under\n * 1024 px the two columns stack. On its own it shows sample content; give it `items` and it shows\n * only what you pass.\n */\nexport function Faq01({ className, ...props }: Faq01Props) {\n  const { items, title, support } =\n    props.items === undefined\n      ? { ...lumen, ...props, items: lumen.items }\n      : { ...props, items: props.items };\n  if (items.length === 0) return null;\n  return (\n    <section\n      data-slot=\"faq-01\"\n      className={`bg-background px-4 py-12 text-foreground sm:px-6 lg:py-16 ${className ?? \"\"}`}\n    >\n      <div className=\"mx-auto grid max-w-page gap-x-14 gap-y-8 lg:grid-cols-[20rem_minmax(0,1fr)]\">\n        <div>\n          {title ? <h2 className=\"h2 text-balance\">{title}</h2> : null}\n          {support ? (\n            <p className=\"mt-3 max-w-md text-pretty text-muted-foreground text-sm leading-relaxed\">\n              {support.before}{\" \"}\n              <a\n                href={support.link.href}\n                className=\"rounded-badge text-accent-text underline underline-offset-4 outline-none hover:no-underline focus-visible:shadow-focus-ring\"\n              >\n                {support.link.label}\n              </a>{\" \"}\n              {support.after}\n            </p>\n          ) : null}\n        </div>\n        <Accordion type=\"single\" defaultValue={items[0]?.question}>\n          {items.map(({ question, answer }) => (\n            <AccordionItem key={question} value={question}>\n              <AccordionTrigger className=\"min-h-12 text-base!\">{question}</AccordionTrigger>\n              <AccordionContent className=\"max-w-prose pb-4 leading-relaxed\">\n                {answer}\n              </AccordionContent>\n            </AccordionItem>\n          ))}\n        </Accordion>\n      </div>\n    </section>\n  );\n}\n",
+      "sha256": "sha256-0rGm44bAAbJhKRxwcZOcfOI1djgxRps7d1flQHp/yck="
+    },
+    {
+      "path": "sample-data.ts",
+      "target": "components",
+      "content": "// Sample content for a fictional product. Replace it with your own, or pass your own as props.\n\nexport interface Question {\n  question: string;\n  answer: string;\n}\n\n/** A sentence with a link in it: the text before the link, the link, and the text after it. */\nexport interface Support {\n  before: string;\n  link: { label: string; href: string };\n  after: string;\n}\n\n/** What the block shows when it gets no `items` of its own. */\nexport const lumen = {\n  title: \"Questions, answered\",\n  support: {\n    before: \"Can’t find what you need?\",\n    link: { label: \"Write to support\", href: \"#support\" },\n    after: \"and a person replies within a day.\",\n  } as Support,\n  items: [\n    {\n      question: \"Can I change plans later?\",\n      answer:\n        \"Yes. Upgrade or downgrade any time from Billing. We prorate the difference to the day.\",\n    },\n    {\n      question: \"Where is my data stored?\",\n      answer:\n        \"In the region you pick when you create your workspace, the EU or the US. It is encrypted at rest and in transit.\",\n    },\n    {\n      question: \"Do you offer discounts for non-profits?\",\n      answer: \"Yes, half off any paid plan. Write to support from your organisation’s address.\",\n    },\n    {\n      question: \"What happens when my trial ends?\",\n      answer:\n        \"Your workspace moves to Starter. Nothing is deleted, and you can upgrade again when you are ready.\",\n    },\n    {\n      question: \"Can I self-host Lumen?\",\n      answer: \"Not today. Lumen runs in our cloud, and you can export everything at any time.\",\n    },\n  ] as Question[],\n};\n",
+      "sha256": "sha256-5g92gc72RZ+fxHXjGadieo9pQf11cpzeJztbRAKDSig="
+    }
+  ]
+}

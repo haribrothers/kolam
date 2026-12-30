@@ -1,7 +1,7 @@
 {
   "name": "lamp-rings",
   "kind": "component",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Lamp rings",
   "summary": "Thin rings of light across the whole box, each brightest at its sides, that light one after another, flow outward or glow together. Drawn with WebGL2.",

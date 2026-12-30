@@ -1,7 +1,7 @@
 {
   "name": "ai-checkpoint",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Checkpoint",
   "summary": "A point in the thread to go back to, with \"Restore\" that asks first and says which files go back and which messages stay.",

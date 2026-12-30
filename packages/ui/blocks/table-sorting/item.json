@@ -1,7 +1,7 @@
 {
   "name": "table-sorting",
   "kind": "block",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "status": "preview",
   "title": "Sort by several columns",
   "summary": "Click a heading to sort by it and Shift-click another to add it; the sort order reads out above the table.",
