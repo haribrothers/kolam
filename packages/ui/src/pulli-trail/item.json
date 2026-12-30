@@ -2,7 +2,7 @@
   "name": "pulli-trail",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Pulli trail",
   "summary": "Pulli dots that trail the pointer over a section and join into a short kolam line. Ten more styles follow it as a thread, light, smoke, a swarm, a drop of liquid, melting squares, pictures, ribbons, words or crossing hairlines, with only the one shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

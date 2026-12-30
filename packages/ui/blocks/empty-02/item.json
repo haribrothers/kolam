@@ -2,7 +2,7 @@
   "name": "empty-02",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "No search results",
   "summary": "A search that found nothing: removable filter chips, a likely spelling to search for instead, and a button that clears the filters.",
   "uses": ["badge", "button", "empty-state", "icon", "input-group"],

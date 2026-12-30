@@ -1,6 +1,7 @@
 import { Alert } from "@internal/ui/components/alert";
 import { Badge } from "@internal/ui/components/badge";
 import { Breadcrumb, type BreadcrumbItem } from "@internal/ui/components/breadcrumb";
+import { touchTarget } from "@internal/ui/system/control";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { proseLink } from "@/components/site/styles";
@@ -35,7 +36,7 @@ export function PageHeader({ breadcrumb, title, description, release, actions }:
           variant="info"
           className="mt-4"
           action={
-            <Link href="/changelog" className={proseLink}>
+            <Link href="/changelog" className={`relative ${proseLink} ${touchTarget}`}>
               Changelog
             </Link>
           }

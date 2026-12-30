@@ -7,7 +7,7 @@ export const particleMorphStyles = tv({
     root: "flex w-full flex-col items-center gap-4",
     stage:
       "relative isolate aspect-4/3 w-full select-none overflow-hidden rounded-card outline-none focus-visible:shadow-focus-ring",
-    canvas: "absolute inset-0",
+    canvas: "absolute inset-0 select-none",
     // The finished shape in one colour, until there is a script to draw it in dots.
     plain:
       "absolute inset-[7%] flex items-center justify-center text-center font-semibold text-7xl [mask-position:center] [mask-repeat:no-repeat] [mask-size:contain]",

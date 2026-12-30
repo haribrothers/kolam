@@ -2,7 +2,7 @@
   "name": "error-500",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Server error with retry",
   "summary": "A server error with an ID to copy for support, a retry that waits for its answer, and a link that says how the service is doing.",
   "uses": ["button", "copy-button", "empty-state"],

@@ -18,6 +18,7 @@ describe("US-SITE-14 404 page", () => {
     expect(popularLinks().map((link) => link.href)).toEqual([
       "/docs/installation",
       "/docs/components",
+      "/blocks",
     ]);
   });
 });

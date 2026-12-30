@@ -13,7 +13,7 @@ test.describe("US-SITE-08 site footer", () => {
       await expect(
         footer(page).getByText("Open source under the MIT licence. Built in the open on GitHub."),
       ).toBeVisible();
-      await expect(column(page, "Product").getByRole("link")).toHaveText(["Components"]);
+      await expect(column(page, "Product").getByRole("link")).toHaveText(["Components", "Blocks"]);
       await expect(column(page, "Resources").getByRole("link")).toHaveText([
         "Docs",
         "Changelog",
@@ -28,11 +28,9 @@ test.describe("US-SITE-08 site footer", () => {
       ]);
     });
 
-    test("hides Blocks, Studio, Pricing, Marketplace and Showcase until they ship", async ({
-      page,
-    }) => {
+    test("hides Studio, Pricing, Marketplace and Showcase until they ship", async ({ page }) => {
       await page.goto("/");
-      for (const name of ["Blocks", "Studio", "Pricing", "Marketplace", "Showcase"]) {
+      for (const name of ["Studio", "Pricing", "Marketplace", "Showcase"]) {
         await expect(footer(page).getByRole("link", { name, exact: true })).toHaveCount(0);
       }
     });

@@ -2,7 +2,7 @@
   "name": "orbit",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Orbit",
   "summary": "Logos or icons that circle whatever is in the middle, on one or two rings, each staying upright. The path can be a circle, a tilted ellipse that passes behind the middle, a sikku line, a lotus or your own SVG path. It can be dragged round and thrown.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

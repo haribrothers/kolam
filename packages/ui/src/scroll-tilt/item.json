@@ -2,7 +2,7 @@
   "name": "scroll-tilt",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Scroll tilt",
   "summary": "A panel, such as a product screenshot, that lies back as it scrolls into view and stands upright by the time it reaches the middle.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "table-sorting",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Sort by several columns",
   "summary": "Click a heading to sort by it and Shift-click another to add it; the sort order reads out above the table.",
   "packages": ["@tanstack/react-table"],

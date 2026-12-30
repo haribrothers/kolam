@@ -2,7 +2,7 @@
   "name": "rating",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Rating",
   "summary": "A score out of five stars, or any number, with halves if you like. Previews as the pointer moves and works with the arrow keys.",
   "packages": ["tailwind-variants"],

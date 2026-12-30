@@ -2,7 +2,7 @@
   "name": "fluid",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Fluid",
   "summary": "A liquid background in six looks: glowing liquid, molten threads, liquid metal, magnetic spikes, waves of heat and a rangoli on water. Drawn with WebGL2, with only the look shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -214,3 +214,122 @@ describe("US-MOT-47 Marquee scrollBoost", () => {
     expect(rates()).toEqual([1, 1]);
   });
 });
+
+describe("US-MOT-47 Marquee bent ends", () => {
+  const show = (props: Partial<Parameters<typeof Marquee>[0]> = {}) =>
+    render(
+      <Marquee label="Photos" data-testid="marquee" edges="bend" {...props}>
+        <img src="/a.webp" alt="A tram" />
+        <a href="/cliffs">
+          <img src="/b.webp" alt="Sea cliffs" />
+        </a>
+      </Marquee>,
+    );
+
+  it("keeps the real images for screen readers and links, and hides the drawing from them", async () => {
+    const { container } = show();
+    expect(screen.getByRole("img", { name: "A tram" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Sea cliffs" })).toBeInTheDocument();
+    expect(container.querySelector("canvas")?.parentElement).toHaveAttribute("aria-hidden", "true");
+    expect((await axe(container)).violations).toEqual([]);
+  });
+
+  it("fades both ends where it can't be drawn, such as without WebGL2", async () => {
+    show();
+    const marquee = screen.getByTestId("marquee");
+    await act(async () => observeScreen.show(marquee));
+    await act(() => new Promise((done) => setTimeout(done, 50)));
+    expect(marquee).not.toHaveAttribute("data-drawn");
+    expect(strip().className.split(" ")).toContain(`group-not-data-drawn/marquee:${mask}`);
+  });
+
+  it("has no canvas with any other ends", () => {
+    const { container } = render(<Logos edges="fade" />);
+    expect(container.querySelector("canvas")).toBeNull();
+  });
+});
+
+describe("US-MOT-47 Marquee drag", () => {
+  const animation = {
+    currentTime: 1000,
+    effect: { getComputedTiming: () => ({ duration: 4000 }) },
+  };
+  const show = (props: Partial<Parameters<typeof Marquee>[0]> = {}) => {
+    animation.currentTime = 1000;
+    render(<Logos drag {...props} />);
+    for (const track of tracks()) {
+      Object.defineProperty(track, "offsetWidth", { value: 400 });
+      (track as { getAnimations: unknown }).getAnimations = () =>
+        track === tracks()[0] ? [animation] : [];
+    }
+    return screen.getByTestId("marquee");
+  };
+  const pointer = (type: string, target: Element, x: number) =>
+    target.dispatchEvent(
+      Object.assign(new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x }), {
+        pointerId: 1,
+      }),
+    );
+
+  it("takes the strip along with the pointer, once a press has slipped far enough", () => {
+    const marquee = show();
+    pointer("pointerdown", marquee, 100);
+    pointer("pointermove", marquee, 97);
+    expect(animation.currentTime).toBe(1000);
+    pointer("pointermove", marquee, 60);
+    // 40 of 400 px toward the start edge is a tenth of a pass.
+    expect(animation.currentTime).toBe(1400);
+    expect(marquee).toHaveAttribute("data-dragging");
+    pointer("pointermove", marquee, 260);
+    // Back past the start of the pass, it comes round at its end.
+    expect(animation.currentTime).toBe(3400);
+  });
+
+  it("follows no link at the end of a drag, and follows it on a plain click", () => {
+    const marquee = show();
+    const link = screen.getByRole("link", { name: "Globex" });
+    const click = () => {
+      const event = new MouseEvent("click", { bubbles: true, cancelable: true });
+      link.dispatchEvent(event);
+      return event.defaultPrevented;
+    };
+    pointer("pointerdown", link, 100);
+    pointer("pointermove", marquee, 60);
+    pointer("pointerup", marquee, 60);
+    expect(click()).toBe(true);
+    pointer("pointerdown", link, 100);
+    pointer("pointerup", link, 100);
+    return new Promise<void>((done) =>
+      setTimeout(() => {
+        link.addEventListener("click", (event) => {
+          expect(event.defaultPrevented).toBe(false);
+          event.preventDefault();
+        });
+        click();
+        done();
+      }),
+    );
+  });
+
+  it("moves with the Left and Right keys while it has focus", async () => {
+    const marquee = show();
+    marquee.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await vi.waitFor(() => expect(animation.currentTime).toBeGreaterThan(1000));
+  });
+
+  it("can't be dragged with reduced motion, or unless asked", () => {
+    systemReduces(true);
+    const marquee = show();
+    expect(marquee.className).not.toContain("cursor-grab");
+    pointer("pointerdown", marquee, 100);
+    pointer("pointermove", marquee, 20);
+    expect(animation.currentTime).toBe(1000);
+    cleanup();
+    systemReduces(false);
+    const plain = show({ drag: false });
+    pointer("pointerdown", plain, 100);
+    pointer("pointermove", plain, 20);
+    expect(animation.currentTime).toBe(1000);
+  });
+});

@@ -37,18 +37,15 @@ test.describe("US-SITE-14 404 page", () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  test("links Installation and Components as popular pages, Blocks waits for phase 4", async ({
-    page,
-  }) => {
+  test("links Installation, Components and Blocks as popular pages", async ({ page }) => {
     await page.goto("/no-such-page");
     const popular = page.getByRole("navigation", { name: "Popular" });
     await expect(popular).toContainText("Popular:");
-    await expect(popular.getByRole("link")).toHaveText(["Installation", "Components"]);
+    await expect(popular.getByRole("link")).toHaveText(["Installation", "Components", "Blocks"]);
     await expect(popular.getByRole("link", { name: "Installation" })).toHaveAttribute(
       "href",
       "/docs/installation",
     );
-    await expect(popular.getByRole("link", { name: "Blocks" })).toHaveCount(0);
   });
 
   test("hides the broken-loop drawing from screen readers", async ({ page }) => {

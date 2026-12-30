@@ -2,7 +2,7 @@
   "name": "focus-glow",
   "kind": "effect",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Focus glow",
   "summary": "A soft accent glow spreads round the focus ring of whatever has keyboard focus, or four corner brackets frame it. Install it once and every control in your app glows when it is reached with the keyboard. Your component files don't change.",
   "packages": ["@kolamui/motion"],

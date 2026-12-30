@@ -82,6 +82,8 @@ test.describe("US-MOT-34 Galleries", () => {
     await wall.getByRole("button", { name: "Pause" }).click();
     await page.mouse.move(2, 2);
     await expect(wall).not.toHaveAttribute("data-playing");
+    // Only what is in the window can be pressed.
+    await wall.evaluate((box) => box.scrollIntoView({ block: "center", behavior: "instant" }));
     await page.waitForTimeout(700);
     const missed = await wall.evaluate((box) => {
       const edge = box.getBoundingClientRect();

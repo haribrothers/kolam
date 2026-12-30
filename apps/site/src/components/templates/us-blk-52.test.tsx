@@ -26,10 +26,12 @@ const item = (name: string, title: string, category: string, status = "stable") 
     },
   }) as unknown as RegistryItem;
 
-const cards = galleryTemplates([
+const items = [
   item("dashboard", "Analytics dashboard", "dashboards"),
   item("store", "Storefront", "commerce", "preview"),
-]);
+];
+const cards = galleryTemplates(items);
+const withStarters = galleryTemplates(items, true);
 
 const writeText = vi.fn<(text: string) => Promise<void>>();
 let behind: string[] = [];
@@ -57,7 +59,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const show = () => act(async () => void render(<TemplatesBrowser cards={cards} />));
+const show = (shown = cards) => act(async () => void render(<TemplatesBrowser cards={shown} />));
 const press = (name: string) =>
   act(async () => void fireEvent.click(screen.getByRole("button", { name })));
 const titles = () => screen.getAllByRole("heading", { level: 2 }).map((node) => node.textContent);
@@ -70,13 +72,13 @@ const card = (title: string) => {
 describe("US-BLK-52 Browse and filter templates", () => {
   it("shows only the picked category, keeps it in the address and says how many there are", async () => {
     await show();
-    expect(titles()).toHaveLength(4);
+    expect(titles()).toHaveLength(2);
     await press("Commerce");
     expect(titles()).toEqual(["Storefront"]);
     expect(window.location.search).toBe("?category=commerce");
     expect(screen.getByText("1 template").getAttribute("role")).toBe("status");
     await press("All");
-    expect(titles()).toHaveLength(4);
+    expect(titles()).toHaveLength(2);
     expect(window.location.search).toBe("");
   });
 
@@ -109,7 +111,7 @@ describe("US-BLK-52 Browse and filter templates", () => {
     expect(screen.getByText("No templates match.")).toBeDefined();
     expect(screen.getByText("Clear the filters to see all.")).toBeDefined();
     await press("Clear filters");
-    expect(titles()).toHaveLength(4);
+    expect(titles()).toHaveLength(2);
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "All" }));
   });
 });
@@ -150,8 +152,19 @@ describe("US-BLK-56 Hide templates whose kits have not shipped", () => {
 });
 
 describe("US-BLK-57 Start from a starter template on GitHub", () => {
-  it("copies the clone command, and links to the repository in a new tab", async () => {
+  it("shows no starter, no clone command and no Starters chip until they are turned on", async () => {
+    const asked = vi.fn();
+    vi.stubGlobal("fetch", asked);
     await show();
+    expect(titles()).toEqual(["Analytics dashboard", "Storefront"]);
+    expect(screen.queryByText(/git clone/)).toBeNull();
+    expect(screen.queryByRole("link", { name: /GitHub/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Starters" })).toBeNull();
+    expect(asked).not.toHaveBeenCalled();
+  });
+
+  it("copies the clone command, and links to the repository in a new tab", async () => {
+    await show(withStarters);
     expect(titles().slice(0, 2)).toEqual(["Starter · Next.js", "Starter · Vite + React Router"]);
     await press("Copy git clone https://github.com/haribrothers/kolam-vite-app");
     expect(writeText.mock.calls).toEqual([
@@ -163,14 +176,14 @@ describe("US-BLK-57 Start from a starter template on GitHub", () => {
   });
 
   it("gives every other card only the init command", async () => {
-    await show();
+    await show(withStarters);
     expect(card("Storefront").queryByText(/git clone/)).toBeNull();
     expect(card("Storefront").queryByRole("link", { name: /GitHub/ })).toBeNull();
   });
 
   it("notes a starter whose repository waits for its sync", async () => {
     behind = ["next-app"];
-    await show();
+    await show(withStarters);
     expect(card("Starter · Next.js").getByText("Updating to the latest release.")).toBeDefined();
     expect(card("Starter · Vite + React Router").queryByText(/Updating/)).toBeNull();
   });

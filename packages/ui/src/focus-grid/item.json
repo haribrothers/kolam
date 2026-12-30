@@ -2,7 +2,7 @@
   "name": "focus-grid",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Focus grid",
   "summary": "A grid that gives the stage to one card. While a card is hovered or holds focus, the others fade back or turn grey. Colour can also stay only in a soft circle round the pointer, across the cards' edges.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "maintenance-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Scheduled maintenance",
   "summary": "A notice before planned maintenance with its times in the viewer's own time zone, a countdown that updates every minute, and an email when it is done.",
   "packages": ["temporal-polyfill"],

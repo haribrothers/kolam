@@ -2,7 +2,7 @@
   "name": "fabric-flow",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Fabric flow",
   "summary": "Cloth of light in seven styles: glossy folds, a land of dunes, a row of upright bars, one folded veil, arcs of light, a liquid that changes colour and one heavy fold seen close up. Drawn with WebGL2, with only the style shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

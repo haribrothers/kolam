@@ -3,6 +3,7 @@
 import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
 import { useOnScreen, useStill } from "../../system/effect";
+import { useDeviceLocale } from "../../system/locale";
 import { withPreset } from "../../system/preset";
 import { shareRef } from "../../system/share-ref";
 import { numberRollPresets } from "./presets";
@@ -18,11 +19,13 @@ export function NumberRoll(props: NumberRollProps) {
     value,
     from,
     format = "standard",
-    locale,
+    locale: given,
     className,
     ref,
     ...rest
   } = withPreset(props, numberRollPresets);
+  const device = useDeviceLocale();
+  const locale = given ?? device;
   const own = useRef<HTMLSpanElement | null>(null);
   const still = useStill(own);
   const onScreen = useOnScreen(own);

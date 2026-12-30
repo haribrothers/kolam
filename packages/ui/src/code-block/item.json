@@ -2,7 +2,7 @@
   "name": "code-block",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Code block",
   "summary": "Code, terminal output and diffs on the dark code surface, with a file name or tabs, line numbers, highlighted lines and Copy.",
   "packages": ["shiki", "tailwind-variants"],

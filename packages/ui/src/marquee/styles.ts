@@ -17,18 +17,31 @@ export const marqueeStyles = tv({
     root: ["group/marquee relative flex rounded-control", focusRing],
     // Clips and masks the strip inside the root, so the focus ring around it stays whole.
     strip: "flex min-w-0 flex-1 overflow-hidden rounded-[inherit]",
+    // The bent row reaches above and below the strip, so it lies outside its clipping.
+    sheet: [
+      "pointer-events-none absolute inset-x-0 hidden select-none",
+      "group-data-drawn/marquee:block group-has-[[data-track]_:focus-visible]/marquee:hidden",
+    ],
     edge: "pointer-events-none absolute inset-y-0 hidden w-[10%]",
     track: [
       "flex min-w-full shrink-0 items-center justify-around",
       "animate-[kolam-marquee_var(--k-marquee-duration)_linear_infinite] rtl:[--k-direction:1]",
       // Pauses under the pointer, while focus is inside, off screen and in a hidden tab.
       "group-hover/marquee:[animation-play-state:paused] group-focus-within/marquee:[animation-play-state:paused]",
-      "group-data-paused/marquee:[animation-play-state:paused]",
+      "group-data-paused/marquee:[animation-play-state:paused] group-data-dragging/marquee:[animation-play-state:paused]",
       // The still frame: both copies side by side, where the loop starts and ends.
       "group-data-still/marquee:animate-none motion-reduce:animate-none",
     ],
   },
   variants: {
+    drag: {
+      true: {
+        root: [
+          "cursor-grab touch-pan-y select-none [-webkit-touch-callout:none]",
+          "data-dragging:cursor-grabbing",
+        ],
+      },
+    },
     reverse: { true: { track: "[animation-direction:reverse]" } },
     // The same space sits between items and after the last, so the loop never jumps.
     gap: {
@@ -41,6 +54,13 @@ export const marqueeStyles = tv({
     edges: {
       none: {},
       fade: { strip: edgeFade },
+      // Until the row is drawn, and wherever it can't be, both ends fade. A link inside that has the
+      // keyboard's focus shows the real row, with its focus ring.
+      bend: {
+        strip: `group-not-data-drawn/marquee:${edgeFade}`,
+        track:
+          "group-data-drawn/marquee:opacity-0 group-has-[[data-track]_:focus-visible]/marquee:opacity-100",
+      },
       blur: {
         strip: edgeFadeFallback,
         edge: [
@@ -82,6 +102,9 @@ export const marqueeStyles = tv({
   defaultVariants: { gap: "md", edges: "none" },
 });
 
+/** How far above and below the strip its bent ends reach at the most, as a share of its height. */
+export const bendRoom = 0.95;
+
 /** How many --duration-loop each item takes to cross: more items take longer. */
 export const marqueeSpeeds: Record<NonNullable<MarqueeProps["speed"]>, number> = {
   slow: 1.5,
@@ -94,15 +117,25 @@ export interface MarqueeProps extends ComponentProps<"div"> {
    * Ready-made settings by name. Any prop set beside it wins over the preset's own.
    * @default "procession"
    */
-  preset?: "procession" | "slow-train" | "market-day";
+  preset?: "procession" | "slow-train" | "market-day" | "river-bend";
   /** How fast the items cross; each speed is a share of --duration-loop per item. */
   speed?: "slow" | "normal" | "fast";
   /** Moves toward the end edge instead of the start edge. */
   reverse?: boolean;
   /** The space between items. */
   gap?: "sm" | "md" | "lg";
-  /** How both ends look: hard, faded into the background, blurred or under a pane of glass. Blur and glass fade instead in browsers that can't blur what is behind an element. */
-  edges?: "none" | "fade" | "blur" | "glass";
+  /** How both ends look: hard, faded into the background, blurred, under a pane of glass, or bending like a row that passes under a thick lens. Bend needs images as items and fades with anything else; leave about half the row's height free above and below it. Blur and glass fade instead in browsers that can't blur what is behind an element. */
+  edges?: "none" | "fade" | "blur" | "glass" | "bend";
+  /** With edges="bend", how far the ends bend, 0.1 to 1. */
+  bend?: number;
+  /** With edges="bend", which way they go: one down and one up, both up or both down. */
+  bendShape?: "twist" | "rise" | "fall";
+  /** With edges="bend", how far in from each end the row bends, as a share of its width, 0.1 to 0.5. */
+  bendReach?: number;
+  /** With edges="bend", how far the colours part where it bends, 0 to 1. */
+  fringe?: number;
+  /** The strip can be dragged and flung, and the Left and Right keys push it. */
+  drag?: boolean;
   /** Scrolling the page speeds the items up, up to four times; they ease back as it stops. */
   scrollBoost?: boolean;
   /** Names the marquee for screen readers. */

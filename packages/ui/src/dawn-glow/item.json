@@ -2,7 +2,7 @@
   "name": "dawn-glow",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Dawn glow",
   "summary": "Light at dawn behind a hero, in three shapes: one smooth curtain of blended colour that hangs from the top, one glowing band across the box, or slow slanted bands in plain CSS. The curtain and the band reach for the pointer and answer a click. Drawn with WebGL2, with only the shape shown loaded.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

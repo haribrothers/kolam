@@ -2,7 +2,7 @@
   "name": "dial",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Dial",
   "summary": "A round knob to turn for a value such as volume: drag it round or use the arrow keys, and a readout shows the value. With trail on, an arc in the accent fills behind the knob.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

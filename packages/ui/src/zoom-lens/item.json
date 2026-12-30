@@ -2,7 +2,7 @@
   "name": "zoom-lens",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Zoom lens",
   "summary": "A round lens that enlarges the picture under the pointer, its rim bending and parting the picture into colours. As glass it is a clear bead or ring that lies on a page and bends the words under it.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -92,7 +92,18 @@ describe("US-MOT-41 effect controls from the props schema", () => {
       "Quiet feather",
       "Quiet shape",
     ]);
-    expect(labels("marquee")).toEqual(["Speed", "Reverse", "Scroll boost", "Gap", "Edges"]);
+    expect(labels("marquee")).toEqual([
+      "Speed",
+      "Reverse",
+      "Scroll boost",
+      "Drag",
+      "Gap",
+      "Edges",
+      "Bend",
+      "Shape",
+      "Reach",
+      "Colour fringe",
+    ]);
     expect(labels("glow-card")).toEqual([
       "Light",
       "Glow size",

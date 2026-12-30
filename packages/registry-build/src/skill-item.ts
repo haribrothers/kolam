@@ -24,7 +24,7 @@ export async function addSkillItem(
     name: "skill",
     kind: "skill",
     version,
-    status: "internal",
+    status: "preview",
     title: "Kolam agent skill",
     summary: "Teaches coding agents the kolam CLI, theme tokens, primitives and kolam.json.",
     files: ["registry/skill/**/*.md"],

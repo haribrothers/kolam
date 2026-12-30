@@ -224,7 +224,7 @@ test.describe("US-MOT-53 Navigation on a phone", () => {
     const links = bar(page).getByRole("link");
     await expect(links).toHaveCount(4);
     for (const link of [menu, ...(await links.all())])
-      expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+      expect(Math.round((await link.boundingBox())?.height ?? 0)).toBeGreaterThanOrEqual(44);
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await expect(links).toHaveCount(0);

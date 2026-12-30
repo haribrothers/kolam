@@ -12,6 +12,7 @@ import { reducedMotionLine } from "@/lib/effect-page";
 import {
   edgeToEdge,
   effectHints,
+  stageContent,
   stageSamples,
   withStageSample,
   withVariantContent,
@@ -74,7 +75,7 @@ export function EffectPlayground({
   const reduced = useReducedMotion();
   const Sample = effectSamples[name];
   const faint = useContrastHint(name, state);
-  const content = sample ? state.applied[sample.prop] : undefined;
+  const { sample: choice, content } = stageContent(name, state.applied);
 
   return (
     <AnimationPlayground
@@ -84,10 +85,14 @@ export function EffectPlayground({
       state={state}
       controls={shown}
       themes={themes}
-      sample={sample}
+      sample={choice}
       hints={[...effectHints(name, state.applied), ...faint]}
       note={reducedMotionLine(reducedMotion)}
-      layout={background || edgeToEdge.has(name) ? "fill" : "centre"}
+      layout={
+        background || edgeToEdge.has(name) || (name === "marquee" && state.applied.edges === "bend")
+          ? "fill"
+          : "centre"
+      }
       actions={
         background
           ? (off) => (

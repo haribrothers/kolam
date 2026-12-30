@@ -6,7 +6,8 @@ export const badgeStyles = tv({
   slots: {
     root: "inline-flex max-w-full shrink-0 items-center gap-1 whitespace-nowrap rounded-badge font-medium [&_svg]:size-3 [&_svg]:shrink-0",
     dot: "size-1.5 shrink-0 rounded-full bg-current",
-    label: "truncate",
+    // The line is taller than the letters, or Safari cuts the tails off g, p and y.
+    label: "truncate leading-4",
     remove: [
       "relative -me-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full opacity-70",
       touchHitArea,

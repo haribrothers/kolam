@@ -8,7 +8,7 @@ export const kolam3DStyles = tv({
     root: "flex w-full flex-col items-center gap-4",
     stage:
       "relative isolate aspect-4/3 w-full select-none overflow-hidden rounded-card outline-none focus-visible:shadow-focus-ring",
-    canvas: "absolute inset-0",
+    canvas: "absolute inset-0 select-none",
     flat: "absolute inset-0 size-full p-[8%]",
     controls: "flex flex-wrap items-center justify-center gap-3",
   },

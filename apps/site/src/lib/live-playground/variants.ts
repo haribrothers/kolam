@@ -478,6 +478,17 @@ export const playgroundVariants: Readonly<Record<string, PlaygroundVariants>> = 
     },
     controls: controlsByPath,
   },
+  marquee: {
+    prop: "edges",
+    presets: {},
+    controls: {},
+    onlyWith: Object.fromEntries(
+      ["bend", "bendShape", "bendReach", "fringe"].map((name) => [
+        name,
+        { prop: "edges", values: ["bend"] },
+      ]),
+    ),
+  },
   "marquee-wall": {
     prop: "mode",
     presets: { drift: "photo-wall", fly: "night-flight" },

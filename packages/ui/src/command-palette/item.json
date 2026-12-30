@@ -2,7 +2,7 @@
   "name": "command-palette",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Command palette",
   "summary": "Search and run anything from the keyboard: Cmd/Ctrl + K opens it, results group and filter as you type.",
   "uses": ["dialog", "icon", "kbd"],

@@ -8,7 +8,7 @@ export const edgeTraceRoom = 28;
 export const edgeTraceStyles = tv({
   slots: {
     layer: "pointer-events-none absolute z-2",
-    canvas: "absolute inset-0 size-full",
+    canvas: "absolute inset-0 size-full select-none",
   },
 });
 

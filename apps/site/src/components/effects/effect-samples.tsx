@@ -75,6 +75,7 @@ import {
   sampleImageSize,
   sampleImages,
   sampleLogos,
+  stageContent,
 } from "@/lib/effect-samples";
 import type { ControlValues } from "@/lib/live-playground/controls";
 import { cardSamples } from "./card-samples";
@@ -271,6 +272,44 @@ function Joined({ values }: { values: ControlValues }) {
   );
 }
 
+/** The marquee's logos or photos. Bent ends run to the sides of the stage, with room to bend. */
+function MarqueeSample({ values }: { values: ControlValues }) {
+  const strip = (
+    <Marquee
+      label={stageContent("marquee", values).content === "images" ? "Photos" : "Customer logos"}
+      speed={cast<Props<typeof Marquee>["speed"]>(values.speed)}
+      reverse={cast<boolean>(values.reverse)}
+      gap={cast<Props<typeof Marquee>["gap"]>(values.gap)}
+      edges={cast<Props<typeof Marquee>["edges"]>(values.edges)}
+      bend={cast<number>(values.bend)}
+      bendShape={cast<Props<typeof Marquee>["bendShape"]>(values.bendShape)}
+      bendReach={cast<number>(values.bendReach)}
+      fringe={cast<number>(values.fringe)}
+      scrollBoost={cast<boolean>(values.scrollBoost)}
+      drag={cast<boolean>(values.drag)}
+      className="w-full"
+    >
+      {stageContent("marquee", values).content === "images"
+        ? sampleImages.map((image) => (
+            <img
+              key={image.src}
+              src={image.src}
+              alt={image.alt}
+              width={sampleImageSize}
+              height={sampleImageSize}
+              loading="lazy"
+              className="h-32 w-40 rounded-card object-cover"
+            />
+          ))
+        : sampleLogos.map((logo) => (
+            <Wordmark key={logo.id} logo={logo} className="text-lg text-muted-foreground" />
+          ))}
+    </Marquee>
+  );
+  if (values.edges !== "bend") return strip;
+  return <div className="flex h-full min-h-full w-full items-center py-16">{strip}</div>;
+}
+
 export const effectSamples: Readonly<Record<string, Sample>> = {
   ...cardSamples,
   ...depthSamples,
@@ -330,33 +369,7 @@ export const effectSamples: Readonly<Record<string, Sample>> = {
   fluid: (values) => <StirredFluid values={values} />,
   "kolam-tiles": behindHero(KolamTiles),
   "sikku-weave": behindHero(SikkuWeave),
-  marquee: (values) => (
-    <Marquee
-      label={values.sample === "images" ? "Photos" : "Customer logos"}
-      speed={cast<Props<typeof Marquee>["speed"]>(values.speed)}
-      reverse={cast<boolean>(values.reverse)}
-      gap={cast<Props<typeof Marquee>["gap"]>(values.gap)}
-      edges={cast<Props<typeof Marquee>["edges"]>(values.edges)}
-      scrollBoost={cast<boolean>(values.scrollBoost)}
-      className="w-full"
-    >
-      {values.sample === "images"
-        ? sampleImages.map((image) => (
-            <img
-              key={image.src}
-              src={image.src}
-              alt={image.alt}
-              width={sampleImageSize}
-              height={sampleImageSize}
-              loading="lazy"
-              className="h-32 w-40 rounded-card object-cover"
-            />
-          ))
-        : sampleLogos.map((logo) => (
-            <Wordmark key={logo.id} logo={logo} className="text-lg text-muted-foreground" />
-          ))}
-    </Marquee>
-  ),
+  marquee: (values) => <MarqueeSample values={values} />,
   "glow-card": (values) => (
     <GlowCard
       {...values}

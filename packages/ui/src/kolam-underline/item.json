@@ -2,7 +2,7 @@
   "name": "kolam-underline",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Kolam underline",
   "summary": "A word underlined by one looping kolam line that draws itself around a row of dots, or circled by a line that loops at each corner.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "ai-queue",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "To-do queue",
   "summary": "The agent's to-do list: what is left with the one in hand in medium weight, then the done items folded and struck through.",
   "uses": ["checkbox", "collapsible"],

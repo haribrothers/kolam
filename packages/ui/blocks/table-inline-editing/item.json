@@ -2,7 +2,7 @@
   "name": "table-inline-editing",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Inline editing",
   "summary": "Double-click or press Enter on a cell to edit it in place. Text, number and select cells; changes wait in a save bar until you save.",
   "packages": ["@tanstack/react-table"],

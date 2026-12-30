@@ -2,6 +2,7 @@ import { Badge } from "@internal/ui/components/badge";
 import { Button } from "@internal/ui/components/button";
 import { focusRing } from "@internal/ui/system/control";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { blocksSection, homeLinks, type ShowcaseItem } from "./content";
 import { ArrowRightIcon } from "./icons";
 import { MotionScope } from "./motion";
@@ -38,16 +39,22 @@ function MarqueeCard({ item, copy }: { item: ShowcaseItem; copy: boolean }) {
   );
 }
 
+/** The number of cards one lap's time is set for, and how many cards fill a very wide screen. */
+const lapCards = 6;
+const wideCards = 9;
+
 /**
  * One row of cards. With motion allowed it scrolls continuously and pauses while hovered or
- * focused; the copy that makes the loop seamless is hidden from assistive technology. With reduced
- * motion the row stands still and scrolls sideways by hand.
+ * focused; the copies that fill the screen and make the loop seamless are hidden from assistive
+ * technology. With reduced motion the row stands still and scrolls sideways by hand.
  */
 function MarqueeRow({ items, direction }: { items: ShowcaseItem[]; direction: "start" | "end" }) {
   if (items.length === 0) return null;
   // A lap, in loop cycles: 60 s on a wide screen, 50 s and 60 s on a phone.
   const laps = direction === "start" ? "[--laps:31.25] md:[--laps:37.5]" : "[--laps:37.5]";
-  // Each list ends with one gap, so half the track is exactly one list and the loop has no jump.
+  // One copy moves out of view while the others still cover the screen.
+  const copies = Math.ceil(wideCards / items.length) + 1;
+  // Each list ends with one gap, so a lap moves exactly one list and the loop has no jump.
   const list = "flex gap-4 pe-4";
   return (
     <div
@@ -59,17 +66,21 @@ function MarqueeRow({ items, direction }: { items: ShowcaseItem[]; direction: "s
         data-slot="marquee-track"
         data-direction={direction}
         className={`home-marquee flex w-max py-1 ${laps}`}
+        // A shorter row takes a shorter lap, so every row moves at the same pace.
+        style={{ "--copies": copies, "--lap-share": items.length / lapCards } as CSSProperties}
       >
         <ul className={list}>
           {items.map((item) => (
             <MarqueeCard key={item.label} item={item} copy={false} />
           ))}
         </ul>
-        <ul aria-hidden="true" inert className={`${list} motion-reduce:hidden`}>
-          {items.map((item) => (
-            <MarqueeCard key={item.label} item={item} copy />
-          ))}
-        </ul>
+        {Array.from({ length: copies - 1 }, (_, i) => (
+          <ul key={i} aria-hidden="true" inert className={`${list} motion-reduce:hidden`}>
+            {items.map((item) => (
+              <MarqueeCard key={item.label} item={item} copy />
+            ))}
+          </ul>
+        ))}
       </div>
     </div>
   );

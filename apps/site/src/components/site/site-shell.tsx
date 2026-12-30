@@ -27,7 +27,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
         <Header
           nav={headerNav(phaseContext, siteEnvironment)}
           openStudio={showsOpenStudio(phaseContext)}
-          previewChip={showsPreviewChip(phaseContext)}
+          previewChip={showsPreviewChip()}
         />
         <div id="content" className="flex flex-1 flex-col">
           {children}

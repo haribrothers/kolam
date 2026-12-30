@@ -2,6 +2,7 @@
 
 import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { useState } from "react";
+import { useDeviceLocale } from "../../system/locale";
 import {
   formatValue,
   largeStepOf,
@@ -37,6 +38,7 @@ export function Slider({
   const current = value ?? uncontrolled;
   const values = Array.isArray(current) ? current : [current];
   const range = values.length > 1;
+  const locale = useDeviceLocale();
   const styles = sliderStyles({ showValue });
   return (
     <BaseSlider.Root
@@ -54,6 +56,7 @@ export function Slider({
       // Keeps the thumbs inside the track at the ends, as the Radix variant does.
       thumbAlignment="edge"
       format={format}
+      locale={locale}
       role={range ? "group" : undefined}
       aria-label={range ? ariaLabel : undefined}
       aria-labelledby={labelledBy}
@@ -73,7 +76,7 @@ export function Slider({
               className={styles.thumb()}
             >
               <span aria-hidden="true" className={styles.tooltip()}>
-                {formatValue(thumbValue, format)}
+                {formatValue(thumbValue, format, locale)}
               </span>
             </BaseSlider.Thumb>
           ))}
@@ -87,7 +90,7 @@ export function Slider({
               className={styles.mark()}
               style={{ insetInlineStart: `${percentOf(mark, min, max)}%` }}
             >
-              {formatValue(mark, format)}
+              {formatValue(mark, format, locale)}
             </span>
           ))}
         </div>

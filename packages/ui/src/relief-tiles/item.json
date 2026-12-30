@@ -2,7 +2,7 @@
   "name": "relief-tiles",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Relief tiles",
   "summary": "A rolling floor of heavy, glossy, cushion-like tiles in perspective, grazed by two coloured lights, each tile with its own sheen, bright edge and dark side. Tiles rise near the pointer, and a click sends a ring of raised tiles outward. Drawn with WebGL2.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

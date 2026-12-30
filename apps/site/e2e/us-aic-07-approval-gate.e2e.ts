@@ -73,13 +73,20 @@ test.describe("US-AIC-07 Approve or deny a tool call at the gate", () => {
     const page = await context.newPage();
     const view = await openBlock(page, "tool-run-view", { width: 390 });
     await step(view, "Edit 3 files").click();
-    const boxes = await Promise.all(
-      ["Allow once", "Allow for this chat", "Deny"].map((name) =>
-        view.getByRole("button", { name }).boundingBox(),
-      ),
+    const names = ["Allow once", "Allow for this chat", "Deny"];
+    for (const name of names) await expect(view.getByRole("button", { name })).toBeVisible();
+    // Measured in one go, since the opened step may still be moving.
+    const boxes = await view.getByRole("button").evaluateAll(
+      (buttons, wanted) =>
+        buttons
+          .filter((button) => wanted.includes(button.textContent?.trim() ?? ""))
+          .map((button) => button.getBoundingClientRect())
+          .map(({ y, height }) => ({ y, height })),
+      names,
     );
-    for (const box of boxes) expect(box?.height).toBeGreaterThanOrEqual(44);
-    expect(new Set(boxes.map((box) => Math.round(box?.y ?? 0))).size).toBe(1);
+    expect(boxes).toHaveLength(names.length);
+    for (const box of boxes) expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(new Set(boxes.map((box) => Math.round(box.y))).size).toBe(1);
     await context.close();
   });
 });

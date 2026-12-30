@@ -31,14 +31,14 @@ describe("US-SITE-06 blocks marquee", () => {
       "Workflows",
       "Forms",
       "CRM",
-      "Bento",
+      "Features",
     ]);
     expect(labels(12).flat()).toEqual(marqueeItems.map((item) => item.label));
     // "New" is drawn on the Marketing card's picture, above its label and kind.
     expect(text).toMatch(/New Marketing Template Dashboards Template/);
     expect(text).toContain(blocksSection.lead);
     expect(blocksSection.lead).toBe(
-      "Dashboards, mail, chat, calendars and stores, built from the same pieces. Add one with a command and it's yours to change.",
+      "Dashboards, stores, blogs, landing pages and chat, built from the same pieces. Add one with a command and it's yours to change.",
     );
   });
 
@@ -49,7 +49,7 @@ describe("US-SITE-06 blocks marquee", () => {
       "eCommerce",
       "Data tables",
       "AI chat",
-      "Bento",
+      "Features",
     ]);
     expect(labels(8).flat()).toContain("Editor");
     expect(labels(8).flat()).not.toContain("Mail");
@@ -62,7 +62,14 @@ describe("US-SITE-06 blocks marquee", () => {
     expect(second).toHaveLength(6);
     const markup = renderHome(12);
     expect(markup.match(/data-slot="marquee-row"/g)).toHaveLength(2);
-    expect(markup.match(/<ul aria-hidden="true" inert=""/g)).toHaveLength(2);
+    expect(markup.match(/<ul aria-hidden="true" inert=""/g)).toHaveLength(4);
+  });
+
+  it("repeats a short row until it covers a wide screen, at the same pace", () => {
+    expect(labels(4).map((row) => row.length)).toEqual([3, 3]);
+    const markup = renderHome(4);
+    expect(markup.match(/--copies:4;--lap-share:0.5/g)).toHaveLength(2);
+    expect(markup.match(/<ul aria-hidden="true" inert=""/g)).toHaveLength(6);
   });
 
   it("moves row one towards the start and row two towards the end, at their own pace", () => {
@@ -78,7 +85,7 @@ describe("US-SITE-06 blocks marquee", () => {
     expect(tracks[1]?.[2]).not.toContain("md:[--laps");
     const css = readFileSync(new URL("./home.css", import.meta.url), "utf8").replace(/\s+/g, " ");
     expect(css).toContain(
-      ".home-marquee { animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5)) linear infinite; }",
+      ".home-marquee { animation: home-marquee calc(var(--duration-loop) * var(--laps, 37.5) * var(--lap-share, 1)) linear infinite; }",
     );
     expect(css).toContain('.home-marquee[data-direction="end"] { animation-direction: reverse; }');
     expect(css).toContain(
@@ -99,8 +106,8 @@ describe("US-SITE-06 blocks marquee", () => {
     const kinds = [...markup.matchAll(/data-slot="thumbnail" data-kind="([\w-]+)"/g)].map(
       (match) => match[1],
     );
-    // Each card twice: once in its row and once in the row's hidden copy.
+    // Each card three times: once in its row and once in each of the row's hidden copies.
     expect(new Set(kinds)).toEqual(new Set(marqueeItems.map((item) => item.thumbnail)));
-    expect(kinds).toHaveLength(marqueeItems.length * 2);
+    expect(kinds).toHaveLength(marqueeItems.length * 3);
   });
 });

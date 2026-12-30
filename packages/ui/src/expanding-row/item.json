@@ -2,7 +2,7 @@
   "name": "expanding-row",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Expanding row",
   "summary": "A row of picture panels where one is wide and the others wait as slim strips with an upright label. The one you point at, focus or tap widens; its picture slides against the edge and its caption follows. On a phone the panels stand one above another.",
   "packages": ["tailwind-variants", "@kolamui/motion"],

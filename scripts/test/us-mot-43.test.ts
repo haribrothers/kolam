@@ -1,7 +1,13 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { columns, evidenceProblems, releasedItems } from "../checks/check-motion-release.mjs";
+import {
+  columns,
+  evidenceProblems,
+  heavyItems,
+  releasedItems,
+  stableItems,
+} from "../checks/check-motion-release.mjs";
 
 const read = (relative: string) =>
   readFileSync(fileURLToPath(new URL(`../../${relative}`, import.meta.url)), "utf8");
@@ -50,6 +56,44 @@ describe("US-MOT-43 a motion item leaves internal only with its testing recorded
     );
     expect(evidenceProblems(["pattern"], "")).toHaveLength(1);
     expect(evidenceProblems([], "")).toEqual([]);
+  });
+
+  const phone = (name: string, cell: string) =>
+    `| ${name} | 27.3, macOS 27.3 | 152, macOS 27 | ${cell} | R. Iyer, even |`;
+  const simulator = "iPhone simulator, iPhone 18 Pro, iOS 27.0";
+
+  it("takes the iPhone simulator for a preview, except for a heavy item", () => {
+    expect(evidenceProblems(["pattern"], table(phone("pattern", simulator)))).toEqual([]);
+    expect(evidenceProblems(["pattern"], table(phone("pattern", "Pixel emulator")))).toEqual([
+      "pattern: an emulator doesn't count as a phone",
+    ]);
+    expect(evidenceProblems(["fluid"], table(phone("fluid", simulator)))).toEqual([
+      "fluid: is heavy, so it needs a real phone",
+    ]);
+    expect(evidenceProblems(["fluid"], table(phone("fluid", "iPhone 17 Pro, iOS 27.3")))).toEqual(
+      [],
+    );
+  });
+
+  it("names heavy items that exist", () => {
+    for (const name of heavyItems) {
+      const files = ["src", "effects"].map((folder) =>
+        fileURLToPath(new URL(`../../packages/ui/${folder}/${name}/item.json`, import.meta.url)),
+      );
+      expect(files.some(existsSync), name).toBe(true);
+    }
+  });
+
+  it("needs a real phone before an item turns stable", () => {
+    const before = [item("pattern", "preview"), item("grain", "stable"), item("beam", "internal")];
+    const now = [item("pattern", "stable"), item("grain", "stable"), item("beam", "preview")];
+    expect(stableItems(before, now)).toEqual(["pattern"]);
+    expect(evidenceProblems([], "", ["pattern"])).toHaveLength(1);
+    expect(evidenceProblems([], table(phone("pattern", simulator)), ["pattern"])).toEqual([
+      "pattern: needs a real phone before it turns stable",
+    ]);
+    const real = table("| pattern | | | iPhone 17 Pro, iOS 27.3 | |");
+    expect(evidenceProblems([], real, ["pattern"])).toEqual([]);
   });
 
   it("asks for it in a pull request template, whose empty table doesn't pass", () => {

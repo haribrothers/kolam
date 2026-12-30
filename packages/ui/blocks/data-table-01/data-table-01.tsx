@@ -13,7 +13,7 @@ import {
   type Table as TanstackTable,
   useReactTable,
 } from "@tanstack/react-table";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { type CsvColumn, downloadCsv, toCsv } from "../../lib/csv/csv";
 import {
   AlertDialog,
@@ -139,8 +139,18 @@ const sortChoices = [
   },
 ] as const;
 
-const money = () =>
-  new Intl.NumberFormat(undefined, {
+const noSubscription = () => () => {};
+
+/** The visitor's own locale, and en-US on the server and in the first render, so the two agree. */
+const useDeviceLocale = (): string | undefined =>
+  useSyncExternalStore(
+    noSubscription,
+    () => undefined,
+    () => "en-US",
+  );
+
+const money = (locale?: string) =>
+  new Intl.NumberFormat(locale, {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
@@ -415,7 +425,8 @@ export function DataTable01({
   const [columnVisibility, setColumnVisibility] = useColumnVisibility(storageKey);
   const [pendingDelete, setPendingDelete] = useState<string[] | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  const format = useMemo(money, []);
+  const locale = useDeviceLocale();
+  const format = useMemo(() => money(locale), [locale]);
   const columns = useMemo(() => buildColumns(format, setPendingDelete), [format]);
 
   const columnFilters: ColumnFiltersState = useMemo(

@@ -2,6 +2,7 @@
 
 import { useNumberRoll } from "@kolamui/motion";
 import { useRef } from "react";
+import { useDeviceLocale } from "../../system/locale";
 import { Icon } from "../icon";
 import { type StatCardProps, statCardStyles } from "./styles";
 
@@ -14,8 +15,6 @@ export function deltaTone(
   return delta > 0 === (goodDirection === "up") ? "good" : "bad";
 }
 
-const plain = (value: number) => Math.round(value).toLocaleString();
-
 /**
  * A number first: the label, the value in a large text style with its change beside it, then the
  * chart. The change is green when it goes the good way and red when it goes the bad way (a rise
@@ -26,7 +25,7 @@ const plain = (value: number) => Math.round(value).toLocaleString();
 export function StatCard({
   label,
   value,
-  format = plain,
+  format,
   display,
   delta,
   deltaText,
@@ -40,6 +39,7 @@ export function StatCard({
   children,
   ...props
 }: StatCardProps) {
+  const locale = useDeviceLocale();
   const number = useRef<HTMLSpanElement>(null);
   const shown = useNumberRoll(value, number);
   const tone = deltaTone(delta, goodDirection);
@@ -61,7 +61,7 @@ export function StatCard({
       </div>
       <div className={styles.line()}>
         <span ref={number} data-slot="stat-card-value" className={styles.value()}>
-          {display ?? format(shown)}
+          {display ?? format?.(shown) ?? Math.round(shown).toLocaleString(locale)}
         </span>
         {text ? (
           <span

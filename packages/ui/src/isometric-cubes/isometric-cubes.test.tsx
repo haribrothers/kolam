@@ -41,6 +41,13 @@ describe("US-MOT-28 IsometricCubes", () => {
     expect(box()).toHaveAttribute("data-still");
   });
 
+  it("gives each moving row a size, or Safari leaves out the blocks on the far side", () => {
+    show({});
+    const rows = [...document.querySelectorAll("[data-x]")].map((cube) => cube.parentElement);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of new Set(rows)) expect(row).toHaveClass("size-px");
+  });
+
   it("offers 4 presets, the first of them its defaults", () => {
     expect(Object.keys(isometricCubesPresets)).toEqual([
       "stepwell",

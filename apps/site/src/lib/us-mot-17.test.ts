@@ -178,7 +178,7 @@ describe("US-MOT-17 component effects on the site", () => {
       }),
     ]);
     expect(searchDocuments({ docs: [], items: [rippleItem], environment: "production" })).toEqual(
-      [],
+      staging,
     );
   });
 

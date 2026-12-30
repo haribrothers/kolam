@@ -11,7 +11,7 @@ export const fluidStyles = tv({
   slots: {
     root: "isolate overflow-hidden",
     layer: "pointer-events-none! absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     fallback: "absolute inset-0 [container-type:size]",
     drawing: "absolute inset-0 size-full",
   },

@@ -5,7 +5,7 @@ import type { ColorToken, CssColor } from "../../system/color";
 export const pulliTrailStyles = tv({
   slots: {
     root: "pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
   },
 });
 

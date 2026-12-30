@@ -2,7 +2,7 @@
   "name": "agent-chat-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Agent chat",
   "summary": "A full chat for an assistant that does work: past chats you can search, replies with their reasoning and steps, result cards, checkpoints, questions before risky steps, and a prompt with context, tools and a model menu. On a phone the chats slide in from the side.",
   "uses": [

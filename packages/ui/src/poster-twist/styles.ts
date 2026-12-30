@@ -11,7 +11,7 @@ export const posterTwistStyles = tv({
       "absolute start-1/2 top-1/2 m-0 flex w-(--poster-width) max-w-full max-sm:w-full -translate-x-1/2 list-none flex-col gap-(--poster-gap) p-0 transition-transform duration-slow ease-out rtl:translate-x-1/2 group-data-[drawn]/posters:opacity-0 group-data-[still]/posters:transition-none motion-reduce:transition-none",
     poster: "block h-(--poster-height) w-full shrink-0 rounded-(--poster-radius) object-cover",
     layer: "pointer-events-none absolute inset-0",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     controls: "absolute end-3 bottom-3 z-1 flex gap-2",
     turn: "bg-surface",
     status: "sr-only",

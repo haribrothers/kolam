@@ -3,6 +3,7 @@ import {
   type PhaseContext,
   type PhaseFlag,
   phaseFlags,
+  stableReleased,
 } from "@internal/config/flags";
 import type { KolamIconName } from "@kolamui/icons";
 import { isSectionShown } from "./motion-pages.ts";
@@ -279,8 +280,8 @@ export function showsOpenStudio(context?: PhaseContext): boolean {
 }
 
 /** The Preview chip shows while the release train is below 1.0. */
-export function showsPreviewChip(context?: PhaseContext): boolean {
-  return !isPhaseFlagOn("stableRelease", context);
+export function showsPreviewChip(stable: boolean = stableReleased): boolean {
+  return !stable;
 }
 
 /**

@@ -2,7 +2,7 @@
   "name": "sign-in-01",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Split sign in",
   "summary": "A sign-in form with social buttons and a password that can be shown, beside a dark brand panel with a quote. The panel hides under 1024 px.",
   "uses": ["alert", "button", "field", "input", "input-group", "separator"],

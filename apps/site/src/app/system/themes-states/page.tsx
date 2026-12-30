@@ -19,13 +19,14 @@ const everythingShipped = { shippedPhase: 12 } as const;
 
 /**
  * Internal: the themes gallery as it looks once pricing and Studio are public, with sample paid
- * themes shown as pictures, and one free theme marked as a preview.
+ * themes shown as pictures, one free theme marked as a preview and the rest stable.
  */
 export default function ThemesStatesPage() {
   if (siteEnvironment === "production") notFound();
-  const records = readRegistryThemes().map((theme) =>
-    theme.name === "turmeric" ? { ...theme, status: "preview" as const } : theme,
-  );
+  const records = readRegistryThemes().map((theme) => ({
+    ...theme,
+    status: theme.name === "turmeric" ? ("preview" as const) : ("stable" as const),
+  }));
   const themes = galleryThemes({
     themes: records,
     index: sampleProThemes(),

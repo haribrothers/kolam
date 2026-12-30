@@ -2,7 +2,7 @@
 
 Resolve, fetch, verify, build and install Kolam registry items. Used by the `kolam` CLI and by tools that work with Kolam registries.
 
-> Kolam is in private alpha. Nothing is released yet; only canary builds are published.
+> Kolam is in public preview. Until 1.0, a minor release may change how something works; see the [changelog](https://kolamui.com/changelog).
 
 ```ts
 import { fetchItem, resolveRegistry, writeItemFiles } from "@kolamui/registry";

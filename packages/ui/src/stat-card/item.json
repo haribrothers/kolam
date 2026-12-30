@@ -2,7 +2,7 @@
   "name": "stat-card",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Stat card",
   "summary": "A number first: the label, the value in a large text style that ticks to new values, its change on a green or red pill (a rise in churn is bad), what the change compares with, then a chart. Flat or inset with the layout style, or a dark glow card.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

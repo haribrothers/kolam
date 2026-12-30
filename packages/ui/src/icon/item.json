@@ -2,7 +2,7 @@
   "name": "icon",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Icon",
   "summary": "A symbol by Kolam name, drawn by the pack kolam.json names (Lucide by default), with Lucide for any name the pack lacks. Switch packs with kolam icons use and every icon changes.",
   "packages": ["@kolamui/icons"],

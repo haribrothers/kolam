@@ -2,7 +2,7 @@
   "name": "message",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Message",
   "summary": "One turn in a conversation: who said it, what they said in Markdown, and what can be done with it.",
   "packages": ["react-markdown", "remark-gfm", "tailwind-variants"],

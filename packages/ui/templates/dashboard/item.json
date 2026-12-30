@@ -2,7 +2,7 @@
   "name": "dashboard",
   "kind": "template",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Dashboard",
   "summary": "An app frame with an overview, settings and pages ready to fill in.",
   "uses": [

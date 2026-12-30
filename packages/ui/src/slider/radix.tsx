@@ -2,6 +2,7 @@
 
 import { Slider as RadixSlider } from "radix-ui";
 import { type KeyboardEvent, useState } from "react";
+import { useDeviceLocale } from "../../system/locale";
 import {
   formatValue,
   largeStepOf,
@@ -39,6 +40,7 @@ export function Slider({
   );
   const values = value ?? uncontrolled;
   const range = values.length > 1;
+  const locale = useDeviceLocale();
   const styles = sliderStyles({ showValue });
 
   const change = (next: number[]) => {
@@ -105,11 +107,11 @@ export function Slider({
             data-slot="slider-thumb"
             aria-label={range ? (thumbLabels?.[index] ?? rangeLabels[index]) : ariaLabel}
             aria-labelledby={range ? undefined : labelledBy}
-            aria-valuetext={formatValue(thumbValue, format)}
+            aria-valuetext={formatValue(thumbValue, format, locale)}
             className={styles.thumb()}
           >
             <span aria-hidden="true" className={styles.tooltip()}>
-              {formatValue(thumbValue, format)}
+              {formatValue(thumbValue, format, locale)}
             </span>
           </RadixSlider.Thumb>
         ))}
@@ -122,7 +124,7 @@ export function Slider({
               className={styles.mark()}
               style={{ insetInlineStart: `${percentOf(mark, min, max)}%` }}
             >
-              {formatValue(mark, format)}
+              {formatValue(mark, format, locale)}
             </span>
           ))}
         </span>

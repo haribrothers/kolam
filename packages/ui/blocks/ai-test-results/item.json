@@ -2,7 +2,7 @@
   "name": "ai-test-results",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Test results",
   "summary": "A test run: \"24 passed\" and \"1 failed\" with a split bar, the failure open with its diff, then each file that passed with its time.",
   "uses": ["badge", "code-block", "icon", "trace"],

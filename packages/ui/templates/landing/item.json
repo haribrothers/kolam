@@ -2,7 +2,7 @@
   "name": "landing",
   "kind": "template",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Landing page",
   "summary": "Header, hero, product shot, features, pricing and footer for a SaaS launch.",
   "packages": ["@kolamui/motion"],

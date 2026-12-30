@@ -10,9 +10,7 @@ test.describe("US-SITE-23 Follow releases by RSS", () => {
     await expect(rss.locator("svg")).toBeVisible();
   });
 
-  test("serves a valid RSS 2.0 feed, with no items while nothing is released", async ({
-    request,
-  }) => {
+  test("serves a valid RSS 2.0 feed with an item for each release", async ({ request }) => {
     const response = await request.get("/changelog/rss.xml");
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toMatch(/^application\/rss\+xml/);
@@ -21,7 +19,8 @@ test.describe("US-SITE-23 Follow releases by RSS", () => {
     expect(feed).toContain("<title>Kolam changelog</title>");
     expect(feed).toContain("<link>https://staging.kolamui.com/changelog</link>");
     expect(feed).toContain("<description>");
-    expect(feed.match(/<item>/g) ?? []).toHaveLength(0);
+    expect((feed.match(/<item>/g) ?? []).length).toBeGreaterThan(0);
+    expect(feed).toContain("0.2.0");
     expect(feed.trimEnd().endsWith("</rss>")).toBe(true);
   });
 

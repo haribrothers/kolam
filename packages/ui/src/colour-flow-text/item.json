@@ -2,7 +2,7 @@
   "name": "colour-flow-text",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Colour flow text",
   "summary": "A headline filled with three theme colours that drift slowly through its letters, as a gradient or as soft pools, or with an image showing through them.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

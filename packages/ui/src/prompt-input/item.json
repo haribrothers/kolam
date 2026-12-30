@@ -2,7 +2,7 @@
   "name": "prompt-input",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Prompt input",
   "summary": "Where people write to an assistant, with files, a tools menu, a model menu and send or stop.",
   "packages": ["tailwind-variants"],

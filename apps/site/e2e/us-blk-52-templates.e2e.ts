@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { starterCards, startersShown } from "../src/lib/templates";
 import { expect, type Page, test } from "./support/test";
 
 // What the gallery should list, from the registry the tested build serves.
@@ -12,6 +13,8 @@ const { items } = JSON.parse(
   await readFile(new URL("../.generated/registry.json", import.meta.url), "utf8"),
 ) as { items: Item[] };
 const templates = items.filter((item) => item.kind === "template");
+
+const starters = startersShown ? starterCards.length : 0;
 
 const cards = (page: Page) => page.locator("[data-template]");
 const card = (page: Page, id: string) => page.locator(`[data-template="${id}"]`);
@@ -43,7 +46,7 @@ test.describe("US-BLK-52 Browse and filter templates", () => {
     );
     await expect(lead).toBeVisible();
     await expect(lead.locator("code")).toHaveText("npx kolamui init --template");
-    await expect(cards(page)).toHaveCount(templates.length + 2);
+    await expect(cards(page)).toHaveCount(templates.length + starters);
     for (const wireframe of await page.locator("[data-template] [data-slot=wireframe] use").all()) {
       await expect
         .poll(() => wireframe.evaluate((use) => (use as SVGUseElement).getBBox().width))
@@ -70,7 +73,7 @@ test.describe("US-BLK-52 Browse and filter templates", () => {
     await page.goto("/templates?category=consumer");
     await expect(page.getByText("No templates match.")).toBeVisible();
     await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(cards(page)).toHaveCount(templates.length + 2);
+    await expect(cards(page)).toHaveCount(templates.length + starters);
     await expect(chip(page, "All")).toBeFocused();
     await expect(page).toHaveURL("/templates");
   });
@@ -168,7 +171,20 @@ test.describe("US-BLK-53 Copy a template's init command and preview it", () => {
 });
 
 test.describe("US-BLK-57 Start from a starter template on GitHub", () => {
+  test("shows a starter, its command and its repository only once they are turned on", async ({
+    page,
+  }) => {
+    await page.goto("/templates");
+    await started(page);
+    await expect(page.getByRole("link", { name: /^Use on GitHub/ })).toHaveCount(starters);
+    await expect(page.locator("[data-template] code", { hasText: "git clone" })).toHaveCount(
+      starters,
+    );
+    await expect(chip(page, "Starters")).toHaveCount(startersShown ? 1 : 0);
+  });
+
   test("keeps Use on GitHub in place when the note about a sync appears", async ({ page }) => {
+    test.skip(!startersShown, "The starters are not listed yet.");
     let answer = () => {};
     const asked = new Promise<void>((resolve) => {
       answer = resolve;

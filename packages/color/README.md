@@ -2,7 +2,7 @@
 
 Colour maths for Kolam: OKLCH conversion, sRGB gamut mapping, the theme ramp rules and WCAG contrast.
 
-> Kolam is in private alpha. Nothing is released yet; only canary builds are published.
+> Kolam is in public preview. Until 1.0, a minor release may change how something works; see the [changelog](https://kolamui.com/changelog).
 
 ```ts
 import { accentRamp, contrastRatio, hexToOklch, oklchToHex } from "@kolamui/color";

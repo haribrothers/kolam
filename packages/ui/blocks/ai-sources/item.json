@@ -2,7 +2,7 @@
   "name": "ai-sources",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Sources",
   "summary": "The sources a reply used, folded to \"Used 4 sources\". Open, each row shows its number, site, title and domain, and links to it.",
   "uses": ["collapsible", "icon", "item"],

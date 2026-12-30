@@ -1,7 +1,6 @@
 import { expect, type Page, test } from "./support/test";
 
-// The changelog has no releases until the first public one, so the entries are checked on the
-// states sheet, which renders the same page with sample releases.
+// The entries are checked on the states sheet, which renders the same page with sample releases.
 const sheet = "/system/changelog-states";
 const releases = (page: Page) => page.getByTestId("release");
 const chips = (page: Page) => page.getByRole("group", { name: "Area" }).getByRole("button");
@@ -9,16 +8,13 @@ const chips = (page: Page) => page.getByRole("group", { name: "Area" }).getByRol
 test.describe("US-SITE-22 Read releases by area", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
-  test("shows the title, the lead and, with nothing released yet, no area chips", async ({
-    page,
-  }) => {
+  test("shows the title, the lead and the newest release", async ({ page }) => {
     await page.goto("/changelog");
     await expect(page.getByRole("heading", { level: 1, name: "Changelog" })).toBeVisible();
     await expect(page.getByRole("main")).toContainText(
       "What’s new in Kolam UI, the CLI and Studio. Run npx kolamui diff to see which of your components have updates.",
     );
-    await expect(page.getByText("No releases yet.")).toBeVisible();
-    await expect(page.getByRole("group", { name: "Area" })).toHaveCount(0);
+    await expect(releases(page).last().getByRole("link", { name: "Version 0.2.0" })).toBeVisible();
     await expect(page.getByRole("contentinfo")).toBeVisible();
     await expect(page.getByRole("banner")).toBeVisible();
   });

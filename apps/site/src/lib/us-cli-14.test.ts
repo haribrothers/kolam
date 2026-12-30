@@ -1,3 +1,4 @@
+import { shippedPhase } from "@internal/config/flags";
 import { kolamJson } from "@kolamui/schema";
 import reference from "kolamui/reference.json" with { type: "json" };
 import { describe, expect, it } from "vitest";
@@ -23,7 +24,7 @@ describe("US-CLI-14", () => {
     expect(keys).toEqual(
       schemaOptions()
         .map((option) => option.key)
-        .filter((key) => optionNotes[key]?.phase === undefined),
+        .filter((key) => (optionNotes[key]?.phase ?? 0) <= shippedPhase),
     );
     // Every key line of the example opens a row of the table.
     for (const line of exampleLines("1.0.0", defaultAiTools)) {

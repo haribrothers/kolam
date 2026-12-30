@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import {
@@ -9,6 +10,7 @@ import {
   describeChart,
   foldOther,
   nextIndex,
+  RadialChart,
   Sparkline,
 } from ".";
 
@@ -254,5 +256,25 @@ describe("US-DATA-14 text alternatives and the table view", () => {
       </>,
     );
     expect((await axe(container)).violations).toEqual([]);
+  });
+});
+
+describe("The total of a half ring", () => {
+  it("is written the same way on the server as in the browser's first render", () => {
+    const written = vi.spyOn(Number.prototype, "toLocaleString");
+    const html = renderToString(
+      <RadialChart
+        title="Storage"
+        description="Storage used"
+        variant="half"
+        data={[
+          { name: "Photos", value: 371_000 },
+          { name: "Mail", value: 580 },
+        ]}
+      />,
+    );
+    expect(html).toContain("371,580");
+    expect(written.mock.calls.every(([locale]) => locale === "en-US")).toBe(true);
+    written.mockRestore();
   });
 });

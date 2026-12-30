@@ -2,7 +2,7 @@
   "name": "ai-reasoning",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Reasoning",
   "summary": "The model's reasoning streaming open under a shimmering \"Thinking\", then folded to \"Thought for 12 s\". Nothing is read aloud until it ends.",
   "uses": ["collapsible", "icon", "text-shimmer"],

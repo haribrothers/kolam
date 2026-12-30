@@ -2,7 +2,7 @@
   "name": "table-export-csv",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "CSV export",
   "summary": "Download the rows you see, filtered and sorted, as a CSV file that opens cleanly in a spreadsheet.",
   "packages": ["@tanstack/react-table"],

@@ -2,7 +2,7 @@
   "name": "pattern",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Pattern",
   "summary": "A still pattern behind a hero or a section: staggered pulli dots, dots in rows, a grid, the loops of a kolam or hexagons, in a faint theme colour. Fade it out at the edges, and mark your text to keep it readable.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -79,7 +79,7 @@ test.describe("US-BLK-03 Search and sort blocks", () => {
     const id = card.getByText("hero-02", { exact: true });
     expect(await id.evaluate((el) => getComputedStyle(el).fontFamily)).toContain("Geist Mono");
     await expect(card.getByRole("heading")).toHaveText("Split hero with product shot");
-    await expect(card.locator("[data-slot=badge]")).toHaveText("Internal");
+    await expect(card.locator("[data-slot=badge]")).toHaveText("Preview");
     await expect
       .poll(() =>
         card

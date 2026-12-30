@@ -2,7 +2,7 @@
   "name": "ai-message",
   "kind": "block",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Message",
   "summary": "One assistant turn from its parts: \"Thought for 12 s\", the tool steps, the text with numbered citations, the sources and the actions.",
   "uses": [

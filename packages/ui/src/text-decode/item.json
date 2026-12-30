@@ -2,7 +2,7 @@
   "name": "text-decode",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Text decode",
   "summary": "Text whose letters pass through other glyphs and land one after another: cycling, rolling, turning, fading, shifting in bands or tuning in from strips of static, with eight ready-made looks.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

@@ -2,7 +2,7 @@
   "name": "store",
   "kind": "template",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Storefront",
   "summary": "Shop, product page, cart, checkout and order status.",
   "uses": [

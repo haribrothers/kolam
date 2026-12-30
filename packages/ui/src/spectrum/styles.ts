@@ -6,7 +6,7 @@ export const spectrumStyles = tv({
   slots: {
     root: "relative isolate overflow-hidden",
     layer: "@container-size pointer-events-none absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     fallback: "absolute inset-0",
   },
 });

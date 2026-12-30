@@ -77,8 +77,12 @@ export function percentOf(value: number, min: number, max: number): number {
   return ((value - min) / (max - min)) * 100;
 }
 
-export function formatValue(value: number, format?: Intl.NumberFormatOptions): string {
-  return new Intl.NumberFormat(undefined, format).format(value);
+export function formatValue(
+  value: number,
+  format?: Intl.NumberFormatOptions,
+  locale?: string,
+): string {
+  return new Intl.NumberFormat(locale, format).format(value);
 }
 
 /** A length moment token on an element, in px; 0 when unset. */

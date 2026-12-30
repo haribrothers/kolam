@@ -7,7 +7,7 @@ export const modelStageStyles = tv({
     root: "flex w-full flex-col items-center gap-4",
     stage:
       "relative isolate aspect-4/3 w-full select-none overflow-hidden rounded-card outline-none focus-visible:shadow-focus-ring",
-    canvas: "absolute inset-0",
+    canvas: "absolute inset-0 select-none",
     poster:
       "pointer-events-none absolute inset-0 size-full object-contain transition-opacity duration-(--duration-fast) ease-standard motion-reduce:transition-none",
     note: "absolute inset-0 flex items-center justify-center p-6 text-center text-muted-foreground text-sm",

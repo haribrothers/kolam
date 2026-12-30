@@ -6,7 +6,7 @@ export const glyphFieldStyles = tv({
   slots: {
     root: "relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
-    canvas: "block size-full font-mono",
+    canvas: "block size-full select-none font-mono",
     fallback: "absolute inset-0 flex size-full flex-col items-center px-6 py-10 font-mono",
     glyphs: "absolute inset-0",
     word: "relative font-bold text-6xl",

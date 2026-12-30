@@ -2,7 +2,7 @@
 
 Kolam's design tokens and the files built from them: CSS variables for every mode and setting, the Tailwind CSS 4 mapping, a W3C design-tokens file and a Figma Variables payload.
 
-> Kolam is in private alpha. Nothing is released yet; only canary builds are published.
+> Kolam is in public preview. Until 1.0, a minor release may change how something works; see the [changelog](https://kolamui.com/changelog).
 
 ## Use the CSS
 

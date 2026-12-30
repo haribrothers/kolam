@@ -40,7 +40,7 @@ export const dawnGlowStyles = tv({
   slots: {
     root: "group/glow relative isolate overflow-hidden",
     layer: "pointer-events-none absolute inset-0 -z-10",
-    canvas: "block size-full",
+    canvas: "block size-full select-none",
     fallback: "absolute inset-0",
     light: "absolute inset-0 [container-type:size]",
     bands: [...moving, "-left-[100cqw] [animation-name:kolam-glow-bands]"],

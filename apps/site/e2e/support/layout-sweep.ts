@@ -100,6 +100,8 @@ export async function layoutFaults(page: Page, column?: string): Promise<string[
 
     const reported = new Set<Element>();
     for (const el of readable) {
+      // The cards of a moving row come in at one edge and leave at the other.
+      if (el.closest("[data-slot=marquee-row]")) continue;
       const rect = el.getBoundingClientRect();
       // Past the viewport, unless a region that scrolls sideways holds it.
       let holder: Element | null = el.parentElement;

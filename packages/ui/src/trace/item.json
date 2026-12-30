@@ -2,7 +2,7 @@
   "name": "trace",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Trace",
   "summary": "The steps an assistant took, one row each, with the tool's input and output, why a step failed and a subagent's steps one click away.",
   "packages": ["tailwind-variants"],

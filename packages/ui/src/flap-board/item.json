@@ -2,7 +2,7 @@
   "name": "flap-board",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Flap board",
   "summary": "A word on a board of flaps, like a station's departures: when it changes, each letter's cell flips down in 3D, one just after the other.",
   "packages": ["@kolamui/motion", "tailwind-variants"],

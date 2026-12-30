@@ -121,6 +121,9 @@ test.describe("site shell touch targets", () => {
     test(`${path} has 44 × 44 px touch targets at 390 px under a coarse pointer`, async ({
       page,
     }) => {
+      // The home page's rows of cards stand still, so each card is measured whole, not as the
+      // sliver of one that is moving off the screen.
+      await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto(path);
       const small = await measureTouchTargets(page, "site");
       expect(small, small.map((t) => `${t.target}: ${t.width} × ${t.height}`).join("\n")).toEqual(

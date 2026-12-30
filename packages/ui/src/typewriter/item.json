@@ -2,7 +2,7 @@
   "name": "typewriter",
   "kind": "component",
   "version": "0.1.0",
-  "status": "internal",
+  "status": "preview",
   "title": "Typewriter",
   "summary": "Types a line one character at a time with a blinking caret, while screen readers get the full text from the start. With reduced motion the full text shows at once.",
   "packages": ["@kolamui/motion", "tailwind-variants"],
