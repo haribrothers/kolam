@@ -1,5 +1,21 @@
 # @kolamui/tokens
 
+## 0.2.0
+
+### Minor Changes
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`436e184`](https://github.com/haribrothers/kolam/commit/436e184990c6326b483ef7328ea21e4890e59133) Thanks [@haribrothers](https://github.com/haribrothers)! - A new token, `--duration-ambient` (12 seconds), times one cycle of a slow background. It is the same in every motion scheme.
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`ee411a3`](https://github.com/haribrothers/kolam/commit/ee411a3f9f4341e3eabe7cb53447d09c7b4ff2b7) Thanks [@haribrothers](https://github.com/haribrothers)! - Fourteen new motion moments. The Tabs and SegmentedControl indicator stretches toward the new choice (`--indicator-stretch`, `--indicator-lead`) and squashes as it lands (`--indicator-squash`). Eleven more components read their own moment: `--nav-indicator-size`, `--highlight-glide-duration`, `--radio-pop-scale`, `--slider-overdrag`, `--slider-wake-opacity`, `--toast-timer-size`, `--scrub-step-distance`, `--tooltip-warm-window`, `--branch-trace-duration`, `--meter-wave` and `--avatar-spread`. The standard scheme turns on the stretch, the nav underline, the highlight glide, the radio pop, the toast timer and the tooltip warm window; the other schemes and the Enterprise-sharp look turn those five off, and productive and Enterprise-sharp turn off the stretch too.
+
+### Patch Changes
+
+- [#22](https://github.com/haribrothers/kolam/pull/22) [`c944442`](https://github.com/haribrothers/kolam/commit/c94444220cc50c4b313eb40425b3c148a03c0d7f) Thanks [@haribrothers](https://github.com/haribrothers)! - Three motion items take their Kolam names: `glow-card`, `number-roll` and `glass-refraction`. `@kolamui/motion` exports the number hook as `useNumberRoll`, with `NumberRollOptions`. Motion-library items can now be in the families `navigation`, `showpieces` and `controls`, and a background says which group it belongs to in `meta.group`: `dots-grids`, `light-colour`, `shaders` or `kolam-originals`. `kolam build` and `kolam check` fail a background without one. `kolam add marquee` brings `edges` ("none", "fade", "blur" or "glass") in place of `fadeEdges`, and `scrollBoost`. `kolam add pulli-field` brings more dot shapes, a stipple effect, a click ripple and a quiet zone that keeps text marked `data-quiet` readable.
+
+- [#37](https://github.com/haribrothers/kolam/pull/37) [`3d40117`](https://github.com/haribrothers/kolam/commit/3d40117b2617857d0659878ad13cd5daa14b95d5) Thanks [@haribrothers](https://github.com/haribrothers)! - The READMEs say that Kolam is in public preview, how to start and where the docs are.
+- Updated dependencies [[`3d40117`](https://github.com/haribrothers/kolam/commit/3d40117b2617857d0659878ad13cd5daa14b95d5)]:
+  - @kolamui/color@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes
