@@ -54,18 +54,13 @@ describe("US-SITE-34 terms, privacy policy and licence", () => {
     ]);
   });
 
-  it("stops the production build while the legal pages hold placeholders", async () => {
-    const production = await buildCheck({ KOLAM_SITE_ENV: "production" });
-    expect(production.code).toBe(1);
-    expect(production.output).toContain("content/legal/terms.mdx");
-    expect(production.output).toContain("content/legal/privacy.mdx");
-    expect(production.output).toMatch(/still has the placeholder/);
-  }, 30_000);
-
-  it("lets the staging build pass with the same placeholders", async () => {
-    const staging = await buildCheck({ KOLAM_SITE_ENV: "staging" });
-    expect(staging.code).toBe(0);
-    expect(staging.output).toContain("ready for a staging build");
+  it("lets the production and staging builds pass, as no legal page holds a placeholder", async () => {
+    for (const target of ["production", "staging"]) {
+      const { code, output } = await buildCheck({ KOLAM_SITE_ENV: target });
+      expect(output).not.toContain("still has the placeholder");
+      expect(output).toContain(`ready for a ${target} build`);
+      expect(code).toBe(0);
+    }
   }, 30_000);
 
   it("shows the repository's MIT licence word for word, and no Pro or Team terms", () => {
