@@ -82,6 +82,10 @@ describe("US-SITE-34 terms, privacy policy and licence", () => {
       expect(privacy).toContain(`\`${field}\``);
     }
     expect(privacy).toContain("The site has no analytics");
+    // The outside services the security policy lets a page contact.
+    for (const service of ["CodeSandbox", "jsDelivr", "StackBlitz", "Google Fonts"]) {
+      expect(privacy).toContain(service);
+    }
     expect(privacy).toMatch(
       /<WhenShipped phase=\{5\}>[\s\S]*Studio waitlist[\s\S]*<\/WhenShipped>/,
     );
