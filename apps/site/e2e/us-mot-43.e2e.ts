@@ -21,12 +21,19 @@ const items = await libraryItems();
 const named = (list: readonly LibraryItem[]) => list.map((item) => item.name).join(", ");
 const previews = (list: readonly LibraryItem[], query = "") =>
   list.map(({ name, preview }) => ({ name, url: `${preview}${query}` }));
-/** The style that draws with WebGL, for the items whose own style doesn't. */
-const webglStyles: Record<string, string> = { "logo-light": "liquid", "pulli-trail": "smoke" };
+/** What makes an item draw with WebGL, for the items that don't as they come. */
+const webglSettings: Record<string, string> = {
+  "logo-light": "style=liquid",
+  marquee: "preset=river-bend",
+  "pulli-trail": "style=smoke",
+};
+/** What shows without WebGL. A marquee has no still picture: its real images show, with faded ends. */
+const fallbackOf = (name: string) =>
+  name === "marquee" ? "[data-slot=marquee]:not([data-drawn])" : "[data-fallback]";
 const webglPreviews = (list: readonly LibraryItem[]) =>
   list.map(({ name, preview, playground }) => ({
     name,
-    url: webglStyles[name] ? `${playground}?style=${webglStyles[name]}` : preview,
+    url: webglSettings[name] ? `${playground}?${webglSettings[name]}` : preview,
   }));
 const tagged = (...tags: string[]) =>
   items.filter((item) => item.tags.some((tag) => tags.includes(tag)));
@@ -220,7 +227,7 @@ test.describe("US-MOT-43 WebGL items fall back to a still version and log no err
     test(`without WebGL2: ${named(group)}`, async ({ page }) => {
       const opened = await openTogether(page, webglPreviews(group), { withoutWebGL: true });
       for (const { name, frame } of opened.frames)
-        await expect(frame.locator("[data-fallback]").first(), name).toBeVisible();
+        await expect(frame.locator(fallbackOf(name)).first(), name).toBeVisible();
       expect(opened.errors).toEqual([]);
     });
 
@@ -230,12 +237,12 @@ test.describe("US-MOT-43 WebGL items fall back to a still version and log no err
         await expect
           .poll(() => frame.evaluate(() => window.libraryWatch.contexts.length), name)
           .toBeGreaterThan(0);
-        await expect(frame.locator("[data-fallback]"), name).toHaveCount(0);
+        await expect(frame.locator(fallbackOf(name)), name).toHaveCount(0);
         await frame.evaluate(() => {
           for (const context of window.libraryWatch.contexts)
             context.getExtension("WEBGL_lose_context")?.loseContext();
         });
-        await expect(frame.locator("[data-fallback]").first(), name).toBeVisible();
+        await expect(frame.locator(fallbackOf(name)).first(), name).toBeVisible();
       }
       expect(opened.errors).toEqual([]);
     });

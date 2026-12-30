@@ -89,15 +89,15 @@ describe("US-BLK-11 Install a free block with kolam add", () => {
     const badge = items.find((item) => item.name === "badge");
     if (!badge) throw new Error("hero-02 no longer uses badge");
     const newer = Object.fromEntries(
-      Object.entries(badge.files).map(([name, code]) => [name, `${code}\n// From 9.0.0.\n`]),
+      Object.entries(badge.files).map(([name, code]) => [name, `${code}\n// From 0.9.0.\n`]),
     );
-    await server.publish([{ ...badge, version: "9.0.0", files: newer }]);
+    await server.publish([{ ...badge, version: "0.9.0", files: newer }]);
     const second = await add("hero-02");
     expect(second.exitCode, second.stdout + second.stderr).toBe(0);
     const merged = await readFile(file, "utf8");
     expect(merged).toContain("// Our own note.");
-    expect(merged).toContain("// From 9.0.0.");
-    expect((await versions(dir)).badge).toBe("9.0.0");
+    expect(merged).toContain("// From 0.9.0.");
+    expect((await versions(dir)).badge).toBe("0.9.0");
   }, 120_000);
 
   it("writes nothing when a file's sha256 doesn't match the registry", async () => {
