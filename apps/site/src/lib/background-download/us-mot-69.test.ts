@@ -82,7 +82,7 @@ describe("US-MOT-69 the files a background downloads as", () => {
   });
 
   it("may show a clip made in the page, and sends nothing to another place", () => {
-    const policy = pagePolicy({ always: [], pages: {}, bundlerOrigin: "" }, "/backgrounds", 200);
+    const policy = pagePolicy("/backgrounds", [], "");
     expect(policy).toContain("media-src 'self' blob:");
     expect(policy).toContain("connect-src 'self'");
   });

@@ -42,6 +42,6 @@ describe("US-MOT-43 the site build needs a gallery card, scene and poster for ev
     const { scripts } = JSON.parse(await readFile(path.join(site, "package.json"), "utf8")) as {
       scripts: Record<string, string>;
     };
-    expect(scripts["build:next"]).toMatch(/^node scripts\/check-content\.ts && /);
+    expect(scripts.build).toMatch(/^node scripts\/check-content\.ts && /);
   });
 });

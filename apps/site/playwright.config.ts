@@ -33,8 +33,8 @@ export default defineConfig({
   webServer: siteUrl
     ? undefined
     : {
-        // The built Cloudflare Worker, run locally: the same code that serves staging.
-        command: `pnpm exec wrangler dev --port ${port} --var KOLAM_REGISTRY_TOKEN:${stagingToken}`,
+        // The built site on Cloudflare's own server, run locally as staging is served.
+        command: `pnpm exec wrangler dev --env staging --port ${port} --var KOLAM_REGISTRY_TOKEN:${stagingToken}`,
         url: `http://localhost:${port}`,
         reuseExistingServer: !process.env.CI,
         env: { WRANGLER_SEND_METRICS: "false" },

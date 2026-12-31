@@ -197,16 +197,15 @@ describe("US-SITE-29 Edit code and see a live preview in the playground", () => 
   it("allows only the bundler's frame and StackBlitz's form on the playground page", () => {
     const origin = sandpackBundlerOrigin("2.19.8");
     expect(origin).toBe("https://2-19-8-sandpack.codesandbox.io");
-    const policies = { always: [], pages: { "/playground": [] }, bundlerOrigin: origin };
-    const policy = pagePolicy(policies, "/playground", 200);
+    const policy = pagePolicy("/playground", [], origin);
     expect(policy).toContain(`frame-src ${origin};`);
     expect(policy).toContain("form-action 'self' https://stackblitz.com");
     expect(policy).toContain("connect-src 'self'");
     expect(policy).toContain("object-src 'none'");
     expect(policy).not.toContain("unsafe-eval");
     // Other pages show only the site's own frames and post only to the site.
-    expect(pagePolicy(policies, "/docs", 200)).toContain("frame-src 'self';");
-    expect(pagePolicy(policies, "/docs", 200)).toContain("form-action 'self';");
+    expect(pagePolicy("/docs", [], origin)).toContain("frame-src 'self';");
+    expect(pagePolicy("/docs", [], origin)).toContain("form-action 'self';");
   });
 
   describe("catalog versions", () => {

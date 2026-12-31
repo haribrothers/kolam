@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "pnpm exec wrangler dev --port 3700",
+      "startServerCommand": "pnpm exec wrangler dev --env staging --port 3700",
       "startServerReadyPattern": "Ready on",
       "startServerReadyTimeout": 120000,
       "url": [

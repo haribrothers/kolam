@@ -1,45 +1,34 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kolam-site-staging",
-  // The two files scripts/bundle-worker.ts makes: a small one Cloudflare reads at the start, and the
-  // site, which that loads on the first request. They are uploaded as they are.
-  "main": ".open-next/start/worker.js",
-  "no_bundle": true,
-  "rules": [{ "type": "ESModule", "globs": ["**/*.js"] }],
+  // The site is a folder of files, made by `pnpm build`. Each environment is named in every command,
+  // so nothing is deployed to the public site by leaving it out.
+  "name": "kolam-site-local",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
-    "directory": ".open-next/assets",
-    "binding": "ASSETS",
-    // Files are served only at their exact path, and the staging registry always goes through
-    // the Worker's token check first.
-    "html_handling": "none",
-    "not_found_handling": "none",
-    "run_worker_first": ["/r-staging", "/r-staging/*"]
+    "directory": "out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
   },
-  "routes": [{ "pattern": "staging.kolamui.com", "custom_domain": true }],
-  // The hosted MCP endpoint allows 60 anonymous calls a minute per IP, counted across instances.
-  "ratelimits": [
-    { "name": "MCP_RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 60, "period": 60 } }
-  ],
-  "observability": { "enabled": true },
-  // Cloudflare refuses source maps over 60 MiB, and this one only leads back to the file the site's
-  // build has already bundled, not to the source.
-  "upload_source_maps": false,
-  // The public site, deployed with `pnpm deploy:production` from the public preview (W2). It
-  // inherits the settings above except its name, route and rate limiter, and has no
-  // KOLAM_REGISTRY_TOKEN, so the staging registry stays closed.
   "env": {
+    // The public site, deployed with `pnpm deploy:production`: files only, and no Worker.
     "production": {
       "name": "kolam-site",
-      "routes": [{ "pattern": "kolamui.com", "custom_domain": true }],
-      "ratelimits": [
-        {
-          "name": "MCP_RATE_LIMITER",
-          "namespace_id": "1002",
-          "simple": { "limit": 60, "period": 60 }
-        }
-      ]
+      "routes": [{ "pattern": "kolamui.com", "custom_domain": true }]
+    },
+    // Staging also has the staging registry, whose token a small Worker checks before any file of it
+    // is served. Cloudflare serves the rest without running the Worker.
+    "staging": {
+      "name": "kolam-site-staging",
+      "main": "worker.ts",
+      "assets": {
+        "directory": "out",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "404-page",
+        "run_worker_first": ["/r-staging", "/r-staging/*"]
+      },
+      "routes": [{ "pattern": "staging.kolamui.com", "custom_domain": true }],
+      "observability": { "enabled": true }
     }
   }
 }

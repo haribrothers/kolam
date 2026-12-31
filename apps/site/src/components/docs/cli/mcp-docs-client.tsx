@@ -9,7 +9,7 @@ import {
 } from "@internal/ui/components/collapsible";
 import { Switch } from "@internal/ui/components/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@internal/ui/components/tabs";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   type ClientTab,
   clientConfig,
@@ -29,7 +29,7 @@ const storageKey = "kolam-docs-mcp-client";
  * "Connect the MCP server": a tab per agent tool with the quickest setup and the config file to
  * write by hand. The chosen tab is remembered in this browser.
  */
-export function McpClientTabs({ clients, hosted }: { clients: ClientTab[]; hosted: ReactNode }) {
+export function McpClientTabs({ clients }: { clients: ClientTab[] }) {
   const [on] = useShared(readOnly);
   const [tab, setTab] = useState(clients[0]?.id ?? "");
   useEffect(() => {
@@ -76,7 +76,6 @@ export function McpClientTabs({ clients, hosted }: { clients: ClientTab[]; hoste
                   </ol>
                 )}
                 <p className="text-muted-foreground text-sm">{quick.note}</p>
-                {client.id === "other" ? hosted : null}
               </div>
               <div className="flex min-w-0 flex-col gap-2" data-config={client.id}>
                 <p className="font-medium text-foreground text-sm">

@@ -1,8 +1,8 @@
-/** What the redirects read of the served registry's index. */
-interface IndexItem {
+/** What the redirects and the static build read of the served registry's index. */
+export interface IndexItem {
   name: string;
   kind?: string;
-  meta?: { group?: unknown; preview?: unknown };
+  meta?: { group?: unknown; preview?: unknown; routes?: string[] };
 }
 
 /**

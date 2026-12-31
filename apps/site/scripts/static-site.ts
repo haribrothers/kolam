@@ -2,15 +2,19 @@
 // Security Policy, the Markdown copies get their public addresses, and moved pages and headers go in
 // _redirects and _headers.
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import { readdir, readFile, rename, rm, stat, writeFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { blockRedirects } from "../src/lib/block-redirects.ts";
-import { htmlRoute, inlineScripts, pagePolicy } from "../src/lib/content-security-policy.ts";
-import { movedLibraryPages, movedPlaygrounds } from "../src/lib/motion-library.ts";
+import type { IndexItem } from "../src/lib/block-redirects.ts";
+import {
+  framePolicy,
+  htmlRoute,
+  inlineScripts,
+  pagePolicy,
+} from "../src/lib/content-security-policy.ts";
 import { sandpackBundlerOrigin } from "../src/lib/playground/security.ts";
+import { siteRedirects } from "../src/lib/redirects.ts";
 import { siteEnvironmentFromEnv } from "../src/lib/release.ts";
 
 const site = fileURLToPath(new URL("..", import.meta.url));
@@ -42,14 +46,8 @@ const pages = (await readdir(out, { recursive: true })).filter(
 let longest = 0;
 for (const file of pages) {
   const html = await readFile(path.join(out, file), "utf8");
-  const route = htmlRoute(file);
-  const policy = pagePolicy(
-    { always: [], pages: { [route]: inlineScripts(html).map(sha256) }, bundlerOrigin },
-    route,
-    200,
-  )
-    // Only a header can say who may frame a page: see _headers below.
-    .replace(/; frame-ancestors [^;]*/, "");
+  const hashes = inlineScripts(html).map(sha256);
+  const policy = pagePolicy(htmlRoute(file), hashes, bundlerOrigin);
   longest = Math.max(longest, policy.length);
   const tag = `<meta http-equiv="Content-Security-Policy" content="${policy}"/>`;
   const placed = html.replace(/<head>(<meta charSet="utf-8"\/>)?/i, (head) => head + tag);
@@ -59,21 +57,13 @@ for (const file of pages) {
 
 const registry = path.join(site, "public", production ? "r" : "r-staging", "index.json");
 const { items } = JSON.parse(await readFile(registry, "utf8")) as {
-  items: { name: string; kind?: string; meta?: { group?: string; preview?: string } }[];
+  items: IndexItem[];
 };
-const moved = Object.entries(movedLibraryPages).flatMap(([from, to]) => [
-  [from, to],
-  [`${from}.md`, `${to}.md`],
-]);
-const redirects = [
-  ...moved,
-  ...Object.entries(movedPlaygrounds),
-  ...blockRedirects(items).map(({ source, destination }) => [source, destination]),
-];
+const redirects = siteRedirects(items);
 // A template's pages with a parameter, such as an order, are all its first page's file.
 const templates = items.filter((item) => item.kind === "template");
 const rewrites = templates.flatMap((item) => {
-  const routes = (item.meta as { routes?: string[] } | undefined)?.routes ?? [];
+  const routes = item.meta?.routes ?? [];
   const base = `/templates/${item.name}/preview`;
   return routes
     .filter((route) => route.includes(":"))
@@ -81,12 +71,15 @@ const rewrites = templates.flatMap((item) => {
 });
 await writeFile(
   path.join(out, "_redirects"),
-  `${[...redirects.map(([from, to]) => `${from} ${to} 308`), ...rewrites].join("\n")}\n`,
+  `${[...redirects.map(({ source, destination }) => `${source} ${destination} 308`), ...rewrites].join("\n")}\n`,
 );
 
 const headers = [
+  // Block previews run in a sandbox without an origin, so the site's fonts are open to any.
+  "/_next/static/media/*",
+  "  Access-Control-Allow-Origin: *",
   "/*",
-  "  Content-Security-Policy: frame-ancestors 'self'",
+  `  Content-Security-Policy: ${framePolicy}`,
   ...(production ? [] : ["  X-Robots-Tag: noindex"]),
   "/*.md",
   "  Content-Type: text/markdown; charset=utf-8",
@@ -95,10 +88,7 @@ const headers = [
   "/changelog/rss.xml",
   "  Content-Type: application/rss+xml; charset=utf-8",
 ];
-const own = existsSync(path.join(site, "public/_headers"))
-  ? await readFile(path.join(site, "public/_headers"), "utf8")
-  : "";
-await writeFile(path.join(out, "_headers"), `${own.trimEnd()}\n${headers.join("\n")}\n`);
+await writeFile(path.join(out, "_headers"), `${headers.join("\n")}\n`);
 
 const files = await readdir(out, { recursive: true, withFileTypes: true });
 const count = files.filter((file) => file.isFile()).length;

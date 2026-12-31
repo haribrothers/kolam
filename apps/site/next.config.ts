@@ -3,6 +3,8 @@ import { fileURLToPath } from "node:url";
 import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
+import { siteRedirects } from "./src/lib/redirects.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -41,8 +43,6 @@ function componentCount(): string {
 }
 
 const config: NextConfig = {
-  // The site is a folder of files: scripts/static-site.ts adds what the host needs beside them.
-  output: "export",
   transpilePackages: ["@internal/ui", "@internal/testing", "@internal/config"],
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },
@@ -54,7 +54,39 @@ const config: NextConfig = {
   },
 };
 
+/** What the host reads from _redirects and _headers, and the Markdown copies' addresses, for `next dev`. */
+const development: NextConfig = {
+  async redirects() {
+    return siteRedirects(registryItems() ?? []);
+  },
+  async rewrites() {
+    const pages = ["effects", "backgrounds", "interactions", "motion"];
+    return [
+      { source: "/docs.md", destination: "/llms.mdx/docs/index.md" },
+      { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*.md" },
+      ...pages.map((page) => ({
+        source: `/${page}/:name.md`,
+        destination: `/llms.mdx/${page}/:name`,
+      })),
+    ];
+  },
+  async headers() {
+    // Block previews run in a sandbox without an origin, so the site's fonts are open to any.
+    return [
+      {
+        source: "/_next/static/media/:path*",
+        headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
+      },
+    ];
+  },
+};
+
 // The collections are declared with the macro API in src/lib/source.ts.
 const withMDX = createMDX();
 
-export default withMDX(config);
+// The built site is a folder of files, and scripts/static-site.ts adds what the host needs to them.
+export default (phase: string) =>
+  withMDX({
+    ...config,
+    ...(phase === PHASE_DEVELOPMENT_SERVER ? development : { output: "export" }),
+  });

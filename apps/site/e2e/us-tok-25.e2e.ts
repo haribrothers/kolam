@@ -1,4 +1,5 @@
 import { headerLinks, headerNav } from "../src/lib/site-nav";
+import { pagePolicy } from "./support/policy";
 import { expect, type Page, type Request, test } from "./support/test";
 
 // Browse mode on the Type page: off on every visit, previews from Google only while it is on,
@@ -107,11 +108,11 @@ test.describe("US-TOK-25 browse all Google Fonts on the Type page", () => {
   });
 
   test("gives only /type a policy that allows Google's font origins", async ({ request }) => {
-    const type = (await request.get("/type")).headers()["content-security-policy"] ?? "";
+    const type = pagePolicy(await (await request.get("/type")).text());
     expect(type).toContain("style-src 'self' 'unsafe-inline' https://fonts.googleapis.com");
     expect(type).toContain("font-src 'self' data: https://fonts.gstatic.com");
     for (const path of ["/", "/looks", "/docs/typography"]) {
-      const policy = (await request.get(path)).headers()["content-security-policy"] ?? "";
+      const policy = pagePolicy(await (await request.get(path)).text());
       expect(policy, path).not.toMatch(/fonts\.(googleapis|gstatic)\.com/);
     }
   });

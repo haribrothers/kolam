@@ -11,6 +11,18 @@ export function pick<T extends string>(
     : fallback;
 }
 
+/** An app shell's cookie, once it was left collapsed. */
+const collapsedCookie = /(?:^|; )kolam-sidebar-state=collapsed(?:;|$)/;
+
+/** Whether an app shell was left collapsed. A frame without an origin has no cookies to read. */
+export function sidebarCollapsed(): boolean {
+  try {
+    return collapsedCookie.test(document.cookie);
+  } catch {
+    return false;
+  }
+}
+
 /** Set on <html> while the built page still shows its defaults and the address asks for others. */
 export const previewPending = "data-preview-pending";
 
@@ -19,6 +31,6 @@ export const previewPending = "data-preview-pending";
  * and keeps the built defaults hidden until the page has drawn what was asked, or a sidebar that was
  * left collapsed. A frame without an origin has no cookies to read, and stops there.
  */
-export const previewScript = `try{var q=new URLSearchParams(location.search);var h=document.documentElement,t=q.get("theme");if(location.search||/kolam-sidebar-state=collapsed/.test(document.cookie))h.setAttribute("${previewPending}","");if(location.search){h.setAttribute("data-mode",q.get("mode")==="dark"&&t!=="high-contrast"?"dark":"light");if(t&&t!=="kolam")h.setAttribute("data-theme",t);if(q.get("dir")==="rtl")h.setAttribute("dir","rtl")}}catch(e){}`;
+export const previewScript = `try{var q=new URLSearchParams(location.search);var h=document.documentElement,t=q.get("theme");if(location.search||${collapsedCookie}.test(document.cookie))h.setAttribute("${previewPending}","");if(location.search){h.setAttribute("data-mode",q.get("mode")==="dark"&&t!=="high-contrast"?"dark":"light");if(t&&t!=="kolam")h.setAttribute("data-theme",t);if(q.get("dir")==="rtl")h.setAttribute("dir","rtl")}}catch(e){}`;
 
 export const previewPendingCss = `[${previewPending}] body{visibility:hidden}`;

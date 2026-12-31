@@ -3,6 +3,7 @@ import { readdir } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { htmlRoute, inlineScripts } from "../src/lib/content-security-policy";
 import { openPlayground, previewShows } from "./support/playground";
+import { pagePolicy } from "./support/policy";
 import { expect, type Page, test } from "./support/test";
 
 // Every page of the static build, and previews whose address asks for more than the defaults.
@@ -16,12 +17,6 @@ const withOptions = [
   "/preview/themes?primitives=radix",
   "/preview/hero-01?mode=dark",
 ];
-/** The policy a page carries, in the tag before its first script. */
-const pagePolicy = (html: string) =>
-  /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(
-    html.slice(0, html.indexOf("<script")),
-  )?.[1] ?? "";
-
 const sha256 = (text: string) => `sha256-${createHash("sha256").update(text).digest("base64")}`;
 const scriptSources = (policy: string) =>
   /(?:^|; )script-src ([^;]*)/.exec(policy)?.[1]?.split(" ") ?? [];
