@@ -1,7 +1,7 @@
 {
   "name": "colour-flow-text",
   "kind": "component",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "status": "preview",
   "title": "Colour flow text",
   "summary": "A headline filled with three theme colours that drift slowly through its letters, as a gradient or as soft pools, or with an image showing through them.",

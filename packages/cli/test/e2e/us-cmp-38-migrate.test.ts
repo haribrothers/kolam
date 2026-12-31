@@ -58,4 +58,27 @@ describe("kolam migrate primitives", () => {
     );
     expect((await readJson(path.join(dir, "kolam.json"))).primitives).toBeUndefined();
   });
+
+  it("names the project's own files that pass render, not Kolam's", async () => {
+    const server = await registry([
+      both("select"),
+      {
+        name: "hero",
+        files: { "registry/ui/hero.tsx": "export const hero = <Button render={<a />} />;\n" },
+      },
+    ]);
+    const dir = await project("next-app");
+    await writeFile(
+      path.join(dir, "kolam.json"),
+      JSON.stringify({ tailwind: { css: "src/app/globals.css" } }),
+    );
+    const env = { KOLAM_REGISTRY_URL: server.url };
+    await kolam(["add", "select", "hero"], { cwd: dir, env });
+    const own = "src/app/own.tsx";
+    await writeFile(path.join(dir, own), "export const own = <DialogTrigger render={<a />} />;\n");
+
+    const run = await kolam(["migrate", "primitives", "--to", "radix"], { cwd: dir, env });
+    expect(run.stdout).toContain(`change them by hand: ${own}`);
+    expect(run.stdout).not.toContain("hero.tsx");
+  });
 });

@@ -164,7 +164,7 @@ describe("US-MOT-72 DawnGlow", () => {
   it("bands: drift slowly in theme colours, still with reduced motion (US-MOT-26)", () => {
     const { unmount } = render(<DawnGlow shape="bands" data-testid="box" />);
     expect(light()?.firstElementChild?.firstElementChild).toHaveClass(
-      "[animation-duration:calc(var(--duration-ambient)/var(--k-speed))]",
+      "[animation-duration:calc(var(--duration-ambient,calc(var(--duration-trace)*10))/var(--k-speed))]",
     );
     unmount();
     systemReduces(true);

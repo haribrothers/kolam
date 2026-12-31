@@ -31,6 +31,7 @@ import { describeFonts, findFont, parseFontSpec } from "../project/font-spec";
 import { missingFontNote, projectPackages, unknownFontNote } from "../project/fonts";
 import { fontLookup } from "../project/google-fonts";
 import { addCommand, installPackages } from "../project/package-manager";
+import { addThemeSettings } from "../project/theme-settings";
 import { refreshLookBlock, setLook } from "./look";
 
 /** The theme id of a project whose theme was set with `kolam theme set`. */
@@ -180,6 +181,27 @@ function expectedBlock(themeId: string, raw: Record<string, unknown>): string | 
 }
 
 /**
+ * The project's CSS with the settings its theme block lacks because an older Kolam wrote it, and
+ * their names. Everything in the block stays, edits included. A theme Kolam can't rebuild, or a CSS
+ * file with no theme block, has nothing to add.
+ */
+export function withNewThemeSettings(
+  css: string,
+  raw: Record<string, unknown>,
+): { css: string; added: string[] } {
+  const current = findThemeBlock(css);
+  const expected = current && expectedBlock(current.theme, raw);
+  if (!current || !expected) return { css, added: [] };
+  const text = css.slice(current.start, current.end).replace(/\r\n/g, "\n");
+  const { block, added } = addThemeSettings(text, expected);
+  if (added.length === 0) return { css, added };
+  return {
+    css: `${css.slice(0, current.start)}${withEol(block, css)}${css.slice(current.end)}`,
+    added,
+  };
+}
+
+/**
  * Replaces the project's theme block (or adds one after Tailwind's import) with the block of a
  * built-in theme or a generated file, after a yes when the current block has hand edits; then
  * updates kolam.json, installs the new fonts that are missing and names the ones no longer used.
@@ -227,8 +249,10 @@ async function writeThemeBlock(
   );
   let next: string;
   if (current) {
-    const text = css.slice(current.start, current.end).replace(/\r\n/g, "\n");
+    const written = css.slice(current.start, current.end).replace(/\r\n/g, "\n");
     const expected = expectedBlock(current.theme, raw);
+    // Settings that are only missing because an older Kolam wrote the block aren't edits.
+    const text = expected === null ? written : addThemeSettings(written, expected).block;
     if (expected !== null && text !== expected) {
       const message = `The ${current.theme} theme block has local changes.`;
       if (ctx.options.yes || !ctx.interactive) {

@@ -103,7 +103,15 @@ export async function migratePrimitives(ctx: Context, options: MigrateOptions): 
     );
     out.line(`Updated kolam.json → "primitives": "${to}"`);
     const pattern = to === "radix" ? /\brender=\{/ : /\basChild\b/;
-    const sites = await callSites(cwd, pattern);
+    // Kolam's own files are written for both, so only the project's and the edited ones count.
+    const own = new Set<string>();
+    for (const { files } of Object.values((await readLock(cwd)).items)) {
+      for (const [file, hash] of Object.entries(files)) {
+        const content = await readFile(path.join(cwd, file)).catch(() => null);
+        if (content && integrity(content) === hash) own.add(file);
+      }
+    }
+    const sites = (await callSites(cwd, pattern)).filter((file) => !own.has(file));
     if (sites.length > 0) {
       out.warn(
         `These files pass ${to === "radix" ? "render" : "asChild"}, which ${name} spells ${to === "radix" ? "asChild" : "render"}; change them by hand: ${sites.join(", ")}`,

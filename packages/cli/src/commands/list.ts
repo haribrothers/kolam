@@ -2,9 +2,11 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { integrity } from "@kolamui/registry";
 import { kolamLock } from "@kolamui/schema";
+import semver from "semver";
 import type { Context } from "../context";
 import { lockFile, requireConfig } from "../project/config";
 import { fetchIndex, registriesOf } from "../registry-index";
+import { skillItemName } from "./skill";
 
 /** `kolam list`: what is installed, with versions, sources, local edits and newer versions. */
 export async function list(ctx: Context): Promise<unknown> {
@@ -46,12 +48,19 @@ export async function list(ctx: Context): Promise<unknown> {
         missing = true;
       }
     }
-    const newer = latest.get(id);
+    // The agent skill comes with the CLI, not from the registry, and has its version.
+    const newer = id === skillItemName ? undefined : latest.get(id);
     const parts = [`${id} ${locked.version}`, locked.registry, locked.status ?? "stable"];
     if (missing) parts.push("missing");
     else if (edited) parts.push(out.json ? "edited" : out.bold("edited"));
     let line = parts.join(" · ");
-    if (newer && newer !== locked.version) line += ` → ${newer} available`;
+    if (
+      newer &&
+      semver.valid(newer) &&
+      semver.valid(locked.version) &&
+      semver.gt(newer, locked.version)
+    )
+      line += ` → ${newer} available`;
     if (!out.json) out.line(line);
     if (missing && !out.json)
       out.warn(`A file of ${id} is missing. Put it back with npx kolamui add ${id}`);

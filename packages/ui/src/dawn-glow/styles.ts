@@ -31,7 +31,7 @@ export const glowStart = (seed: number): number => ((((seed - 108) * 0.618) % 1)
 
 const moving = [
   "absolute inset-y-0 w-[calc(200cqw+100cqw*var(--k-scale))]",
-  "[animation-duration:calc(var(--duration-ambient)/var(--k-speed))] [animation-timing-function:linear] [animation-iteration-count:infinite]",
+  "[animation-duration:calc(var(--duration-ambient,calc(var(--duration-trace)*10))/var(--k-speed))] [animation-timing-function:linear] [animation-iteration-count:infinite]",
   "group-data-paused/glow:[animation-play-state:paused]",
   "group-data-still/glow:animate-none motion-reduce:animate-none",
 ];
