@@ -3,6 +3,7 @@ import { expect, test } from "./support/test";
 const sections = [
   "How Kolam knows what you changed",
   "Updates that merge on their own",
+  "Your theme block",
   "Conflicts and the merge view",
   "Without a terminal UI",
   "Backups and restore",
