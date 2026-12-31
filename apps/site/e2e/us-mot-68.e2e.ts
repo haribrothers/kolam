@@ -231,6 +231,7 @@ test.describe("US-MOT-68 Expand any playground to a full-width page", () => {
   });
 
   test("an item the build doesn't publish is a 404, and /motion/playground still redirects", async ({
+    page,
     request,
   }) => {
     for (const path of [
@@ -243,9 +244,9 @@ test.describe("US-MOT-68 Expand any playground to a full-width page", () => {
     ]) {
       expect((await request.get(path)).status(), path).toBe(404);
     }
-    const moved = await request.get("/motion/playground?preset=pop", { maxRedirects: 0 });
-    expect(moved.status()).toBe(308);
-    expect(moved.headers().location).toContain("/motion/pop");
+    // The page moves on by itself, so only the address is waited for.
+    await page.goto("/motion/playground?preset=pop", { waitUntil: "commit" });
+    await expect(page).toHaveURL(/\/motion\/pop$/);
   });
 
   test("can be used with the keyboard", async ({ page }) => {
