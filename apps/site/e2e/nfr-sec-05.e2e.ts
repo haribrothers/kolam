@@ -1,23 +1,26 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
-import { inlineScripts, type PagePolicies } from "../src/lib/content-security-policy";
+import { readdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { htmlRoute, inlineScripts } from "../src/lib/content-security-policy";
 import { openPlayground, previewShows } from "./support/playground";
 import { expect, type Page, test } from "./support/test";
 
-// Every page the build prerendered, as the Worker's policy lists them, plus the pages Next.js
-// renders on request.
-const policies = JSON.parse(
-  await readFile(new URL("../.open-next/content-security-policy.json", import.meta.url), "utf8"),
-) as PagePolicies;
-const prerendered = Object.keys(policies.pages).filter((route) => !route.startsWith("/_"));
-const onRequest = [
-  "/preview/button",
+// Every page of the static build, and previews whose address asks for more than the defaults.
+const out = fileURLToPath(new URL("../out", import.meta.url));
+const built = (await readdir(out, { recursive: true }))
+  .filter((file) => file.endsWith(".html") && !/^(404|_not-found)\.html$/.test(file))
+  .map(htmlRoute);
+const withOptions = [
   "/preview/button?view=states",
   "/preview/dialog?example=all-variants",
-  "/preview/themes",
-  "/preview/hero-01",
-  "/preview/data-table-01",
+  "/preview/themes?primitives=radix",
+  "/preview/hero-01?mode=dark",
 ];
+/** The policy a page carries, in the tag before its first script. */
+const pagePolicy = (html: string) =>
+  /<meta http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(
+    html.slice(0, html.indexOf("<script")),
+  )?.[1] ?? "";
 
 const sha256 = (text: string) => `sha256-${createHash("sha256").update(text).digest("base64")}`;
 const scriptSources = (policy: string) =>
@@ -45,42 +48,21 @@ test.describe("NFR-SEC-05 Content Security Policy on the site", () => {
     request,
   }) => {
     test.setTimeout(300_000);
-    for (const route of [...prerendered, ...onRequest, "/no-such-page"]) {
+    for (const route of [...built, "/no-such-page"]) {
       const response = await request.get(route);
-      const policy = response.headers()["content-security-policy"] ?? "";
+      expect(response.headers()["content-security-policy"], route).toBe("frame-ancestors 'self'");
+      const html = await response.text();
+      const policy = pagePolicy(html);
       const allowed = scriptSources(policy);
       expect(allowed, route).not.toContain("'unsafe-inline'");
       expect(allowed, route).not.toContain("'unsafe-eval'");
       expect(policy, route).toContain("object-src 'none'");
-      const html = await response.text();
-      const nonce = allowed.find((source) => source.startsWith("'nonce-"))?.slice(7, -1);
-      // A prerendered page runs by its hashes alone; others may also use the request's nonce.
-      expect(nonce === undefined, route).toBe(prerendered.includes(route));
-      for (const script of inlineScripts(html)) {
-        const tag = html
-          .slice(0, html.indexOf(`>${script}</script>`))
-          .split("<script")
-          .pop();
-        const carriesNonce = nonce !== undefined && (tag ?? "").includes(`nonce="${nonce}"`);
-        const listed = allowed.includes(`'${sha256(script)}'`);
-        expect(listed || carriesNonce, `${route}: ${script.slice(0, 60)}`).toBe(true);
-      }
+      const own = new Set(inlineScripts(html).map((script) => `'${sha256(script)}'`));
+      expect(new Set(allowed.filter((source) => source !== "'self'")), route).toEqual(own);
     }
   });
 
-  test("each response gets its own nonce", async ({ request }) => {
-    const first = (await request.get("/preview/button")).headers()["content-security-policy"];
-    const second = (await request.get("/preview/button")).headers()["content-security-policy"];
-    expect(first).toMatch(/'nonce-[^']+'/);
-    expect(first).not.toBe(second);
-  });
-
-  test("files and the registry are served without a page policy", async ({ request }) => {
-    const index = await request.get("/r/index.json");
-    expect(index.headers()["content-security-policy"]).toBeUndefined();
-  });
-
-  const pages = [...prerendered, ...onRequest];
+  const pages = [...built, ...withOptions];
   const batches = Array.from({ length: Math.ceil(pages.length / 12) }, (_, index) =>
     pages.slice(index * 12, index * 12 + 12),
   );

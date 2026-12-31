@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { createContext, useContext, useEffect, useMemo } from "react";
 import {
   createPath,
@@ -24,11 +24,11 @@ const Pages = ({ routes }: { routes: RouteObject[] }) => useRoutes(routes);
 
 /**
  * Runs a template's own route objects inside the site: React Router picks the page and reads its
- * parameters, and Next.js keeps the address, so links, back and reload work as in the installed app.
+ * parameters, and Next.js follows the address, so links, back and reload work as in the installed
+ * app. The page itself never changes, so moving on asks the site for nothing.
  */
 export function TemplateRoutes({ routes }: { routes: RouteObject[] }) {
   const base = useContext(TemplateBase);
-  const router = useRouter();
   const pathname = usePathname();
   const search = useSearchParams().toString();
   // biome-ignore lint/correctness/useExhaustiveDependencies: each new address has used it up
@@ -42,15 +42,15 @@ export function TemplateRoutes({ routes }: { routes: RouteObject[] }) {
       createHref: href,
       push: (to) => {
         reached = NavigationType.Push;
-        router.push(href(to));
+        window.history.pushState(null, "", href(to));
       },
       replace: (to) => {
         reached = NavigationType.Replace;
-        router.replace(href(to));
+        window.history.replaceState(null, "", href(to));
       },
       go: (delta) => window.history.go(delta),
     };
-  }, [router]);
+  }, []);
   return (
     <Router
       basename={base}

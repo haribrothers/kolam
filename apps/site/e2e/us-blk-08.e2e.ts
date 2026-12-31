@@ -44,7 +44,10 @@ test.describe("US-BLK-08 Read and copy a block's code", () => {
       )
       .toBeGreaterThan(3);
     await file(page, "sample-data.ts").click();
-    await expect(pre(page)).toContainText("export const lumen");
+    // The file left behind may stay a moment while it fades out.
+    await expect(
+      page.getByRole("tabpanel", { name: "sample-data.ts" }).locator("pre"),
+    ).toContainText("export const lumen");
   });
 
   test("copies the open file and says Copied for 2 s", async ({ page, context }) => {

@@ -2,7 +2,9 @@
 
 import { ThemeDemo } from "@internal/testing/theme-demo";
 import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
-import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { previewPending } from "@/lib/preview-address";
 
 const tiles = [
   { name: "Kolam", label: "kolam", theme: undefined, mode: "light" },
@@ -14,10 +16,11 @@ const tiles = [
 ] as const;
 
 /** A 3 × 2 grid: each tile names its theme and id and renders the same block in it. */
-export function ThemesShowcase({ primitives }: { primitives: Primitives }) {
+function Showcase({ primitives }: { primitives: Primitives }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    document.documentElement.removeAttribute(previewPending);
     document.documentElement.setAttribute("data-mode", "light");
     document.documentElement.removeAttribute("data-theme");
     setReady(true);
@@ -54,5 +57,19 @@ export function ThemesShowcase({ primitives }: { primitives: Primitives }) {
         </div>
       </PrimitivesProvider>
     </main>
+  );
+}
+
+function FromAddress() {
+  return (
+    <Showcase primitives={useSearchParams().get("primitives") === "radix" ? "radix" : "base-ui"} />
+  );
+}
+
+export function ThemesShowcase() {
+  return (
+    <Suspense fallback={<Showcase primitives="base-ui" />}>
+      <FromAddress />
+    </Suspense>
   );
 }

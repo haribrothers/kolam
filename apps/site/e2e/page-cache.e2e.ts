@@ -10,8 +10,8 @@ test.describe("stored pages", () => {
     });
 
   test("the pages' data for moving between them is asked for again too", async ({ request }) => {
-    const data = await request.get("/blocks", { headers: { RSC: "1" } });
-    expect(data.headers()["content-type"]).toContain("text/x-component");
+    const data = await request.get("/blocks.txt");
+    expect(data.headers()["content-type"]).toContain("text/plain");
     expect(data.headers()["cache-control"]).toBe("public, max-age=0, must-revalidate");
   });
 });

@@ -3,8 +3,6 @@ import { fileURLToPath } from "node:url";
 import { phaseContextFromEnv } from "@internal/config/flags";
 import { createMDX } from "fumadocs-mdx/next";
 import type { NextConfig } from "next";
-import { blockRedirects } from "./src/lib/block-redirects.ts";
-import { movedLibraryPages, movedPlaygrounds } from "./src/lib/motion-library.ts";
 import { siteEnvironmentFromEnv } from "./src/lib/release.ts";
 
 const repoRoot = fileURLToPath(new URL("../../", import.meta.url));
@@ -43,6 +41,8 @@ function componentCount(): string {
 }
 
 const config: NextConfig = {
+  // The site is a folder of files: scripts/static-site.ts adds what the host needs beside them.
+  output: "export",
   transpilePackages: ["@internal/ui", "@internal/testing", "@internal/config"],
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },
@@ -51,44 +51,6 @@ const config: NextConfig = {
     KOLAM_SITE_ENV: siteEnvironment,
     KOLAM_SHIPPED_PHASE: String(shippedPhase),
     KOLAM_COMPONENT_COUNT: componentCount(),
-  },
-  async redirects() {
-    // Pages that moved or took a new name, and their Markdown copies. The query string is kept.
-    const moved = Object.entries(movedLibraryPages).flatMap(([source, destination]) => [
-      { source, destination, permanent: true },
-      { source: `${source}.md`, destination: `${destination}.md`, permanent: true },
-    ]);
-    const playgrounds = Object.entries(movedPlaygrounds).map(([source, destination]) => ({
-      source,
-      destination,
-      permanent: true,
-    }));
-    return [...moved, ...playgrounds, ...blockRedirects(registryItems() ?? [])];
-  },
-  async rewrites() {
-    // Every docs page as Markdown: /docs.md and /docs/<slug>.md, every effect, background and
-    // interaction page as /effects/<name>.md and so on, and every preset page as
-    // /motion/<preset>.md.
-    return [
-      { source: "/docs.md", destination: "/llms.mdx/docs" },
-      { source: "/docs/:path*.md", destination: "/llms.mdx/docs/:path*" },
-      { source: "/effects/:name.md", destination: "/llms.mdx/effects/:name" },
-      { source: "/backgrounds/:name.md", destination: "/llms.mdx/backgrounds/:name" },
-      { source: "/interactions/:name.md", destination: "/llms.mdx/interactions/:name" },
-      { source: "/motion/:preset.md", destination: "/llms.mdx/motion/:preset" },
-    ];
-  },
-  async headers() {
-    // Block previews run in a sandbox without an origin, so the site's fonts are open to any.
-    // Deployed, public/_headers does the same for the files the Worker never sees.
-    const fonts = {
-      source: "/_next/static/media/:path*",
-      headers: [{ key: "Access-Control-Allow-Origin", value: "*" }],
-    };
-    // Staging is never indexed by search engines. The Worker in front of the site adds each
-    // page's Content Security Policy.
-    if (siteEnvironment !== "staging") return [fonts];
-    return [fonts, { source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] }];
   },
 };
 

@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // The public site as files only: no Worker runs, so no request can go over a limit.
+  "name": "kolam-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "out",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

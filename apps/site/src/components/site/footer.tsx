@@ -20,6 +20,14 @@ function FooterLink({ link }: { link: NavLink }) {
       </a>
     );
   }
+  if (/\.\w+$/.test(link.href)) {
+    // A file such as llms.txt isn't a page, so there is nothing to load ahead of the click.
+    return (
+      <a href={link.href} className={chromeLink}>
+        {link.label}
+      </a>
+    );
+  }
   return (
     <Link href={link.href} className={chromeLink}>
       {link.label}
