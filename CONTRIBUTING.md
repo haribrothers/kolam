@@ -47,6 +47,7 @@ Packages never import from `apps/`, nothing imports `packages/blocks`, and the C
 - Nothing is committed to `main`; every change lands by pull request, and CI must pass.
 - Add a changeset (`pnpm changeset`) with every user-visible change to a published package; CI fails a pull request without one.
 - Every merge to `main` publishes a canary (`npx kolamui@canary`). Stable releases happen when the "Version packages" pull request is merged. Only the release workflow publishes; nobody publishes by hand.
+- The site's changelog is written by hand. Before a stable release, add `apps/site/content/changelog/<version>.mdx` with what changed for the people who use Kolam.
 
 ## Item versions
 
