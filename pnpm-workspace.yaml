@@ -123,3 +123,8 @@ onlyBuiltDependencies:
   - "@tailwindcss/oxide"
   - unrs-resolver
   - workerd
+
+# The local test server and the speed checks ask for a ws with known security problems. Remove this
+# once wrangler asks for 8.23.4 or later itself.
+overrides:
+  "ws@>=8.0.0 <8.23.4": ^8.23.4
