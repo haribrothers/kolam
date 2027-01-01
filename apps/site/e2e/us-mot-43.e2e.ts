@@ -173,8 +173,18 @@ test.describe("US-MOT-43 items hold a still frame with reduced motion", () => {
           .toBeLessThanOrEqual(framesOfPage(group[index], beats));
       }
       const after = await pictures();
+      let settled: readonly [typeof before, typeof before] | undefined;
       for (const [index, { name, frame }] of opened.frames.entries()) {
-        const changed = await changedPixels(page, before[index], after[index]);
+        let changed = await changedPixels(page, before[index], after[index]);
+        if (changed > 0) {
+          // The browser may redraw a scaled picture sharper, once. What moves is different again.
+          settled ??= await (async () => {
+            const first = await pictures();
+            await page.waitForTimeout(300);
+            return [first, await pictures()] as const;
+          })();
+          changed = await changedPixels(page, settled[0][index], settled[1][index]);
+        }
         expect.soft(changed, `${name}: pixels that changed`).toBe(0);
         // The still frame shows the item, not an empty box.
         const shown = await frame.locator("main").first().innerHTML();

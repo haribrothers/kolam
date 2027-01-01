@@ -5,13 +5,7 @@ import { readInitOutputs } from "@/lib/generated-data";
 import { initRun } from "@/lib/init-run";
 import { itemTypes } from "@/lib/item-types";
 import { exampleLines } from "@/lib/kolam-json-doc";
-import {
-  clientConfig,
-  hostedEndpoint,
-  quickestLines,
-  readOnlyFlag,
-  skillTeaches,
-} from "@/lib/mcp-clients";
+import { clientConfig, quickestLines, readOnlyFlag, skillTeaches } from "@/lib/mcp-clients";
 import { buildSample, sampleManifest } from "@/lib/publish-sample";
 import { starterNotes } from "@/lib/starter-notes";
 import { initPrompts } from "./init-replay";
@@ -191,7 +185,7 @@ function McpClients() {
       return `### ${client.label}\n\nQuickest:\n\n${quickest}${quick.note}\n\nOr add it yourself to \`${config.where}\`:\n\n${fence(config.text, config.json ? "json" : "text")}`;
     })
     .join("");
-  return `${clients}For tools that only connect over HTTP, use the hosted endpoint ${hostedEndpoint}. Read-only without a token.\n\nRead-only mode: add \`${readOnlyFlag}\` after \`mcp\` to start the server without the tools that write files.\n\n`;
+  return `${clients}Read-only mode: add \`${readOnlyFlag}\` after \`mcp\` to start the server without the tools that write files.\n\n`;
 }
 
 function McpTools() {

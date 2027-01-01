@@ -1,7 +1,7 @@
 /**
  * The staging registry is password protected: every request under /r-staging needs
  * `Authorization: Bearer <KOLAM_REGISTRY_TOKEN>`. With no token configured it stays closed.
- * Runs in the Worker in front of the site, before any file is served.
+ * Runs in staging's Worker, before any file of it is served.
  */
 
 export const stagingRegistryPath = "/r-staging";

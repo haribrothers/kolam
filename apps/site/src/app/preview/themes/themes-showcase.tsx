@@ -3,6 +3,8 @@
 import { ThemeDemo } from "@internal/testing/theme-demo";
 import { type Primitives, PrimitivesProvider } from "@internal/ui/primitives";
 import { useEffect, useState } from "react";
+import { FromAddress } from "@/components/preview/from-address";
+import { pick } from "@/lib/preview-address";
 
 const tiles = [
   { name: "Kolam", label: "kolam", theme: undefined, mode: "light" },
@@ -14,7 +16,7 @@ const tiles = [
 ] as const;
 
 /** A 3 × 2 grid: each tile names its theme and id and renders the same block in it. */
-export function ThemesShowcase({ primitives }: { primitives: Primitives }) {
+function Showcase({ primitives }: { primitives: Primitives }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -54,5 +56,15 @@ export function ThemesShowcase({ primitives }: { primitives: Primitives }) {
         </div>
       </PrimitivesProvider>
     </main>
+  );
+}
+
+export function ThemesShowcase() {
+  return (
+    <FromAddress
+      draw={(search) => (
+        <Showcase primitives={pick(search.get("primitives"), ["base-ui", "radix"], "base-ui")} />
+      )}
+    />
   );
 }

@@ -1,6 +1,6 @@
 # Deploys the site to staging (staging.kolamui.com) after CI passes on main, or when started by
 # hand. The Cloudflare API token lives in the `staging` environment, which only main can use.
-# The Worker keeps its own KOLAM_REGISTRY_TOKEN secret across deploys; this job never sets it.
+# Its Worker keeps its own KOLAM_REGISTRY_TOKEN secret across deploys; this job never sets it.
 name: Deploy staging
 
 on:
@@ -52,6 +52,6 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         # Lists secret names only. Without the token, /r-staging stays closed to the CLI.
         run: |
-          if ! pnpm exec wrangler secret list | grep -q '"KOLAM_REGISTRY_TOKEN"'; then
+          if ! pnpm exec wrangler secret list --env staging | grep -q '"KOLAM_REGISTRY_TOKEN"'; then
             echo "::warning::kolam-site-staging has no KOLAM_REGISTRY_TOKEN secret, so the staging registry refuses every request."
           fi

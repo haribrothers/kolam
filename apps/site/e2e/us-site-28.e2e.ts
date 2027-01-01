@@ -35,8 +35,9 @@ test.describe("US-SITE-28 Submit a site for the showcase", () => {
       await page.goto(path);
       await expect(page.getByRole("main").locator("form, input, textarea, select")).toHaveCount(0);
     }
+    // The site is only files, so it takes nothing in.
     for (const path of ["/api/showcase", "/showcase/submit"]) {
-      expect((await request.post(path, { data: { name: "x" } })).status()).toBe(404);
+      expect((await request.post(path, { data: { name: "x" } })).status()).toBe(405);
     }
   });
 

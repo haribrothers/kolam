@@ -355,18 +355,18 @@ test.describe("US-MOT-07 Tune a preset on its own page", () => {
     await expect.poll(() => query(page)).toBe("");
   });
 
-  test("the old playground address redirects to the preset's page", async ({ page, request }) => {
+  test("the old playground address leads to the preset's page", async ({ page }) => {
     const moves: [string, string][] = [
       ["/motion/playground?preset=pop", "/motion/pop"],
       ["/motion/playground", "/motion/fade-up"],
       ["/motion/playground?preset=warp", "/motion/fade-up"],
     ];
     for (const [from, to] of moves) {
-      const response = await request.get(from, { maxRedirects: 0 });
-      expect(response.status(), from).toBe(308);
-      expect(new URL(response.headers().location ?? "", "http://x").pathname, from).toBe(to);
+      // The page moves on by itself, so only the address is waited for.
+      await page.goto(from, { waitUntil: "commit" });
+      await expect(page, from).toHaveURL(new RegExp(`${to}$`));
     }
-    await page.goto("/motion/playground?preset=wiggle");
+    await page.goto("/motion/playground?preset=wiggle", { waitUntil: "commit" });
     await expect(page).toHaveURL(/\/motion\/wiggle$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("wiggle");
   });

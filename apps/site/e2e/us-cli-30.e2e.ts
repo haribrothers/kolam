@@ -49,16 +49,10 @@ test.describe("US-CLI-30 Explain MCP setup per client on the docs page", () => {
     }
   });
 
-  test("Other shows the generic command and the hosted endpoint", async ({ page }) => {
+  test("Other shows the generic command", async ({ page }) => {
     const other = reference.aiTools.find((tool) => tool.id === "other");
     await tabs(page).getByRole("tab", { name: other?.label, exact: true }).click();
     await expect(panel(page)).toContainText("npx -y kolamui mcp");
-    await expect(panel(page)).toContainText("https://kolamui.com/mcp");
-    await expect(panel(page)).toContainText("Read-only without a token.");
-    await expect(panel(page).getByRole("link", { name: "More about it" })).toHaveAttribute(
-      "href",
-      "#hosted-endpoint",
-    );
   });
 
   test("read-only mode changes the snippets and dims the tools that write", async ({ page }) => {

@@ -79,7 +79,7 @@ export interface SearchProviderProps {
 const client = staticClient({ from: "/api/search", search: searchParams });
 let entriesRequest: Promise<SearchEntry[]> | undefined;
 function loadEntries(): Promise<SearchEntry[]> {
-  entriesRequest ??= fetch("/api/search/entries")
+  entriesRequest ??= fetch("/api/search-entries")
     .then((response) => response.json() as Promise<{ entries: SearchEntry[] }>)
     .then(({ entries }) => entries)
     .catch((error: unknown) => {

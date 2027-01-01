@@ -54,22 +54,20 @@ test.describe("US-BLK-30 Collapsible app sidebar", () => {
     await expect(tooltip).toHaveText("Expand");
   });
 
-  test("comes back collapsed from the server after a reload, with no flash", async ({ page }) => {
+  test("comes back collapsed after a reload, with no flash", async ({ page }) => {
     const block = await openBlock(page, "sidebar-02");
     await block.getByRole("button", { name: "Collapse" }).click();
     expect((await page.context().cookies()).map(({ name, value }) => [name, value])).toContainEqual(
       ["kolam-sidebar-state", "collapsed"],
     );
-    // The HTML itself is collapsed, before any script runs.
-    const html = await (await page.request.get("/preview/sidebar-02")).text();
-    expect(html).toContain('data-slot="sidebar" data-state="collapsed"');
-    // Every width the sidebar has from the first paint on.
+    // Every width the sidebar is seen at from the first paint on.
     await page.addInitScript(() => {
       const seen: number[] = [];
       Object.assign(window, { seen });
       const look = () => {
         const found = document.querySelector("[data-slot=sidebar]");
-        if (found) seen.push(found.getBoundingClientRect().width);
+        if (found?.checkVisibility({ visibilityProperty: true }))
+          seen.push(found.getBoundingClientRect().width);
         requestAnimationFrame(look);
       };
       look();

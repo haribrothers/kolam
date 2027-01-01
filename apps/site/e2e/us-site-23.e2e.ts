@@ -65,6 +65,7 @@ test.describe("US-SITE-23 Follow releases by RSS", () => {
       await expect(main).not.toContainText(/email/i);
     }
     const response = await request.post("/api/release-emails", { data: { email: "a@b.example" } });
-    expect(response.status()).toBe(404);
+    // The site is only files, so it takes nothing in.
+    expect(response.status()).toBe(405);
   });
 });

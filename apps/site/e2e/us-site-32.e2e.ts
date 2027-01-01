@@ -14,7 +14,7 @@ test.describe("US-SITE-32 Preview badges and unreleased pages", () => {
     expect(response?.headers()["x-robots-tag"]).toBe("noindex");
     const llms = await (await request.get("/llms.txt")).text();
     expect(llms).toContain("[Installation](https://staging.kolamui.com/docs/installation.md)");
-    const { entries } = await (await request.get("/api/search/entries")).json();
+    const { entries } = await (await request.get("/api/search-entries")).json();
     expect(entries.map((entry: { url: string }) => entry.url)).toContain("/docs/installation");
   });
 

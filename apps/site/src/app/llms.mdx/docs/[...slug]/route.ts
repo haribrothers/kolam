@@ -8,26 +8,28 @@ import {
 } from "@/lib/llms-content";
 import { source } from "@/lib/source";
 
-// `/docs/<slug>.md` is rewritten here (next.config.ts). Every page's Markdown is built ahead of
-// time; any other path is a 404.
+// Every page's Markdown, built ahead of time. Its file ends in .md, since a file and a folder can't
+// share a name, and scripts/static-site.ts moves it to `/docs/<slug>.md`.
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export async function generateStaticParams() {
   const components = await componentPageItems();
-  return [
+  const pages = [
     ...source.generateParams(),
     { slug: ["components"] },
     { slug: ["components", "shadcn"] },
     ...components.map((item) => ({ slug: ["components", item.name] })),
   ];
+  return pages.map(({ slug }) => ({ slug: `${slug.join("/") || "index"}.md`.split("/") }));
 }
 
 const markdown = (text: string) =>
   new Response(text, { headers: { "Content-Type": "text/markdown; charset=utf-8" } });
 
-export async function GET(_request: Request, { params }: { params: Promise<{ slug?: string[] }> }) {
-  const slug = (await params).slug ?? [];
+export async function GET(_request: Request, { params }: { params: Promise<{ slug: string[] }> }) {
+  const address = (await params).slug.join("/").replace(/\.md$/, "");
+  const slug = address === "index" ? [] : address.split("/");
   const page = source.getPage(slug);
   if (page) return markdown(await docsPageMarkdown(page));
   if (slug[0] === "components") {

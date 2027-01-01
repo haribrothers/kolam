@@ -113,7 +113,9 @@ test.describe("US-MOT-69 Download a customised background as an image or a clip"
   }) => {
     const sent: string[] = [];
     page.on("request", (request) => {
-      if (request.method() !== "GET") sent.push(`${request.method()} ${request.url()}`);
+      // A static site's links ask for a page's headers before loading it, which sends nothing.
+      if (!["GET", "HEAD"].includes(request.method()))
+        sent.push(`${request.method()} ${request.url()}`);
     });
     await openAnimation(page, "/backgrounds/dawn-rays");
     await openDownload(page);

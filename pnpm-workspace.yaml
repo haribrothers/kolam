@@ -64,7 +64,6 @@ catalog:
   "@dnd-kit/sortable": ~10.0.0
   "@lezer/highlight": ~1.2.5
   "@modelcontextprotocol/sdk": ~1.32.2
-  "@opennextjs/cloudflare": ~1.20.20
   "@react-router/dev": ~7.18.7
   "@size-limit/esbuild": ~14.3.0
   "@size-limit/file": ~14.3.0

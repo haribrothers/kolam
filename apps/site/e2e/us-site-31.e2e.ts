@@ -57,7 +57,9 @@ test.describe("US-SITE-31 Share a sandbox as a link or open it in StackBlitz", (
 
     const writes: string[] = [];
     page.on("request", (request) => {
-      if (request.method() !== "GET") writes.push(`${request.method()} ${request.url()}`);
+      // A static site's links ask for a page's headers before loading it, which sends nothing.
+      if (!["GET", "HEAD"].includes(request.method()))
+        writes.push(`${request.method()} ${request.url()}`);
     });
     const share = page.getByRole("button", { name: "Share link" });
     await share.click();

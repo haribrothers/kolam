@@ -217,7 +217,7 @@ and copied by "Copy as Markdown".
 
 ## The build check
 
-`pnpm --filter @internal/site check:content` runs before every build (`build:next`):
+`pnpm --filter @internal/site check:content` runs before every build (`build`):
 
 - every build fails on a bad `release` or `phase`, on a heading inside `<WhenShipped>`, on a
   roadmap that isn't valid or names a plan or a price before pricing is public, and on a link from

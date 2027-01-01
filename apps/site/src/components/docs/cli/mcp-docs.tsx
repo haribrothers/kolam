@@ -1,7 +1,6 @@
 import reference from "kolamui/reference.json" with { type: "json" };
 import type { ReactNode } from "react";
-import { proseLink } from "@/components/site/styles";
-import { type ClientTab, hostedEndpoint, skillTeaches, type ToolCard } from "@/lib/mcp-clients";
+import { type ClientTab, skillTeaches, type ToolCard } from "@/lib/mcp-clients";
 import { CodeBlock } from "../code-block";
 import { McpClientTabs, McpReadOnlySwitch, McpToolCards, ToolStep } from "./mcp-docs-client";
 
@@ -29,22 +28,7 @@ export function McpClients() {
   return (
     <>
       <McpReadOnlySwitch />
-      <McpClientTabs
-        clients={mcpClients()}
-        hosted={
-          <div className="rounded-card border border-border p-3 text-sm">
-            <p className="font-medium text-foreground">Hosted endpoint</p>
-            <p className="mt-1 text-muted-foreground">
-              For tools that only connect over HTTP:{" "}
-              <code className="break-all font-mono text-foreground">{hostedEndpoint}</code>.
-              Read-only without a token.{" "}
-              <a href="#hosted-endpoint" className={proseLink}>
-                More about it
-              </a>
-            </p>
-          </div>
-        }
-      />
+      <McpClientTabs clients={mcpClients()} />
     </>
   );
 }

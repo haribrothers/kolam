@@ -79,30 +79,6 @@ One request, three tool calls. Open a step to see what the agent sent and what c
   </Callout>
 </WhenShipped>
 
-## Hosted endpoint
-
-Some agents can't run a local command. They can connect to Kolam's hosted server over HTTPS
-instead.
-
-```text
-https://kolamui.com/mcp
-```
-
-It offers `kolam_search` and `kolam_get_item`, both read-only, over Kolam's public registry. It
-never reads or writes your files, so the tools that compare, audit and write stay in the local
-server. Up to 60 calls a minute.
-
-```json
-{
-  "mcpServers": {
-    "kolam": {
-      "type": "http",
-      "url": "https://kolamui.com/mcp"
-    }
-  }
-}
-```
-
 ## Docs for any AI tool
 
 Tools without MCP can read the docs directly. Every page is also published as Markdown: add `.md`

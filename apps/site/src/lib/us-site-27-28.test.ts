@@ -181,6 +181,6 @@ describe("US-SITE-28 Submit a site for the showcase", () => {
   it("stores no personal data: the site has no submission route", async () => {
     const { readdir } = await import("node:fs/promises");
     const api = await readdir(new URL("../app/api", import.meta.url));
-    expect(api).toEqual(["search"]);
+    expect(api.sort()).toEqual(["search", "search-entries"]);
   });
 });

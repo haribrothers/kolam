@@ -10,6 +10,7 @@ import {
   replaceCode,
   treeItem,
 } from "./support/playground";
+import { pagePolicy } from "./support/policy";
 import { bundlerOrigin } from "./support/sandpack";
 import { expect, test } from "./support/test";
 
@@ -204,14 +205,15 @@ test.describe("US-SITE-29 Edit code and see a live preview in the playground", (
 
   test("allows only the bundler's frame and StackBlitz on the page", async ({ page }) => {
     const response = await page.goto("/playground");
-    const policy = response?.headers()["content-security-policy"] ?? "";
+    const policy = pagePolicy((await response?.text()) ?? "");
     expect(policy).toContain(`frame-src ${bundlerOrigin}`);
     expect(policy).toContain("form-action 'self' https://stackblitz.com");
     expect(policy).toContain("connect-src 'self'");
     // Other pages show only the site's own frames and post only to the site.
     const docs = await page.goto("/docs");
-    expect(docs?.headers()["content-security-policy"]).toContain("frame-src 'self';");
-    expect(docs?.headers()["content-security-policy"]).toContain("form-action 'self';");
+    const others = pagePolicy((await docs?.text()) ?? "");
+    expect(others).toContain("frame-src 'self';");
+    expect(others).toContain("form-action 'self';");
   });
 
   test("reads the staging items from a copy the browser can fetch", async ({ request }) => {

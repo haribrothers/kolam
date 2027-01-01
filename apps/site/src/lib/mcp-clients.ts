@@ -28,9 +28,6 @@ export interface ToolCard {
 /** The flag that starts the server without the tools that write files. */
 export const readOnlyFlag = "--read-only";
 
-/** The hosted endpoint, for tools that only connect over HTTP. */
-export const hostedEndpoint = "https://kolamui.com/mcp";
-
 /**
  * Adds `--read-only` after the server's `mcp` when read-only mode is on: in JSON args
  * (`"mcp"` → `"mcp", "--read-only"`) or at the last `mcp` of a command line.
