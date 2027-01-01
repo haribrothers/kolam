@@ -28,6 +28,9 @@
         "run_worker_first": ["/r-staging", "/r-staging/*"]
       },
       "routes": [{ "pattern": "staging.kolamui.com", "custom_domain": true }],
+      // Set once in Cloudflare and kept by every deploy. A deploy stops when it's missing, and the
+      // version before it stays up.
+      "secrets": { "required": ["KOLAM_REGISTRY_TOKEN"] },
       "observability": { "enabled": true }
     }
   }
