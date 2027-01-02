@@ -1,7 +1,7 @@
 # Deploys the site to staging (staging.kolamui.com) after CI passes on main, or when started by
-# hand. The Cloudflare API token lives in the `staging` environment, which only main can use.
-# Its Worker keeps its own KOLAM_REGISTRY_TOKEN secret, which this job never sets. The deploy stops
-# when the secret is missing (apps/site/wrangler.jsonc).
+# hand. The Cloudflare API token lives in the `staging` environment, which only main can use, and so
+# does KOLAM_REGISTRY_TOKEN, the staging registry's token, which every deploy sends to the Worker.
+# The deploy stops when the Worker would have no token (apps/site/wrangler.jsonc).
 name: Deploy staging
 
 on:
@@ -46,3 +46,4 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          KOLAM_REGISTRY_TOKEN: ${{ secrets.KOLAM_REGISTRY_TOKEN }}
